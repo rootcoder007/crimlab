@@ -190,14 +190,12 @@
 #'   column each), or factors and text (an indicator of each level but the
 #'   first).
 #' @param ref `NULL` for the first category (the first level of a factor,
-#'   else the smallest value), or the category the others are compared
-#'   with.
+#'   else the smallest value), or the category the others are compared with.
 #' @param clus `NULL`, or the name of the column of clusters (officers,
 #'   judges, courts) for the cluster-robust covariance.
 #' @param w `NULL`, or the name of the column of case weights, from 0.
 #' @param at `NULL`, or a data frame of covariate profiles, one per row,
-#'   with a column for every covariate in `x`, for predicted
-#'   probabilities.
+#'   with a column for every covariate in `x`, for predicted probabilities.
 #' @inheritParams ctrhon
 #' @inheritParams acatlg
 #' @inheritParams qntreg

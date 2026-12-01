@@ -85,8 +85,7 @@
 #' whose glass data give 0.4462 by complete enumeration (the book's 0.44
 #' is from 9,999 random permutations); `"two.sided"` gives 0.4888. It is
 #' not offered for `stat = "ratio"`. When too few assignments exist to
-#' reject anything, an end is
-#' infinite.
+#' reject anything, an end is infinite.
 #'
 #' Errors: `y` not finite numbers; `tr` not 0 or 1, one per value of `y`;
 #' `block` not labels, one per value; an arm, or a block's arm, empty;
@@ -401,8 +400,7 @@ rndtst <- function(
 #'   Taback, N. (2022). *Design and Analysis of Experiments and
 #'   Observational Studies using R*, ch. 5. Chapman and Hall/CRC.
 #'   \doi{10.1201/9781003033691}
-#' @seealso [rndalc()] for randomisation lists; [fct2k()] for factorial
-#'   designs.
+#' @seealso [rndalc()] for randomisation lists; [fct2k()] for factorial designs.
 #' @examples
 #' s <- ltnsq(5, seed = 1)
 #' s$sq
@@ -654,8 +652,7 @@ fct2k <- function(k, gen = NULL, y = NULL, level = 0.95) {
 #' intervals are asymptotic and poor in small arms.
 #'
 #' @param x The counts: a 2 x 3 matrix (or table), rows the arms
-#'   (treatment, control), columns the guesses (treatment, control, don't
-#'   know).
+#'   (treatment, control), columns the guesses (treatment, control, don't know).
 #' @inheritParams plntfx
 #' @return A data frame with three rows, `index` (`"james"`, `"bang"`,
 #'   `"bang"`) and `arm` (`"all"`, `"treatment"`, `"control"`): `est`,
@@ -679,8 +676,7 @@ fct2k <- function(k, gen = NULL, y = NULL, level = 0.95) {
 #'   International Conference on Harmonisation (1998). *Statistical
 #'   Principles for Clinical Trials E9*. ICH Harmonised Tripartite
 #'   Guideline, Step 4, 5 February 1998.
-#' @seealso [rndalc()] for the randomisation lists; [rctanc()] for the
-#'   effect.
+#' @seealso [rndalc()] for the randomisation lists; [rctanc()] for the effect.
 #' @examples
 #' # the CRISP trial (Bang et al. 2004, table 7)
 #' x <- matrix(c(82, 29, 170, 27, 25, 83), 2, byrow = TRUE,

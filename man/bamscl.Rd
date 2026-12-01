@@ -7,8 +7,7 @@
 bamscl(Z, nsamp = 1000, burn = 200, polarity = 1, seed = 42)
 }
 \arguments{
-\item{Z}{A respondent-by-stimulus matrix of placements, \code{NA} for
-missing.}
+\item{Z}{A respondent-by-stimulus matrix of placements, \code{NA} for missing.}
 
 \item{nsamp}{The draws kept; \code{nsamp} times the values kept per draw
 must be at most 67108864 (2^26). Default 1000.}
@@ -60,8 +59,7 @@ kept draws.
 
 \strong{Assumptions.} Placements independent given the parameters, a linear
 distortion per respondent, normal errors; the positions are
-identified only up to the standardisation and the \code{polarity}
-restriction.
+identified only up to the standardisation and the \code{polarity} restriction.
 }
 \examples{
 # 40 simulated respondents place four stimuli

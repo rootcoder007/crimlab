@@ -56,8 +56,7 @@ respondent's stratum.}
 with \code{type = "jkn"}) or the replicate weights, as in \code{\link[=svyrep]{svyrep()}}.}
 
 \item{den}{\code{NULL} (default; 1 for every respondent: a mean or a
-proportion) or the denominator variable of the rates (exposure,
-persons).}
+proportion) or the denominator variable of the rates (exposure, persons).}
 
 \item{per}{The multiplier of the rates (1000 for rates per 1,000): one
 positive number (default 1).}

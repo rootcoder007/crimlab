@@ -18,11 +18,9 @@
 #' \eqn{v}{v}. Each node carries a conditional probability table
 #' \eqn{P(X_v = x \mid X_{\mathrm{pa}(v)} = z)}{P(X_v = x | X_pa(v) = z)},
 #' a table of prior probabilities for a node without parents. The joint
-#' distribution is the product (the factorisation that defines the
-#' network)
+#' distribution is the product (the factorisation that defines the network)
 #' \deqn{P(x_1, \dots, x_V) = \prod_{v=1}^{V} P(x_v \mid
-#' x_{\mathrm{pa}(v)}).}{P(x_1, ..., x_V) = prod over v of P(x_v |
-#' x_pa(v)).}
+#' x_{\mathrm{pa}(v)}).}{P(x_1, ..., x_V) = prod over v of P(x_v | x_pa(v)).}
 #' Evidence \eqn{E}{E} fixes some nodes at observed states ("hard"
 #' evidence).
 #'
@@ -69,8 +67,7 @@
 #'
 #' @section What is not done:
 #' Soft (likelihood) evidence, continuous nodes, object-oriented networks,
-#' learning tables from data, and decision or utility nodes are not
-#' provided.
+#' learning tables from data, and decision or utility nodes are not provided.
 #'
 #' @param cpt A named list, one element per node, named by the node. A node
 #'   without parents: a numeric vector of its state probabilities named by
@@ -84,8 +81,7 @@
 #' @return A list of class `bnet` (plot method: the marginals as bars,
 #'   [plot.bnet()]):
 #'   \item{marg}{A named list, one named numeric vector per node: its
-#'     distribution given the evidence (the prior marginal without
-#'     evidence).}
+#'     distribution given the evidence (the prior marginal without evidence).}
 #'   \item{pev}{\eqn{P(E)}{P(E)}, the probability of the evidence (1
 #'     without evidence).}
 #' @references
@@ -149,8 +145,7 @@ bnet <- function(cpt, ev = NULL) {
 }
 
 #' The checked network of bnet(): the states of each node and each table as
-#' an array over the node and its parents, parent states in the parent's
-#' order.
+#' an array over the node and its parents, parent states in the parent's order.
 #' @noRd
 .bnck <- function(cpt, fn) {
   if (!is.list(cpt) || !length(cpt) || is.null(names(cpt)) ||

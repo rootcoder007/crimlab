@@ -74,8 +74,7 @@ the assumptions that the series is one offender's, that the offender
 travelled from one fixed base inside the grid, and that the decay
 function, which describes offenders in general, fits this one. It is a
 search priority, not evidence that any person lives anywhere. Accuracy on
-solved series in the same place (\code{\link[=jtacc]{jtacc()}}) is the only guide to its
-worth.
+solved series in the same place (\code{\link[=jtacc]{jtacc()}}) is the only guide to its worth.
 }
 \examples{
 s <- jtsurf(c(2, 3, 4), c(2, 4, 3), win = c(0, 6, 0, 6), nx = 30,

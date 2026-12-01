@@ -62,8 +62,7 @@
 #' \eqn{\phi_i}{phi_i} and their means as above.
 #'
 #' @section Algorithm:
-#' The closed forms unit by unit, then the mean group estimate and its
-#' variance.
+#' The closed forms unit by unit, then the mean group estimate and its variance.
 #'
 #' @section Assumptions:
 #' Those of the [ccepnl()] fit; the mean group variance treats the unit

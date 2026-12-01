@@ -68,8 +68,7 @@
 #'   American Association of State Highway and Transportation Officials
 #'   (2010). *Highway Safety Manual*, 1st edition, chapter 4 (network
 #'   screening), section 4.4.2.5. AASHTO, Washington, DC. Chapter 4,
-#'   equations 4-10 and 4-11 and exhibit 4-46, sample problem pp. 4-36 to
-#'   4-39.
+#'   equations 4-10 and 4-11 and exhibit 4-46, sample problem pp. 4-36 to 4-39.
 #' @seealso [trfx()] for exposures, [ebsafe()] for expected crashes with
 #'   regression to the mean, [enfal()].
 #' @examples

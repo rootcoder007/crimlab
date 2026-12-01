@@ -48,8 +48,7 @@ updwn(
 
 \item{day}{The name of the day column.}
 
-\item{wind}{The name of the wind-direction column (degrees, blowing
-from).}
+\item{wind}{The name of the wind-direction column (degrees, blowing from).}
 
 \item{src}{A data frame of sources: columns \code{x0}, \code{y0}, and \code{x1}, \code{y1}
 (\code{NA} for a point source; the columns may be left out when every

@@ -46,8 +46,7 @@
 #'
 #' @param x Training vectors: a numeric matrix, one row per recording.
 #'   For `print()` and `plot()`, a `cldfr` result.
-#' @param spk Speaker of each row (any atomic vector; at least two
-#'   speakers).
+#' @param spk Speaker of each row (any atomic vector; at least two speakers).
 #' @param k Number of functions kept (default \eqn{\min(p, S - 1)}{min(p,
 #'   S - 1)}).
 #' @param new `NULL` (`new` of the result is `NULL`) or a matrix of

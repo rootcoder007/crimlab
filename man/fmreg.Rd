@@ -109,8 +109,7 @@ and registrations against ten unrelated images carrying the same bars
 align at a wrong period with a high \code{qual}, which no threshold detects:
 compare \code{aligned} with \code{a}. The images must show the same
 surface: partial, smeared or noisy crime-scene marks lower the peaks. A
-registration is a step before a comparison, not evidence of a common
-source.
+registration is a step before a comparison, not evidence of a common source.
 }
 
 \examples{

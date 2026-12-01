@@ -62,8 +62,7 @@
 #'
 #' @param x The band labels: text or a factor.
 #' @param cnts `NULL` (no expansion), or the number of units in each band:
-#'   numbers from 0 (rounded to whole numbers when the values are
-#'   expanded).
+#'   numbers from 0 (rounded to whole numbers when the values are expanded).
 #' @param rule Where in a band its value sits: `"midpoint"`, `"lower"`,
 #'   `"upper"` or `"geometric"` (the midpoint where the lower end is 0 or
 #'   below).

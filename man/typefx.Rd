@@ -74,8 +74,7 @@ and \eqn{\min(1, m p_i)}{min(1, m p_i)} for Bonferroni. Reject at level
 the outcomes with \code{padj} below \eqn{\alpha}{alpha}.
 
 \code{plot()} draws the effect on each outcome with its interval,
-the adjusted p-value beside the outcome's name, and returns the rows
-drawn.
+the adjusted p-value beside the outcome's name, and returns the rows drawn.
 }
 \section{Setting and notation}{
 

@@ -71,8 +71,7 @@ would have a first event by this age if these rates held".
 
 Errors: \code{age} not increasing or not finite; \code{ev} below 0; \code{pop} or
 \code{atrisk} not above 0; \code{dth} not from 0 to below 1; more first events
-(and deaths) than people at risk at some age; \code{level} not between 0 and
-1.
+(and deaths) than people at risk at some age; \code{level} not between 0 and 1.
 }
 \section{Setting and notation}{
 

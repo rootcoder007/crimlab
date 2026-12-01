@@ -5,8 +5,7 @@
 #' likelihood: a background rate and, on top of it, a rise in the rate
 #' after each event that dies away with the time since. The fitted
 #' branching ratio `eta` is the expected number of events each event
-#' triggers; it says how much of the record is contagion rather than
-#' background.
+#' triggers; it says how much of the record is contagion rather than background.
 #'
 #' The intensity is \deqn{\lambda(t) = \nu(t) + \eta \sum_{t_j < t} g(t -
 #' t_j)}{lambda(t) = nu(t) + eta sum_(t_j < t) g(t - t_j)} over the window

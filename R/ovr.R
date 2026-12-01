@@ -47,8 +47,7 @@ ovrtxt <- function(x, html = NA) {
 #' without a full stop), in any case, French accents optional; the day
 #' may carry an ordinal (`"1st"`, `"1er"`). A day that does not exist
 #' (`"February 30, 2023"`) is passed over, and the search goes on to the
-#' next date in the text. The reading never depends on the session's
-#' locale.
+#' next date in the text. The reading never depends on the session's locale.
 #'
 #' @param x The texts: a character vector.
 #' @return A character vector the length of `x`: the first date of each
@@ -67,8 +66,7 @@ ovrdte <- function(x) {
 #' The fields a preset reads from each report, and the rule, cues and
 #' section of each: a data frame that [ovrpar()] takes as `schema`. Copy
 #' it and change rows, or write one of the same columns, to code the
-#' reports of any oversight body; nothing in the rules is tied to one
-#' agency.
+#' reports of any oversight body; nothing in the rules is tied to one agency.
 #'
 #' A field is read by one rule. `cue` holds the phrases the rule looks for,
 #' alternatives separated by `"|"`, matched as written (case counts) and
@@ -122,13 +120,11 @@ ovrdte <- function(x) {
 #' `specific_injuries` and `relevant_legislation`. No report text ships
 #' with the package; the schema holds only the cue phrases.
 #'
-#' @param preset The name of a preset: `"siu"` (the default and the only
-#'   one).
+#' @param preset The name of a preset: `"siu"` (the default and the only one).
 #' @return A data frame with one row per field and six character columns:
 #'   `name`, `rule` (one of the rules above), `cue` and `alt` (phrases
 #'   separated by `"|"`, `""` for none), `sect` (headings separated by
-#'   `"|"`, `""` for the whole report) and `desc` (what the field
-#'   records).
+#'   `"|"`, `""` for the whole report) and `desc` (what the field records).
 #' @examples
 #' s <- ovrsch()
 #' s[, c("name", "rule")]
@@ -336,8 +332,7 @@ ovrkwd <- function(x, vocab = "mhr", html = NA) {
 #' @param data The coded table: a data frame, one row per report.
 #' @param schema The fields, as [ovrsch()] gives them; only `name` and
 #'   `rule` are read. Default `ovrsch()`, the SIU preset.
-#' @param shape `NULL`, or patterns named by column: a named character
-#'   vector.
+#' @param shape `NULL`, or patterns named by column: a named character vector.
 #' @return A data frame with one row per row of `data`: `row` (integer,
 #'   the row number), `issues` (integer, how many cells are flagged) and
 #'   `what` (character: each flagged column with its form, `date`,

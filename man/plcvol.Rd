@@ -20,8 +20,7 @@ records within a person-year.}
 \value{
 A data frame of class \code{plcvol}, one row per person-year in the
 order of first appearance: \code{id} (the labels, one column each when
-\code{id} is a list), \code{n} (records), \code{within}, \code{across} and \code{vm} (their
-sum).
+\code{id} is a list), \code{n} (records), \code{within}, \code{across} and \code{vm} (their sum).
 }
 \description{
 Counts how often a person's placement region changes within a period

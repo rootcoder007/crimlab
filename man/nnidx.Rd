@@ -29,8 +29,7 @@ length, or \code{x} a matrix or data frame with columns named \code{x} and \code
 points, all inside \code{win}; no missing values.}
 
 \item{win}{The study rectangle \code{c(xmin, xmax, ymin, ymax)}, in the unit
-of the coordinates. The intensity is the number of points over its
-area.}
+of the coordinates. The intensity is the number of points over its area.}
 
 \item{kmax}{The highest neighbour order: one whole number from 1 to the
 number of points less 1 (default 1).}

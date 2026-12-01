@@ -37,8 +37,7 @@ definitions of the rates (population or sample values alike).
 }
 \details{
 Errors: a base rate not strictly between 0 and 1, a \code{ppv} not above 0
-or above 1, an \code{fnr} below 0 or not below 1, lengths that do not
-match.
+or above 1, an \code{fnr} below 0 or not below 1, lengths that do not match.
 
 Berk (2019, sec. 6.4) gives the practical reading: except in very improbable
 settings, equal false positive and false negative rates across groups and

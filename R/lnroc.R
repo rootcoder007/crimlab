@@ -86,8 +86,7 @@
 #'
 #' No intervals are given for these columns, and the simultaneous
 #' confidence bands and the over/underconfidence statistic that chapter
-#' reviews are not computed, because the chapter does not print their
-#' formulas.
+#' reviews are not computed, because the chapter does not print their formulas.
 #'
 #' The curves compare procedures over many witnesses; they do not say
 #' whether one witness's identification is correct, and the accuracy of
@@ -357,8 +356,7 @@ print.lnsize <- function(x, ...) {
 }
 
 #' The columns of Liu, Kafadar, Garrett and Yaffe (2020): d', DPP and, with
-#' prev, the predictive values of each ROC point; the mean DPP per
-#' procedure.
+#' prev, the predictive values of each ROC point; the mean DPP per procedure.
 #' @noRd
 .lnext <- function(r, prev) {
   d <- r[["roc"]]

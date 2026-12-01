@@ -18,8 +18,7 @@ spsir(
 \arguments{
 \item{i0}{The infected at time 0, one number from 0 per patch.}
 
-\item{w}{\code{NULL} for isolated patches, or the neighbours, as in
-\code{\link[=lerprc]{lerprc()}}.}
+\item{w}{\code{NULL} for isolated patches, or the neighbours, as in \code{\link[=lerprc]{lerprc()}}.}
 
 \item{pop}{\code{NULL} for 1000 per patch, or the populations (positive, at
 least \code{i0}).}

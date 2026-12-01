@@ -51,8 +51,7 @@ number from 2. Default \code{5}.}
 reference group.}
 
 \item{grp}{\code{NULL} (no columns on a group of cases), or two groups of
-cases (race, say): labels; the second in sorted order is the one
-followed.}
+cases (race, say): labels; the second in sorted order is the one followed.}
 
 \item{bins}{The bins of \code{marg}: a whole number from 1. Default \code{20}.}
 

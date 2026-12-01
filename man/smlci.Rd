@@ -62,8 +62,7 @@ With \eqn{\alpha = 1 - }{alpha = 1 -} \code{level}, \eqn{z} the normal quantile 
 \eqn{q} quantile of the beta distribution, the methods for a
 proportion:
 \itemize{
-\item \code{"wilson"} (the default with \code{n}): the score interval of Wilson
-(1927),
+\item \code{"wilson"} (the default with \code{n}): the score interval of Wilson (1927),
 \deqn{\frac{\hat p + z^2 / (2n) \pm z \sqrt{\hat p (1 - \hat p) / n +
   z^2 / (4 n^2)}}{1 + z^2 / n};}{((p_hat + z^2 / (2n) +/- z sqrt(p_hat (1 -
 p_hat) / n + z^2 / (4 n^2))) / (1 + z^2 / n));}

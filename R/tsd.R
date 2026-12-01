@@ -346,8 +346,7 @@ fpdens <- function(y, ngrid = 64, nstep = 200) {
 #' estimated. The rates describe the series; they are not a fitted
 #' dynamical model, and the period is not a forecast of a turning point.
 #'
-#' Errors: `y` with fewer than five values or below 0; `year` of another
-#' length.
+#' Errors: `y` with fewer than five values or below 0; `year` of another length.
 #'
 #' @details
 #' \strong{Notation.} Years \eqn{t}, \eqn{x_t}, \eqn{y_t} as above.

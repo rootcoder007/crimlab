@@ -170,8 +170,7 @@ crcap <- function(x, kappa = 1, int = NULL) {
 #' @section Algorithm:
 #' Element-wise closed forms; the empty set (data against the
 #' assumptions) is detected by \eqn{r > v / (1 - \beta_{\max})}{r > v / (1
-#' - bmax)} and reported as `NaN` with a warning. No iteration, no
-#' sampling.
+#' - bmax)} and reported as `NaN` with a warning. No iteration, no sampling.
 #'
 #' @param v `NULL` (no `bnd`), or the survey's victimisation rates:
 #'   numbers from 0 to 1.

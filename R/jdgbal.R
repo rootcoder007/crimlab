@@ -47,8 +47,7 @@
 #' \eqn{P(K > \sqrt m D)}{P(K > sqrt(m) D)} of Kolmogorov's distribution
 #' (as `ks.test(p, "punif", exact = FALSE)`). It is only a guide: the
 #' permutation p-values are discrete, which the uniform law ignores, and
-#' a uniform histogram is what random assignment predicts, not a proof of
-#' it.
+#' a uniform histogram is what random assignment predicts, not a proof of it.
 #'
 #' @section Algorithm:
 #' Random permutation \eqn{b} draws `cunif(n, s_b)` for the cases of the

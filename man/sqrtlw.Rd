@@ -7,8 +7,7 @@
 sqrtlw(area, units, busy = 0, metric = "euclid", speed = NULL)
 }
 \arguments{
-\item{area}{The area served: one positive number (squared distance
-units).}
+\item{area}{The area served: one positive number (squared distance units).}
 
 \item{units}{The units deployed: one positive number.}
 
@@ -39,8 +38,7 @@ for \code{units} \eqn{u} of which a share \code{busy} \eqn{b} is busy;
 \eqn{c = 1/2} in straight lines and \eqn{\sqrt{2 \pi} / 4 \approx
 0.627}{sqrt(2 pi) / 4, about 0.627} on a rectangular street grid.
 The mean travel time is \eqn{D} over \code{speed}. Quadrupling the units
-halves the distance and scaling area and units together leaves it
-unchanged
+halves the distance and scaling area and units together leaves it unchanged
 (\code{proof("sqrtlw")}). The busy share can come from \code{\link[=hypq]{hypq()}}'s workloads.
 }
 \section{Setting and notation}{

@@ -40,8 +40,7 @@
 #' Independent errors of constant variance around the segment means.
 #' Autocorrelated or overdispersed counts produce too many changes:
 #' raise `pen` or give `s2` from a model of the noise. The penalty sets
-#' the number of changes; no test or interval for the change places is
-#' given.
+#' the number of changes; no test or interval for the change places is given.
 #'
 #' @section Relation to other software:
 #' With `s2 = 1` and `pen = p`, the changes are those of

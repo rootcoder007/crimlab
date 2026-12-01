@@ -40,8 +40,7 @@
 #' the factor is \eqn{\Pr(G = g) \Pr(Y = y) / \Pr(G = g, Y = y)}{Pr(G = g)
 #' Pr(Y = y) / Pr(G = g, Y = y)} in sample shares, the reweighing of
 #' Kamiran and Calders (2012). Example: a group with base rate
-#' 0.4 moved to 0.2 has factors 0.5 for its positives and 4/3 for its
-#' negatives.
+#' 0.4 moved to 0.2 has factors 0.5 for its positives and 4/3 for its negatives.
 #'
 #' Unequal weights cost precision. `ess` is Kish's effective sample size
 #' of each group after weighting,
@@ -96,8 +95,7 @@
 #' @param target `NULL`, or the base rate every group is given: one number
 #'   strictly between 0 and 1.
 #' @param ref `NULL`, or the label of the group whose base rate is the
-#'   target. With `target` and `ref` both `NULL` the pooled base rate is
-#'   used.
+#'   target. With `target` and `ref` both `NULL` the pooled base rate is used.
 #' @param w `NULL`, or prior case weights: positive numbers, one per case.
 #' @param pred `NULL`, or 0/1 forecasts from the model fitted without the
 #'   weights.

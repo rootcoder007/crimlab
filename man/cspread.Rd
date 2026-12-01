@@ -11,8 +11,7 @@ csdev(x, ddof = 1L)
 cdistm(a, b)
 }
 \arguments{
-\item{x, a, b}{Numeric (or logical) vectors; \code{a} and \code{b} of the same
-length.}
+\item{x, a, b}{Numeric (or logical) vectors; \code{a} and \code{b} of the same length.}
 
 \item{ddof}{The delta degrees of freedom, one whole number from 0: the
 divisor is \code{n - ddof}. Default 1.}

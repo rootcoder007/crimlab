@@ -27,8 +27,7 @@ time: one number from 0.}
 
 \item{type}{The quantile type of \code{\link[stats:quantile]{stats::quantile()}}: 7 or 1 (default 7).}
 
-\item{level}{The level of the intervals: one number in (0, 1) (default
-0.95).}
+\item{level}{The level of the intervals: one number in (0, 1) (default 0.95).}
 
 \item{narm}{\code{TRUE} to drop missing times (and their groups' labels).
 Default \code{FALSE}.}
@@ -93,8 +92,7 @@ minutes are ties (the interval stays valid, conservatively).
 
 Errors: \code{x} not numeric or below 0; a missing time without \code{narm};
 \code{grp} not one label per time; \code{p} not in (0, 1); \code{tgt} not one number
-from 0; \code{type} not 1 or 7; \code{level} outside (0, 1); a group without
-times.
+from 0; \code{type} not 1 or 7; \code{level} outside (0, 1); a group without times.
 }
 
 \examples{

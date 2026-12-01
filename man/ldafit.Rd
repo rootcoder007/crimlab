@@ -99,8 +99,7 @@ a_2, ...} are the eigenvectors of \eqn{\hat\Sigma^{-1}
 1}{a' Sigma a = 1}, by decreasing eigenvalue, at most \eqn{\min(p, K -
 1)}{min(p, K - 1)} of them; \code{scores} are \eqn{(x_i - \bar x)^\top
 a_j}{(x_i - xbar)' a_j}. Their signs are arbitrary (here the first
-nonzero element of each is positive) and \code{MASS::lda()} scales the same
-way.
+nonzero element of each is positive) and \code{MASS::lda()} scales the same way.
 }
 
 \section{Algorithm, assumptions and failure cases}{

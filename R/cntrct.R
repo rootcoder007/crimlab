@@ -169,8 +169,7 @@
 #' @param ref `NULL` (the most lenient group), or the label of the
 #'   reference group.
 #' @param grp `NULL` (no columns on a group of cases), or two groups of
-#'   cases (race, say): labels; the second in sorted order is the one
-#'   followed.
+#'   cases (race, say): labels; the second in sorted order is the one followed.
 #' @param bins The bins of `marg`: a whole number from 1. Default `20`.
 #' @param w `NULL` for equal weights, or one non-negative weight per case.
 #' @param nboot The bootstrap replicates: a whole number from 0. Default `0`.

@@ -76,8 +76,7 @@
 #' which always restores existence, by the iterative rectifier ("ir") and
 #' other methods of Correia, Guimaraes and Zylkin (2019); their 2020 paper
 #' names these methods but does not state them, so they are not built.
-#' Neither Bondy, Roth and Sager nor Herrnstadt and others discuss
-#' separation.
+#' Neither Bondy, Roth and Sager nor Herrnstadt and others discuss separation.
 #'
 #' The mechanism. Laboratory and field studies in psychology report that
 #' polluted air raises anxiety and unethical behaviour (Lu et al. 2018),
@@ -543,8 +542,7 @@ summary.ppmlfe <- function(object, ...) object[["coef"]]
 #' counts see [ppmlcf()].
 #'
 #' @param y The name of the outcome column (numeric).
-#' @param endo `NULL` or the names of the endogenous columns (the
-#'   exposure).
+#' @param endo `NULL` or the names of the endogenous columns (the exposure).
 #' @param inst `NULL` or the names of the excluded instruments, at least as
 #'   many as `endo` (from [windiv()] or [invsn()], say).
 #' @param x `NULL` or the names of the exogenous controls. For
@@ -937,8 +935,7 @@ summary.ivfe <- function(object, ...) object[["coef"]]
 #' @param se `"boot"` or `"naive"`.
 #' @param family `"poisson"` (the default) or `"nb"`: the second stage's
 #'   likelihood (`"nb"` needs `how = "cf"`).
-#' @param ssc The small-sample factor of the naive errors, as in
-#'   [ppmlfe()].
+#' @param ssc The small-sample factor of the naive errors, as in [ppmlfe()].
 #' @param nboot The number of bootstrap draws, at least 2.
 #' @param seed `NULL` (the generator's current state) or one whole number,
 #'   set for the draws, with the generator's state put back afterwards.
@@ -1430,8 +1427,7 @@ summary.expgmm <- function(object, ...) object[["coef"]]
 #'
 #' Directions are where the wind blows from, in degrees clockwise from
 #' north; 360 is 0. The indicators are instruments only if the wind
-#' direction affects the outcome through the exposure alone (see
-#' [ivfe()]).
+#' direction affects the outcome through the exposure alone (see [ivfe()]).
 #'
 #' @section Setting and notation:
 #' Readings \eqn{h = 1, \dots, H}{h = 1, ..., H} of a group (all readings
@@ -1573,8 +1569,7 @@ windiv <- function(
 #' continuous difference between temperatures at the ground level and
 #' temperatures at circa 750 m altitude (925 hectopascals (hPa) pressure
 #' level)". On most days the air cools with height; in an inversion it is
-#' warmer above than at the ground, and pollutants are trapped near the
-#' ground.
+#' warmer above than at the ground, and pollutants are trapped near the ground.
 #'
 #' The choices. The paper does not say which temperature is subtracted
 #' from which: `sign = "upper"` (the default) gives the upper temperature
@@ -1608,8 +1603,7 @@ windiv <- function(
 #' and report a weaker first stage there than for wind (their table 5). As
 #' an instrument the inversion must affect the outcome only through the
 #' exposure; inversions come with cold, still, clear weather, which may
-#' change what people do as well, so weather controls matter (see
-#' [ivfe()]).
+#' change what people do as well, so weather controls matter (see [ivfe()]).
 #'
 #' Cautions from a review of 81 studies that use the instrument (Yamada
 #' 2026, section 7 and table 8, pp. 24-25), whose nine checks the help
@@ -1730,8 +1724,7 @@ invsn <- function(tlow, tup, sign = c("upper", "ground"), brk = NULL,
 #' coefficients, the same day first. This is the placebo of Bondy, Roth
 #' and Sager (2020, table A1 and footnote 27: 7, 31 and 365 days back and
 #' forward) and of Herrnstadt, Heyes, Muehlegger and Saberian (2019, table
-#' 9: 100 days); `shifts = c(-365, -100, -31,` `-7, 7, 31, 100, 365)` runs
-#' both.
+#' 9: 100 days); `shifts = c(-365, -100, -31,` `-7, 7, 31, 100, 365)` runs both.
 #'
 #' What it can show: if pollution on irrelevant days predicts crime as
 #' well as pollution on the day does, the estimate is picking up something
@@ -1786,8 +1779,7 @@ invsn <- function(tlow, tup, sign = c("upper", "ground"), brk = NULL,
 #' @param est The estimator: [ppmlfe()], [ivfe()] or [ppmlcf()], or
 #'   another function with a `data` argument returning a list with `coef`
 #'   holding a row whose `term` is `var`.
-#' @param with `NULL` or the names of other columns to move (the
-#'   instruments).
+#' @param with `NULL` or the names of other columns to move (the instruments).
 #' @param shift `"both"`, `"x"` or `"z"`: what is moved.
 #' @param ... The other arguments of `est` (`y`, `x`, `fe`, ...).
 #'   For `plot()`, passed to the base-graphics call.
@@ -1977,8 +1969,7 @@ summary.plcday <- function(object, ...) object[["tab"]]
 #' @inheritParams jntx
 #' @param ax,ay The names of the columns of the areas' planar coordinates.
 #' @param day The name of the day column.
-#' @param wind The name of the wind-direction column (degrees, blowing
-#'   from).
+#' @param wind The name of the wind-direction column (degrees, blowing from).
 #' @param src A data frame of sources: columns `x0`, `y0`, and `x1`, `y1`
 #'   (`NA` for a point source; the columns may be left out when every
 #'   source is a point).
@@ -3001,8 +2992,7 @@ summary.expjn <- function(object, ...) {
 
 #' The checks of ppmlcf()'s columns and numbers, in their order: the
 #' cluster column (the first fixed effect by default), the level, tol and
-#' maxit, and that the instruments are enough and apart from the
-#' regressors.
+#' maxit, and that the instruments are enough and apart from the regressors.
 #' @noRd
 .axcfck <- function(d, y, endo, inst, x, fe, expo, clus, level, tol, maxit,
                     f) {
@@ -3052,8 +3042,7 @@ summary.expjn <- function(object, ...) {
 
 #' ppmlcf() with se = "naive": the first stage by .axivfit(), its
 #' residuals added (cf) or taken from the endogenous columns (plug), and
-#' the Poisson fit of ppmlfe() with its errors, which ignore the first
-#' stage.
+#' the Poisson fit of ppmlfe() with its errors, which ignore the first stage.
 #' @noRd
 .axcfnv <- function(d, y, endo, inst, x, fe, expo, clus, how, se, ssc, level,
                     tol, maxit, cl, tm, k, yv, f) {
@@ -3970,8 +3959,7 @@ summary.expjn <- function(object, ...) {
 }
 
 #' The "diag" attribute of invsn(): the rows with both temperatures, the
-#' share of them without an inversion and the support of the difference
-#' dv.
+#' share of them without an inversion and the support of the difference dv.
 #' @noRd
 .axindg <- function(up, dv) {
   ok <- is.finite(up)

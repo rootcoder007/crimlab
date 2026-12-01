@@ -12,15 +12,13 @@
 #' weighted, AIPW) scores from the outcome regressions and the propensity
 #' (Athey and Wager 2021). A policy gives each row a probability of
 #' treatment (0 or 1 for a rule, a share for a lottery); with a score
-#' matrix of more than two columns it gives each row one of several
-#' actions.
+#' matrix of more than two columns it gives each row one of several actions.
 #'
 #' It does not learn a policy ([poltr()] does) and does not fit the
 #' outcome regressions or the propensity: pass them as `m1`, `m0` and
 #' `ps`, predicted for each row by learners fitted without that row's fold
 #' (the `pred` of [dmlx()]), or pass the scores. A policy chosen on the
-#' rows it is evaluated on has an optimistic value: evaluate on held-out
-#' rows.
+#' rows it is evaluated on has an optimistic value: evaluate on held-out rows.
 #'
 #' @section Setting, notation and estimand:
 #' Row \eqn{i = 1, \dots, n}{i = 1..n} has covariates \eqn{X_i}, a
@@ -87,8 +85,7 @@
 #' propensity is bounded away from 0 and 1 (overlap), the nuisances are
 #' cross-fitted and the product of their errors is of smaller order than
 #' \eqn{n^{-1/2}}{1/sqrt(n)}, and the policy was not chosen on these rows
-#' (Athey and Wager 2021). The propensities are used as given: none is
-#' trimmed.
+#' (Athey and Wager 2021). The propensities are used as given: none is trimmed.
 #'
 #' @section Assumptions:
 #' SUTVA throughout; the sample-mean estimator assumes randomisation with

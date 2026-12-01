@@ -58,8 +58,7 @@ predictions with everyone treated and with no one treated
 (standardisation); and g-estimation of a linear structural nested mean
 model (\code{"gest"}), which finds the effect that makes the
 treatment-free outcome unrelated to treatment given \code{x}, using a model
-of the treatment. Standard errors by the nonparametric bootstrap from a
-seed.
+of the treatment. Standard errors by the nonparametric bootstrap from a seed.
 }
 \section{Notation}{
 
@@ -147,8 +146,7 @@ Errors: \code{y} or \code{d} not numbers of one length, \code{d} other than 0 an
 with one arm empty; \code{y} other than 0 and 1 for \code{"binom"}; \code{x} not a
 finite numeric matrix with one row per unit; missing values; collinear
 columns or perfect separation; \code{reps} not a whole number from 0;
-\code{level} not between 0 and 1; \code{seed} not a whole number from 0 to
-2147483647.
+\code{level} not between 0 and 1; \code{seed} not a whole number from 0 to 2147483647.
 }
 
 \examples{

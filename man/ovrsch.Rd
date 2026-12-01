@@ -7,22 +7,19 @@
 ovrsch(preset = "siu")
 }
 \arguments{
-\item{preset}{The name of a preset: \code{"siu"} (the default and the only
-one).}
+\item{preset}{The name of a preset: \code{"siu"} (the default and the only one).}
 }
 \value{
 A data frame with one row per field and six character columns:
 \code{name}, \code{rule} (one of the rules above), \code{cue} and \code{alt} (phrases
 separated by \code{"|"}, \code{""} for none), \code{sect} (headings separated by
-\code{"|"}, \code{""} for the whole report) and \code{desc} (what the field
-records).
+\code{"|"}, \code{""} for the whole report) and \code{desc} (what the field records).
 }
 \description{
 The fields a preset reads from each report, and the rule, cues and
 section of each: a data frame that \code{\link[=ovrpar]{ovrpar()}} takes as \code{schema}. Copy
 it and change rows, or write one of the same columns, to code the
-reports of any oversight body; nothing in the rules is tied to one
-agency.
+reports of any oversight body; nothing in the rules is tied to one agency.
 }
 \details{
 A field is read by one rule. \code{cue} holds the phrases the rule looks for,

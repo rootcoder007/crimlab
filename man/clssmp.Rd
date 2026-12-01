@@ -16,8 +16,7 @@ clssmp(
 )
 }
 \arguments{
-\item{cluster}{The cluster of each unit of the frame: labels, one per
-unit.}
+\item{cluster}{The cluster of each unit of the frame: labels, one per unit.}
 
 \item{nclus}{The number of clusters to draw: one whole number from 1.}
 
@@ -77,8 +76,7 @@ replacement;
 \eqn{1 / (\pi_{1i} \pi_{2i})}{1 / (pi_1i pi_2i)}. The uniforms come from the
 package's
 generator (\code{\link[=cunif]{cunif()}}, splitmix64, from \code{seed}): the first \eqn{G} for
-the clusters (in label order), the next for the units (in frame
-order).
+the clusters (in label order), the next for the units (in frame order).
 
 For \code{\link[=svymx]{svymx()}}, \code{psu} is the cluster and, for \code{"equal"}, \code{fpc} is
 \eqn{G}, the finite population correction of the first stage; its

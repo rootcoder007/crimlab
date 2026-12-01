@@ -16,8 +16,7 @@ exprspplr(data, y, expo, confs, nboot = 100L, rstate = 42L, estr = NULL)
 strings) and the confounders (one or more strings).}
 
 \item{nboot}{Number of resamples, a whole number up to 1,000,000
-(default 100); at least 10 must succeed, so a smaller \code{nboot} is an
-error.}
+(default 100); at least 10 must succeed, so a smaller \code{nboot} is an error.}
 
 \item{rstate}{Seed for the resampling (default 42), a whole number from
 -2147483647 to \eqn{2^{53} - 1}.}

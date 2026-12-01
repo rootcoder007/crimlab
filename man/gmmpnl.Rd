@@ -146,8 +146,7 @@ the level instruments, with no more instruments than provinces.
 \details{
 The model is
 \deqn{y_{it} = \sum_{l=1}^{L} a_l \, y_{i,t-l} + x_{it}'b + d_t + u_i +
-  v_{it}}{y_it = a_1 y_i,t-1 + ... + a_L y_i,t-L + x_it'b + d_t + u_i +
-  v_it}
+  v_{it}}{y_it = a_1 y_i,t-1 + ... + a_L y_i,t-L + x_it'b + d_t + u_i + v_it}
 with \eqn{L} the \code{ylag}, \eqn{d_t} the time effects, \eqn{u_i} the
 unit effect and \eqn{v_{it}} the idiosyncratic error. Periods are the
 distinct values of \code{time} in

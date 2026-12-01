@@ -77,8 +77,7 @@
 #' @param grp `NULL` (one population), or the reference population of
 #'   each site: labels.
 #' @param pstar `NULL` (the threshold proportion of each population, eq.
-#'   4-19), or one number in (0, 1), or one per population named by its
-#'   label.
+#'   4-19), or one number in (0, 1), or one per population named by its label.
 #' @param lim The limiting probability of the excess proportion. Default 0.9.
 #' @param site `NULL`, or the names of the sites.
 #' @return A list of class `pexcs`: `tab`, a data frame with one row per

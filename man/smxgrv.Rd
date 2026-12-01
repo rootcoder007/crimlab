@@ -19,8 +19,7 @@ names of \code{N}.
 Turns a square table of counts \eqn{n_{ij}}{n_ij} (for example
 citations of journal \eqn{i}{i} by journal \eqn{j}{j}) into
 dissimilarities and weights for metric scaling by the gravity model of
-Groenen and Heiser (1996, eqs. 29-30, Case 4). Computed in the C++
-core.
+Groenen and Heiser (1996, eqs. 29-30, Case 4). Computed in the C++ core.
 }
 \details{
 The model \eqn{d_{ij}^2(X) = m_i m_j / n_{ij}}{d_ij^2(X) = m_i

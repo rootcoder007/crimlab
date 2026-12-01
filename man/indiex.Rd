@@ -55,8 +55,7 @@ description, so a table the service adds later is found without a new
 release; a subject with no table there gives a data frame of no rows.
 
 Errors: \code{name} not one of the subjects; \code{load} not \code{TRUE} or \code{FALSE};
-with \code{load}, a subject with no table; those of \code{\link[=indtabs]{indtabs()}} and
-\code{\link[=odtab]{odtab()}}.
+with \code{load}, a subject with no table; those of \code{\link[=indtabs]{indtabs()}} and \code{\link[=odtab]{odtab()}}.
 }
 \section{Other languages}{
 

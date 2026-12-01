@@ -52,8 +52,7 @@
 #' @param digits The decimals of the change shown, 0 to 15 (default 1).
 #' @param bars `TRUE` (default) draws a bar under each change,
 #'   proportional to its size.
-#' @param intv `TRUE` (default) shows the interval column of a count
-#'   table.
+#' @param intv `TRUE` (default) shows the interval column of a count table.
 #' @param notes `NULL` (default), or footnotes, a character vector.
 #' @param lag The periods per step of the table, for the summary and the
 #'   note on the first periods (default 1).
@@ -340,8 +339,7 @@ yoywr <- function(x, file, format = "auto", ...) {
   toascii(out)
 }
 
-#' The width of each string at a font size, from the table of character
-#'   widths.
+#' The width of each string at a font size, from the table of character widths.
 #' @noRd
 .ywid <- function(s, size) {
   vapply(s, function(t) {

@@ -76,16 +76,14 @@ randomised trial, or by doubly robust (augmented inverse-probability
 weighted, AIPW) scores from the outcome regressions and the propensity
 (Athey and Wager 2021). A policy gives each row a probability of
 treatment (0 or 1 for a rule, a share for a lottery); with a score
-matrix of more than two columns it gives each row one of several
-actions.
+matrix of more than two columns it gives each row one of several actions.
 }
 \details{
 It does not learn a policy (\code{\link[=poltr]{poltr()}} does) and does not fit the
 outcome regressions or the propensity: pass them as \code{m1}, \code{m0} and
 \code{ps}, predicted for each row by learners fitted without that row's fold
 (the \code{pred} of \code{\link[=dmlx]{dmlx()}}), or pass the scores. A policy chosen on the
-rows it is evaluated on has an optimistic value: evaluate on held-out
-rows.
+rows it is evaluated on has an optimistic value: evaluate on held-out rows.
 }
 \section{Setting, notation and estimand}{
 
@@ -157,8 +155,7 @@ Y_i(0), Y_i(1))} independent of \eqn{D_i} given \eqn{X_i}), the
 propensity is bounded away from 0 and 1 (overlap), the nuisances are
 cross-fitted and the product of their errors is of smaller order than
 \eqn{n^{-1/2}}{1/sqrt(n)}, and the policy was not chosen on these rows
-(Athey and Wager 2021). The propensities are used as given: none is
-trimmed.
+(Athey and Wager 2021). The propensities are used as given: none is trimmed.
 }
 
 \section{Assumptions}{

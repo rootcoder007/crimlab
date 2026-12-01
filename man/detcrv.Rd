@@ -25,8 +25,7 @@ different-source comparisons: finite numbers, at least one each.}
 \item{type}{\code{"det"} (the default: miss against false-alarm rate on
 normal-deviate scales, with the EER marked), \code{"hist"} (histograms of
 the scores of
-the two classes) or \code{"pr"} (precision and recall against the
-threshold).}
+the two classes) or \code{"pr"} (precision and recall against the threshold).}
 
 \item{...}{Further graphical arguments.}
 

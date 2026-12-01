@@ -69,8 +69,7 @@
 #' Limits computed from a coefficient of variation assume a log-normal
 #' estimator; from a standard error, a normal one.
 #'
-#' @param x A table read by \code{\link{sctidy}}, or a data frame as
-#'   downloaded.
+#' @param x A table read by \code{\link{sctidy}}, or a data frame as downloaded.
 #' @return A data frame, one row per cell and measure: the identifying columns,
 #'   \code{measure}, \code{estimate}, \code{lower}, \code{upper}, \code{cisou}
 #'   and \code{quality}; the attribute \code{conflvl} is the level of the

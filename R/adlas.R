@@ -76,8 +76,7 @@
 #' rescales the factors to sum to \eqn{p}); tested to \eqn{10^{-6}}.
 #' Gaussian loss only; no standard errors (Berk: none are valid after the
 #' lasso selects, see [ssinf()]); no group or fused penalties; columns
-#' are not scaled (scale them first for a scale-free lasso, or use
-#' [enpath()]).
+#' are not scaled (scale them first for a scale-free lasso, or use [enpath()]).
 #'
 #' @param x The predictors: a numeric matrix or data frame, no missing
 #'   values. For `print()`, `coef()`, `predict()` and `plot()`, an `adlas`
@@ -85,8 +84,7 @@
 #' @param y The response: one number per row of `x`.
 #' @param gamma The power \eqn{\gamma}{gamma} of the adaptive weights:
 #'   one number from 0 (0: the plain lasso on these scales). Default `1`.
-#' @param init `NULL` (least squares), or initial estimates, one per
-#'   column.
+#' @param init `NULL` (least squares), or initial estimates, one per column.
 #' @param pf `NULL` (the adaptive weights), or penalty factors, one per
 #'   column, from 0 (used instead of the adaptive weights).
 #' @param lambda `NULL` (a path of `nlam` values from

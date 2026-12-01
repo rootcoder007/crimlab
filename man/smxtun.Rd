@@ -41,8 +41,7 @@ The tuning experiment of Groenen and Heiser (1996, section 5, Figure
 strength \eqn{\lambda}{lambda} and width \eqn{\omega}{omega} one
 tunnelling step of \code{\link[=smxtnl]{smxtnl()}} is made from the same perturbed start
 (the generator restarted from \code{seed} in every cell), and its iterations
-are counted (\code{tmax} when it fails by iterations). Computed in the C++
-core.
+are counted (\code{tmax} when it fails by iterations). Computed in the C++ core.
 }
 \details{
 The paper's data are the Mani collection (Robinson 1951; not

@@ -75,24 +75,21 @@ and \code{maxd} are in that unit. With \code{lonlat = TRUE} the coordinates are
 longitude and latitude in degrees and are projected by \code{\link[=eqproj]{eqproj()}} about
 the centre of the lines' vertices, so that lengths are in metres (right
 to 3.1e-5 relative within 100 km of the centre); columns named \code{lon}
-and \code{lat} without \code{lonlat = TRUE} are refused, as degrees are not a
-distance.
+and \code{lat} without \code{lonlat = TRUE} are refused, as degrees are not a distance.
 
 \code{conc} reports the concentration of the snapped points: \code{half} (and
 \code{quarter}) is the smallest share of the lines that holds at least half
 (a quarter) of them, the measure of Weisburd (2015), and \code{zero} the
 share of lines without a point. \code{cconc(r$cnt$n)} gives the Gini
 coefficient, the Lorenz curve and the comparison with chance, which
-matters when there are fewer points than lines (Bernasco and Steenbeek
-2017).
+matters when there are fewer points than lines (Bernasco and Steenbeek 2017).
 
 Notation: points \eqn{p_i}, lines \eqn{\ell}{l} with pieces \eqn{(a,
 b)}, \eqn{|\cdot|}{|.|} the Euclidean norm; \code{rate} \eqn{= n_\ell /
 \mathrm{len}_\ell}{= n_l / len_l}. Assumptions: a point belongs to the
 street segment nearest to its recorded location (geocoding to the
 segment, not to a building set back from it), and the centreline file
-covers the area; counts per unit length assume events spread along a
-line.
+covers the area; counts per unit length assume events spread along a line.
 
 Missing values: a point with a missing coordinate gets \code{NA} in every
 column and is counted in \code{miss}; a missing coordinate or label in \code{seg}

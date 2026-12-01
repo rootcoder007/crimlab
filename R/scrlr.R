@@ -44,8 +44,7 @@
 #' \eqn{\phi}{phi} the standard normal density and bandwidths `bw` (by
 #' default [stats::bw.nrd0()] of each class), and \eqn{\mathrm{LR} = \hat
 #' f_s / \hat f_d}{LR = f_s / f_d}. It need not be monotone in the score
-#' and is unstable in the tails, where one density is estimated from few
-#' points.
+#' and is unstable in the tails, where one density is estimated from few points.
 #'
 #' @section Variance and intervals:
 #' The interval is \eqn{\exp(\widehat{\log\mathrm{LR}} \pm z_{(1 +
@@ -180,8 +179,7 @@ scrlr <- function(x, same, diff, mthd = c("logit", "gauss", "kde"),
   list(l = l, se = sqrt(v), par = c(a = a, b = b))
 }
 
-#' Equal-prior weighted logistic regression, Newton-Raphson, sandwich
-#' errors.
+#' Equal-prior weighted logistic regression, Newton-Raphson, sandwich errors.
 #' @noRd
 .sclog <- function(x, s, d, fn) {
   if (min(s) >= max(d) || max(s) <= min(d)) {

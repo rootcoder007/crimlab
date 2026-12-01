@@ -155,8 +155,7 @@ print.crossk <- function(x, ...) {
 #' and clustering are not told apart.
 #'
 #' @inheritParams crossk
-#' @param nx,ny The tiles across and up: whole numbers from 1, at least 2
-#'   tiles.
+#' @param nx,ny The tiles across and up: whole numbers from 1, at least 2 tiles.
 #' @return A list of class `qdrtst`: `counts`, a matrix with one row per row
 #'   of tiles from the top and one column per column from the left; `stat`,
 #'   a named vector: `x2`, `df`, `p` (upper tail), `ptwo` and `lambda` (the
@@ -237,8 +236,7 @@ print.qdrtst <- function(x, ...) {
 #'   (its upper chi-square tail).
 #' @references Morisita, M. (1959). Measuring of the dispersion of
 #'   individuals and analysis of the distributional patterns. *Memoirs of
-#'   the Faculty of Science, Kyushu University, Series E (Biology)*, 2,
-#'   215-235.
+#'   the Faculty of Science, Kyushu University, Series E (Biology)*, 2, 215-235.
 #'
 #'   Smith-Gill, S. J. (1975). Cytophysiological basis of disruptive
 #'   pigmentary patterns in the leopard frog *Rana pipiens*. II. Wild type

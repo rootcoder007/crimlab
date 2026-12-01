@@ -133,8 +133,7 @@ floor(n u)}, the curve interpolates within the next row:
   \bar\Gamma.}{TOC(u) = (sum(G_(1..k)) + (n u - k) G_(k+1)) / (n u) -
   Gbar.}
 These are the estimates of \code{grf::rank_average_treatment_effect.fit()}
-without sample weights or clusters, which this function does not
-take.
+without sample weights or clusters, which this function does not take.
 }
 
 \section{Standard errors, intervals and test}{

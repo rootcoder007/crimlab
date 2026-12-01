@@ -97,8 +97,7 @@
 #' numeric columns only.
 #' The defaults are those of Chipman et al. (2010) except `sigest`, whose
 #' default in 'BART' and 'dbarts' is the residual standard deviation of a
-#' linear regression; the results have not been compared with those
-#' packages.
+#' linear regression; the results have not been compared with those packages.
 #'
 #' @param x The predictors: a numeric matrix (or a data frame of numeric
 #'   columns), at least two rows, no missing values, for `bartfx()`.
@@ -281,8 +280,7 @@ print.bartfx <- function(x, digits = 4L, ...) {
 }
 
 #' Variable inclusion proportions (Bleich et al. 2014): the mean over the
-#' kept draws of each column's share of the splits (0 for a draw of no
-#' split).
+#' kept draws of each column's share of the splits (0 for a draw of no split).
 #' @noRd
 .bartvp <- function(vc) {
   s <- rowSums(vc)

@@ -14,8 +14,7 @@ trfgr(aadt, year, grp = NULL, h = NULL, level = 0.95)
 \item{grp}{\code{NULL} (default; one station), or the station of each row: labels
 (the \code{key} of \code{\link[=mtord]{mtord()}}).}
 
-\item{h}{\code{NULL} (default; no forecasts), or the years to forecast:
-numbers.}
+\item{h}{\code{NULL} (default; no forecasts), or the years to forecast: numbers.}
 
 \item{level}{The level of the intervals. Default \code{0.95}.}
 }

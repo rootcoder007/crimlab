@@ -115,8 +115,7 @@
 #' (asymptotic). With `nboot` \eqn{> 0}: for `"plug"` each replicate draws
 #' \eqn{N} people with replacement (multinomial weights; whole weights
 #' needed), for `"reg"` cases with replacement; standard errors are the
-#' replicates' standard deviation and intervals their percentile
-#' intervals.
+#' replicates' standard deviation and intervals their percentile intervals.
 #'
 #' @section Algorithm:
 #' Closed form: cell sums (\eqn{O(n)}) or two QR fits (\eqn{O(n q^2)}).
@@ -165,8 +164,7 @@
 #'   `"plug"`, a numeric vector, matrix or data frame for `"reg"`.
 #' @param n `NULL`, or for `"plug"` the people of each row, `y` then
 #'   counting the outcomes equal to 1 (from 0 to `n`).
-#' @param ref The reference group: `NULL` for the first, a label or a
-#'   position.
+#' @param ref The reference group: `NULL` for the first, a label or a position.
 #' @param mval `NULL` or mediator values for the controlled direct
 #'   effects: by default every level for `"plug"`, none for `"reg"`.
 #' @param est `"plug"` (mediation formula on cells, the default) or
@@ -186,8 +184,7 @@
 #'   `assum`, the assumptions in words; `ref`, `est`, `n` (people), `ndrop`,
 #'   `nboot`, `nfail`.
 #' @references Pearl, J. (2001). Direct and indirect effects. *Proceedings
-#'   of the 17th Conference on Uncertainty in Artificial Intelligence*,
-#'   411-420.
+#'   of the 17th Conference on Uncertainty in Artificial Intelligence*, 411-420.
 #'
 #'   VanderWeele, T. J. (2015). *Explanation in Causal Inference: Methods
 #'   for Mediation and Interaction*. New York: Oxford University Press.

@@ -39,8 +39,7 @@ probabilities strictly between 0 and 1 for \code{method = "beta"} and for
 score (a probability), \code{"identity"} on the score itself (any
 numbers, such as a points total).}
 
-\item{w}{\code{NULL}, or case weights of the calibration rows, none
-negative.}
+\item{w}{\code{NULL}, or case weights of the calibration rows, none negative.}
 
 \item{ynew}{\code{NULL}, or the outcomes of the new rows, for the
 calibration before and after on them.}
@@ -77,8 +76,7 @@ of a calibration sample, by one of three maps fitted to the
 calibration rows: logistic (Platt) scaling, isotonic regression (pool
 adjacent violators) or beta calibration. The calibration of the score
 before and after (Brier score, log loss, calibration intercept and
-slope) is returned, on the calibration rows and, with \code{ynew}, on new
-rows.
+slope) is returned, on the calibration rows and, with \code{ynew}, on new rows.
 }
 \section{Notation}{
 
@@ -165,8 +163,7 @@ s}{log s} and \eqn{\log(1 - s)}{log(1 - s)}; isotonic regression only
 that it is non-decreasing in the score, but it needs more rows and
 gives ties (steps). Recalibration does not change how well the score
 ranks cases (the AUC) except through ties made by isotonic steps. It
-is not done by group: fit one map per group to calibrate within
-groups.
+is not done by group: fit one map per group to calibrate within groups.
 }
 
 \examples{

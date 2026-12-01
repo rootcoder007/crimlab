@@ -111,8 +111,7 @@
 #' Errors: an argument not numeric or not finite, `lam` below 0, `mu` or
 #' `pat` not positive, `c` not a whole number from 1, `t` not one number
 #' from 0, lengths that do not recycle to a common length, and (without
-#' `pat`) a period whose load is not below its servers, named by its
-#' number.
+#' `pat`) a period whose load is not below its servers, named by its number.
 #'
 #' @param lam The arrival rate of each period: numbers from 0 (calls per
 #'   unit of time).

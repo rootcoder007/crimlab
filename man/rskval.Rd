@@ -38,8 +38,7 @@ both present; \code{NULL} when \code{time}, \code{event} and \code{at} give it.}
 
 \item{grp}{\code{NULL} or the group of each case: labels.}
 
-\item{w}{\code{NULL} or the number of cases each row stands for: positive
-numbers.}
+\item{w}{\code{NULL} or the number of cases each row stands for: positive numbers.}
 
 \item{score2}{\code{NULL} or a second score of the same cases, compared
 with \code{score} by the paired test.}
@@ -200,8 +199,7 @@ sums are taken over the sorted distinct scores with cumulative
 counts, in order \eqn{N \log N}{N log N} (the midrank identity of
 Sun and Xu 2014); no matrix of pairs is formed. The area does not
 depend on the base rate, and it is not a measure of fairness by
-itself: groups can have equal areas and unequal error rates at any
-cut.
+itself: groups can have equal areas and unequal error rates at any cut.
 }
 
 \section{Brier score}{
@@ -319,8 +317,7 @@ Fazel et al. (2016) did. The cases kept are not a random sample:
 every early event is kept while early censored cases, most of whom
 would have had no event, are not, so the outcome rate is too high and
 the calibration measures are biased towards "predicts too little";
-the area is affected less. The variances are those of the cases
-kept.
+the area is affected less. The variances are those of the cases kept.
 
 \code{cens = "ipcw"} (the default) weights each case with a known outcome
 by the inverse of its probability of not being censored first (Graf
@@ -400,8 +397,7 @@ same score is the pattern Obermeyer et al. found: at equal risk
 scores one group was sicker. The comparison holds the score fixed,
 not the cases: it does not say why the measures differ, and a measure
 recorded with the same bias as the label repeats it. With weights
-from a horizon (\code{cens = "ipcw"}) the standard errors are \code{NA} as
-above.
+from a horizon (\code{cens = "ipcw"}) the standard errors are \code{NA} as above.
 }
 
 \section{Assumptions and limits}{

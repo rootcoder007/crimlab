@@ -140,8 +140,7 @@
 #' is a multinomial draw of the cells from R's generator at `seed`
 #' (restored afterwards). Nothing is iterated. The intervals assume the
 #' cases are independent draws and the forecasts fixed (see Setting);
-#' with clustered cases (several per person or officer) they are too
-#' narrow.
+#' with clustered cases (several per person or officer) they are too narrow.
 #'
 #' @section Conventions:
 #' Missing values are refused. Classes are the union of the values of `y`
@@ -167,8 +166,7 @@
 #' @param y The actual class of each case: numbers, text, a factor or
 #'   `TRUE`/`FALSE`, no missing values.
 #' @param pred The class forecast for each case, in the labels of `y`.
-#' @param grp `NULL`, or the group of each case: labels, no missing
-#'   values.
+#' @param grp `NULL`, or the group of each case: labels, no missing values.
 #' @param loss `NULL` for the 0-1 loss, or a K x K matrix: entry
 #'   `[a, b]` the loss of forecasting class `b` for a case of class `a`,
 #'   non-negative, 0 on the diagonal.
@@ -494,8 +492,7 @@ print.cnftab <- function(x, digits = 4, ...) {
 }
 
 #' One group's tables for cnftab(): cls, pair and sum, with Wilson limits
-#' (bt NULL) or percentile limits from the replicates bt (statistics by
-#' row).
+#' (bt NULL) or percentile limits from the replicates bt (statistics by row).
 #' @noRd
 .rkcnf1 <- function(n, l, z, lev, g, bt) {
   k <- nrow(n)

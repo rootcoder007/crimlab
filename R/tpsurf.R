@@ -4,8 +4,7 @@
 #' plane (rates at area centroids, say) and evaluates it on a grid over
 #' their box: a smooth surface that passes through the values when `lam`
 #' is 0 and is smoothed towards a plane as `lam` grows. It complements
-#' [kdsurf()], which smooths the points themselves rather than values at
-#' them.
+#' [kdsurf()], which smooths the points themselves rather than values at them.
 #'
 #' @details With points \eqn{s_i = (x_i, y_i)} and values \eqn{z_i},
 #'   \eqn{i = 1, \dots, n}{i = 1, ..., n}, the surface is
@@ -33,8 +32,7 @@
 #'   Errors: `x`, `y` and `z` not finite numbers of one length, or fewer
 #'   than three points; more than 4000 points; points that all lie on one
 #'   line (the plane is not determined); with `lam = 0`, points that repeat
-#'   (the system is singular); `lam` below 0; `nx` or `ny` outside 2 to
-#'   1000.
+#'   (the system is singular); `lam` below 0; `nx` or `ny` outside 2 to 1000.
 #'
 #' \strong{Notation.} As above: \eqn{K_{ij} = \phi(\lVert s_i - s_j
 #' \rVert)}{K_ij = phi(|s_i - s_j|)}, \eqn{T} the \eqn{n \times 3}{n x 3}
@@ -42,8 +40,7 @@
 #'
 #' \strong{Algorithm.} The \eqn{(n + 3) \times (n + 3)}{(n + 3) x (n +
 #' 3)} linear system is solved directly (\eqn{O(n^3)}); the surface is
-#' evaluated at each of the `nx` by `ny` grid points over the box of the
-#' points.
+#' evaluated at each of the `nx` by `ny` grid points over the box of the points.
 #'
 #' \strong{Assumptions.} A smooth surface; `lam` is chosen by the user
 #' (no cross-validation), the values are taken as exact when `lam = 0`,

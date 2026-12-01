@@ -103,8 +103,7 @@
 #' parallel slopes; the standard errors and tests are large-sample (Wald
 #' and likelihood ratio), poor with sparse outcome levels. Under
 #' `"cum"` with free slopes the model is valid only where the fitted
-#' probabilities are positive, which is checked at the data and nowhere
-#' else.
+#' probabilities are positive, which is checked at the data and nowhere else.
 #'
 #' @param y The name of the ordered outcome column: an ordered factor or a
 #'   factor (its levels in order), numbers (in increasing order) or text

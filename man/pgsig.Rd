@@ -9,8 +9,7 @@
 \alias{lagrprt}
 \alias{print.advdif2d}
 \alias{print.lagrprt}
-\title{Atmospheric dispersion: sigmas, plume rise, plume, puff, grid and
-particles}
+\title{Atmospheric dispersion: sigmas, plume rise, plume, puff, grid and particles}
 \usage{
 pgsig(x, stab = "D", set = "rural")
 
@@ -81,8 +80,7 @@ the defaults are 0.020 (E) and 0.035 (F).}
 or a vector of x, y, z triples.}
 
 \item{mixh}{Mixing-lid height in metres, or \code{NULL} (the default) for
-no lid. Under a lid the plume is reflected between the ground and the
-lid.}
+no lid. Under a lid the plume is reflected between the ground and the lid.}
 
 \item{nimg}{Whole number, default 3: the number of lid image pairs (0 to
 1,000). The terms decay quickly; a few are enough.}
@@ -161,8 +159,7 @@ and spread by diffusion, step by step;
 particles.
 }
 They are screening models with textbook assumptions (flat terrain,
-steady uniform wind, no chemistry or deposition), not regulatory model
-runs.
+steady uniform wind, no chemistry or deposition), not regulatory model runs.
 
 In criminology these models serve environmental criminology in its two
 established senses. In the first, pollution is itself the harm or the
@@ -409,8 +406,7 @@ Estimates}. Publication AP-26. Cincinnati: US Environmental Protection
 Agency.
 
 Seinfeld, J. H. and Pandis, S. N. (2016). \emph{Atmospheric Chemistry
-and Physics: From Air Pollution to Climate Change}, 3rd ed. Hoboken:
-Wiley.
+and Physics: From Air Pollution to Climate Change}, 3rd ed. Hoboken: Wiley.
 
 Thomson, D. J. (1987). Criteria for the selection of stochastic models
 of particle trajectories in turbulent flows. \emph{Journal of Fluid

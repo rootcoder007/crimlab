@@ -163,8 +163,7 @@ The paper gives none. With \code{nboot} above 0 (an addition, not in the
 paper) the decision-makers (\code{dm}) are resampled within cells as in
 \code{\link[=cntrct]{cntrct()}}, bins, budgets and the rule recomputed, and \code{lo} and \code{hi}
 are percentile limits of \code{crel} (or \code{crule}); \code{rlo} and \code{rhi} of
-\code{rcrime}. The imputation model is held fixed: its own error is not
-counted.
+\code{rcrime}. The imputation model is held fixed: its own error is not counted.
 }
 
 \section{Algorithm}{

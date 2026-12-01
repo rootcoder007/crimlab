@@ -32,8 +32,7 @@
 #'   \item{trfgr}{The volumes by year of each station (at most six) with the
 #'     fitted log-linear trend.}
 #'   \item{crtrt}{Each site's rate against its exposure, the critical rate
-#'     of its population as a curve over the exposure, flagged sites
-#'     filled.}
+#'     of its population as a curve over the exposure, flagged sites filled.}
 #'   \item{ebsafe}{By site, the collisions expected after without treatment
 #'     and those observed (with `after`), or the empirical Bayes estimate,
 #'     the observed and the predicted counts.}

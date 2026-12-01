@@ -90,8 +90,7 @@ to the base-graphics call.}
 \item{pal}{\code{NULL} (the session palette, see \code{\link[=plotopt]{plotopt()}}) or a palette
 name for \code{\link[=blpal]{blpal()}}.}
 
-\item{terms}{\code{NULL} (every coefficient) or the names of the terms to
-draw.}
+\item{terms}{\code{NULL} (every coefficient) or the names of the terms to draw.}
 }
 \value{
 An object of class \code{ppmlfe}, a list: \code{coef}, a data frame with
@@ -177,8 +176,7 @@ converges slowly towards the boundary). Correia, Guimaraes and Zylkin
 which always restores existence, by the iterative rectifier ("ir") and
 other methods of Correia, Guimaraes and Zylkin (2019); their 2020 paper
 names these methods but does not state them, so they are not built.
-Neither Bondy, Roth and Sager nor Herrnstadt and others discuss
-separation.
+Neither Bondy, Roth and Sager nor Herrnstadt and others discuss separation.
 
 The mechanism. Laboratory and field studies in psychology report that
 polluted air raises anxiety and unethical behaviour (Lu et al. 2018),

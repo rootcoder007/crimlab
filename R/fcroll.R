@@ -32,8 +32,7 @@
 #' mean scaled absolute error \eqn{\overline{|e| / d_T}}{mean(|e| / d_T)}
 #' with \eqn{d_T} the mean absolute seasonal difference of the series up to
 #' \eqn{T} (the MASE scale of [fcacc()] at each origin; \eqn{d_T = 0}
-#' leaves that origin out of `mase`). `all` gives the same over all
-#' horizons.
+#' leaves that origin out of `mase`). `all` gives the same over all horizons.
 #'
 #' @section Assumptions:
 #' The scores describe this series over this period; they are averages

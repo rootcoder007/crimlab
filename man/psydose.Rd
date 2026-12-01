@@ -43,8 +43,7 @@ their simulation found to approximate the exposure of 0.3 mg/kg
 (Brown et al. 2017).
 \item Psilocybin 20 and 30 mg/70 kg (weight-adjusted), and about 25 mg
 fixed, in ten studies of 288 participants, where body weight (49 to
-113 kg) did not change the subjective effects (Garcia-Romeu et al.
-2021).
+113 kg) did not change the subjective effects (Garcia-Romeu et al. 2021).
 \item Psilocybin 15, 25 and 30 mg fixed (Holze et al. 2023).
 \item LSD 25, 50, 100 and 200 \eqn{\mu}{mu}g by mouth (Holze et al. 2021) and
 100 and 200 \eqn{\mu}{mu}g (Dolder et al. 2017).

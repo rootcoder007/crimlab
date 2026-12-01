@@ -72,8 +72,7 @@ incident location times windows \verb{[s, s + tw)} that start at each
 distinct incident time. A cylinder holding \eqn{c} incidents, of
 \eqn{n_C} in its circle (at any time) and \eqn{n_W} in its window
 (anywhere), of \eqn{n} in all, expects \eqn{e = n_C n_W / n} when
-place and time are independent, and scores the Poisson log-likelihood
-ratio
+place and time are independent, and scores the Poisson log-likelihood ratio
 \deqn{\mathrm{LLR} = c \log\frac{c}{e} + (n - c) \log\frac{n - c}{n -
 e} \quad (c > e), \qquad 0 \text{ otherwise}}{LLR = c log(c / e) + (n
 - c) log((n - c) / (n - e)) for c > e, 0 otherwise}
@@ -112,8 +111,7 @@ among the locations, each rescanned for its largest ratio.
 Under the null, place and time are independent (the space-time
 interaction is what is tested); the circles and windows are the only
 shapes searched; the test conditions on the observed margins, so a
-change of the population at risk in both space and time can mimic a
-cluster.
+change of the population at risk in both space and time can mimic a cluster.
 }
 
 \examples{

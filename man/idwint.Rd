@@ -65,8 +65,7 @@ mean. With \eqn{N_t} those monitors of target \eqn{t},
 \eqn{d_{tm}}{d_tm} their distances (planar, or great-circle on a
 sphere of radius 6371.0088 km) and \eqn{v_m} their values,
 \deqn{\hat v_t = \frac{\sum_{m \in N_t} d_{tm}^{-p}\, v_m}{\sum_{m \in
-  N_t} d_{tm}^{-p}}.}{v_t = sum_N d_tm^-p v_m / sum_N d_tm^-p.}
-Monitors
+  N_t} d_{tm}^{-p}}.}{v_t = sum_N d_tm^-p v_m / sum_N d_tm^-p.} Monitors
 with a missing value are left out. A target with no monitor within
 \code{rad} is \code{NA}. With \code{zone}, the zonal mean is the mean of the zone's
 targets that have a value: with targets on a regular grid, the mean of

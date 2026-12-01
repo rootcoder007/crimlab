@@ -21,8 +21,7 @@ mcnnm(
 \method{print}{mcnnm}(x, ...)
 }
 \arguments{
-\item{y}{The outcome of each row (one row per unit and time),
-numbers.}
+\item{y}{The outcome of each row (one row per unit and time), numbers.}
 
 \item{unit}{The unit of each row: labels.}
 
@@ -68,8 +67,7 @@ and time effects fitted to the untreated cells, with the nuclear norm
 of the low-rank part penalised (the MC-NNM estimator of Athey,
 Bayati, Doudchenko, Imbens and Khosravi 2021). Any pattern of
 treatment is allowed (staggered or switching on and off); the penalty
-is chosen by cross-validation over held-out untreated cells unless
-given.
+is chosen by cross-validation over held-out untreated cells unless given.
 }
 \details{
 It gives no standard error or interval (the paper gives none for the

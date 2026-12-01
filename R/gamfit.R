@@ -6,8 +6,7 @@
 #' chosen by generalised cross-validation, for a numeric, binary or count
 #' outcome. Returns the effective degrees of freedom of each smooth and
 #' their standard errors, and plots the smooths with their bands (Berk
-#' 2016, ch. 2; Hastie et al. 2009, ch. 9; James et al. 2021, ch.
-#' 7).
+#' 2016, ch. 2; Hastie et al. 2009, ch. 9; James et al. 2021, ch. 7).
 #'
 #' @param x The predictors: a numeric matrix (or data frame of numeric
 #'   columns) of at least two rows, no missing values; every column gets
@@ -84,8 +83,7 @@
 #' linear or categorical terms, tensor-product smooths, REML, other
 #' families, shrinkage of whole smooths to zero. `mgcv::gam(y ~ s(x1, bs
 #' = "ps", k = nseg + 3) + ..., method = "GCV.Cp")` fits the same model;
-#' its optimiser and its centring differ, so smooths agree closely, not
-#' exactly.
+#' its optimiser and its centring differ, so smooths agree closely, not exactly.
 #' @return An object of class `gamfit`, a list: `coef`; `fitted` and
 #'   `eta` (response and link scales); `edf`, the degrees of freedom of
 #'   the intercept and each smooth; `lambda`; `gcv`; `dev`; `phi`;
@@ -263,8 +261,7 @@ plot.gamfit <- function(x, main = NULL, col = NULL, pal = NULL, ...) {
   Z
 }
 
-#' The outcome of gamfit(): n numbers, 0 or 1 for binomial, counts for
-#' Poisson.
+#' The outcome of gamfit(): n numbers, 0 or 1 for binomial, counts for Poisson.
 #' @noRd
 .gamy <- function(y, fam, n, fn) {
   y <- as.numeric(.cknum(y, "y", fn, scalar = FALSE))

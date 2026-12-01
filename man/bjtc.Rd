@@ -40,8 +40,7 @@ sums of the matrix and products, closed form. Assumptions: the
 offender behaves like the solved offenders of the matrix, and the
 surface and the matrix are independent pieces of evidence (their
 product treats them so). The matrix describes past
-solved offences and inherits their
-selection.
+solved offences and inherits their selection.
 }
 \examples{
 od <- matrix(c(5, 1, 0, 2, 4, 1, 0, 1, 6), 3)

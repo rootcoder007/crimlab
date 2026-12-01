@@ -120,8 +120,7 @@ print.hypq <- function(x, ...) {
 #' \eqn{c = 1/2} in straight lines and \eqn{\sqrt{2 \pi} / 4 \approx
 #' 0.627}{sqrt(2 pi) / 4, about 0.627} on a rectangular street grid.
 #' The mean travel time is \eqn{D} over `speed`. Quadrupling the units
-#' halves the distance and scaling area and units together leaves it
-#' unchanged
+#' halves the distance and scaling area and units together leaves it unchanged
 #' (`proof("sqrtlw")`). The busy share can come from [hypq()]'s workloads.
 #'
 #' @section Setting and notation:
@@ -137,8 +136,7 @@ print.hypq <- function(x, ...) {
 #' region and the calls fall independently of it; edge effects, road
 #' networks and stations are ignored.
 #'
-#' @param area The area served: one positive number (squared distance
-#'   units).
+#' @param area The area served: one positive number (squared distance units).
 #' @param units The units deployed: one positive number.
 #' @param busy The share of units busy: one number from 0, below 1. Default `0`.
 #' @param metric `"euclid"` (straight lines) or `"grid"` (right-angle

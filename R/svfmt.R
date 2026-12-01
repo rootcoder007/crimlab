@@ -70,8 +70,7 @@ summary.tsfit <- function(object, ...) summary.svfit(object, ...)
   sprintf("%d %s", length(v), if (is.character(v)) "strings" else "values")
 }
 
-#' print a result: the lines its format method gives, then the result,
-#' invisibly
+#' print a result: the lines its format method gives, then the result, invisibly
 #' @noRd
 .prfmt <- function(x, ...) {
   cat(format(x, ...), sep = "\n")

@@ -27,8 +27,7 @@ sdbsim(
 \arguments{
 \item{n}{The side of the grid: one whole number from 3 (at most 2000).}
 
-\item{steps}{The number of steps: one whole number from 0 to 67108864
-(2^26).}
+\item{steps}{The number of steps: one whole number from 0 to 67108864 (2^26).}
 
 \item{mode}{\code{"agent"} or \code{"pde"} (default \code{"agent"}).}
 
@@ -51,8 +50,7 @@ or 0.01 (\code{"pde"}).}
 
 \item{b, rho}{\code{NULL} or \code{n} by \code{n} matrices of numbers from 0: the
 starting attractiveness (0 by default) and offenders (\code{"agent"}:
-whole numbers, none by default; \code{"pde"}: a density, \code{gam / a0} by
-default).}
+whole numbers, none by default; \code{"pde"}: a density, \code{gam / a0} by default).}
 
 \item{dx, dif, eps, z}{The grid spacing, the offenders' diffusion, the
 rise of \code{b} per unit of crime and the lattice's neighbour count of
@@ -130,8 +128,7 @@ Started at the uniform steady state \code{\link[=sdbthr]{sdbthr()}} gives, the \
 model stays there; started near it, a mode grows or dies at the rate
 \code{\link[=sdbthr]{sdbthr()}} predicts for its wavenumber. Without offenders the
 attractiveness only decays: each step multiplies its largest value by
-at most \verb{1 - omega dt} (\code{proof("sdbsim")}) and its mean by exactly
-that.
+at most \verb{1 - omega dt} (\code{proof("sdbsim")}) and its mean by exactly that.
 }
 \examples{
 s <- sdbsim(20, 50, a0 = 1 / 30, omega = 1 / 15, eta = 0.03,

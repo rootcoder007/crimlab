@@ -72,8 +72,7 @@ on anything else about the case; the recorded rates are taken as
 exact (no sampling error).
 
 Errors: a recorded rate outside 0 to 1 or missing, a box with an end
-below 0 or its ends reversed, upper ends of \code{a} and \code{b} adding to 1 or
-more.
+below 0 or its ends reversed, upper ends of \code{a} and \code{b} adding to 1 or more.
 
 Berk (2019, sec. 6.2) reports the claim that counts of prior arrests are
 inflated by over-policing, one source of such recording error, and treats

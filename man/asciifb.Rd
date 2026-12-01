@@ -24,8 +24,7 @@ Returns \code{x} unchanged when it is valid UTF-8 (so an accented name is
 kept), and transliterates to plain ASCII with \code{\link[=toascii]{toascii()}} only the
 elements that are not valid UTF-8 (an encoding error), or every element
 when \code{force = TRUE} (for an ASCII-only destination). Names keep their
-accents wherever UTF-8 is supported and degrade gracefully where it is
-not.
+accents wherever UTF-8 is supported and degrade gracefully where it is not.
 }
 \details{
 Each element is tested on its bytes with \code{\link[=validUTF8]{validUTF8()}}, so the outcome

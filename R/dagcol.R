@@ -14,8 +14,7 @@
 #'   nodes are numbered in order of first appearance, each edge's `from`
 #'   and then its `to`, and the colliders listed by `c` in that order and,
 #'   within it, by the pair of causes in that order. The compiled kernel
-#'   refuses a graph with a cycle (Kahn's algorithm), a self-loop
-#'   included.
+#'   refuses a graph with a cycle (Kahn's algorithm), a self-loop included.
 #'
 #' @section Setting and notation:
 #'   A directed graph \eqn{G = (V, E)}{G = (V, E)} on the nodes
@@ -103,8 +102,7 @@
 #'   are adjacent); `nodes`, the labels in order; `nedge`, the edges once
 #'   repeats are merged; and `query`, `NULL` or for `triple` the logical
 #'   values `collider` and `shielded`. With `x`, `y` and `adj` also
-#'   `valid`, `open` and `desc`; with `find`, `sets`, a list of label
-#'   vectors.
+#'   `valid`, `open` and `desc`; with `find`, `sets`, a list of label vectors.
 #' @references Pearl, J. (2009). *Causality: Models, Reasoning, and
 #'   Inference* (2nd ed.). Cambridge: Cambridge University Press.
 #'   \doi{10.1017/CBO9780511803161}
@@ -116,8 +114,7 @@
 #'   \doi{10.1145/3501714.3501732}
 #'
 #'   Hernan, M. A. and Robins, J. M. (2020). *Causal Inference: What If*.
-#'   Boca Raton: Chapman and Hall/CRC.
-#'   <https://miguelhernan.org/whatifbook>
+#'   Boca Raton: Chapman and Hall/CRC. <https://miguelhernan.org/whatifbook>
 #'
 #'   Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine
 #'   Learning: Limitations and Opportunities*. MIT Press.

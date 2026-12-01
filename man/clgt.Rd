@@ -7,8 +7,7 @@
 clgt(data, y, x, case, level = 0.95, tol = 1e-10, maxit = 100)
 }
 \arguments{
-\item{data}{A data frame in long form: one row per case and
-alternative.}
+\item{data}{A data frame in long form: one row per case and alternative.}
 
 \item{y}{The name of the column that is 1 for the chosen alternative,
 0 otherwise.}
@@ -50,8 +49,7 @@ x_nj' b + e_nj} and independent type I extreme value errors,
 (Train 2009, ch. 3). There is no intercept: a term constant over the
 alternatives of every case cancels and is refused. \code{or} is
 \eqn{e^{\beta_j}}{exp(b_j)}, the factor by which the odds of choosing an
-alternative change when its attribute is one unit higher, the others
-fixed.
+alternative change when its attribute is one unit higher, the others fixed.
 }
 
 \section{Estimator and variance}{

@@ -22,8 +22,7 @@ by a row of \code{NA} (rows of \code{NA} at the start or end are ignored). Names
 when given, label the areas.}
 
 \item{v}{A numeric matrix (or a data frame of numeric columns), one row
-per area and one column per period; the column names label the
-periods.}
+per area and one column per period; the column names label the periods.}
 
 \item{brk}{The number of classes (a whole number from 1 to 9), or the
 breaks themselves (increasing numbers covering the finite values of

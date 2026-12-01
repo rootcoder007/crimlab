@@ -79,8 +79,7 @@ P-spline (B-splines with a difference penalty), the smoothness of each
 chosen by generalised cross-validation, for a numeric, binary or count
 outcome. Returns the effective degrees of freedom of each smooth and
 their standard errors, and plots the smooths with their bands (Berk
-2016, ch. 2; Hastie et al. 2009, ch. 9; James et al. 2021, ch.
-7).
+2016, ch. 2; Hastie et al. 2009, ch. 9; James et al. 2021, ch. 7).
 }
 \section{Model and penalty}{
 
@@ -143,8 +142,7 @@ values, a binary outcome separated by the smooths, and singular
 systems are refused or end at the bounds of \eqn{\lambda}{lambda}. Not done:
 linear or categorical terms, tensor-product smooths, REML, other
 families, shrinkage of whole smooths to zero. \code{mgcv::gam(y ~ s(x1, bs = "ps", k = nseg + 3) + ..., method = "GCV.Cp")} fits the same model;
-its optimiser and its centring differ, so smooths agree closely, not
-exactly.
+its optimiser and its centring differ, so smooths agree closely, not exactly.
 }
 
 \examples{

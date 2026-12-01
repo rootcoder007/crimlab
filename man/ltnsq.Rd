@@ -153,6 +153,5 @@ Observational Studies using R}, ch. 5. Chapman and Hall/CRC.
 \doi{10.1201/9781003033691}
 }
 \seealso{
-\code{\link[=rndalc]{rndalc()}} for randomisation lists; \code{\link[=fct2k]{fct2k()}} for factorial
-designs.
+\code{\link[=rndalc]{rndalc()}} for randomisation lists; \code{\link[=fct2k]{fct2k()}} for factorial designs.
 }

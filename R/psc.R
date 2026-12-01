@@ -46,8 +46,7 @@
 #'   `credit` and, with `sentence`, `sentence` and `remain` (the days left
 #'   to serve).
 #' @references
-#'   Criminal Code, R.S.C. 1985, c. C-46, s. 719(3), (3.1), (3.2) and
-#'   (3.3).
+#'   Criminal Code, R.S.C. 1985, c. C-46, s. 719(3), (3.1), (3.2) and (3.3).
 #'
 #'   R. v. Summers, 2014 SCC 26, \[2014\] 1 S.C.R. 575.
 #' @examples

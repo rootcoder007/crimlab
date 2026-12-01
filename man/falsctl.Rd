@@ -50,8 +50,7 @@ strictly between 0 and 1. Default \code{0.05}.}
 and 1. Default 0.95.}
 
 \item{seed}{\code{NULL} (drawn from R's generator, so \code{\link[=set.seed]{set.seed()}} fixes it)
-or a whole number from 0 to 2147483647; not used without
-permutations.}
+or a whole number from 0 to 2147483647; not used without permutations.}
 
 \item{...}{Not used by \code{print()}.}
 }

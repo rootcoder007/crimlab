@@ -43,8 +43,7 @@ observed summary and the matrix of simulated summaries returning one
 distance per row.}
 
 \item{seed}{\code{NULL} (the session's stream, which is then left where the
-draws end), or a seed for R's generator (the caller's stream is
-restored).}
+draws end), or a seed for R's generator (the caller's stream is restored).}
 }
 \value{
 A list: \code{bf} and \code{rr} at the tolerance, \code{tol}, \code{acc} (named

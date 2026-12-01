@@ -34,8 +34,7 @@ labels), numbers for \code{"reg"}.}
 \item{n}{\code{NULL}, or for \code{"plug"} the people of each row, \code{y} then
 counting the outcomes equal to 1 (from 0 to \code{n}).}
 
-\item{ref}{The reference group: \code{NULL} for the first, a label or a
-position.}
+\item{ref}{The reference group: \code{NULL} for the first, a label or a position.}
 
 \item{mval}{\code{NULL} or mediator values for the controlled direct
 effects: by default every level for \code{"plug"}, none for \code{"reg"}.}
@@ -188,8 +187,7 @@ two-sided normal p-value for the hypothesis that the effect is 0
 (asymptotic). With \code{nboot} \eqn{> 0}: for \code{"plug"} each replicate draws
 \eqn{N} people with replacement (multinomial weights; whole weights
 needed), for \code{"reg"} cases with replacement; standard errors are the
-replicates' standard deviation and intervals their percentile
-intervals.
+replicates' standard deviation and intervals their percentile intervals.
 }
 
 \section{Algorithm}{
@@ -250,8 +248,7 @@ r$eff[1:6, ]
 }
 \references{
 Pearl, J. (2001). Direct and indirect effects. \emph{Proceedings
-of the 17th Conference on Uncertainty in Artificial Intelligence},
-411-420.
+of the 17th Conference on Uncertainty in Artificial Intelligence}, 411-420.
 
 VanderWeele, T. J. (2015). \emph{Explanation in Causal Inference: Methods
 for Mediation and Interaction}. New York: Oxford University Press.

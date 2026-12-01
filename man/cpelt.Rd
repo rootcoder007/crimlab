@@ -87,8 +87,7 @@ F(t)} (valid because adding a change never raises this cost). Exact;
 Independent errors of constant variance around the segment means.
 Autocorrelated or overdispersed counts produce too many changes:
 raise \code{pen} or give \code{s2} from a model of the noise. The penalty sets
-the number of changes; no test or interval for the change places is
-given.
+the number of changes; no test or interval for the change places is given.
 }
 
 \section{Relation to other software}{

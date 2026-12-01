@@ -46,8 +46,7 @@
 #' @section Assumptions:
 #' First-come first-served, no abandonment, servers identical; arrival
 #' times in the order given must not decrease (refused otherwise: sort the
-#' log first). No probability law is assumed: the results describe the
-#' log.
+#' log first). No probability law is assumed: the results describe the log.
 #'
 #' @section Relation to other software:
 #' Reproduces Shortle et al. (2018) Table 1.6 and the sample measures

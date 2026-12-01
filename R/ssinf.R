@@ -9,8 +9,7 @@
 #' are too narrow and too often significant. On held-out rows they keep
 #' their stated level for the coefficients of the chosen model, because
 #' those rows took no part in choosing it. The naive intervals (the
-#' chosen model refitted on all rows) are returned beside them for
-#' comparison.
+#' chosen model refitted on all rows) are returned beside them for comparison.
 #'
 #' @section Setting and procedure:
 #' Rows \eqn{i = 1, \dots, n}{i = 1, ..., n}, predictors \eqn{x_{ij}}, \eqn{j =

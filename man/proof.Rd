@@ -16,8 +16,7 @@ A data frame of three character columns, one row per theorem,
 in the order of the package's table (not of \code{fn}): \code{fn} (the
 function), \code{theorem} (the theorem's full Lean name, such as
 \code{Crimlab.Veil.share_sign}) and \code{file} (the Lean source, as
-\code{lean/Veil.lean}; \code{system.file(file, package = "crimlab")} gives its
-path).
+\code{lean/Veil.lean}; \code{system.file(file, package = "crimlab")} gives its path).
 }
 \description{
 Names the 'Lean' theorem each function rests on. The theorems ship with

@@ -11,8 +11,7 @@ plotevgrid(x, ..., main = NULL, col = NULL, pal = NULL)
 
 \item{...}{Passed to the base-graphics call that draws each panel;
 \code{style = "stata"} draws hollow points joined by a line with dashed
-intervals, in place of open points before adoption and filled ones
-after.}
+intervals, in place of open points before adoption and filled ones after.}
 
 \item{main}{\code{NULL} or one string, an overall title.}
 

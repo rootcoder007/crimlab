@@ -64,8 +64,7 @@
 #'   of officers prejudiced against every group alike is not detected. The
 #'   paper's p-values come from the normal and chi-square distributions,
 #'   as here; its resampling (Section 2.2) that balances the officers'
-#'   assignment across stations needs data on single officers and is not
-#'   done.
+#'   assignment across stations needs data on single officers and is not done.
 #'
 #' With `fit = "bayes"` the threshold test is fitted as the papers fit it,
 #' by Bayesian inference. The signal distributions are those above, with
@@ -141,8 +140,7 @@
 #' @param grp The group of the people stopped: labels, two groups at least,
 #'   each with searches.
 #' @param area `NULL` (default; one area, with which the threshold model
-#'   is not identified) or the area (department, precinct) of each row:
-#'   labels.
+#'   is not identified) or the area (department, precinct) of each row: labels.
 #' @param off `NULL` (default; no rank-order tests) or the group of the
 #'   officers of each row: labels, two groups at least.
 #' @param rank `"pair"` or `"joint"`: the rank-order test by pairs of officer

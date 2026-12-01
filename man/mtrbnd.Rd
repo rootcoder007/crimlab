@@ -39,12 +39,10 @@ narrow it with two assumptions about ordered treatments:
 \item monotone treatment response (MTR): each person's outcome does not fall
 as the sentence gets harsher (code \code{y} so that this holds); then
 those who got a milder sentence \code{u < t} would have at least their
-observed outcome under \code{t}, and those who got a harsher one at most
-theirs;
+observed outcome under \code{t}, and those who got a harsher one at most theirs;
 \item monotone treatment selection (MTS): those who received harsher
 sentences would, on average, have had outcomes at least as high under
-any one sentence (the courts sentence higher-risk people more
-harshly).
+any one sentence (the courts sentence higher-risk people more harshly).
 }
 
 With \eqn{P(u)} the (weighted) share and \eqn{m(u)} the mean outcome of

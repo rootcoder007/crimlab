@@ -56,8 +56,7 @@ density per group (a ridgeline plot); \code{plotcdfs()} overlays the
 empirical distribution functions; \code{plotvln()} draws a violin per group
 with its median and quartiles; \code{plothex()} counts two variables in
 hexagonal bins, shaded by count; \code{plotgain()} overlays the
-concentration (Lorenz) curves of the groups with their Gini
-coefficients.
+concentration (Lorenz) curves of the groups with their Gini coefficients.
 }
 \details{
 The ridgelines and violins draw the kernel density estimate of
@@ -69,8 +68,7 @@ bumps, some of them noise. The distribution functions are the
 empirical \eqn{\hat F(x) = \#\{i : x_i \le x\} / n}{F(x) = #{i : x_i <=
 x} / n}: the share of values at or below \eqn{x}. Hexagonal binning
 (Carr et al. 1987) counts the points in each cell of a hexagonal grid,
-which shows where points pile up when a scatter plot would be a solid
-blot.
+which shows where points pile up when a scatter plot would be a solid blot.
 
 Notation: values \eqn{x_i} in groups \eqn{g} (in order of first
 appearance; values that are not finite left out). Algorithm: the

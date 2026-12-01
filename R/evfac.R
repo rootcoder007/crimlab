@@ -25,8 +25,7 @@
 #' factor). The null hypothesis \eqn{H_0} is the same for every factor;
 #' under \eqn{H_0} the factors' P-values are independent (exactly for
 #' partial ranks in a randomised block design, Rosenbaum 2020, sec. 20.2.4;
-#' the bounds of a sensitivity analysis combine as if independent, Prop.
-#' 20.2).
+#' the bounds of a sensitivity analysis combine as if independent, Prop. 20.2).
 #'
 #' @section Combination:
 #' With \eqn{\tau}{tau} = `trunc`, \eqn{W = \prod_{k: p_k \le \tau}
@@ -86,8 +85,7 @@
 #' chosen after seeing several tests, or tests sharing a bias, are not
 #' evidence factors and the combined P-value then means nothing. A small
 #' combined P-value says that biases of the sizes given in every factor
-#' together do not explain the association; it does not measure the
-#' effect.
+#' together do not explain the association; it does not measure the effect.
 #'
 #' Reproduces Rosenbaum (2020) section 20.2.4 (Fisher's method on
 #' 1.134e-8 and 0.00174 gives 5.07e-10; the tannery moments 60, 20 and

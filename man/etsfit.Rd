@@ -151,8 +151,7 @@ drawn from the package generator (\code{\link[=cunif]{cunif()}}, from \code{seed
 Independent Gaussian innovations of constant variance (relative to the
 level for multiplicative errors); a stable season of known length.
 The information criteria compare models fitted to the same data; the
-choice is a point estimate and its uncertainty is not in the
-intervals.
+choice is a point estimate and its uncertainty is not in the intervals.
 }
 
 \section{Relation to other software}{

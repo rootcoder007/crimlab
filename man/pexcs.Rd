@@ -15,8 +15,7 @@ pexcs(x, n, grp = NULL, pstar = NULL, lim = 0.9, site = NULL)
 each site: labels.}
 
 \item{pstar}{\code{NULL} (the threshold proportion of each population, eq.
-4-19), or one number in (0, 1), or one per population named by its
-label.}
+4-19), or one number in (0, 1), or one per population named by its label.}
 
 \item{lim}{The limiting probability of the excess proportion. Default 0.9.}
 

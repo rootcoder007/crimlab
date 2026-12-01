@@ -41,8 +41,7 @@
 #'   last released value; `eta`.
 #' @references Blum, A. and Hardt, M. (2015). The Ladder: a reliable
 #'   leaderboard for machine learning competitions. *Proceedings of the
-#'   32nd International Conference on Machine Learning*, PMLR 37,
-#'   1006-1014.
+#'   32nd International Conference on Machine Learning*, PMLR 37, 1006-1014.
 #'
 #'   Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and
 #'   Machine Learning: Limitations and Opportunities*. MIT Press.

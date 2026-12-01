@@ -84,8 +84,7 @@
 #'   time), a message saying why and an invisible `NULL` (no error).
 #' @references
 #'   Federal Bureau of Investigation. *Crime Data Explorer*, and its API
-#'   documentation (the "API" page of the Explorer).
-#'   <https://cde.ucr.cjis.gov/>
+#'   documentation (the "API" page of the Explorer). <https://cde.ucr.cjis.gov/>
 #'
 #'   api.data.gov. *Developer Manual*.
 #'   <https://api.data.gov/docs/developer-manual/>
@@ -561,8 +560,7 @@ nibjn <- function(tabs, unit = c("offense", "incident", "victim")) {
 }
 
 #' The victim unit: a row per victim-offense pair with the victim's and the
-#' offense's columns; attribute miss: pairs without offense, without
-#' victim.
+#' offense's columns; attribute miss: pairs without offense, without victim.
 #' @noRd
 .nbvic <- function(off, t, o, fn) {
   vo <- t[["victim_offense"]]

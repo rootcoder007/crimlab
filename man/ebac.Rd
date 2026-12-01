@@ -96,8 +96,7 @@ Errors: an argument that is not numeric; a negative \code{drinks} or
 factor that is not positive too: a weight and height no person has);
 \code{beta} not one number
 from 0; \code{grams} not one positive number; a \code{sex} other than \code{"male"}
-or \code{"female"}; arguments of different lengths (a length of 1 is
-repeated).
+or \code{"female"}; arguments of different lengths (a length of 1 is repeated).
 }
 \section{Setting and notation}{
 
@@ -132,8 +131,7 @@ ignores the absorption phase (the concentration rises for about an hour
 after drinking; the formula overstates it then), food, and elimination
 that slows at low concentrations; individual \eqn{r}{r} and
 \eqn{\beta}{beta} vary enough that the value is an estimate for a
-typical person, not for the person. No standard error or interval is
-given.
+typical person, not for the person. No standard error or interval is given.
 }
 
 \examples{

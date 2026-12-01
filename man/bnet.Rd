@@ -22,8 +22,7 @@ character vector from node to observed state.}
 A list of class \code{bnet} (plot method: the marginals as bars,
 \code{\link[=plot.bnet]{plot.bnet()}}):
 \item{marg}{A named list, one named numeric vector per node: its
-distribution given the evidence (the prior marginal without
-evidence).}
+distribution given the evidence (the prior marginal without evidence).}
 \item{pev}{\eqn{P(E)}{P(E)}, the probability of the evidence (1
 without evidence).}
 }
@@ -48,11 +47,9 @@ directed acyclic graph; \eqn{\mathrm{pa}(v)}{pa(v)} are the parents of
 \eqn{v}{v}. Each node carries a conditional probability table
 \eqn{P(X_v = x \mid X_{\mathrm{pa}(v)} = z)}{P(X_v = x | X_pa(v) = z)},
 a table of prior probabilities for a node without parents. The joint
-distribution is the product (the factorisation that defines the
-network)
+distribution is the product (the factorisation that defines the network)
 \deqn{P(x_1, \dots, x_V) = \prod_{v=1}^{V} P(x_v \mid
-x_{\mathrm{pa}(v)}).}{P(x_1, ..., x_V) = prod over v of P(x_v |
-x_pa(v)).}
+x_{\mathrm{pa}(v)}).}{P(x_1, ..., x_V) = prod over v of P(x_v | x_pa(v)).}
 Evidence \eqn{E}{E} fixes some nodes at observed states ("hard"
 evidence).
 }
@@ -109,8 +106,7 @@ P(blue | says blue) = 0.78 (the likelihood ratio 0.7 / 0.2 = 3.5).
 \section{What is not done}{
 
 Soft (likelihood) evidence, continuous nodes, object-oriented networks,
-learning tables from data, and decision or utility nodes are not
-provided.
+learning tables from data, and decision or utility nodes are not provided.
 }
 
 \examples{

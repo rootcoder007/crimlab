@@ -7,8 +7,7 @@
 scests(x)
 }
 \arguments{
-\item{x}{A table read by \code{\link{sctidy}}, or a data frame as
-downloaded.}
+\item{x}{A table read by \code{\link{sctidy}}, or a data frame as downloaded.}
 }
 \value{
 A data frame, one row per cell and measure: the identifying columns,

@@ -45,16 +45,14 @@ name for \code{\link[=blpal]{blpal()}}.}
 \item{grp}{\code{NULL} (one series) or the series of each value; required by
 \code{plotbump()}.}
 
-\item{bands}{The number of bands: one whole number from 1 to 6, 3 by
-default.}
+\item{bands}{The number of bands: one whole number from 1 to 6, 3 by default.}
 
 \item{desc}{\code{TRUE} (the default) to rank the largest value first.}
 }
 \value{
 Invisibly, a data frame of what was drawn: for \code{plotcal()} the
 \code{date}, \code{year}, \code{week}, \code{wday} (1 for Monday) and \code{y}; for the others
-\code{grp}, \code{prd} and \code{y}, with \code{band} (\code{plothrz()}) or \code{rank}
-(\code{plotbump()}).
+\code{grp}, \code{prd} and \code{y}, with \code{band} (\code{plothrz()}) or \code{rank} (\code{plotbump()}).
 }
 \description{
 \code{plotcal()} draws daily values as a calendar: one row of weeks per year,

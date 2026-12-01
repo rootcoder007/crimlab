@@ -39,8 +39,7 @@ each respondent: labels.}
 
 \item{fpc}{\code{NULL} (the default: first-stage units drawn with
 replacement, \eqn{f_h = 0}) or the number of first-stage units in
-the population of each respondent's stratum (constant within
-strata).}
+the population of each respondent's stratum (constant within strata).}
 
 \item{type}{\code{"ratio"} (the default) or \code{"reg"}.}
 

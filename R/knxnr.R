@@ -43,8 +43,7 @@
 #' @param t The times: numbers (days, say), or `Date` or `POSIXct` (taken
 #'   in days), one per incident.
 #' @param ds The upper edges of the distance bands: positive and
-#'   increasing, in the unit of the coordinates (metres when `lonlat =
-#'   TRUE`).
+#'   increasing, in the unit of the coordinates (metres when `lonlat = TRUE`).
 #' @param dt The upper edges of the time bands: positive and increasing, in
 #'   the unit of `t`.
 #' @param nsim The number of permutations: a whole number from 0 (none).

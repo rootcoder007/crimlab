@@ -50,8 +50,7 @@
 #'   `""` for none).
 #' @param pos `"end"` (the period at the end of the name, the default) or
 #'   `"start"`.
-#' @param long `TRUE` (the default) for wide to long, `FALSE` for long to
-#'   wide.
+#' @param long `TRUE` (the default) for wide to long, `FALSE` for long to wide.
 #' @param time The name of the period column: made in the long result,
 #'   read when `long = FALSE` (default `"time"`).
 #' @param keep `NULL` or the names of columns measured once per person,
@@ -64,8 +63,7 @@
 #'   `time`, the `keep` columns, then one column per item in the order of
 #'   their first column; attribute `"unparsed"` (character, the names left
 #'   out; empty when none). `time` is numeric; a code column is numeric, any
-#'   other item column keeps its type. Persons are in their order in `d`.
-#'   With
+#'   other item column keeps its type. Persons are in their order in `d`. With
 #'   `long = FALSE`, a data frame of one row per person: `id`, `keep`, then
 #'   for each item one column per period.
 #' @references
@@ -380,8 +378,7 @@ print.crcar <- function(x, ...) {
 #' \eqn{\eta}{eta} and one standard deviation \eqn{\sigma}{sigma} for all
 #' groups,
 #' censored below `lo` and above `hi`. Periods with `y` missing are left
-#' out of the person's product, so people may be seen in different
-#' periods.
+#' out of the person's product, so people may be seen in different periods.
 #'
 #' The fit is the EM algorithm, made deterministic. Start: people are
 #' ranked by their mean outcome and cut into `k` groups at the fractions
@@ -470,16 +467,14 @@ print.crcar <- function(x, ...) {
 #' outside `lo` to `hi` for `"cnorm"`; `lo` not below `hi`.
 #'
 #' @inheritParams crcar
-#' @param k The number of groups: a whole number from 1 to 10, 2 by
-#'   default.
+#' @param k The number of groups: a whole number from 1 to 10, 2 by default.
 #' @param deg The degree of the polynomials: a whole number from 0 to 5,
 #'   2 by default.
 #' @param model `"poisson"` (the default), `"zip"`, `"logit"` or
 #'   `"cnorm"`.
 #' @param lo,hi For `"cnorm"`, the censoring points: `NULL` for the
 #'   smallest and the largest `y`.
-#' @param starts The number of starts: a whole number from 1 to 5, 1 by
-#'   default.
+#' @param starts The number of starts: a whole number from 1 to 5, 1 by default.
 #' @param maxit The most iterations of each start: 500 by default.
 #' @param tol The relative change of the log-likelihood that ends the
 #'   iterations: `1e-10` by default.

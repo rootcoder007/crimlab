@@ -205,8 +205,7 @@
 #'   multiple of the periods (288).
 #' @param nrep The replications: one whole number from 2 (20).
 #' @param ncyc The cycles of each replication: one whole number from 1 (3).
-#' @param nwarm The first cycles discarded: one whole number below `ncyc`
-#'   (1).
+#' @param nwarm The first cycles discarded: one whole number below `ncyc` (1).
 #' @param level The level of the intervals: one number in (0, 1) (0.95).
 #' @param seed The seed: one whole number (42).
 #' @param trace `TRUE` to return the calls of the first replication.

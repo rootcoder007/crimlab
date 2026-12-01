@@ -33,8 +33,7 @@ each respondent: labels.}
 
 \item{fpc}{\code{NULL} (the default: first-stage units drawn with
 replacement, \eqn{f_h = 0}) or the number of first-stage units in
-the population of each respondent's stratum (constant within
-strata).}
+the population of each respondent's stratum (constant within strata).}
 
 \item{lonely}{What a stratum with one first-stage unit does to the
 variance: \code{"fail"} (refused), \code{"certainty"} or \code{"adjust"}

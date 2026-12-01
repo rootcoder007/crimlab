@@ -76,8 +76,7 @@ sigma^2_epsilon}, and the filtered
 state (from the observations up to \eqn{t}). The smoothed state, from
 the whole series, is that of the fixed-interval smoother of Rauch,
 Tung and Striebel (1965), computed by the backward recursion of Durbin
-and Koopman (2012, section 4.4), which needs no inverse of a state
-variance.
+and Koopman (2012, section 4.4), which needs no inverse of a state variance.
 
 The start, \code{init}. \code{"exact"}, the default, is the exact diffuse
 initialisation (Durbin and Koopman 2012, chapter 5; Koopman 1997): the
@@ -100,8 +99,7 @@ the state given the values up to \eqn{t} under a flat prior on the
 first state (de Jong 1991; for the level, the generalised least squares
 fit of the level at \eqn{t}): at the first value the filtered level is that
 value, with variance \eqn{\sigma^2_\varepsilon}{s2_eps}. The smoother runs on
-the same filter (section 5.3), so its last state is the last filtered
-one.
+the same filter (section 5.3), so its last state is the last filtered one.
 
 Under \code{"exact"} some columns of \code{states} are \code{NA}, where the quantity
 has no finite variance: \code{pred}, \code{predse} and \code{resid} at the diffuse

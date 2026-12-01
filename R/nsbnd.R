@@ -47,8 +47,7 @@
 #' exact (no sampling error).
 #'
 #' Errors: a recorded rate outside 0 to 1 or missing, a box with an end
-#' below 0 or its ends reversed, upper ends of `a` and `b` adding to 1 or
-#' more.
+#' below 0 or its ends reversed, upper ends of `a` and `b` adding to 1 or more.
 #'
 #' Berk (2019, sec. 6.2) reports the claim that counts of prior arrests are
 #' inflated by over-policing, one source of such recording error, and treats
@@ -106,8 +105,7 @@ nsbnd <- function(pobs, a, b) {
 #' definitions of the rates (population or sample values alike).
 #'
 #' Errors: a base rate not strictly between 0 and 1, a `ppv` not above 0
-#' or above 1, an `fnr` below 0 or not below 1, lengths that do not
-#' match.
+#' or above 1, an `fnr` below 0 or not below 1, lengths that do not match.
 #'
 #' Berk (2019, sec. 6.4) gives the practical reading: except in very improbable
 #' settings, equal false positive and false negative rates across groups and

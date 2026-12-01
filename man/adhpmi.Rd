@@ -2,8 +2,7 @@
 % Please edit documentation in R/adhpmi.R
 \name{adhpmi}
 \alias{adhpmi}
-\title{Insect age for a minimum post-mortem interval: degree hours and growth
-curves}
+\title{Insect age for a minimum post-mortem interval: degree hours and growth curves}
 \usage{
 adhpmi(
   temp,
@@ -29,8 +28,7 @@ the last step ending at collection: finite numbers.}
 \item{ldt, udt}{Lower and upper developmental thresholds (\code{"adh"}):
 numbers, \code{ldt} below \code{udt} (\code{udt} may be \code{Inf}). Default \code{udt = Inf}.}
 
-\item{req}{Required ADH for the stage observed (\code{"adh"}): positive
-numbers.}
+\item{req}{Required ADH for the stage observed (\code{"adh"}): positive numbers.}
 
 \item{method}{\code{"adh"} (the default) or \code{"curve"}.}
 
@@ -175,8 +173,7 @@ a length within \eqn{10^{-9} \max(|\mathcal{L}|_\infty, 1)}{1e-9
 max(max |L|, 1)} of the curve's maximum counting as having reached it;
 (3) \eqn{Q(s)}{Q(s)} is computed for each, and the admissible minimum
 taken (the first, so the latest start, among equal values). The
-recursion is a fixed number of steps; nothing is iterated to
-convergence.
+recursion is a fixed number of steps; nothing is iterated to convergence.
 }
 
 \section{Assumptions and what is not done}{
@@ -187,8 +184,7 @@ local dynamics of eq. 19.1 (curves). No interval is given: the
 asymptotic interval of Pigoli et al. (2017) is not printed in the
 handbook and is not implemented (the criterion profile \code{prof} shows how
 flat it is). Nonlinear development models (Sharpe-DeMichele, logistic,
-GAM) and spectral ageing are not provided. Missing temperatures are
-refused.
+GAM) and spectral ageing are not provided. Missing temperatures are refused.
 }
 
 \examples{

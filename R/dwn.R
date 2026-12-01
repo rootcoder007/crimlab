@@ -127,16 +127,14 @@
 #' @param sx,sy The coordinates of the sources.
 #' @param sper `NULL` (one period, labelled 1) or the period of each source
 #'   (labels).
-#' @param sdir The wind direction at each source, degrees clockwise from
-#'   north.
+#' @param sdir The wind direction at each source, degrees clockwise from north.
 #' @param rx,ry The coordinates of the places: points, or the vertices of
 #'   their polygons for `rule = "wedge"`.
 #' @param rid `NULL` (each row a place, labelled by its row number) or the
 #'   place of each row of `rx` (labels); for `rule = "wedge"`, which
 #'   refuses `NULL`, the vertices of a place in order (three or more).
 #' @param rule `"sector"`, `"wedge"` or `"angle"`. Default `"sector"`.
-#' @param half The half-angle of the sector or wedge, degrees from 0 to
-#'   180.
+#' @param half The half-angle of the sector or wedge, degrees from 0 to 180.
 #'   Default `30`.
 #' @param rad The radius of the sector or wedge: a positive number or
 #'   `Inf`.

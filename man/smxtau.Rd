@@ -32,8 +32,7 @@ Evaluates the tunnelling function of Groenen and Heiser (1996, eq. 12,
 with the poles of their Table 1, item 8) at a configuration, the
 elements of their Table 1, and, given a supporting configuration
 \eqn{Y}{Y}, the majorization of their eqs. 24-25 and the update of
-their eq. 27, exactly as \code{\link[=smxtnl]{smxtnl()}} uses them. Computed in the C++
-core.
+their eq. 27, exactly as \code{\link[=smxtnl]{smxtnl()}} uses them. Computed in the C++ core.
 }
 \details{
 All quantities are on the normalised scale of \code{\link[=smxtnl]{smxtnl()}}

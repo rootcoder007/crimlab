@@ -330,8 +330,7 @@ print.cxdml <- function(x, ...) {
 #' @section Assumptions:
 #' The interval treats the year's changes as a Poisson count with the
 #' denominator fixed; changes cluster in people (one person moved many
-#' times), which makes the counts overdispersed and the intervals too
-#' narrow.
+#' times), which makes the counts overdispersed and the intervals too narrow.
 #'
 #' `proof("cxyoy")` names the machine-checked theorems behind this measure.
 #'

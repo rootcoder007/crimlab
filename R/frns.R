@@ -213,8 +213,7 @@ gtmp <- function(p, q = NULL, hom = FALSE, theta = 0, rel = NULL, f = 0,
 #' its split by the pool-adjacent-violators algorithm into discrimination and
 #' calibration, and its place in validation.
 #'
-#' @param same Likelihood ratios from same-source comparisons: positive
-#'   numbers.
+#' @param same Likelihood ratios from same-source comparisons: positive numbers.
 #' @param diff Likelihood ratios from different-source comparisons: positive
 #'   numbers.
 #' @section Setting and notation:

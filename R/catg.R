@@ -36,8 +36,7 @@
 #' @param x The labels or codes: a vector or a factor.
 #' @param map,vlabs A named character vector: old label (or code) =
 #'   new label.
-#' @param keep Values that pass through unchanged (default `character()`,
-#'   none).
+#' @param keep Values that pass through unchanged (default `character()`, none).
 #' @param keepna Logical, default `TRUE` (missing codes stay `NA`); `FALSE`
 #'   refuses missing codes.
 #' @return `grdrcd()` and `deccodes()`: a character vector the length of
@@ -442,8 +441,7 @@ print.vrfmrg <- function(x, ...) {
 #' @param soucnts The counts the source program reported, a named numeric
 #'   vector (label = count).
 #' @param codebook `NULL` (no code book: the `labels` attribute, or the
-#'   values as labels), or the source's code book, a named vector code =
-#'   label.
+#'   values as labels), or the source's code book, a named vector code = label.
 #' @param tol,strict As in [vrfmrg()]. Defaults `tol = 0`, `strict = TRUE`.
 #' @return A list of class `xfrvrf`: `ok` (logical: the code book check
 #'   did not fail and the counts agree), `decoded` (a factor; levels as

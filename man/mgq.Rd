@@ -87,8 +87,7 @@ can be poor in light traffic.
 \section{Relation to other software}{
 
 For \eqn{C_A^2 = C_B^2 = 1} the waits equal those of the Erlang C
-model of \code{erlq()}. Reproduces Shortle et al. (2018) Example 6.2 (Table
-6.2).
+model of \code{erlq()}. Reproduces Shortle et al. (2018) Example 6.2 (Table 6.2).
 }
 
 \examples{

@@ -240,8 +240,7 @@ misrd <- function(r1, r0, prev, se, sp) {
 #'
 #' @param x1 Counts by place in the first period: finite numbers.
 #' @param x2 Counts by place in the second period: same length; when `x1`,
-#'   `x2` (and `w`) are all named with unique names, they are matched by
-#'   name.
+#'   `x2` (and `w`) are all named with unique names, they are matched by name.
 #' @param cut The selection cut: places with `x1 > cut` are selected.
 #' @param w `NULL` for equal weights, or one non-negative weight per place.
 #' @return A named numeric vector: `nsel` (the weight selected), `change`

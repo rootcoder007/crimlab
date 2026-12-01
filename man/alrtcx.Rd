@@ -58,8 +58,7 @@ person-year with flags \eqn{f_{rj} \in \{0, 1\}}{f_rj in {0, 1}}, \eqn{j
 = 1, \dots, J}{j = 1, ..., J} (the columns of \code{flags}), and
 \eqn{c_r} the code \eqn{f_{r1} f_{r2} \cdots f_{rJ}}{f_r1 f_r2 ...
 f_rJ} written as text. Accepted forms: 0 and 1 (exactly), \code{TRUE} and
-\code{FALSE}, and text yes, y, true, 1, no, n, false, 0 (case and spaces
-ignored).
+\code{FALSE}, and text yes, y, true, 1, no, n, false, 0 (case and spaces ignored).
 
 \strong{Algorithm.} The codes are pasted, those outside \code{keep} set
 aside, and the distinct codes counted per person-year (one

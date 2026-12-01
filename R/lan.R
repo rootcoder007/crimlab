@@ -90,8 +90,7 @@
 #' coefficients approximately normal with covariance \eqn{V}
 #' (large-sample).
 #'
-#' @param fit A result of [gologt()], [acatlg()], [bayord()] or
-#'   [lgtreg()].
+#' @param fit A result of [gologt()], [acatlg()], [bayord()] or [lgtreg()].
 #' @param at A data frame of covariate profiles, one per row, with a
 #'   column for every covariate of the fit (other columns are ignored).
 #' @param ref The row of `at` the others are compared with. Default `1`.
@@ -114,8 +113,7 @@
 #'
 #'   Agresti, A. (2010). *Analysis of Ordinal Categorical Data* (2nd ed.).
 #'   Wiley. \doi{10.1002/9780470594001}
-#' @seealso [acatlg()], [gologt()], [bayord()] and [lgtreg()] for the
-#'   fits.
+#' @seealso [acatlg()], [gologt()], [bayord()] and [lgtreg()] for the fits.
 #' @examples
 #' set.seed(3)
 #' n <- 600
@@ -180,8 +178,7 @@ goprob <- function(fit, at, ref = 1, x = NULL, level = 0.95, nsim = 0,
 #' (Agresti 2010). O'Connell and Laniyonu (2025) fit threshold-specific
 #' ordinal logits to risk scores; their paper says only "ordinal logistic
 #' regression", but the predicted probabilities it publishes follow from
-#' its coefficients under the adjacent-category form, not the cumulative
-#' one.
+#' its coefficients under the adjacent-category form, not the cumulative one.
 #'
 #' By default every covariate has its own slope at each threshold; a
 #' covariate named in `par` keeps one slope for all of them, as in

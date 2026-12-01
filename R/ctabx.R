@@ -60,8 +60,7 @@
 #'
 #' @param row The row label of each record (a factor by its levels, text or
 #'   numbers by their sorted values); or a whole table: a numeric matrix or
-#'   2-d table of counts, with `col` `NULL`; or a `clpre` list from
-#'   [clprep()].
+#'   2-d table of counts, with `col` `NULL`; or a `clpre` list from [clprep()].
 #' @param col The column label of each record; `NULL` (the default) when
 #'   `row` is a whole table.
 #' @param w `NULL` (each record counts 1), or the value of each record

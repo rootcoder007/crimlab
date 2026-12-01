@@ -40,8 +40,7 @@ A list of class \code{ediv}: \code{cpts} the last time of every segment
 but the final one, in time order; \code{seg}, a data frame (\code{start},
 \code{end}, \code{n}); \code{found}, a data frame of the splits in the order found
 (\code{cpt}, \code{q}, \code{p}), with the first split not kept as its last row
-(\code{cpt} \code{NA} when no segment can be split); \code{x}; \code{seed} and the
-arguments.
+(\code{cpt} \code{NA} when no segment can be split); \code{x}; \code{seed} and the arguments.
 }
 \description{
 The e-divisive method of Matteson and James (2014): a nonparametric

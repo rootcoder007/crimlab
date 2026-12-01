@@ -6,8 +6,7 @@
 #' seasonality. `mthd = "classical"` is the decomposition by moving
 #' averages, as [stats::decompose()]; `mthd = "stl"` is the seasonal-trend
 #' decomposition by loess of Cleveland, Cleveland, McRae and Terpenning
-#' (1990), as [stats::stl()], with its robust version for series with
-#' outliers.
+#' (1990), as [stats::stl()], with its robust version for series with outliers.
 #'
 #' **Notation.** Values \eqn{y_t}, \eqn{t = 1, \dots, n}{t = 1, ..., n},
 #' trend \eqn{T_t}, seasonal part \eqn{S_t}, remainder \eqn{R_t}.
@@ -78,8 +77,7 @@
 #' detrended values that are left (a season with nothing left is an
 #' error). With missing values at the ends only this is what
 #' [stats::decompose()] gives; it refuses missing values inside the
-#' series. STL refuses them (fill gaps first, for example with
-#' [kalfl()]).
+#' series. STL refuses them (fill gaps first, for example with [kalfl()]).
 #'
 #' Errors: `y` not numbers; `per` not a whole number from 2; fewer than
 #' two periods of values (classical) or not more than two (STL); `y` not
@@ -96,8 +94,7 @@
 #' @param mthd `"classical"` (the default) or `"stl"`.
 #' @param type `"add"` (the default) or `"mult"`.
 #' @param ns The span \eqn{n_s} of the seasonal loess: `"periodic"` (the
-#'   default) or a whole number, odd and at least 7 by the authors'
-#'   advice.
+#'   default) or a whole number, odd and at least 7 by the authors' advice.
 #' @param nt,nl `NULL` (the defaults above), or the spans \eqn{n_t} of
 #'   the trend and \eqn{n_l} of the low-pass loess: whole numbers from 1.
 #' @param ni,no `NULL` (the defaults above), or the passes of the inner

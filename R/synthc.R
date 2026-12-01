@@ -78,8 +78,7 @@
 #'
 #' Errors: an unbalanced panel; no treated unit or more than one; fewer
 #' than two comparison units; an adoption period that is not a period of
-#' `time` after the first; weights that cannot be solved (degenerate
-#' paths).
+#' `time` after the first; weights that cannot be solved (degenerate paths).
 #'
 #' @inheritParams evtst
 #' @param time The period of each row: numbers; a balanced panel.

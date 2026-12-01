@@ -342,8 +342,7 @@ insphs <- function(temp = seq(0.05, 1.8, length.out = 20),
 #' \eqn{c_{11} c_{00} / (c_{10} c_{01})}{c11 c00 / (c10 c01)} is exactly
 #' \eqn{b_g}, below 1 whenever \eqn{b_g < 1}{bg < 1}, and the
 #' negative association grows as arrests for other reasons become rare.
-#' Studying arrestees alone manufactures it (Hernan and Robins, Fine Point
-#' 8.2).
+#' Studying arrestees alone manufactures it (Hernan and Robins, Fine Point 8.2).
 #'
 #' For the collider (Berkson) bias that selection on a common effect creates,
 #' see Barocas, Hardt and Narayanan (2023, ch. 5).
@@ -371,8 +370,7 @@ insphs <- function(temp = seq(0.05, 1.8, length.out = 20),
 #'   neither (`c00`).
 #' @references
 #'   Hernan, M. A. and Robins, J. M. (2020). *Causal Inference: What If*.
-#'   Boca Raton: Chapman and Hall/CRC.
-#'   <https://miguelhernan.org/whatifbook>
+#'   Boca Raton: Chapman and Hall/CRC. <https://miguelhernan.org/whatifbook>
 #'
 #'   Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine
 #'   Learning: Limitations and Opportunities*. MIT Press.

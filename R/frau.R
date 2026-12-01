@@ -35,8 +35,7 @@
   .cktxt(as.character(x), what, fn)
 }
 
-#' Likelihood ratios: numbers from 0, Inf allowed, at least one, none
-#' missing.
+#' Likelihood ratios: numbers from 0, Inf allowed, at least one, none missing.
 #' @noRd
 .frlr <- function(x, what, fn, pos = FALSE) {
   if (!is.numeric(x) || !length(x) || anyNA(x) || any(x < 0) ||

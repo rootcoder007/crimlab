@@ -36,8 +36,7 @@
 #' after a programme is not thereby shown to have been helped or harmed.
 #'
 #' Errors: `y` not finite numbers, or fewer than two; `v` below 0; `w`
-#' not one weight from 0 per place, or with a sum of 0; `b` not from 0 to
-#' 1.
+#' not one weight from 0 per place, or with a sum of 0; `b` not from 0 to 1.
 #'
 #' @section Setting and notation:
 #' Places \eqn{i = 1, \dots, n}{i = 1, ..., n}, \eqn{y_i = \theta_i +
@@ -56,8 +55,7 @@
 #' means the variance differs by place, which a single \eqn{v}{v} ignores
 #' (places with large counts are shrunk too much, small ones too little).
 #'
-#' @param y The first-period counts (or rates): finite numbers, at least
-#'   two.
+#' @param y The first-period counts (or rates): finite numbers, at least two.
 #' @param v `NULL` for the weighted mean of `y` (Poisson noise), or the
 #'   noise variance, a number from 0.
 #' @param w `NULL` (the default: weight 1 for every place), or one weight

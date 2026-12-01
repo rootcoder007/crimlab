@@ -14,8 +14,7 @@
 #'
 #' The model is
 #' \deqn{y_{it} = \sum_{l=1}^{L} a_l \, y_{i,t-l} + x_{it}'b + d_t + u_i +
-#'   v_{it}}{y_it = a_1 y_i,t-1 + ... + a_L y_i,t-L + x_it'b + d_t + u_i +
-#'   v_it}
+#'   v_{it}}{y_it = a_1 y_i,t-1 + ... + a_L y_i,t-L + x_it'b + d_t + u_i + v_it}
 #' with \eqn{L} the `ylag`, \eqn{d_t} the time effects, \eqn{u_i} the
 #' unit effect and \eqn{v_{it}} the idiosyncratic error. Periods are the
 #' distinct values of `time` in
@@ -677,8 +676,7 @@ print.wsctst <- function(x, ...) {
 #' N^-1 sum s_i s_i'`, `s_i = X_i'M u_i - G'(I +` `K)[Psi (Psi'Psi)^-1 (x) M]`
 #' `q_i`, `u_i = y_i - X_i b`, `G = N^-1 sum u_i (x) (X_i - Xbar)` and
 #' `K` the commutation matrix (eq 33); it is for the static pooled
-#' estimator with equal weights on a balanced panel, and refused
-#' otherwise.
+#' estimator with equal weights on a balanced panel, and refused otherwise.
 #'
 #' @section Algorithm:
 #' (1) The weighted cross-section averages of each period (over the units
@@ -703,8 +701,7 @@ print.wsctst <- function(x, ...) {
 #'   of `y`. For `plot()`, a `ccepnl` result.
 #' @param fac `NULL` or observed common factors: a numeric matrix or data
 #'   frame, one row per row of `y`, constant within each period. `NULL`,
-#'   the default, leaves the constant of `cons` as the only observed
-#'   factor.
+#'   the default, leaves the constant of `cons` as the only observed factor.
 #' @param cons `TRUE` (default) for a constant among the observed factors,
 #'   unit-specific intercepts.
 #' @param w `NULL` (equal weights `1 / N`, as Pesaran 2006, sec. 5.2, says

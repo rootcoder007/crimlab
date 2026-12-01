@@ -9,8 +9,7 @@
 #' region), with three denominators that answer different questions:
 #'
 #' * `stays`: the share of placements;
-#' * `people`: the share of people with at least one qualifying
-#'   placement;
+#' * `people`: the share of people with at least one qualifying placement;
 #' * `cumul`: the share of people whose days in segregation add up to more
 #'   than `thr`, counting the stays that may qualify: not those `excl`
 #'   marks (contact meeting the rules), nor those `elig` leaves out.
@@ -131,8 +130,7 @@
 #' @references
 #'   United Nations (2015). *United Nations Standard Minimum Rules for the
 #'   Treatment of Prisoners (the Nelson Mandela Rules)*. General Assembly
-#'   resolution 70/175.
-#'   <https://docs.un.org/A/RES/70/175>
+#'   resolution 70/175. <https://docs.un.org/A/RES/70/175>
 #'
 #'   Sprott, J. B. and Doob, A. N. (2021). *Solitary Confinement, Torture,
 #'   and Canada's Structured Intervention Units*. University of Toronto,

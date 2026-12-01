@@ -110,8 +110,7 @@
 #'   properties. *Journal of Econometrics*, 29(3), 305-325.
 #'   \doi{10.1016/0304-4076(85)90158-7}
 #' @seealso [cateq()] and [catcal()] for other summaries of the same
-#'   scores, [cfrst()] for the effects themselves, [polval()] for the
-#'   scores.
+#'   scores, [cfrst()] for the effects themselves, [polval()] for the scores.
 #' @examples
 #' set.seed(2)
 #' n <- 500

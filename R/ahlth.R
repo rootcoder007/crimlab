@@ -80,8 +80,7 @@
 #' 10}{log RR = beta e / 10} and exponentiates, the IER computes
 #' \eqn{RR}{RR} and takes its log. The limits are the log-linear curve at
 #' \eqn{\beta_{lo}}{beta_lo} and \eqn{\beta_{up}}{beta_up}: an interval of
-#' the coefficient carried through, not a pointwise interval of a fitted
-#' curve.
+#' the coefficient carried through, not a pointwise interval of a fitted curve.
 #'
 #' @section Assumptions:
 #' The functions are pooled estimates from cohorts of long-term exposure
@@ -304,11 +303,9 @@ crfno2 <- function(expo, y = "allcause", refconc = 10, betaper10 = NULL) {
 #' confounding). The exposure is binary; for a graded exposure use the
 #' relative risk at each level and sum.
 #'
-#' @param rr Relative risk among the exposed, a single finite positive
-#'   number.
+#' @param rr Relative risk among the exposed, a single finite positive number.
 #' @param expoprev Proportion of the population exposed, in \code{[0, 1]}.
-#' @param rrlo,rrup Optional confidence limits of \code{rr}, both or
-#'   neither.
+#' @param rrlo,rrup Optional confidence limits of \code{rr}, both or neither.
 #' @param x An \code{attrfrac} result.
 #' @inheritParams freqtbl
 #' @return A single number of class \code{attrfrac}, the attributable
@@ -665,8 +662,7 @@ polbrdn <- function(
 #' @return A data frame of class \code{polbrdarea} with one row per area,
 #'   sorted by \code{attrcases}, largest first: the four input columns plus
 #'   \code{rr}, \code{paf}, \code{attrcases} and \code{basecases}.
-#' @seealso \code{\link{expconcidx}} for how the burden is spread across
-#'   income.
+#' @seealso \code{\link{expconcidx}} for how the burden is spread across income.
 #' @examples
 #' # simulated areas
 #' t <- data.frame(fsa = c("A1", "B2"), exposure = c(28, 18),
@@ -738,8 +734,7 @@ polbrdarea <- function(
 #' Rows with a missing exposure or income are dropped. The interpretation
 #' calls an index below -0.01 a burden on the poor, above 0.01 a burden on
 #' the rich, and anything between an even distribution. Income only needs
-#' an order: an amount, a quintile number or a rank all give the same
-#' index.
+#' an order: an amount, a quintile number or a rank all give the same index.
 #'
 #' @section Setting and notation:
 #' Units \eqn{i = 1, \dots, n}{i = 1, ..., n} (the complete rows), exposure
@@ -951,8 +946,7 @@ print.expconcidx <- function(x, ...) {
   v
 }
 
-#' `expo` checked as a numeric exposure (not logical, NULL, a factor or a
-#'   list).
+#' `expo` checked as a numeric exposure (not logical, NULL, a factor or a list).
 #' @noRd
 .polexp <- function(expo, fn) {
   if (is.logical(expo)) .ckstop(fn, "`expo` must be numeric, not logical")
@@ -1090,8 +1084,7 @@ print.expconcidx <- function(x, ...) {
 }
 
 #' polbrdarea(): polbrdn() on area i, its refusal put in the table's
-#' words; `cols` are the area, exposure, population and baseline-rate
-#' columns
+#' words; `cols` are the area, exposure, population and baseline-rate columns
 #' @noRd
 .pbarow <- function(i, areatab, cols, poll, y, rare, hirate, f) {
   expcol <- cols[2L]

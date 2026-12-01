@@ -253,8 +253,7 @@ print.lrncmp <- function(x, digits = 4, ...) {
 
 #' Inner cross-validation over the learner's grid on rows (x, y, w):
 #' folds dealt round robin in row order; the grid value of least mean
-#' weighted error, the first on ties. Returns its index (1 without a
-#' grid).
+#' weighted error, the first on ties. Returns its index (1 without a grid).
 #' @noRd
 .rktune <- function(l, x, y, w, nfold, cut) {
   g <- l$grid

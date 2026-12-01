@@ -11,8 +11,7 @@ ptmap(x, y = NULL, cl = NULL, ..., main = NULL, col = NULL, pal = NULL)
 }
 \arguments{
 \item{x}{The points: a numeric matrix or data frame of two columns (x
-and y), or the x coordinates with \code{y}. For \code{plot()}, a result of
-\code{\link[=dbscn]{dbscn()}}.}
+and y), or the x coordinates with \code{y}. For \code{plot()}, a result of \code{\link[=dbscn]{dbscn()}}.}
 
 \item{y}{\code{NULL} or the y coordinates, one per value of \code{x}. For
 \code{plot()}, the points the clusters were found in, as \code{x} of \code{ptmap()}.}

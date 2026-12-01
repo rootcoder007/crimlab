@@ -50,8 +50,7 @@
 #'   \bar\Gamma.}{TOC(u) = (sum(G_(1..k)) + (n u - k) G_(k+1)) / (n u) -
 #'   Gbar.}
 #' These are the estimates of `grf::rank_average_treatment_effect.fit()`
-#' without sample weights or clusters, which this function does not
-#' take.
+#' without sample weights or clusters, which this function does not take.
 #'
 #' @section Standard errors, intervals and test:
 #' Each of `nboot` replicates draws \eqn{\lfloor n / 2 \rfloor}{floor(n /

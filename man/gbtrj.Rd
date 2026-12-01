@@ -30,8 +30,7 @@ from 0, or 0 and 1; \code{NA} for a period not observed.}
 \item{time}{The name of the column of periods (years or ages):
 numbers. Default \code{"time"}.}
 
-\item{k}{The number of groups: a whole number from 1 to 10, 2 by
-default.}
+\item{k}{The number of groups: a whole number from 1 to 10, 2 by default.}
 
 \item{deg}{The degree of the polynomials: a whole number from 0 to 5,
 2 by default.}
@@ -42,8 +41,7 @@ default.}
 \item{lo, hi}{For \code{"cnorm"}, the censoring points: \code{NULL} for the
 smallest and the largest \code{y}.}
 
-\item{starts}{The number of starts: a whole number from 1 to 5, 1 by
-default.}
+\item{starts}{The number of starts: a whole number from 1 to 5, 1 by default.}
 
 \item{maxit}{The most iterations of each start: 500 by default.}
 
@@ -90,8 +88,7 @@ normal with mean
 \eqn{\eta}{eta} and one standard deviation \eqn{\sigma}{sigma} for all
 groups,
 censored below \code{lo} and above \code{hi}. Periods with \code{y} missing are left
-out of the person's product, so people may be seen in different
-periods.
+out of the person's product, so people may be seen in different periods.
 }
 \details{
 The fit is the EM algorithm, made deterministic. Start: people are

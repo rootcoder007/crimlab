@@ -272,8 +272,7 @@ plot.smxtnl <- function(x, which = c("slice", "major"), ..., main = NULL) {
 #' with the poles of their Table 1, item 8) at a configuration, the
 #' elements of their Table 1, and, given a supporting configuration
 #' \eqn{Y}{Y}, the majorization of their eqs. 24-25 and the update of
-#' their eq. 27, exactly as [smxtnl()] uses them. Computed in the C++
-#' core.
+#' their eq. 27, exactly as [smxtnl()] uses them. Computed in the C++ core.
 #'
 #' @param D,w,p As for [smxtnl()].
 #' @param X The configuration where the function is evaluated.
@@ -339,8 +338,7 @@ smxtau <- function(D, X, Xs, Y = NULL, p = 2, lambda = 1 / 3,
 #' strength \eqn{\lambda}{lambda} and width \eqn{\omega}{omega} one
 #' tunnelling step of [smxtnl()] is made from the same perturbed start
 #' (the generator restarted from `seed` in every cell), and its iterations
-#' are counted (`tmax` when it fails by iterations). Computed in the C++
-#' core.
+#' are counted (`tmax` when it fails by iterations). Computed in the C++ core.
 #'
 #' @param D,w,p,maxit,seed,relax,tmax,npole As for [smxtnl()].
 #' @param X The start of the local search.

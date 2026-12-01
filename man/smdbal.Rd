@@ -30,8 +30,7 @@ covariate (\code{var}, \code{m1}, \code{m0}, \code{smd}, \code{vr}, and with \co
 \description{
 The standardised mean difference and variance ratio of each covariate
 between the treated and the controls, before and after weighting, with
-a verdict by a threshold; and the overlap of the propensity between the
-arms.
+a verdict by a threshold; and the overlap of the propensity between the arms.
 }
 \details{
 The standardised mean difference is

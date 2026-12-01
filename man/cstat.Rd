@@ -47,8 +47,7 @@ missing values first, for example with \code{\link[stats:na.omit]{stats::na.omit
 return \code{NaN} rather than an error: an empty vector for the mean, fewer
 than two values for the variance, a constant vector for the
 correlation. Text, a factor, a list or a data frame is refused; logical
-input is read as 0 and 1. \code{ccorr()} refuses \code{x} and \code{y} of different
-lengths.
+input is read as 0 and 1. \code{ccorr()} refuses \code{x} and \code{y} of different lengths.
 
 Notation: \eqn{x_1, \dots, x_n}{x_1, ..., x_n} (and \eqn{y_i}) the
 values, fixed numbers; nothing is assumed about how they arose. The

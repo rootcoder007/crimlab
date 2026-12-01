@@ -6,8 +6,7 @@
 
 #' @rdname ppmlfe
 #' @inheritParams plotlrnz
-#' @param terms `NULL` (every coefficient) or the names of the terms to
-#'   draw.
+#' @param terms `NULL` (every coefficient) or the names of the terms to draw.
 #' @details `plot()` draws the rate ratio `exp(est)` of each term with its
 #'   interval on a log scale, and returns the rows drawn. The fits of
 #'   [ccross()] are of this class (or of [ppmlcf()]'s), so their spline
@@ -217,8 +216,7 @@ plot.dosebin <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
 #' @rdname typefx
 #' @inheritParams plotlrnz
 #' @details `plot()` draws the effect on each outcome with its interval,
-#'   the adjusted p-value beside the outcome's name, and returns the rows
-#'   drawn.
+#'   the adjusted p-value beside the outcome's name, and returns the rows drawn.
 #' @export
 plot.typefx <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
   .pck(x, "typefx", "tab")

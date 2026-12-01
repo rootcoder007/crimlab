@@ -184,8 +184,7 @@
 #' @param x The covariates: a numeric matrix or data frame of numeric
 #'   columns, one row per observation. For `print()`, a result of
 #'   `cfrst()`.
-#' @param fold The fold of each row (numbers, or labels), at least two
-#'   folds.
+#' @param fold The fold of each row (numbers, or labels), at least two folds.
 #' @param m `NULL` (random forests estimate both nuisances), or the
 #'   predicted outcome \eqn{\hat m(X_i)}{m(X_i)} of
 #'   each row (out of fold); with `ps`.

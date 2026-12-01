@@ -13,8 +13,7 @@ rgnmapalt(map, unit, reg, route, known = character())
 
 \item{route}{The second method's assignment: a vector named by unit, or
 a data frame with the columns named by \code{unit} and \code{reg} (the same
-names as in \code{map}). A unit the route names twice takes its first
-entry.}
+names as in \code{map}). A unit the route names twice takes its first entry.}
 
 \item{known}{The units whose disagreement is expected and documented
 (default \code{character()}, none).}

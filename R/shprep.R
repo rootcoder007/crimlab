@@ -59,8 +59,7 @@
 #' with any result, and expect spurious accidentals from noise.
 #'
 #' @param x A grey image: a numeric matrix with values in \eqn{[0, 1]}{[0,
-#'   1]}, or a [pnmrd()] result. For `print()` and `plot()`, a `shprep`
-#'   result.
+#'   1]}, or a [pnmrd()] result. For `print()` and `plot()`, a `shprep` result.
 #' @param inv `NA` (decide as above), `TRUE` or `FALSE`.
 #' @param mthd `"local"`, `"global"` or `"none"` (no contrast step).
 #'   Default `"local"`.

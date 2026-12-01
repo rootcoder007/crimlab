@@ -30,8 +30,7 @@ wdlng(
 \item{pos}{\code{"end"} (the period at the end of the name, the default) or
 \code{"start"}.}
 
-\item{long}{\code{TRUE} (the default) for wide to long, \code{FALSE} for long to
-wide.}
+\item{long}{\code{TRUE} (the default) for wide to long, \code{FALSE} for long to wide.}
 
 \item{time}{The name of the period column: made in the long result,
 read when \code{long = FALSE} (default \code{"time"}).}
@@ -49,8 +48,7 @@ period, in the order of the persons and then of the periods: \code{id},
 \code{time}, the \code{keep} columns, then one column per item in the order of
 their first column; attribute \code{"unparsed"} (character, the names left
 out; empty when none). \code{time} is numeric; a code column is numeric, any
-other item column keeps its type. Persons are in their order in \code{d}.
-With
+other item column keeps its type. Persons are in their order in \code{d}. With
 \code{long = FALSE}, a data frame of one row per person: \code{id}, \code{keep}, then
 for each item one column per period.
 }

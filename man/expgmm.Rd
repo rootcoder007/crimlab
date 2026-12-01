@@ -73,8 +73,7 @@ to the base-graphics call.}
 \item{pal}{\code{NULL} (the session palette, see \code{\link[=plotopt]{plotopt()}}) or a palette
 name for \code{\link[=blpal]{blpal()}}.}
 
-\item{terms}{\code{NULL} (every coefficient) or the names of the terms to
-draw.}
+\item{terms}{\code{NULL} (every coefficient) or the names of the terms to draw.}
 }
 \value{
 An object of class \code{expgmm}, a list: \code{coef} (as in \code{\link[=ppmlfe]{ppmlfe()}},

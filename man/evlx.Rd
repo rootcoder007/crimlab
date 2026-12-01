@@ -15,8 +15,7 @@ evlx(
 )
 }
 \arguments{
-\item{est}{The estimate: one positive ratio, or one standardised
-difference.}
+\item{est}{The estimate: one positive ratio, or one standardised difference.}
 
 \item{lo, hi}{\code{NULL} or the confidence limits of a ratio.}
 

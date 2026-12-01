@@ -25,8 +25,7 @@ Month names are English or French, whole or abbreviated (with or
 without a full stop), in any case, French accents optional; the day
 may carry an ordinal (\code{"1st"}, \code{"1er"}). A day that does not exist
 (\code{"February 30, 2023"}) is passed over, and the search goes on to the
-next date in the text. The reading never depends on the session's
-locale.
+next date in the text. The reading never depends on the session's locale.
 }
 \examples{
 ovrdte(c("January 5, 2023", "le 1er février 2021", "no date"))

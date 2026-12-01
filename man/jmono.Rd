@@ -68,8 +68,7 @@ their rates: \eqn{|\bar y_j - \bar y_k| \le (hi - lo)\,|\bar d_j -
   \bar d_k|}{|y_j - y_k| <= (hi - lo) |d_j - d_k|}. Every pair is
 checked; a violation refutes the nesting of that pair. The ratio
 \code{late}, \eqn{(\bar y_j - \bar y_k) / (\bar d_j - \bar d_k)}{(y_j -
-  y_k) / (d_j - d_k)}, is the effect on the marginal cases between
-them.
+  y_k) / (d_j - d_k)}, is the effect on the marginal cases between them.
 \item With groups of cases \code{grp}: nested judges are ordered the same way in
 every group. For each pair of judges with at least \code{minn} cases in a
 group, the stricter judge overall should not be more lenient there;

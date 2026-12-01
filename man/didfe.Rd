@@ -212,8 +212,7 @@ below the tolerance, then the regression of \eqn{\tilde y}{y} on
 negative binomial fit of \code{\link[=cntreg]{cntreg()}} (iteratively reweighted least
 squares, relative deviance change below \eqn{10^{-8}}{1e-8}) after
 all-zero units and periods are dropped. The leave-one-out, Bacon and
-matched estimates rerun the least-squares fit on the subsets they
-define.
+matched estimates rerun the least-squares fit on the subsets they define.
 }
 
 \section{Assumptions}{

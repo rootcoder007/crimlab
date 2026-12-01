@@ -14,8 +14,7 @@
 #' x_i - u} of the \eqn{x_i > u}, scale \eqn{\sigma > 0}{sigma > 0}, shape
 #' \eqn{\xi}{xi},
 #' \deqn{\ell(\sigma,\xi) = -k\log\sigma - (1 + 1/\xi)\sum_i \log(1 + \xi
-#'   y_i/\sigma),}{l = -k log(sigma) - (1 + 1 / xi) sum log(1 + xi y /
-#'   sigma),}
+#'   y_i/\sigma),}{l = -k log(sigma) - (1 + 1 / xi) sum log(1 + xi y / sigma),}
 #' with \eqn{1 + \xi y_i/\sigma > 0}{1 + xi y_i/sigma > 0}; at \eqn{\xi = 0}{xi
 #' = 0} the exponential
 #' \eqn{-k\log\sigma - \sum y_i/\sigma}{-k logsigma - sum y_i/sigma}. GEV

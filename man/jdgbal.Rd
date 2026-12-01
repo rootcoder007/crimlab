@@ -104,8 +104,7 @@ against the uniform on (0, 1), with the asymptotic p-value
 \eqn{P(K > \sqrt m D)}{P(K > sqrt(m) D)} of Kolmogorov's distribution
 (as \code{ks.test(p, "punif", exact = FALSE)}). It is only a guide: the
 permutation p-values are discrete, which the uniform law ignores, and
-a uniform histogram is what random assignment predicts, not a proof of
-it.
+a uniform histogram is what random assignment predicts, not a proof of it.
 }
 
 \section{Algorithm}{

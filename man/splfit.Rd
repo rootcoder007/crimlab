@@ -136,8 +136,7 @@ for the basis (\code{n} must be above its functions, \code{k} or \code{nseg + 3}
 \code{x} with too few distinct values for its knots; \code{type} not one of the
 two; \code{k} not a whole number from 3 to 7; \code{nseg} not a whole number
 from 1 to 100; \code{lambda} not a number from 0; \code{newx} not finite
-numbers, or outside the range of \code{x} for \code{"ps"}; \code{level} outside (0,
-1).
+numbers, or outside the range of \code{x} for \code{"ps"}; \code{level} outside (0, 1).
 }
 \section{Setting and notation}{
 

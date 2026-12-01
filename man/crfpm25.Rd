@@ -133,8 +133,7 @@ reference, the log-linear form computes \eqn{\log RR = \beta e /
 10}{log RR = beta e / 10} and exponentiates, the IER computes
 \eqn{RR}{RR} and takes its log. The limits are the log-linear curve at
 \eqn{\beta_{lo}}{beta_lo} and \eqn{\beta_{up}}{beta_up}: an interval of
-the coefficient carried through, not a pointwise interval of a fitted
-curve.
+the coefficient carried through, not a pointwise interval of a fitted curve.
 }
 
 \section{Assumptions}{

@@ -168,6 +168,5 @@ properties. \emph{Journal of Econometrics}, 29(3), 305-325.
 }
 \seealso{
 \code{\link[=cateq]{cateq()}} and \code{\link[=catcal]{catcal()}} for other summaries of the same
-scores, \code{\link[=cfrst]{cfrst()}} for the effects themselves, \code{\link[=polval]{polval()}} for the
-scores.
+scores, \code{\link[=cfrst]{cfrst()}} for the effects themselves, \code{\link[=polval]{polval()}} for the scores.
 }

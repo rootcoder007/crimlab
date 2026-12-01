@@ -115,8 +115,7 @@
 #' \eqn{V}{V} and a constant shift \eqn{\delta}{delta} on every element.
 #'
 #' @param k Known-source replicates: a numeric matrix or data frame, one row
-#'   per replicate, one column per element (named or not), at least two
-#'   rows.
+#'   per replicate, one column per element (named or not), at least two rows.
 #' @param r Recovered fragment: a matrix of replicates with the columns of
 #'   `k`, or a vector of its mean concentrations (one per element).
 #' @param nsd \eqn{k}{k}, the number of SDs of the match interval: positive.
@@ -131,8 +130,7 @@
 #'   concentrations, \eqn{p \times p}{p x p}, positive definite) and
 #'   optionally `delta` (default `seq(0, 0.3, by = 0.05)`), `nrep` (3),
 #'   `nsim` (10000), `wdf` (`NULL`: no Wishart draw), `tdf` (`Inf`: normal;
-#'   otherwise above 2) and `seed` (`NULL`: R's generator in its current
-#'   state).
+#'   otherwise above 2) and `seed` (`NULL`: R's generator in its current state).
 #' @return A list of class `glsmch` (plot method: the match rates of
 #'   `sim` against `delta`, [plot.glsmch()]):
 #'   \item{tab}{Data frame by element: `elem`, `mean`, `sd`, `lo`, `hi`,

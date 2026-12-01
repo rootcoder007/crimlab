@@ -25,8 +25,7 @@ trnsp(
 
 \item{y}{The name of the outcome column (numbers; read in the trial).}
 
-\item{d}{The name of the treatment column: 0 or 1 in the trial, both
-present.}
+\item{d}{The name of the treatment column: 0 or 1 in the trial, both present.}
 
 \item{s}{The name of the column marking the trial's units: 1 in the
 trial, 0 outside it (or \code{TRUE}, \code{FALSE}), both present.}
@@ -116,8 +115,7 @@ draws from \code{seed}.
 
 \strong{Assumptions.} As stated above: randomisation within the
 trial, exchangeability of trial and target given \eqn{x} (no effect
-modifier left out), positivity, and the working model of each
-estimator.
+modifier left out), positivity, and the working model of each estimator.
 }
 \examples{
 set.seed(9)

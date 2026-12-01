@@ -46,8 +46,7 @@ The instrument of Bondy, Roth and Sager (2020, p. 566-567): "the
 continuous difference between temperatures at the ground level and
 temperatures at circa 750 m altitude (925 hectopascals (hPa) pressure
 level)". On most days the air cools with height; in an inversion it is
-warmer above than at the ground, and pollutants are trapped near the
-ground.
+warmer above than at the ground, and pollutants are trapped near the ground.
 }
 \details{
 The choices. The paper does not say which temperature is subtracted
@@ -81,8 +80,7 @@ in a city; Bondy, Roth and Sager use them at the borough and city level
 and report a weaker first stage there than for wind (their table 5). As
 an instrument the inversion must affect the outcome only through the
 exposure; inversions come with cold, still, clear weather, which may
-change what people do as well, so weather controls matter (see
-\code{\link[=ivfe]{ivfe()}}).
+change what people do as well, so weather controls matter (see \code{\link[=ivfe]{ivfe()}}).
 
 Cautions from a review of 81 studies that use the instrument (Yamada
 2026, section 7 and table 8, pp. 24-25), whose nine checks the help

@@ -190,8 +190,7 @@ print.cxsim <- function(x, ...) {
 }
 
 #' One person-year table from the model, drawn by the package's C++ core
-#' from st (the seed, then the state the draw before leaves, attribute
-#' "state").
+#' from st (the seed, then the state the draw before leaves, attribute "state").
 #' @noRd
 .csdraw <- function(st, n, beta, ncl, sdcl, theta, b0, conf) {
   r <- .Call(C_clab_r_cxdraw, st, as.integer(n), beta, as.integer(ncl), sdcl,

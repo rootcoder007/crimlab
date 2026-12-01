@@ -296,8 +296,7 @@ dspbm <- function(pop, contact, force, ref = 1) {
 #' @section Setting and notation:
 #' Groups \eqn{a, b}{a, b}, \eqn{y_{ab}}{y_ab}, \eqn{P_a}{P_a},
 #' \eqn{E_{ab}}{E_ab} as above; `nulloff` is \eqn{(\sum y / \sum E)
-#' P_b / P}{(sum y / sum E) P_b / P}, the rate per offender under random
-#' mixing.
+#' P_b / P}{(sum y / sum E) P_b / P}, the rate per offender under random mixing.
 #'
 #' @section Algorithm:
 #' Closed forms over the \eqn{K^2}{K^2} dyads, rows matched to `pop` by
@@ -314,8 +313,7 @@ dspbm <- function(pop, contact, force, ref = 1) {
 #'   rows by name, and both to `pop` when `pop` is named.
 #' @param pop Group sizes: positive numbers, as a numeric vector, a 1-d
 #'   table, a list of single numbers or a one-row data frame. Unnamed, they
-#'   are taken in the order of the rows: only names protect against a
-#'   mismatch.
+#'   are taken in the order of the rows: only names protect against a mismatch.
 #' @return A data frame with one row per dyad: `off`, `vic`, `count`,
 #'   `rtoff`, `rtpair`, `nulloff` (the rate per offender under random
 #'   mixing) and `ratio` (`rtpair` over the pooled pair rate; 1 under

@@ -50,8 +50,7 @@
 #' @section Variance by linearisation:
 #' The variance is the sandwich
 #' \deqn{\widehat V(\hat\beta) = A^{-1} B A^{-1}, \qquad A = \sum_{i \in
-#'   s} w_i v_i x_i x_i^\top,}{V = A^-1 B A^-1, A = sum_i w_i v_i x_i
-#'   x_i',}
+#'   s} w_i v_i x_i x_i^\top,}{V = A^-1 B A^-1, A = sum_i w_i v_i x_i x_i',}
 #' with \eqn{v_i = 1}, \eqn{\hat\mu_i (1 - \hat\mu_i)}{mu_i (1 - mu_i)}
 #' or \eqn{\hat\mu_i}{mu_i}, and \eqn{B} the design variance of the total
 #' of the scores \eqn{u_i = w_i x_i (y_i - \hat\mu_i)}{u_i = w_i x_i (y_i
@@ -193,16 +192,14 @@
 #'   respondent: labels.
 #' @param fpc `NULL` (the default: first-stage units drawn with
 #'   replacement, \eqn{f_h = 0}) or the number of first-stage units in
-#'   the population of each respondent's stratum (constant within
-#'   strata).
+#'   the population of each respondent's stratum (constant within strata).
 #' @param fam `"gaussian"` (linear), `"binomial"` (logistic) or
 #'   `"poisson"` (log-linear). Default `"gaussian"`.
 #' @param lonely What a stratum with one first-stage unit does to the
 #'   variance by linearisation: `"fail"`, `"certainty"` or `"adjust"`
 #'   (default `"fail"`).
 #' @param expo For `"poisson"`: `NULL` (the default: offset 0) or the
-#'   exposure of each respondent, positive numbers; its logarithm is the
-#'   offset.
+#'   exposure of each respondent, positive numbers; its logarithm is the offset.
 #' @param df `NULL` (the default: \eqn{d} as stated above) or the degrees
 #'   of freedom of the tests and intervals: one number from 1.
 #' @param tol The convergence tolerance on the coefficients: one positive

@@ -48,8 +48,7 @@ row per collider (\code{a}, \code{c}, \code{b} and \code{shielded}, whether \cod
 are adjacent); \code{nodes}, the labels in order; \code{nedge}, the edges once
 repeats are merged; and \code{query}, \code{NULL} or for \code{triple} the logical
 values \code{collider} and \code{shielded}. With \code{x}, \code{y} and \code{adj} also
-\code{valid}, \code{open} and \code{desc}; with \code{find}, \code{sets}, a list of label
-vectors.
+\code{valid}, \code{open} and \code{desc}; with \code{find}, \code{sets}, a list of label vectors.
 }
 \description{
 \code{dagcol()} lists the colliders of a causal graph: every pair of causes
@@ -67,8 +66,7 @@ them (\code{\link[=ntdeg]{ntdeg()}}): \code{from[k] -> to[k]}. Repeated edges co
 nodes are numbered in order of first appearance, each edge's \code{from}
 and then its \code{to}, and the colliders listed by \code{c} in that order and,
 within it, by the pair of causes in that order. The compiled kernel
-refuses a graph with a cycle (Kahn's algorithm), a self-loop
-included.
+refuses a graph with a cycle (Kahn's algorithm), a self-loop included.
 }
 \section{Setting and notation}{
 
@@ -166,8 +164,7 @@ Causal Inference: The Works of Judea Pearl} (2022), 221-236.
 \doi{10.1145/3501714.3501732}
 
 Hernan, M. A. and Robins, J. M. (2020). \emph{Causal Inference: What If}.
-Boca Raton: Chapman and Hall/CRC.
-\url{https://miguelhernan.org/whatifbook}
+Boca Raton: Chapman and Hall/CRC. \url{https://miguelhernan.org/whatifbook}
 
 Barocas, S., Hardt, M. and Narayanan, A. (2023). \emph{Fairness and Machine
 Learning: Limitations and Opportunities}. MIT Press.

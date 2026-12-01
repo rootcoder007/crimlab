@@ -13,8 +13,7 @@ cclab(x, conn = 8)
 \method{plot}{cclab}(x, ...)
 }
 \arguments{
-\item{x}{A binary image: a logical or 0/1 matrix, or a \code{\link[=thrbin]{thrbin()}}
-result.}
+\item{x}{A binary image: a logical or 0/1 matrix, or a \code{\link[=thrbin]{thrbin()}} result.}
 
 \item{conn}{4 or 8 (default), the adjacency.}
 

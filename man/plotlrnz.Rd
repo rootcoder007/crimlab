@@ -33,8 +33,7 @@ such as \code{lorenz} of \code{\link[=cconc]{cconc()}}).}
 \item{pal}{\code{NULL} (the session palette, see \code{\link[=plotopt]{plotopt()}}) or a palette
 name for \code{\link[=blpal]{blpal()}}.}
 
-\item{obs, expd}{Observed and expected counts, one per area; \code{expd}
-positive.}
+\item{obs, expd}{Observed and expected counts, one per area; \code{expd} positive.}
 
 \item{area}{\code{NULL} or a label per area.}
 
@@ -48,8 +47,7 @@ between 0 and 1. Default \code{c(0.95, 0.998)}.}
 Invisibly, the data drawn: for \code{plotlrnz()} the curve (\code{pop},
 \code{share}) from the origin, with the Gini as attribute \code{gini} (\code{NA} for
 a curve given as a frame); for \code{plotfnl()} a data frame with \code{area},
-\code{observed}, \code{expected}, \code{ratio} and \code{outside} (beyond the outer
-limits).
+\code{observed}, \code{expected}, \code{ratio} and \code{outside} (beyond the outer limits).
 }
 \description{
 \code{plotlrnz()} draws the Lorenz curve of a total spread over units: the

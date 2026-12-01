@@ -720,8 +720,7 @@ print.xpshap <- function(x, ...) {
   j
 }
 
-#' The grid of column j of x: grid points spaced by gtype, or the values
-#' given.
+#' The grid of column j of x: grid points spaced by gtype, or the values given.
 #' @noRd
 .xpg <- function(x, j, grid, gtype, fn) {
   gtype <- .ckarg(gtype, c("even", "quant"), "gtype", fn)

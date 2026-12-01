@@ -70,8 +70,7 @@
 #'   `"rr"` (risk ratio) or `"rd"` (risk difference). Default `"or"`.
 #' @param group,ref,event The labelling the report claims, each `NULL` (not
 #'   stated) or a label (matched exactly, case included; a factor by its
-#'   label) or a position: `group` and `ref` name rows of `x`, `event` a
-#'   column.
+#'   label) or a position: `group` and `ref` name rows of `x`, `event` a column.
 #' @param digits The decimals `value` was rounded to: a reading matches
 #'   when it lies within half a unit of the last decimal, at either end, so
 #'   that both rounding conventions at the half are accepted. By default

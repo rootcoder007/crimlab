@@ -6,8 +6,7 @@
 #' interval, the posterior probability above a threshold, the weight of
 #' the prior in the posterior mean, and the prior predictive probability of
 #' a count at least as large as the one observed (the computation of Banks
-#' and Tackett 2020, sec. 3.2.2, for a nurse with many deaths on his
-#' shifts).
+#' and Tackett 2020, sec. 3.2.2, for a nurse with many deaths on his shifts).
 #'
 #' @section Setting and notation:
 #' `fam = "binom"`: \eqn{x} successes in \eqn{n} independent trials with
@@ -68,8 +67,7 @@
 #'   for the methods, a `cjpost` result.
 #' @param n The trials (`"binom"`, a whole number from 0) or the exposure
 #'   (`"pois"`, a number from 0).
-#' @param fam `"binom"` (beta prior, the default) or `"pois"` (gamma
-#'   prior).
+#' @param fam `"binom"` (beta prior, the default) or `"pois"` (gamma prior).
 #' @param a,b The prior parameters \eqn{\alpha, \beta}{alpha, beta}:
 #'   positive numbers (for `"pois"` `b` is the rate). Defaults `a = 1`, `b = 1`.
 #' @param level The level of the credible interval. Default `0.95`.

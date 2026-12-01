@@ -117,8 +117,7 @@
 #'   and Rosenbaum, P. R. (eds), *Handbook of Matching and Weighting
 #'   Adjustments for Causal Inference*, ch. 3. Chapman and Hall/CRC.
 #'   \doi{10.1201/9781003102670}
-#' @seealso [trnsp()] for the effect carried to the target with these
-#'   weights.
+#' @seealso [trnsp()] for the effect carried to the target with these weights.
 #' @examples
 #' set.seed(8)
 #' n <- 600

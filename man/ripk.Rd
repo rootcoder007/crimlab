@@ -14,8 +14,7 @@ length, or \code{x} a matrix or data frame with columns named \code{x} and \code
 points, all inside \code{win}; no missing values.}
 
 \item{win}{The study rectangle \code{c(xmin, xmax, ymin, ymax)}, in the unit
-of the coordinates. The intensity is the number of points over its
-area.}
+of the coordinates. The intensity is the number of points over its area.}
 
 \item{r}{The radii: non-negative numbers in strictly increasing order,
 in the unit of the coordinates.}

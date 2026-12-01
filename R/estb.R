@@ -69,8 +69,7 @@
 #' stratified mean of one variable when the \eqn{S_h} (and \eqn{c_h}) are
 #' the true ones; with guessed values the allocation is still valid (the
 #' estimates stay unbiased under the design weights) but no longer
-#' optimal. Nothing is assumed of the outcome: the inference is
-#' design-based.
+#' optimal. Nothing is assumed of the outcome: the inference is design-based.
 #'
 #' @param strata The stratum of each unit of the frame: labels, one per
 #'   unit (a column of the frame).
@@ -189,8 +188,7 @@ strsmp <- function(
 #' \eqn{1 / (\pi_{1i} \pi_{2i})}{1 / (pi_1i pi_2i)}. The uniforms come from the
 #' package's
 #' generator ([cunif()], splitmix64, from `seed`): the first \eqn{G} for
-#' the clusters (in label order), the next for the units (in frame
-#' order).
+#' the clusters (in label order), the next for the units (in frame order).
 #'
 #' For [svymx()], `psu` is the cluster and, for `"equal"`, `fpc` is
 #' \eqn{G}, the finite population correction of the first stage; its
@@ -245,8 +243,7 @@ strsmp <- function(
 #' estimator of its own, and the with-replacement approximation used by
 #' [svymx()] assumes the order of the labels carries no periodicity.
 #'
-#' @param cluster The cluster of each unit of the frame: labels, one per
-#'   unit.
+#' @param cluster The cluster of each unit of the frame: labels, one per unit.
 #' @param nclus The number of clusters to draw: one whole number from 1.
 #' @param m `NULL`, or the units to draw in each drawn cluster: one whole
 #'   number from 1.
@@ -371,8 +368,7 @@ clssmp <- function(
 #' state (from the observations up to \eqn{t}). The smoothed state, from
 #' the whole series, is that of the fixed-interval smoother of Rauch,
 #' Tung and Striebel (1965), computed by the backward recursion of Durbin
-#' and Koopman (2012, section 4.4), which needs no inverse of a state
-#' variance.
+#' and Koopman (2012, section 4.4), which needs no inverse of a state variance.
 #'
 #' The start, `init`. `"exact"`, the default, is the exact diffuse
 #' initialisation (Durbin and Koopman 2012, chapter 5; Koopman 1997): the
@@ -395,8 +391,7 @@ clssmp <- function(
 #' first state (de Jong 1991; for the level, the generalised least squares
 #' fit of the level at \eqn{t}): at the first value the filtered level is that
 #' value, with variance \eqn{\sigma^2_\varepsilon}{s2_eps}. The smoother runs on
-#' the same filter (section 5.3), so its last state is the last filtered
-#' one.
+#' the same filter (section 5.3), so its last state is the last filtered one.
 #'
 #' Under `"exact"` some columns of `states` are `NA`, where the quantity
 #' has no finite variance: `pred`, `predse` and `resid` at the diffuse
@@ -726,8 +721,7 @@ kalfl <- function(
 #' `x` with too few distinct values for its knots; `type` not one of the
 #' two; `k` not a whole number from 3 to 7; `nseg` not a whole number
 #' from 1 to 100; `lambda` not a number from 0; `newx` not finite
-#' numbers, or outside the range of `x` for `"ps"`; `level` outside (0,
-#' 1).
+#' numbers, or outside the range of `x` for `"ps"`; `level` outside (0, 1).
 #'
 #' @section Setting and notation:
 #' Points \eqn{i = 1, \dots, n}{i = 1, ..., n} with response \eqn{y_i}

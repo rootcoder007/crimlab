@@ -34,8 +34,7 @@
 #' \eqn{B(q; a, b)} the
 #' \eqn{q} quantile of the beta distribution, the methods for a
 #' proportion:
-#' * `"wilson"` (the default with `n`): the score interval of Wilson
-#'   (1927),
+#' * `"wilson"` (the default with `n`): the score interval of Wilson (1927),
 #'   \deqn{\frac{\hat p + z^2 / (2n) \pm z \sqrt{\hat p (1 - \hat p) / n +
 #'   z^2 / (4 n^2)}}{1 + z^2 / n};}{((p_hat + z^2 / (2n) +/- z sqrt(p_hat (1 -
 #' p_hat) / n + z^2 / (4 n^2))) / (1 + z^2 / n));}
@@ -671,8 +670,7 @@ hjkipw <- function(
 #' 1, `m1` or `m0` not finite, one per unit; `x` missing where a nuisance
 #' is to be fitted, or not numeric columns, one row per unit, or with
 #' columns that the others explain; a logistic fit that fails; `trim` not
-#' one number in (0, 0.5); `fam` not one of the two; `level` outside (0,
-#' 1).
+#' one number in (0, 0.5); `fam` not one of the two; `level` outside (0, 1).
 #'
 #' @inheritParams hjkipw
 #' @param ps `NULL` (fitted from `x`) or the propensity score of each

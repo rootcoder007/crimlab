@@ -57,8 +57,7 @@
 #' with \eqn{u(c) \le \mathrm{cap}}{u(c) <= cap} (for `"bayes"`: the lowest
 #' such cut at or above \eqn{c_B}{cB}); `capped` is `TRUE` when the cap
 #' changed the choice, the conflict between a cost ratio and a resource
-#' limit of Berk (2019, sec. 7.2). Ties go to the highest cut (fewest
-#' flagged).
+#' limit of Berk (2019, sec. 7.2). Ties go to the highest cut (fewest flagged).
 #'
 #' @section The table at the cut:
 #' For all cases and for each group, at the one cut \eqn{\hat c}{c}:
@@ -139,8 +138,7 @@
 #'   \item{lo, hi}{`NULL` when `nboot` is 0; otherwise data frames of the
 #'     limits: `group` and the eight statistics from `use` to `loss`.}
 #'   \item{path}{A data frame of every candidate cut on all cases: `cut`,
-#'     `tp`, `fp`, `tn`, `fn`, `use`, `fpfn`, `loss`, `ok` (meets the
-#'     cap).}
+#'     `tp`, `fp`, `tn`, `fn`, `use`, `fpfn`, `loss`, `ok` (meets the cap).}
 #'   \item{mthd, ratio, cap, level, nboot}{As used (`ratio` and `cap`
 #'     `NaN` when not given).}
 #' @references Berk, R. (2019). *Machine Learning Risk Assessments in

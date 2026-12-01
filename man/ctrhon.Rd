@@ -168,8 +168,7 @@ independent rows the estimate is unbiased for the leaf mean of the
 scores and the interval is asymptotically valid; the scores'
 nuisances are treated as known (cross-fitted, they add a term of
 smaller order). A leaf with no estimation row has \code{NA}, with one an
-\code{NA} standard error. The intervals are not adjusted for the number of
-leaves.
+\code{NA} standard error. The intervals are not adjusted for the number of leaves.
 }
 
 \section{Assumptions}{

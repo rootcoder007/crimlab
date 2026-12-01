@@ -18,8 +18,7 @@ relbl(x, map, keep = character())
 \item{map, vlabs}{A named character vector: old label (or code) =
 new label.}
 
-\item{keep}{Values that pass through unchanged (default \code{character()},
-none).}
+\item{keep}{Values that pass through unchanged (default \code{character()}, none).}
 
 \item{keepna}{Logical, default \code{TRUE} (missing codes stay \code{NA}); \code{FALSE}
 refuses missing codes.}

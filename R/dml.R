@@ -76,8 +76,7 @@
 #' row, not finite, not numbering the same folds in every column; `clu`
 #' with a model other than `"plr"` and `"pliv"`, or folds not constant
 #' within clusters; `nlam`, `nfin`, `nstk` or `trim` out of range; `pred`
-#' of the wrong shape or not finite; a learner that fails on a training
-#' set.
+#' of the wrong shape or not finite; a learner that fails on a training set.
 #'
 #' With `arm = TRUE` the effect is split into the mean outcome under
 #' treatment and under control, whose difference is `coef`. For the

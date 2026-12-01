@@ -48,8 +48,7 @@
 #' @param tb The breakpoints: increasing finite numbers, at least two.
 #' @param lam The arrival rate on each interval: `length(tb) - 1` numbers
 #'   from 0 (recycled).
-#' @param mu The service capacity on each interval: numbers from 0
-#'   (recycled).
+#' @param mu The service capacity on each interval: numbers from 0 (recycled).
 #' @return A list of class `fluidq`: `path`, a data frame of the vertices
 #'   of the curves (`t`, `a` = A, `d` = D, `q` = Q); `tot` the total
 #'   delay; `mean` the mean delay per arrival; `qmax` and `tmax` the

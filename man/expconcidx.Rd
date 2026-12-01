@@ -50,8 +50,7 @@ exposures must be non-negative.
 Rows with a missing exposure or income are dropped. The interpretation
 calls an index below -0.01 a burden on the poor, above 0.01 a burden on
 the rich, and anything between an even distribution. Income only needs
-an order: an amount, a quintile number or a rank all give the same
-index.
+an order: an amount, a quintile number or a rank all give the same index.
 }
 \section{Setting and notation}{
 

@@ -79,8 +79,7 @@ phi((x - s_i) / h_s) / h_s}, likewise \eqn{\hat f_d}{f_d}, with
 \eqn{\phi}{phi} the standard normal density and bandwidths \code{bw} (by
 default \code{\link[stats:bw.nrd0]{stats::bw.nrd0()}} of each class), and \eqn{\mathrm{LR} = \hat
 f_s / \hat f_d}{LR = f_s / f_d}. It need not be monotone in the score
-and is unstable in the tails, where one density is estimated from few
-points.
+and is unstable in the tails, where one density is estimated from few points.
 }
 
 \section{Variance and intervals}{

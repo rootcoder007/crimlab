@@ -64,8 +64,7 @@
 #'
 #' The target is one rate for every group or one per group. Left out, it
 #' is the rate of the common rule \eqn{s_i > c}{s_i > c} (`cut`) over all
-#' cases pooled, so that the new rule matches the pooled rate in every
-#' group.
+#' cases pooled, so that the new rule matches the pooled rate in every group.
 #'
 #' @section Equal opportunity and equalised odds at least cost:
 #' With `crit = "opp"` or `"odds"` the target is not stated but chosen.
@@ -115,8 +114,7 @@
 #' per case of the group: with flagging meaning detention, the failures
 #' among those released per case heard, the "crime rate" of Kleinberg et
 #' al. 2018) and `acc`; with `crit = "use"` and no `y`, only `n` and
-#' `use`. These are the measures of [cnftab()] and [eqbase()] for two
-#' classes.
+#' `use`. These are the measures of [cnftab()] and [eqbase()] for two classes.
 #'
 #' @section Assumptions and what the rule means:
 #' The score is taken as given; nothing is refitted. A randomised rule

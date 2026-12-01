@@ -90,8 +90,7 @@ the result). Among several optimal start patterns one is returned.
 Errors: \code{dem} not numeric, not finite or below 0, or empty; \code{len} not a
 whole number from 1 to the cycle; \code{start} not hours of the cycle (whole
 numbers from 0 to \eqn{T - 1}) or a logical vector of length \eqn{T};
-an hour with demand that no allowed start covers (named); \code{srf} not
-positive.
+an hour with demand that no allowed start covers (named); \code{srf} not positive.
 }
 
 \examples{

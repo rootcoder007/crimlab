@@ -97,8 +97,7 @@ Independent comparisons whose ground truth is known. Comparisons
 sharing items (the usual design of a validation set) are dependent and
 the intervals understate the uncertainty. The intervals are for the
 validation set's sampling, not for its relevance to a case. \code{min} and
-\code{cal} use calibration fitted to the same data, so \code{min} flatters the
-system.
+\code{cal} use calibration fitted to the same data, so \code{min} flatters the system.
 }
 
 \section{Algorithm}{
@@ -107,8 +106,7 @@ Closed forms for the costs and rates; the calibration by the
 pool-adjacent-violators fit of \code{\link[=lrcal]{lrcal()}}; the AUC over all pairs of
 ratios (the Mann-Whitney statistic) with DeLong's variance; the ROC
 convex hull of the sorted ratios for the
-equal error rate; exact (Clopper-Pearson) intervals by the beta
-quantiles.
+equal error rate; exact (Clopper-Pearson) intervals by the beta quantiles.
 }
 
 \examples{

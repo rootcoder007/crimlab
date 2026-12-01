@@ -14,8 +14,7 @@ rows by name, and both to \code{pop} when \code{pop} is named.}
 
 \item{pop}{Group sizes: positive numbers, as a numeric vector, a 1-d
 table, a list of single numbers or a one-row data frame. Unnamed, they
-are taken in the order of the rows: only names protect against a
-mismatch.}
+are taken in the order of the rows: only names protect against a mismatch.}
 }
 \value{
 A data frame with one row per dyad: \code{off}, \code{vic}, \code{count},
@@ -42,8 +41,7 @@ pooled \eqn{\sum y / \sum E}{sum y / sum E}.
 
 Groups \eqn{a, b}{a, b}, \eqn{y_{ab}}{y_ab}, \eqn{P_a}{P_a},
 \eqn{E_{ab}}{E_ab} as above; \code{nulloff} is \eqn{(\sum y / \sum E)
-P_b / P}{(sum y / sum E) P_b / P}, the rate per offender under random
-mixing.
+P_b / P}{(sum y / sum E) P_b / P}, the rate per offender under random mixing.
 }
 
 \section{Algorithm}{

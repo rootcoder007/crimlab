@@ -39,8 +39,7 @@ A data frame with one row per \code{top}: \code{top}, \code{cells}, \code{area}
 without \code{prev}): \code{ashare} is \eqn{a / A}, \code{hit} is \eqn{n / N}.
 
 Errors: \code{obs} all 0 or negative; lengths that differ; an area not
-positive; a \code{top} not above 0 and at most 1; a \code{ties} not one of the
-three.
+positive; a \code{top} not above 0 and at most 1; a \code{ties} not one of the three.
 }
 \description{
 Asks how well a map of predicted hot spots (from \code{\link[=kdsurf]{kdsurf()}},

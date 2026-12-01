@@ -30,8 +30,7 @@ missing or given twice. Rows and columns without names are labelled
 
 \item{group, ref, event}{The labelling the report claims, each \code{NULL} (not
 stated) or a label (matched exactly, case included; a factor by its
-label) or a position: \code{group} and \code{ref} name rows of \code{x}, \code{event} a
-column.}
+label) or a position: \code{group} and \code{ref} name rows of \code{x}, \code{event} a column.}
 
 \item{digits}{The decimals \code{value} was rounded to: a reading matches
 when it lies within half a unit of the last decimal, at either end, so

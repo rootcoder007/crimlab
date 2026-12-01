@@ -27,8 +27,7 @@ Default \code{c(1, 2, 3, 5, 10)}.}
 
 \item{p}{2 (Table 2) or 1 (Table 3), or any exponent from 1 to 2 (default 2).}
 
-\item{nstart, maxit, seed, tol}{As for \code{\link[=smxloc]{smxloc()}} (100 starts in the
-paper).}
+\item{nstart, maxit, seed, tol}{As for \code{\link[=smxloc]{smxloc()}} (100 starts in the paper).}
 }
 \value{
 A list of class \code{smxlsm}: a data frame \code{cells} (\code{ndim}, \code{n},

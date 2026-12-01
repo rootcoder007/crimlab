@@ -70,8 +70,7 @@
 #' paper) the decision-makers (`dm`) are resampled within cells as in
 #' [cntrct()], bins, budgets and the rule recomputed, and `lo` and `hi`
 #' are percentile limits of `crel` (or `crule`); `rlo` and `rhi` of
-#' `rcrime`. The imputation model is held fixed: its own error is not
-#' counted.
+#' `rcrime`. The imputation model is held fixed: its own error is not counted.
 #'
 #' @section Algorithm:
 #' One sort by \eqn{(m, v)}, \eqn{O(n \log n)}{O(n log n)} per outcome,

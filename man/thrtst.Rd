@@ -32,8 +32,7 @@ thrtst(
 each with searches.}
 
 \item{area}{\code{NULL} (default; one area, with which the threshold model
-is not identified) or the area (department, precinct) of each row:
-labels.}
+is not identified) or the area (department, precinct) of each row: labels.}
 
 \item{off}{\code{NULL} (default; no rank-order tests) or the group of the
 officers of each row: labels, two groups at least.}
@@ -153,8 +152,7 @@ rejected. As the paper notes, the test has power below one: a group
 of officers prejudiced against every group alike is not detected. The
 paper's p-values come from the normal and chi-square distributions,
 as here; its resampling (Section 2.2) that balances the officers'
-assignment across stations needs data on single officers and is not
-done.
+assignment across stations needs data on single officers and is not done.
 }
 
 With \code{fit = "bayes"} the threshold test is fitted as the papers fit it,
