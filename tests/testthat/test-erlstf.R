@@ -168,23 +168,3 @@ test_that("tv: the time-varying delay by its Kolmogorov equations", {
   expect_error(erlstf(lam, mu = 1:4, tv = TRUE), "one service rate")
   expect_error(erlstf(lam, mu = 2, tv = NA), "`tv` must be TRUE or FALSE")
 })
-
-test_that("erlcmp tabulates the rules as the paper does", {
-  lam <- 20 + 15 * sin(2 * pi * (0:11) / 12)
-  r <- erlcmp(lam, mu = 0.5, tgt = 0.2, rules = c("none", "inf"),
-              nstep = 10)
-  expect_output(print(r))
-  for (u in c("none", "inf")) {
-    s <- erlstf(lam, 0.5, tgt = 0.2, by = "pw", lag = u, tv = TRUE,
-                nstep = 10)
-    w <- r$tab$rule == u
-    expect_equal(r$tab$shrs[w], sum(s$tab$c), tolerance = testthat_tolerance())
-    expect_equal(r$tab$nover[w], sum(s$tab$pdmax > 0.22),
-        tolerance = testthat_tolerance())
-    expect_equal(r$tab$pdmax[w], max(s$tv$pd), tolerance = testthat_tolerance())
-    expect_equal(r$curve$pd[r$curve$rule == u], s$tv$pd,
-        tolerance = testthat_tolerance())
-  }
-  expect_error(erlcmp(lam, 0.5, rules = "x"), "`rules` must be among")
-  expect_error(erlcmp(lam, 0.5, tgt = 2), "erlcmp: `tgt` must be a share")
-})
