@@ -14,13 +14,13 @@ permissions:
   contents: read
 
 concurrency:
-  group: pkgdown-${{ github.ref }}
-  cancel-in-progress: false
+  group: pkgdown-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   pkgdown:
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 90
     # deploys the site to the gh-pages branch
     permissions:
       contents: write
@@ -36,6 +36,7 @@ jobs:
         with:
           use-public-rspm: true
       - uses: r-lib/actions/setup-r-dependencies@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
+        timeout-minutes: 25
         with:
           extra-packages: any::pkgdown, local::.
           needs: website
@@ -43,9 +44,11 @@ jobs:
           # restored without their system libraries, loading them stopped the build
           cache-version: 2
       - name: Build site
+        timeout-minutes: 40
         run: SITEDIR=pkg-site GATE=site sh dev/gate.sh "$RUNNER_TEMP/lib"
       - name: Deploy to gh-pages
-        if: github.event_name != 'pull_request'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        timeout-minutes: 10
         uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # v4
         with:
           clean: false
