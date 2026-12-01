@@ -135,7 +135,10 @@ bnet <- function(cpt, ev = NULL) {
       keep <- keep & ix[, v] == s
     }
   }
-  pe <- sum(p[keep])
+  # without evidence P(E) is 1 by definition; the sum of the joint table
+  # gives 1 only up to rounding (to the last bit where sum() accumulates in
+  # long double, not where long double is double, as on arm64)
+  pe <- if (is.null(ev)) 1 else sum(p[keep])
   if (pe <= 0) .ckstop(fn, "the evidence has probability 0")
   mg <- lapply(nd, function(v) {
     m <- vapply(seq_along(g$st[[v]]),
