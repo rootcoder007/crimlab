@@ -254,7 +254,7 @@ cgmedn <- function(x, y = NULL, lonlat = FALSE) {
 #'   `maxit` was reached.
 #' @references Weiszfeld, E. and Plastria, F. (2009). On the point for
 #'   which the sum of the distances to n given points is minimum. *Annals of
-#'   Operations Research*, 167, 7-41 (translation of the 1937 paper).
+#'   Operations Research*, 167(1), 7-41 (translation of the 1937 paper).
 #'   \doi{10.1007/s10479-008-0352-z}
 #'
 #'   Vardi, Y. and Zhang, C.-H. (2000). The multivariate L1-median and
@@ -1214,6 +1214,7 @@ jtcal <- function(d, t, h, w = NULL, kern = "normal", refl = TRUE) {
 #'   distance), `peak` and `cell` (the peak's and the base's cell, numbered
 #'   down the columns).
 #' @references Rossmo, D. K. (2000). *Geographic Profiling*. CRC Press.
+#' \doi{10.1201/9781420048780}
 #' @examples
 #' s <- jtsurf(c(2, 3, 4), c(2, 4, 3), win = c(0, 6, 0, 6), nx = 30,
 #'             ny = 30, type = "negexp", par = c(1, 1), mode = "lik")

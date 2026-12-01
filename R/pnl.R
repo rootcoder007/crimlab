@@ -516,7 +516,7 @@ print.crcar <- function(x, ...) {
 #'
 #'   Nagin, D. S. and Odgers, C. L. (2010). Group-based trajectory
 #'   modeling in clinical research. *Annual Review of Clinical
-#'   Psychology*, 6, 109-138.
+#'   Psychology*, 6(1), 109-138.
 #'   \doi{10.1146/annurev.clinpsy.121208.131413}
 #'
 #'   Nagin, D. S. and Tremblay, R. E. (2005). Developmental trajectory
@@ -534,7 +534,7 @@ print.crcar <- function(x, ...) {
 #'
 #'   Louis, T. A. (1982). Finding the observed information matrix when
 #'   using the EM algorithm. *Journal of the Royal Statistical Society,
-#'   Series B*, 44(2), 226-233.
+#'   Series B*, 44(2), 226-233. \doi{10.1111/j.2517-6161.1982.tb01203.x}
 #' @seealso [wdlng()] for the long form; [crcar()] for careers;
 #'   [agemix()] for the aggregate curve of a mixture of types.
 #' @examples

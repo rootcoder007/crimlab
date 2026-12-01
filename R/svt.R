@@ -601,6 +601,7 @@ cmdsf <- function(D, ndim = 2) .sv("cmdsf", list(D = D, ndim = ndim))
 #'   Groenen, P. J. F., Mathar, R. and Heiser, W. J. (1995). The
 #'   majorization approach to multidimensional scaling for Minkowski
 #'   distances. *Journal of Classification*, 12(1), 3-19.
+#'   \doi{10.1007/bf01202265}
 #'
 #'   Groenen, P. J. F., Heiser, W. J. and Meulman, J. J. (1999). Global
 #'   optimization in least-squares multidimensional scaling by distance
@@ -1213,6 +1214,7 @@ nomll <- function(votes, x, zy, zn, beta = 15, w = NULL) {
 #'   sum of the singular values of \eqn{X_c' T_c}) and `mse`.
 #' @references Gower, J. C. and Dijksterhuis, G. B. (2004). *Procrustes
 #'   Problems*. Oxford University Press.
+#'   \doi{10.1093/acprof:oso/9780198510581.001.0001}
 #' @examples
 #' set.seed(1)
 #' A <- matrix(rnorm(20), 10)

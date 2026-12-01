@@ -92,6 +92,7 @@
 #'
 #'   Green, P. J. and Silverman, B. W. (1994). *Nonparametric Regression
 #'   and Generalized Linear Models*. Chapman and Hall, London, ch. 7.
+#'   \doi{10.1007/978-1-4899-4473-3}
 #'
 #'   Craven, P. and Wahba, G. (1978). Smoothing noisy data with spline
 #'   functions. *Numerische Mathematik*, 31(4), 377-403.

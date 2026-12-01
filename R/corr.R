@@ -187,7 +187,8 @@ incapr <- function(lam, t0, s, r = 0) {
 #'   `width` (`upper - lower`, equal to `unobs`) and `naive` (the failure
 #'   rate on the rule's releases that were observed; `NaN` when none were).
 #' @references Lakkaraju, H., Kleinberg, J., Leskovec, J., Ludwig, J. and
-#'   Mullainathan, S. (2017). The selective labels problem. *Proceedings of
+#'   Mullainathan, S. (2017). The selective labels problem: evaluating
+#'   algorithmic predictions in the presence of unobservables. *Proceedings of
 #'   the 23rd ACM SIGKDD International Conference on Knowledge Discovery and
 #'   Data Mining*, 275-284. \doi{10.1145/3097983.3098066}
 #'

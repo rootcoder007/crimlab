@@ -63,13 +63,14 @@
 #'   statistics: a thematic perspective. In Banks, D., Kafadar, K., Kaye, D.
 #'   H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 1,
 #'   section 1.11, Tables 1.1 and 1.2. Chapman and Hall/CRC, Boca Raton.
+#'   \doi{10.1201/9780367527709-1}
 #'
 #'   ENFSI (2015). *ENFSI Guideline for Evaluative Reporting in Forensic
 #'   Science*. European Network of Forensic Science Institutes.
 #'
 #'   Nordgaard, A., Ansell, R., Drotz, W. and Jaeger, L. (2012). Scale of
 #'   conclusions for the value of evidence. *Law, Probability and Risk*,
-#'   11, 1-24.
+#'   11(1), 1-24. \doi{10.1093/lpr/mgr020}
 #'
 #'   Jeffreys, H. (1983). *Theory of Probability* (3rd ed.). Clarendon
 #'   Press, Oxford.

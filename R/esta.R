@@ -165,6 +165,7 @@
 #'   Kaye, D. H. (2020). Frequentist methods for statistical inference. In
 #'   Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of
 #'   Forensic Statistics*, chapter 2. Chapman and Hall/CRC, Boca Raton.
+#'   \doi{10.1201/9780367527709-2}
 #'
 #'   Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine
 #'   Learning: Limitations and Opportunities*. MIT Press.

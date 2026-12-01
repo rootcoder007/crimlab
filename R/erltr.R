@@ -80,7 +80,7 @@
 #'
 #' Green, L. V., Kolesar, P. J. and Whitt, W. (2007). Coping with
 #' time-varying demand when setting staffing requirements for a service
-#' system. *Production and Operations Management* 16, 13-39. Section 4.
+#' system. *Production and Operations Management* 16(1), 13-39. Section 4.
 #' \doi{10.1111/j.1937-5956.2007.tb00164.x}
 #' @seealso [erlmap()], [erlstf()], [bdq()].
 #' @examples

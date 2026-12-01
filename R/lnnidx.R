@@ -76,7 +76,7 @@
 #'   Hammond, R. and McCullagh, P. S. (1978). *Quantitative Techniques in
 #'   Geography: An Introduction*, 2nd ed., p. 279. Clarendon Press, Oxford.
 #'
-#'   Dijkstra, E. W. (1959). A note on two problems in connexion with
+#'   Dijkstra, E. W. (1(1)959). A note on two problems in connexion with
 #'   graphs. *Numerische Mathematik*, 1, 269-271. \doi{10.1007/BF01386390}
 #' @seealso [nnidx()] (areal index), [snapln()]
 #' @examples

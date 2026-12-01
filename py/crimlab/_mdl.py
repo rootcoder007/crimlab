@@ -688,16 +688,16 @@ def mlvlgt(y: Any, x: Any, grp: Any, w: Any = None, nq: Any = 12, at: Any = None
     ----------
     Pinheiro, J. C. and Bates, D. M. (1995). Approximations to the
     log-likelihood function in the nonlinear mixed-effects model. Journal
-    of Computational and Graphical Statistics, 4(1), 12-35.
+    of Computational and Graphical Statistics, 4(1), 12-35. doi:10.1080/10618600.1995.10474663
 
     Larsen, K. and Merlo, J. (2005). Appropriate assessment of neighborhood
     effects on individual health. American Journal of Epidemiology, 161(1),
-    81-88.
+    81-88. doi:10.1093/aje/kwi017
 
     Self, S. G. and Liang, K.-Y. (1987). Asymptotic properties of maximum
     likelihood estimators and likelihood ratio tests under nonstandard
     conditions. Journal of the American Statistical Association, 82(398),
-    605-610.
+    605-610. doi:10.1080/01621459.1987.10478472
 
     Examples
     --------
@@ -1069,13 +1069,13 @@ def qntreg(y: Any, x: Any, tau: Any = None, se: Any = None, nboot: Any = 200, cl
     References
     ----------
     Koenker, R. and Bassett, G. (1978). Regression quantiles. Econometrica,
-    46(1), 33-50.
+    46(1), 33-50. doi:10.2307/1913643
 
     Koenker, R. (2005). Quantile Regression. Cambridge University Press.
 
     Barrodale, I. and Roberts, F. D. K. (1973). An improved algorithm for
     discrete l1 linear approximation. SIAM Journal on Numerical Analysis,
-    10(5), 839-848.
+    10(5), 839-848. doi:10.1137/0710069
 
     Examples
     --------

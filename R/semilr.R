@@ -79,7 +79,7 @@
 #'   Weir, B. S. (2020). DNA frequencies and probabilities. In Banks, D.,
 #'   Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
 #'   Statistics*, chapter 11, section 11.4.1. Chapman and Hall/CRC, Boca
-#'   Raton.
+#'   Raton. \doi{10.1201/9780367527709-11}
 #'
 #'   Gill, P., Brenner, C. H., Buckleton, J. S., Carracedo, A., Krawczak,
 #'   M., Mayr, W. R., Morling, N., Prinz, M., Schneider, P. M. and Weir, B.

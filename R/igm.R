@@ -353,7 +353,7 @@ format.ordcmp <- function(x, ...) {
 #'   attribute \code{conflvl}.
 #' @references Klein RJ, Schoenborn CA (2001). Age adjustment using the 2000
 #' projected U.S. population. Healthy People 2010 Statistical Notes 20. National
-#' Center for Health Statistics.
+#' Center for Health Statistics. \doi{10.1037/e583772012-001}
 #'
 #' Kumar MB, Tjepkema M (2019). Suicide among First Nations people, Metis and
 #' Inuit (2011-2016): findings from the 2011 Canadian Census Health and

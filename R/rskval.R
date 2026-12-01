@@ -385,6 +385,7 @@
 #'   Graf, E., Schmoor, C., Sauerbrei, W. and Schumacher, M. (1999).
 #'   Assessment and comparison of prognostic classification schemes for
 #'   survival data. *Statistics in Medicine*, 18(17-18), 2529-2545.
+#'   \doi{10.1002/(sici)1097-0258(19990915/30)18:17/18<2529::aid-sim274>3.0.co;2-5}
 #'
 #'   Obermeyer, Z., Powers, B., Vogeli, C. and Mullainathan, S. (2019).
 #'   Dissecting racial bias in an algorithm used to manage the health of
@@ -398,7 +399,7 @@
 #'   Uno, H., Cai, T., Tian, L. and Wei, L. J. (2007). Evaluating
 #'   prediction rules for t-year survivors with censored regression
 #'   models. *Journal of the American Statistical Association*,
-#'   102(478), 527-537.
+#'   102(478), 527-537. \doi{10.1198/016214507000000149}
 #'
 #'   Steyerberg, E. W., Vickers, A. J., Cook, N. R., Gerds, T., Gonen,
 #'   M., Obuchowski, N., Pencina, M. J. and Kattan, M. W. (2010).

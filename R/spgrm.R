@@ -61,7 +61,7 @@
 #'   Lozano-Diez, A. (2020). Statistical models in forensic voice
 #'   comparison. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
 #'   (eds.), *Handbook of Forensic Statistics*, 451-497. Chapman and
-#'   Hall/CRC, Boca Raton. Section 20.2.1.
+#'   Hall/CRC, Boca Raton. Section 20.2.1. \doi{10.1201/9780367527709-20}
 #'
 #'   Harris, F. J. (1978). On the use of windows for harmonic analysis
 #'   with the discrete Fourier transform. *Proceedings of the IEEE*,

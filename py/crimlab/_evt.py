@@ -425,7 +425,7 @@ def coxphr(time: Any, event: Any, x: Any, strata: Any = None, clus: Any = None,
     References
     ----------
     Cox, D. R. (1972). Regression models and life-tables. Journal of the Royal
-    Statistical Society, Series B, 34(2), 187-220.
+    Statistical Society, Series B, 34(2), 187-202.
 
     Breslow, N. (1974). Covariance analysis of censored survival data.
     Biometrics, 30(1), 89-99. doi:10.2307/2529620
@@ -1218,7 +1218,7 @@ def rskval(score: Any, y: Any = None, grp: Any = None, w: Any = None, score2: An
     doi:10.2307/2531595
 
     Brier, G. W. (1950). Verification of forecasts expressed in terms of
-    probability. Monthly Weather Review, 78(1), 1-3.
+    probability. Monthly Weather Review, 78(1), 1-3. doi:10.1175/1520-0493(1950)078<0001:vofeit>2.0.co;2
 
     Cox, D. R. (1958). Two further applications of a model for binary
     regression. Biometrika, 45(3-4), 562-565. doi:10.1093/biomet/45.3-4.562

@@ -62,7 +62,7 @@
 #' 8.5 and 8.6).
 #'
 #' Daganzo, C. F. (1997). *Fundamentals of Transportation and Traffic
-#' Operations*. Pergamon, Oxford.
+#' Operations*. Pergamon, Oxford. \doi{10.1108/9780585475301}
 #' @seealso [bdq()] for the stochastic queue in steady state.
 #' @examples
 #' # Example 8.5: a road of capacity 20 cars a minute and a rush hour

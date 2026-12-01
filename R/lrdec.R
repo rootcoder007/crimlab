@@ -86,10 +86,11 @@
 #'   Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of
 #'   Forensic Statistics*, chapter 5, sections 5.2.5-5.2.6 and 5.3.2.1,
 #'   Tables 5.3 and 5.4. Chapman and Hall/CRC, Boca Raton.
+#'   \doi{10.1201/9780367527709-5}
 #'
 #'   Biedermann, A., Bozza, S. and Taroni, F. (2008). Decision theoretic
 #'   properties of forensic identification: underlying logic and argumentative
-#'   implications. *Forensic Science International*, 177, 120-132.
+#'   implications. *Forensic Science International*, 177(2-3), 120-132.
 #'   \doi{10.1016/j.forsciint.2007.11.008}
 #' @seealso [lrpost()], [lrverb()].
 #' @examples

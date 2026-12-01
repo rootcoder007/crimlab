@@ -74,6 +74,7 @@ crchyp <- function(x, y, home = NULL) {
 #'   above / length(s)`) and `hitt` (`100 * (above + ties) / length(s)`).
 #' @references
 #'   Rossmo, D. K. (2000). *Geographic Profiling*. CRC Press.
+#'   \doi{10.1201/9781420048780}
 #' @examples
 #' hitscr(c(0.9, 0.5, 0.7, 0.5, 0.1), home = 2)
 #' @export

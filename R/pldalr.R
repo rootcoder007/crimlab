@@ -70,7 +70,7 @@
 #'   comparison. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
 #'   (eds.), *Handbook of Forensic Statistics*, 451-497. Chapman and
 #'   Hall/CRC, Boca Raton. Section 20.5.3. Reproduces the example of eq.
-#'   20.16.
+#'   20.16. \doi{10.1201/9780367527709-20}
 #'
 #'   Prince, S. J. D. and Elder, J. H. (2007). Probabilistic linear
 #'   discriminant analysis for inferences about identity. In *Proceedings

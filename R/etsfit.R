@@ -116,10 +116,11 @@
 #' Hyndman, R. J., Koehler, A. B., Ord, J. K. and Snyder, R. D. (2008).
 #' *Forecasting with Exponential Smoothing: The State Space Approach*.
 #' Springer, Berlin. Chapter 2 (Table 2.3) and Chapter 5.
+#' \doi{10.1007/978-3-540-71918-2}
 #'
 #' Hyndman, R. J., Koehler, A. B., Snyder, R. D. and Grose, S. (2002). A
 #' state space framework for automatic forecasting using exponential
-#' smoothing methods. *International Journal of Forecasting* 18,
+#' smoothing methods. *International Journal of Forecasting* 18(3),
 #' 439-454. \doi{10.1016/S0169-2070(01)00110-8}
 #' @seealso [hwfc()], [fcacc()], [fcroll()].
 #' @examples

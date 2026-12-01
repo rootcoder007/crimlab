@@ -109,6 +109,7 @@
 #'   Friendly, M. and Meyer, D. (2016). *Discrete Data Analysis with R:
 #'   Visualization and Modeling Techniques for Categorical and Count Data*.
 #'   Chapman and Hall/CRC, Boca Raton. Chapter 5, section 5.2.
+#'   \doi{10.1201/b19022}
 #' @examples
 #' d <- expand.grid(year = 2015:2024, town = LETTERS[1:12])
 #' i <- match(d$town, LETTERS)

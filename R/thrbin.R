@@ -52,7 +52,7 @@
 #'   Shoeprints: the path from practice to science. In Banks, D., Kafadar,
 #'   K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
 #'   Statistics*, 391-410. Chapman and Hall/CRC, Boca Raton. Section
-#'   17.7.1.
+#'   17.7.1. \doi{10.1201/9780367527709-17}
 #'
 #'   Li, C. H. and Lee, C. K. (1993). Minimum cross entropy thresholding.
 #'   *Pattern Recognition*, 26(4), 617-625.

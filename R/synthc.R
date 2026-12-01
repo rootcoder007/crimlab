@@ -110,7 +110,7 @@
 #'   \doi{10.1198/jasa.2009.ap08746}
 #'
 #'   Wolfe, P. (1976). Finding the nearest point in a polytope.
-#'   *Mathematical Programming*, 11, 128-149. \doi{10.1007/BF01580381}
+#'   *Mathematical Programming*, 11(1), 128-149. \doi{10.1007/BF01580381}
 #'
 #'   Golub Capital Social Impact Lab (2023). *Machine Learning-based
 #'   Causal Inference Tutorial* (version of 11 May 2023).

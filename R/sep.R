@@ -127,7 +127,7 @@ bufexp <- function(x, y = NULL, src, r, w = NULL, lonlat = FALSE) {
 #' and Gatrell 1995). Planar coordinates. Notation as in [bufexp()];
 #' algorithm: every pair once, \eqn{O(n m)}{O(n m)}, closed form;
 #' assumptions: exposure falls off with distance as the kernel says, the
-#' same in every direction. No DOI is known for the book.
+#' same in every direction.
 #'
 #' @inheritParams bufexp
 #' @param h The bandwidth: one positive number.
@@ -274,7 +274,8 @@ bym2sc <- function(w, tau = 1, phi = 0.5, tol = 1e-10) {
 #'   application to defects in manufacturing. *Technometrics*, 34(1), 1-14.
 #'   \doi{10.2307/1269547}
 #'
-#'   Lawson, A. B. (2018). *Bayesian Disease Mapping*, third edition.
+#'   Lawson, A. B. (2018). *Bayesian Disease Mapping: Hierarchical Modeling in
+#'   Spatial Epidemiology*, third edition.
 #'   Chapman and Hall/CRC, Boca Raton. \doi{10.1201/9781351271769}
 #' @examples
 #' # simulated counts and expected counts

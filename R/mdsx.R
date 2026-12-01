@@ -64,7 +64,7 @@
 #'   section 13.5, pp. 278-281. \doi{10.1007/0-387-28981-X}
 #'
 #'   Defays, D. (1978). A short note on a method of seriation. *British
-#'   Journal of Mathematical and Statistical Psychology*, 31, 49-53.
+#'   Journal of Mathematical and Statistical Psychology*, 31(1), 49-53.
 #'   \doi{10.1111/j.2044-8317.1978.tb00571.x}
 #'
 #'   Hubert, L. J. and Arabie, P. (1986). Unidimensional scaling and
@@ -269,7 +269,8 @@ asymds <- function(P, model = "gower", ndim = 2, maxit = 300, tol = 1e-6) {
 #'   \doi{10.1007/0-387-28981-X}
 #'
 #'   Messick, S. J. and Abelson, R. P. (1956). The additive constant
-#'   problem in multidimensional scaling. *Psychometrika*, 21, 1-15.
+#'   problem in multidimensional scaling. *Psychometrika*, 21(1), 1-15.
+#'   \doi{10.1007/bf02289083}
 #' @examples
 #' # Borg and Groenen (2005), Table 19.1: arcs on a unit circle
 #' D <- matrix(c(0, pi, pi / 4, pi / 2, pi, 0, 3 * pi / 4, pi / 2,

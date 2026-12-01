@@ -92,10 +92,10 @@
 #'   Validation of forensic automatic likelihood ratio methods. In Banks,
 #'   D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of
 #'   Forensic Statistics*, chapter 7, section 7.3. Chapman and Hall/CRC,
-#'   Boca Raton.
+#'   Boca Raton. \doi{10.1201/9780367527709-7}
 #'
 #'   Kaye, D. H. (2020). Forensic statistics in the courtroom. In the same
-#'   handbook, chapter 10, section 10.3.3.
+#'   handbook, chapter 10, section 10.3.3. \doi{10.1201/9780367527709-10}
 #'
 #'   Brummer, N. and du Preez, J. (2006). Application-independent
 #'   evaluation of speaker detection. *Computer Speech and Language*, 20(2-3),

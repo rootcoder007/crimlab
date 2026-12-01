@@ -62,7 +62,7 @@
 #'   support for conclusions in fingerprint examinations. In Banks, D.,
 #'   Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
 #'   Statistics*, chapter 13, section 13.6. Chapman and Hall/CRC, Boca
-#'   Raton. ISBN 978-1-138-29540-7.
+#'   Raton. ISBN 978-1-138-29540-7. \doi{10.1201/9780367527709-13}
 #'
 #'   Swofford, H. J., Koertner, A. J., Zemp, F., Ausdemore, M., Liu, A. and
 #'   Salyards, M. J. (2018). A method for the statistical interpretation of

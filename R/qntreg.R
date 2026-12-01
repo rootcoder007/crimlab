@@ -272,15 +272,17 @@
 #'   Koenker, R. and Machado, J. A. F. (1999). Goodness of fit and related
 #'   inference processes for quantile regression. *Journal of the American
 #'   Statistical Association*, 94(448), 1296-1310.
+#'   \doi{10.1080/01621459.1999.10473882}
 #'
 #'   Angrist, J., Chernozhukov, V. and Fernandez-Val, I. (2006). Quantile
 #'   regression under misspecification, with an application to the U.S.
 #'   wage structure. *Econometrica*, 74(2), 539-563.
+#'   \doi{10.1111/j.1468-0262.2006.00671.x}
 #'
 #'   Britt, C. L. (2009). Modeling the distribution of sentence length
 #'   decisions under a guidelines system: an application of quantile
 #'   regression models. *Journal of Quantitative Criminology*, 25(4),
-#'   341-370.
+#'   341-370. \doi{10.1007/s10940-009-9066-x}
 #' @seealso [oaxbd()] for differences in means, [cntreg()] for counts.
 #' @examples
 #' set.seed(8)

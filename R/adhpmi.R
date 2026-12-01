@@ -152,7 +152,7 @@
 #'   entomology casework. In Banks, D., Kafadar, K., Kaye, D. H. and
 #'   Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 19.
 #'   Chapman and Hall/CRC, Boca Raton. Sections 19.3 and 19.6.
-#'   \doi{10.1201/9780367527709}
+#'   \doi{10.1201/9780367527709-19}
 #'
 #'   Pigoli, D., Aston, J. A. D., Ferraty, F., Mazumder, A., Richards, C.
 #'   and Hall, M. J. R. (2017). Estimation of temperature-dependent growth

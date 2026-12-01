@@ -71,7 +71,7 @@
 #'   Dawid, A. P. and Mortera, J. (2020). Bayesian networks in forensic
 #'   science. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.),
 #'   *Handbook of Forensic Statistics*, chapter 8, section 8.6.1. Chapman
-#'   and Hall/CRC, Boca Raton.
+#'   and Hall/CRC, Boca Raton. \doi{10.1201/9780367527709-8}
 #'
 #'   Weir, B. S., Triggs, C. M., Starling, L., Stowell, L. I., Walsh, K. A.
 #'   J. and Buckleton, J. (1997). Interpreting DNA mixtures. *Journal of

@@ -199,7 +199,8 @@
 #'   \doi{10.1093/qje/qjx032}
 #'
 #'   Lakkaraju, H., Kleinberg, J., Leskovec, J., Ludwig, J. and
-#'   Mullainathan, S. (2017). The selective labels problem. *Proceedings
+#'   Mullainathan, S. (2017). The selective labels problem: evaluating
+#'   algorithmic predictions in the presence of unobservables. *Proceedings
 #'   of the 23rd ACM SIGKDD International Conference on Knowledge Discovery
 #'   and Data Mining*, 275-284. \doi{10.1145/3097983.3098066}
 #' @seealso [rernkr()], [sellab()], [jdgbal()], [jdgdsp()], [jdgdm()].

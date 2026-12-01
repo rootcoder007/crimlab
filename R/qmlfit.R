@@ -59,7 +59,7 @@
 #' equation 7.33, Example 7.7).
 #'
 #' Clarke, A. B. (1957). Maximum likelihood estimates in a simple queue.
-#' *Annals of Mathematical Statistics* 28, 1036-1040.
+#' *Annals of Mathematical Statistics* 28(4), 1036-1040.
 #' \doi{10.1214/aoms/1177706808}
 #'
 #' Cox, D. R. (1965). Some problems of statistical analysis connected
@@ -68,7 +68,7 @@
 #' North Carolina Press, Chapel Hill.
 #'
 #' Lilliefors, H. W. (1966). Some confidence intervals for queues.
-#' *Operations Research* 14, 723-727.
+#' *Operations Research*, 14(4), 723-727. \doi{10.1287/opre.14.4.723}
 #' @examples
 #' # Example 7.7: 60 served in 400 hours, server busy 300 hours
 #' qmlfit(na = 60, nc = 60, t = 400, tb = 300)

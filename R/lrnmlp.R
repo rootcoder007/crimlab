@@ -99,7 +99,7 @@
 #'   object invisibly.
 #' @references
 #'   Ripley, B. D. (1996). *Pattern Recognition and Neural Networks*.
-#'   Cambridge University Press, Cambridge.
+#'   Cambridge University Press, Cambridge. \doi{10.1017/cbo9780511812651}
 #'
 #'   Venables, W. N. and Ripley, B. D. (2002). *Modern Applied Statistics
 #'   with S*, 4th ed. Springer, New York. \doi{10.1007/978-0-387-21706-2}

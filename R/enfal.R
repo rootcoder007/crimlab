@@ -44,7 +44,7 @@
 #' @references
 #'   Hauer, E., Harwood, D. W., Council, F. M. and Griffith, M. S. (2002).
 #'   Estimating safety by the empirical Bayes method: a tutorial.
-#'   *Transportation Research Record*, 1784, 126-131.
+#'   *Transportation Research Record*, 1784(1), 126-131.
 #'   \doi{10.3141/1784-16}
 #' @seealso [ebsafe()], [crtrt()], [trfx()].
 #' @examples

@@ -59,7 +59,7 @@
 #'   Lozano-Diez, A. (2020). Statistical models in forensic voice
 #'   comparison. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
 #'   (eds.), *Handbook of Forensic Statistics*, 451-497. Chapman and
-#'   Hall/CRC, Boca Raton. Section 20.3.
+#'   Hall/CRC, Boca Raton. Section 20.3. \doi{10.1201/9780367527709-20}
 #'
 #'   Furui, S. (1981). Cepstral analysis technique for automatic speaker
 #'   verification. *IEEE Transactions on Acoustics, Speech, and Signal
@@ -67,7 +67,7 @@
 #'
 #'   Viikki, O. and Laurila, K. (1998). Cepstral domain segmental feature
 #'   vector normalization for noise robust speech recognition. *Speech
-#'   Communication*, 25, 133-147. \doi{10.1016/S0167-6393(98)00033-8}
+#'   Communication*, 25(1-3), 133-147. \doi{10.1016/S0167-6393(98)00033-8}
 #'
 #'   Pelecanos, J. and Sridharan, S. (2001). Feature warping for robust
 #'   speaker verification. In *Proceedings of Odyssey 2001: The Speaker

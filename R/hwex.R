@@ -70,7 +70,7 @@
 #'   Weir, B. S. (2020). DNA frequencies and probabilities. In Banks, D.,
 #'   Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
 #'   Statistics*, chapter 11, section 11.3.1. Chapman and Hall/CRC, Boca
-#'   Raton.
+#'   Raton. \doi{10.1201/9780367527709-11}
 #'
 #'   Levene, H. (1949). On a matching problem arising in genetics. *The
 #'   Annals of Mathematical Statistics*, 20(1), 91-94.

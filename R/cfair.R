@@ -108,7 +108,7 @@
 #'   Processing Systems 30*, 4069-4079.
 #'
 #'   Chiappa, S. (2019). Path-specific counterfactual fairness.
-#'   *Proceedings of the AAAI Conference on Artificial Intelligence*, 33,
+#'   *Proceedings of the AAAI Conference on Artificial Intelligence*, 33(01),
 #'   7801-7808. \doi{10.1609/aaai.v33i01.33017801}
 #'
 #'   Pearl, J. (2009). *Causality: Models, Reasoning, and Inference* (2nd

@@ -61,13 +61,14 @@
 #'   Lozano-Diez, A. (2020). Statistical models in forensic voice
 #'   comparison. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
 #'   (eds.), *Handbook of Forensic Statistics*, 451-497. Chapman and
-#'   Hall/CRC, Boca Raton. Section 20.5.2.
+#'   Hall/CRC, Boca Raton. Section 20.5.2. \doi{10.1201/9780367527709-20}
 #'
 #'   Fisher, R. A. (1936). The use of multiple measurements in taxonomic
 #'   problems. *Annals of Eugenics*, 7(2), 179-188.
 #'   \doi{10.1111/j.1469-1809.1936.tb02137.x}
 #'
 #'   Klecka, W. R. (1980). *Discriminant Analysis*. Sage, Beverly Hills.
+#'   \doi{10.4135/9781412983938}
 #' @seealso [ivtrn()], [pldalr()]
 #' @examples
 #' set.seed(1)

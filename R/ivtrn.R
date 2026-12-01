@@ -82,6 +82,7 @@
 #'   comparison. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
 #'   (eds.), *Handbook of Forensic Statistics*, 451-497. Chapman and
 #'   Hall/CRC, Boca Raton. Section 20.5.1 and appendix 20A.
+#'   \doi{10.1201/9780367527709-20}
 #'
 #'   Dehak, N., Kenny, P. J., Dehak, R., Dumouchel, P. and Ouellet, P.
 #'   (2011). Front-end factor analysis for speaker verification. *IEEE
@@ -90,7 +91,7 @@
 #'
 #'   Kenny, P., Boulianne, G. and Dumouchel, P. (2005). Eigenvoice modeling
 #'   with sparse training data. *IEEE Transactions on Speech and Audio
-#'   Processing*, 13, 345-354. \doi{10.1109/TSA.2004.840940}
+#'   Processing*, 13(3), 345-354. \doi{10.1109/TSA.2004.840940}
 #' @seealso [gmmubm()], [cldfr()], [pldalr()]
 #' @examples
 #' set.seed(1)

@@ -66,16 +66,17 @@
 #'   Validation of forensic automatic likelihood ratio methods. In Banks,
 #'   D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of
 #'   Forensic Statistics*, chapter 7, section 7.4, Figure 7.3. Chapman and
-#'   Hall/CRC, Boca Raton. ISBN 978-1-138-29540-7.
+#'   Hall/CRC, Boca Raton. ISBN 978-1-138-29540-7. \doi{10.1201/9780367527709-7}
 #'
 #'   VanderPlas, S., Carriquiry, A., Hofmann, H., Hamby, J. and Tai, X. H.
 #'   (2020). An introduction to firearms examination for researchers in
 #'   statistics. In the same handbook, chapter 16, section 16.4, Figure
-#'   16.8.
+#'   16.8. \doi{10.1201/9780367527709-16}
 #'
 #'   Martin, A., Doddington, G., Kamm, T., Ordowski, M. and Przybocki, M.
 #'   (1997). The DET curve in assessment of detection task performance.
 #'   *Proceedings of Eurospeech 1997*, 1895-1898.
+#'   \doi{10.21437/eurospeech.1997-504}
 #'
 #'   Brummer, N. and du Preez, J. (2006). Application-independent evaluation
 #'   of speaker detection. *Computer Speech and Language*, 20(2-3),

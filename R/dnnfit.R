@@ -71,7 +71,7 @@
 #'   `newx`; `print()` returns the object invisibly.
 #' @references
 #'   Rumelhart, D. E., Hinton, G. E. and Williams, R. J. (1986). Learning
-#'   representations by back-propagating errors. *Nature*, 323, 533-536.
+#'   representations by back-propagating errors. *Nature*, 323(6088), 533-536.
 #'   \doi{10.1038/323533a0}
 #'
 #'   Ripley, B. D. (1996). *Pattern Recognition and Neural Networks*.

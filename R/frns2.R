@@ -112,6 +112,7 @@
 #'   Weir, B. S. (2020). Kinship. In Banks, D., Kafadar, K., Kaye, D. H.
 #'   and Tackett, M. (eds.), *Handbook of Forensic Statistics*, ch. 12.
 #'   Chapman and Hall/CRC, Boca Raton. ISBN 978-1-138-29540-7.
+#'   \doi{10.1201/9780367527709-12}
 #' @seealso [patidx()] for paternity with the mother typed, [gtmp()] for a
 #'   match with an unrelated person or (`rel`) a relative.
 #' @examples
@@ -249,10 +250,12 @@ kinidx <- function(g1, g2, freq, rel = "parent", theta = 0) {
 #'   Dawid, A. P. and Mortera, J. (2020). Bayesian networks in forensic science.
 #'   In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of
 #'   Forensic Statistics*, chapter 8. Chapman and Hall/CRC, Boca Raton.
+#'   \doi{10.1201/9780367527709-8}
 #'
 #'   Weir, B. S. (2020). Kinship. In Banks, D., Kafadar, K., Kaye, D. H.
 #'   and Tackett, M. (eds.), *Handbook of Forensic Statistics*, ch. 12.
 #'   Chapman and Hall/CRC, Boca Raton. ISBN 978-1-138-29540-7.
+#'   \doi{10.1201/9780367527709-12}
 #'
 #'   Buckleton, J. S., Bright, J.-A. and Taylor, D. (eds.) (2016).
 #'   *Forensic DNA Evidence Interpretation*, 2nd ed. CRC Press, Boca Raton.
@@ -339,6 +342,7 @@ patidx <- function(child, father, freq, mother = NULL, theta = 0,
 #'   Weir, B. S. (2020). DNA frequencies and probabilities. In Banks, D.,
 #'   Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
 #'   Statistics*, chapter 11. Chapman and Hall/CRC, Boca Raton.
+#'   \doi{10.1201/9780367527709-11}
 #' @examples
 #' # victim explains a and b; suspect would explain c and d
 #' p <- c(a = 0.1, b = 0.2, c = 0.05, d = 0.15)
@@ -453,10 +457,10 @@ mixlr <- function(p, np, xp, nd, xd) {
 #'   \doi{10.1111/j.0006-341X.2001.975_3_3.x}
 #'
 #'   Sjerps, M. J. (2020). Probabilistic considerations when interpreting
-#'   data base search and selection effects. In Banks, D., Kafadar, K.,
+#'   database search and selection effects. In Banks, D., Kafadar, K.,
 #'   Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
 #'   Statistics*, ch. 14. Chapman and Hall/CRC, Boca Raton.
-#'   ISBN 978-1-138-29540-7.
+#'   ISBN 978-1-138-29540-7. \doi{10.1201/9780367527709-14}
 #' @examples
 #' dbsrch(mp = 1e-9, n = 5e6, pop = 3e7)
 #' # a prior from other evidence; a database of 100000 profiles
@@ -529,7 +533,7 @@ dbsrch <- function(mp, n, pop = NULL, prior = NULL, delta = NULL) {
 #'   Ramos, D., Meuwly, D., Haraksim, R. and Berger, C. E. H. (2020). Validation
 #'   of forensic automatic likelihood ratio methods. In Banks, D., Kafadar, K.,
 #'   Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*,
-#'   chapter 7. Chapman and Hall/CRC, Boca Raton.
+#'   chapter 7. Chapman and Hall/CRC, Boca Raton. \doi{10.1201/9780367527709-7}
 #' @examples
 #' cllrmin(same = c(50, 200, 8), diff = c(0.01, 0.2, 1.5))
 #' @export
@@ -584,7 +588,7 @@ cllrmin <- function(same, diff) {
 #'   Ramos, D., Meuwly, D., Haraksim, R. and Berger, C. E. H. (2020). Validation
 #'   of forensic automatic likelihood ratio methods. In Banks, D., Kafadar, K.,
 #'   Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*,
-#'   chapter 7. Chapman and Hall/CRC, Boca Raton.
+#'   chapter 7. Chapman and Hall/CRC, Boca Raton. \doi{10.1201/9780367527709-7}
 #' @examples
 #' lrcal(same = c(50, 200, 8), diff = c(0.01, 0.2, 1.5))
 #' @export
@@ -638,7 +642,7 @@ lrcal <- function(same, diff) {
 #'   Aitken, C. and Taroni, F. (2020). The history of forensic inference and
 #'   statistics: a thematic perspective. In Banks, D., Kafadar, K., Kaye, D. H.
 #'   and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 1.
-#'   Chapman and Hall/CRC, Boca Raton.
+#'   Chapman and Hall/CRC, Boca Raton. \doi{10.1201/9780367527709-1}
 #' @seealso [cllr()], [eceplt()].
 #' @srrstats {EA5.0} Curves differ by line type, not colour, and no
 #'   typeface or text size is set.
@@ -711,11 +715,11 @@ tipplt <- function(same, diff, ...) {
 #'   Aitken, C. and Taroni, F. (2020). The history of forensic inference and
 #'   statistics: a thematic perspective. In Banks, D., Kafadar, K., Kaye, D. H.
 #'   and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 1.
-#'   Chapman and Hall/CRC, Boca Raton.
+#'   Chapman and Hall/CRC, Boca Raton. \doi{10.1201/9780367527709-1}
 #'
 #'   Ramos, D., Meuwly, D., Haraksim, R. and Berger, C. E. H. (2020). Validation
 #'   of forensic automatic likelihood ratio methods. In the same handbook,
-#'   chapter 7.
+#'   chapter 7. \doi{10.1201/9780367527709-7}
 #' @srrstats {EA5.0a} Text sizes are the device defaults; `cex` and other
 #'   graphical parameters reach graphics::plot() through `...`.
 #' @srrstats {EA5.4} Axis ticks come from graphics::plot(), via pretty().

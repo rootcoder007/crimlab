@@ -79,7 +79,7 @@
 #' Computer Science Applications*, 2nd ed. Academic Press, New York.
 #'
 #' Kingman, J. F. C. (1962). On queues in heavy traffic. *Journal of the
-#' Royal Statistical Society B* 24, 383-392.
+#' Royal Statistical Society B* 24(2), 383-392.
 #' \doi{10.1111/j.2517-6161.1962.tb00465.x}
 #' @seealso [erlq()] for exponential service with abandonment.
 #' @examples

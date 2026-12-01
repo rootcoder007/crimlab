@@ -119,7 +119,7 @@ clrilr <- function(x, type = "clr", ps = 1e-6) {
 #'   Aitken, C. and Taroni, F. (2020). The history of forensic inference and
 #'   statistics: a thematic perspective. In Banks, D., Kafadar, K., Kaye, D. H.
 #'   and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 1.
-#'   Chapman and Hall/CRC, Boca Raton.
+#'   Chapman and Hall/CRC, Boca Raton. \doi{10.1201/9780367527709-1}
 #' @examples
 #' preslr(c(1.9, 2.3, 2.1), m1 = 2, s1 = 0.3, m2 = 1, s2 = 0.4)
 #' @export
