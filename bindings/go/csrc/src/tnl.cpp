@@ -331,7 +331,7 @@ bool k_smxtnl(const Node &a, Node &out, std::string &err) {
   }
   if (p == 2 && !X.v.empty()) tnl::orient(X);
   if (X.v.empty()) {
-    err = "an iteration failed (a singular system).";
+    err = "the dissimilarities and `w` must connect all the objects (missing values or zero weights split them).";
     return false;
   }
   const double c = smx::tscale(D, W, sw);
@@ -397,7 +397,7 @@ bool k_smxtun(const Node &a, Node &out, std::string &err) {
   const smx::Fit f = smx::fit(Ds, W, Xc, p, Mat(), mi, 1e-8 * sw, eps, 0, 0, rx);
   if (f.stop) return smx::intr(err, 0);
   if (f.it < 0) {
-    err = "an iteration failed (a singular system).";
+    err = "the dissimilarities and `w` must connect all the objects (missing values or zero weights split them).";
     return false;
   }
   const double ss = smx::rstress(f.X, Ds, W, p) / sw;
@@ -419,7 +419,7 @@ bool k_smxtun(const Node &a, Node &out, std::string &err) {
       const int r = smx::tstep(Ds, W, f.X, ss, p, eps, tn, Y, it, npo);
       if (r == -1) return smx::intr(err, 0);
       if (r == -2) {
-        err = "an iteration failed (a singular system).";
+        err = "the dissimilarities and `w` must connect all the objects (missing values or zero weights split them).";
         return false;
       }
       Z(i, j) = it;
@@ -500,7 +500,7 @@ bool k_smxtau(const Node &a, Node &out, std::string &err) {
   smx::tuw(D, W, Y, p, Dk, u, ss, lam, om, W2, D2);
   const double eps = 1e-10 * c;
   if (!smx::mstep(D2, W2, Y, p, Mat(), Xn, C, eps)) {
-    err = "an iteration failed (a singular system).";
+    err = "the dissimilarities and `w` must connect all the objects (missing values or zero weights split them).";
     return false;
   }
   out.add("ef", num(2 * (std::exp(lg / 2) - std::exp(lh / 2))));
@@ -544,7 +544,7 @@ bool k_smxloc(const Node &a, Node &out, std::string &err) {
   bool stop;
   if (!tnl::census(D, W, nd, p, ns, mi, g, st, cl, ms, nc, Xm, tol, stop)) {
     if (stop) return smx::intr(err, 0);
-    err = "an iteration failed (a singular system).";
+    err = "the dissimilarities and `w` must connect all the objects (missing values or zero weights split them).";
     return false;
   }
   const int nm = static_cast<int>(ms.size());
@@ -615,7 +615,7 @@ bool k_smxlsm(const Node &a, Node &out, std::string &err) {
         bool stop;
         if (!tnl::census(D, Wd, di, p, ns, mi, g, st, cl, ms, nc, Xm, tol, stop)) {
           if (stop) return smx::intr(err, 0);
-          err = "an iteration failed (a singular system).";
+          err = "the dissimilarities and `w` must connect all the objects (missing values or zero weights split them).";
           return false;
         }
         cd.push_back(d);

@@ -267,8 +267,8 @@ bool dstfit(Ctx &c, Val &out) {
     hill = vobj();
     put(hill, "k", vnum(k));
     put(hill, "alpha", vnum(al));
-    put(hill, "lower", vnum(al * (1 - z / std::sqrt(static_cast<double>(k)))));
-    put(hill, "upper", vnum(al * (1 + z / std::sqrt(static_cast<double>(k)))));
+    put(hill, "lower", vnum(nap(al * (1 - z / std::sqrt(static_cast<double>(k))), al)));
+    put(hill, "upper", vnum(nap(al * (1 + z / std::sqrt(static_cast<double>(k))), al)));
   }
   out = vobj();
   put(out, "table", tab);

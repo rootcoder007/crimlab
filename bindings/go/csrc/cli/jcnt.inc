@@ -860,6 +860,11 @@ inline bool cmvc(Ctx &c, const Dat &d, const Fit &f, double level, Val &vc, Val 
     st.push_back(lr);
     pv.push_back(lr > 0 ? 0.5 * clab_pchisq(lr, 1, 0) : 1.0);
   }
+  // each test leaves the other parameter free; when neither rejects, the
+  // other may be on its own boundary too, which Case 5 does not cover
+  if (J == 2 && st[0] <= qb && st[1] <= qb) {
+    notes.push_back("sigma and theta: neither boundary test rejects, so both may lie on their boundaries at once, where the reference law is another mixture (Self and Liang 1987, Cases 7-8); each test still uses the 50:50 mixture");
+  }
   vc = vobj();
   put(vc, "par", vstrs(nm));
   put(vc, "est", vnums(est));

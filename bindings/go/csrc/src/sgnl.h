@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
-// Kernels of forensic voice comparison (Morrison et al. 2021, Handbook of
+// Kernels of forensic voice comparison (Morrison et al. 2020, Handbook of
 // Forensic Statistics ch. 20) and of shoeprint images (Wiesner et al.
-// 2021, ch. 17). note: declared here while the branch is open; at
+// 2020, ch. 17). note: declared here while the branch is open; at
 // integration these declarations move into crimlab.h.
 #ifndef CLAB_SGNL_H
 #define CLAB_SGNL_H

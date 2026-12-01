@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // libcrimlab, the signal processing of forensic voice comparison
-// (Morrison, Enzinger, Ramos, Gonzalez-Rodriguez and Lozano-Diez 2021,
+// (Morrison, Enzinger, Ramos, Gonzalez-Rodriguez and Lozano-Diez 2020,
 // Handbook of Forensic Statistics ch. 20): the FFT (clab_fft), PCM WAV
 // files held in memory (clab_wavrd), framed power spectra (clab_spgrm),
 // mel-frequency cepstral coefficients with deltas (clab_mfccx), RMS voice

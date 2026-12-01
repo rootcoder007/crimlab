@@ -156,19 +156,14 @@ double rmean(const std::vector<double> &x) {
 using namespace cin;
 
 bool optbs(int n, int nb, svk::rng &g, const Fit &fit, const Perf &perf, Obs &r, std::string &err) {
-  static const char *const bad = "`perf` must return finite numbers, the same number each time";
   auto good = [](const std::vector<double> &v, std::size_t k) {
-    bool ok = !v.empty() && (k == 0 || v.size() == k);
+    bool ok = !v.empty() && v.size() == k;
     for (double e : v) ok = ok && std::isfinite(e);
     return ok;
   };
   // the apparent performance: a failure here ends the call
   std::vector<double> a;
   if (fit(nullptr, err) != 0 || perf(nullptr, a, err) != 0) return false;
-  if (!good(a, 0)) {
-    err = bad;
-    return false;
-  }
   const std::size_t k = a.size();
   r.k = static_cast<int>(k);
   r.app = a;
@@ -181,10 +176,6 @@ bool optbs(int n, int nb, svk::rng &g, const Fit &fit, const Perf &perf, Obs &r,
     int rc = fit(&rows, e);
     if (rc == 0) rc = perf(&rows, p1, e);
     if (rc == 0) rc = perf(nullptr, p0, e);
-    if (rc == 2) {
-      err = e;
-      return false;
-    }
     if (rc != 0 || !good(p1, k) || !good(p0, k)) continue;
     bool fin = true;
     for (std::size_t j = 0; j < k; ++j) fin = fin && std::isfinite(p1[j] - p0[j]);

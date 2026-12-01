@@ -38,6 +38,19 @@ inline bool isna(double x) {
   return std::isnan(x) && (u & 0xffffffffULL) == 1954;
 }
 
+// R's NA carried through arithmetic as R gives it on x86-64 and arm64,
+// whose instructions return a NaN operand's payload: r, or NA when r is a
+// NaN and one of the operands `in` is NA. riscv64 returns its canonical
+// NaN instead, which would be written "NaN" where R writes NA.
+template <class... T>
+inline double nap(double r, T... in) {
+  if (!std::isnan(r) || isna(r)) return r;
+  for (double v : {static_cast<double>(in)...}) {
+    if (isna(v)) return NA;
+  }
+  return r;
+}
+
 // JSON.
 
 struct Val {

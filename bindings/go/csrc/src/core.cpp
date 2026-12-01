@@ -198,7 +198,12 @@ int clab_gtmp(const double *p, const double *q, const int *hom, int n,
       if (!(q[i] > 0.0 && p[i] + q[i] <= 1.0 + 1e-12)) return CLAB_EDOM;
       locus[i] = 2.0 * a * (theta + (1.0 - theta) * q[i]) / den;
     }
-    sum += std::log10(locus[i]);
+    // a probability below the smallest normal double loses digits or
+    // underflows to 0: its log10 from the factors instead
+    sum += locus[i] >= std::numeric_limits<double>::min() ? std::log10(locus[i])
+           : (hom[i] != 0 ? std::log10(theta + a) + std::log10(2.0 * theta + a)
+                          : std::log10(2.0 * a) + std::log10(theta + (1.0 - theta) * q[i])) -
+                 std::log10(den);
   }
   *log10mp = sum;
   return CLAB_OK;
