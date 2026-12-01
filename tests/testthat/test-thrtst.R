@@ -305,12 +305,18 @@ test_that("on data with one threshold per group the Bayesian fit sits below", {
 })
 
 test_that("chains that do not move are reported as such, not by R-hat", {
-  # 30 draws: the thresholds never leave their start, the within-chain
-  # variance is nil and the R-hat would be about 3e15
+  # 20 draws: in some runs a quantity never leaves its start, its
+  # within-chain variance is nil and its R-hat about 1e15. Which runs
+  # depends on the last bits of the arithmetic (a 1-ulp change in exp()
+  # and log() moves them), so the seeds are tried in turn: a run with such
+  # a quantity names it, though other quantities then fail by R-hat too
   d <- bsym()
-  expect_error(
-    thrtst(d$stops, d$srch, d$hits, d$g, area = d$a, fit = "bayes",
-           iter = 30, chains = 2, seed = 1),
-    "did not move within the chains", fixed = TRUE
-  )
+  m <- vapply(1:20, function(s) {
+    tryCatch({
+      thrtst(d$stops, d$srch, d$hits, d$g, area = d$a, fit = "bayes",
+             iter = 20, chains = 2, seed = s)
+      ""
+    }, error = conditionMessage)
+  }, "")
+  expect_true(any(grepl("did not move within the chains", m, fixed = TRUE)))
 })

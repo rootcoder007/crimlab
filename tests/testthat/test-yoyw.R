@@ -108,8 +108,11 @@ test_that("the compound rate runs over the span of the periods", {
   # (the values of cli/test.tsv, written before the span was used)
   t3 <- yoypx(c(812, 845, 790, 120, 131, 98), rep(2021:2023, 2),
               rep(c("Assault", "Robbery"), each = 3))
+  # (as hexadecimal constants: R reads a decimal of 17 digits through long
+  # double, which is double on arm64 macOS, and there these two came out a
+  # unit in the last place away; a hexadecimal constant is read exactly)
   expect_identical(yoysmry(t3)$cagrpct,
-                   c(-1.3639820379549805, -9.6303885884936093))
+                   c(-0x1.5d2ded45591b4p+0, -0x1.342c24b06b40cp+3))
   expect_identical(yoysmry(t3, lag = 2)$cagrpct,
                    c(-2.7093596059113323, -18.333333333333336))
   # one period: no step, no rate
