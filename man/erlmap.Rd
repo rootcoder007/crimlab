@@ -87,7 +87,7 @@ reliability for slow service and large amplitude).
 }
 
 \examples{
-m <- erlmap(lbar = 10, ra = c(0.1, 0.5, 0.9), mu = c(0.5, 2), tgt = 0.2)
+m <- erlmap(lbar = 10, ra = c(0.1, 0.9), mu = c(0.5, 2), tgt = 0.2, np = 8)
 m
 plot(m)
 }
