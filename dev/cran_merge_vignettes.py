@@ -33,7 +33,24 @@ GATE = ('# the vignette runs in full in GitHub CI and for the package tarball (N
         'if (!interactive() && !any(nzchar(Sys.getenv(c("NOT_CRAN", "MY_UNIVERSE", "IN_PKGDOWN"))))) {\n'
         '  knitr::knit_exit()\n}\n'
         '# the guides were written apart: two may name a chunk alike\n'
-        'options(knitr.duplicate.label = "allow")\n')
+        'options(knitr.duplicate.label = "allow")\n'
+        '# the CRAN tarball must stay under 10 MB: its figures are drawn at 48 dpi\n'
+        '# (the website draws them at 72) and, when dev/cran_build.sh sets\n'
+        '# CRIMLAB_PNGQ, written with fewer shades by dev/pngq.py\n'
+        'knitr::opts_hooks$set(dpi = function(o) {\n'
+        '  o$dpi <- 48\n'
+        '  o\n'
+        '})\n'
+        'local({\n'
+        '  q <- Sys.getenv("CRIMLAB_PNGQ")\n'
+        '  h <- knitr::knit_hooks$get("plot")\n'
+        '  if (nzchar(q)) {\n'
+        '    knitr::knit_hooks$set(plot = function(x, options) {\n'
+        '      system2("python3", c(shQuote(q), shQuote(x)))\n'
+        '      h(x, options)\n'
+        '    })\n'
+        '  }\n'
+        '})\n')
 GATE_RE = re.compile(
     r"# the vignette runs in full in GitHub CI[\s\S]*?"
     r"knitr::knit_exit\(\)\s*\n\}\n")
