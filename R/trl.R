@@ -534,7 +534,8 @@ ltnsq <- function(
 #'   (`"replicates"` or `"lenth"`), `me` and `sme` (`NA` with replicates).
 #' @references
 #'   Box, G. E. P., Hunter, J. S. and Hunter, W. G. (2005). *Statistics
-#'   for Experimenters*, 2nd ed. Wiley. ISBN 978-0-471-71813-0.
+#'   for Experimenters: Design, Innovation, and Discovery*, 2nd ed. Wiley,
+#'   Hoboken, NJ. ISBN 978-0-471-71813-0.
 #'
 #'   Daniel, C. (1959). Use of half-normal plots in interpreting factorial
 #'   two-level experiments. *Technometrics*, 1(4), 311-341.

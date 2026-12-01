@@ -447,8 +447,8 @@ scres <- function(pid, lang = c("en", "fr")) {
 #'   manifest states it), `description`, `licence` and `source`
 #'   (character, from the manifest; `""` where it states none).
 #' @references
-#'   Statistics Canada. *Indigenous Population Profile, 2021 Census of
-#'   Population*. Ottawa.
+#'   Statistics Canada (2023). *Indigenous Population Profile, 2021 Census
+#'   of Population*. Catalogue no. 98-510-X. Ottawa.
 #'
 #'   Statistics Canada. *Statistics Canada Open Licence*.
 #'   <https://www.statcan.gc.ca/en/reference/licence>
@@ -575,8 +575,8 @@ indtabs <- function(
 #' @return The rows of [indtabs()] for the subject (same columns); with
 #'   `load = TRUE`, the first of those tables as [odtab()] returns it.
 #' @references
-#'   Statistics Canada. *Indigenous Population Profile, 2021 Census of
-#'   Population*. Ottawa.
+#'   Statistics Canada (2023). *Indigenous Population Profile, 2021 Census
+#'   of Population*. Catalogue no. 98-510-X. Ottawa.
 #'
 #'   Statistics Canada. *Statistics Canada Open Licence*.
 #'   <https://www.statcan.gc.ca/en/reference/licence>

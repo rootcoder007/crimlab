@@ -102,7 +102,7 @@
 #'
 #'   Stenzel, W. W. (1993). *Police Personnel Allocation Manual: User's
 #'   Guide. Determination of the Number and Allocation of Personnel for
-#'   Patrol and Traffic Services for Municipal Police Departments*,
+#'   Patrol and Traffic Services for Municipal Law Enforcement Agencies*,
 #'   version M3.0. National Highway Traffic Safety Administration, U.S.
 #'   Department of Transportation (prepared by the Traffic Institute,
 #'   Northwestern University). NCJ 154019.

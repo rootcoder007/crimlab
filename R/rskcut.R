@@ -153,7 +153,7 @@
 #'
 #'   Elkan, C. (2001). The foundations of cost-sensitive learning. In
 #'   *Proceedings of the Seventeenth International Joint Conference on
-#'   Artificial Intelligence (IJCAI-01)*, 973-978.
+#'   Artificial Intelligence (IJCAI-01)*, 973-977.
 #'
 #'   Efron, B. and Tibshirani, R. J. (1993). *An Introduction to the
 #'   Bootstrap*. New York: Chapman and Hall.
