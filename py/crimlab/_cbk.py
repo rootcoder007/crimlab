@@ -174,6 +174,10 @@ def cxsim(reps: Any = 200, n: Any = 2000, beta: Any = 0.26236426446749106, ncl: 
 
     **References**
 
+    Ruhela, V. S. (2026). rmoriebricklayer: Reproducible Data Capsules with Provenance.
+    R package version 1.1.1. `https://doi.org/10.32614/CRAN.package.rmoriebricklayer
+    <https://doi.org/10.32614/CRAN.package.rmoriebricklayer>`__
+
     Ruhela, V. S. (2026). Alert complexity and placement volatility in Ontario
     restrictive confinement data. Major research paper, Centre for Criminology and
     Sociolegal Studies, University of Toronto.

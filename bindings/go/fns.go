@@ -82140,6 +82140,10 @@ func Ladrbd(args string) (string, error) { return Jrun("ladrbd", args) }
 //
 // References:
 //
+// Ruhela, V. S. (2026). rmoriebricklayer: Reproducible Data Capsules
+// with Provenance. R package version 1.1.1.
+// <https://doi.org/10.32614/CRAN.package.rmoriebricklayer>
+//
 // Ruhela, V. S. (2026). Alert complexity and placement volatility in
 // Ontario restrictive confinement data. Major research paper, Centre
 // for Criminology and Sociolegal Studies, University of Toronto.
@@ -82215,6 +82219,10 @@ func Plcvol(args string) (string, error) { return Jrun("plcvol", args) }
 // 'anyal' (1 when any record carries an alert).
 //
 // References:
+//
+// Ruhela, V. S. (2026). rmoriebricklayer: Reproducible Data Capsules
+// with Provenance. R package version 1.1.1.
+// <https://doi.org/10.32614/CRAN.package.rmoriebricklayer>
 //
 // Ruhela, V. S. (2026). Alert complexity and placement volatility in
 // Ontario restrictive confinement data. Major research paper, Centre
@@ -82330,6 +82338,10 @@ func Alrtcx(args string) (string, error) { return Jrun("alrtcx", args) }
 //
 // References:
 //
+// Ruhela, V. S. (2026). rmoriebricklayer: Reproducible Data Capsules
+// with Provenance. R package version 1.1.1.
+// <https://doi.org/10.32614/CRAN.package.rmoriebricklayer>
+//
 // Ruhela, V. S. (2026). Alert complexity and placement volatility in
 // Ontario restrictive confinement data. Major research paper, Centre
 // for Criminology and Sociolegal Studies, University of Toronto.
@@ -82402,6 +82414,10 @@ func Otpyr(args string) (string, error) { return Jrun("otpyr", args) }
 // measure.
 //
 // References:
+//
+// Ruhela, V. S. (2026). rmoriebricklayer: Reproducible Data Capsules
+// with Provenance. R package version 1.1.1.
+// <https://doi.org/10.32614/CRAN.package.rmoriebricklayer>
 //
 // Ruhela, V. S. (2026). Alert complexity and placement volatility in
 // Ontario restrictive confinement data. Major research paper, Centre
@@ -82964,6 +82980,14 @@ func Ncvjn(args string) (string, error) { return Jrun("ncvjn", args) }
 // regression. _The Canadian Journal of Statistics_, 15(3), 209-225.
 // <https://doi.org/10.2307/3314912>
 //
+// Ruhela, V. S. (2026). rmoriebricklayer: Reproducible Data Capsules
+// with Provenance. R package version 1.1.1.
+// <https://doi.org/10.32614/CRAN.package.rmoriebricklayer>
+//
+// Ruhela, V. S. (2026). Alert complexity and placement volatility in
+// Ontario restrictive confinement data. Major research paper, Centre
+// for Criminology and Sociolegal Studies, University of Toronto.
+//
 // Self, S. G. and Liang, K.-Y. (1987). Asymptotic properties of
 // maximum likelihood estimators and likelihood ratio tests under
 // nonstandard conditions. _Journal of the American Statistical
@@ -83086,6 +83110,10 @@ func Cntmix(args string) (string, error) { return Jrun("cntmix", args) }
 // measure.
 //
 // References:
+//
+// Ruhela, V. S. (2026). rmoriebricklayer: Reproducible Data Capsules
+// with Provenance. R package version 1.1.1.
+// <https://doi.org/10.32614/CRAN.package.rmoriebricklayer>
 //
 // Ruhela, V. S. (2026). Alert complexity and placement volatility in
 // Ontario restrictive confinement data. Major research paper, Centre
@@ -83331,6 +83359,10 @@ func Cxdml(args string) (string, error) { return Jrun("cxdml", args) }
 // of BFGS (about 1e-5), not to the last digit.
 //
 // References:
+//
+// Ruhela, V. S. (2026). rmoriebricklayer: Reproducible Data Capsules
+// with Provenance. R package version 1.1.1.
+// <https://doi.org/10.32614/CRAN.package.rmoriebricklayer>
 //
 // Ruhela, V. S. (2026). Alert complexity and placement volatility in
 // Ontario restrictive confinement data. Major research paper, Centre

@@ -75,6 +75,10 @@ def plcvol(ra: Any, rb: Any, id: Any, ord: Any = "region") -> Any:  # noqa: A002
 
     **References**
 
+    Ruhela, V. S. (2026). rmoriebricklayer: Reproducible Data Capsules with Provenance.
+    R package version 1.1.1. `https://doi.org/10.32614/CRAN.package.rmoriebricklayer
+    <https://doi.org/10.32614/CRAN.package.rmoriebricklayer>`__
+
     Ruhela, V. S. (2026). Alert complexity and placement volatility in Ontario
     restrictive confinement data. Major research paper, Centre for Criminology and
     Sociolegal Studies, University of Toronto.
@@ -144,6 +148,10 @@ def alrtcx(flags: Any, id: Any, keep: Any = None) -> Any:  # noqa: A002
     flag.
 
     **References**
+
+    Ruhela, V. S. (2026). rmoriebricklayer: Reproducible Data Capsules with Provenance.
+    R package version 1.1.1. `https://doi.org/10.32614/CRAN.package.rmoriebricklayer
+    <https://doi.org/10.32614/CRAN.package.rmoriebricklayer>`__
 
     Ruhela, V. S. (2026). Alert complexity and placement volatility in Ontario
     restrictive confinement data. Major research paper, Centre for Criminology and
@@ -262,6 +270,10 @@ def otpyr(x: Any, cols: Any = None, years: Any = None, ord: Any = "region",
 
     **References**
 
+    Ruhela, V. S. (2026). rmoriebricklayer: Reproducible Data Capsules with Provenance.
+    R package version 1.1.1. `https://doi.org/10.32614/CRAN.package.rmoriebricklayer
+    <https://doi.org/10.32614/CRAN.package.rmoriebricklayer>`__
+
     Ruhela, V. S. (2026). Alert complexity and placement volatility in Ontario
     restrictive confinement data. Major research paper, Centre for Criminology and
     Sociolegal Studies, University of Toronto.
@@ -336,6 +348,10 @@ def cxyoy(x: Any, level: Any = 0.95, **kw: Any) -> Any:
     ``proof("cxyoy")`` names the machine-checked theorems behind this measure.
 
     **References**
+
+    Ruhela, V. S. (2026). rmoriebricklayer: Reproducible Data Capsules with Provenance.
+    R package version 1.1.1. `https://doi.org/10.32614/CRAN.package.rmoriebricklayer
+    <https://doi.org/10.32614/CRAN.package.rmoriebricklayer>`__
 
     Ruhela, V. S. (2026). Alert complexity and placement volatility in Ontario
     restrictive confinement data. Major research paper, Centre for Criminology and
@@ -908,6 +924,14 @@ def cntmix(y: Any, x: Any, grp: Any, fam: Any = "nb", w: Any = None, level: Any 
     Canadian Journal of Statistics*, 15(3), 209-225. `https://doi.org/10.2307/3314912
     <https://doi.org/10.2307/3314912>`__
 
+    Ruhela, V. S. (2026). rmoriebricklayer: Reproducible Data Capsules with Provenance.
+    R package version 1.1.1. `https://doi.org/10.32614/CRAN.package.rmoriebricklayer
+    <https://doi.org/10.32614/CRAN.package.rmoriebricklayer>`__
+
+    Ruhela, V. S. (2026). Alert complexity and placement volatility in Ontario
+    restrictive confinement data. Major research paper, Centre for Criminology and
+    Sociolegal Studies, University of Toronto.
+
     Self, S. G. and Liang, K.-Y. (1987). Asymptotic properties of maximum likelihood
     estimators and likelihood ratio tests under nonstandard conditions. *Journal of the
     American Statistical Association*, 82(398), 605-610.
@@ -1024,6 +1048,10 @@ def cxvol(x: Any, by: Any = "pool", yterm: Any = True, fam: Any = "nb", **kw: An
     ``proof("cxvol")`` names the machine-checked theorems behind this measure.
 
     **References**
+
+    Ruhela, V. S. (2026). rmoriebricklayer: Reproducible Data Capsules with Provenance.
+    R package version 1.1.1. `https://doi.org/10.32614/CRAN.package.rmoriebricklayer
+    <https://doi.org/10.32614/CRAN.package.rmoriebricklayer>`__
 
     Ruhela, V. S. (2026). Alert complexity and placement volatility in Ontario
     restrictive confinement data. Major research paper, Centre for Criminology and

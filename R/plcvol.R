@@ -56,10 +56,13 @@
 #' @return A data frame of class `plcvol`, one row per person-year in the
 #'   order of first appearance: `id` (the labels, one column each when
 #'   `id` is a list), `n` (records), `within`, `across` and `vm` (their sum).
-#' @references Ruhela, V. S. (2026). Alert complexity and placement
-#'   volatility in Ontario restrictive confinement data. Major research
-#'   paper, Centre for Criminology and Sociolegal Studies, University of
-#'   Toronto.
+#' @references Ruhela, V. S. (2026). rmoriebricklayer: Reproducible Data
+#'   Capsules with Provenance. R package version 1.1.1.
+#'   \doi{10.32614/CRAN.package.rmoriebricklayer}
+#'
+#'   Ruhela, V. S. (2026). Alert complexity and placement volatility in
+#'   Ontario restrictive confinement data. Major research paper, Centre
+#'   for Criminology and Sociolegal Studies, University of Toronto.
 #' @examples
 #' ra <- c("East", "East", "West", "North", "North")
 #' rb <- c("East", "West", "West", "North", "East")

@@ -90,10 +90,13 @@
 #'   the rate ratio has no estimate when it has none, such as a group whose
 #'   counts on the matched frame are all 0, else `""`); `fits`, the
 #'   [cntmix()] fits; `by`; `yterm`.
-#' @references Ruhela, V. S. (2026). Alert complexity and placement
-#'   volatility in Ontario restrictive confinement data. Major research
-#'   paper, Centre for Criminology and Sociolegal Studies, University of
-#'   Toronto.
+#' @references Ruhela, V. S. (2026). rmoriebricklayer: Reproducible Data
+#'   Capsules with Provenance. R package version 1.1.1.
+#'   \doi{10.32614/CRAN.package.rmoriebricklayer}
+#'
+#'   Ruhela, V. S. (2026). Alert complexity and placement volatility in
+#'   Ontario restrictive confinement data. Major research paper, Centre
+#'   for Criminology and Sociolegal Studies, University of Toronto.
 #'
 #'   Manski, C. F. (1990). Nonparametric bounds on treatment effects.
 #'   *American Economic Review*, 80(2), 319-323.
@@ -341,10 +344,13 @@ print.cxdml <- function(x, ...) {
 #'   `vm`, `np`, `py`, `rnp`, `rnplo`, `rnphi` (per 1,000 placements),
 #'   `rpy`, `rpylo`, `rpyhi` (per 1,000 person-years), `share`, `dvm`,
 #'   `drnp`, `drpy` (percent changes from the previous year).
-#' @references Ruhela, V. S. (2026). Alert complexity and placement
-#'   volatility in Ontario restrictive confinement data. Major research
-#'   paper, Centre for Criminology and Sociolegal Studies, University of
-#'   Toronto.
+#' @references Ruhela, V. S. (2026). rmoriebricklayer: Reproducible Data
+#'   Capsules with Provenance. R package version 1.1.1.
+#'   \doi{10.32614/CRAN.package.rmoriebricklayer}
+#'
+#'   Ruhela, V. S. (2026). Alert complexity and placement volatility in
+#'   Ontario restrictive confinement data. Major research paper, Centre
+#'   for Criminology and Sociolegal Studies, University of Toronto.
 #'
 #'   Garwood, F. (1936). Fiducial limits for the Poisson distribution.
 #'   *Biometrika*, 28(3-4), 437-442. \doi{10.1093/biomet/28.3-4.437}

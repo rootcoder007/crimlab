@@ -33,6 +33,16 @@
   These are facts about the definitions. Nothing here says that a measure
   is a good proxy for instability or for vulnerability; that is a
   substantive question about the records.
+
+  Ruhela's study, its analysis published in an R package:
+
+    Ruhela, V. S. (2026). rmoriebricklayer: Reproducible Data Capsules
+    with Provenance. R package version 1.1.1.
+    doi:10.32614/CRAN.package.rmoriebricklayer
+
+    Ruhela, V. S. (2026). Alert complexity and placement volatility in
+    Ontario restrictive confinement data. Major research paper, Centre
+    for Criminology and Sociolegal Studies, University of Toronto.
 -/
 import Mathlib
 
