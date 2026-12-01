@@ -879,7 +879,7 @@ inline Lp qlp(const Vec &X, std::size_t n, std::size_t p, const Vec &y, double t
       for (std::size_t m = 0; m < p; ++m) f += X[m * n + i] * b[m];
       r[i] = y[i] - f;
     }
-    std::fill(inh.begin(), inh.end(), 0);
+    std::fill(inh.begin(), inh.end(), char(0));
     for (std::size_t k = 0; k < p; ++k) {
       r[h[k]] = 0.0;
       inh[h[k]] = 1;

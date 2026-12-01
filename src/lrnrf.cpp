@@ -136,7 +136,7 @@ int rfcls(const RfIn &in, RfOut &o) {
     if (in.keep) o.inb.insert(o.inb.end(), ct.begin(), ct.begin() + n);
     // grow, depth first: a node is a range of idx
     one = RfMdl();
-    std::fill(used.begin(), used.end(), 0);
+    std::fill(used.begin(), used.end(), char(0));
     stk.clear();
     stk.push_back({0, static_cast<int>(idx.size()), -1});
     while (!stk.empty()) {
