@@ -27,10 +27,10 @@ Description: Statistical methods for courts, corrections, policing,
     Survey with design-based and generalised-variance standard errors,
     screens of financial records, year-over-year change, survey
     estimates and audits of risk scores. Police operations and traffic:
-    staffing from the workload of calls for service, Erlang queueing
+    staffing from the workload of calls for service, Erlang queuing
     models of dispatch, shift coverage under time-varying demand (Green,
     Kolesar and Whitt (2007) <doi:10.1111/j.1937-5956.2007.tb00164.x>),
-    demand forecasts checked on held-out past periods (backtests), and
+    demand forecasts checked on held-out past periods, and
     road-safety network screening with the empirical Bayes before-after
     method of the Highway Safety Manual of the American Association of
     State Highway and Transportation Officials ('AASHTO') (2010,
