@@ -137,8 +137,14 @@
 #'   row, or for `type = "prob"` a matrix with one column per class), and
 #'   for a model with classes `lev`, the classes; for a forest, the result
 #'   of [rfprd()]. `lrmdl()` writing: the
-#'   JSON text (invisibly the file, with `file`); reading: a result of the
-#'   learner's class holding `mdl` and what its [predict()] method reads.
+#'   JSON text (invisibly the file, with `file`); reading: for [cartr()],
+#'   [sgbst()], [svmfit()], [mlpfit()], [poltr()] and [ctrhon()] a result
+#'   of the learner's class holding `mdl` and what its [predict()] method
+#'   reads; for a forest of [rfor()] or [rfcls()] the forest, as
+#'   [frmdl()] reads it; for the other kinds ([rsfor()], [xgbst()],
+#'   [dnnfit()], [svmkr()], [ldafit()], [knnfit()], [nbfit()], [qrfor()],
+#'   [gamfit()]) the model itself, a list with `fmt` (`"crimlab model"`),
+#'   `kind` and the fitted values that `lrprd()` reads.
 #' @references Breiman, L., Friedman, J. H., Olshen, R. A. and Stone, C.
 #'   J. (1984). *Classification and Regression Trees*. Wadsworth,
 #'   Belmont, CA.

@@ -170,3 +170,31 @@ test_that("a model that fails a check is refused before a walk", {
   expect_error(lrprd(m, d$x[, 1:2]),
                "`newx` must be a numeric matrix with the 3 columns")
 })
+
+test_that("lrmdl() reads back each kind of model as its help says", {
+  set.seed(11)
+  x <- matrix(rnorm(200), 100, dimnames = list(NULL, c("a", "b")))
+  yc <- ifelse(x[, 1] + rnorm(100) > 0, "yes", "no")
+  yn <- x[, 1] + rnorm(100)
+  own <- list(cartr = cartr(x, yc), svmfit = svmfit(x, yc),
+              mlpfit = suppressWarnings(mlpfit(x, yn)))
+  for (k in names(own)) {
+    r <- lrmdl(lrmdl(own[[k]]))
+    expect_s3_class(r, k)
+    expect_identical(lrprd(r, x[1:3, ]), lrprd(own[[k]], x[1:3, ]))
+  }
+  fr <- rfcls(x, yc, keep = TRUE)
+  expect_s3_class(lrmdl(lrmdl(fr)), "rfcls")
+  port <- list(xgbst = xgbst(x, yn), dnnfit = suppressWarnings(dnnfit(x, yn)),
+               svmkr = svmkr(x, yc), ldafit = ldafit(x, yc),
+               knnfit = knnfit(x, yc), nbfit = nbfit(x, yc),
+               qrfor = qrfor(x, yn), gamfit = gamfit(x, yn),
+               rsfor = rsfor(rexp(100), rbinom(100, 1, 0.7), x, ntree = 20))
+  for (k in names(port)) {
+    r <- lrmdl(lrmdl(port[[k]]))
+    expect_type(r, "list")
+    expect_identical(r$fmt, "crimlab model")
+    expect_equal(lrprd(r, x[1:3, ])$pred, lrprd(port[[k]], x[1:3, ])$pred,
+                 tolerance = testthat_tolerance())
+  }
+})
