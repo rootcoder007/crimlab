@@ -581,7 +581,7 @@ lftab <- function(breaks, events = NULL, cens = 0, level = 0.95,
 #' \eqn{\pi (P - I) = 0}{pi (P - I) = 0} with \eqn{\sum_a \pi_a = 1}{sum
 #' pi_a = 1} by Gaussian elimination with partial pivoting on \eqn{(P -
 #' I)^\top}{t(P - I)} with its last equation replaced by the sum; it is
-#' `NaN` when a state has no move out or the solution is not unique
+#' `NA` when a state has no move out or the solution is not unique
 #' (several closed classes).
 #'
 #' \strong{Assumptions.} A first-order, time-homogeneous Markov chain,

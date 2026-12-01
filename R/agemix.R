@@ -298,7 +298,8 @@ cumrsk <- function(age, ev, pop, atrisk = NULL, dth = NULL, level = 0.95) {
 #' @param grp `NULL` (one group), or the group of each period (each group
 #'   in time order): labels.
 #' @return A data frame of class `jpipe` with one row per period, the
-#'   groups in label order: `group`, `index` (the period within its group),
+#'   groups in label order: `group` (`"all"` when `grp` is `NULL`),
+#'   `index` (the period within its group),
 #'   `num` and `den` (the window sums, `NA` until a full window), `rate`.
 #' @examples
 #' jpipe(num = c(5, 7, 6, 9, 8, 10), den = c(20, 22, 19, 25, 24, 26),
