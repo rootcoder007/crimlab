@@ -247,7 +247,7 @@ thrtst <- function(
 ) {
   .Call(
     C_clab_r_thrtst, stops, srch, hits, grp, area, off, ref, level, maxit,
-    rank, fit, chains, iter, seed
+    rank, fit, chains, iter, seed, NULL
   )
 }
 
