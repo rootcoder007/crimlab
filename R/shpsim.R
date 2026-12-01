@@ -138,7 +138,7 @@ shpsim <- function(n = c(3, 4, 6, 10, 20), err = c(0, 0.05),
 #' @export
 plot.shpnr <- function(x, theta = 40, phi = 25, ..., main = NULL) {
   .pck(x, "shpnr", c("x", "y", "znr", "zmaj", "pts"))
-  op <- .ppar(mar = c(0.5, 0.5, 2.5, 0.5), mfrow = c(2L, 1L))
+  op <- .ppar(mar = c(0.5, 0.5, 2.5, 0.5), mfrow = c(1L, 2L))
   on.exit(graphics::par(op), add = TRUE)
   tt <- c("(a) Newton-Raphson", "(b) Majorisation")
   # one height scale for both panels, from 0 (as the paper draws them)
