@@ -1,6 +1,6 @@
 # crimlab <img src="man/figures/logo.png" align="right" height="139" alt="crimlab hex logo" />
 
-[![Website](https://img.shields.io/badge/website-crimlab.dev-b8432a)](https://crimlab.dev/)
+[![Website](https://img.shields.io/badge/website-crimlab.dev-b8432a)](http://crimlab.dev/)
 [![check](https://github.com/rootcoder007/crimlab/actions/workflows/check.yml/badge.svg)](https://github.com/rootcoder007/crimlab/actions/workflows/check.yml)
 [![coverage](https://github.com/rootcoder007/crimlab/actions/workflows/coverage.yml/badge.svg)](https://github.com/rootcoder007/crimlab/actions/workflows/coverage.yml)
 [![srr](https://github.com/rootcoder007/crimlab/actions/workflows/srr.yml/badge.svg)](https://github.com/rootcoder007/crimlab/actions/workflows/srr.yml)
@@ -544,7 +544,7 @@ scoop bucket add crimlab https://github.com/rootcoder007/scoop-crimlab          
 scoop install crimlab/crimlab
 ```
 
-Java (Maven Central): `io.github.rootcoder007:crimlab`. Debian, Ubuntu and openSUSE: the [openSUSE Build Service repositories](https://build.opensuse.org/package/show/home:rootcoder007/crimlab) (commands on [crimlab.dev](https://crimlab.dev/)).
+Java (Maven Central): `io.github.rootcoder007:crimlab`. Debian, Ubuntu and openSUSE: the [openSUSE Build Service repositories](https://build.opensuse.org/package/show/home:rootcoder007/crimlab) (commands on `crimlab.dev`).
 
 The R package needs a C++17 compiler and no R package beyond those that ship
 with R.

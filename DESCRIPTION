@@ -51,9 +51,8 @@ Copyright: Vansh Singh Ruhela; the bundled public data: see file
 X-schema.org-keywords: criminology, sociolegal research, forensic science,
     policing, courts, corrections, sentencing, disparity, likelihood ratio,
     causal inference, spatial statistics
-URL: https://crimlab.dev,
-    https://github.com/rootcoder007/crimlab,
-    https://rootcoder007.github.io/crimlab/
+URL: http://crimlab.dev/, https://rootcoder007.github.io/crimlab/,
+    https://github.com/rootcoder007/crimlab
 BugReports: https://github.com/rootcoder007/crimlab/issues
 Encoding: UTF-8
 Language: en-GB
