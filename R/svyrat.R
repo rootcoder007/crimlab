@@ -117,12 +117,15 @@
 #'
 #' @param y The survey variable: finite numbers, one per respondent.
 #' @param x The auxiliary variable, one per respondent.
-#' @param tx The population total of `x` (one phase).
+#' @param tx The population total of `x`: needed with one phase, refused
+#'   with `x1` (default `NULL`).
 #' @param type `"ratio"` (the default) or `"reg"`.
-#' @param N `NULL`, or the population size: for the mean, for the
-#'   regression estimator's intercept term, and needed with `x1`.
-#' @param x1 `NULL`, or the `x` values of the whole first-phase sample
-#'   (two-phase ratio estimation).
+#' @param N `NULL` (the default: the mean is `NA` and \eqn{\hat N}{N^}
+#'   takes the place of \eqn{N} in the regression estimator), or the
+#'   population size: for the mean, for the regression estimator's
+#'   intercept term, and needed with `x1`.
+#' @param x1 `NULL` (the default: one phase), or the `x` values of the
+#'   whole first-phase sample (two-phase ratio estimation).
 #' @param narm `TRUE` to drop respondents with a missing value
 #'   (default `FALSE`).
 #' @inheritParams svymx

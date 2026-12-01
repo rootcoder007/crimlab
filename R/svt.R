@@ -210,9 +210,8 @@ bbscal <- function(X, ndim = 2, minscale = 8) {
 #' \eqn{\bar x_{Y_j}}{the mean} the mean ideal point of the yea voters.
 #' A vote with no yea or no nay, or with a zero difference of means,
 #' keeps its normal (0 from the start); a vote whose normal is 0 is left
-#' out of \eqn{J_i} in the mean (before 0.1.0 it counted in the divisor
-#' and pulled such legislators towards the origin: results differ from
-#' 0.0.4), and a legislator with no such vote is put at the origin.
+#' out of \eqn{J_i} in the mean, and a legislator with no such vote is
+#' put at the origin.
 #' Exactly `maxit` sweeps are made: there is no convergence test. Each \eqn{x_i}
 #' is a mean of unit vectors, so
 #' \eqn{\lVert x_i \rVert \le 1}{|x_i| <= 1}.
@@ -261,9 +260,9 @@ bbscal <- function(X, ndim = 2, minscale = 8) {
 #'
 #' @param votes A legislator-by-vote matrix: 1 yea, 0 nay, `NA` absent.
 #' @param ndim The number of dimensions; `ndim` times the points scaled
-#'   must be at most 67108864 (2^26).
+#'   must be at most 67108864 (2^26). Default 1.
 #' @param maxit The sweeps per start (default 500).
-#' @param nstart The random starts.
+#' @param nstart The random starts (default 10).
 #' @param seed The seed of the starts, as [set.seed()] takes it (default 42).
 #' @return A list of class `optcls`: `ideal`, `normals` (votes by
 #'   dimensions), `pre` (the proportional reduction in error), `errors`,
@@ -430,6 +429,7 @@ cmdsf <- function(D, ndim = 2) .sv("cmdsf", list(D = D, ndim = ndim))
 #'
 #' @param D A symmetric matrix of dissimilarities.
 #' @inheritParams optcls
+#' @param ndim The number of dimensions (default 2).
 #' @param maxit The most steps (default 300).
 #' @param tol The convergence tolerance on the change in stress (default 1e-6).
 #' @param w `NULL` for equal weights, or a matrix of weights.
@@ -444,8 +444,9 @@ cmdsf <- function(D, ndim = 2) .sv("cmdsf", list(D = D, ndim = ndim))
 #'   before the fit (Groenen, Heiser and Meulman 1999); 0 (the default)
 #'   for none, 20 as in their experiments.
 #' @param seed The seed of the random starts (as [set.seed()] takes it);
-#'   with `nstart = 1`, `p = 2` and no `cons` the start is the normal one
-#'   from seed 42 as before (default 42).
+#'   the plain fit (none of `cons`, `nstart` above 1, `p` other than 2,
+#'   `smooth`, `eps0`, `upd` or `relax`) does not use it and starts from
+#'   the normal draw of seed 42 (default 42).
 #' @details
 #' \strong{Options.} With `cons`, `p` other than 2 or `nstart` above 1 the
 #' fit is the majorisation of De Leeuw and Heiser (1980) and Groenen,
@@ -574,8 +575,8 @@ cmdsf <- function(D, ndim = 2) .sv("cmdsf", list(D = D, ndim = ndim))
 #' the descent property is kept). Neither applies with `cons`. `eps0` sets
 #' \eqn{\varepsilon_0}{e0} of the smoothing schedule in place of the rule
 #' above.
-#' @param eps0 `NULL` or the first smoothing value \eqn{\varepsilon_0}{e0}
-#'   (with `smooth`).
+#' @param eps0 `NULL` (the default: the rule above) or the first
+#'   smoothing value \eqn{\varepsilon_0}{e0} (with `smooth`).
 #' @param upd `"exact"`, `"bound"` (their eq. 22) or `"auto"` (eq. 22 when
 #'   \eqn{n > 50}{n > 50}). Default `"exact"`.
 #' @param relax `TRUE` to try the relaxed update \eqn{2X^+ - Y}{2 X+ - Y}
@@ -667,8 +668,7 @@ smacf <- function(D, ndim = 2, maxit = 300, tol = 1e-6, w = NULL,
 #' X^(t)| <} `tol` or
 #' after `maxit` steps; the configuration returned is \eqn{X^{(t+1)}},
 #' one step after the one whose stress is reported. `conv` is `TRUE`
-#' exactly when the criterion stopped the iteration, also at step `maxit`
-#' (before 0.1.0 a stop at step `maxit` counted as not converged).
+#' exactly when the criterion stopped the iteration, also at step `maxit`.
 #'
 #' \strong{Ties.} Tied dissimilarities are neither free (Kruskal's
 #' primary approach) nor forced equal (the secondary approach): the
@@ -832,11 +832,7 @@ unfstr <- function(xr, xs, D, w = NULL) {
 #' thermometers to distances) and no standard errors. The solution is
 #' defined up to rotation and reflection. A respondent or stimulus with
 #' no observed cell, and a negative or infinite \eqn{\delta}{delta}, are
-#' refused. Each sweep is \eqn{O(|O| d)}{O(|O| d)}. Before 0.1.0 the steps
-#' were gradient steps against row-centred dissimilarities while the
-#' stress was measured against the raw ones, each set was centred on its
-#' own (which moved the two clouds against each other), and any missing
-#' cell failed: results differ from 0.0.4.
+#' refused. Each sweep is \eqn{O(|O| d)}{O(|O| d)}.
 #'
 #' \strong{Assumptions.} Each respondent's dissimilarities are distances
 #' to the stimuli in one common space, observed with error of equal
@@ -845,7 +841,9 @@ unfstr <- function(xr, xs, D, w = NULL) {
 #'
 #' @inheritParams optcls
 #' @inheritParams smunf
+#' @param ndim The number of dimensions (default 2).
 #' @param maxit The most sweeps per start (default 200).
+#' @param nstart The random starts (default 5).
 #' @param tol The convergence tolerance on the relative decrease in
 #'   stress (default 1e-6).
 #' @return A list of class `mlsmu`: `xr` (respondents by dimensions),
@@ -920,11 +918,7 @@ mlsmu <- function(D, ndim = 2, maxit = 200, tol = 1e-6, nstart = 5) {
 #' and is defined up to rotation, reflection and translation. A
 #' respondent or stimulus with no observed cell, and a negative or
 #' infinite \eqn{\delta}{delta}, are refused. Each step is \eqn{O(N^2 d)}{O(N^2
-#' d)} after one \eqn{O(N^3)}{O(N^3)} pseudo-inverse. Before 0.1.0 the
-#' step multiplied by \eqn{\mathrm{diag}(W\mathbf{1})^{-1}}{diag(W 1)^-1}
-#' instead of \eqn{V^{+}}{V^+}, which is not a SMACOF step and could
-#' increase the stress, and missing cells were refused: results differ
-#' from 0.0.4.
+#' d)} after one \eqn{O(N^3)}{O(N^3)} pseudo-inverse.
 #'
 #' \strong{Assumptions.} Those of [mlsmu()]: distances in one common space
 #' with errors of equal variance; a local minimum from one start.
@@ -937,12 +931,13 @@ mlsmu <- function(D, ndim = 2, maxit = 200, tol = 1e-6, nstart = 5) {
 #'   b (delta_ij + t)}, \eqn{t} and \eqn{b > 0} estimated) or `"ordinal"`
 #'   (d-hats non-negative and non-decreasing in \eqn{\delta}{delta}).
 #'   Default `"ratio"`.
-#' @param pen `NULL`, or `c(lambda, omega)` for the PREFSCAL penalty of
-#'   Busing, Groenen and Heiser (2005) with `type = "interval"` or
-#'   `"ordinal"`;
-#'   `c(0.5, 0.5)` is their recommendation.
-#' @param xs `NULL`, or the stimulus coordinates (stimuli by `ndim`) held
-#'   fixed: external unfolding, only the respondents are placed.
+#' @param pen `NULL` (the default: no penalty), or `c(lambda, omega)` for
+#'   the PREFSCAL penalty of Busing, Groenen and Heiser (2005) with
+#'   `type = "interval"` or `"ordinal"`; `c(0.5, 0.5)` is their
+#'   recommendation.
+#' @param xs `NULL` (the default: respondents and stimuli are both
+#'   placed), or the stimulus coordinates (stimuli by `ndim`) held fixed:
+#'   external unfolding, only the respondents are placed.
 #' @param cond `"matrix"` (one transformation for all cells) or `"row"`
 #'   (one per respondent, with `type = "ordinal"`; the penalty is then
 #'   eq. 15.6). Default `"matrix"`.
@@ -1347,7 +1342,8 @@ irtpst <- function(chain, std = TRUE) {
 #' @param Y A respondent-by-item matrix of ordinal responses, `NA` for
 #'   missing.
 #' @inheritParams optcls
-#' @param maxit The most sweeps.
+#' @param ndim The number of dimensions (default 2).
+#' @param maxit The most sweeps (default 500).
 #' @return A list of class `ordocl`: `ideal`, `cuts` (one vector per
 #'   item), `normals`, `correct` (the share classified correctly) and
 #'   `iter`.
@@ -1404,10 +1400,7 @@ ordocl <- function(Y, ndim = 2, maxit = 500) {
 #' \strong{What is not done.} No allocation of interval values to scalar
 #' ones (omission, uniform, censored ordered probit or minimum entropy,
 #' Wand, King and Lau 2011, section 2) and no parametric model (the
-#' compound hierarchical ordered probit). Before 0.1.0 this function
-#' sorted each respondent's ratings into thresholds and counted those at
-#' or below the self-rating, which is not \eqn{C}: results differ from
-#' 0.0.4 (the components `thresh` and `dif` are gone).
+#' compound hierarchical ordered probit).
 #'
 #' \strong{Notation.} As above: respondents \eqn{i}, self-rating
 #' \eqn{y_i}, vignette ratings \eqn{z_{ij}}, \eqn{J} vignettes.
@@ -1509,9 +1502,7 @@ anchv <- function(y, V, ncat = 5) .sv("anchv", list(y = y, V = V, ncat = ncat))
 #' matrices must be symmetric, finite and of one size; mean scalar
 #' products with fewer than `ndim` positive eigenvalues, or a step that
 #' meets a singular system, are refused. Each sweep is \eqn{O(K n^2
-#' d)}{O(K n^2 d)}. Before 0.1.0 the function used a heuristic that mixed
-#' weights on distances and on squared coordinates and could diverge:
-#' results differ from 0.0.4.
+#' d)}{O(K n^2 d)}.
 #'
 #' \strong{Notation.} Subjects \eqn{k}, stimuli \eqn{i}, the
 #' double-centred matrices \eqn{B_k}, the group space \eqn{X} and the
@@ -1527,6 +1518,8 @@ anchv <- function(y, V, ncat = 5) .sv("anchv", list(y = y, V = V, ncat = ncat))
 #'   wave).
 #' @inheritParams ordocl
 #' @inheritParams optcls
+#' @param ndim The number of dimensions (default 2).
+#' @param maxit The most sweeps (default 300).
 #' @param tol The convergence tolerance on the relative decrease of the
 #'   loss (default 1e-6).
 #' @return A list of class `indscl`: `config` (stimuli by dimensions),
@@ -1647,6 +1640,7 @@ cutlns <- function(normals, cuts, xlim = c(-1, 1)) {
 #' and reflection.
 #'
 #' @inheritParams optcls
+#' @param ndim The number of dimensions (default 2).
 #' @param maxit The sweeps (default 100).
 #' @return A list of class `dwnom`: `ideal`, `weights`, `normals`, `mids`
 #'   (the outcome midpoints), `cuts`, `loglik`, `gmp` and `ndim`.
@@ -1744,8 +1738,8 @@ nombt <- function(votes, x, normals, cuts, nboot = 100, seed = 42) {
 #'   (default `c(0, 1)`).
 #' @param bprior The prior mean and variance of the intercepts and
 #'   slopes (default `c(0, 25)`).
-#' @param start `NULL`, or a list of the starting intercepts, slopes and
-#'   ideal points.
+#' @param start `NULL` (the default: the start described above), or a
+#'   list of the starting intercepts, slopes and ideal points.
 #' @param conv `"cor"` (1 minus the smallest correlation of old and new
 #'   values, column by column) or `"abs"` (the largest absolute change).
 #'   Default `"cor"`.
@@ -1828,7 +1822,8 @@ irtem <- function(votes, ndim = 1, maxit = 500, tol = 1e-6,
 #' [bbscal()] with `ndim = 2` and `minscale = 8` on the resampled matrix
 #' (`"blackbox"`) or on its transpose (`"blackbox_t"`).
 #'
-#' \strong{Summaries.} For each position \eqn{j},
+#' \strong{Summaries.} For each position \eqn{j}, over the replicates
+#' (aligned as above unless `align = FALSE`),
 #' \deqn{\mathrm{se}_j = \Big[\frac{1}{B - 1} \sum_b (\hat\theta^*_{bj} -
 #' \bar\theta^*_j)^2\Big]^{1/2}, \quad \mathrm{mean}_j =
 #' \bar\theta^*_j,}{se_j = sd_b(theta*_bj) (divisor B - 1), mean_j =
@@ -1838,11 +1833,10 @@ irtem <- function(votes, ndim = 1, maxit = 500, tol = 1e-6,
 #' correction or acceleration). The bootstrap treats respondents as
 #' independent and identically distributed and is valid to the extent
 #' that the scaling is a smooth function of their empirical distribution.
-#' The estimate on the full data is not returned (compute it with
-#' [amscal()] or [bbscal()]); `mean - estimate` estimates the bias. A
-#' replicate on which the scaling fails stops the whole call. The
-#' replicates are not aligned: a Basic Space dimension whose sign flips
-#' between replicates inflates `se`. `nboot = 1` gives `se` `NaN`.
+#' The estimate on the full data is `est`; `mean - est` estimates the
+#' bias. A replicate on which the scaling fails stops the whole call.
+#' With `align = FALSE` the replicates are not aligned, and a Basic Space
+#' dimension whose sign flips between replicates inflates `se`.
 #'
 #' \strong{Notation, algorithm and assumptions.} As in the paragraphs
 #' above; the assumption is that respondents are independent and
@@ -1853,14 +1847,14 @@ irtem <- function(votes, ndim = 1, maxit = 500, tol = 1e-6,
 #' @param nboot The replicates; `nboot` times the positions (rows and
 #'   columns of `Z`) must be at most 67108864 (2^26). Default 200.
 #' @param align `TRUE` (the default) to align each replicate as above;
-#'   `FALSE` summarises the replicates as they come, as before 0.1.0 and as
-#'   rmorie's nonparametric bootstrap does (a dimension whose sign or scale
+#'   `FALSE` summarises the replicates as they come, as rmorie's
+#'   nonparametric bootstrap does (a dimension whose sign or scale
 #'   changes between replicates then inflates `se`).
 #' @inheritParams bamscl
 #' @return A list of class `scboot`: `se`, `mean`, `lo`, `hi` (2.5% and
 #'   97.5%), `est` (the full-data positions), `elo`, `ehi` (the 95% region
-#'   of Jacoby and Armstrong), `reps` (the aligned replicates, one row
-#'   each) and `nboot`.
+#'   of Jacoby and Armstrong), `reps` (the replicates, aligned unless
+#'   `align = FALSE`, one row each) and `nboot`.
 #' @references Efron, B. and Tibshirani, R. J. (1993). *An Introduction to
 #'   the Bootstrap*. Chapman & Hall. \doi{10.1007/978-1-4899-4541-9}
 #'
@@ -1912,7 +1906,7 @@ scboot <- function(Z, method = "am", nboot = 200, seed = 42, align = TRUE) {
 #' standard errors.
 #'
 #' @param dtm A document-by-term matrix of counts.
-#' @inheritParams ordocl
+#' @param maxit The most sweeps (default 100).
 #' @param tol The convergence tolerance (default 1e-6).
 #' @return A list of class `wrdfsh`: `pos` (\eqn{\omega}{omega}), `beta`,
 #'   `alpha`, `psi`, `loglik` and `iter`.

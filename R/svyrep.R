@@ -215,13 +215,15 @@
 #' @param y The analysis variable: numbers, one per respondent (0 or 1
 #'   for `"prop"`).
 #' @param w The sampling weights: finite numbers from 0.
-#' @param rep `NULL` or the replicate weights: a numeric matrix or data
+#' @param rep `NULL` (the default: the jackknife built from `strata` and
+#'   `psu`) or the replicate weights: a numeric matrix or data
 #'   frame, one row per respondent and one column per replicate, holding
 #'   whole weights (not factors of `w`).
 #' @param stat `"mean"`, `"total"`, `"prop"`, `"ratio"` or `"quantile"`
 #'   (default `"mean"`).
 #' @param den For `"ratio"`, the denominator variable.
-#' @param by `NULL` or the domain of each respondent: labels.
+#' @param by `NULL` (the default: one domain, the whole sample) or the
+#'   domain of each respondent: labels.
 #' @param ref The reference domain of the comparisons: a label or a
 #'   position; the first by default.
 #' @param type How `rep` was made: `"boot"` (bootstrap or mean bootstrap),
@@ -236,9 +238,9 @@
 #' @param strata,psu Without `rep`: the stratum and the first-stage unit
 #'   of each respondent (labels; `NULL` for one stratum, or each
 #'   respondent a unit), from which the stratified jackknife is built.
-#' @param id `NULL` or the identifier of each respondent (labels, none
-#'   missing or repeated), by which the rows of the data frame `rep` are
-#'   matched.
+#' @param id `NULL` (the default: the rows of `rep` are in the order of
+#'   `y`) or the identifier of each respondent (labels, none missing or
+#'   repeated), by which the rows of the data frame `rep` are matched.
 #' @param key With `id`: the name of the identifier column of `rep`; its
 #'   first column by default.
 #' @param ctr The centre of the squares: `"est"`, the estimate, or
@@ -247,7 +249,8 @@
 #'   1 (default 0.5).
 #' @param ci The interval: `"t"`, or `"logit"` (for `"prop"` only).
 #'   Default `"t"`.
-#' @param df `NULL` or the degrees of freedom: one number from 1.
+#' @param df `NULL` (the default: the degrees of freedom of the design,
+#'   as stated above) or the degrees of freedom: one number from 1.
 #' @param level The confidence level of the intervals: one number strictly
 #'   between 0 and 1 (default 0.95).
 #' @param narm `TRUE` to drop the rows with a missing `y`, `den` or `by`

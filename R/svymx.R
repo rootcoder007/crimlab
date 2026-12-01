@@ -107,7 +107,8 @@
 #'
 #' @param y The analysis variable: finite numbers, one per respondent (0 or
 #'   1 for `"prop"`).
-#' @param w `NULL` or the sampling weights: positive numbers.
+#' @param w `NULL` (the default: weight 1 each) or the sampling weights:
+#'   positive numbers.
 #' @param stat `"mean"`, `"total"`, `"prop"`, `"ratio"` or `"var"`
 #'   (default `"mean"`).
 #' @param lonely What a stratum with one first-stage unit does to the

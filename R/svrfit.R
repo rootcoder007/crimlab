@@ -60,7 +60,8 @@
 #' @param coef0,degree \eqn{c_0} and \eqn{d} of the polynomial kernel
 #'   (`degree` default 3).
 #' @param maxit The most iterations, for `svrfit()` (default 1e6).
-#' @param newx `NULL`, or rows at which to predict, for `svrfit()`.
+#' @param newx `NULL` (the default: `pred` is `NULL`), or rows at which to
+#'   predict, for `svrfit()`.
 #' @param object An `svrfit` object.
 #' @return An object of class `svrfit`, a list: `fit`, `pred` (or
 #'   `NULL`), `coef` (\eqn{\alpha_i - \alpha_i^*}{a_i - a*_i}, one per
