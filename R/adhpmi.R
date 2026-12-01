@@ -10,6 +10,10 @@
 #' fits the measured larvae (`method = "curve"`, Pigoli, Hall and Aston
 #' 2021, sec. 19.3 and 19.6).
 #'
+#' Errors: missing or non-finite temperatures; `udt` not above `ldt`;
+#' `curv` not `length(tg)` by `length(tc)`; `tc` or `tg` not increasing; a
+#' temperature outside `tc`.
+#'
 #' @section Setting and notation:
 #' The temperature series \eqn{T_1, \dots, T_n}{T_1, ..., T_n} (`temp`), oldest
 #' first, each the temperature over a step of \eqn{\Delta}{dt} hours (`dt`),
@@ -47,7 +51,7 @@
 #' \mathcal{L}_{T^*_k}(u_g) + \frac{T - T^*_k}{T^*_{k+1} - T^*_k}
 #' \mathcal{L}_{T^*_{k+1}}(u_g),}{L_T(u_g) = ((T*_(k+1) - T) L_Tk(u_g) + (T
 #' - T*_k) L_T(k+1)(u_g)) / (T*_(k+1) - T*_k),}
-#' and linearly in \eqn{u}{u} between grid times. This is NOT the
+#' and linearly in \eqn{u}{u} between grid times. This differs from the
 #' handbook's interpolation: Pigoli et al. first register the curves
 #' (landmark warping of hatching, peak and pupation times) and interpolate
 #' the shapes and the warping functions separately; without registration,
@@ -120,7 +124,7 @@
 #'   numbers, `ldt` below `udt` (`udt` may be `Inf`). Default `udt = Inf`.
 #' @param req Required ADH for the stage observed (`"adh"`): positive
 #'   numbers.
-#' @param method `"adh"` or `"curve"`.
+#' @param method `"adh"` (the default) or `"curve"`.
 #' @param curv Growth curves (`"curve"`): a numeric matrix, one row per
 #'   grid time of `tg`, one column per temperature of `tc`.
 #' @param tc Temperatures of the columns of `curv`: increasing, covering
@@ -131,8 +135,8 @@
 #'   of `curv`.
 #' @param post `TRUE`, `FALSE` or `NA`: whether the larvae were seen to be
 #'   post-feeding (see the growth-curve section). Default `NA`.
-#' @param nmax `NULL` for every step as a candidate start, or the number of
-#'   most recent steps to consider.
+#' @param nmax `NULL` (every step a candidate start), or the number of most
+#'   recent steps to consider.
 #' @return A list of class `adhpmi` (plot method [plot.adhpmi()]). For
 #'   `"adh"`: `adh`, a data frame of `before` (hours
 #'   before collection, \eqn{j \Delta}{j dt}) and `adh` (\eqn{A_j}{A_j});
@@ -142,10 +146,6 @@
 #'   admissible); `len`, its reconstructed length at collection; `prof`, a
 #'   data frame of `before`, `len`, `post` (falling phase at collection),
 #'   `crit` (\eqn{Q}{Q}) and `ok` (admissible), one row per candidate.
-#'
-#'   Errors: missing or non-finite temperatures; `udt` not above `ldt`;
-#'   `curv` not `length(tg)` by `length(tc)`; `tc` or `tg` not increasing; a
-#'   temperature outside `tc`.
 #' @references
 #'   Pigoli, D., Hall, M. J. R. and Aston, J. A. D. (2020). Estimation of
 #'   insect age for assessing minimum post-mortem interval in forensic

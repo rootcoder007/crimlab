@@ -6,6 +6,12 @@
 #' computation that software such as HUGIN or gRain performs, for networks
 #' small enough to tabulate (Dawid and Mortera 2021, sec. 8.3).
 #'
+#' Errors: tables that are not probabilities or do not sum to 1 over the
+#' node's states (to within 1e-9) for each parent configuration; a parent
+#' that is not a node; parent states that differ from the parent's own; a
+#' directed cycle; evidence naming an unknown node or state; evidence of
+#' probability 0; a joint table above 1e6 cells.
+#'
 #' @section Setting and notation:
 #' Discrete variables \eqn{X_1, \dots, X_V}{X_1, ..., X_V} (the nodes) on a
 #' directed acyclic graph; \eqn{\mathrm{pa}(v)}{pa(v)} are the parents of
@@ -73,8 +79,8 @@
 #'   its parents', with named `dimnames`: the names of the dimensions are
 #'   the node then its parents, the names within each dimension the states.
 #'   A parent's states must be those of its own table (any order).
-#' @param ev `NULL`, or evidence: a named list or named character vector
-#'   from node to observed state.
+#' @param ev `NULL` (no evidence), or evidence: a named list or named
+#'   character vector from node to observed state.
 #' @return A list of class `bnet` (plot method: the marginals as bars,
 #'   [plot.bnet()]):
 #'   \item{marg}{A named list, one named numeric vector per node: its
@@ -82,12 +88,6 @@
 #'     evidence).}
 #'   \item{pev}{\eqn{P(E)}{P(E)}, the probability of the evidence (1
 #'     without evidence).}
-#'
-#'   Errors: tables that are not probabilities or do not sum to 1 over the
-#'   node's states (to within 1e-9) for each parent configuration; a parent
-#'   that is not a node; parent states that differ from the parent's own; a
-#'   directed cycle; evidence naming an unknown node or state; evidence of
-#'   probability 0; a joint table above 1e6 cells.
 #' @references
 #'   Dawid, A. P. and Mortera, J. (2020). Bayesian networks in forensic
 #'   science. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.

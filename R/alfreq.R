@@ -8,6 +8,9 @@
 #' 2021, section 11.2, attributes to Beecham and Weir 2011, and Dawid and
 #' Mortera 2021, section 8.7.1, describe as a Dirichlet posterior).
 #'
+#' Errors: `prof` with a marker twice or missing from `cnt`; counts not
+#' whole numbers from 0; a marker with no count.
+#'
 #' @section Setting and notation:
 #' At marker \eqn{l} the database holds \eqn{n_{lu}}{n_lu} copies of allele
 #' \eqn{u} among \eqn{N_l = \sum_u n_{lu}}{N_l = sum_u n_lu}; \eqn{K_l} alleles
@@ -61,10 +64,7 @@
 #'   from 0 to 2147483647.
 #' @return A list: `mp`, `mean`, `up`, `log10lr`, `log10lo`; `locus`, a
 #'   data frame (`locus`, `a1`, `a2`, `mp`, `mean`, `up`, the marker's own
-#'   figures); `nsim`, `seed`.
-#'
-#'   Errors: `prof` with a marker twice or missing from `cnt`; counts not
-#'   whole numbers from 0; a marker with no count.
+#'   figures); `nsim`; `seed`, the seed used (drawn when `seed` is `NULL`).
 #' @references
 #'   Weir, B. S. (2020). DNA frequencies and probabilities. In Banks, D.,
 #'   Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic

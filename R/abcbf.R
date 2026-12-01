@@ -8,6 +8,10 @@
 #' Hendricks and Ausdemore 2021, sec. 13.4.3, eq. 13.13 and Algorithm 1).
 #' \if{latex}{\out{\global\emergencystretch=8em}}
 #'
+#' Errors: simulators that are not functions or return the wrong shape or
+#' non-finite values; `prior` not two positive numbers; distances that are
+#' not finite numbers at least 0.
+#'
 #' @section Setting and notation:
 #' Two propositions \eqn{H_0}{H0} and \eqn{H_1}{H1} (for fingerprints, the
 #' same-source proposition and the different-source one) with prior
@@ -93,9 +97,10 @@
 #'   Default `10000`.
 #' @param q The share of all draws accepted: one number strictly between 0
 #'   and 1 (not read when `tol` is given). Default `0.01`.
-#' @param tol `NULL`, or the tolerance \eqn{t}{t}: one number at least 0.
+#' @param tol `NULL` (the `q` quantile of the distances), or the tolerance
+#'   \eqn{t}{t}: one number at least 0.
 #' @param prior \eqn{(\pi_0, \pi_1)}{(pi0, pi1)}: two positive numbers,
-#'   scaled to sum to 1.
+#'   scaled to sum to 1. Default `c(0.5, 0.5)`.
 #' @param dist `NULL` for the Euclidean distance, or a function of the
 #'   observed summary and the matrix of simulated summaries returning one
 #'   distance per row.
@@ -106,10 +111,6 @@
 #'   `h0`, `h1`: \eqn{A_0, A_1}{A_0, A_1}), `n` (named `h0`, `h1`:
 #'   \eqn{N_0, N_1}{N0, N1}) and `prof`, a data frame of `q`, `tol`, `a0`,
 #'   `a1`, `bf` and `rr`.
-#'
-#'   Errors: simulators that are not functions or return the wrong shape
-#'   or non-finite values; `prior` not two positive numbers; distances that
-#'   are not finite numbers at least 0.
 #' @references
 #'   Neumann, C., Hendricks, J. and Ausdemore, M. (2020). Statistical
 #'   support for conclusions in fingerprint examinations. In Banks, D.,

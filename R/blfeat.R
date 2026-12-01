@@ -9,6 +9,10 @@
 #' sequence averages and their maximum, SAM (VanderPlas, Carriquiry,
 #' Hofmann, Hamby and Tai 2021, sec. 16.5.1).
 #'
+#' Errors: non-numeric signatures; fewer than three overlapping present
+#' pairs at every shift; a signature with no variation over every overlap;
+#' `scr` not square or with missing values.
+#'
 #' @section Setting and notation:
 #' Signatures \eqn{a_1, \dots, a_{n_a}}{a_1, ..., a_n_a} and \eqn{b_1, \dots,
 #' b_{n_b}}{b_1, ..., b_n_b}: heights at equally spaced positions (the same
@@ -41,8 +45,8 @@
 #' (including consecutive matching striae and counts of matching and
 #' non-matching striae, from peaks and valleys of smoothed signatures); the
 #' handbook names them without their definitions, and the striae features
-#' are NOT computed here. Their random-forest score is not provided either
-#' (see `rfcls()` when available).
+#' are not computed here. Their random-forest score is not provided either
+#' ([rfcls()] fits a random forest to features the user supplies).
 #'
 #' @section Sequence average maximum:
 #' For a \eqn{p \times p}{p x p} matrix \eqn{A}{A} of land-to-land scores
@@ -86,17 +90,14 @@
 #'
 #' @param a,b Two signatures: numeric vectors (missing values allowed), or
 #'   both `NULL` when only `scr` is given.
-#' @param scr `NULL`, or a square numeric matrix of land-to-land scores.
+#' @param scr `NULL` (no sequence averages), or a square numeric matrix of
+#'   land-to-land scores.
 #' @param maxlag Largest shift \eqn{L}{L} in positions: a whole number at
 #'   least 0; `NULL` for half the shorter signature.
 #' @return A list with, when `a` and `b` are given, `ccf`, `lag`, `d`, `n`
 #'   (\eqn{m_\ell}{m_l} at `lag`) and `prof`, a data frame of `lag`, `ccf`
 #'   and `n` over the shifts tried; and, when `scr` is given, `sa` (named by
 #'   `k`), `sam` and `kmax`.
-#'
-#'   Errors: non-numeric signatures; fewer than three overlapping present
-#'   pairs at every shift; a signature with no variation over every overlap;
-#'   `scr` not square or with missing values.
 #' @references
 #'   VanderPlas, S., Carriquiry, A., Hofmann, H., Hamby, J. and Tai, X. H.
 #'   (2020). An introduction to firearms examination for researchers in

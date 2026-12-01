@@ -8,6 +8,10 @@
 #' Goudet 2017). Both measure relationship relative to the average pair of
 #' the reference set, so they can be negative.
 #'
+#' Errors: both or neither input; counts not whole numbers from 0; fewer
+#' than two populations, or two individuals; a population with fewer than
+#' two alleles at a locus; dosages not 0, 1 or 2.
+#'
 #' @section Setting and notation:
 #' Loci (or SNPs) \eqn{l}{l}, populations \eqn{i = 1, \dots, r}{i = 1,
 #' ..., r} (\eqn{r}{r} those present at the locus), allele types
@@ -80,10 +84,6 @@
 #'   `betaw`; `locus`, a data frame (`locus`, `mb`). With `dose`, a list:
 #'   `beta`, the symmetric matrix of \eqn{\hat\beta_{jj'}}{beta_jj'}; `mb`,
 #'   the \eqn{\tilde M_{Bl}}{M_Bl} by SNP; `nsnp`.
-#'
-#'   Errors: both or neither input; counts not whole numbers from 0; fewer
-#'   than two populations, or two individuals; a population with fewer than
-#'   two alleles at a locus; dosages not 0, 1 or 2.
 #' @references
 #'   Weir, B. S. (2020). Kinship. In Banks, D., Kafadar, K., Kaye, D. H. and
 #'   Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 12,
