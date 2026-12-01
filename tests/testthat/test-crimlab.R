@@ -1904,8 +1904,8 @@ test_that("every exported function answers one valid call in its shape", {
         2.194, 0.831, 1.341, 1.724, 2.147, -1.164, 0.019, 1.429,
         2.009, 0.805, 1.621, 1.86, 2.223, 0.997, 1.57, 0.487
         ), size = 3, decay = 0.01, maxit = 200)),
-      c("fit", "pred", "wts", "value", "iter", "conv", "size", "fam",
-          "decay", "lev", "xi", "mdl")
+      c("fit", "pred", "wts", "value", "iter", "conv", "finish", "notes",
+        "size", "fam", "decay", "lev", "xi", "mdl")
     ),
     list(
       quote(bartfx(x = structure(c(-0.794, 0.197, 1.002, 1.289,

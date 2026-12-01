@@ -291,6 +291,11 @@
   and `bartfx()` (Bayesian additive regression trees, numeric or probit).
   `suplrn()`, `dmlx()` and `ulcate()` take the tree of `cartr()` and the
   boosting of `sgbst()` as the learners `"cart"` and `"boost"`.
+* `mlpfit(finish = "newton")` takes Newton steps after BFGS to the
+  minimum, so the weights agree across platforms to rounding; the default
+  `finish = "bfgs"` stops where BFGS stops and reproduces 'nnet'. The
+  result says which finish its weights have (`finish`) and, when the
+  Newton finish was not applied, why (`notes`).
 * `rfprd()` forecasts from a forest kept by `rfor()` or `rfcls()`, from
   the result, its model or the model as JSON (`frmdl()`), the same to the
   last bit in R, on the command line and in every binding; the kept forest

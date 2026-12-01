@@ -338,16 +338,18 @@ SEXP C_clab_r_mlpfit(SEXP x, SEXP y, SEXP w, SEXP w0, SEXP ctl, SEXP decay, SEXP
   int np = 0;
   const int *c = INTEGER_RO(ctl);
   const lrx::MlpIn in = {REAL_RO(x), nr(x), nc(x), c[0], c[1], REAL_RO(y), REAL_RO(w), REAL_RO(w0), d1(decay), c[2],
-                         REAL_RO(tol)[0], REAL_RO(tol)[1]};
+                         REAL_RO(tol)[0], REAL_RO(tol)[1], c[3]};
   lrx::MlpOut *o = held<lrx::MlpOut>(&np);
   clab::kchk(lrx::mlpfit(in, *o), nullptr);
-  static const char *const nm[] = {"wts", "fit", "value", "iter", "conv"};
-  SEXP r = lst(5, nm, &np);
+  static const char *const nm[] = {"wts", "fit", "value", "iter", "conv", "fin", "note"};
+  SEXP r = lst(7, nm, &np);
   SET_VECTOR_ELT(r, 0, dv(o->wts, &np));
   SET_VECTOR_ELT(r, 1, dv(o->fit, &np));
   SET_VECTOR_ELT(r, 2, Rf_ScalarReal(o->value));
   SET_VECTOR_ELT(r, 3, Rf_ScalarInteger(o->iter));
   SET_VECTOR_ELT(r, 4, Rf_ScalarLogical(o->conv));
+  SET_VECTOR_ELT(r, 5, Rf_ScalarInteger(o->fin));
+  SET_VECTOR_ELT(r, 6, o->note ? Rf_mkString(o->note) : Rf_allocVector(STRSXP, 0));
   UNPROTECT(np);
   return r;
 }

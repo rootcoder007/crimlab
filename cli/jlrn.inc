@@ -853,6 +853,14 @@ bool mlpfit(Ctx &c, Val &out) {
   CK(wholed(c, "maxit", 100, 0, mx));
   CK(num(c, arg(c, "abstol", z2, 1e-4), "abstol", at, 1));
   CK(num(c, arg(c, "reltol", z3, 1e-8), "reltol", rt, 1, 0.0));
+  static const char *const fnm[] = {"bfgs", "newton"};
+  int fi = 0;
+  if (c.has("finish")) {
+    const Val &fv = c["finish"];
+    if (fv.t == Val::STR && fv.s == fnm[1]) fi = 1;
+    else if (fv.t != Val::STR || fv.s != fnm[0])
+      return c.fail("`finish` must be one of \"bfgs\", \"newton\", not \"%s\".", fv.t == Val::STR ? fv.s.c_str() : "?");
+  }
   std::vector<double> w0;
   if (c.has("wts")) {
     Dv d;
@@ -869,7 +877,7 @@ bool mlpfit(Ctx &c, Val &out) {
     for (int q = 0; q < nw; ++q) w0.push_back((2.0 * g.unif() - 1.0) * rg[0]);
   }
   CK(jlrn::newx(c, p, xv, n, tv, nt));
-  const lrx::MlpIn in = {xv.data(), n, p, sz, f, y.data(), w.data(), w0.data(), dc[0], mx, at[0], rt[0]};
+  const lrx::MlpIn in = {xv.data(), n, p, sz, f, y.data(), w.data(), w0.data(), dc[0], mx, at[0], rt[0], fi};
   lrx::MlpOut o;
   CK(kchk(c, lrx::mlpfit(in, o)));
   if (!o.conv) c.warn.push_back("mlpfit: no convergence in " + std::to_string(mx) + " iterations");
@@ -882,6 +890,9 @@ bool mlpfit(Ctx &c, Val &out) {
   put(out, "value", vnum(o.value));
   put(out, "iter", vnum(o.iter));
   put(out, "conv", vbool(o.conv != 0));
+  put(out, "finish", vstr(fnm[o.fin]));
+  // one note is a text, as R writes a character of length 1; none, []
+  put(out, "notes", o.note ? vstr(o.note) : varr());
   Val md = jlrn::mhead("mlpfit", jlrn::xnm(p));
   put(md, "fam", vstr(fm[f]));
   put(md, "size", vnum(sz));
