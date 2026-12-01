@@ -1278,8 +1278,14 @@ print.gbtrj <- function(x, ...) {
   pp <- vapply(seq_len(k), function(j) {
     if (cnt[[j]] > 0L) sum(tau[g == j, j]) / cnt[[j]] else NA_real_
   }, 0)
+  # 1 - avepp as the mean posterior of the other groups: near avepp = 1,
+  # 1 - pp kept only the last digits of pp, and the odds of correct
+  # classification differed with them by 1e-9 between C libraries
+  qq <- vapply(seq_len(k), function(j) {
+    if (cnt[[j]] > 0L) sum(tau[g == j, -j]) / cnt[[j]] else NA_real_
+  }, 0)
   sh <- par[["pi"]]
-  occ <- if (k > 1L) (pp / (1 - pp)) / (sh / (1 - sh)) else NA_real_
+  occ <- if (k > 1L) (pp / qq) / (sh / (1 - sh)) else NA_real_
   tl <- tau[tau > 0]
   ent <- if (k > 1L) 1 - sum(-tl * log(tl)) / (n * log(k)) else NA_real_
   post <- data.frame(id = a[["id"]][m[["who"]]])
