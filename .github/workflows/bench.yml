@@ -20,7 +20,7 @@ concurrency:
 jobs:
   bench:
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 130
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
     steps:
@@ -33,6 +33,7 @@ jobs:
       # forensim" until the job's limit cancelled them). A virtual display
       # for the whole job.
       - name: Tk headers and a virtual display
+        timeout-minutes: 5
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq tk-dev xvfb
           Xvfb :99 -screen 0 1024x768x24 > /dev/null 2>&1 &
@@ -41,21 +42,38 @@ jobs:
         with:
           r-version: release
           use-public-rspm: true
+      # binaries from the Posit package manager; forensim, the one built
+      # from source, has its own step. A stuck install fails here.
       - uses: r-lib/actions/setup-r-dependencies@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
+        timeout-minutes: 25
         with:
           extra-packages: >-
             any::bench, any::comparison, any::Familias, any::forrel,
-            any::pedtools, any::forensim, any::paramlink, any::relSim,
+            any::pedtools, any::paramlink, any::relSim,
             any::idiolect, any::DasGuptR, any::DemoDecomp, any::igraph,
             any::sna, any::tnet, any::netmem, local::.
           needs: bench
+      # the counterparts that may not install: where one does not, the
+      # step fails with its limit or error, the job goes on, and dev/bench.R
+      # reports its pairs "not run" ("<pkg> is not installed on this machine")
+      - name: forensim, from source (optional)
+        timeout-minutes: 10
+        continue-on-error: true
+        shell: Rscript {0}
+        run: |
+          install.packages(c("tkrplot", "forensim"))
+          stopifnot(requireNamespace("forensim", quietly = TRUE))
       # rmorie is published on r-universe, not CRAN
-      - name: rmorie
+      - name: rmorie (optional)
+        timeout-minutes: 10
+        continue-on-error: true
         shell: Rscript {0}
         run: |
           install.packages("rmorie", repos = c(
             "https://rootcoder007.r-universe.dev", getOption("repos")))
+          stopifnot(requireNamespace("rmorie", quietly = TRUE))
       - name: bench
+        timeout-minutes: 60
         run: |
           Rscript dev/bench.R bench-out
           Rscript dev/bench-net.R bench-out

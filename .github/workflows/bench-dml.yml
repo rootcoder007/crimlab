@@ -42,6 +42,7 @@ jobs:
         with:
           use-public-rspm: true
       - uses: r-lib/actions/setup-r-dependencies@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
+        timeout-minutes: 25
         with:
           extra-packages: |
             any::glmnet
@@ -58,6 +59,7 @@ jobs:
             any::DRDID
             local::.
       - name: Benchmark
+        timeout-minutes: 260
         run: Rscript dev/bench-dml.R
       - name: Summary
         shell: bash
