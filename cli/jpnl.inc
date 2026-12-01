@@ -2160,10 +2160,14 @@ inline bool ncvcov(Ctx &c, Val &out, Ncrit &cr) {
   f.add("sub", ncvlv(t["sub"], ss, so));
   std::vector<double> r(t.n), k(t.n);
   cr.fl.assign(t.n, 0);
+  // the cut points as doubles, as R compares them: a literal such as 1.1
+  // is evaluated in the 80 bits of x87 (FLT_EVAL_METHOD 2), above the
+  // double 1.1, so a ratio of exactly 1.1 (2200 / 2000) was coded 1
+  static const double c05 = 0.5, c075 = 0.75, c09 = 0.9, c11 = 1.1, c125 = 1.25, c15 = 1.5;
   for (std::size_t i = 0; i < t.n; ++i) {
     r[i] = wt[i] / ctl[i];
     const double x = r[i];
-    k[i] = x < 0.9 ? (x < 0.5 ? -3 : x < 0.75 ? -2 : -1) : (x <= 1.1 ? 0 : x <= 1.25 ? 1 : x <= 1.5 ? 2 : 3);
+    k[i] = x < c09 ? (x < c05 ? -3 : x < c075 ? -2 : -1) : (x <= c11 ? 0 : x <= c125 ? 1 : x <= c15 ? 2 : 3);
     cr.fl[i] = k[i] != 0;
   }
   f.num("wt", wt);
