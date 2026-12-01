@@ -15,7 +15,7 @@ test_that("cgba() refuses a table without sites", {
                "`trt` must have at least one site", fixed = TRUE)
 })
 
-test_that("print and plot of cgba() return the result invisibly", {
+test_that("print of cgba() returns the result, plot the data drawn", {
   d <- cgd()
   r <- cgba(d$tr, d$cm, yrs = c(3, 1, 4, 2))
   out <- capture.output(v <- print(r))
@@ -24,5 +24,8 @@ test_that("print and plot of cgba() return the result invisibly", {
   expect_true(any(grepl("^odds ratio .*safety effectiveness", out)))
   grDevices::pdf(NULL)
   on.exit(grDevices::dev.off())
-  expect_identical(plot(r), r)
+  # plot() returns the sites drawn, as most plot methods of the package
+  p <- plot(r)
+  expect_identical(names(p), c("site", "lor", "lo", "hi"))
+  expect_identical(p$lor, r$tab$lor[p$site])
 })
