@@ -11,9 +11,9 @@
     * ud_mean: mass 1 and E R = (2m − 1)/3 (the code's `mu`), every m ≥ 2.
     * ud_var: Var R = (16m − 29)/90 for m ≥ 4 and 2/9 for m = 3 (ud_var3),
       the code's `v`, via the factorial moment E R(R−1) (ud_f2).
-    * Not formalised: that the recursion counts the permutations of m values
-      by their number of runs (Levene and Wolfowitz); the moments are those
-      of the distribution the code tabulates.
+    * Rud2.lean proves that the recursion counts the permutations of m values
+      by their number of runs up and down (ud_count), so these are the null
+      moments of R when every ordering is equally likely.
 -/
 import Mathlib
 
