@@ -577,6 +577,8 @@ struct Res {
   std::vector<std::string> notes, terms;
   int ngrp = 0;
   std::string fam;
+  Dat d;
+  Fit f;
 };
 
 inline bool cntmix1(Ctx &c, const Val &yv, const Val &xv, const Val &gv, const Val *wv, int fam, double level,
@@ -750,6 +752,125 @@ inline bool cntmix1(Ctx &c, const Val &yv, const Val &xv, const Val &gv, const V
   R.terms = X.nm;
   R.ngrp = d.ng;
   R.fam = f.fam;
+  R.d = d;
+  R.f = f;
+  return true;
+}
+
+// .cmvc(): sigma and theta with standard errors by the delta method from
+// the inverse Hessian on the log scale, and intervals: Wald on the log
+// scale unless the parameter's boundary (sigma = 0, the model without
+// random intercepts; theta = Inf, the Poisson model) lies inside the
+// likelihood-ratio region at `level` or the Hessian gives it no positive
+// variance; then the profile likelihood interval. The tests of the
+// boundaries take the 50:50 mixture of chi-square 0 and 1.
+inline bool cmvc(Ctx &c, const Dat &d, const Fit &f, double level, Val &vc, Val &lr0,
+                 std::vector<std::string> &notes) {
+  const std::size_t p = d.p, k = f.par.size(), n = d.n;
+  std::vector<double> v;
+  const bool iv = inv(k, f.hess, v);
+  const double z = clab_qnorm(1 - (1 - level) / 2), q = clab_qchisq(level, 1, 1);
+  // the level quantile of the 50:50 mixture of chi-square 0 and 1, for the
+  // side of the boundary
+  const double qb = clab_qchisq(std::max(2 * level - 1, 0.0), 1, 1);
+  bool ok = true;
+  auto opt = [&](std::vector<double> b, const Fn &fn) {
+    double fv = 0;
+    int cv = 0;
+    if (!vmmin(b.size(), b, fn, 1e-12, 1000, fv, cv)) {
+      ok = false;
+      return NA;
+    }
+    return -fv;
+  };
+  auto drop = [&](std::size_t i) {
+    std::vector<double> b = f.par;
+    b.erase(b.begin() + static_cast<std::ptrdiff_t>(i));
+    return b;
+  };
+  std::vector<double> lb;
+  lb.push_back(opt(drop(p), [&](const double *b) {
+    const double th = f.nb ? std::exp(b[p]) : NA;
+    long double s = 0;
+    for (std::size_t i = 0; i < n; ++i) {
+      double e = 0, l = 0, a1 = 0, a2 = 0;
+      for (std::size_t j = 0; j < p; ++j) e += d.X[j * n + i] * b[j];
+      cmll(d.y[i], e + d.off[i], th, f.nb, l, a1, a2);
+      s += d.w[i] * l;
+    }
+    return -static_cast<double>(s);
+  }));
+  if (f.nb) lb.push_back(opt(drop(k - 1), [&](const double *b) { return -cmlap(b, d, false); }));
+  if (!ok) return ckstop(c, "the likelihood is not finite at a boundary of the variance parameters");
+  std::vector<std::string> nm, kind;
+  std::vector<double> est, se, lo, hi, st, pv;
+  const std::size_t J = f.nb ? 2 : 1;
+  for (std::size_t j = 0; j < J; ++j) {
+    const std::size_t i = j == 0 ? p : k - 1;
+    const std::string pn = j == 0 ? "sigma" : "theta";
+    const double t0 = f.par[i], dv = iv ? v[i * k + i] : NA;
+    const double sl = std::isfinite(dv) && dv > 0 ? std::sqrt(dv) : NA;
+    const double lr = std::max(2 * (f.ll - lb[j]), 0.0);
+    // 2 (loglik - profile loglik at log parameter t)
+    auto dp = [&](double t) {
+      return 2 * (f.ll - opt(drop(i), [&](const double *b) {
+                    std::vector<double> full(b, b + (k - 1));
+                    full.insert(full.begin() + static_cast<std::ptrdiff_t>(i), t);
+                    return -cmlap(full.data(), d, f.nb);
+                  }));
+    };
+    auto lim = [&](double dir, double cr) {
+      auto gp = [&](double t) { return dp(t) - cr; };
+      double a = t0, fa = -cr;
+      for (int s = 1; s <= 50; ++s) {
+        const double b = t0 + dir * s, fb = gp(b);
+        if (fb > 0) {
+          return dir > 0 ? std::exp(kutil::zeroin(a, b, fa, fb, gp, 1e-8))
+                         : std::exp(kutil::zeroin(b, a, fb, fa, gp, 1e-8));
+        }
+        a = b;
+        fa = fb;
+      }
+      return dir > 0 ? HUGE_VAL : 0.0;
+    };
+    const bool prof = lr <= qb || std::isnan(sl);
+    double l1 = 0, h1 = 0;
+    if (!prof) {
+      l1 = std::exp(t0 - z * sl);
+      h1 = std::exp(t0 + z * sl);
+    } else if (j == 0) {
+      l1 = lr <= qb ? 0.0 : lim(-1, qb);
+      h1 = lim(1, q);
+    } else {
+      l1 = lim(-1, q);
+      h1 = lr <= qb ? HUGE_VAL : lim(1, qb);
+    }
+    if (!ok) return ckstop(c, "the profile likelihood is not finite");
+    if (std::isnan(sl)) notes.push_back(pn + ": the Hessian gives log " + pn + " no positive variance, so no standard error");
+    if ((j == 0 && std::isinf(h1)) || (j == 1 && std::isinf(h1) && lr > qb)) {
+      notes.push_back(pn + ": the profile likelihood stays in the region: no upper limit");
+    }
+    if (j == 1 && l1 == 0) notes.push_back("theta: the profile likelihood stays in the region: no lower limit");
+    nm.push_back(pn);
+    est.push_back(std::exp(t0));
+    se.push_back(std::exp(t0) * sl);
+    lo.push_back(l1);
+    hi.push_back(h1);
+    kind.push_back(prof ? "profile" : "wald-log");
+    st.push_back(lr);
+    pv.push_back(lr > 0 ? 0.5 * clab_pchisq(lr, 1, 0) : 1.0);
+  }
+  vc = vobj();
+  put(vc, "par", vstrs(nm));
+  put(vc, "est", vnums(est));
+  put(vc, "se", vnums(se));
+  put(vc, "lo", vnums(lo));
+  put(vc, "hi", vnums(hi));
+  put(vc, "kind", vstrs(kind));
+  lr0 = vobj();
+  put(lr0, "par", vstrs(nm));
+  put(lr0, "stat", vnums(st));
+  put(lr0, "p", vnums(pv));
   return true;
 }
 
@@ -778,6 +899,14 @@ bool cntmix(Ctx &c, Val &out) {
   Res R;
   CK(cntmix1(c, c["y"], c["x"], c["grp"], c.has("w") ? &c["w"] : nullptr, fam, lv,
              c.has("expo") ? &c["expo"] : nullptr, R));
+  Val vc, lr0;
+  std::vector<std::string> nt = R.notes;
+  CK(cmvc(c, R.d, R.f, lv, vc, lr0, nt));
+  for (std::size_t i = 0; i < R.v.k.size(); ++i) {
+    if (R.v.k[i] == "notes") R.v.a[i] = nt.size() == 1 ? vstr(nt[0]) : vstrs(nt);
+  }
+  put(R.v, "vc", vc);
+  put(R.v, "lr0", lr0);
   out = R.v;
   return true;
 }

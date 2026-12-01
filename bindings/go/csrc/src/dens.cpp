@@ -249,57 +249,6 @@ double fmin(double ax, double bx, F f, double tol) {
   return s.x;
 }
 
-// R_zeroin2() of R's uniroot() (maxiter 1000), given f at both ends.
-template <class F>
-double zeroin(double a, double b, double fa, double fb, F f, double tol) {
-  if (fa == 0.0) return a;
-  if (fb == 0.0) return b;
-  double c = a, fc = fa;
-  for (int it = 0; it <= 1000; ++it) {
-    const double prev = b - a;
-    if (std::fabs(fc) < std::fabs(fb)) {
-      a = b;
-      b = c;
-      c = a;
-      fa = fb;
-      fb = fc;
-      fc = fa;
-    }
-    const double tola = 2 * DBL_EPSILON * std::fabs(b) + tol / 2;
-    double step = (c - b) / 2;
-    if (std::fabs(step) <= tola || fb == 0.0) return b;
-    if (std::fabs(prev) >= tola && std::fabs(fa) > std::fabs(fb)) {
-      double p = 0., q = 0.;
-      const double cb = c - b;
-      if (a == c) {
-        const double t1 = fb / fa;
-        p = cb * t1;
-        q = 1.0 - t1;
-      } else {
-        const double qq = fa / fc, t1 = fb / fc, t2 = fb / fa;
-        p = t2 * (cb * qq * (qq - t1) - (b - a) * (t1 - 1.0));
-        q = (qq - 1.0) * (t1 - 1.0) * (t2 - 1.0);
-      }
-      if (p > 0.0) {
-        q = -q;
-      } else {
-        p = -p;
-      }
-      if (p < (0.75 * cb * q - std::fabs(tola * q) / 2) && p < std::fabs(prev * q / 2)) step = p / q;
-    }
-    if (std::fabs(step) < tola) step = step > 0.0 ? tola : -tola;
-    a = b;
-    fa = fb;
-    b += step;
-    fb = f(b);
-    if ((fb > 0 && fc > 0) || (fb < 0 && fc < 0)) {
-      c = a;
-      fc = fa;
-    }
-  }
-  return b;
-}
-
 // bw.ucv() (ucv) and bw.bcv(); 1 for constant data, 11 for constant data
 // of more than 500 values (R bins them into no bin and fails in
 // optimize()), 9 when the minimum is at one end of the range (R's
@@ -345,7 +294,7 @@ int bwsj(const Vec &x, bool dpi, double *h) {
     }
   }
   // tol = 0.1 * lower is a default argument, forced after the widening.
-  *h = zeroin(lower, upper, fsd(lower), fsd(upper), fsd, 0.1 * lower);
+  *h = kutil::zeroin(lower, upper, fsd(lower), fsd(upper), fsd, 0.1 * lower);
   return 0;
 }
 
