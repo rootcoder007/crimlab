@@ -1060,17 +1060,17 @@ bool cateq(Ctx &c, Val &out) {
       }
     }
     svk::rng rg(sd0);
-    std::vector<double> zr(sz(nrep) * sz(k)), nul(sz(nrep) * sz(k), 0.0);
+    std::vector<double> zr(sz(nrep) * sz(k)), nulz(sz(nrep) * sz(k), 0.0);
     for (double &e : zr) e = rg.norm();
     for (int j = 0; j < k; ++j) {
       for (int i = 0; i < nrep; ++i) {
         double t = 0;
         for (int m = 0; m <= j; ++m) t += zr[sz(m) * sz(nrep) + sz(i)] * r[sz(j) * sz(k) + sz(m)];
-        nul[sz(j) * sz(nrep) + sz(i)] = t / ds[sz(j)];
+        nulz[sz(j) * sz(nrep) + sz(i)] = t / ds[sz(j)];
       }
     }
     std::vector<double> cp(sz(k));
-    pev::wystep(z.data(), nul.data(), nrep, k, cp.data(), pa.data());
+    pev::wystep(z.data(), nulz.data(), nrep, k, cp.data(), pa.data());
   }
   Frame d;
   d.num("group", std::vector<double>(gi.begin() + 1, gi.end()));

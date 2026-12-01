@@ -848,7 +848,7 @@ bool snapln(Ctx& c, Val& out) {
 // .sdest(): loess at xs over the window nl..nr (positions from 1) of y,
 // span len, degree deg, robustness weights rw (empty: none); NaN where
 // every weight is 0.
-inline double sdest(const std::vector<double>& y, double len, int deg, double xs, long nl, long nr,
+inline double sdest(const std::vector<double>& y, double len, int dg, double xs, long nl, long nr,
                     const std::vector<double>& rw) {
   const double n = static_cast<double>(y.size());
   double h = std::max(xs - static_cast<double>(nl), static_cast<double>(nr) - xs);
@@ -876,7 +876,7 @@ inline double sdest(const std::vector<double>& y, double len, int deg, double xs
   }
   if (!(a > 0)) return NaN;
   for (double& v : w) v /= a;
-  if (deg > 0) {
+  if (dg > 0) {
     double mm = 0;
     for (std::size_t k = 0; k < m; ++k) mm += w[k] * (static_cast<double>(nl) + static_cast<double>(k));
     const double b = xs - mm;
@@ -897,7 +897,7 @@ inline double sdest(const std::vector<double>& y, double len, int deg, double xs
 }
 
 // .sdess(): loess at every jump-th point, straight lines between.
-inline std::vector<double> sdess(const std::vector<double>& y, double len, int deg, double jump,
+inline std::vector<double> sdess(const std::vector<double>& y, double len, int dg, double jump,
                                  const std::vector<double>& rw) {
   const long n = sat<long>(y.size());
   if (n < 2) return y;
@@ -916,7 +916,7 @@ inline std::vector<double> sdess(const std::vector<double>& y, double len, int d
   }
   std::vector<double> ys(sat<std::size_t>(n), 0.0);
   for (std::size_t k = 0; k < at.size(); ++k) {
-    const double e = sdest(y, len, deg, static_cast<double>(at[k]), nl[k], nr[k], rw);
+    const double e = sdest(y, len, dg, static_cast<double>(at[k]), nl[k], nr[k], rw);
     ys[sat<std::size_t>(at[k] - 1)] = std::isnan(e) ? y[sat<std::size_t>(at[k] - 1)] : e;
   }
   if (nj == 1) return ys;
@@ -929,7 +929,7 @@ inline std::vector<double> sdess(const std::vector<double>& y, double len, int d
     }
   }
   if (k != n) {
-    const double e = sdest(y, len, deg, static_cast<double>(n), nl.back(), nr.back(), rw);
+    const double e = sdest(y, len, dg, static_cast<double>(n), nl.back(), nr.back(), rw);
     ys[sat<std::size_t>(n - 1)] = std::isnan(e) ? y[sat<std::size_t>(n - 1)] : e;
     if (k != n - 1) {
       for (long t = 1; t <= n - k - 1; ++t) {
@@ -943,7 +943,7 @@ inline std::vector<double> sdess(const std::vector<double>& y, double len, int d
 }
 
 // .sdss(): the cycle-subseries smoothed, extended one period each end.
-inline std::vector<double> sdss(const std::vector<double>& y, long np, double ns, int deg, double jump,
+inline std::vector<double> sdss(const std::vector<double>& y, long np, double ns, int dg, double jump,
                                 const std::vector<double>& rw) {
   const long n = sat<long>(y.size());
   std::vector<double> out(sat<std::size_t>(n + 2 * np), 0.0);
@@ -954,10 +954,10 @@ inline std::vector<double> sdss(const std::vector<double>& y, long np, double ns
       if (!rw.empty()) wi.push_back(rw[sat<std::size_t>(i - 1)]);
     }
     const long k = sat<long>(yi.size());
-    const std::vector<double> mid = sdess(yi, ns, deg, jump, wi);
+    const std::vector<double> mid = sdess(yi, ns, dg, jump, wi);
     const long L = sat<long>(ns);
-    double lo = sdest(yi, ns, deg, 0, 1, std::min(L, k), wi);
-    double hi = sdest(yi, ns, deg, static_cast<double>(k + 1), std::max(1L, k - L + 1), k, wi);
+    double lo = sdest(yi, ns, dg, 0, 1, std::min(L, k), wi);
+    double hi = sdest(yi, ns, dg, static_cast<double>(k + 1), std::max(1L, k - L + 1), k, wi);
     if (std::isnan(lo)) lo = mid[0];
     if (std::isnan(hi)) hi = mid[sat<std::size_t>(k - 1)];
     out[sat<std::size_t>(j - 1)] = lo;
@@ -1158,7 +1158,7 @@ inline double odd(double v) {
 inline bool sdpar(Ctx& c, double n, double np, Stlp& p, bool& periodic) {
   bool robust = false;
   CK(flagj(c, "robust", false, robust));
-  double deg[3] = {0, 1, 1};
+  double dg[3] = {0, 1, 1};
   const Val& ns = c["ns"];
   periodic = !c.has("ns") || (ns.t == Val::STR && ns.s == "periodic") ||
              (ns.t == Val::ARR && ns.a.size() == 1 && ns.a[0].t == Val::STR && ns.a[0].s == "periodic");
@@ -1177,10 +1177,10 @@ inline bool sdpar(Ctx& c, double n, double np, Stlp& p, bool& periodic) {
     if (c.has(nm)) {
       Nv d;
       CK(cknum(c, c[nm], dn[k], d, true, 0, 1, false, true));
-      deg[k] = d[0];
+      dg[k] = d[0];
     }
   }
-  if (periodic) deg[0] = 0;
+  if (periodic) dg[0] = 0;
   double nt = 0, nl = 0, ni = robust ? 1 : 2, no = robust ? 15 : 0;
   if (c.has("nt")) {
     CK(sdint(c, "nt", 1, nt));
@@ -1204,7 +1204,7 @@ inline bool sdpar(Ctx& c, double n, double np, Stlp& p, bool& periodic) {
       jp[k] = std::max(1.0, std::ceil(w[k] / 10));
     }
   }
-  p = Stlp{np, w[0], w[1], w[2], ni, no, deg[0], deg[1], deg[2], jp[0], jp[1], jp[2]};
+  p = Stlp{np, w[0], w[1], w[2], ni, no, dg[0], dg[1], dg[2], jp[0], jp[1], jp[2]};
   return true;
 }
 
