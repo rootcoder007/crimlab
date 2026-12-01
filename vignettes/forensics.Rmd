@@ -38,6 +38,12 @@ one. `?name` gives the arguments and the value in full.
 ```{r gtmp}
 gtmp(p = c(D3 = 0.1, vWA = 0.2), q = c(0.3, NA), hom = c(FALSE, TRUE),
      theta = 0.03)
+# the alternative source a full sibling
+gtmp(p = 0.1, hom = TRUE, theta = 0.03, rel = "sibling")$locus
+# two subpopulations, 70 and 30 percent
+gtmp(p = cbind(a = c(0.1, 0.2), b = c(0.3, 0.1)),
+     q = cbind(c(0.2, NA), c(0.1, NA)), hom = c(FALSE, TRUE),
+     w = c(a = 0.7, b = 0.3))$sub
 ```
 
 ## Posterior probability from a likelihood ratio
@@ -125,19 +131,26 @@ plot(res)
 
 ## Kinship index
 
-`kinidx()`: The weight of two DNA profiles for a stated relationship against no relationship, locus by locus and overall. Loci are taken as independent; there is no allowance for mutation or coancestry. See `proof("kinidx")`.
+`kinidx()`: The weight of two DNA profiles for a stated relationship against no relationship, locus by locus and overall. Loci are taken as independent; there is no allowance for mutation; coancestry enters through `theta`. See `proof("kinidx")`.
 
 ```{r kinidx}
 kinidx(g1 = c(12, 14), g2 = c(12, 14), freq = c(0.1, 0.2), rel = "sibling")
+kinidx(g1 = c(12, 14), g2 = c(12, 15), freq = c(0.1, 0.2), rel = "half",
+       theta = 0.03)$locus
 ```
 
 ## Paternity index
 
-`patidx()`: The weight of the DNA evidence that an alleged father is the father of a child, against an unrelated man, locus by locus and overall. With the mother's genotype the index uses the allele the child must have received from the father; without it the index is the parent-child `kinidx()`. There is no allowance for mutation, so one inconsistent locus gives an index of 0. See `proof("patidx")`.
+`patidx()`: The weight of the DNA evidence that an alleged father is the father of a child, against an unrelated man, locus by locus and overall. With the mother's genotype the index uses the allele the child must have received from the father; without it the index is the parent-child `kinidx()`. Without `mu` there is no allowance for mutation, so one inconsistent locus gives an index of 0; with `mu` such a locus gets the index of a single mutation (below). See `proof("patidx")`.
 
 ```{r patidx}
 patidx(child = c(12, 14), father = c(14, 15), freq = c(0.1, 0.2),
        mother = c(12, 12))
+patidx(child = c(12, 12), father = c(12, 12), freq = c(0.1, 0.1),
+       mother = c(12, 12), theta = 0.03)$locus
+# an apparent one-step paternal mutation, rate 0.002
+patidx(child = c(12, 14), father = c(15, 16), freq = c(0.1, 0.2),
+       mother = c(12, 12), mu = 0.002)$locus
 ```
 
 ## Pedigree likelihood ratio
@@ -173,6 +186,8 @@ plot(res)
 
 ```{r dbsrch}
 dbsrch(mp = 1e-9, n = 5e6, pop = 3e7)
+# a prior from other evidence; a database of 100000 profiles
+dbsrch(mp = 1e-9, n = 1e5, prior = 1e-6, delta = 0.3)
 ```
 
 ## Likelihood ratio of measured evidence
@@ -226,7 +241,7 @@ lwss(c(3, 1, 2, 5, 4), c(2, 1, 3, 6, 4))
 
 ## The Chumbley score for two tool-mark profiles
 
-`chmb()`: Compares two striated tool-mark profiles by the deterministic Chumbley score (Chumbley et al. 2010; Hadler and Morris 2018): each profile is trimmed and detrended by its lowess smooth, the pair of windows of `wopt` points with the largest correlation fixes the shift, and windows of `wval` points at that shift are compared with windows at other shifts by a standardised Wilcoxon rank-sum statistic.
+`chmb()`: Compares two striated tool-mark profiles by the deterministic Chumbley score (Chumbley et al. 2010; Hadler and Morris 2018): each profile is trimmed and detrended by its lowess smooth, the pair of windows of `wopt` points with the largest correlation fixes the shift, and windows of `wval` points at that shift are compared with windows at other shifts by a standardised Wilcoxon rank-sum statistic. The validation windows are stepped by `wval` from the best pair as the authors' own implementation steps them (toolmaRk 0.0.2, `chumbley_non_random()`, whose values this function reproduces): with windows numbered from 1 to nr by their start, a step backward is taken while the next start is at least 1, a step forward while it is below nr, so the window flush with the end of a profile is never used while the one flush with its start is. Hadler and Morris (2018, p. 851) fix only steps of `wval` from the best pair with no pixel shared between windows; which boundary windows are used is not stated there. The asymmetry is that of the reference software and is kept.
 
 ```{r chmb}
 set.seed(1)
@@ -251,6 +266,499 @@ cmpsc(a, cumsum(rnorm(570, sd = 0.5)))$score
 ```{r cmpsc-plot}
 res <- cmpsc(a, b)
 plot(res)
+```
+
+## Likelihood ratio of a reported match with a laboratory error rate
+
+`lrfpp()`: The weight of a reported DNA match when the laboratory can report a match that is not there (a false positive, from contamination, a sample switch or a misreading) and can miss one that is (a false negative). A false positive probability far above the match probability caps the ratio near its reciprocal, whatever the match probability: with a match probability of one in a billion and a false positive probability of one in a thousand the ratio is about 1000, not a billion.
+
+```{r lrfpp}
+lrfpp(m = 1e-9, f = c(0, 1e-4, 1e-3))
+```
+
+## Match probability of a Y-STR or mitochondrial haplotype
+
+`hapmp()`: The chance that an unrelated man (Y chromosome) or person (mitochondrial DNA) of the same population carries a haplotype seen in the person of interest, from how often it appears in a database, with the coancestry correction of Balding and Nichols. Lineage markers are inherited whole, so loci are not multiplied: the haplotype is counted as one type.
+
+```{r hapmp}
+hapmp(x = 0, n = 2e5, theta = 1e-5, mthd = "cp")
+hapmp(x = c(0, 3), n = 2e5)
+```
+
+## Sampling uncertainty of a profile match probability
+
+`alfreq()`: How much a profile's match probability could change because the allele frequencies come from a database of limited size: the frequencies are given the Dirichlet posterior of the database counts, the match probability is computed for draws from it, and an upper quantile of the draws gives a lower bound on the likelihood ratio (the approach Weir 2020, section 11.2, attributes to Beecham and Weir 2011, and Dawid and Mortera 2020, section 8.7.1, describe as a Dirichlet posterior).
+
+```{r alfreq}
+prof <- data.frame(locus = "L", a1 = "a", a2 = "b")
+cnt <- data.frame(locus = "L", allele = c("a", "b", "c"),
+                  n = c(20, 40, 140))
+alfreq(prof, cnt, nsim = 2000, seed = 7)[c("mp", "up", "log10lo")]
+```
+
+## Exact test of Hardy-Weinberg proportions
+
+`hwex()`: Tests, marker by marker, whether the genotypes of a sample (an allele frequency database, say) are in Hardy-Weinberg proportions, by the exact conditional test given the allele counts: exactly for two alleles, by permutation of the alleles for more. A database is checked this way before its frequencies are multiplied into match probabilities (Weir 2020, section 11.3.1); a small p-value says the genotypes are not independent pairs of alleles, through population structure, typing error (allele drop-out, null alleles) or chance among many markers.
+
+```{r hwex}
+g <- data.frame(locus = "A", a1 = c("a", rep("a", 8), "b"),
+                a2 = c("a", rep("b", 8), "b"))
+hwex(g)
+```
+
+## Allele-matching estimates of population structure and kinship
+
+`betaw()`: Estimates the coancestry theta of the sampling formula from allele counts of several populations, as the population-specific beta_i and their average beta_W (Weir 2020, section 12.2.1; Goudet, Kay and Weir 2018), or the kinship of every pair of people from SNP allele dosages (section 12.2.3; Weir and Goudet 2017). Both measure relationship relative to the average pair of the reference set, so they can be negative.
+
+```{r betaw}
+cnt <- data.frame(pop = rep(c("P1", "P2"), each = 2), locus = "L",
+                  allele = c("a", "b", "a", "b"), n = c(50, 50, 90, 10))
+betaw(cnt)
+```
+
+## Semi-continuous DNA mixture likelihood ratio (drop-out and drop-in)
+
+`semilr()`: The weight of a DNA profile, possibly a mixture of low template, for one account of its contributors against another, from which alleles were seen, allowing alleles of a contributor to drop out and foreign alleles to drop in: the semi-continuous model (Gill et al. 2006; Gill and Haned 2013) that Weir (2020, section 11.4.1) describes. Peak heights are not used (`gmixlr()` uses them); with no drop-out and no drop-in the ratio is that of `mixlr()`.
+
+```{r semilr}
+# one marker: the suspect is ab, only a is seen
+alle <- data.frame(locus = "L", allele = "a")
+freq <- data.frame(locus = "L", allele = c("a", "b"), freq = c(0.1, 0.2))
+ref <- data.frame(id = "S", locus = "L", a1 = "a", a2 = "b")
+semilr(alle, freq, ref, hp = "S", nc = 1, d = 0.3, pc = 0.05)
+```
+
+## Posterior on the number of contributors to a DNA mixture
+
+`ncpost()`: The probability of each number of unknown contributors to a mixture, from the alleles seen at every marker, given the profiles of any contributors taken as known, under the model of `mixlr()`: every allele of every contributor is seen, nothing else is, people are unrelated and markers independent. The number of contributors is otherwise an assumption of every mixture ratio; this shows how far the alleles alone constrain it (Dawid and Mortera 2020, section 8.6.1).
+
+```{r ncpost}
+mix <- data.frame(locus = rep(c("D3", "vWA"), c(4, 3)),
+                  allele = c(14, 15, 16, 17, 16, 17, 18))
+freq <- data.frame(locus = rep(c("D3", "vWA"), c(4, 3)),
+                   allele = c(14, 15, 16, 17, 16, 17, 18),
+                   freq = c(0.1, 0.25, 0.25, 0.2, 0.2, 0.3, 0.2))
+ncpost(mix, freq)
+```
+
+## Non-contributor test of a mixture likelihood ratio
+
+`ncntst()`: How often an unrelated person who did not contribute to a DNA mixture would get a likelihood ratio at least as large as the person of interest's: the person of interest is replaced by people drawn from the population, and the share whose ratio reaches the observed one is the tail probability P(LR >= LR_POI | Hd) (Gill and Haned 2013; Weir 2020, section 11.2; Kaye 2020, section 10.3.3). Under the model of `mixlr()` the distribution is computed exactly when it is small enough, by simulation otherwise.
+
+```{r ncntst}
+mix <- data.frame(locus = "L", allele = c("a", "b", "c", "d"))
+freq <- data.frame(locus = "L", allele = c("a", "b", "c", "d"),
+                   freq = c(0.1, 0.2, 0.05, 0.15))
+ref <- data.frame(id = c("V", "S"), locus = "L", a1 = c("a", "c"),
+                  a2 = c("b", "d"))
+ncntst(mix, freq, ref, poi = "S", known = "V", xp = 0, xd = 1)
+```
+
+## Screen unidentified remains against relatives' reference profiles
+
+`dviscr()`: For disaster victim identification, missing-person work or familial searching: every profile of `rem` (remains, or a crime-scene profile) is compared with every reference profile, each reference standing in a stated relationship to the person sought (the person's own sample, a parent, a full or half sibling, a cousin), and the pairs are ranked by the kinship index of that relationship against no relationship (Weir 2020, sections 12.2.2.3 and 12.3; Brenner and Weir 2003). Each index is that of `kinidx()` at the markers both profiles have.
+
+```{r dviscr}
+freq <- data.frame(locus = rep(c("L", "M"), each = 3),
+                   allele = c("a", "b", "c", "x", "y", "z"),
+                   freq = c(0.1, 0.3, 0.6, 0.2, 0.3, 0.5))
+rem <- data.frame(id = rep(c("R1", "R2"), each = 2), locus = c("L", "M"),
+                  a1 = c("a", "x", "b", "z"), a2 = c("b", "y", "c", "z"))
+refs <- data.frame(id = rep(c("F1", "F2"), each = 2), locus = c("L", "M"),
+                   a1 = c("a", "x", "c", "y"), a2 = c("c", "x", "c", "z"))
+dviscr(rem, refs, freq, rel = c(F1 = "parent", F2 = "sibling"))
+```
+
+## Specific-source likelihood ratio of a normal measurement
+
+`sslr()`: The weight of a trace measurement (a fingerprint feature vector, a glass refractive index, an elemental profile) for "the trace comes from this known source" against "it comes from another source of the population", when the known source is measured by control replicates and sources and measurements are normal. Unlike the common-source ratio of `tlvlr()`, the known source is fixed, not a random member of the population.
+
+```{r sslr}
+sslr(eu = 9.5, es = c(9.2, 8.8, 9.1), mu = 10, cb = 10, cu = 2, cs = 1)
+```
+
+## Likelihood ratios from comparison scores
+
+`scrlr()`: Converts the scores of a comparison system (a fingerprint, bullet, voice or glass comparison algorithm) into likelihood ratios, using the scores of same-source and different-source pairs of a calibration set: by logistic regression with equal priors, by two normal distributions with a common variance (linear discriminant analysis), or by the ratio of two kernel density estimates. A score alone has no evidential meaning; the calibration set gives it one, and only for cases like those in the set.
+
+```{r scrlr}
+set.seed(1)
+s <- rnorm(40, 1)
+d <- rnorm(60, -1)
+scrlr(c(-1, 0, 1.5), s, d)$tab
+scrlr(c(-1, 0, 1.5), s, d, "gauss")$tab
+```
+
+## Validation metrics of a set of likelihood ratios
+
+`lrperf()`: The performance of a likelihood-ratio system on a validation set of same-source and different-source comparisons, in the metrics of Ramos et al. (2020): the log-likelihood-ratio cost and its split into discrimination and calibration, the quadratic (Brier) score, the rates of misleading evidence with exact intervals, the area under the ROC curve with its DeLong interval, the equal error rate of the ROC convex hull, the DET points, the observed rates of strong misleading evidence beside the bound 1/k, and the calibrated ratio of each reported one. The metrics describe the validation set; they speak to a case only as far as the set resembles it.
+
+```{r lrperf}
+r <- lrperf(same = c(50, 200, 8, 0.5), diff = c(0.01, 0.2, 1.5, 0.001))
+r$stat
+r$rme
+```
+
+## Error rates of a black-box study, with inconclusives
+
+`bbxerr()`: The false positive and false negative rates of examiners' conclusions on pairs of known truth (fingerprints, firearms, handwriting, hair), under the three ways of counting inconclusive conclusions that the literature argues over, with exact two-sided intervals, the one-sided upper bound PCAST (2016) asks for, the likelihood ratios of a positive and of a negative conclusion (Kaye 2020, equation 10.1) with the intervals of Simel et al. (1991), the likelihood ratio of every category of conclusion, and, with examiners identified, intervals from resampling examiners.
+
+```{r bbxerr}
+# the latent print responses of Ulery et al. (2011), value for ID
+truth <- rep(c(TRUE, FALSE), c(3663 + 1856 + 450, 6 + 455 + 3622))
+call <- rep(c("id", "inc", "excl", "id", "inc", "excl"),
+            c(3663, 1856, 450, 6, 455, 3622))
+bbxerr(truth, call)$rate
+bbxerr(truth, call, inc = "include")$lr
+```
+
+## Verbal equivalents of likelihood ratios
+
+`lrverb()`: Puts each likelihood ratio into the band of a published verbal scale and gives its words: the ENFSI (2015) scale, the scale of Nordgaard et al. (2012) used by the Swedish National Forensic Centre, or the grades of Jeffreys. A verbal scale is a convention for reporting a number; it says nothing the number does not, and a band cannot be read back as a number.
+
+```{r lrverb}
+lrverb(c(0.002, 1, 50, 2e4, 1e7))
+lrverb(c(0.002, 1, 50, 2e4, 1e7), "nordgaard")
+```
+
+## Decision analysis for a likelihood ratio
+
+`lrdec()`: Turns a likelihood ratio and a prior into the decision that maximises expected utility among identification, inconclusive and exclusion, with the utilities of Taroni, Bozza and Biedermann (2020) set by two indifference probabilities, and, given a loss ratio, into the two-action rule "identify when the posterior odds exceed the loss ratio" with the smallest ratio that makes identification the better decision. The prior and the utilities are the decision maker's, not the scientist's: the function shows what follows from them.
+
+```{r lrdec}
+lrdec(lr = c(10, 1e4, 1e7), prior = 1e-3)
+lrdec(lr = 1e5, prior = 1e-3, rl = 100)$tab
+```
+
+```{r lrdec-plot}
+res <- lrdec(lr = c(10, 1e4, 1e7), prior = 1e-3)
+plot(res)
+```
+
+## Bullet signatures: cross-correlation, distance and the sequence average maximum
+
+`blfeat()`: Compares two bullet land signatures (striation heights along the land engraved area, already extracted and detrended) by their largest cross-correlation over relative shifts, the shift where it is reached and the root-mean-square height difference there; and summarises a land-by-land matrix of similarity scores between two bullets by its sequence averages and their maximum, SAM (VanderPlas, Carriquiry, Hofmann, Hamby and Tai 2020, sec. 16.5.1).
+
+```{r blfeat}
+set.seed(1)
+s <- cumsum(rnorm(300))
+a <- s[21:280] + rnorm(260, 0, 0.3)
+b <- s[31:290] + rnorm(260, 0, 0.3)
+r <- blfeat(a, b)
+r[c("ccf", "lag", "d")]
+scr <- matrix(0.1, 6, 6)
+scr[cbind(1:6, c(3:6, 1:2))] <- 0.8
+blfeat(scr = scr)[c("sam", "kmax")]
+```
+
+## Glass elemental comparison: match intervals, t intervals, Hotelling's T2 and simulated match rates
+
+`glsmch()`: Compares the elemental concentrations of a recovered glass fragment with replicate measurements of a known source by the ASTM "mean plus or minus n SD" match interval (E2330, E2927, E2926), by per-element two-sample t intervals, or by Hotelling's two-sample T^2 test; and, from a covariance matrix of the log concentrations, simulates the rate at which the chosen criterion declares a match when the true means differ by delta on the log scale (Pan, Chen and Kafadar 2020, sec. 18.3-18.4; Pan and Kafadar 2018).
+
+```{r glsmch}
+k <- rbind(c(30500, 2217, 206), c(30110, 2150, 194), c(30580, 2226, 208))
+colnames(k) <- c("Mg", "Al", "Ti")
+glsmch(k, c(30400, 2321, 240))
+v <- diag(0.04^2, 3)
+glsmch(k, c(30400, 2321, 240), log = TRUE,
+       sim = list(v = v, delta = c(0, 0.1, 0.2), nsim = 500, seed = 1))
+```
+
+```{r glsmch-plot}
+res <- glsmch(k, c(30400, 2321, 240), log = TRUE,
+              sim = list(v = v, delta = c(0, 0.1, 0.2), nsim = 500, seed = 1))
+plot(res)
+```
+
+## GMM-UBM score for forensic voice comparison
+
+`gmmubm()`: Trains a Gaussian mixture model with diagonal covariances on feature vectors pooled from a sample of the relevant population (the universal background model, UBM) by the EM algorithm, adapts its means to the known speaker's feature vectors by maximum a posteriori (MAP) adaptation, and scores the questioned recording by the mean over its feature vectors of the log ratio of the two mixture densities (Morrison, Enzinger, Ramos, Gonzalez-Rodriguez and Lozano-Diez 2020, sec. 20.4; Reynolds, Quatieri and Dunn 2000).
+
+```{r gmmubm}
+set.seed(1)
+bg <- rbind(matrix(rnorm(400, 0), 200), matrix(rnorm(400, 3), 200))
+kn <- matrix(rnorm(60, 0.5), 30)
+q <- matrix(rnorm(40, 0.5), 20)
+gmmubm(bg, kn, q, g = 2, seed = 1)$score
+```
+
+## Insect age for a minimum post-mortem interval: degree hours and growth curves
+
+`adhpmi()`: Estimates how long before collection immature insects started developing, from a temperature series at the scene: by accumulated degree hours (ADH) against the user's required ADH for the observed stage (`method = "adh"`), or by reconstructing the expected larval length under the varying temperatures from the user's constant-temperature growth curves and choosing the hatching time whose expected length best fits the measured larvae (`method = "curve"`, Pigoli, Hall and Aston 2020, sec. 19.3 and 19.6).
+
+```{r adhpmi}
+adhpmi(rep(16, 240), ldt = 1, req = c(1800, 3600))$start
+tg <- seq(0, 200, by = 10)
+cv <- cbind(pmin(tg / 10, 15), pmin(tg / 5, 15))
+set.seed(1)
+r <- adhpmi(rep(c(12, 18), each = 40), method = "curve", curv = cv,
+            tc = c(10, 20), tg = tg, y = rnorm(10, 9, 0.5))
+r$start
+```
+
+```{r adhpmi-plot}
+plot(r)
+```
+
+## Bayesian inspection of a consignment
+
+`cnsamp()`: Decides, with a beta prior and a two-action loss, whether the proportion of positive units (for example units holding an illegal drug) in a seized consignment exceeds a threshold, from the number found positive among the units inspected; gives the posterior probabilities of the two propositions, the expected losses before and after the inspection, and the number of units that must be inspected, all of them positive, for the posterior probability of the exceedance to reach a stated level.
+
+```{r cnsamp}
+cnsamp(0, 0, loss = c(1e5, 1e5))
+cnsamp(0, 0, a = 3, b = 0.3, loss = c(1e5, 1e5))
+cnsamp(z = 20, n = 20, nc = 200)
+```
+
+## Probability that an eyewitness identification is accurate
+
+`ewacc()`: Estimates, by maximum likelihood from whether each witness chose someone in a lineup, the probability theta that the lineups held the culprit, and from it each witness's probability of an accurate decision, given each witness's classifier probabilities of choosing the target and of not choosing when the target is absent (Liu, Kafadar, Garrett and Yaffe 2020, sec. 21.7).
+
+```{r ewacc}
+ewacc(x = rep(c(TRUE, FALSE), 50), p1 = 0.6, p2 = 0.1, a1 = 0.7)
+```
+
+## Meta-analysis of sensitivity and specificity
+
+`dtamet()`: Pools the sensitivity and specificity of a diagnostic or identification procedure over several studies: by the logit-normal bivariate random-effects model (Reitsma et al. 2005; Chu and Cole 2006), fitted by maximum likelihood with adaptive Gauss-Hermite quadrature, or by the fixed-effect nonparametric estimator of Zapf et al. (2015) with its study-level sandwich covariance (Liu, Kafadar, Garrett and Yaffe 2020, sec. 21.4). In eyewitness research sensitivity is the hit rate and specificity one minus the false-alarm rate.
+
+```{r dtamet}
+tp <- c(46, 23, 73, 59, 67, 29, 30, 58)
+fn <- c(16, 9, 13, 12, 9, 16, 20, 14)
+tn <- c(79, 66, 82, 85, 79, 49, 48, 31)
+fp <- c(32, 11, 19, 20, 27, 19, 5, 18)
+dtamet(tp, fn, tn, fp, nq = 5)$se
+dtamet(tp, fn, tn, fp, method = "np")$sp
+```
+
+## Exact inference in a small discrete Bayesian network
+
+`bnet()`: Gives the marginal distribution of every node of a discrete Bayesian network, before or after evidence on some nodes, and the probability of that evidence, by exact enumeration of the joint distribution: the computation that software such as HUGIN or gRain performs, for networks small enough to tabulate (Dawid and Mortera 2020, sec. 8.3).
+
+```{r bnet}
+st <- c("white", "blue")
+cab <- c(white = 0.62, blue = 0.38)
+wit <- array(c(0.8, 0.2, 0.3, 0.7), c(2, 2),
+             list(witness = st, cab = st))
+bnet(list(cab = cab, witness = wit), ev = c(witness = "blue"))
+```
+
+```{r bnet-plot}
+res <- bnet(list(cab = cab, witness = wit), ev = c(witness = "blue"))
+plot(res)
+```
+
+## Bayes factor by approximate Bayesian computation
+
+`abcbf()`: Estimates the Bayes factor between two propositions whose likelihoods cannot be written down but can be simulated from, by rejection ABC model choice: draw a proposition from its prior, simulate a pseudo-observation under it, and count how often the pseudo-observations fall within a tolerance of the observed summary under each proposition (Neumann, Hendricks and Ausdemore 2020, sec. 13.4.3, eq. 13.13 and Algorithm 1).
+
+```{r abcbf}
+s0 <- function(n) rnorm(n, 1)
+s1 <- function(n) rnorm(n, 0)
+r <- abcbf(0.8, s0, s1, n = 2e4, q = 0.02, seed = 1)
+c(r$bf, exact = dnorm(0.8, 1) / dnorm(0.8, 0))
+```
+
+## Bayesian population rates of a black-box study with examiner effects
+
+`bbxbay()`: The rate of each conclusion (identification, exclusion, inconclusive, no value, ...) among mated and among non-mated presentations of a black-box study, as the posterior of the population mean of a beta-binomial model in which every examiner has an own rate: the dependence of one examiner's responses, which binomial intervals ignore, widens the interval. A deterministic grid posterior; it answers the question of Hendricks and Neumann's approximate Bayesian computation (Neumann et al. 2020, sec. 13.5.3, Table 13.4) for the examiner level of dependence, not for the dependence between test items.
+
+```{r bbxbay}
+set.seed(1)
+ex <- rep(1:30, each = 20)
+truth <- rep(c(TRUE, FALSE), 300)
+p <- ifelse(truth, 0.6 + rnorm(30, 0, 0.1)[ex], 0.02)
+call <- ifelse(runif(600) < p, "id",
+               ifelse(runif(600) < 0.5, "inc", "excl"))
+bbxbay(truth, call, ex)$tab
+```
+
+## Conjugate posterior of a proportion or a rate
+
+`cjpost()`: Updates a beta prior for a proportion with a binomial count, or a gamma prior for a Poisson rate with a count over an exposure, and summarises the posterior: mean, variance, median, an equal-tailed credible interval, the posterior probability above a threshold, the weight of the prior in the posterior mean, and the prior predictive probability of a count at least as large as the one observed (the computation of Banks and Tackett 2020, sec. 3.2.2, for a nurse with many deaths on his shifts).
+
+```{r cjpost}
+# 3 fraudulent claims in 50 audited, flat prior: P(rate > 3%)?
+cjpost(3, 50, thr = 0.03)$thr
+# 9 deaths in a year; prior rate 4 per year, 95% range 2 to 6 (eq. 3.4)
+cjpost(9, 1, "pois", a = 16, b = 4)$tab
+op <- par(no.readonly = TRUE)
+plot(cjpost(3, 50, a = 0.5, b = 0.5))
+par(op)
+```
+
+## Congruent matching cells of two cartridge-case surfaces
+
+`cmcnt()`: The congruent matching cells (CMC) score of Song (2013) for two breech face impressions measured on the same pixel grid: the reference surface is cut into square cells, each cell is registered on the compared surface by the rotation and translation that maximise its correlation, and a cell counts as congruent when its correlation is high and its registration agrees with that of the other cells. The count is a score: `detcrv()` gives its precision and recall against the cut-off over a set of comparisons of known truth (VanderPlas et al. 2020, sec. 16.4, Figures 16.6 and 16.8).
+
+```{r cmcnt}
+set.seed(1)
+a <- matrix(rnorm(40 * 40), 40)
+b <- a[c(3:40, 1:2), ] + matrix(rnorm(1600, 0, 0.3), 40)
+r <- cmcnt(a, b, cell = 10, ang = 0, maxs = 3)
+r$n
+r$reg
+op <- par(no.readonly = TRUE)
+plot(r)
+par(op)
+```
+
+```{r cmcnt-plot}
+plot(r)
+```
+
+## Detection error trade-off (DET) curve and equal error rate
+
+`detcrv()`: The miss and false-alarm rates of a comparison system at every threshold of its scores (or log likelihood ratios), the equal error rate of the ROC convex hull, and precision and recall at each threshold; plots of the DET curve, of the histograms of the scores by class (the four panels of Ramos et al. 2020, Figure 7.3, without ROC and calibration, which `lrperf()` and `eceplt()` cover) and of precision and recall against the threshold (VanderPlas et al. 2020, Figure 16.8).
+
+```{r detcrv}
+set.seed(1)
+r <- detcrv(rnorm(200, 2), rnorm(300))
+r$eer
+op <- par(no.readonly = TRUE)
+plot(r)
+plot(r, type = "hist")
+plot(r, type = "pr")
+par(op)
+```
+
+```{r detcrv-plot}
+plot(r)
+```
+
+## Rotation- and scale-invariant registration (Fourier-Mellin)
+
+`fmreg()`: Estimates the rotation, scale and translation that carry a reference image onto a questioned impression, by the Fourier-Mellin method (Reddy and Chatterji 1996): the magnitude spectrum ignores translation, and in log-polar coordinates rotation and scale become shifts found by phase-only correlation; the image is then rotated and scaled back and the translation found by a cross-correlation on the common support. An aid for comparing shoeprints beyond the methods of Wiesner, Kaplan-Damary, Eltzner and Huckemann (2020, ch. 17). The plot shows `a`, `b` and `b` brought back.
+
+```{r fmreg}
+f <- function(x, y) {
+  sin(x / 2.3) * cos(y / 3.1) + ((x %/% 6 + y %/% 9) %% 2)
+}
+a <- outer(0:63, 0:63, function(r, c) f(c, r))
+t <- 20 * pi / 180
+b <- outer(0:63, 0:63, function(r, c) {
+  x <- c - 32
+  y <- r - 32
+  f((cos(t) * x + sin(t) * y) / 1.1 + 32, (-sin(t) * x + cos(t) * y) / 1.1 +
+    32)
+})
+g <- fmreg(a, b)
+g
+plot(g)
+```
+
+```{r fmreg-plot}
+plot(g)
+```
+
+## FRStat: the ratio of the two error rates at an observed score
+
+`frstat()`: The statistic of the U.S. Defense Forensic Science Center (Swofford et al. 2018) for a friction-ridge comparison: at the observed similarity score of a case, the share of same-source (mated) comparisons that score as low or lower (the rate of erroneous exclusion if the score were the threshold) over the share of different-source (non-mated) comparisons that score as high or higher (the rate of erroneous identification). Neumann et al. (2020, sec. 13.6) explain why this ratio of tail probabilities is not a likelihood ratio, nor a score-based likelihood ratio: it is returned with its two rates so that it is not read as one.
+
+```{r frstat}
+set.seed(1)
+s <- rnorm(200, 2)
+d <- rnorm(500, -1)
+frstat(c(0, 1, 2), s, d)
+frstat(c(0, 1, 2), s, d, "gauss")
+```
+
+## Phase-only and normalised cross-correlation of two images
+
+`phcorr()`: Scores the similarity of a questioned impression and a reference image and finds the translation that aligns them, by phase-only correlation (Kuglin and Hines 1975) or normalised cross-correlation, computed with the package's FFT in two dimensions. This goes beyond the methods of Wiesner, Kaplan-Damary, Eltzner and Huckemann (2020, ch. 17), which describe no comparison score; it is offered for score-based likelihood ratios built from same-source and different-source scores (`scrlr()`). The plot draws the correlation surface with its peak.
+
+```{r phcorr}
+a <- outer(1:32, 1:64, function(i, j) sin(i / 3) * cos(j / 5) + (i > 20))
+b <- a[c(5:32, 1:4), c(9:64, 1:8)]  # a shifted by -(4, 8)
+p <- phcorr(a, b)
+p
+plot(p)
+```
+
+```{r phcorr-plot}
+plot(p)
+```
+
+## Inverse-variance meta-analysis and weighted analysis of variance
+
+`pmeta()`: Pools study estimates (log pAUC of lineup procedures, log diagnostic ratios, log error rates) by inverse-variance weights, fixed or random effects (DerSimonian-Laird), with the heterogeneity statistics, and, with moderators, the sequential weighted analysis of variance of Liu et al. (2020, sec. 21.8, Table 21.5); a forest plot.
+
+```{r pmeta}
+# Table 21.4: 5 + log(pAUC) of 12 conditions, weights 1 / CI length
+y <- c(1.31112, 1.72983, 0.92546, 1.87643, 1.49344, 1.22774, 1.08798,
+       1.58875, 1.70316, 0.98262, 0.65719, 1.49344)
+w <- c(47.6, 33.3, 55.6, 45.5, 47.6, 47.6, 52.6, 41.7, 38.5, 58.8, 66.7,
+       55.6)
+m <- data.frame(proc = rep(c("SIM", "Seq2", "Seq5"), each = 4),
+                weapon = rep(rep(c("Yes", "No"), each = 2), 3),
+                feature = rep(c("Yes", "No"), 6))
+pmeta(y, w = w, mod = m, ord = 2)$anova
+# random effects from standard errors
+r <- pmeta(c(0.2, 0.5, 0.1, 0.4), se = c(0.1, 0.2, 0.15, 0.1),
+           method = "dl")
+r$pool
+op <- par(no.readonly = TRUE)
+plot(r)
+par(op)
+```
+
+```{r pmeta-plot}
+plot(r)
+```
+
+## Power and sample size of a two-sample comparison of means
+
+`pwr2s()`: The power and the chance of a false acceptance (beta) of the test that two means are equal, against a true difference `delta`, for a z test (known standard deviation) or a two-sample t test (pooled standard deviation); or, given the power wanted, the smallest sample sizes that reach it. The test of the equality of the refractive indices of known and questioned glass of Kaye (2020, sec. 2.6.1) is the z case.
+
+```{r pwr2s}
+# Table 2.7: delta one standard error, 10 known and 5 questioned
+s <- 4e-5
+sdd <- s * sqrt(1 / 10 + 1 / 5)
+pwr2s(sdd, s, 10, 5, alpha = c(0.05, 0.01, 0.001))
+# fragments per side for 80% power at that difference
+pwr2s(sdd, s, power = 0.8)[c("n1", "n2", "power")]
+op <- par(no.readonly = TRUE)
+plot(pwr2s(sdd, s, 10, 5, alpha = c(0.05, 0.01)))
+par(op)
+```
+
+```{r pwr2s-plot}
+res <- pwr2s(sdd, s, 10, 5, alpha = c(0.05, 0.01, 0.001))
+plot(res)
+```
+
+## Runs test of randomness: above and below, or up and down
+
+`runtst()`: Tests whether a sequence in time order (daily counts of calls, the order of cases on a docket, hits and misses of a patrol) is random, by its number of runs. `"ab"` counts the runs of a sequence of two kinds: the two values of `x`, or the values above and below `thr` (by default the median); `"ud"` counts the runs up and down, the runs of the signs of the successive differences. Too few runs point to clustering or a trend, too many to alternation. The exact null distribution is computed for every sample size, and the normal approximation with a continuity correction is given beside it.
+
+```{r runtst}
+# above (A) or below (B) the usual high, ten days in a row
+runtst(c("A", "A", "B", "A", "B", "B", "A", "A", "A", "B"),
+       alt = "greater")
+# a trend in yearly counts: runs up and down
+runtst(c(12362, 12739, 13057, 13955, 14123, 15698, 17523, 18610,
+         19842, 20310, 22500, 23080, 21916), type = "ud", alt = "less")
+# daily calls about the median
+set.seed(2)
+runtst(rpois(60, 20))$p
+try(runtst(c("a", "b", "c")))
+```
+
+## Kinship of pairs of individuals from SNP genotypes
+
+`snpkin()`: Estimates the kinship coefficient of every pair of individuals typed at many biallelic SNPs: by the allele-matching estimator of Weir and Goudet (2017) described by Weir (2020, sec. 12.2.3), relative to the sample as reference population, or by the KING-robust estimator of Manichaikul et al. (2010), which needs no allele frequencies and is robust to population structure between families.
+
+```{r snpkin}
+set.seed(1)
+p <- runif(2000, 0.1, 0.9)
+par1 <- rbind(rbinom(2000, 1, p), rbinom(2000, 1, p))
+par2 <- rbind(rbinom(2000, 1, p), rbinom(2000, 1, p))
+kid <- function() par1[cbind(sample(2, 2000, TRUE), 1:2000)] +
+  par2[cbind(sample(2, 2000, TRUE), 1:2000)]
+un <- t(replicate(6, rbinom(2000, 2, p)))
+g <- rbind(sib1 = kid(), sib2 = kid(), un)
+round(snpkin(g)$kin[1:3, 1:3], 3)
+round(snpkin(g, "king")$kin[1:3, 1:3], 3)
 ```
 
 # Forensic accounting
@@ -304,7 +812,7 @@ try(nigtst(c(1, 2, 3)))
 
 ## Relative size factor of the largest amount in each subset
 
-`rsfac()`: For each vendor, payee or employee, the largest amount divided by the next largest: the relative size factor of Nigrini (2011). An amount many times the subset's usual size is an error of entry (a misplaced decimal point), a payment to the wrong account, or a fraud slipped in among honest ones; a vendor with one large invoice among small ones stands out here although its invoice is small beside the ledger's largest. A large factor is a reason to read the invoice, not a finding.
+`rsfac()`: For each vendor, payee or employee, the largest amount divided by the next largest: the relative size factor of Nigrini (2011). An amount many times the subset's usual size can be an error of entry (a misplaced decimal point), a payment to the wrong account, or a fraud slipped in among honest ones; a vendor with one large invoice among small ones stands out here although its invoice is small beside the ledger's largest. A large factor is a reason to read the invoice, not a finding.
 
 ```{r rsfac}
 x <- c(120, 135, 110, 1250, 300, 310, 290, 95, 2000)

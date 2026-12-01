@@ -63,6 +63,11 @@ cgstat(p[, 1], p[, 2], w = rep(1:2, 25))
 cgstat(p, k = 0)  # dispersions over n, not n - 1
 ```
 
+```{r cgstat-plot}
+res <- cgstat(p, k = 0)
+plot(res)
+```
+
 ## Median centre of points
 
 `cgmedn()`: The median of the `x` coordinates and the median of the `y` coordinates (the mean of the two middle values for an even number of points). It depends on the orientation of the axes: rotating the points does not rotate it. `webpt()` gives the rotation-invariant centre of minimum distance.
@@ -89,6 +94,11 @@ x <- rnorm(200)
 sdell(x, 0.5 * x + rnorm(200, sd = 0.3), c = 2)
 ```
 
+```{r sdell-plot}
+res <- sdell(x, 0.5 * x + rnorm(200, sd = 0.3), c = 2)
+plot(res)
+```
+
 ## Convex hull of points
 
 `cvhull()`: The smallest convex polygon holding every point, by Andrew's monotone chain with an exact orientation predicate (Shewchuk 1997), so near-collinear points never make a wrong turn. Points on an edge are not vertices; of coincident points the first is reported.
@@ -106,6 +116,11 @@ set.seed(1)
 x <- runif(200)
 y <- runif(200)
 nnidx(x, y, win = c(0, 1, 0, 1), kmax = 3, nsim = 99)
+```
+
+```{r nnidx-plot}
+res <- nnidx(x, y, win = c(0, 1, 0, 1), kmax = 3, nsim = 99)
+plot(res)
 ```
 
 ## Ripley's K function
@@ -190,6 +205,9 @@ g <- expand.grid(x = 1:6, y = 1:6)
 v <- rep(1, 36)
 v[15] <- 50
 hdbang(g, v = v)[15]
+# interpolated to a grid
+r <- hdbang(g, v = v, grid = list(h = 1, nx = 20))
+plot(r$surf)
 ```
 
 ## Correlated random walk of a series of events
@@ -218,7 +236,7 @@ mantst(x, y, t = x + rnorm(60, sd = 0.1), nsim = 199, seed = 1)
 
 ## Spatial-temporal moving average
 
-`stmavg()`: For each event, the mean centre of the `span` events centred on it in time order (ties in input order), the window shortened at the ends of the series. It traces how the centre of a series of incidents moves over time. It is a descriptive device of the crime-mapping literature with no original paper to cite; the mean centre is that of `cgstat()`.
+`stmavg()`: For each event, the mean centre of the `span` events centred on it in time order (ties in input order), the window shortened at the ends of the series: the spatial-temporal moving average of the CrimeStat IV manual (Levine 2013, chapter 12, "Space-Time Analysis", pp. 12.13-12.14), which defines it as "the moving mean center of M observations", the span M centred on each observation in order of occurrence, with fewer observations at the ends (span 5: three at the first and last, four at the second and next-to-last).
 
 ```{r stmavg}
 stmavg(x = 1:7, y = c(1, 1, 2, 3, 5, 8, 13), t = 7:1, span = 3)

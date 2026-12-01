@@ -413,7 +413,7 @@ chomap(p, c(12, 3, 7, 25), brk = c(0, 5, 10, 30), main = "Rates")
 
 ## Small multiples of a choropleth map by period
 
-`smmap()`: `smmap()` draws one choropleth map per period in a grid of panels, all with the same class breaks and colours, so that a change between periods is a change of shade. The areas, breaks and classes are those of `chomap()`, the breaks computed from the values of every period together; the legend is drawn in the last panel.
+`smmap()`: `smmap()` draws one choropleth map per period in a grid of panels, all with the same class breaks and colours, so that a change between periods is a change of shade. The areas, breaks and classes are those of `chomap()`, the breaks computed from the values of every period together; the legend is drawn in the last panel. Each panel is a map in the coordinates of `polys` (x horizontal, y vertical, at an aspect of 1), with no axes drawn.
 
 ```{r smmap}
 sq <- function(x0, y0) cbind(x0 + c(0, 1, 1, 0), y0 + c(0, 0, 1, 1))
@@ -425,7 +425,7 @@ smmap(p, v, brk = 3)
 
 ## Point maps, with clusters
 
-`ptmap()`: `ptmap()` draws points on a map at an aspect of 1, optionally coloured by cluster: a result of `dbscn()` or a cluster number per point. Each cluster has its own colour and point shape (so the clusters read in grey print too) and its number at its centre, the mean of its points; noise is drawn as grey crosses. The box and the cluster centres are computed by the compiled kernel; R only draws. `plot()` of a `dbscn()` result draws it through `ptmap()`, given the points it was found in.
+`ptmap()`: `ptmap()` draws points on a map at an aspect of 1, optionally coloured by cluster: a result of `dbscn()` or a cluster number per point. Each cluster has its own colour and point shape (so the clusters read in grey print too) and its number at its centre, the mean of its points; noise is drawn as grey crosses. The box and the cluster centres are computed by the compiled kernel; R only draws. The plot is in the coordinates of the points (x horizontal, y vertical, one unit the same length on both); no axes are drawn. `plot()` of a `dbscn()` result draws it through `ptmap()`, given the points it was found in.
 
 ```{r ptmap}
 set.seed(1)
@@ -478,4 +478,146 @@ plot(s)
 
 ```{r tpsurf-plot}
 plot(s)
+```
+
+## Location quotient
+
+`locqt()`: Says which kinds of event are over-represented in which area (offence types by neighbourhood, charges by court, bias types by division): the share a type takes of an area's events, over the share it takes in the reference, with an interval for each cell. A quotient above 1 says the area has more of the type than its total would lead one to expect; it says nothing of the area's volume or rate of crime (Brantingham and Brantingham 1997).
+
+```{r locqt}
+m <- matrix(c(30, 10, 5, 20, 40, 15, 10, 10, 60), 3, byrow = TRUE,
+            dimnames = list(c("A", "B", "C"),
+                            c("theft", "assault", "burglary")))
+q <- locqt(m)
+q
+q$tab[q$tab$lo > 1, c("area", "type", "lq", "lo", "hi")]
+# one row per event, and rates against the areas' populations
+ev <- data.frame(area = rep(c("A", "B", "C"), c(45, 75, 80)),
+                 type = rep(rep(colnames(m), 3), t(m)))
+locqt(ev$area, ev$type, pop = c(A = 1000, B = 3000, C = 2500))$lq
+op <- par(no.readonly = TRUE)
+plot(q)
+par(op)
+```
+
+```{r locqt-plot}
+plot(q)
+```
+
+## Snap points to street segments and count them per segment
+
+`snapln()`: Joins each point (an incident) to the nearest line (a street segment of a centreline file), with the distance to it and the place along it, and counts the points of each line: the unit at which the law of crime concentration is stated (Weisburd 2015). A point further than `maxd` from every line is left unassigned.
+
+```{r snapln}
+seg <- data.frame(id = c("s1", "s1", "s2", "s2"), x = c(0, 10, 10, 10),
+                  y = c(0, 0, 0, 8))
+r <- snapln(c(3, 9, 12, 5), c(2, 1, 4, -1), seg = seg)
+r$pts
+r$cnt
+# the same lines as a list of matrices, and a cut-off
+ln <- list(s1 = cbind(c(0, 10), c(0, 0)), s2 = cbind(c(10, 10), c(0, 8)))
+snapln(cbind(c(3, 30), c(2, 2)), seg = ln, maxd = 5)$pts
+```
+
+## Conditional logit of crime location choice
+
+`clgt()`: McFadden's conditional logit for a choice among alternatives described by their own attributes: which neighbourhood an offender chooses to offend in, given its distance from home, its targets and its guardians (Bernasco and Nieuwbeerta 2005), as in the discrete choice chapters of CrimeStat IV. Each case (an offence) has one chosen alternative among its alternatives (all areas, or a sample of them).
+
+```{r clgt}
+set.seed(1)
+d <- expand.grid(alt = 1:6, case = 1:150)
+d$dist <- runif(nrow(d), 0, 5)
+d$targets <- rpois(nrow(d), 20)
+u <- -0.8 * d$dist + 0.05 * d$targets + -log(-log(runif(nrow(d))))
+d$y <- as.numeric(ave(u, d$case, FUN = function(v) v == max(v)))
+clgt(d, "y", c("dist", "targets"), "case")$coef
+```
+
+## Gravity model of crime trip distribution
+
+`grvty()`: Trips between zones (offenders' origin zones to the zones where they offend) from the trips produced by each origin, the trips attracted by each destination and an impedance that falls with the cost of travel: the trip distribution step of the crime travel demand model of CrimeStat IV, singly or doubly constrained.
+
+```{r grvty}
+xy <- cbind(c(0, 1, 2, 0), c(0, 0, 1, 2))
+cst <- as.matrix(dist(xy))
+g <- grvty(o = c(40, 10, 25, 5), d = c(20, 30, 20, 10), cost = cst,
+           par = 0.8)
+round(g$trips, 2)
+plot(g)
+```
+
+```{r grvty-plot}
+plot(g)
+```
+
+## Dual kernel density: ratio, log ratio, difference or sum of two surfaces
+
+`kdsurf2()`: Two kernel intensity surfaces, of incidents and of a second set of points (population at zone centroids, incidents of another year, another offence), estimated with the same kernel and bandwidth on the same grid and combined cell by cell, as in the dual kernel density routine of CrimeStat IV: the ratio of incidents to population is a risk surface.
+
+```{r kdsurf2}
+set.seed(1)
+pop <- cbind(runif(300), runif(300))
+inc <- pop[runif(300) < pop[, 1], ]
+r <- kdsurf2(inc, x2 = pop, h = 0.15, nx = 30, rel = TRUE,
+             op = "logratio", win = c(0, 1, 0, 1))
+range(r$z, na.rm = TRUE)
+plot(r)
+```
+
+```{r kdsurf2-plot}
+plot(r)
+```
+
+## Linear nearest-neighbour index along a street network
+
+`lnnidx()`: Whether incidents along streets (thefts along a highway, robberies on a corridor) lie closer together than points spread at random along the same streets: the linear nearest-neighbour index of CrimeStat IV, with distances along the network (shortest paths between the incidents snapped to the lines) or Manhattan distances (the indirect distances CrimeStat uses).
+
+```{r lnnidx}
+rd <- list(a = cbind(c(0, 10), c(0, 0)), b = cbind(c(10, 10), c(0, 6)))
+set.seed(1)
+p <- cbind(c(runif(12, 2, 3), 10.1 + rnorm(4, 0, 0.1)),
+           c(rnorm(12, 0, 0.1), runif(4, 1, 5)))
+r <- lnnidx(p, seg = rd)
+r$stat[c("mean", "exp", "index", "t", "pclu")]
+plot(r)
+```
+
+```{r lnnidx-plot}
+plot(r)
+```
+
+## Multiscale geographically weighted regression
+
+`mgwreg()`: Geographically weighted regression in which each covariate has its own bandwidth (MGWR): an effect that varies only at the scale of the whole city gets a wide kernel, one that changes from block to block a narrow one, instead of one bandwidth for all as in `gtwreg()`.
+
+```{r mgwreg}
+set.seed(1)
+u <- runif(80)
+v <- runif(80)
+x1 <- rnorm(80)
+y <- 1 + 2 * u * x1 + rnorm(80, sd = 0.3)
+m <- mgwreg(y, cbind(x1 = x1), u, v)
+m$bw
+plot(m)
+```
+
+```{r mgwreg-plot}
+plot(m)
+```
+
+## Moran, Geary and Getis-Ord correlograms by distance band
+
+`spcorr()`: Spatial autocorrelation of values at points computed separately for each band of inter-point distance (a correlogram), with a permutation envelope, as in the Moran, Geary and Getis-Ord correlograms of CrimeStat IV.
+
+```{r spcorr}
+set.seed(1)
+p <- cbind(runif(80), runif(80))
+v <- p[, 1] + p[, 2] + rnorm(80, sd = 0.3)
+r <- spcorr(p, v = v, nb = 6, nsim = 99, seed = 1)
+r$tab[, c("hi", "stat", "envlo", "envhi")]
+plot(r)
+```
+
+```{r spcorr-plot}
+plot(r)
 ```

@@ -240,6 +240,7 @@ f <- tempfile(fileext = ".csv")
 utils::write.csv(data.frame(exposure = c(12, 18, 25, 31, 9), income = 1:5),
                  f, row.names = FALSE)
 vrfpol("no2", expcsv = f)$pipeline$equity$concidx
+unlink(f)
 
 # A rate per person-year passed as per 100,000 fails an assumption ...
 bad <- vrfpol("no2", expomean = 20, expoprev = 1, brate = 0.008)
@@ -252,7 +253,7 @@ vrfpol("no2")$error
 
 ## Energy and carbon footprint of a computation
 
-`co2fp()`: Evaluates `expr` and reports the electricity it used and the CO2-equivalent that electricity implies, by one of two methods, for the grid it ran on, offline. Use it to report the energy and emissions of an analysis next to its results (as journals and funders increasingly ask), or to compare two ways of running the same computation. The result keeps the value of `expr`, and lists every figure that was assumed rather than measured.
+`co2fp()`: Evaluates `expr` and reports the electricity it used and the CO2-equivalent that electricity implies, by one of two methods, for the grid it ran on, offline. Use it to report the energy and emissions of an analysis next to its results, or to compare two ways of running the same computation. The result keeps the value of `expr`, and lists every figure that was assumed rather than measured.
 
 ```{r co2fp}
 fp <- co2fp(sum(sqrt(seq_len(2e5))), loc = "CA-ON")
@@ -321,7 +322,7 @@ raplok(file.path(tempdir(), "no-such-dir"))
 try(raplok(NA_character_))
 ```
 
-## Carbon intensity of electricity by location, offline, anywhere
+## Carbon intensity of electricity by location, offline
 
 `co2int()`, `co2inttab()`: The grams of CO2-equivalent emitted per kilowatt-hour of electricity at a location, with the year and source of the figure. The table is compiled into the package, so it works offline in any country: every country at the latest year published by Our World in Data from Ember's yearly electricity data (the latest year each grid reports: 2025 or 2024 for nearly all, older for a few grids, Ukraine (2022) among them, named in `year`), sub-national zones from Electricity Maps' 2024 yearly data as redistributed in the Green Algorithms data release v3.1 (Canadian provinces and territories, US balancing authorities, Australian states, Indian and Japanese regions, Brazilian and Chilean systems, ...), and the world average. All figures are lifecycle intensities (generation plus upstream), the basis both sources publish.
 

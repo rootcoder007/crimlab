@@ -152,7 +152,7 @@ try(cramerv(1:4))
 
 ## Small-sample intervals for a proportion, a count or a rate
 
-`smlci()`: Confidence intervals that keep their level when the counts are small: for a proportion of `x` events in `n` trials, and for a count `x` of events, or the rate `x / expo` when an exposure (person-years, a population) is given. The usual interval, the estimate plus and minus a multiple of its standard error, covers far less often than it claims when `x` is small or near `n` (Brown, Cai and DasGupta 2001); a few deaths in custody, the escapes of one year or the complaints against one unit are such counts. Every argument is vectorised.
+`smlci()`: Confidence intervals for small counts: for a proportion of `x` events in `n` trials, and for a count `x` of events, or the rate `x / expo` when an exposure (person-years, a population) is given. The exact intervals, `"cp"` and `"garwood"`, cover at least as often as the level says; the others are approximate, their coverage near the level but below it at some values of the proportion or the mean. The usual interval, the estimate plus and minus a multiple of its standard error, covers far less often than it claims when `x` is small or near `n` (Brown, Cai and DasGupta 2001); a few deaths in custody, the escapes of one year or the complaints against one unit are such counts. Every argument is vectorised.
 
 ```{r smlci}
 # 2 escapes in 40 transfers: five intervals
@@ -212,7 +212,7 @@ plot(r)
 
 ## Tail index of a heavy-tailed count
 
-`hilltl()`: The exponent `alpha` of a power-law tail, `P(X = k)` proportional to `k^-alpha` above a threshold `xmin`, as when a few people account for most repeat placements or most steps of an offender's path are short and a few very long (Clauset, Shalizi and Newman 2009). For counts the maximum likelihood estimate of the discrete law is the default, its normalising constant the Hurwitz zeta function `zeta(alpha, xmin)`; `approx = TRUE` gives the closed form with `xmin - 1/2`, and `discrete = FALSE` the continuous Hill estimator 1 + n / sum log(x / xmin) for measurements such as distances. `ks` is the Kolmogorov-Smirnov distance between the tail and the fitted law: an exponent is only as good as that fit. The values at or below 0 are left out.
+`hilltl()`: The exponent `alpha` of a power-law tail, P(X = k) proportional to k^-alpha above a threshold `xmin`, as when a few people account for most repeat placements or most steps of an offender's path are short and a few very long (Clauset, Shalizi and Newman 2009). For counts the maximum likelihood estimate of the discrete law is the default, its normalising constant the Hurwitz zeta function zeta(alpha, xmin); `approx = TRUE` gives the closed form with xmin - 1/2, and `discrete = FALSE` the continuous Hill estimator for measurements such as distances. `ks` is the Kolmogorov-Smirnov distance between the tail and the fitted law: an exponent is only as good as that fit. The values at or below 0 are left out.
 
 ```{r hilltl}
 set.seed(4)
@@ -297,7 +297,7 @@ plot(res)
 
 ## One call on a published table: check, change, rates and trend
 
-`tabrpt()`: The questions asked of a table an agency publishes are nearly always the same: are its categories sound, what changed from one period to the next and how sure can one be, what are the rates where there is a population, and does a short series trend. `tabrpt()` answers them in one call on a table in long form (one row per period and group), with the steps a reviewer needs and that are easy to forget on a deadline: exact intervals and p-values adjusted over every comparison, and the envelope that rounding in the release allows.
+`tabrpt()`: `tabrpt()` answers, in one call on a table in long form (one row per period and group), the usual questions about a table an agency publishes: are its categories sound, what changed from one period to the next and how sure can one be, what are the rates where there is a population, and does a short series trend. It includes the steps a reviewer needs and that are easy to forget on a deadline: exact intervals, p-values adjusted over every comparison, and the envelope that rounding in the release allows.
 
 ```{r tabrpt}
 d <- data.frame(year = rep(2019:2023, 2),

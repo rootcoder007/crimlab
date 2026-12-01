@@ -127,7 +127,7 @@ head(s$spec)
 
 ## Randomisation test and interval for two arms
 
-`rndtst()`: The randomisation test of a two-arm experiment that was completely randomised, paired or randomised in blocks, with the interval for a constant effect that the test gives when inverted. `blkprm()` runs the same test on a data frame: with every assignment enumerated, its `stat = "strat"` and `"rank"` with `ci = TRUE` give the statistic and interval of `stat = "diff"` and `"rank"` here, and twice the smaller of its `pone` is the two-sided `p` here; its own `p` counts |T^*| >= |T|, and it draws assignments with another generator.
+`rndtst()`: The randomisation test of a two-arm experiment that was completely randomised, paired or randomised in blocks, with the interval for a constant effect that the test gives when inverted. `blkprm()` runs the same test on a data frame: with every assignment enumerated, its `stat = "strat"` and `"rank"` with `ci = TRUE` give the statistic and interval of `stat = "diff"` and `"rank"` here, and twice the smaller of its `pone` is the two-sided `p` here; its own `p` counts |T^(*)| >= |T|, and it draws assignments with another generator.
 
 ```{r rndtst}
 # ten units, five treated: 252 assignments, all enumerated
@@ -142,6 +142,11 @@ set.seed(2)
 z <- rep(0:1, 20)
 rndtst(rnorm(40) + 0.5 * z, z, nperm = 999, seed = 3)$tab
 try(rndtst(y, rep(1, 10)))
+# a paired audit: callbacks of 40 pairs of testers
+cb <- c(rep(c(1, 1), 8), rep(c(1, 0), 20), rep(c(0, 1), 8),
+        rep(c(0, 0), 4))
+rndtst(cb, rep(c(1, 0), 40), block = rep(1:40, each = 2),
+       stat = "ratio")$tab
 ```
 
 ## Latin and Graeco-Latin squares
@@ -212,7 +217,7 @@ try(rctanc(y, tr, cbind(x, x[, 1])))
 
 ## A simulated policy panel for the examples
 
-`polex()`: Twenty districts in four regions over 36 months; a reform adopted region by region in three stages (months 13, 19 and 25), with the fourth region never adopting it; crime and arrest rates and counts. The numbers are made up, with a known effect of the reform (a fall of 3 in the crime rate per 100,000), so the examples and tests can check that each estimator recovers it.
+`polex()`: Twenty districts in four regions over 36 months; a reform adopted region by region in three stages (months 13, 19 and 25), with the fourth region never adopting it; crime counts, crime rates and arrest rates. The numbers are made up, with a known effect of the reform (a fall of 3 in the crime rate per 100,000), so the examples and tests can check that each estimator recovers it.
 
 ```{r polex}
 # the panel is simulated: made-up numbers with a known effect of -3
@@ -314,6 +319,9 @@ d$rate <- 20 + i + (d$year - 2010) * (0.2 + i / 20) +
 s <- synthc(d$rate, d$town, d$year, d$first)
 s
 s$path
+# with a predictor: a share of young residents, say
+d$young <- 0.2 + i / 100 + (d$year - 2010) / 1000
+synthc(d$rate, d$town, d$year, d$first, x = d$young, v = 5)$weights
 ```
 
 ```{r synthc-plot}
@@ -364,4 +372,22 @@ wcbx(p$crmrate, p$district, p$month, p$reformed, clus = p$region)
 set.seed(1)
 null <- matrix(rnorm(3000), ncol = 3)
 wystep(c(2.5, 0.4, -2.1), null)
+```
+
+## Matrix completion with a nuclear-norm penalty for panel data
+
+`mcnnm()`: Estimates the effect of a treatment on the treated cells of a panel by imputing their untreated outcomes from a low-rank matrix plus unit and time effects fitted to the untreated cells, with the nuclear norm of the low-rank part penalised (the MC-NNM estimator of Athey, Bayati, Doudchenko, Imbens and Khosravi 2021). Any pattern of treatment is allowed (staggered or switching on and off); the penalty is chosen by cross-validation over held-out untreated cells unless given.
+
+```{r mcnnm}
+set.seed(1)
+nu <- 20
+nt <- 12
+l <- tcrossprod(rnorm(nu), rnorm(nt))
+p <- expand.grid(unit = seq_len(nu), time = seq_len(nt))
+p$trt <- as.numeric(p$unit <= 4 & p$time > 8)
+p$y <- l[cbind(p$unit, p$time)] + p$unit / 10 + 2 * p$trt +
+  rnorm(nrow(p), sd = 0.1)
+# a given penalty; leave `lam` out to choose it by cross-validation
+f <- mcnnm(p$y, p$unit, p$time, p$trt, lam = 0.005)
+f
 ```

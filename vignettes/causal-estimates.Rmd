@@ -48,7 +48,11 @@ c(r$coef, r$se)
 dt <- rbinom(n, 1, plogis(x[, 1]))
 yt <- dt + x[, 1] + rnorm(n)
 pr <- cbind(g0 = x[, 1], g1 = 1 + x[, 1], m = plogis(x[, 1]))
-dmlx(yt, dt, model = "aipw", pred = pr, arm = TRUE)$arm
+a <- dmlx(yt, dt, model = "aipw", pred = pr, arm = TRUE)
+a$arm
+colMeans(a$score)
+# the result goes straight to the policy and heterogeneity functions
+polval(pol = x[, 1] > 0, score = a)$est
 try(dmlx(yt, dt, model = "plr", pred = pr[, 1:2], arm = TRUE))
 ```
 
@@ -140,6 +144,11 @@ g <- dagcol(c("offend", "mental", "policing", "arrest"),
             c("arrest", "arrest", "arrest", "record"))
 g
 dagcol(c("a", "b", "a"), c("c", "c", "b"), triple = c("a", "c", "b"))$query
+# the effect of Z on Y with A -> Z, A -> Y, R -> Z, R -> Y
+g <- dagcol(c("A", "A", "Z", "R", "R"), c("Z", "Y", "Y", "Z", "Y"),
+            x = "Z", y = "Y", adj = "A", find = TRUE)
+g$open
+g$sets
 ```
 
 ## Generalisability weights for a trial
@@ -259,6 +268,209 @@ mnarsn(y, d, delta = c(-10, 0, 10), arm = "both")$tip
 # a reoffence, 0 or 1: the worst-case bounds as well
 mnarsn(c(1, 0, 0, NA, 1, NA, 0, 0), lim = c(0, 1))$bounds
 try(mnarsn(c(1, NA, NA)))
+```
+
+## Value of a treatment policy
+
+`polval()`: Estimates the mean outcome a treatment policy would give, and the difference between the values of two policies: by sample means in a randomised trial, or by doubly robust (augmented inverse-probability weighted, AIPW) scores from the outcome regressions and the propensity (Athey and Wager 2021). A policy gives each row a probability of treatment (0 or 1 for a rule, a share for a lottery); with a score matrix of more than two columns it gives each row one of several actions.
+
+```{r polval}
+set.seed(1)
+n <- 400
+x <- runif(n)
+d <- rbinom(n, 1, 0.5)
+y <- (x - 0.5) * d + rnorm(n, sd = 0.2)
+polval(y, d, pol = x > 0.5, pol2 = 0.5)
+polval(y, d, pol = x > 0.5, m1 = x - 0.5, m0 = 0, ps = 0.5)
+```
+
+## Policy tree
+
+`poltr()`: Finds the shallow decision tree (depth 1 or 2) that assigns each row one of two or more actions so as to maximise the sum of the doubly robust (AIPW) scores of the assigned actions (Athey and Wager 2021; Zhou, Athey and Wager 2023), by exhaustive search over the splits, as 'policytree' does. Costs are subtracted from the scores first.
+
+```{r poltr}
+set.seed(6)
+n <- 300
+x <- matrix(runif(n * 3), n, dimnames = list(NULL, c("a", "b", "c")))
+d <- rbinom(n, 1, 0.5)
+y <- (x[, 2] - 0.5) * d + rnorm(n, sd = 0.1)
+tr <- seq_len(n) <= 200
+f <- poltr(x[tr, ], y[tr], d[tr], m1 = 0, m0 = 0, ps = 0.5, depth = 1)
+f
+polval(y[!tr], d[!tr], pol = predict(f, x[!tr, ]) == 2)
+```
+
+## Budget and cost curves of a treatment rule
+
+`cstcrv()`: Traces what a rule that treats rows in order of a priority gains as more rows are treated or more money is spent: the cumulative gain (the sum of the doubly robust effect scores of the rows treated, per row of the data) against the share treated and against the cumulative cost, with half-sample bootstrap bands, and the area between the normalised cost curve and the diagonal (Sun, Du and Wager 2021; Golub Capital Social Impact Lab 2023, sec. 6.5). When costs differ between rows, ranking by predicted effect per unit of predicted cost spends a budget best: pass that ratio as `pri`.
+
+```{r cstcrv}
+set.seed(7)
+n <- 500
+x <- runif(n)
+d <- rbinom(n, 1, 0.5)
+y <- d * 2 * x + rnorm(n)
+cost <- 1 + 3 * (x > 0.7)
+r <- cstcrv(pri = 2 * x / cost, y, d, m1 = 1, m0 = 0, ps = 0.5,
+            cost = cost, nboot = 50)
+r
+plot(r)
+```
+
+```{r cstcrv-plot}
+plot(r)
+```
+
+## Rank-weighted average treatment effects: TOC, AUTOC and Qini
+
+`ratetc()`: Measures how well a prioritisation rule ranks the rows by their treatment effect (Yadlowsky et al. 2025): the targeting operator characteristic (TOC) curve gives the average effect among the top share of rows by priority less the average effect of all; its area (AUTOC) and its area weighted by the share (the Qini coefficient) are rank-weighted average treatment effects (RATE). Effects come from doubly robust (AIPW) scores, standard errors from half-sample bootstraps. A RATE above 0 says the rule ranks rows with larger effects first; a RATE of 0 that it does no better than chance.
+
+```{r ratetc}
+set.seed(5)
+n <- 500
+x <- runif(n)
+d <- rbinom(n, 1, 0.5)
+y <- d * 2 * x + rnorm(n)
+r <- ratetc(pri = x, y, d, m1 = 1, m0 = 0, ps = 0.5, nboot = 50)
+r
+plot(r)
+```
+
+```{r ratetc-plot}
+plot(r)
+```
+
+## Average treatment effects by ranked predicted effect
+
+`cateq()`: Sorts the rows into `q` groups by their predicted treatment effect (quintiles by default), within each fold of the cross-fitting, and estimates the average treatment effect of each group by the mean of the doubly robust (AIPW) scores of its rows, with the differences from the first group, their tests and Romano-Wolf adjusted p-values from `wystep()` (Chernozhukov et al. 2025; Golub Capital Social Impact Lab 2023, sec. 4.2.2.1). Rising group effects are evidence that the predicted effects sort the rows by their true effects.
+
+```{r cateq}
+set.seed(3)
+n <- 600
+x <- runif(n)
+d <- rbinom(n, 1, 0.5)
+y <- d * 2 * x + rnorm(n)
+fold <- rep(1:3, length.out = n)
+tau <- 2 * x + rnorm(n, sd = 0.3)  # stands for an out-of-fold fit
+r <- cateq(tau, fold, y, d, m1 = 1, m0 = 0, ps = 0.5, nrep = 500)
+r
+plot(r)
+```
+
+```{r cateq-plot}
+plot(r)
+```
+
+## Calibration test of predicted treatment effects
+
+`catcal()`: Tests whether predicted treatment effects are right on average and whether they detect heterogeneity, by the best linear predictor regression of Chernozhukov et al. (2025) in the form of the `test_calibration()` of 'grf': the outcome residual is regressed on the mean prediction and on the deviation of each row's prediction from the mean, both multiplied by the treatment residual. A coefficient of 1 on the first says the mean prediction is right; a coefficient of 1 on the second says the predictions vary as the true effects do, and a coefficient significantly above 0 that there is heterogeneity the predictions capture.
+
+```{r catcal}
+set.seed(4)
+n <- 500
+x <- runif(n)
+d <- rbinom(n, 1, 0.5)
+y <- x + d * 2 * x + rnorm(n)
+tau <- 2 * x + rnorm(n, sd = 0.2)  # stands for an out-of-fold fit
+catcal(y, d, tau, m = 2 * x, ps = 0.5)
+```
+
+## Best linear projection of the conditional average treatment effect
+
+`blproj()`: Summarises how the effect of a 0/1 treatment varies with chosen covariates by the least-squares regression of the doubly robust (AIPW) effect scores on them (Semenova and Chernozhukov 2021), with heteroskedasticity-robust (HC3) standard errors: the `best_linear_projection()` of 'grf'.
+
+```{r blproj}
+set.seed(2)
+n <- 500
+x <- matrix(rnorm(n * 2), n, dimnames = list(NULL, c("age", "prior")))
+d <- rbinom(n, 1, 0.5)
+y <- x[, 2] + d * (1 + 0.5 * x[, 1]) + rnorm(n)
+blproj(x, y, d, m1 = x[, 2] + 1 + 0.5 * x[, 1], m0 = x[, 2], ps = 0.5)
+```
+
+## Causal forest with cross-fitted effects
+
+`cfrst()`: Estimates the conditional average treatment effect tau(x) of a 0/1 treatment at every row, out of fold, with a variance for each, by an honest causal forest grown on residualised outcomes and treatments (the R-learner forest of generalized random forests, Athey, Tibshirani and Wager 2019); or, given a matrix of doubly robust scores, by an honest regression forest of the effect scores (the doubly robust learner, Kennedy 2023). Every row's effect comes from forests grown without the rows of its fold, so it can rank rows for `cateq()`, `ratetc()`, `cstcrv()` and `catcal()`. Also returns the average effect from AIPW scores, the scores and a variable importance.
+
+```{r cfrst}
+set.seed(1)
+n <- 400
+x <- matrix(rnorm(n * 3), n)
+d <- rbinom(n, 1, 0.5)
+y <- x[, 1] + d * (1 + x[, 2]) + rnorm(n)
+f <- cfrst(y, d, x, fold = rep(1:2, length.out = n), ntree = 50,
+           m = x[, 1] + 0.5 * (1 + x[, 2]), ps = 0.5)
+f
+cor(f$tau, 1 + x[, 2])
+```
+
+## Honest causal tree
+
+`ctrhon()`: Grows a regression tree of the doubly robust effect scores G_i on covariates with the honest criterion of Athey and Imbens (2016) on one part of the rows (the training rows), and estimates the average effect in each leaf, with a standard error and interval, from the other part (the estimation rows) only. No row both places a split and estimates a leaf's effect, so the leaf estimates and their intervals are valid conditional on the tree.
+
+```{r ctrhon}
+set.seed(1)
+n <- 2000
+x <- matrix(runif(n * 3), n)
+d <- rbinom(n, 1, 0.5)
+y <- x[, 1] + d * (x[, 2] > 0.5) + rnorm(n, sd = 0.5)
+f <- ctrhon(x, y, d, m1 = 0, m0 = 0, ps = 0.5, depth = 2,
+            minnode = 50)
+f
+```
+
+## Entropy balancing weights
+
+`ebwt()`: Weights for the control units that make their weighted means (and, with `mom`, their second and third moments) of the covariates `x` exactly equal to those of the treated, as close as possible to base weights `q` (uniform by default) in the Kullback-Leibler sense: a reweighting of a comparison group (non-arrested, untreated beats, other courts) to look like the treated group, with balance holding by construction rather than by checking a propensity model. With `y`, the effect on the treated, the treated mean less the weighted control mean. `cbatt()` (`est = "ebal"`) gives the same estimate with first moments and a bootstrap standard error; this function gives the weights themselves, higher moments, base weights and the balance table, for use in any weighted analysis.
+
+```{r ebwt}
+set.seed(1)
+x <- cbind(age = rnorm(300, 30, 8), prior = rpois(300, 2))
+d <- rbinom(300, 1, plogis(-1 + 0.05 * (x[, 1] - 30) + 0.3 * x[, 2]))
+y <- 2 * d + 0.1 * x[, 1] + x[, 2] + rnorm(300)
+e <- ebwt(d, x, mom = 2, y = y)
+e$bal
+e$att
+try(ebwt(d, cbind(x, again = x[, 1])))
+```
+
+## Evidence factors: combine independent tests, with partial-rank factors
+
+`evfac()`: An observational study has evidence factors when it gives two or more tests of the same null hypothesis of no effect that are independent under that null and open to different biases: tannery workers against controls and, among the workers, high against low exposure; a treated-minus-control difference and its rise with dose. `evfac()` combines the P-values (or the upper bounds on P-values of a sensitivity analysis at chosen biases Gamma) of the factors by the truncated product of Zaykin et al. (2002), Fisher's method at `trunc = 1`, over every combination of the biases given, and reads the result by closed testing (Karmakar et al. 2019). Given `y`, blocks of individuals in ordered groups, it first forms the factors itself: Renyi's partial ranks, as stratified Wilcoxon rank sum tests.
+
+```{r evfac}
+# two factors, each a sensitivity analysis at three biases
+f <- evfac(list(c(`1` = 0.0001, `3` = 0.0136, `3.5` = 0.0304),
+                c(`1` = 0.0022, `1.4` = 0.0214, `1.8` = 0.0781)),
+           trunc = 0.1)
+f$tab
+# blocks of three: tannery, finishing, control
+set.seed(1)
+y <- cbind(e1 = rexp(30, 1 / 5), e2 = rexp(30, 1 / 3), c = rexp(30))
+evfac(y = y)$fac
+try(evfac(c(0.2, 1.5)))
+```
+
+```{r evfac-plot}
+plot(f)
+```
+
+## Parametric g-formula and g-estimation for a point treatment
+
+`gform()`: Estimates the average causal effect of a 0/1 treatment `d` (an arrest, a programme, a hot-spot patrol) on an outcome `y` adjusting for covariates `x`, by two of Robins's g-methods: the parametric g-formula (`"gform"`), which fits a model of the outcome and averages its predictions with everyone treated and with no one treated (standardisation); and g-estimation of a linear structural nested mean model (`"gest"`), which finds the effect that makes the treatment-free outcome unrelated to treatment given `x`, using a model of the treatment. Standard errors by the nonparametric bootstrap from a seed.
+
+```{r gform}
+# Hernan and Robins Table 2.2: L, A, Y of 20 individuals
+l <- rep(c(0, 1), c(8, 12))
+a <- c(0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, rep(1, 9))
+y <- c(0, 1, 0, 0, 0, 0, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0)
+gform(y, a, l, fam = "binom", int = TRUE, reps = 50, seed = 1)$res
+gform(y, a, l, est = "gest", reps = 50, seed = 1)$res
+set.seed(2)
+x <- matrix(rnorm(300), 150)
+d <- rbinom(150, 1, plogis(x[, 1]))
+yy <- 1 + 2 * d + x[, 1] + rnorm(150)
+gform(yy, d, x, reps = 50, seed = 3)$res
 ```
 
 # Regression discontinuity

@@ -115,6 +115,12 @@ GROUPS = [
     ("oversight-reports", "Police oversight reports and open data",
      "Reading the text of police oversight reports into fields, and loading tables of the project's open data service.",
      ["Police oversight reports", "Open data"]),
+    ("shoeprints-and-voice", "Shoeprints, images and voice comparison",
+     "Shoeprint and image comparison, and the likelihood ratios of forensic voice comparison.",
+     ["Shoeprints and images", "Voice comparison"]),
+    ("police-operations-and-crashes", "Police operations, traffic and crash models",
+     "Operations and traffic data of a police service, road safety screening and the models of crash counts and severity.",
+     ["Police operations and traffic", "Road safety and crash models"]),
     ("plots-and-proofs", "Plot helpers, proofs and the rest",
      "The plot helpers shared by the package, the theorems behind a function, and the functions no other guide holds.",
      ["Plots", "Proofs", "Package"]),
@@ -257,7 +263,12 @@ yml = (repo / "_pkgdown.yml").read_text()
 m = re.search(r"(articles:\n  - title: Guides\n    navbar: ~\n    contents:\n)((?:      - .*\n)+)", yml)
 assert m, "_pkgdown.yml: the Guides list was not found"
 names = ["crimlab"] + [g[0] for g in GROUPS]
-(repo / "_pkgdown.yml").write_text(yml[:m.start(2)] + "".join("      - %s\n" % n for n in names) + yml[m.end(2):])
+# the guides written by hand (forensic-statistics, road-safety, ...) keep
+# their places; a generated guide not yet listed goes before the last one
+have = re.findall(r"      - (.*)\n", m.group(2))
+new = [n for n in names if n not in have]
+keep = have[:-1] + new + have[-1:] if have else names
+(repo / "_pkgdown.yml").write_text(yml[:m.start(2)] + "".join("      - %s\n" % n for n in keep) + yml[m.end(2):])
 
 covered = {a for p in pages if p["file"] in used for a in p["aliases"]}
 missing = sorted(exports - covered)

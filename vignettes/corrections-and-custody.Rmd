@@ -56,6 +56,8 @@ set.seed(4)
 risk <- runif(500)
 y <- rbinom(500, 1, risk)
 sellab(y, rel = risk < 0.7, rule = risk < 0.8)
+# per defendant heard
+sellab(y, rel = risk < 0.7, rule = risk < 0.8, per = "all")
 ```
 
 ## Mean time in custody from completed and current stays
@@ -172,6 +174,9 @@ plot(res)
 ```{r lftab}
 lftab(c(0, 3, 6, 12, 24, Inf), events = c(40, 30, 20, 10, 5),
       cens = c(2, 2, 3, 3, 4))
+# from published conditional probabilities
+lftab(c("0 to 3", "3 to 6", "6 to 12", "Over 12"),
+      q = c(0.4, 0.3, 0.25, 1))$median
 ```
 
 ```{r lftab-plot}
