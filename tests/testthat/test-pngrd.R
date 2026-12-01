@@ -57,17 +57,26 @@ test_that("pngrd turns RGB, RGBA and palette images into luma", {
 
 test_that("pngrd reads what R's png device writes", {
   skip_if_not(capabilities("png"))
-  f <- tempfile(fileext = ".png")
-  grDevices::png(f, width = 6, height = 4)
-  # no 4% margin of the axes: the rectangle covers exactly the first
-  # three columns, whatever the device rounds a partly covered pixel to
-  graphics::par(mar = c(0, 0, 0, 0), xaxs = "i", yaxs = "i")
-  graphics::plot.new()
-  graphics::rect(0, 0, 0.5, 1, col = "black", border = NA)
-  grDevices::dev.off()
-  p <- pngrd(f)
-  unlink(f)
-  expect_equal(dim(p$img), c(4, 6), tolerance = testthat_tolerance())
-  expect_true(all(p$img[, 1] < 0.1))
-  expect_true(all(p$img[, 6] > 0.9))
+  # the dimensions from the default device; the pixels themselves only
+  # from cairo without antialiasing, whose rasterising is the same on
+  # every platform (the Windows GDI device leaves the edge column of a
+  # rectangle white); the pixel values of known images are tested above
+  # with PNG files written byte by byte
+  draw <- function(f, ...) {
+    grDevices::png(f, width = 60, height = 40, ...)
+    graphics::par(mar = c(0, 0, 0, 0), xaxs = "i", yaxs = "i")
+    graphics::plot.new()
+    graphics::rect(0, 0, 0.5, 1, col = "black", border = NA)
+    grDevices::dev.off()
+    p <- pngrd(f)
+    unlink(f)
+    p
+  }
+  p <- draw(tempfile(fileext = ".png"))
+  expect_equal(dim(p$img), c(40, 60), tolerance = testthat_tolerance())
+  skip_if_not(capabilities("cairo"))
+  p <- draw(tempfile(fileext = ".png"), type = "cairo", antialias = "none")
+  expect_equal(dim(p$img), c(40, 60), tolerance = testthat_tolerance())
+  expect_true(all(p$img[, 1:30] < 0.1))
+  expect_true(all(p$img[, 31:60] > 0.9))
 })
