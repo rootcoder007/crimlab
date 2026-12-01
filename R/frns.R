@@ -160,15 +160,17 @@
 #'   Weir, B. S. (2020). DNA frequencies and probabilities. In Banks, D.,
 #'   Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
 #'   Statistics*, chapter 11. Chapman and Hall/CRC, Boca Raton.
+#'   \doi{10.1201/9780367527709-11}
 #'
 #'   Weir, B. S. (2020). Kinship. In Banks, D., Kafadar, K., Kaye, D. H.
 #'   and Tackett, M. (eds.), *Handbook of Forensic Statistics*, ch. 12.
 #'   Chapman and Hall/CRC, Boca Raton. ISBN 978-1-138-29540-7.
+#'   \doi{10.1201/9780367527709-12}
 #'
 #'   Dawid, A. P. and Mortera, J. (2020). Bayesian networks in forensic
 #'   science. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
 #'   (eds.), *Handbook of Forensic Statistics*, ch. 8. Chapman and
-#'   Hall/CRC, Boca Raton. ISBN 978-1-138-29540-7.
+#'   Hall/CRC, Boca Raton. ISBN 978-1-138-29540-7. \doi{10.1201/9780367527709-8}
 #' @seealso [kinidx()] for relatives, [dbsrch()] for a database trawl.
 #' @examples
 #' gtmp(p = c(D3 = 0.1, vWA = 0.2), q = c(0.3, NA), hom = c(FALSE, TRUE),
@@ -240,7 +242,7 @@ gtmp <- function(p, q = NULL, hom = FALSE, theta = 0, rel = NULL, f = 0,
 #'   Ramos, D., Meuwly, D., Haraksim, R. and Berger, C. E. H. (2020). Validation
 #'   of forensic automatic likelihood ratio methods. In Banks, D., Kafadar, K.,
 #'   Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*,
-#'   chapter 7. Chapman and Hall/CRC, Boca Raton.
+#'   chapter 7. Chapman and Hall/CRC, Boca Raton. \doi{10.1201/9780367527709-7}
 #' @examples
 #' cllr(same = c(50, 200, 8), diff = c(0.01, 0.2, 1.5))
 #' @export
@@ -297,13 +299,14 @@ cllr <- function(same, diff) {
 #'   Kaye, D. H. (2020). Forensic statistics in the courtroom. In Banks, D.,
 #'   Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
 #'   Statistics*, chapter 10. Chapman and Hall/CRC, Boca Raton.
+#'   \doi{10.1201/9780367527709-10}
 #'
 #'   Banks, D. and Tackett, M. (2020). Bayesian methods and forensic inference.
-#'   In the same handbook, chapter 3.
+#'   In the same handbook, chapter 3. \doi{10.1201/9780367527709-3}
 #'
 #'   Sjerps, M. J. (2020). Probabilistic considerations when interpreting
-#'   data base search and selection effects. In the same handbook, chapter
-#'   14.
+#'   database search and selection effects. In the same handbook, chapter
+#'   14. \doi{10.1201/9780367527709-14}
 #' @seealso [gtmp()], [kinidx()], [dbsrch()].
 #' @examples
 #' lrpost(lr = 1e6, prior = 1 / 5e6)

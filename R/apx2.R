@@ -806,6 +806,7 @@ ccross <- function(data, y, unit, day, strat = c("ymw", "ym"), ma = NULL, k = 2,
 #'   (2019). Acute air pollution exposure, temperature, and the risk of
 #'   violent behavior in the United States. Conference abstract,
 #'   *Environmental Epidemiology* (ISEE 2019 abstracts).
+#'   \doi{10.1097/ede.0000000000001085}
 #'
 #'   Harrell, F. E. (2015). *Regression Modeling Strategies*, 2nd ed.
 #'   Springer. \doi{10.1007/978-3-319-19425-7}
@@ -1096,6 +1097,7 @@ print.dosebin <- function(x, ...) {
 #'
 #'   Holm, S. (1979). A simple sequentially rejective multiple test
 #'   procedure. *Scandinavian Journal of Statistics*, 6(2), 65-70.
+#'   \doi{10.2307/4615733}
 #'
 #'   Benjamini, Y. and Hochberg, Y. (1995). Controlling the false
 #'   discovery rate: a practical and powerful approach to multiple

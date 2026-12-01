@@ -111,10 +111,10 @@
 #'   Weir, B. S. (2020). DNA frequencies and probabilities. In Banks, D.,
 #'   Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
 #'   Statistics*, chapter 11, section 11.2. Chapman and Hall/CRC, Boca
-#'   Raton.
+#'   Raton. \doi{10.1201/9780367527709-11}
 #'
 #'   Kaye, D. H. (2020). Forensic statistics in the courtroom. In the same
-#'   handbook, chapter 10, section 10.3.3.
+#'   handbook, chapter 10, section 10.3.3. \doi{10.1201/9780367527709-10}
 #' @seealso [mixlr()], [ncpost()], [semilr()].
 #' @examples
 #' mix <- data.frame(locus = "L", allele = c("a", "b", "c", "d"))

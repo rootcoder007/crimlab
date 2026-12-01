@@ -103,8 +103,8 @@
 #'   B-splines and penalties. *Statistical Science*, 11(2), 89-121.
 #'   \doi{10.1214/ss/1038425655}
 #'
-#'   Craven, P. and Wahba, G. (1979). Smoothing noisy data with spline
-#'   functions. *Numerische Mathematik*, 31, 377-403.
+#'   Craven, P. and Wahba, G. (1978). Smoothing noisy data with spline
+#'   functions. *Numerische Mathematik*, 31(4), 377-403.
 #'   \doi{10.1007/BF01404567}
 #'
 #'   Wahba, G. (1983). Bayesian "confidence intervals" for the

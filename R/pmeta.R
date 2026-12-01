@@ -89,11 +89,12 @@
 #'   `"dl"` with `w`; `mod` not one row per study; a design with no
 #'   residual degree of freedom for `test = "F"`.
 #' @references
-#'   Liu, D., Kafadar, K., Garrett, B. L. and Yaffe, J. (2020). Bringing new
+#'   Liu, A. J., Kafadar, K., Garrett, B. L. and Yaffe, J. (2020). Bringing new
 #'   statistical approaches to eyewitness evidence. In Banks, D., Kafadar,
 #'   K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
 #'   Statistics*, chapter 21, section 21.8, Tables 21.4 and 21.5. Chapman
 #'   and Hall/CRC, Boca Raton. ISBN 978-1-138-29540-7.
+#'   \doi{10.1201/9780367527709-21}
 #'
 #'   DerSimonian, R. and Laird, N. (1986). Meta-analysis in clinical
 #'   trials. *Controlled Clinical Trials*, 7(3), 177-188.

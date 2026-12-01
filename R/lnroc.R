@@ -175,7 +175,7 @@
 #'   new statistical approaches to eyewitness evidence. In Banks, D.,
 #'   Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of
 #'   Forensic Statistics*, ch. 21. Chapman and Hall/CRC, Boca Raton.
-#'   ISBN 978-1-138-29540-7.
+#'   ISBN 978-1-138-29540-7. \doi{10.1201/9780367527709-21}
 #' @seealso [lnsize()] for the fairness of a lineup.
 #' @examples
 #' set.seed(3)

@@ -116,6 +116,7 @@
 #'   support for conclusions in fingerprint examinations. In Banks, D.,
 #'   Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
 #'   Statistics*, 277-324. Chapman and Hall/CRC, Boca Raton. Section 13.4.3.
+#'   \doi{10.1201/9780367527709-13}
 #'
 #'   Kachitvichyanukul, V. and Schmeiser, B. W. (1988). Binomial random
 #'   variate generation. *Communications of the ACM*, 31(2), 216-222.
@@ -124,6 +125,16 @@
 #'   Didelot, X., Everitt, R. G., Johansen, A. M. and Lawson, D. J. (2011).
 #'   Likelihood-free estimation of model evidence. *Bayesian Analysis*,
 #'   6(1), 49-76. \doi{10.1214/11-BA602}
+#'
+#'   Robert, C. P., Cornuet, J.-M., Marin, J.-M. and Pillai, N. S. (2011).
+#'   Lack of confidence in approximate Bayesian computation model choice.
+#'   *Proceedings of the National Academy of Sciences*, 108(37),
+#'   15112-15117. \doi{10.1073/pnas.1102900108}
+#'
+#'   Hendricks, J. H., Neumann, C. and Saunders, C. P. (2019). A ROC-based
+#'   approximate Bayesian computation algorithm for model selection:
+#'   application to fingerprint comparisons in forensic science. Technical
+#'   report, arXiv:1803.10121. \doi{10.48550/arXiv.1803.10121}
 #' @seealso [lrpost()], [tlvlr()]
 #' @examples
 #' s0 <- function(n) rnorm(n, 1)

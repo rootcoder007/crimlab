@@ -91,13 +91,13 @@
 #' @references
 #'   Dawid, A. P. and Mortera, J. (2020). Bayesian networks in forensic
 #'   science. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
-#'   (eds.), *Handbook of Forensic Statistics*, 165-200. Chapman and
-#'   Hall/CRC, Boca Raton. Section 8.3. \doi{10.1201/9780367527709}
+#'   (eds.), *Handbook of Forensic Statistics*, 165-197. Chapman and
+#'   Hall/CRC, Boca Raton. Section 8.3. \doi{10.1201/9780367527709-8}
 #'
 #'   Lauritzen, S. L. and Spiegelhalter, D. J. (1988). Local computations
 #'   with probabilities on graphical structures and their application to
 #'   expert systems. *Journal of the Royal Statistical Society, Series B*,
-#'   50(2), 157-224. \doi{10.1111/j.2517-6161.1988.tb01721.x}
+#'   50(2), 157-194. \doi{10.1111/j.2517-6161.1988.tb01721.x}
 #' @seealso [lrpost()], [pedlr()]
 #' @examples
 #' st <- c("white", "blue")

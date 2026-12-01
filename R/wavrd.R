@@ -50,7 +50,7 @@
 #'   Lozano-Diez, A. (2020). Statistical models in forensic voice
 #'   comparison. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
 #'   (eds.), *Handbook of Forensic Statistics*, 451-497. Chapman and
-#'   Hall/CRC, Boca Raton. Section 20.2.
+#'   Hall/CRC, Boca Raton. Section 20.2. \doi{10.1201/9780367527709-20}
 #' @seealso [spgrm()], [mfccx()], [vadrm()]
 #' @examples
 #' # a synthetic 16-bit mono file: 0.1 s of a 440 Hz tone

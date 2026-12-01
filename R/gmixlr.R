@@ -173,9 +173,10 @@
 #'   Dawid, A. P. and Mortera, J. (2020). Bayesian networks in forensic science.
 #'   In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of
 #'   Forensic Statistics*, chapter 8. Chapman and Hall/CRC, Boca Raton.
+#'   \doi{10.1201/9780367527709-8}
 #'
 #'   Weir, B. S. (2020). DNA frequencies and probabilities. In the same
-#'   handbook, chapter 11.
+#'   handbook, chapter 11. \doi{10.1201/9780367527709-11}
 #' @examples
 #' # a two-person mixture at two markers: is S a contributor, with the
 #' # victim V, or are V and an unknown person?

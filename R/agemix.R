@@ -109,6 +109,7 @@
 #'
 #'   Gottfredson, M. R. and Hirschi, T. (1990). *A General Theory of
 #'   Crime*. Stanford, CA: Stanford University Press.
+#'   \doi{10.1515/9781503621794}
 #' @seealso [cumrsk()] for the share of a cohort with a first event.
 #' @examples
 #' ages <- 12:30
@@ -221,7 +222,8 @@ agemix <- function(
 #'   Population, 1974-2001*. Bureau of Justice Statistics Special Report,
 #'   NCJ 197976. Washington, DC: U.S. Department of Justice.
 #'
-#'   Greenwood, M. (1926). *The Natural Duration of Cancer*. Reports on
+#'   Greenwood, M. (1926). *A Report on the Natural Duration of Cancer*. Reports
+#'   on
 #'   Public Health and Medical Subjects, 33. London: His Majesty's
 #'   Stationery Office.
 #'

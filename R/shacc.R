@@ -70,7 +70,7 @@
 #'   Shoeprints: the path from practice to science. In Banks, D., Kafadar,
 #'   K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
 #'   Statistics*, 391-410. Chapman and Hall/CRC, Boca Raton. Sections
-#'   17.5-17.7.
+#'   17.5-17.7. \doi{10.1201/9780367527709-17}
 #'
 #'   Kaplan Damary, N., Mandel, M., Wiesner, S., Yekutieli, Y., Shor, Y.
 #'   and Spiegelman, C. (2018). Dependence among randomly acquired

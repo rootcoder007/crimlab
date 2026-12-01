@@ -802,6 +802,7 @@ kalfl <- function(
 #'
 #'   Green, P. J. and Silverman, B. W. (1994). *Nonparametric Regression
 #'   and Generalized Linear Models*. Chapman and Hall, London.
+#'   \doi{10.1007/978-1-4899-4473-3}
 #'
 #'   Hutchinson, M. F. and de Hoog, F. R. (1985). Smoothing noisy data with
 #'   spline functions. *Numerische Mathematik*, 47(1), 99-106.

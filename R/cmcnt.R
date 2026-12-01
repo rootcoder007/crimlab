@@ -88,7 +88,7 @@
 #'   statistics. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
 #'   (eds.), *Handbook of Forensic Statistics*, chapter 16, section 16.4,
 #'   Figures 16.6-16.8. Chapman and Hall/CRC, Boca Raton. ISBN
-#'   978-1-138-29540-7.
+#'   978-1-138-29540-7. \doi{10.1201/9780367527709-16}
 #'
 #'   Song, J. (2013). Proposed NIST ballistics identification system (NBIS)
 #'   based on 3D topography measurements on correlation cells. *AFTE

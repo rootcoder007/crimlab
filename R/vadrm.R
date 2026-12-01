@@ -49,7 +49,7 @@
 #'   Lozano-Diez, A. (2020). Statistical models in forensic voice
 #'   comparison. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
 #'   (eds.), *Handbook of Forensic Statistics*, 451-497. Chapman and
-#'   Hall/CRC, Boca Raton. Section 20.2.3.
+#'   Hall/CRC, Boca Raton. Section 20.2.3. \doi{10.1201/9780367527709-20}
 #'
 #'   Mandasari, M. I., McLaren, M. and van Leeuwen, D. A. (2012). The
 #'   effect of noise on modern automatic speaker recognition systems. In

@@ -225,7 +225,7 @@
 #'
 #'   Ridgeway, G. (2009). *Cincinnati Police Department Traffic Stops:
 #'   Applying RAND's Framework to Analyze Racial Disparities*. RAND
-#'   Corporation, Santa Monica, CA.
+#'   Corporation, Santa Monica, CA. \doi{10.7249/mg914}
 #'
 #'   Pierson, E., Simoiu, C., Overgoor, J., Corbett-Davies, S., Jenson,
 #'   D., Shoemaker, A., Ramachandran, V., Barghouty, P., Phillips, C.,

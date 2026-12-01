@@ -102,19 +102,20 @@
 #'   Kaye, D. H. (2020). Frequentist methods for statistical inference. In
 #'   Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of
 #'   Forensic Statistics*, chapter 2, section 2.4, Tables 2.2 and 2.3.
-#'   Chapman and Hall/CRC, Boca Raton. \doi{10.1201/9780367527709}
+#'   Chapman and Hall/CRC, Boca Raton. \doi{10.1201/9780367527709-2}
 #'
 #'   Kaye, D. H. (2020). Forensic statistics in the courtroom. In the same
 #'   handbook, chapter 10, section 10.3.3, equation 10.1.
-#'   \doi{10.1201/9780367527709}
+#'   \doi{10.1201/9780367527709-10}
 #'
 #'   Neumann, C., Hendricks, J. and Ausdemore, M. (2020). Statistical
 #'   support for conclusions in fingerprint examinations. In the same
-#'   handbook, chapter 13, section 13.5. \doi{10.1201/9780367527709}
+#'   handbook, chapter 13, section 13.5. \doi{10.1201/9780367527709-13}
 #'
 #'   Simel, D. L., Samsa, G. P. and Matchar, D. B. (1991). Likelihood ratios
 #'   with confidence: sample size estimation for diagnostic test studies.
-#'   *Journal of Clinical Epidemiology*, 44, 763-770.
+#'   *Journal of Clinical Epidemiology*, 44(8), 763-770.
+#'   \doi{10.1016/0895-4356(91)90128-v}
 #' @seealso [smlci()], [lrfpp()].
 #' @examples
 #' # the latent print responses of Ulery et al. (2011), value for ID

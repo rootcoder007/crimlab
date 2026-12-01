@@ -77,7 +77,7 @@
 #'   named numbers `iop` and `value`; `boot` (with `nboot`): `stat`, `est`,
 #'   `se`, `lo`, `hi`, `p`; `n` (people per type), `ndrop`.
 #' @references Roemer, J. E. (1998). *Equality of Opportunity*. Cambridge,
-#'   MA: Harvard University Press.
+#'   MA: Harvard University Press. \doi{10.4159/9780674042872}
 #'
 #'   Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and
 #'   Machine Learning: Limitations and Opportunities*. MIT Press.

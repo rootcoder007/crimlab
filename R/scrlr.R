@@ -118,15 +118,16 @@
 #'   Lozano-Diez, A. (2020). Statistical models in forensic voice comparison.
 #'   In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.),
 #'   *Handbook of Forensic Statistics*, chapter 20, section 20.7. Chapman
-#'   and Hall/CRC, Boca Raton.
+#'   and Hall/CRC, Boca Raton. \doi{10.1201/9780367527709-20}
 #'
 #'   VanderPlas, S., Carriquiry, A., Hofmann, H., Hamby, J. and Tai, X. H.
 #'   (2020). An introduction to firearms examination for researchers in
 #'   statistics. In the same handbook, chapter 16, section 16.6.
+#'   \doi{10.1201/9780367527709-16}
 #'
 #'   Neumann, C., Hendricks, J. and Ausdemore, M. (2020). Statistical
 #'   support for conclusions in fingerprint examinations. In the same
-#'   handbook, chapter 13, section 13.4.2.
+#'   handbook, chapter 13, section 13.4.2. \doi{10.1201/9780367527709-13}
 #' @seealso [lrcal()], [cllr()], [lrperf()], [frstat()], [detcrv()].
 #' @examples
 #' set.seed(1)

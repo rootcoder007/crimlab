@@ -80,6 +80,7 @@
 #'   comparison. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
 #'   (eds.), *Handbook of Forensic Statistics*, 451-497. Chapman and
 #'   Hall/CRC, Boca Raton. Sections 20.2.1-20.2.2.
+#'   \doi{10.1201/9780367527709-20}
 #'
 #'   Davis, S. and Mermelstein, P. (1980). Comparison of parametric
 #'   representations for monosyllabic word recognition in continuously

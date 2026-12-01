@@ -255,7 +255,8 @@
 #'   Economists}, 7(3), 555-585. \doi{10.1086/707127}
 #'
 #'   Herrnstadt, E., Heyes, A., Muehlegger, E. and Saberian, S. (2019). Air
-#'   pollution as a cause of violent crime. Working paper. Published as
+#'   pollution as a cause of violent crime. Working paper (data from Los
+#'   Angeles). A different study by the same authors, with data from Chicago:
 #'   Herrnstadt, E., Heyes, A., Muehlegger, E. and Saberian, S. (2021). Air
 #'   pollution and criminal activity: microgeographic evidence from
 #'   Chicago. \emph{American Economic Journal: Applied Economics}, 13(4),
@@ -263,7 +264,7 @@
 #'
 #'   Briggs, G. A. (1973). \emph{Diffusion Estimation for Small Emissions}.
 #'   ATDL Contribution File No. 79. Oak Ridge, TN: Atmospheric Turbulence
-#'   and Diffusion Laboratory.
+#'   and Diffusion Laboratory. \doi{10.2172/5118833}
 #'
 #'   Briggs, G. A. (1975). Plume rise predictions. In D. A. Haugen (ed.),
 #'   \emph{Lectures on Air Pollution and Environmental Impact Analyses},

@@ -309,7 +309,7 @@
 #'   and `level`.
 #' @references
 #'   Cox, D. R. (1972). Regression models and life-tables. *Journal of
-#'   the Royal Statistical Society, Series B*, 34(2), 187-220.
+#'   the Royal Statistical Society, Series B*, 34(2), 187-202.
 #'   \doi{10.1111/j.2517-6161.1972.tb00899.x}
 #'
 #'   Breslow, N. (1974). Covariance analysis of censored survival data.

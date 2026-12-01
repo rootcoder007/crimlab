@@ -307,7 +307,7 @@ def cnftab(y: Any, pred: Any, grp: Any = None, loss: Any = None, base: Any = 1,
 
     Newcombe, R. G. (1998). Interval estimation for the difference between
     independent proportions: comparison of eleven methods. Statistics in
-    Medicine, 17(8), 873-890.
+    Medicine, 17(8), 873-890. doi:10.1002/(sici)1097-0258(19980430)17:8<873::aid-sim779>3.0.co;2-i
 
     Examples
     --------
@@ -1532,7 +1532,7 @@ def optbs(fit: Any, perf: Any, data: Any, nboot: int = 200, seed: Any = None) ->
     Harrell, F. E., Lee, K. L. and Mark, D. B. (1996). Multivariable
     prognostic models: issues in developing models, evaluating assumptions
     and adequacy, and measuring and reducing errors. Statistics in
-    Medicine, 15(4), 361-387.
+    Medicine, 15(4), 361-387. doi:10.1002/(sici)1097-0258(19960229)15:4<361::aid-sim168>3.0.co;2-4
 
     Examples
     --------

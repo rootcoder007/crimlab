@@ -56,6 +56,7 @@
 #'   Larsson, H. and Mallett, S. (2016). Prediction of violent reoffending
 #'   on release from prison: derivation and external validation of a
 #'   scalable tool. *The Lancet Psychiatry*, 3(6), 535-543.
+#'   \doi{10.1016/s2215-0366(16)00103-6}
 #' @seealso [optbs()], [lrncmp()], [rskslm()] for the analyses items 10b,
 #'   10d and 16 ask about.
 #' @examples

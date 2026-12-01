@@ -61,12 +61,13 @@
 #' @references
 #' Killick, R., Fearnhead, P. and Eckley, I. A. (2012). Optimal detection
 #' of changepoints with a linear computational cost. *Journal of the
-#' American Statistical Association* 107, 1590-1598.
+#' American Statistical Association* 107(500), 1590-1598.
 #' \doi{10.1080/01621459.2012.737745}
 #'
 #' Jackson, B., Scargle, J. D. et al. (2005). An algorithm for optimal
 #' partitioning of
-#' data on an interval. *IEEE Signal Processing Letters* 12, 105-108.
+#' data on an interval. *IEEE Signal Processing Letters* 12(2), 105-108.
+#' \doi{10.1109/lsp.2001.838216}
 #' @seealso [stpcp()] for a single change.
 #' @examples
 #' set.seed(1)

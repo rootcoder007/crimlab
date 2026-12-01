@@ -127,7 +127,8 @@
 #'   Economists}, 7(3), 555-585. \doi{10.1086/707127}
 #'
 #'   Herrnstadt, E., Heyes, A., Muehlegger, E. and Saberian, S. (2019). Air
-#'   pollution as a cause of violent crime. Working paper. Published as
+#'   pollution as a cause of violent crime. Working paper (data from Los
+#'   Angeles). A different study by the same authors, with data from Chicago:
 #'   Herrnstadt, E., Heyes, A., Muehlegger, E. and Saberian, S. (2021). Air
 #'   pollution and criminal activity: microgeographic evidence from
 #'   Chicago. \emph{American Economic Journal: Applied Economics}, 13(4),

@@ -603,7 +603,7 @@ summary.ppmlfe <- function(object, ...) object[["coef"]]
 #'
 #'   Singh, T. P. and Visaria, S. (2021). Up in the air: air pollution and
 #'   crime. Evidence from India. Working paper, Hong Kong University of
-#'   Science and Technology.
+#'   Science and Technology. \doi{10.31235/osf.io/hs4xj}
 #'
 #'   Wesselbaum, D. (2022). Violent crimes and homicide in New York City:
 #'   the role of weather and pollution. *Journal of Forensic and Legal
@@ -1513,7 +1513,7 @@ summary.expgmm <- function(object, ...) object[["coef"]]
 #'
 #'   Singh, T. P. and Visaria, S. (2021). Up in the air: air pollution and
 #'   crime. Evidence from India. Working paper, Hong Kong University of
-#'   Science and Technology.
+#'   Science and Technology. \doi{10.31235/osf.io/hs4xj}
 #' @seealso [ivfe()], [ppmlcf()], [invsn()], [dwnexp()]
 #' @examples
 #' windiv(c(10, 100, 200, 300))

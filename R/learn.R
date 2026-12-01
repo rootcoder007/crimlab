@@ -271,6 +271,7 @@ enpath <- function(x, y, fam = "gaussian", alpha = 1, lambda = NULL,
 #'   statistical approaches to eyewitness evidence. In Banks, D., Kafadar, K.,
 #'   Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*,
 #'   chapter 21. Chapman and Hall/CRC, Boca Raton.
+#'   \doi{10.1201/9780367527709-21}
 #'
 #'   Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine
 #'   Learning: Limitations and Opportunities*. MIT Press.

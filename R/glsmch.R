@@ -153,11 +153,11 @@
 #'   Pan, K., Chen, J. and Kafadar, K. (2020). Forensic glass evidence. In
 #'   Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook
 #'   of Forensic Statistics*, 411-442. Chapman and Hall/CRC, Boca Raton.
-#'   Table 18.1 and sections 18.3-18.4.
+#'   Table 18.1 and sections 18.3-18.4. \doi{10.1201/9780367527709-18}
 #'
 #'   Pan, K. and Kafadar, K. (2018). Statistical modeling and analysis of
 #'   trace element concentrations in forensic glass evidence. *Annals of
-#'   Applied Statistics*, 12(2), 788-814. \doi{10.1214/18-AOAS1187}
+#'   Applied Statistics*, 12(2), 788-814. \doi{10.1214/18-AOAS1180}
 #'
 #'   Hotelling, H. (1931). The generalization of Student's ratio. *Annals
 #'   of Mathematical Statistics*, 2(3), 360-378.

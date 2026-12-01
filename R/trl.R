@@ -171,6 +171,7 @@
 #'   `exact`); and `dist`, the statistic under each assignment used.
 #' @references
 #'   Fisher, R. A. (1935). *The Design of Experiments*. Oliver and Boyd.
+#'   \doi{10.2134/agronj1935.00021962002700120010x}
 #'
 #'   Pitman, E. J. G. (1937). Significance tests which may be applied to
 #'   samples from any populations. *Supplement to the Journal of the Royal

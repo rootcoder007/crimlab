@@ -108,7 +108,7 @@
 #'   Lozano-Diez, A. (2020). Statistical models in forensic voice
 #'   comparison. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
 #'   (eds.), *Handbook of Forensic Statistics*, 451-497. Chapman and
-#'   Hall/CRC, Boca Raton. Section 20.4.
+#'   Hall/CRC, Boca Raton. Section 20.4. \doi{10.1201/9780367527709-20}
 #'
 #'   Reynolds, D. A., Quatieri, T. F. and Dunn, R. B. (2000). Speaker
 #'   verification using adapted Gaussian mixture models. *Digital Signal
@@ -116,7 +116,7 @@
 #'
 #'   Dempster, A. P., Laird, N. M. and Rubin, D. B. (1977). Maximum
 #'   likelihood from incomplete data via the EM algorithm. *Journal of the
-#'   Royal Statistical Society, Series B*, 39(1), 1-38.
+#'   Royal Statistical Society, Series B*, 39(1), 1-22.
 #'   \doi{10.1111/j.2517-6161.1977.tb01600.x}
 #' @seealso [lrcal()], [cllr()], [tlvlr()]
 #' @examples

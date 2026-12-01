@@ -548,7 +548,7 @@ ncvjn <- function(
 #'
 #'   Rust, K. F. and Rao, J. N. K. (1996). Variance estimation for complex
 #'   surveys using replication techniques. *Statistical Methods in Medical
-#'   Research*, 5(3), 283-310.
+#'   Research*, 5(3), 283-310. \doi{10.1177/096228029600500305}
 #'
 #'   Berg, E. and Tapp, S. N. (2024). *A New Measure of Prevalence for the
 #'   National Crime Victimization Survey*. NCJ 307554. Bureau of Justice
@@ -557,6 +557,7 @@ ncvjn <- function(
 #'   Berzofsky, M., Zimmer, S. and Krebs, C. (2024). *National Crime
 #'   Victimization Survey: Prevalence Estimation Methods*. NCJ 308745. RTI
 #'   International, for the Bureau of Justice Statistics, Washington, DC.
+#'   \doi{10.21428/cb6ab371.8c56e13f}
 #'
 #'   Bureau of Justice Statistics (2017). *National Crime Victimization
 #'   Survey, 2016: Technical Documentation*. NCJ 251442. Washington, DC.

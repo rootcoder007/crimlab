@@ -61,7 +61,7 @@
 #' ISBN 9781118943526. Section 5.2 (open Jackson networks, equation
 #' 5.10b, Example 5.2).
 #'
-#' Jackson, J. R. (1957). Networks of waiting lines. *Operations
+#' Jackson, J. R. (195(4)7). Networks of waiting lines. *Operations
 #' Research* 5, 518-521. \doi{10.1287/opre.5.4.518}
 #' @seealso [bdq()], [mgq()].
 #' @examples

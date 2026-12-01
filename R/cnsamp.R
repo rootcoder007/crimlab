@@ -130,10 +130,10 @@
 #'   Taroni, F., Bozza, S. and Biedermann, A. (2020). Decision theory. In
 #'   Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook
 #'   of Forensic Statistics*, 103-130. Chapman and Hall/CRC, Boca Raton.
-#'   Section 5.3.2.3. \doi{10.1201/9780367527709}
+#'   Section 5.3.2.3. \doi{10.1201/9780367527709-5}
 #'
 #'   Aitken, C. G. G. (1999). Sampling: how big a sample? *Journal of
-#'   Forensic Sciences*, 44(4), 750-760.
+#'   Forensic Sciences*, 44(4), 750-760. \doi{10.1520/jfs14549j}
 #' @seealso [lrpost()], [smlci()]
 #' @examples
 #' cnsamp(0, 0, loss = c(1e5, 1e5))

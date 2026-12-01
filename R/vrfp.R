@@ -134,7 +134,7 @@
 #'   \code{"ERROR:"} and the message for an error report).
 #'   \code{print()} writes that text and returns \code{x} invisibly.
 #' @references
-#'   Levin, M. L. (1953). The occurrence of lung cancer in man. *Acta Unio
+#'   Levin, M. L. (19(3)53). The occurrence of lung cancer in man. *Acta Unio
 #'   Internationalis Contra Cancrum*, 9, 531-541.
 #'
 #'   World Health Organization (2021). *WHO global air quality guidelines:

@@ -92,8 +92,9 @@
 #'
 #' Reproduces Gibbons and Chakraborti (2011) Example 3.2.1 (R = 6, n1 =
 #' 4, n2 = 6: exact P(R >= 6) = 0.5952, P(R = 6) = 0.2857, mean 5.8, sd
-#' 1.424, normal 0.5835) and the left tail of Example 3.4.1 (13 annual
-#' counts, R = 2 runs up and down, P(R <= 4) = 0.0026).
+#' 1.424, normal 0.5835) and Example 3.4.1, p. 94 (13 annual counts,
+#' R = 2 runs up and down; the book's left-tail critical value at the 0.01
+#' level is R = 4, exact level P(R <= 4) = 0.0026, so R = 2 rejects).
 #'
 #' Errors: `x` not numbers, text, a factor or TRUE and FALSE; missing
 #' values without `narm`; `thr` not one finite number, or given for `"ud"`
@@ -131,7 +132,7 @@
 #'
 #'   Levene, H. and Wolfowitz, J. (1944). The covariance matrix of runs up
 #'   and down. *The Annals of Mathematical Statistics*, 15(1), 58-69.
-#'   \doi{10.1214/aoms/1177731315}
+#'   \doi{10.1214/aoms/1177731314}
 #' @seealso [rndtst()] for a randomisation test of two groups;
 #'   [stpcp()] for change points in a series.
 #' @examples

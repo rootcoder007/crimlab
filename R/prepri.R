@@ -62,11 +62,11 @@
 #' ISBN 9781118943526. Section 4.4.3 (preemptive priorities).
 #'
 #' Avi-Itzhak, B. and Naor, P. (1963). Some queuing problems with the
-#' service station subject to breakdown. *Operations Research* 11,
+#' service station subject to breakdown. *Operations Research* 11(3),
 #' 303-320. \doi{10.1287/opre.11.3.303}
 #'
 #' White, H. and Christie, L. S. (1958). Queuing with preemptive
-#' priorities or with breakdown. *Operations Research* 6, 79-95.
+#' priorities or with breakdown. *Operations Research* 6(1), 79-95.
 #' \doi{10.1287/opre.6.1.79}
 #' @seealso [erlpri()], [mgq()].
 #' @examples

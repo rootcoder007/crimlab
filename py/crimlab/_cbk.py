@@ -382,7 +382,7 @@ def abcbf(obs: Any, sim0: Any, sim1: Any, n: Any = 1e4, q: Any = 0.01, tol: Any 
     Neumann, C., Hendricks, J. and Ausdemore, M. (2020). Statistical
     support for conclusions in fingerprint examinations. In Banks, D.,
     Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), Handbook of Forensic
-    Statistics, 277-324. Chapman and Hall/CRC.
+    Statistics, 277-324. Chapman and Hall/CRC. doi:10.1201/9780367527709-13
 
     Examples
     --------

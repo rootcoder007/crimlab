@@ -62,16 +62,16 @@
 #'   has a forecast); `type`, `a`, `b`.
 #' @references
 #' Croston, J. D. (1972). Forecasting and stock control for intermittent
-#' demands. *Operational Research Quarterly* 23, 289-303.
+#' demands. *Operational Research Quarterly* 23(3), 289-303.
 #' \doi{10.1057/jors.1972.50}
 #'
 #' Syntetos, A. A. and Boylan, J. E. (2005). The accuracy of intermittent
-#' demand estimates. *International Journal of Forecasting* 21, 303-314.
+#' demand estimates. *International Journal of Forecasting* 21(2), 303-314.
 #' \doi{10.1016/j.ijforecast.2004.10.001}
 #'
 #' Teunter, R. H., Syntetos, A. A. and Babai, M. Z. (2011). Intermittent
 #' demand: linking forecasting to inventory obsolescence. *European
-#' Journal of Operational Research* 214, 606-615.
+#' Journal of Operational Research* 214(3), 606-615.
 #' \doi{10.1016/j.ejor.2011.05.018}
 #' @seealso [fcacc()] and [fcroll()] to score the forecasts.
 #' @examples

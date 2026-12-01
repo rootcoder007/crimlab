@@ -92,6 +92,7 @@
 #'   new statistical approaches to eyewitness evidence. In Banks, D.,
 #'   Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
 #'   Statistics*, 499-539. Chapman and Hall/CRC, Boca Raton. Section 21.4.
+#'   \doi{10.1201/9780367527709-21}
 #'
 #'   Reitsma, J. B., Glas, A. S., Rutjes, A. W. S., Scholten, R. J. P. M.,
 #'   Bossuyt, P. M. and Zwinderman, A. H. (2005). Bivariate analysis of

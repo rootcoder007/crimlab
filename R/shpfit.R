@@ -113,7 +113,8 @@
 #' (degrees, anticlockwise, \eqn{[0, 360)}{[0, 360)}) is `NA` then and for
 #' \eqn{m \ne 2}{m != 2}. The centre is reported both in the transformed
 #' space (`x`) and in the coordinates of `z` (`center`, \eqn{T W^{-1}
-#' x}{T W^-1 x}).
+#' x}{T W^-1 x}). Reproduces Van Deun and Groenen (2005), Table 2 (the
+#' nine points of their Table 1: minimum variance 0.19883320109211).
 #' @return A list of class `shpfit`: `center`, `x`, `radius` (\eqn{R}{R}),
 #'   `loss` (\eqn{L}{L}), `var`, `svar`, `d` (the distances), `w`, `T`,
 #'   `angle`, `p`, `iter` and `conv`.
@@ -123,16 +124,13 @@
 #'   \doi{10.1287/opre.1050.0253}
 #'
 #'   Drezner, Z., Steiner, S. and Wesolowsky, G. O. (2002). On the circle
-#'   closest to a set of points. *Computers and Operations Research*, 29,
-#'   637-650.
+#'   closest to a set of points. *Computers and Operations Research*, 29(6),
+#'   637-650. \doi{10.1016/s0305-0548(99)00105-7}
 #'
 #'   Groenen, P. J. F., Heiser, W. J. and Meulman, J. J. (1999). Global
 #'   optimization in least-squares multidimensional scaling by distance
 #'   smoothing. *Journal of Classification*, 16(2), 225-254.
 #'   \doi{10.1007/s003579900055}
-#'
-#'   Reproduces Van Deun and Groenen (2005), Table 2 (the nine points of
-#'   their Table 1: minimum variance 0.19883320109211).
 #' @examples
 #' z <- cbind(c(-9, -11, 2, -1, 4, 9, 7, 7, 10),
 #'            c(2, -1, 10, -10, 9, -5, 7, -7, 1))

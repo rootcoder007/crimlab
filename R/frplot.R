@@ -44,7 +44,7 @@
 #'   *Handbook of Forensic Statistics*. Chapman and Hall/CRC, Boca Raton.
 #'   ISBN 978-1-138-29540-7. Chapters 5 (Taroni, Bozza and Biedermann), 8
 #'   (Dawid and Mortera), 18 (Pan, Chen and Kafadar) and 19 (Pigoli, Hall
-#'   and Aston).
+#'   and Aston). \doi{10.1201/9780367527709}
 #' @seealso [glsmch()], [adhpmi()], [lrdec()], [bnet()].
 #' @examples
 #' op <- par(no.readonly = TRUE)

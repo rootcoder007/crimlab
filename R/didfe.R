@@ -195,7 +195,7 @@
 #'   \doi{10.1016/S0304-4076(98)00033-5}
 #'
 #'   Allison, P. D. and Waterman, R. P. (2002). Fixed-effects negative
-#'   binomial regression models. *Sociological Methodology*, 32, 247-265.
+#'   binomial regression models. *Sociological Methodology*, 32(1), 247-265.
 #'   \doi{10.1111/1467-9531.00117}
 #'
 #'   Daw, J. R. and Hatfield, L. A. (2018). Matching and regression to the

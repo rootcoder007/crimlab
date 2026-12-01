@@ -89,7 +89,7 @@
 #'   inference. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
 #'   (eds.), *Handbook of Forensic Statistics*, chapter 3, sections 3.2.1
 #'   and 3.2.2, Figures 3.1 and 3.2. Chapman and Hall/CRC, Boca Raton.
-#'   ISBN 978-1-138-29540-7.
+#'   ISBN 978-1-138-29540-7. \doi{10.1201/9780367527709-3}
 #'
 #'   Gelman, A., Carlin, J. B., Stern, H. S., Dunson, D. B., Vehtari, A.
 #'   and Rubin, D. B. (2013). *Bayesian Data Analysis*, 3rd ed., chapter 2.

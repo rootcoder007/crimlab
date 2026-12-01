@@ -103,7 +103,7 @@
 #'   (2020). An introduction to firearms examination for researchers in
 #'   statistics. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
 #'   (eds.), *Handbook of Forensic Statistics*, 365-390. Chapman and
-#'   Hall/CRC, Boca Raton. Section 16.5.1.
+#'   Hall/CRC, Boca Raton. Section 16.5.1. \doi{10.1201/9780367527709-16}
 #'
 #'   Hare, E., Hofmann, H. and Carriquiry, A. (2017). Automatic matching of
 #'   bullet land impressions. *Annals of Applied Statistics*, 11(4),
