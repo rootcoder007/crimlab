@@ -49,10 +49,7 @@ for f in ["README.md", "NEWS.md"] + glob.glob("vignettes/*.Rmd"):
         open(f, "w", encoding="utf-8").write(t)
 PY
 python3 "$src/dev/cran_merge_vignettes.py"
-# byte-compiled, as rmoriebricklayer's CRAN copy is: with 143k lines of R
-# this keeps CRAN's Windows check inside its ten minutes
-# byte-compiled, as the CRAN copy of rmoriebricklayer is: it keeps the
-# Windows check of CRAN inside its ten minutes
+# the CRAN copy is byte-compiled
 sed -i '/^ByteCompile:/d' DESCRIPTION
 printf 'ByteCompile: yes\n' >> DESCRIPTION
 cd "$out"
