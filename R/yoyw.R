@@ -9,9 +9,9 @@
 
 #' Label the periods of a change table without changing them
 #'
-#' A period's value and its name are not the same thing: a fiscal year
-#' keyed by the year it ends (2023 for the year that runs from 2022
-#' into 2023) printed as "2023" names a calendar year the row is not about.
+#' A fiscal year keyed by the year it ends (2023 for the year that runs
+#' from 2022 into 2023) and printed as "2023" names a calendar year the row
+#' is not about.
 #' `yoylbl()` adds a column `perlbl` that the writers show in place of the
 #' period; the comparison still runs on the value, so relabelling cannot
 #' change an answer. `fylbl()` names a fiscal year by the years it spans.
@@ -216,9 +216,9 @@ print.yoysmry <- function(x, ...) {
 #' reading, with the values rounded for display and Markdown's own
 #' characters escaped.
 #'
-#' The delimited and JSON writers change no value: `digits`, when given,
-#' rounds the percentage columns (`pctchg`, `ppchg`, `pctlo`, `pctup`) and
-#' nothing else, and only when asked.
+#' The delimited and JSON writers change no value unless `digits` is
+#' given; it rounds the percentage columns (`pctchg`, `ppchg`, `pctlo`,
+#' `pctup`) and nothing else.
 #'
 #' @param x A change table ([yoypx()]); `yoycsv()`, `yoytsv()` and
 #'   `yoyjs()` take any data frame.

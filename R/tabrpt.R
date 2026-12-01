@@ -1,13 +1,13 @@
 #' One call on a published table: check, change, rates and trend
 #'
-#' The questions asked of a table an agency publishes are nearly always
-#' the same: are its categories sound, what changed from one period to
+#' `tabrpt()` answers, in one call on a table in long form (one row per
+#' period and group), the usual questions about a table an agency
+#' publishes: are its categories sound, what changed from one period to
 #' the next and how sure can one be, what are the rates where there is a
-#' population, and does a short series trend. `tabrpt()` answers them in
-#' one call on a table in long form (one row per period and group), with
-#' the steps a reviewer needs and that are easy to forget on a deadline:
-#' exact intervals and p-values adjusted over every comparison, and the
-#' envelope that rounding in the release allows.
+#' population, and does a short series trend. It includes the steps a
+#' reviewer needs and that are easy to forget on a deadline: exact
+#' intervals, p-values adjusted over every comparison, and the envelope
+#' that rounding in the release allows.
 #'
 #' The steps: [catchk()] on the group columns (with `by`); [yoypx()] on
 #' the counts by period within each group, with `rnd`, `kind`, `level`,
@@ -61,8 +61,10 @@
 #' @param value The column of the counts: one name.
 #' @param prd The column of the periods (numbers: a year, a month index):
 #'   one name.
-#' @param by `NULL` (default), or the columns of the groups: names.
-#' @param pop `NULL` (default), or the column of the populations: one name.
+#' @param by `NULL` (default; one group, `"all"`), or the columns of the
+#'   groups: names.
+#' @param pop `NULL` (default; no rates), or the column of the
+#'   populations: one name.
 #' @param rnd `NULL` (default: the counts are exact), or the rounding base
 #'   of the published counts.
 #' @inheritParams pbbnd

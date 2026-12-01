@@ -40,8 +40,8 @@
 #'   its elements fill the arguments by name.
 #' @param x The values to carry: finite numbers, one per record.
 #' @param unit The source area of each record: labels (as in `from`).
-#' @param w `NULL` (every link weight 1), or the share of each link: numbers
-#'   from 0.
+#' @param w `NULL` (default; every link weight 1), or the share of each
+#'   link: numbers from 0.
 #' @return A list: `tab`, a data frame with one row per target (`to`,
 #'   `value`); `map`, one row per source (`from`; `to`, the target of its
 #'   largest share, the first of ties; `share`, that share; `wsum`, the sum

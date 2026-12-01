@@ -37,14 +37,11 @@
 #' An unknown is `below_lod` when \eqn{\hat x <}{conc <} LOD, `below_loq`
 #' when below LOQ, and `quantifiable` otherwise.
 #'
-#' With weights, \eqn{s} itself is in units of the response only where
-#' \eqn{w = 1}, which is why the limits use \eqn{\sigma_0}{s0}, the
-#' response standard deviation the weighted model gives at the lowest
-#' calibrator; the limits then scale with the unit of `conc` under every
-#' weighting. They rest on the weighted model's variance function being
-#' right near the low end. A concentration read off the line is an estimate with
-#' its own
-#' error; a flag is a screen to be confirmed by the laboratory.
+#' With weights, \eqn{s} is in units of the response only where
+#' \eqn{w = 1}; that is why the limits use \eqn{\sigma_0}{s0}. They rest on the
+#' weighted model's variance function being right near the low end. A
+#' concentration read off the line is an estimate with its own error; a flag is
+#' a screen to be confirmed by the laboratory.
 #'
 #' Errors: fewer than three calibrators; `conc` not positive, `resp` not
 #' finite or of another length; weights not positive; `k` not two
@@ -70,7 +67,8 @@
 #' @param resp The response of each calibrator: finite numbers.
 #' @param w The weights: `"1/x^2"`, `"1/x"`, `"none"`, or positive numbers,
 #'   one per calibrator (default `"1/x^2"`).
-#' @param unk `NULL`, or the responses of unknown samples: numbers or `NA`.
+#' @param unk `NULL` (default; no unknowns), or the responses of unknown
+#'   samples: numbers or `NA`.
 #' @param k The multipliers of the limits of detection and quantitation:
 #'   two positive numbers (default `c(3.3, 10)`).
 #' @return A list: `fit`, a named vector (`int` and `slope` of the line,
@@ -225,7 +223,7 @@ pmrrat <- function(cen, per, cut = c(1, 2)) {
 #' @param prop,but The n-propanol and n-butanol concentrations: numbers or
 #'   `NA` (not measured), one per case or one for all (default 0 each).
 #' @param etg The ethyl glucuronide concentration: numbers or `NA` (not
-#'   measured), one per case or one for all.
+#'   measured), one per case or one for all (default `NA`).
 #' @param thr The level a higher alcohol must exceed: one number from 0
 #'   (default 0).
 #' @return A data frame with one row per case: `eth`, `prop`, `but`, `etg`,
