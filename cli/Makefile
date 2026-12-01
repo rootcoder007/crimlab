@@ -77,15 +77,19 @@ endif
 
 all: crimlab libcrimlab.a $(SO)
 
+# Every header and .inc file an object reads, as the compiler lists it
+# (-MMD -MP: build/*.d), so a change to any of them rebuilds the object.
+-include $(wildcard $(B)/*.d)
+
 $(B)/%.o: ../src/%.cpp ../src/*.h | $(B)
-	$(CXX) $(WARN) $(CPPFLAGS) $(CXXFLAGS) -fPIC -c $< -o $@
+	$(CXX) $(WARN) $(CPPFLAGS) $(CXXFLAGS) -fPIC -MMD -MP -c $< -o $@
 
 # The JSON layer is one large file, the costliest to compile by far. JOPT
 # is added to its flags alone, after the others: packaging/rpm lowers its
 # optimisation and its debug information on riscv64, where the builders
 # are emulated. The kernels keep the flags they are given.
 $(B)/jrun.o: jrun.cpp jrun.h jweb.h ../src/json.h $(wildcard j*.inc) thm.inc pre.inc ../src/crimlab.h ../src/csvrd.h ../DESCRIPTION | $(B)
-	$(CXX) $(WARN) $(CPPFLAGS) $(CXXFLAGS) $(JOPT) -fPIC -I../src -c $< -o $@
+	$(CXX) $(WARN) $(CPPFLAGS) $(CXXFLAGS) $(JOPT) -fPIC -I../src -MMD -MP -c $< -o $@
 
 # A statically linked program cannot load a shared library (with glibc it
 # stops at dlopen): --update then asks through the curl program alone.
@@ -109,10 +113,10 @@ ifneq ($(findstring mingw,$(MACH))$(findstring windows,$(MACH)),)
 WEBLIB += $(if $(WEBDEF),-lws2_32)
 endif
 $(B)/web.o: web.cpp jrun.h ../src/json.h | $(B)
-	$(CXX) $(WARN) $(CPPFLAGS) $(CXXFLAGS) $(WEBDEF) $(UPDDEF) -fPIC -I../src -c $< -o $@
+	$(CXX) $(WARN) $(CPPFLAGS) $(CXXFLAGS) $(WEBDEF) $(UPDDEF) -fPIC -I../src -MMD -MP -c $< -o $@
 
 $(B)/main.o: main.cpp fdoc.h jrun.h ../src/json.h ../src/crimlab.h ../DESCRIPTION | $(B)
-	$(CXX) $(WARN) $(CPPFLAGS) $(CXXFLAGS) $(UPDDEF) -I../src -DCLAB_VER='"$(VER)"' -c $< -o $@
+	$(CXX) $(WARN) $(CPPFLAGS) $(CXXFLAGS) $(UPDDEF) -I../src -DCLAB_VER='"$(VER)"' -MMD -MP -c $< -o $@
 
 # the proof table of the R binding
 thm.inc: ../src/bind.cpp thm.sh
