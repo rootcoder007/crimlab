@@ -95,6 +95,7 @@ mlpfit:pred	1e-3	0	finish bfgs: as mlpfit:fit
 mlpfit:wts	1e-3	0	finish bfgs: weights 1.6e-4 relative at most (libm 1 ulp low)
 mlpfit:value	1e-10	0	finish bfgs: the objective is flat at the stopping point, 4.4e-11 relative at most (libm 1 ulp low)
 mlpfit:iter	0	10	the iteration count of BFGS follows its path, one more or fewer with a libm 1 ulp low: compared as a range of 10, not exactly
+svmfit:iter	0	10	the iteration count of the SMO decomposition follows its path, which the last digits of exp() in the radial kernel move: 294 with FreeBSD libm against 296 on glibc; compared as a range of 10, not exactly
 mlpfit:fit	1e-11	0	finish newton: the stationary point to rounding, fitted values 3e-12 relative at most over the builds measured (as BFGS where it is not applied, a fit stopped by maxit)	"finish":"newton"
 mlpfit:pred	1e-11	0	finish newton: as mlpfit:fit	"finish":"newton"
 mlpfit:wts	1e-13	0	finish newton: weights 7.9e-14 relative at most over the builds measured	"finish":"newton"
