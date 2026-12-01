@@ -93,7 +93,7 @@ bool ydone(Ctx &c, const std::string &txt, const std::string &f, Val &out) {
     out = vstr(txt);
     return true;
   }
-  std::FILE *h = std::fopen(f.c_str(), "wb");
+  std::FILE *h = wfopen(f.c_str());
   if (h == nullptr) return c.fail("cannot open file '%s'.", f.c_str());
   const bool ok = std::fwrite(txt.data(), 1, txt.size(), h) == txt.size();
   if (std::fclose(h) != 0 || !ok) return c.fail("cannot write file '%s'.", f.c_str());

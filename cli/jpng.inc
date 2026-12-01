@@ -56,7 +56,7 @@ inline bool emit(Ctx &c, const std::string &s, double sc, double dpi,
   if (f.empty()) {
     put(out, "png", vstr(b64(png)));
   } else {
-    std::FILE *h = std::fopen(f.c_str(), "wb");
+    std::FILE *h = wfopen(f.c_str());
     if (h == nullptr) return c.fail("cannot open file '%s'.", f.c_str());
     const bool ok = std::fwrite(png.data(), 1, png.size(), h) == png.size();
     if (std::fclose(h) != 0 || !ok)

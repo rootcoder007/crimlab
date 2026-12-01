@@ -31,6 +31,7 @@
 #include <vector>
 
 #include "jrun.h"
+#include "jweb.h"
 #include "json.h"
 
 #ifdef _WIN32
@@ -571,7 +572,7 @@ Val fetch(const Val &q) {
     parse(url, u);
     r = Ans();
     if (dv.t == Val::STR) {
-      o.dest = std::fopen(dv.s.c_str(), "wb");
+      o.dest = wfopen(dv.s.c_str());
       if (o.dest == nullptr) {
         r.err = "cannot open destfile '" + dv.s + "'";
         break;
@@ -644,7 +645,7 @@ Val saved(const Val &q, const char *path) {
   std::fclose(f);
   const Val &dv = el(q, "dest");
   if (dv.t == Val::STR) {
-    std::FILE *o = std::fopen(dv.s.c_str(), "wb");
+    std::FILE *o = wfopen(dv.s.c_str());
     if (o == nullptr || std::fwrite(b.data(), 1, b.size(), o) != b.size()) {
       if (o != nullptr) std::fclose(o);
       put(a, "err", vs("cannot open destfile '" + dv.s + "'"));
