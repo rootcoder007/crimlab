@@ -17,7 +17,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: pkgs-${{ github.sha }}
+  group: pkgs-${{ github.run_id }}
   cancel-in-progress: false
 
 permissions:

@@ -14,7 +14,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: pkgcheck-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  group: pkgcheck-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
