@@ -12,6 +12,37 @@
   stop(fn, ": ", do.call(sprintf, c(list(fmt), a)), ".", call. = FALSE)
 }
 
+#' As .ckstop(), for a download that failed: the error has class `clnet`,
+#'   which .soft() turns into a message.
+#' @noRd
+.netstop <- function(fn, fmt, ...) {
+  a <- lapply(list(...), .u8)
+  m <- paste0(fn, ": ", do.call(sprintf, c(list(fmt), a)), ".")
+  stop(structure(class = c("clnet", "error", "condition"),
+                 list(message = m, call = NULL)))
+}
+
+#' The value of expr, run by a function that reads from the internet; a
+#'   download that failed (an error of class `clnet`) gives its reason as a
+#'   message and an invisible NULL instead of an error, as CRAN asks of
+#'   packages whose resources may be unavailable. Only the outermost call
+#'   catches: a function that calls another (otpyr() calls odtab()) sees
+#'   the error and gives the one message.
+#' @noRd
+.soft <- function(expr) {
+  if (.clnet$on) {
+    return(expr)
+  }
+  .clnet$on <- TRUE
+  on.exit(.clnet$on <- FALSE)
+  tryCatch(expr, clnet = function(e) {
+    message(conditionMessage(e))
+    invisible(NULL)
+  })
+}
+.clnet <- new.env(parent = emptyenv())
+.clnet$on <- FALSE
+
 #' Text with every byte that is not valid in its encoding written as <xx>
 #' (anything that is not text as it is).
 #' @noRd
@@ -172,7 +203,12 @@ message <- function(..., domain = NULL, appendLF = TRUE) {
     expr,
     error = function(e) {
       m <- re(conditionMessage(e))
-      if (!identical(m, conditionMessage(e))) stop(m, call. = FALSE)
+      # the condition itself, so that its class (clnet) is kept
+      if (!identical(m, conditionMessage(e))) {
+        e$message <- m
+        e$call <- NULL
+        stop(e)
+      }
     },
     warning = function(w) {
       m <- re(conditionMessage(w))

@@ -9,6 +9,16 @@ errs <- function(f, cases) {
   }
 }
 
+# A download that failed, table-driven as errs(): no error but a message,
+# in f's name, and an invisible NULL.
+softs <- function(f, cases) {
+  for (a in cases) {
+    m <- expect_message(r <- do.call(f, a[-1L]), a[[1L]], info = f)
+    expect_match(conditionMessage(m), paste0("^", f, ": "), info = f)
+    expect_null(r)
+  }
+}
+
 # Reference values from other packages, stored with the tests: the list
 # written to ref/<name>.txt by dev/ref/<name>.R, whose first lines name
 # the packages, versions and platform that computed it. With CLAB_REF set

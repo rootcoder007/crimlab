@@ -88,6 +88,8 @@
 #'   The counts describe records, not people: a high volatility or
 #'   complexity is a feature of how placements were recorded in a year,
 #'   not a finding about the person behind an identifier.
+#'   Without the internet, or when the publisher does not answer, a
+#'   message saying why and an invisible `NULL` (no error).
 #' @inherit plcvol references
 #' @examples
 #' d <- data.frame(
@@ -109,7 +111,7 @@ otpyr <- function(
   ord = "region",
   keep = c("100", "010", "110", "011", "111", "000"),
   base = getOption("crimlab.data", "https://data.crimlab.dev")
-) {
+) .soft({
   fn <- "otpyr"
   d <- .otin(x, .otcn(cols, fn), base, fn)
   ok <- .otok(d, years, fn)
@@ -140,7 +142,7 @@ otpyr <- function(
     drop = sum(!ok),
     ord = ord
   )
-}
+})
 
 #' @export
 print.otpyr <- function(x, ...) {

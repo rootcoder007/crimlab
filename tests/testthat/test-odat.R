@@ -16,7 +16,7 @@ test_that("odtab() loads a table as served and keeps it in the cache", {
     served <- file.path(d, "db1", "t1.csv.gz")
     file.rename(served, paste0(served, ".bak"))
     expect_identical(odtab("db1/t1"), x)
-    errs("odtab", list(
+    softs("odtab", list(
       list("could not be downloaded", "db1/t1", refresh = TRUE)
     ))
     expect_identical(getOption("timeout"), to)
@@ -66,7 +66,9 @@ test_that("odtab() refuses in its own name", {
       list("`key` must be a single table key", 1),
       list("`key` must be a single table key", c("db1/t1", "db1/t2")),
       list("`refresh` must be TRUE or FALSE", "db1/t1", refresh = NA),
-      list("`base` must be one", "db1/t1", base = "data.example"),
+      list("`base` must be one", "db1/t1", base = "data.example")
+    ))
+    softs("odtab", list(
       list("manifest could not be downloaded", "db1/t1",
            base = odurl(file.path(d, "none")))
     ))
@@ -102,8 +104,8 @@ test_that("odls() lists the manifest's tables", {
       l$columns,
       list(c("Case_ID", "offence type", "year"), character(0))
     )
-    errs("odls", list(
-      list("`base` must be one", base = NA),
+    errs("odls", list(list("`base` must be one", base = NA)))
+    softs("odls", list(
       list("manifest could not be downloaded",
            base = odurl(file.path(d, "none")))
     ))
@@ -179,7 +181,7 @@ test_that("a failed download is told in words", {
                "could not be downloaded from https://data.example \\(could")
   expect_match(w(""), "\\(no reason given\\)")
   local_mocked_bindings(download.file = function(...) 1L, .package = "utils")
-  errs("odls", list(list("no reason given", base = "https://data.example")))
+  softs("odls", list(list("no reason given", base = "https://data.example")))
 })
 
 test_that("a file that changed, with a manifest that lists no SHA-256 now", {
@@ -380,4 +382,25 @@ test_that("escapes of one to four bytes, and a comma that ends the file", {
   r <- .Call(C_clab_r_csv, charToRaw("a,b\n1,"))
   expect_identical(r[[2L]], c("a", "b"))
   expect_identical(r[[3L]], list("1", NA_character_))
+})
+
+test_that("a download that fails gives a message and NULL, not an error", {
+  # .invalid never resolves (RFC 6761): no host, so no second attempt
+  b <- "https://crimlab.invalid"
+  expect_message(r <- odls(base = b), "^odls: ")
+  expect_null(r)
+  # otpyr() reads its key through odtab(): one message, in otpyr's name
+  m <- character()
+  r <- withCallingHandlers(
+    otpyr("db/t", base = b),
+    message = function(e) {
+      m <<- c(m, conditionMessage(e))
+      invokeRestart("muffleMessage")
+    }
+  )
+  expect_null(r)
+  expect_length(m, 1L)
+  expect_match(m, "^otpyr: ")
+  # a refusal of the arguments is still an error
+  expect_error(odls(base = "ftp://x"), "^odls: `base`")
 })

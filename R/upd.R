@@ -24,7 +24,7 @@
 #'   could not be reached) and `newer` (logical, `TRUE` when `latest` is
 #'   above `current`; `FALSE` when `latest` is `NA`). One line is printed.
 #' @examples
-#' \dontrun{
+#' \donttest{
 #' # needs the internet
 #' updchk()
 #' }
