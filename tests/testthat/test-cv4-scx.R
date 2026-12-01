@@ -47,7 +47,7 @@ test_that("addcst() doubles its bracket past max D when c* is larger", {
   r <- addcst(D)
   expect_equal(r$c, 10 / (sqrt(3) - 1), tolerance = 1e-8)
   expect_false(r$floor)
-  expect_true(min(r$ev) > -1e-8)
+  expect_gt(min(r$ev), -1e-8)
 })
 
 test_that("addcst(type = \"ma\") checks maxit", {

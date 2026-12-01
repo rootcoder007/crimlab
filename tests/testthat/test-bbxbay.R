@@ -46,8 +46,8 @@ test_that("bbxbay agrees with direct quadrature of the posterior", {
   ref <- bbref(c(7, 2, 5), c(10, 8, 6))
   expect_equal(m$mean, ref[["mean"]], tolerance = 2e-3)
   expect_equal(m$est, ref[["med"]], tolerance = 2e-3)
-  expect_true(m$lo < m$est)
-  expect_true(m$est < m$hi)
+  expect_lt(m$lo, m$est)
+  expect_lt(m$est, m$hi)
 })
 
 test_that("bbxbay is wider than the binomial when examiners differ", {

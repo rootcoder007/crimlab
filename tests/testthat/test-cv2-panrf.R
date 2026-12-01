@@ -27,7 +27,7 @@ test_that("panatt: everyone responds at wave 2, a factor covariate", {
   # wave 2 has no attrition: its response model is the rate, no terms
   c2 <- r$coef[r$coef$time == 2, ]
   expect_true(all(is.na(c2$est)))
-  expect_true(nrow(c2) >= 1L)
+  expect_gte(nrow(c2), 1L)
   w2 <- r$w[r$w$time == 2, ]
   expect_equal(w2$p, rep(1, nrow(w2)))
 })

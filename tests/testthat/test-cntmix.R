@@ -287,7 +287,7 @@ test_that("the variance parameters: errors, intervals and boundary tests", {
                tolerance = 1e-6)
   # the profile interval where the Hessian is used for the Wald one: the
   # same region by the likelihood ratio, near glmmTMB's profile limits
-  expect_true(fp$lr0$stat > qchisq(0.95, 1))
+  expect_gt(fp$lr0$stat, qchisq(0.95, 1))
   expect_equal(fp$lr0$p, 0.5 * pchisq(fp$lr0$stat, 1, lower.tail = FALSE))
   # sigma near 0: the boundary inside the region, a profile interval from 0
   set.seed(5)
