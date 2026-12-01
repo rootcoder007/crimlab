@@ -62,11 +62,13 @@
 #' @param night Stops by group in darkness: positive numbers, in the forms of
 #'   `day`; named inputs are matched to `day` by name, and an error lists any
 #'   group named in one and not the other. Unnamed inputs are matched by
-#'   position: only names protect against a mismatch.
+#'   position: only names protect against a mismatch. `NULL`, the default,
+#'   when `day` is the one table of both.
 #' @param ref The reference group, by name (matched exactly, case included;
 #'   a factor by its label) or by position in `day` as given. Default `1`.
 #' @param shift `NULL`, or one positive number per group: daylight exposure
-#'   over darkness exposure, in the forms of `day`, matched by name.
+#'   over darkness exposure, in the forms of `day`, matched by name. With
+#'   `NULL`, the default, no `adj` is computed.
 #' @param level `NULL` (the default: no interval), or the confidence level
 #'   of the intervals: one number strictly between 0 and 1.
 #' @return A data frame with one row per group, in the order of `day`:

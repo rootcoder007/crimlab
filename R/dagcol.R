@@ -86,11 +86,13 @@
 #'   vectors of the same length (at least one edge) with no missing values.
 #' @param triple `NULL` or three labels of nodes, `a`, `c` and `b`: whether
 #'   `a -> c <- b` is a collider of the graph, and whether it is shielded.
-#' @param x The exposure, a label of a node (for `print()`, a `dagcol`
-#'   result).
+#' @param x `NULL`, or the exposure: a label of a node (for `print()`, a
+#'   `dagcol` result). With `x`, `y` and `adj` all `NULL` and `find =
+#'   FALSE`, the defaults, no back-door check is made.
 #' @param y `NULL`, or the outcome: a label of a node.
 #' @param adj `NULL`, or the adjustment set to check: labels of nodes
-#'   other than `x` and `y` (`character(0)` for the empty set).
+#'   other than `x` and `y` (`character(0)` for the empty set). With `NULL`
+#'   no set is checked (`find = TRUE` is then needed).
 #' @param find `TRUE` to list the minimal valid adjustment sets.
 #'   Default `FALSE`.
 #' @param maxk The largest set tried by `find`: a whole number from 0 to

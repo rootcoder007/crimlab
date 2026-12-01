@@ -40,7 +40,8 @@
 #' @section Algorithm:
 #' For every pair of a remains profile and a reference: the markers typed
 #' in both, the marker index above from `freq` (an allele absent from
-#' `freq` is refused), their product, and `nfp` \eqn{= N / KI}{= N / KI};
+#' `freq` is refused), their product, and `nfp` \eqn{= \min(N, N /
+#' KI)}{= min(N, N / KI)};
 #' the pairs sorted by index, largest first (ties by `rem`, then `ref`).
 #' \eqn{O(n_{rem}\, n_{ref}\, L)}{O(n_rem n_ref L)} for \eqn{L}{L} markers.
 #'
@@ -56,7 +57,8 @@
 #' @param refs The reference profiles, same form.
 #' @param freq The allele frequencies: a data frame with columns `locus`,
 #'   `allele` and `freq`; every allele of `rem` must be listed.
-#' @param rel The relationship of each reference to the person sought: a
+#' @param rel The relationship of each reference to the person sought:
+#'   `"self"`, `"parent"`, `"sibling"`, `"half"` or `"cousin"`, as a
 #'   character vector named by the ids of `refs`, or one value for all.
 #' @return A data frame, one row per pair, by decreasing index (ties
 #'   by `rem`, then `ref`, in byte order): `rem`,

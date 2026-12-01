@@ -12,7 +12,8 @@
 #'
 #' @section Setting and notation:
 #' Points \eqn{p}{p} with distance \eqn{d}{d} (Euclidean in the plane of
-#' the coordinates); \eqn{\varepsilon}{eps} = `eps`.
+#' the coordinates; with `lonlat = TRUE`, in metres after longitude and
+#' latitude are projected about their centre); \eqn{\varepsilon}{eps} = `eps`.
 #' In symbols, with \eqn{N_\varepsilon(p) = \{q : d(p, q) \le
 #' \varepsilon\}}{N_eps(p) = {q : d(p, q) <= eps}} (the point itself
 #' included), \eqn{p} is a core point when \eqn{|N_\varepsilon(p)| \ge}{
