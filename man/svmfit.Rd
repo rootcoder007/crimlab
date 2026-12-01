@@ -30,7 +30,7 @@ columns), at least two rows, no missing values. For \code{print()}, an
 \item{y}{The class of each row, two classes: a factor (its levels in
 order), or text, logical or numeric values (sorted).}
 
-\item{cost}{The bound \eqn{C}: one positive number.}
+\item{cost}{The bound \eqn{C}: one positive number. Default \code{1}.}
 
 \item{gamma}{The kernel's \eqn{\gamma}{gamma}: \code{NULL} for \eqn{1/p}, or
 one positive number.}
@@ -41,9 +41,9 @@ classes or in their order), multiplying the bound of its rows.}
 \item{w}{\code{NULL}, or one weight per row, none negative, multiplying the
 bound of the row; rows of weight 0 are left out.}
 
-\item{eps}{The stopping tolerance: one positive number.}
+\item{eps}{The stopping tolerance: one positive number. Default \code{0.001}.}
 
-\item{maxit}{The most iterations: one whole number.}
+\item{maxit}{The most iterations: one whole number. Default \code{1e6}.}
 
 \item{newx}{The rows to forecast in \code{pred}: \code{NULL} for the rows of \code{x},
 or a matrix with the columns of \code{x}.}
@@ -55,7 +55,7 @@ decision values.}
 
 \item{...}{Not used here.}
 
-\item{digits}{The significant digits printed.}
+\item{digits}{The significant digits printed. Default \code{4}.}
 }
 \value{
 An object of class \code{svmfit}, a list: \code{dec}, \eqn{f(x_i)};

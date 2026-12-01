@@ -12,7 +12,7 @@ vrfmrg(x, pub, tol = 0, strict = TRUE)
 \item{pub}{The published counts, a named numeric vector (label = count).}
 
 \item{tol}{The largest difference counted as agreement, one number from
-0.}
+0. Default \code{0}.}
 
 \item{strict}{\code{TRUE} (default) stops at a failure; \code{FALSE} returns it.}
 }
@@ -42,6 +42,10 @@ when \eqn{|n_l - P_{\pi(l)}| \le}{|n_l - P_pi(l)| <=} \code{tol} for every
 found, so where several labels have equal counts
 other permutations fit as well. A fitting permutation is a strong hint
 of swapped labels, not a proof: counts can match by chance.
+
+Errors: \code{x} not a vector; \code{tol} not one number from 0; \code{pub} not a
+named numeric vector without missing values; with \code{strict}, a label of
+\code{x} not in \code{pub}, or counts that differ.
 }
 \section{Setting and notation}{
 
@@ -68,10 +72,6 @@ The published counts are of the same population, period and unit as
 \code{x} (persons against incidents, or a different reference date, make
 every comparison fail or match by accident), and \code{tol} covers the
 publisher's rounding.
-
-Errors: \code{x} not a vector; \code{tol} not one number from 0; \code{pub} not a
-named numeric vector without missing values; with \code{strict}, a label of
-\code{x} not in \code{pub}, or counts that differ.
 }
 
 \examples{

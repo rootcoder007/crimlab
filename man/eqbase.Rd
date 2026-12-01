@@ -31,7 +31,7 @@ weights.}
 
 \item{x}{A result of \code{eqbase()}.}
 
-\item{digits}{The number of significant digits printed.}
+\item{digits}{The number of significant digits printed. Default 4.}
 
 \item{...}{Not used here.}
 }

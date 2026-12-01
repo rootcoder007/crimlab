@@ -33,26 +33,28 @@ least one.}
 \item{par}{\code{NULL}, or the names of covariates in \code{x} held parallel (one
 slope for every threshold).}
 
-\item{fam}{\code{"acat"} (adjacent-category) or \code{"cum"} (cumulative).}
+\item{fam}{\code{"acat"} (adjacent-category) or \code{"cum"} (cumulative).
+Default \code{"acat"}.}
 
 \item{lev}{\code{NULL}, or the levels of the outcome from lowest to highest,
 each present in the data; needed for text.}
 
-\item{psd}{The prior standard deviation of every coefficient, or \code{Inf}.}
+\item{psd}{The prior standard deviation of every coefficient, or \code{Inf}.
+Default \code{5}.}
 
-\item{chains}{The number of chains, 1 to 64.}
+\item{chains}{The number of chains, 1 to 64. Default \code{4}.}
 
-\item{iter}{The draws kept per chain, from 4.}
+\item{iter}{The draws kept per chain, from 4. Default \code{1000}.}
 
-\item{warm}{The draws discarded at the start of each chain.}
+\item{warm}{The draws discarded at the start of each chain. Default \code{500}.}
 
 \item{seed}{The seed, a whole number from 0 below \eqn{2^{53}}; \code{NULL}
-draws one from R's generator.}
+(the default) draws one from R's generator.}
 
 \item{level}{The confidence level of the Wald intervals: one number
-strictly between 0 and 1.}
+strictly between 0 and 1. Default \code{0.95}.}
 
-\item{keep}{\code{TRUE} to return the draws.}
+\item{keep}{\code{TRUE} to return the draws. Default \code{FALSE}.}
 }
 \value{
 An object of class \code{bayord}, a list: \code{coef}, one row per
@@ -98,7 +100,8 @@ coefficients) times a
 uniform factor from 0.8 to 1.2 drawn at each iteration, and
 \eqn{\lceil 1.5 / \epsilon \rceil}{ceiling(1.5 / epsilon)} steps. Each chain
 starts at
-\eqn{z} drawn from \eqn{N(0, 4I)}, overdispersed about the mode. A
+\eqn{z} drawn from \eqn{N(0, 4I)}, overdispersed about the mode (at
+the mode itself when that draw is an impossible point). A
 trajectory that reaches an impossible point (a negative probability of
 the cumulative model) is rejected and counted in \code{div}. Every random
 number comes from \code{\link[=cunif]{cunif()}}: the seed of chain \eqn{c} is

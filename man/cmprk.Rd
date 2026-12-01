@@ -2,9 +2,12 @@
 % Please edit documentation in R/cmprk.R
 \name{cmprk}
 \alias{cmprk}
+\alias{plot.cmprk}
 \title{Competing risks: cumulative incidence and Gray's test}
 \usage{
 cmprk(time, cause, grp = NULL, cens = 0, w = NULL, level = 0.95)
+
+\method{plot}{cmprk}(x, stack = FALSE, ..., main = NULL, col = NULL, pal = NULL)
 }
 \arguments{
 \item{time}{The time to the ending or to the end of observation:
@@ -14,16 +17,34 @@ finite numbers from 0, none missing.}
 \code{cens} where observation stopped before any ending; at least one
 ending.}
 
-\item{grp}{\code{NULL}, or the group of each time: labels.}
+\item{grp}{\code{NULL} (one group, \code{all}, and no test), or the group of
+each time: labels.}
 
 \item{cens}{The label of a censored time in \code{cause} (\code{"Pending"},
-\code{"open"}): one value.}
+\code{"open"}): one value. Default \code{0}.}
 
-\item{w}{\code{NULL} or the number of records each row stands for:
-positive numbers.}
+\item{w}{\code{NULL} (each row one record) or the number of records each
+row stands for: positive numbers.}
 
 \item{level}{The confidence level: one number strictly between 0 and
-1.}
+\enumerate{
+\item Default \code{0.95}.
+}}
+
+\item{x}{A result of \code{\link[=cmprk]{cmprk()}}.}
+
+\item{stack}{\code{FALSE} (the default: one panel, the curve of each cause
+and one line type per group) or \code{TRUE} (the causes stacked as bands,
+one panel per group).}
+
+\item{...}{Passed to \code{\link[graphics:plot]{graphics::plot()}}.}
+
+\item{main}{\code{NULL} (a default title) or one string.}
+
+\item{col}{\code{NULL} (the palette) or colours, one per cause.}
+
+\item{pal}{\code{NULL} (the session palette, see \code{\link[=plotopt]{plotopt()}}) or a palette
+name for \code{\link[=blpal]{blpal()}}.}
 }
 \value{
 An object of class \code{cmprk}, a list: \code{cif}, one row per group,
@@ -32,7 +53,9 @@ cause and distinct time of the group (\code{grp}, \code{cause}, \code{time},
 group and cause (\code{grp}, \code{cause}, \code{n}, \code{events}, \code{cif}, the incidence
 at the group's last time); \code{test}, \code{NULL} for one group, otherwise
 one row per cause (\code{cause}, \code{stat}, \code{df}, \code{p}); \code{n}, the records;
-and \code{level}.
+and \code{level}. \code{plot()} of the result draws the curve of each cause,
+one line type per group; with \code{stack = TRUE} the causes are stacked
+in one panel per group.
 }
 \description{
 When a spell can end in several ways (a case by plea, verdict or

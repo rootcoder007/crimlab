@@ -15,7 +15,7 @@ qmlfit(na, nc, t, tb, level = 0.95)
 
 \item{tb}{The time the server was busy: a number above 0, not above \code{t}.}
 
-\item{level}{The confidence level: one number in (0, 1).}
+\item{level}{The confidence level: one number in (0, 1). Default 0.95.}
 }
 \value{
 A list of class \code{qmlfit}: \code{tab}, a data frame with rows \code{lam},
@@ -86,7 +86,7 @@ ISBN 9781118943526. Section 7.7 (statistical inference in queueing,
 equation 7.33, Example 7.7).
 
 Clarke, A. B. (1957). Maximum likelihood estimates in a simple queue.
-\emph{Annals of Mathematical Statistics} 28, 1036-1040.
+\emph{Annals of Mathematical Statistics} 28(4), 1036-1040.
 \doi{10.1214/aoms/1177706808}
 
 Cox, D. R. (1965). Some problems of statistical analysis connected
@@ -95,5 +95,5 @@ with congestion. In W. L. Smith and W. E. Wilkinson (eds.),
 North Carolina Press, Chapel Hill.
 
 Lilliefors, H. W. (1966). Some confidence intervals for queues.
-\emph{Operations Research} 14, 723-727.
+\emph{Operations Research}, 14(4), 723-727. \doi{10.1287/opre.14.4.723}
 }

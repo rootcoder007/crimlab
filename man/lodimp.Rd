@@ -14,7 +14,7 @@ elements fill the arguments by name.}
 \item{lod}{The limit of detection: one positive number, or one per value
 (each sample's own limit).}
 
-\item{mthd}{\code{"half"}, \code{"sqrt2"} or \code{"lod"}.}
+\item{mthd}{\code{"half"}, \code{"sqrt2"} or \code{"lod"} (default \code{"half"}).}
 }
 \value{
 A list: \code{tab}, a data frame with one row per value (\code{x}, \code{lod},

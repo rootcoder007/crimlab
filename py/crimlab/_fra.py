@@ -26,7 +26,7 @@ def lrfpp(m: Any, f: Any, fn: Any = 0) -> Any:
     f
         The false positive probability: numbers from 0, below 1.
     fn
-        The false negative probability: numbers from 0, below 1.
+        The false negative probability: numbers from 0, below 1. Default ``0``.
 
     Returns
     -------
@@ -90,14 +90,12 @@ def lrfpp(m: Any, f: Any, fn: Any = 0) -> Any:
 
     **Assumptions**
 
-    The false positive probability applies to this case (proficiency results need not);
-    a false positive is equally likely whatever the true source's profile; the reported
-    match and the coincidental match are the only routes to :math:`R`; relatives of the
-    person of interest are not among the alternatives.
-
-    A false positive probability that is the same for every case of the laboratory,
-    independent of the profiles' match; its value is an input (from proficiency tests,
-    say), and its uncertainty is not carried.
+    The false positive probability applies to this case (proficiency results need not)
+    and is the same for every case of the laboratory; its value is an input (from
+    proficiency tests, say), and its uncertainty is not carried. A false positive is
+    equally likely whatever the true source's profile; the reported match and the
+    coincidental match are the only routes to :math:`R`; relatives of the person of
+    interest are not among the alternatives.
 
     **Edge cases**
 
@@ -125,7 +123,8 @@ def lrfpp(m: Any, f: Any, fn: Any = 0) -> Any:
     Aitken, C. and Taroni, F. (2020). The history of forensic inference and statistics:
     a thematic perspective. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
     (eds.), *Handbook of Forensic Statistics*, chapter 1, section 1.8.3. Chapman and
-    Hall/CRC, Boca Raton.
+    Hall/CRC, Boca Raton. `https://doi.org/10.1201/9780367527709-1
+    <https://doi.org/10.1201/9780367527709-1>`__
 
     .. rdoc end
 
@@ -152,11 +151,12 @@ def hapmp(x: Any, n: Any, theta: Any = 0, mthd: Any = "aug", level: Any = 0.95) 
     n
         The size of the database: whole numbers from 1, not below ``x``.
     theta
-        The coancestry coefficient: one number from 0, below 1.
+        The coancestry coefficient: one number from 0, below 1. Default ``0``.
     mthd
-        ``"aug"``, ``"count"`` or ``"cp"``, as in Details.
+        ``"aug"``, ``"count"`` or ``"cp"``, as in Details. Default ``"aug"``.
     level
-        The one-sided confidence level of ``"cp"``: one number in (0, 1).
+        The one-sided confidence level of ``"cp"``: one number in (0, 1). Default
+        ``0.95``.
 
     Returns
     -------
@@ -246,6 +246,8 @@ def hapmp(x: Any, n: Any, theta: Any = 0, mthd: Any = "aug", level: Any = 0.95) 
     Weir, B. S. (2020). DNA frequencies and probabilities. In Banks, D., Kafadar, K.,
     Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 11,
     section 11.3.4, equation 11.4. Chapman and Hall/CRC, Boca Raton.
+    `https://doi.org/10.1201/9780367527709-11
+    <https://doi.org/10.1201/9780367527709-11>`__
 
     Clopper, C. J. and Pearson, E. S. (1934). The use of confidence or fiducial limits
     illustrated in the case of the binomial. *Biometrika*, 26(4), 404-413.
@@ -275,7 +277,7 @@ def lrverb(lr: Any, scale: Any = "enfsi") -> Any:
     lr
         Likelihood ratios: numbers from 0 (``Inf`` allowed, ``NA`` kept).
     scale
-        ``"enfsi"``, ``"nordgaard"`` or ``"jeffreys"``.
+        ``"enfsi"`` (the default), ``"nordgaard"`` or ``"jeffreys"``.
 
     Returns
     -------
@@ -355,13 +357,15 @@ def lrverb(lr: Any, scale: Any = "enfsi") -> Any:
     Aitken, C. and Taroni, F. (2020). The history of forensic inference and statistics:
     a thematic perspective. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
     (eds.), *Handbook of Forensic Statistics*, chapter 1, section 1.11, Tables 1.1 and
-    1.2. Chapman and Hall/CRC, Boca Raton.
+    1.2. Chapman and Hall/CRC, Boca Raton. `https://doi.org/10.1201/9780367527709-1
+    <https://doi.org/10.1201/9780367527709-1>`__
 
     ENFSI (2015). *ENFSI Guideline for Evaluative Reporting in Forensic Science*.
     European Network of Forensic Science Institutes.
 
     Nordgaard, A., Ansell, R., Drotz, W. and Jaeger, L. (2012). Scale of conclusions
-    for the value of evidence. *Law, Probability and Risk*, 11, 1-24.
+    for the value of evidence. *Law, Probability and Risk*, 11(1), 1-24.
+    `https://doi.org/10.1093/lpr/mgr020 <https://doi.org/10.1093/lpr/mgr020>`__
 
     Jeffreys, H. (1983). *Theory of Probability* (3rd ed.). Clarendon Press, Oxford.
 
@@ -391,14 +395,16 @@ def lrdec(lr: Any, prior: Any, rl: Any = None, alpha: Any = 0.001, astar: Any = 
         The prior probability of the first proposition, strictly between 0 and 1: one
         value or one per ratio.
     rl
-        ``NULL``, or the loss ratio :math:`r` of the two-action rule: one positive
-        number.
+        ``NULL`` (the default) for no two-action rule, or the loss ratio :math:`r` of
+        the two-action rule: one positive number.
     alpha
-        The indifference probabilities of an inconclusive and of a false exclusion,
-        :math:`0 < \alpha < \alpha^* < 1`.
+        The indifference probabilities: ``alpha`` that of a false identification
+        against an inconclusive, ``astar`` that of a false exclusion,
+        :math:`0 < \alpha < \alpha^* < 1`. Defaults ``alpha = 0.001``, ``astar = 0.01``.
     astar
-        The indifference probabilities of an inconclusive and of a false exclusion,
-        :math:`0 < \alpha < \alpha^* < 1`.
+        The indifference probabilities: ``alpha`` that of a false identification
+        against an inconclusive, ``astar`` that of a false exclusion,
+        :math:`0 < \alpha < \alpha^* < 1`. Defaults ``alpha = 0.001``, ``astar = 0.01``.
 
     Returns
     -------
@@ -492,11 +498,14 @@ def lrdec(lr: Any, prior: Any, rl: Any = None, alpha: Any = 0.001, astar: Any = 
     Taroni, F., Bozza, S. and Biedermann, A. (2020). Decision theory. In Banks, D.,
     Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*,
     chapter 5, sections 5.2.5-5.2.6 and 5.3.2.1, Tables 5.3 and 5.4. Chapman and
-    Hall/CRC, Boca Raton.
+    Hall/CRC, Boca Raton. `https://doi.org/10.1201/9780367527709-5
+    <https://doi.org/10.1201/9780367527709-5>`__
 
     Biedermann, A., Bozza, S. and Taroni, F. (2008). Decision theoretic properties of
     forensic identification: underlying logic and argumentative implications. *Forensic
-    Science International*, 177, 120-132.
+    Science International*, 177(2-3), 120-132.
+    `https://doi.org/10.1016/j.forsciint.2007.11.008
+    <https://doi.org/10.1016/j.forsciint.2007.11.008>`__
 
     .. rdoc end
 
@@ -615,7 +624,8 @@ def sslr(eu: Any, es: Any, mu: Any, cb: Any, cu: Any, cs: Any = None) -> Any:
     conclusions in fingerprint examinations. In Banks, D., Kafadar, K., Kaye, D. H. and
     Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 13, section 13.3,
     equations 13.2 and 13.4. Chapman and Hall/CRC, Boca Raton.
-    `https://doi.org/10.1201/9780367527709 <https://doi.org/10.1201/9780367527709>`__
+    `https://doi.org/10.1201/9780367527709-13
+    <https://doi.org/10.1201/9780367527709-13>`__
 
     .. rdoc end
 
@@ -647,11 +657,12 @@ def scrlr(x: Any, same: Any, diff: Any, mthd: Any = "logit", bw: Any = None,
         Calibration scores of same-source and different-source pairs: finite numbers,
         at least two each.
     mthd
-        ``"logit"``, ``"gauss"`` or ``"kde"``.
+        ``"logit"``, ``"gauss"`` or ``"kde"`` (default ``"logit"``).
     bw
-        For ``"kde"``: ``NULL``, or one or two positive bandwidths (same, different).
+        For ``"kde"``: ``NULL`` (the default) for ``stats::bw.nrd0()`` of each class,
+        or one or two positive bandwidths (same, different).
     level
-        The confidence level of the interval.
+        The confidence level of the interval. Default 0.95.
 
     Returns
     -------
@@ -778,14 +789,18 @@ def scrlr(x: Any, same: Any, diff: Any, mthd: Any = "logit", bw: Any = None,
     A. (2020). Statistical models in forensic voice comparison. In Banks, D., Kafadar,
     K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter
     20, section 20.7. Chapman and Hall/CRC, Boca Raton.
+    `https://doi.org/10.1201/9780367527709-20
+    <https://doi.org/10.1201/9780367527709-20>`__
 
     VanderPlas, S., Carriquiry, A., Hofmann, H., Hamby, J. and Tai, X. H. (2020). An
     introduction to firearms examination for researchers in statistics. In the same
-    handbook, chapter 16, section 16.6.
+    handbook, chapter 16, section 16.6. `https://doi.org/10.1201/9780367527709-16
+    <https://doi.org/10.1201/9780367527709-16>`__
 
     Neumann, C., Hendricks, J. and Ausdemore, M. (2020). Statistical support for
     conclusions in fingerprint examinations. In the same handbook, chapter 13, section
-    13.4.2.
+    13.4.2. `https://doi.org/10.1201/9780367527709-13
+    <https://doi.org/10.1201/9780367527709-13>`__
 
     .. rdoc end
 
@@ -816,11 +831,12 @@ def lrperf(same: Any, diff: Any, p0: Any = 0.5, k: Any = None, level: Any = 0.95
         Likelihood ratios from same-source and different-source comparisons: positive
         finite numbers.
     p0
-        The prior of the same-source proposition for ``brier``, in (0, 1).
+        The prior of the same-source proposition for ``brier``, in (0, 1). Default
+        ``0.5``.
     k
-        The thresholds of ``bound``: numbers above 1.
+        The thresholds of ``bound``: numbers from 1. Default ``c(10, 100, 1000)``.
     level
-        The confidence level of the intervals.
+        The confidence level of the intervals. Default ``0.95``.
 
     Returns
     -------
@@ -893,36 +909,37 @@ def lrperf(same: Any, diff: Any, p0: Any = 0.5, k: Any = None, level: Any = 0.95
 
        \widehat{\mathrm{Var}}(\hat A) = \frac{s_V^2}{N_s} + \frac{s_W^2}{N_d},
 
-    :math:`s^2` the sample variances (divisor :math:`n - 1`); the interval is
-    :math:`\hat A \pm z \widehat{\mathrm{se}}`, cut to :math:`[0, 1]`. The other metrics
-    have no interval here.
+    :math:`s^2` the sample variances (divisor :math:`n - 1`; a term is 0 when its set
+    holds one ratio); the interval is :math:`\hat A \pm z \widehat{\mathrm{se}}`, cut to
+    :math:`[0, 1]`. The other metrics have no interval here.
 
     **Assumptions**
 
-    Independent comparisons. Comparisons sharing items (the usual design of a
-    validation set) are dependent and the intervals understate the uncertainty. ``min``
-    and ``cal`` use calibration fitted to the same data, so ``min`` flatters the
-    system.
-
-    Independent comparisons whose ground truth is known; the intervals are for the
-    validation set's sampling, not for its relevance to a case.
+    Independent comparisons whose ground truth is known. Comparisons sharing items (the
+    usual design of a validation set) are dependent and the intervals understate the
+    uncertainty. The intervals are for the validation set's sampling, not for its
+    relevance to a case. ``min`` and ``cal`` use calibration fitted to the same data,
+    so ``min`` flatters the system.
 
     **Algorithm**
 
     Closed forms for the costs and rates; the calibration by the
-    pool-adjacent-violators fit of ``lrcal()``; the AUC by midranks with DeLong's
-    variance; the ROC convex hull of the sorted ratios for the equal error rate; exact
-    (Clopper-Pearson) intervals by the beta quantiles.
+    pool-adjacent-violators fit of ``lrcal()``; the AUC over all pairs of ratios (the
+    Mann-Whitney statistic) with DeLong's variance; the ROC convex hull of the sorted
+    ratios for the equal error rate; exact (Clopper-Pearson) intervals by the beta
+    quantiles.
 
     **References**
 
     Ramos, D., Meuwly, D., Haraksim, R. and Berger, C. E. H. (2020). Validation of
     forensic automatic likelihood ratio methods. In Banks, D., Kafadar, K., Kaye, D. H.
     and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 7, section 7.3.
-    Chapman and Hall/CRC, Boca Raton.
+    Chapman and Hall/CRC, Boca Raton. `https://doi.org/10.1201/9780367527709-7
+    <https://doi.org/10.1201/9780367527709-7>`__
 
     Kaye, D. H. (2020). Forensic statistics in the courtroom. In the same handbook,
-    chapter 10, section 10.3.3.
+    chapter 10, section 10.3.3. `https://doi.org/10.1201/9780367527709-10
+    <https://doi.org/10.1201/9780367527709-10>`__
 
     Brummer, N. and du Preez, J. (2006). Application-independent evaluation of speaker
     detection. *Computer Speech and Language*, 20(2-3), 230-275.
@@ -961,22 +978,26 @@ def bbxerr(truth: Any, call: Any, examiner: Any = None, pos: Any = "id", neg: An
     call
         The conclusion of each response: labels.
     examiner
-        ``NULL``, or the examiner of each response: labels.
+        ``NULL`` (no resampling of examiners), or the examiner of each response:
+        labels.
     pos
-        The labels of an identification and of an exclusion.
+        The labels of an identification and of an exclusion. Defaults ``pos = "id"``,
+        ``neg = "excl"``.
     neg
-        The labels of an identification and of an exclusion.
+        The labels of an identification and of an exclusion. Defaults ``pos = "id"``,
+        ``neg = "excl"``.
     inc
-        How inconclusives count: ``"exclude"``, ``"include"`` or ``"error"``.
+        How inconclusives count: ``"exclude"`` (the default), ``"include"`` or
+        ``"error"``.
     level
-        The confidence level.
+        The confidence level. Default ``0.95``.
     nboot
-        The number of examiner resamples, 0 for none.
+        The number of examiner resamples, 0 for none. Default ``0``.
     seed
         ``NULL`` (one is drawn from R's generator) or a whole number from 0 to
         2147483647.
     narm
-        ``TRUE`` to drop responses with a missing value.
+        ``TRUE`` to drop responses with a missing value. Default ``FALSE``.
 
     Returns
     -------
@@ -984,11 +1005,8 @@ def bbxerr(truth: Any, call: Any, examiner: Any = None, pos: Any = "id", neg: An
     ``est``, ``lo``, ``hi``, ``up``, and ``blo``, ``bhi`` with resampling); ``lr``, a
     data frame (``kind`` ``"lr+"``/``"lr-"``, ``est``, ``lo``, ``hi``, ``meth``);
     ``cat``, a data frame (``call``, in byte order, ``mated``, ``nonmated``, ``lr``,
-    ``lo``, ``hi``); ``inc``; ``seed`` (``NULL`` without resampling).
-
-    Errors: lengths that differ; a truth that is not logical or 0/1; no mated or no
-    non-mated response; missing values without ``narm``; ``nboot`` above 0 without
-    ``examiner``.
+    ``lo``, ``hi``); ``inc``; ``seed``, the seed of the resampling (drawn when ``seed``
+    is ``NULL``; ``NULL`` without resampling).
 
     .. rdoc end
 
@@ -1009,6 +1027,10 @@ def bbxerr(truth: Any, call: Any, examiner: Any = None, pos: Any = "id", neg: An
     .. rdoc begin
 
     From the R help page:
+
+    Errors: lengths that differ; a truth that is not logical or 0/1; no mated or no
+    non-mated response; missing values without ``narm``; ``nboot`` above 0 without
+    ``examiner``.
 
     **Setting and notation**
 
@@ -1071,29 +1093,33 @@ def bbxerr(truth: Any, call: Any, examiner: Any = None, pos: Any = "id", neg: An
     **Assumptions**
 
     Responses independent for the binomial intervals; the study's pairs and examiners
-    represent casework. No choice of denominator is neutral: the three are reported
-    side by side so a reader can see what the choice does. A beta-binomial model of
-    examiner heterogeneity is not fitted.
+    represent casework. No choice of denominator is neutral: one call reports one
+    ``inc``, so run the three side by side to see what the choice does. A beta-binomial
+    model of examiner heterogeneity is not fitted.
 
     **References**
 
     Kaye, D. H. (2020). Frequentist methods for statistical inference. In Banks, D.,
     Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*,
     chapter 2, section 2.4, Tables 2.2 and 2.3. Chapman and Hall/CRC, Boca Raton.
-    `https://doi.org/10.1201/9780367527709 <https://doi.org/10.1201/9780367527709>`__
+    `https://doi.org/10.1201/9780367527709-2
+    <https://doi.org/10.1201/9780367527709-2>`__
 
     Kaye, D. H. (2020). Forensic statistics in the courtroom. In the same handbook,
-    chapter 10, section 10.3.3, equation 10.1. `https://doi.org/10.1201/9780367527709
-    <https://doi.org/10.1201/9780367527709>`__
+    chapter 10, section 10.3.3, equation 10.1.
+    `https://doi.org/10.1201/9780367527709-10
+    <https://doi.org/10.1201/9780367527709-10>`__
 
     Neumann, C., Hendricks, J. and Ausdemore, M. (2020). Statistical support for
     conclusions in fingerprint examinations. In the same handbook, chapter 13, section
-    13.5. `https://doi.org/10.1201/9780367527709
-    <https://doi.org/10.1201/9780367527709>`__
+    13.5. `https://doi.org/10.1201/9780367527709-13
+    <https://doi.org/10.1201/9780367527709-13>`__
 
     Simel, D. L., Samsa, G. P. and Matchar, D. B. (1991). Likelihood ratios with
     confidence: sample size estimation for diagnostic test studies. *Journal of
-    Clinical Epidemiology*, 44, 763-770.
+    Clinical Epidemiology*, 44(8), 763-770.
+    `https://doi.org/10.1016/0895-4356(91)90128-v
+    <https://doi.org/10.1016/0895-4356(91)90128-v>`__
 
     .. rdoc end
 
@@ -1122,7 +1148,7 @@ def hwex(geno: Any, nsim: Any = 10000, seed: Any = None, narm: Any = False) -> A
         per person and marker.
     nsim
         The number of permutations for markers of more than two alleles: a whole number
-        from 1 to 1e7.
+        from 1 to 1e7. Default ``10000``.
     seed
         ``NULL`` (one is drawn from R's generator) or a whole number from 0 to
         2147483647.
@@ -1206,6 +1232,8 @@ def hwex(geno: Any, nsim: Any = 10000, seed: Any = None, narm: Any = False) -> A
     Weir, B. S. (2020). DNA frequencies and probabilities. In Banks, D., Kafadar, K.,
     Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 11,
     section 11.3.1. Chapman and Hall/CRC, Boca Raton.
+    `https://doi.org/10.1201/9780367527709-11
+    <https://doi.org/10.1201/9780367527709-11>`__
 
     Levene, H. (1949). On a matching problem arising in genetics. *The Annals of
     Mathematical Statistics*, 20(1), 91-94. `https://doi.org/10.1214/aoms/1177730093
@@ -1248,7 +1276,7 @@ def betaw(cnt: Any = None, dose: Any = None, narm: Any = False) -> Any:
         and one column per SNP, values 0, 1 or 2, or ``NULL``. Give exactly one of
         ``cnt`` and ``dose``.
     narm
-        With ``dose``: ``TRUE`` to drop SNPs with a missing dosage.
+        With ``dose``: ``TRUE`` to drop SNPs with a missing dosage. Default ``FALSE``.
 
     Returns
     -------
@@ -1256,10 +1284,6 @@ def betaw(cnt: Any = None, dose: Any = None, narm: Any = False) -> Any:
     ``locus``, a data frame (``locus``, ``mb``). With ``dose``, a list: ``beta``, the
     symmetric matrix of :math:`\hat\beta_{jj'}`; ``mb``, the :math:`\tilde M_{Bl}` by
     SNP; ``nsnp``.
-
-    Errors: both or neither input; counts not whole numbers from 0; fewer than two
-    populations, or two individuals; a population with fewer than two alleles at a
-    locus; dosages not 0, 1 or 2.
 
     .. rdoc end
 
@@ -1278,6 +1302,10 @@ def betaw(cnt: Any = None, dose: Any = None, narm: Any = False) -> Any:
     .. rdoc begin
 
     From the R help page:
+
+    Errors: both or neither input; counts not whole numbers from 0; fewer than two
+    populations, or two individuals; a population with fewer than two alleles at a
+    locus; dosages not 0, 1 or 2.
 
     **Setting and notation**
 
@@ -1347,8 +1375,8 @@ def betaw(cnt: Any = None, dose: Any = None, narm: Any = False) -> Any:
 
     Weir, B. S. (2020). Kinship. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
     (eds.), *Handbook of Forensic Statistics*, chapter 12, sections 12.2.1 and 12.2.3.
-    Chapman and Hall/CRC, Boca Raton. `https://doi.org/10.1201/9780367527709
-    <https://doi.org/10.1201/9780367527709>`__
+    Chapman and Hall/CRC, Boca Raton. `https://doi.org/10.1201/9780367527709-12
+    <https://doi.org/10.1201/9780367527709-12>`__
 
     Weir, B. S. and Goudet, J. (2017). A unified characterization of population
     structure and relatedness. *Genetics*, 206(4), 2085-2103.
@@ -1395,6 +1423,7 @@ def ncpost(mix: Any, freq: Any, ref: Any = None, known: Any = None, xmax: Any = 
         The ids of ``ref`` taken as contributors (``NULL``: none).
     xmax
         The largest number of unknown contributors: a whole number from 1 to 10.
+        Default 4.
     prior
         ``NULL`` (uniform) or the prior of :math:`x_0, \dots, x_{\max}`: non-negative
         numbers with a positive sum.
@@ -1471,6 +1500,8 @@ def ncpost(mix: Any, freq: Any, ref: Any = None, known: Any = None, xmax: Any = 
     Dawid, A. P. and Mortera, J. (2020). Bayesian networks in forensic science. In
     Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
     Statistics*, chapter 8, section 8.6.1. Chapman and Hall/CRC, Boca Raton.
+    `https://doi.org/10.1201/9780367527709-8
+    <https://doi.org/10.1201/9780367527709-8>`__
 
     Weir, B. S., Triggs, C. M., Starling, L., Stowell, L. I., Walsh, K. A. J. and
     Buckleton, J. (1997). Interpreting DNA mixtures. *Journal of Forensic Sciences*,
@@ -1514,19 +1545,19 @@ def ncntst(mix: Any, freq: Any, ref: Any, poi: Any, known: Any = None, xp: Any =
         The ids of undisputed contributors in ``ref`` (``NULL``: none).
     xp
         The numbers of unknown contributors under :math:`H_p` and :math:`H_d`: whole
-        numbers from 0 to 10.
+        numbers from 0 to 10; 0 and 1 by default.
     xd
         The numbers of unknown contributors under :math:`H_p` and :math:`H_d`: whole
-        numbers from 0 to 10.
+        numbers from 0 to 10; 0 and 1 by default.
     nsim
-        The number of draws when the exact distribution is too large.
+        The number of draws when the exact distribution is too large. Default 10000.
     seed
         ``NULL`` (one is drawn from R's generator) or a whole number from 0 to
         2147483647.
     level
-        The confidence level of the interval of a simulated :math:`p`.
+        The confidence level of the interval of a simulated :math:`p`. Default 0.95.
     emax
-        The largest number of combinations enumerated exactly.
+        The largest number of combinations enumerated exactly. Default ``1e6``.
 
     Returns
     -------
@@ -1633,9 +1664,12 @@ def ncntst(mix: Any, freq: Any, ref: Any, poi: Any, known: Any = None, xp: Any =
     Weir, B. S. (2020). DNA frequencies and probabilities. In Banks, D., Kafadar, K.,
     Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 11,
     section 11.2. Chapman and Hall/CRC, Boca Raton.
+    `https://doi.org/10.1201/9780367527709-11
+    <https://doi.org/10.1201/9780367527709-11>`__
 
     Kaye, D. H. (2020). Forensic statistics in the courtroom. In the same handbook,
-    chapter 10, section 10.3.3.
+    chapter 10, section 10.3.3. `https://doi.org/10.1201/9780367527709-10
+    <https://doi.org/10.1201/9780367527709-10>`__
 
     .. rdoc end
 
@@ -1669,9 +1703,9 @@ def semilr(alle: Any, freq: Any, ref: Any = None, hp: Any = None, nc: Any = None
         The allele frequencies: a data frame with columns ``locus``, ``allele`` and
         ``freq``; every allele seen must be listed.
     ref
-        ``NULL``, or reference profiles: a data frame with columns ``id``, ``locus``,
-        ``a1`` and ``a2``. Every profile typed at a marker conditions the unknowns'
-        genotypes when ``theta`` is above 0.
+        ``NULL`` (the default) for none, or reference profiles: a data frame with
+        columns ``id``, ``locus``, ``a1`` and ``a2``. Every profile typed at a marker
+        conditions the unknowns' genotypes when ``theta`` is above 0.
     hp
         The ids of the profiles of ``ref`` that contribute under each account
         (``NULL``: none).
@@ -1681,11 +1715,11 @@ def semilr(alle: Any, freq: Any, ref: Any = None, hp: Any = None, nc: Any = None
         The ids of the profiles of ``ref`` that contribute under each account
         (``NULL``: none).
     d
-        The drop-out chance per allele copy: from 0, below 1.
+        The drop-out chance per allele copy: from 0, below 1 (default 0.1).
     pc
-        The drop-in chance per marker: from 0, below 1.
+        The drop-in chance per marker: from 0, below 1 (default 0.05).
     theta
-        The coancestry coefficient: from 0, below 1.
+        The coancestry coefficient: from 0, below 1 (default 0).
 
     Returns
     -------
@@ -1765,6 +1799,8 @@ def semilr(alle: Any, freq: Any, ref: Any = None, hp: Any = None, nc: Any = None
     Weir, B. S. (2020). DNA frequencies and probabilities. In Banks, D., Kafadar, K.,
     Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 11,
     section 11.4.1. Chapman and Hall/CRC, Boca Raton.
+    `https://doi.org/10.1201/9780367527709-11
+    <https://doi.org/10.1201/9780367527709-11>`__
 
     Gill, P., Brenner, C. H., Buckleton, J. S., Carracedo, A., Krawczak, M., Mayr, W.
     R., Morling, N., Prinz, M., Schneider, P. M. and Weir, B. S. (2006). DNA commission
@@ -1809,13 +1845,13 @@ def alfreq(prof: Any, cnt: Any, theta: Any = 0, a: Any = 0.5, q: Any = 0.99, nsi
         The database counts: a data frame with columns ``locus``, ``allele`` and ``n``
         (whole numbers from 0); every marker of ``prof`` must appear.
     theta
-        The coancestry coefficient: from 0, below 1.
+        The coancestry coefficient: from 0, below 1. Default ``0``.
     a
-        The Dirichlet prior parameter: one positive number.
+        The Dirichlet prior parameter: one positive number. Default ``0.5``.
     q
-        The quantile of the match probability reported: in (0, 1).
+        The quantile of the match probability reported: in (0, 1). Default ``0.99``.
     nsim
-        The number of posterior draws: 100 to 1e6.
+        The number of posterior draws: 100 to 1e6. Default ``10000``.
     seed
         ``NULL`` (one is drawn from R's generator) or a whole number from 0 to
         2147483647.
@@ -1824,10 +1860,7 @@ def alfreq(prof: Any, cnt: Any, theta: Any = 0, a: Any = 0.5, q: Any = 0.99, nsi
     -------
     A list: ``mp``, ``mean``, ``up``, ``log10lr``, ``log10lo``; ``locus``, a data frame
     (``locus``, ``a1``, ``a2``, ``mp``, ``mean``, ``up``, the marker's own figures);
-    ``nsim``, ``seed``.
-
-    Errors: ``prof`` with a marker twice or missing from ``cnt``; counts not whole
-    numbers from 0; a marker with no count.
+    ``nsim``; ``seed``, the seed used (drawn when ``seed`` is ``NULL``).
 
     .. rdoc end
 
@@ -1845,6 +1878,9 @@ def alfreq(prof: Any, cnt: Any, theta: Any = 0, a: Any = 0.5, q: Any = 0.99, nsi
     .. rdoc begin
 
     From the R help page:
+
+    Errors: ``prof`` with a marker twice or missing from ``cnt``; counts not whole
+    numbers from 0; a marker with no count.
 
     **Setting and notation**
 
@@ -1889,11 +1925,12 @@ def alfreq(prof: Any, cnt: Any, theta: Any = 0, a: Any = 0.5, q: Any = 0.99, nsi
     Weir, B. S. (2020). DNA frequencies and probabilities. In Banks, D., Kafadar, K.,
     Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 11,
     section 11.2. Chapman and Hall/CRC, Boca Raton.
-    `https://doi.org/10.1201/9780367527709 <https://doi.org/10.1201/9780367527709>`__
+    `https://doi.org/10.1201/9780367527709-11
+    <https://doi.org/10.1201/9780367527709-11>`__
 
     Dawid, A. P. and Mortera, J. (2020). Bayesian networks in forensic science. In the
-    same handbook, chapter 8, section 8.7.1. `https://doi.org/10.1201/9780367527709
-    <https://doi.org/10.1201/9780367527709>`__
+    same handbook, chapter 8, section 8.7.1. `https://doi.org/10.1201/9780367527709-8
+    <https://doi.org/10.1201/9780367527709-8>`__
 
     .. rdoc end
 
@@ -1926,7 +1963,8 @@ def dviscr(rem: Any, refs: Any, freq: Any, rel: Any) -> Any:
         The allele frequencies: a data frame with columns ``locus``, ``allele`` and
         ``freq``; every allele of ``rem`` must be listed.
     rel
-        The relationship of each reference to the person sought: a character vector
+        The relationship of each reference to the person sought: ``"self"``,
+        ``"parent"``, ``"sibling"``, ``"half"`` or ``"cousin"``, as a character vector
         named by the ids of ``refs``, or one value for all.
 
     Returns
@@ -1990,8 +2028,9 @@ def dviscr(rem: Any, refs: Any, freq: Any, rel: Any) -> Any:
 
     For every pair of a remains profile and a reference: the markers typed in both, the
     marker index above from ``freq`` (an allele absent from ``freq`` is refused), their
-    product, and ``nfp`` :math:`= N / KI`; the pairs sorted by index, largest first (ties
-    by ``rem``, then ``ref``). :math:`O(n_{rem}\, n_{ref}\, L)` for :math:`L` markers.
+    product, and ``nfp`` :math:`= \min(N, N / KI)`; the pairs sorted by index, largest
+    first (ties by ``rem``, then ``ref``). :math:`O(n_{rem}\, n_{ref}\, L)` for :math:`L`
+    markers.
 
     **Assumptions and limits**
 
@@ -2005,7 +2044,8 @@ def dviscr(rem: Any, refs: Any, freq: Any, rel: Any) -> Any:
 
     Weir, B. S. (2020). Kinship. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
     (eds.), *Handbook of Forensic Statistics*, chapter 12, sections 12.2.2.3 and 12.3.
-    Chapman and Hall/CRC, Boca Raton.
+    Chapman and Hall/CRC, Boca Raton. `https://doi.org/10.1201/9780367527709-12
+    <https://doi.org/10.1201/9780367527709-12>`__
 
     Brenner, C. H. and Weir, B. S. (2003). Issues and strategies in the DNA
     identification of World Trade Center victims. *Theoretical Population Biology*,

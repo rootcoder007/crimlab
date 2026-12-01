@@ -19,10 +19,10 @@ with more cases than coefficients.}
 
 \item{ref}{Group B, whose coefficients price the explained part of the
 first decomposition: its label, or its position from 1 among the two
-(in the order of \code{grp}); the other is group A.}
+(in the order of \code{grp}); the other is group A. Default 1.}
 
 \item{conf}{The confidence level of the intervals, strictly between 0
-and 1.}
+and 1 (default 0.95).}
 }
 \value{
 A list: \code{groups}, the labels of \code{a} and \code{b}; \code{means}, a data

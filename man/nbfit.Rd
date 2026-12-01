@@ -32,7 +32,7 @@ class, positive and summing to 1.}
 
 \item{...}{Not used.}
 
-\item{digits}{Significant digits printed.}
+\item{digits}{Significant digits printed. Default \code{4}.}
 }
 \value{
 An object of class \code{nbfit}, a list: \code{lev}, \code{prior}; \code{tab}, one

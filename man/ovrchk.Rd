@@ -10,7 +10,7 @@ ovrchk(data, schema = ovrsch(), shape = NULL)
 \item{data}{The coded table: a data frame, one row per report.}
 
 \item{schema}{The fields, as \code{\link[=ovrsch]{ovrsch()}} gives them; only \code{name} and
-\code{rule} are read.}
+\code{rule} are read. Default \code{ovrsch()}, the SIU preset.}
 
 \item{shape}{\code{NULL}, or patterns named by column: a named character
 vector.}

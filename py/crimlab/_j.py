@@ -35,13 +35,15 @@ def fair(score: Any, y: Any, grp: Any, cut: Any = 0.5, base: Any = 1, conf: Any 
         Group labels: numbers, text or a factor, one per case, no missing values.
         Groups are ordered as the factor's levels, or sorted.
     cut
-        The cut: one number, or one number per group in the order of the groups.
+        The cut: one number, or one number per group in the order of the groups
+        (default 0.5).
     base
-        The group the ratios are taken against: its label, or its position from 1.
+        The group the ratios are taken against: its label, or its position from 1
+        (default 1).
     conf
-        The confidence level of the intervals, strictly between 0 and 1.
+        The confidence level of the intervals, strictly between 0 and 1 (default 0.95).
     nboot
-        The bootstrap replicates: a whole number from 0 (none).
+        The bootstrap replicates: a whole number from 0 (none). Default 0.
     seed
         ``NULL`` to draw the seed of the bootstrap from R's generator, so that
         ``set.seed()`` fixes it, or one whole number from 0.
@@ -216,11 +218,11 @@ def fairdf(pred: Any, grp: Any = None, y: Any = None, base: Any = None, conf: An
         The base group: ``NULL`` for the group with the largest share flagged (the
         first in order on ties), its label, or its position from 1.
     conf
-        The confidence level of the intervals, strictly between 0 and 1.
+        The confidence level of the intervals, strictly between 0 and 1 (default 0.95).
     nboot
         The bootstrap replicates for the intervals of the Gini coefficient and the
         score: a whole number from 0 (none) to 33554432 (2^25; two values are kept for
-        each).
+        each). Default ``0``.
     seed
         ``NULL`` to draw the seed of the bootstrap (or the permutations) from R's
         generator, so that ``set.seed()`` fixes it, or one whole number from 0.
@@ -786,9 +788,9 @@ def nordet(x: Any, off: Any, radius: Any, p: Any = 0.85, draw: Any = False,
         Euclidean; an officer exactly at ``radius`` counts).
     p
         The chance one officer in range sees an incident: one number above 0 and at
-        most 1.
+        most 1. Default ``0.85``.
     draw
-        ``TRUE`` to draw whether each incident is detected.
+        ``TRUE`` to draw whether each incident is detected. Default ``FALSE``.
     seed
         ``NULL`` to draw the seed of the detections from R's generator, or one whole
         number from 0; read only with ``draw``.
@@ -866,17 +868,19 @@ def fairsim(n: Any = 2000, groups: Any = None, props: Any = None, nareas: Any = 
     Parameters
     ----------
     n
-        The number of records: a whole number from 1.
+        The number of records: a whole number from 1. Default ``2000``.
     groups
-        The group labels, at least two, the reference first.
+        The group labels, at least two, the reference first. Default ``c("A", "B")``.
     props
         ``NULL`` for equal shares, or one weight from 0 per group (not all 0).
     nareas
-        The number of areas: a whole number, at least the number of groups.
+        The number of areas: a whole number, at least the number of groups. Default
+        ``20``.
     base
         The true rate, and the reference group's recorded rate: one number from 0 to 1.
+        Default ``0.3``.
     bias
-        The disparity injected: one number from -1 to 1.
+        The disparity injected: one number from -1 to 1. Default ``0.5``.
     seed
         ``NULL`` to draw the seed from R's generator, or one whole number from 0; the
         records come from crimlab's own generator, the same on every platform.
@@ -981,9 +985,9 @@ def oaxbd(y: Any, x: Any, grp: Any, ref: Any = 1, conf: Any = 0.95) -> Any:
     ref
         Group B, whose coefficients price the explained part of the first
         decomposition: its label, or its position from 1 among the two (in the order of
-        ``grp``); the other is group A.
+        ``grp``); the other is group A. Default 1.
     conf
-        The confidence level of the intervals, strictly between 0 and 1.
+        The confidence level of the intervals, strictly between 0 and 1 (default 0.95).
 
     Returns
     -------
@@ -1194,8 +1198,8 @@ def tlvc(x: Any, item: Any) -> Any:
     covariance matrix that is not positive definite.
 
     The two-level model is the common-source model of Neumann, Hendricks and Ausdemore
-    (2021, ch. 13, secs. 13.3.1 and 13.3.3, eq. 13.1), there univariate, and close in
-    form to the two-covariance model of Morrison et al. (2021, ch. 20, sec. 20.5.3).
+    (2020, ch. 13, secs. 13.3.1 and 13.3.3, eq. 13.1), there univariate, and close in
+    form to the two-covariance model of Morrison et al. (2020, ch. 20, sec. 20.5.3).
 
     **References**
 
@@ -1204,16 +1208,16 @@ def tlvc(x: Any, item: Any) -> Any:
     109-122. `https://doi.org/10.1046/j.0035-9254.2003.05271.x
     <https://doi.org/10.1046/j.0035-9254.2003.05271.x>`__
 
-    Neumann, C., Hendricks, J. and Ausdemore, M. (2021). Statistical support for
+    Neumann, C., Hendricks, J. and Ausdemore, M. (2020). Statistical support for
     conclusions in fingerprint examinations. In Banks, D., Kafadar, K., Kaye, D. H. and
     Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 13. Chapman and
-    Hall/CRC, Boca Raton. `https://doi.org/10.1201/9780367527709
-    <https://doi.org/10.1201/9780367527709>`__
+    Hall/CRC, Boca Raton. `https://doi.org/10.1201/9780367527709-13
+    <https://doi.org/10.1201/9780367527709-13>`__
 
     Morrison, G. S., Enzinger, E., Ramos, D., Gonzalez-Rodriguez, J. and Lozano-Diez,
-    A. (2021). Statistical models in forensic voice comparison. In the same handbook,
-    chapter 20. `https://doi.org/10.1201/9780367527709
-    <https://doi.org/10.1201/9780367527709>`__
+    A. (2020). Statistical models in forensic voice comparison. In the same handbook,
+    chapter 20. `https://doi.org/10.1201/9780367527709-20
+    <https://doi.org/10.1201/9780367527709-20>`__
 
     .. rdoc end
 
@@ -1313,8 +1317,8 @@ def tlvlr(xa: Any, xb: Any, na: Any, nb: Any, bg: Any) -> Any:
     covariance matrix that is not positive definite.
 
     The two-level model is the common-source model of Neumann, Hendricks and Ausdemore
-    (2021, ch. 13, secs. 13.3.1 and 13.3.3, eq. 13.1), there univariate, and close in
-    form to the two-covariance model of Morrison et al. (2021, ch. 20, sec. 20.5.3).
+    (2020, ch. 13, secs. 13.3.1 and 13.3.3, eq. 13.1), there univariate, and close in
+    form to the two-covariance model of Morrison et al. (2020, ch. 20, sec. 20.5.3).
 
     **References**
 
@@ -1323,16 +1327,16 @@ def tlvlr(xa: Any, xb: Any, na: Any, nb: Any, bg: Any) -> Any:
     109-122. `https://doi.org/10.1046/j.0035-9254.2003.05271.x
     <https://doi.org/10.1046/j.0035-9254.2003.05271.x>`__
 
-    Neumann, C., Hendricks, J. and Ausdemore, M. (2021). Statistical support for
+    Neumann, C., Hendricks, J. and Ausdemore, M. (2020). Statistical support for
     conclusions in fingerprint examinations. In Banks, D., Kafadar, K., Kaye, D. H. and
     Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 13. Chapman and
-    Hall/CRC, Boca Raton. `https://doi.org/10.1201/9780367527709
-    <https://doi.org/10.1201/9780367527709>`__
+    Hall/CRC, Boca Raton. `https://doi.org/10.1201/9780367527709-13
+    <https://doi.org/10.1201/9780367527709-13>`__
 
     Morrison, G. S., Enzinger, E., Ramos, D., Gonzalez-Rodriguez, J. and Lozano-Diez,
-    A. (2021). Statistical models in forensic voice comparison. In the same handbook,
-    chapter 20. `https://doi.org/10.1201/9780367527709
-    <https://doi.org/10.1201/9780367527709>`__
+    A. (2020). Statistical models in forensic voice comparison. In the same handbook,
+    chapter 20. `https://doi.org/10.1201/9780367527709-20
+    <https://doi.org/10.1201/9780367527709-20>`__
 
     .. rdoc end
 
@@ -1368,37 +1372,39 @@ def aorwt(from_: Any, to: Any, bw: Any = 3600, nb: Any = 168, origin: Any = 2592
         The start and end of each event's interval: date-times (POSIXct) or seconds
         since 1970-01-01 UTC; ``NA`` allowed as above, not infinite values.
     bw
-        The bin width in seconds, positive.
+        The bin width in seconds, positive (default 3600).
     nb
         The number of bins in a period: one whole number from 1 to 67108864 (2^26).
+        Default 168.
     origin
         The local clock time at which bin 1 starts, in the same units (the default is
         Sunday 1970-01-04 00:00).
     off
         The offset of the local clock from UTC in seconds, before ``tt[1]`` (for a
-        fixed offset, the only one).
+        fixed offset, the only one). Default 0.
     tt
-        ``NULL``, or the instants at which the local clock's offset changes (strictly
-        increasing) and the new offsets.
+        ``NULL`` (the default: the offset ``off`` throughout), or the instants at which
+        the local clock's offset changes (strictly increasing) and the new offsets.
     toff
-        ``NULL``, or the instants at which the local clock's offset changes (strictly
-        increasing) and the new offsets.
+        ``NULL`` (the default: the offset ``off`` throughout), or the instants at which
+        the local clock's offset changes (strictly increasing) and the new offsets.
     lo
         The lengths in seconds below which an interval counts at its start and from
         which it counts everywhere, ``0 <= lo < hi`` (``lo = 0``, ``hi = Inf`` spread every
-        interval exactly).
+        interval exactly). Defaults 120 and 604800.
     hi
         The lengths in seconds below which an interval counts at its start and from
         which it counts everywhere, ``0 <= lo < hi`` (``lo = 0``, ``hi = Inf`` spread every
-        interval exactly).
+        interval exactly). Defaults 120 and 604800.
     each
-        ``TRUE`` to return each event's weights.
+        ``TRUE`` to return each event's weights (default ``FALSE``).
 
     Returns
     -------
-    A list: ``tot`` (the summed weights by bin), ``w`` (``NULL``, or a matrix with one
-    row per event and one column per bin, rows summing to 1, 0 for events left out) and
-    ``cnt`` (events left out, without end, reversed, short and long).
+    A list: ``tot`` (the summed weights by bin), ``w`` (``NULL`` unless ``each = TRUE``,
+    then a matrix with one row per event and one column per bin, rows summing to 1, 0
+    for events left out) and ``cnt`` (events left out, without end, reversed, short and
+    long).
 
     .. rdoc end
 
@@ -1472,12 +1478,13 @@ def bdig(x: Any, nd: Any = 1, dp: Any = -1, sgn: Any = "pos") -> Any:
         Numbers. Zeros, non-finite values (including ``NA``), values of the excluded
         sign and values outside the exact range are set aside and counted.
     nd
-        The number of leading digits: from 1 to 9 for ``bdig()``, 1 to 6 for
-        ``bnft()``.
+        The number of leading digits: from 1 to 9 for ``bdig()``, 1 to 6 for ``bnft()``
+        (default 1).
     dp
-        ``-1``, or the number of decimals the data were recorded to.
+        ``-1``, or the number of decimals the data were recorded to (default -1).
     sgn
         Which values to keep: ``"pos"``, ``"neg"`` or ``"both"`` (by absolute value).
+        Default ``"pos"``.
 
     Returns
     -------
@@ -1570,10 +1577,10 @@ def bnft(dig: Any, nd: Any = 1, nsim: Any = 0, seed: Any = None) -> Any:
     dig
         Digits as ``bdig()`` returns them (0 is skipped).
     nd
-        The number of leading digits: from 1 to 9 for ``bdig()``, 1 to 6 for
-        ``bnft()``.
+        The number of leading digits: from 1 to 9 for ``bdig()``, 1 to 6 for ``bnft()``
+        (default 1).
     nsim
-        The number of Monte Carlo samples: a whole number from 0.
+        The number of Monte Carlo samples: a whole number from 0 (default 0).
     seed
         ``NULL`` to draw the simulations' seed from R's generator (so ``set.seed()``
         fixes them), or one whole number from 0.
@@ -1671,9 +1678,9 @@ def skp(x: Any, s2: Any, alpha: Any = 0.05, nsim: Any = 999, seed: Any = None) -
     s2
         The variance of one measurement, on the scale of ``x``: positive.
     alpha
-        The level of each split's test, strictly between 0 and 1.
+        The level of each split's test, strictly between 0 and 1 (default 0.05).
     nsim
-        The number of simulated samples per test: a whole number from 1.
+        The number of simulated samples per test: a whole number from 1 (default 999).
     seed
         ``NULL`` to draw the simulations' seed from R's generator (so ``set.seed()``
         fixes them), or one whole number from 0.
@@ -1833,9 +1840,9 @@ def rswp(d: Any, gam: Any = 1, alpha: Any = 0.05) -> Any:
     d
         The treated-minus-control differences: finite numbers, one per pair.
     gam
-        Values of Gamma: numbers from 1.
+        Values of Gamma: numbers from 1 (default 1).
     alpha
-        The level for the critical Gamma, strictly between 0 and 0.5.
+        The level for the critical Gamma, strictly between 0 and 0.5 (default 0.05).
 
     Returns
     -------
@@ -1933,7 +1940,7 @@ def rshl(d: Any, gam: Any = 1) -> Any:
     d
         The treated-minus-control differences: finite numbers, one per pair.
     gam
-        Values of Gamma: numbers from 1.
+        Values of Gamma: numbers from 1 (default 1).
 
     Returns
     -------
@@ -2119,7 +2126,7 @@ def chmb(a: Any, b: Any, wopt: Any, wval: Any, coarse: Any = 0.25) -> Any:
 
     From the R help page:
 
-    VanderPlas et al. (2021, ch. 16, sec. 16.3) list the Chumbley score among the
+    VanderPlas et al. (2020, ch. 16, sec. 16.3) list the Chumbley score among the
     methods that measure the similarity of two marks from 2D and 3D images.
 
     **Detrending.** Each profile of length :math:`n` is trimmed to the positions
@@ -2179,11 +2186,12 @@ def chmb(a: Any, b: Any, wopt: Any, wval: Any, coarse: Any = 0.25) -> Any:
     `https://doi.org/10.1111/1556-4029.13640
     <https://doi.org/10.1111/1556-4029.13640>`__
 
-    VanderPlas, S., Carriquiry, A., Hofmann, H., Hamby, J. and Tai, X. H. (2021). An
+    VanderPlas, S., Carriquiry, A., Hofmann, H., Hamby, J. and Tai, X. H. (2020). An
     introduction to firearms examination for researchers in statistics. In Banks, D.,
     Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*,
     chapter 16. Chapman and Hall/CRC, Boca Raton.
-    `https://doi.org/10.1201/9780367527709 <https://doi.org/10.1201/9780367527709>`__
+    `https://doi.org/10.1201/9780367527709-16
+    <https://doi.org/10.1201/9780367527709-16>`__
 
     .. rdoc end
 
@@ -2218,7 +2226,7 @@ def gstr(cnt: Any, ex: Any = None, rad: Any = 1.5, nsim: Any = 0, seed: Any = No
         results are ``NaN``).
     rad
         The neighbourhood radius in cell widths, from 0 to 1000 (1: the cell and its
-        four rook neighbours; 1.5: the queen neighbourhood).
+        four rook neighbours; 1.5: the queen neighbourhood). Default 1.5.
     nsim
         The number of permutations: a whole number from 0.
     seed
@@ -2327,14 +2335,14 @@ def sptst(a: Any, b: Any, nboot: Any = 200, seed: Any = None, alpha: Any = 0.05,
         The counts of the base and the test pattern by unit: whole numbers from 0;
         ``NA`` in either leaves the unit out (counted, never taken as 0).
     nboot
-        The number of bootstrap resamples: a whole number from 1.
+        The number of bootstrap resamples: a whole number from 1 (default 200).
     seed
         ``NULL`` to draw the simulations' seed from R's generator (so ``set.seed()``
         fixes them), or one whole number from 0.
     alpha
-        The level of each unit's test, strictly between 0 and 1.
+        The level of each unit's test, strictly between 0 and 1 (default 0.05).
     scale
-        The multiplier of the differences (100: percentage points).
+        The multiplier of the differences (100: percentage points). Default 100.
 
     Returns
     -------
@@ -2544,7 +2552,8 @@ def zgll(y: Any, x: Any, z: Any = None, par: Any = None, prob: Any = None, off: 
     prob
         The group shares: positive numbers summing to 1.
     off
-        ``NULL``, or log exposures with the dimensions of ``y``.
+        ``NULL`` (the default: log exposure 0), or log exposures with the dimensions of
+        ``y``.
 
     Returns
     -------
@@ -2614,7 +2623,7 @@ def zgll(y: Any, x: Any, z: Any = None, par: Any = None, prob: Any = None, off: 
 
     Dempster, A. P., Laird, N. M. and Rubin, D. B. (1977). Maximum likelihood from
     incomplete data via the EM algorithm. *Journal of the Royal Statistical Society,
-    Series B*, 39(1), 1-38. `https://doi.org/10.1111/j.2517-6161.1977.tb01600.x
+    Series B*, 39(1), 1-22. `https://doi.org/10.1111/j.2517-6161.1977.tb01600.x
     <https://doi.org/10.1111/j.2517-6161.1977.tb01600.x>`__
 
     Nagin, D. S. (1999). Analyzing developmental trajectories: a semiparametric,
@@ -2678,11 +2687,12 @@ def zgem(y: Any, x: Any, z: Any = None, par: Any = None, prob: Any = None, off: 
     prob
         The group shares: positive numbers summing to 1.
     off
-        ``NULL``, or log exposures with the dimensions of ``y``.
+        ``NULL`` (the default: log exposure 0), or log exposures with the dimensions of
+        ``y``.
     maxit
-        The most iterations: a whole number from 1.
+        The most iterations: a whole number from 1 (default 500).
     tol
-        Stop when an iteration gains at most ``tol (1 + |ll|)``.
+        Stop when an iteration gains at most ``tol (1 + |ll|)`` (default 1e-8).
 
     Returns
     -------
@@ -2752,7 +2762,7 @@ def zgem(y: Any, x: Any, z: Any = None, par: Any = None, prob: Any = None, off: 
 
     Dempster, A. P., Laird, N. M. and Rubin, D. B. (1977). Maximum likelihood from
     incomplete data via the EM algorithm. *Journal of the Royal Statistical Society,
-    Series B*, 39(1), 1-38. `https://doi.org/10.1111/j.2517-6161.1977.tb01600.x
+    Series B*, 39(1), 1-22. `https://doi.org/10.1111/j.2517-6161.1977.tb01600.x
     <https://doi.org/10.1111/j.2517-6161.1977.tb01600.x>`__
 
     Nagin, D. S. (1999). Analyzing developmental trajectories: a semiparametric,
@@ -2917,9 +2927,9 @@ def mvtem(y: Any, x: Any, beta: Any, sig: Any, prob: Any, maxit: Any = 500, tol:
     prob
         The group shares: positive numbers summing to 1.
     maxit
-        The most iterations: a whole number from 1.
+        The most iterations: a whole number from 1 (default 500).
     tol
-        Stop when an iteration gains at most ``tol (1 + |ll|)``.
+        Stop when an iteration gains at most ``tol (1 + |ll|)`` (default 1e-8).
 
     Returns
     -------
@@ -3222,9 +3232,9 @@ def ntevc(from_: Any, to: Any, w: Any = None, nodes: Any = None, tol: Any = 1e-1
         ``NULL``, or every node's label once: the node order of the results and the way
         to include isolated nodes.
     tol
-        The stopping tolerance: one number between 0 and 1.
+        The stopping tolerance: one number between 0 and 1. Default ``1e-13``.
     maxit
-        The most steps: one whole number, at least 1.
+        The most steps: one whole number, at least 1. Default ``1e5``.
 
     Returns
     -------
@@ -3500,7 +3510,7 @@ def ntmod(from_: Any, to: Any, memb: Any, w: Any = None, nodes: Any = None, res:
         ``NULL``, or every node's label once: the node order of the results and the way
         to include isolated nodes.
     res
-        The resolution: one number, at least 0.
+        The resolution: one number, at least 0. Default 1.
 
     Returns
     -------
@@ -3622,9 +3632,9 @@ def ntchg(from_: Any, to: Any, w: Any = None, nodes: Any = None, tol: Any = 1e-1
         ``NULL``, or every node's label once: the node order of the results and the way
         to include isolated nodes.
     tol
-        The stopping tolerance: one number between 0 and 1.
+        The stopping tolerance: one number between 0 and 1. Default ``1e-10``.
     maxit
-        The most steps: one whole number, at least 1.
+        The most steps: one whole number, at least 1. Default ``1e5``.
 
     Returns
     -------
@@ -3748,7 +3758,7 @@ def relchk(x: Any, value: Any, type: Any = "or", group: Any = None, ref: Any = N
         The reported value: one finite number.
     type
         The kind of contrast the report claims: ``"or"`` (odds ratio), ``"rr"`` (risk
-        ratio) or ``"rd"`` (risk difference).
+        ratio) or ``"rd"`` (risk difference). Default ``"or"``.
     group
         The labelling the report claims, each ``NULL`` (not stated) or a label (matched
         exactly, case included; a factor by its label) or a position: ``group`` and
@@ -3877,9 +3887,10 @@ def catchk(x: Any, ref: Any = None, nmin: Any = 5) -> Any:
         A vector, a data frame, or a list of vectors (each one a variable, named by its
         name or position).
     ref
-        ``NULL``, or the reference level the analysis intends: one level for every
-        variable, or levels named by variable (a named vector or list). Matched exactly
-        to the levels as text; a factor by its label.
+        ``NULL`` (no stated reference: ``want`` and ``state`` are ``NA``), or the
+        reference level the analysis intends: one level for every variable, or levels
+        named by variable (a named vector or list). Matched exactly to the levels as
+        text; a factor by its label.
     nmin
         Levels counted fewer times (but at least once) are reported as low: one whole
         number from 1 (default 5).
@@ -4220,7 +4231,7 @@ def cgstat(x: Any, y: Any = None, w: Any = None, k: Any = 1, lonlat: Any = False
         ``NULL`` for equal weights, or one non-negative weight per point (counts at a
         location, say), with a positive sum.
     k
-        The divisor offset: 0, 1 or 2; the total weight must exceed it.
+        The divisor offset: 0, 1 or 2; the total weight must exceed it (default 1).
     lonlat
         ``FALSE`` (the default) when ``x`` and ``y`` are planar coordinates in one
         length unit; ``TRUE`` when they are longitude and latitude in degrees, which
@@ -4237,9 +4248,10 @@ def cgstat(x: Any, y: Any = None, w: Any = None, k: Any = 1, lonlat: Any = False
     (they depend on the origin of the coordinates). Lengths are in the unit of the
     coordinates, or metres.
 
-    ``plot()``: what ``ptmap()`` returns, invisibly: the mean centre (cross) with the
-    circle of the standard distance, and the geometric and harmonic centres where they
-    exist.
+    ``print()`` and ``plot()`` take the result of ``cgstat()`` as ``x``; ``print()``
+    returns it invisibly. ``plot()``: what ``ptmap()`` returns, invisibly: the mean
+    centre (cross) with the circle of the standard distance, and the geometric and
+    harmonic centres where they exist.
 
     .. rdoc end
 
@@ -4375,9 +4387,9 @@ def webpt(x: Any, y: Any = None, w: Any = None, start: Any = None, tol: Any = 1e
         ``lonlat = TRUE``).
     tol
         Stop when a step is at most ``tol`` times the root mean squared distance to the
-        mean centre: one positive number.
+        mean centre: one positive number (default 1e-10).
     maxit
-        The largest number of steps: one whole number from 0.
+        The largest number of steps: one whole number from 0 (default 1000).
     lonlat
         ``FALSE`` (the default) when ``x`` and ``y`` are planar coordinates in one
         length unit; ``TRUE`` when they are longitude and latitude in degrees, which
@@ -4402,8 +4414,8 @@ def webpt(x: Any, y: Any = None, w: Any = None, start: Any = None, tol: Any = 1e
     **References**
 
     Weiszfeld, E. and Plastria, F. (2009). On the point for which the sum of the
-    distances to n given points is minimum. *Annals of Operations Research*, 167, 7-41
-    (translation of the 1937 paper). `https://doi.org/10.1007/s10479-008-0352-z
+    distances to n given points is minimum. *Annals of Operations Research*, 167(1),
+    7-41 (translation of the 1937 paper). `https://doi.org/10.1007/s10479-008-0352-z
     <https://doi.org/10.1007/s10479-008-0352-z>`__
 
     Vardi, Y. and Zhang, C.-H. (2000). The multivariate L1-median and associated data
@@ -4458,9 +4470,9 @@ def sdell(x: Any, y: Any = None, w: Any = None, k: Any = 1, c: Any = 1, lonlat: 
         ``NULL`` for equal weights, or one non-negative weight per point (counts at a
         location, say), with a positive sum.
     k
-        The divisor offset: 0, 1 or 2; the total weight must exceed it.
+        The divisor offset: 0, 1 or 2; the total weight must exceed it (default 1).
     c
-        The multiplier of the standard deviations: one positive number.
+        The multiplier of the standard deviations: one positive number (default 1).
     lonlat
         ``FALSE`` (the default) when ``x`` and ``y`` are planar coordinates in one
         length unit; ``TRUE`` when they are longitude and latitude in degrees, which
@@ -4475,7 +4487,9 @@ def sdell(x: Any, y: Any = None, w: Any = None, k: Any = 1, c: Any = 1, lonlat: 
     anticlockwise from the x axis (east), in ``[0, pi)``; 0 when ``a == b``) and ``area``
     (``pi * a * b``).
 
-    ``plot()``: what ``ptmap()`` returns, invisibly: the ellipse and its centre.
+    ``print()`` and ``plot()`` take the result of ``sdell()`` as ``x``; ``print()``
+    returns it invisibly. ``plot()``: what ``ptmap()`` returns, invisibly: the ellipse
+    and its centre.
 
     .. rdoc end
 
@@ -4613,15 +4627,15 @@ def nnidx(x: Any, y: Any = None, win: Any = None, kmax: Any = 1, nsim: Any = 0, 
         The intensity is the number of points over its area.
     kmax
         The highest neighbour order: one whole number from 1 to the number of points
-        less 1.
+        less 1 (default 1).
     nsim
         The number of simulated patterns for the Monte Carlo test: one whole number
-        from 0 (no test).
+        from 0 (no test). Default 0.
     seed
         ``NULL`` to draw the simulations' seed from R's generator (so ``set.seed()``
         fixes them), or one whole number from 0.
     dist
-        ``TRUE`` to return every point's neighbour distances.
+        ``TRUE`` to return every point's neighbour distances (default ``FALSE``).
     metric
         The distance: ``"euclid"`` or ``"manhattan"`` (``|dx| + |dy|``, a street grid
         aligned with the axes), as in ``spwt()`` and ``jtsurf()``. Under Manhattan
@@ -4629,7 +4643,8 @@ def nnidx(x: Any, y: Any = None, win: Any = None, kmax: Any = 1, nsim: Any = 0, 
         mean k-th distance is ``sqrt(pi / 2)`` times the Euclidean expectation and
         ``E R_k^2 = k / (2 lambda)``; no edge-corrected (Donnelly) expectation is published
         for it, so ``ce`` holds ``NaN`` except ``z``, about the uncorrected expectation
-        with ``Var R_1 = (4 - pi) / (8 lambda)``. The Monte Carlo test is unchanged.
+        with ``Var R_1 = (4 - pi) / (8 lambda)``. The Monte Carlo test is unchanged. Default
+        ``"euclid"``.
 
     Returns
     -------
@@ -4640,12 +4655,13 @@ def nnidx(x: Any, y: Any = None, win: Any = None, kmax: Any = 1, nsim: Any = 0, 
     (the standard deviation of one k-th distance under CSR). ``ce``, a named vector for
     the first order: ``donnelly`` (the edge-corrected expectation), ``ratio`` (the
     index against it), ``z`` and ``zc`` (the Clark-Evans z statistics about the
-    uncorrected and the corrected expectation). ``dist``, ``NULL`` or a matrix with one
-    row per point (input order) and one column per order. Distances are in the unit of
-    the coordinates.
+    uncorrected and the corrected expectation). ``dist``, ``NULL`` unless
+    ``dist = TRUE``, then a matrix with one row per point (input order) and one column
+    per order. Distances are in the unit of the coordinates.
 
-    ``plot()``: the mean k-th neighbour distance and its expectation under complete
-    spatial randomness, by order, invisibly the data drawn.
+    ``print()`` and ``plot()`` take the result of ``nnidx()`` as ``x``; ``print()``
+    returns it invisibly. ``plot()``: the mean k-th neighbour distance and its
+    expectation under complete spatial randomness, by order, invisibly the data drawn.
 
     .. rdoc end
 
@@ -4740,7 +4756,8 @@ def ripk(x: Any, y: Any = None, win: Any = None, r: Any = None, corr: Any = "iso
         The radii: non-negative numbers in strictly increasing order, in the unit of
         the coordinates.
     corr
-        The edge correction: ``"iso"``, ``"border"``, ``"modif"`` or ``"none"``.
+        The edge correction: ``"iso"``, ``"border"``, ``"modif"`` or ``"none"``
+        (default ``"iso"``).
     metric
         The distance: ``"euclid"`` or ``"manhattan"`` (``|dx| + |dy|``, a street grid
         aligned with the axes), as in ``spwt()`` and ``jtsurf()``. Under Manhattan
@@ -4748,7 +4765,7 @@ def ripk(x: Any, y: Any = None, win: Any = None, r: Any = None, corr: Any = "iso
         modified border corrections carry over (a Manhattan ball of radius ``r`` lies
         in the rectangle exactly when its centre is at least ``r`` from every edge),
         while the isotropic correction, the share of a circle, has no Manhattan form
-        and is refused.
+        and is refused. Default ``"euclid"``.
 
     Returns
     -------
@@ -4822,9 +4839,10 @@ def ripenv(x: Any, y: Any = None, win: Any = None, r: Any = None, corr: Any = "i
         The radii: non-negative numbers in strictly increasing order, in the unit of
         the coordinates.
     corr
-        The edge correction: ``"iso"``, ``"border"``, ``"modif"`` or ``"none"``.
+        The edge correction: ``"iso"``, ``"border"``, ``"modif"`` or ``"none"``
+        (default ``"iso"``).
     nsim
-        The number of simulated patterns: one whole number from 1.
+        The number of simulated patterns: one whole number from 1 (default 99).
     seed
         ``NULL`` to draw the simulations' seed from R's generator (so ``set.seed()``
         fixes them), or one whole number from 0.
@@ -4836,8 +4854,9 @@ def ripenv(x: Any, y: Any = None, win: Any = None, r: Any = None, corr: Any = "i
     named vector: ``t`` (the maximum absolute deviation) and ``p`` (its Monte Carlo
     p-value).
 
-    ``plot()``: :math:`L(r) - r` of the data with the pointwise envelope and the mean of
-    the simulations, invisibly the data drawn.
+    ``print()`` and ``plot()`` take the result of ``ripenv()`` as ``x``; ``print()``
+    returns it invisibly. ``plot()``: :math:`L(r) - r` of the data with the pointwise
+    envelope and the mean of the simulations, invisibly the data drawn.
 
     .. rdoc end
 
@@ -5098,8 +5117,8 @@ def kmpart(x: Any, y: Any = None, k: Any = None, init: Any = "pp", cell: Any = N
     <https://doi.org/10.1016/j.eswa.2012.07.021>`__
 
     Levine, N. (2013). *CrimeStat IV: A Spatial Statistics Program for the Analysis of
-    Crime Incident Locations* (version 4.0). Ned Levine & Associates, Houston, TX, and
-    the National Institute of Justice, Washington, DC.
+    Crime Incident Locations* (version 4.0). NCJ 242960. Ned Levine & Associates,
+    Houston, TX, and the National Institute of Justice, Washington, DC.
 
     .. rdoc end
 
@@ -5161,20 +5180,20 @@ def nnhclu(x: Any, y: Any = None, area: Any = None, fixd: Any = None, p: Any = 0
         A fixed threshold distance instead, positive.
     p
         The one-tailed probability that a pair is as close by chance: one number
-        strictly between 0 and 1.
+        strictly between 0 and 1 (default 0.5).
     minpts
         The fewest points (order 1) and member units (higher orders) a cluster keeps:
-        whole numbers from 2.
+        whole numbers from 2 (default 10; ``minhi`` defaults to ``minpts``).
     minhi
         The fewest points (order 1) and member units (higher orders) a cluster keeps:
-        whole numbers from 2.
+        whole numbers from 2 (default 10; ``minhi`` defaults to ``minpts``).
     maxord
-        The highest order: one whole number from 1 to 20.
+        The highest order: one whole number from 1 to 20 (default 3).
     k
-        The divisor offset: 0, 1 or 2; the total weight must exceed it.
+        The divisor offset: 0, 1 or 2; the total weight must exceed it (default 1).
     c
         The multiplier of each cluster's standard deviational ellipse (see
-        ``sdell()``).
+        ``sdell()``). Default 1.
     count
         ``NULL`` for points, or for zones: one whole count from 0 per zone, the points
         ``x``, ``y`` being the zones' centroids. A zone is taken as ``count`` incidents
@@ -5197,8 +5216,9 @@ def nnhclu(x: Any, y: Any = None, area: Any = None, fixd: Any = None, p: Any = 0
     ``angle`` (the ellipse of the member units, ``NaN`` when too few for the divisor)
     and ``thresh`` (the threshold distance used).
 
-    ``plot()``: what ``ptmap()`` returns, invisibly: the ellipse and the mean centre of
-    every cluster of every order.
+    ``print()`` and ``plot()`` take the result of ``nnhclu()`` as ``x``; ``print()``
+    returns it invisibly. ``plot()``: what ``ptmap()`` returns, invisibly: the ellipse
+    and the mean centre of every cluster of every order.
 
     .. rdoc end
 
@@ -5378,13 +5398,13 @@ def mantst(x: Any, y: Any = None, t: Any = None, cs: Any = 0, ct: Any = 0, nsim:
         The constants of the reciprocal transforms: numbers from 0 (0 uses the raw
         distance or interval).
     nsim
-        The number of permutations: one whole number from 0.
+        The number of permutations: one whole number from 0 (default 999).
     seed
         ``NULL`` to draw the simulations' seed from R's generator (so ``set.seed()``
         fixes them), or one whole number from 0.
     metric
         The spatial distance: ``"euclid"`` or ``"manhattan"``; the test permutes times
-        and needs no expectation, so both are exact.
+        and needs no expectation, so both are exact. Default ``"euclid"``.
     lonlat
         ``FALSE`` (the default) when ``x`` and ``y`` are planar coordinates in one
         length unit; ``TRUE`` when they are longitude and latitude in degrees, which
@@ -5483,8 +5503,8 @@ def stmavg(x: Any, y: Any = None, t: Any = None, span: Any = 5, lonlat: Any = Fa
     **References**
 
     Levine, N. (2013). *CrimeStat IV: A Spatial Statistics Program for the Analysis of
-    Crime Incident Locations* (version 4.0). Ned Levine & Associates, Houston, TX, and
-    the National Institute of Justice, Washington, DC.
+    Crime Incident Locations* (version 4.0). NCJ 242960. Ned Levine & Associates,
+    Houston, TX, and the National Institute of Justice, Washington, DC.
 
     .. rdoc end
 
@@ -5595,9 +5615,9 @@ def jtsurf(x: Any, y: Any = None, win: Any = None, nx: Any = None, ny: Any = Non
         For ``type = "table"``: at least two values from 0.
     metric
         ``"euclid"`` (straight-line distance) or ``"manhattan"`` (``|dx| + |dy|``, a
-        street grid aligned with the axes).
+        street grid aligned with the axes). Default ``"euclid"``.
     mode
-        ``"sum"`` or ``"lik"``.
+        ``"sum"`` or ``"lik"`` (default ``"sum"``).
 
     Returns
     -------
@@ -5667,9 +5687,9 @@ def jtcal(d: Any, t: Any, h: Any, w: Any = None, kern: Any = "normal", refl: Any
         ``NULL`` for equal weights, or one weight from 0 per trip, with a positive sum.
     kern
         The kernel: ``"normal"``, ``"quartic"``, ``"triangular"``, ``"uniform"`` or
-        ``"laplace"`` (double exponential).
+        ``"laplace"`` (double exponential). Default ``"normal"``.
     refl
-        ``TRUE`` to reflect at 0.
+        ``TRUE`` to reflect at 0 (default ``TRUE``).
 
     Returns
     -------
@@ -5752,6 +5772,7 @@ def jtacc(prob: Any, win: Any, base: Any) -> Any:
     **References**
 
     Rossmo, D. K. (2000). *Geographic Profiling*. CRC Press.
+    `https://doi.org/10.1201/9781420048780 <https://doi.org/10.1201/9781420048780>`__
 
     .. rdoc end
 
@@ -5875,9 +5896,9 @@ def spwt(x: Any = None, y: Any = None, type: Any = "knn", k: Any = 4, d: Any = N
 
     For units :math:`i = 1, \\dots, n` at points :math:`s_i` with distance :math:`d_{ij}`
     (``metric = "euclid"``: :math:`\\lVert s_i - s_j \\rVert_2`; ``"manhattan"``:
-    :math:`|\\Delta x| + |\\Delta y|`; with ``lonlat = TRUE`` both are taken on the azimuthal
-    equidistant projection of ``eqproj()`` about the centre of the points, in metres),
-    the neighbour set :math:`N(i)` is
+    :math:`|\\Delta x| + |\\Delta y|`; with ``lonlat = TRUE`` both are taken on the Lambert
+    azimuthal equal-area projection of ``eqproj()`` about the centre of the points, in
+    metres), the neighbour set :math:`N(i)` is
 
     .. math::
 
@@ -6192,7 +6213,7 @@ def locgi(x: Any, w: Any, star: Any = True) -> Any:
         The weights: ``spwt()``'s list, or an spdep ``listw`` object, for as many units
         as ``x``.
     star
-        ``TRUE`` for G\\*, ``FALSE`` for G.
+        ``TRUE`` for G\\*, ``FALSE`` for G (default ``TRUE``).
 
     Returns
     -------
@@ -6278,11 +6299,13 @@ def dirmn(x: Any = None, y: Any = None, origin: Any = None, w: Any = None, angle
         infinite values.
     origin
         For points: the origin ``c(x, y)`` (in degrees when ``lonlat = TRUE``); no point
-        may lie on it.
+        may lie on it (default ``c(0, 0)``).
     w
-        ``NULL``, or one weight from 0 per direction, positive sum.
+        ``NULL`` (the default: weight 1 each), or one weight from 0 per direction,
+        positive sum.
     angle
-        Instead of points: angles in radians, anticlockwise from east (the x axis).
+        Instead of points: angles in radians, anticlockwise from east (the x axis);
+        ``NULL`` (the default) to take the points.
     lonlat
         ``FALSE`` (the default) when ``x`` and ``y`` are planar coordinates in one
         length unit; ``TRUE`` when they are longitude and latitude in degrees, which
@@ -6422,9 +6445,9 @@ def hdbang(x: Any, y: Any = None, v: Any = None, w: Any = None, nn: Any = 8, ang
 
     **References**
 
-    Levine, N. (2015). *CrimeStat IV: A Spatial Statistics Program for the Analysis of
-    Crime Incident Locations*, version 4.02, ch. 11. Ned Levine & Associates, Houston,
-    and the National Institute of Justice, Washington, DC.
+    Levine, N. (2013). *CrimeStat IV: A Spatial Statistics Program for the Analysis of
+    Crime Incident Locations*, NCJ 242960 (program version 4.02), ch. 11. Ned Levine &
+    Associates, Houston, and the National Institute of Justice, Washington, DC.
 
     Hansen, K. M. (1991). Head-banging: robust smoothing in the plane. *IEEE
     Transactions on Geoscience and Remote Sensing*, 29(3), 369-378.
@@ -6491,9 +6514,9 @@ def crwalk(x: Any, y: Any = None, h: Any = 1, nsim: Any = 999, seed: Any = None,
         name repeats, as elsewhere in the package; otherwise by position. No missing or
         infinite values.
     h
-        The number of steps ahead: a whole number from 1.
+        The number of steps ahead: a whole number from 1 (default 1).
     nsim
-        The number of simulated continuations: a whole number from 1.
+        The number of simulated continuations: a whole number from 1 (default 999).
     seed
         ``NULL`` to draw the simulations' seed from R's generator (so ``set.seed()``
         fixes them), or one whole number from 0.
@@ -6628,14 +6651,14 @@ def rnnhcl(x: Any, y: Any = None, base: Any = None, bw: Any = None, h: Any = Non
         coordinates (metres when ``lonlat = TRUE``).
     p
         The one-tailed probability that a pair is as close by chance: one number
-        strictly between 0 and 1.
+        strictly between 0 and 1 (default 0.5).
     minpts
-        The fewest points a cluster keeps: a whole number from 2.
+        The fewest points a cluster keeps: a whole number from 2 (default 10).
     k
-        The divisor offset: 0, 1 or 2; the total weight must exceed it.
+        The divisor offset: 0, 1 or 2; the total weight must exceed it (default 1).
     c
         The multiplier of each cluster's standard deviational ellipse (see
-        ``sdell()``).
+        ``sdell()``). Default 1.
     lonlat
         ``FALSE`` (the default) when ``x`` and ``y`` are planar coordinates in one
         length unit; ``TRUE`` when they are longitude and latitude in degrees, which
@@ -6734,12 +6757,13 @@ def txcal(conc: Any, resp: Any, w: Any = "1/x^2", unk: Any = None, k: Any = None
         The response of each calibrator: finite numbers.
     w
         The weights: ``"1/x^2"``, ``"1/x"``, ``"none"``, or positive numbers, one per
-        calibrator.
+        calibrator (default ``"1/x^2"``).
     unk
-        ``NULL``, or the responses of unknown samples: numbers or ``NA``.
+        ``NULL`` (default; no unknowns), or the responses of unknown samples: numbers
+        or ``NA``.
     k
         The multipliers of the limits of detection and quantitation: two positive
-        numbers.
+        numbers (default ``c(3.3, 10)``).
 
     Returns
     -------
@@ -6773,10 +6797,8 @@ def txcal(conc: Any, resp: Any, w: Any = "1/x^2", unk: Any = None, k: Any = None
     of equal ones). An unknown is ``below_lod`` when :math:`\\hat x <` LOD, ``below_loq``
     when below LOQ, and ``quantifiable`` otherwise.
 
-    With weights, :math:`s` itself is in units of the response only where :math:`w = 1`,
-    which is why the limits use :math:`\\sigma_0`, the response standard deviation the
-    weighted model gives at the lowest calibrator; the limits then scale with the unit
-    of ``conc`` under every weighting. They rest on the weighted model's variance
+    With weights, :math:`s` is in units of the response only where :math:`w = 1`; that is
+    why the limits use :math:`\\sigma_0`. They rest on the weighted model's variance
     function being right near the low end. A concentration read off the line is an
     estimate with its own error; a flag is a screen to be confirmed by the laboratory.
 
@@ -6835,7 +6857,7 @@ def lodimp(x: Any, lod: Any, mthd: Any = "half") -> Any:
         The limit of detection: one positive number, or one per value (each sample's
         own limit).
     mthd
-        ``"half"``, ``"sqrt2"`` or ``"lod"``.
+        ``"half"``, ``"sqrt2"`` or ``"lod"`` (default ``"half"``).
 
     Returns
     -------
@@ -6911,7 +6933,7 @@ def pmrrat(cen: Any, per: Any, cut: Any = None) -> Any:
         The central and peripheral blood concentrations: positive numbers, one per
         case.
     cut
-        The two cut points of the ratio: positive, increasing.
+        The two cut points of the ratio: positive, increasing (default ``c(1, 2)``).
 
     Returns
     -------
@@ -6972,15 +6994,15 @@ def etohlr(eth: Any, prop: Any = 0, but: Any = 0, etg: Any = None, thr: Any = 0)
         The ethanol concentration: numbers from 0, one per case.
     prop
         The n-propanol and n-butanol concentrations: numbers or ``NA`` (not measured),
-        one per case or one for all.
+        one per case or one for all (default 0 each).
     but
         The n-propanol and n-butanol concentrations: numbers or ``NA`` (not measured),
-        one per case or one for all.
+        one per case or one for all (default 0 each).
     etg
         The ethyl glucuronide concentration: numbers or ``NA`` (not measured), one per
-        case or one for all.
+        case or one for all (default ``NA``).
     thr
-        The level a higher alcohol must exceed: one number from 0.
+        The level a higher alcohol must exceed: one number from 0 (default 0).
 
     Returns
     -------
@@ -7046,19 +7068,21 @@ def mtxrel(base: Any, dil: Any, days: Any = 0, stage: Any = 0, dmax: Any = 30, d
     dil
         Whether water dilutes each matrix: ``TRUE`` or ``FALSE``, one per matrix.
     days
-        The days the body was submerged: one number from 0.
+        The days the body was submerged: one number from 0 (default 0).
     stage
-        The decomposition stage (0 fresh): one number from 0.
+        The decomposition stage (0 fresh): one number from 0 (default 0).
     dmax
         The days and the stage at which the loss reaches its rate's full scale:
-        positive numbers.
+        positive numbers (defaults 30 and 10).
     dcap
-        The largest losses to dilution and to decomposition: numbers from 0 to 1.
+        The largest losses to dilution and to decomposition: numbers from 0 to 1
+        (defaults 0.8 and 0.6).
     smax
         The days and the stage at which the loss reaches its rate's full scale:
-        positive numbers.
+        positive numbers (defaults 30 and 10).
     scap
-        The largest losses to dilution and to decomposition: numbers from 0 to 1.
+        The largest losses to dilution and to decomposition: numbers from 0 to 1
+        (defaults 0.8 and 0.6).
 
     Returns
     -------
@@ -7195,12 +7219,13 @@ def dtrid(p: Any, s: Any, c: Any, y: Any = None, log: Any = False, rho: Any = No
         regime (``p`` and ``s`` positive with ``log = TRUE``).
     y
         ``NULL``, or the response of each regime: finite numbers (the design must then
-        have full rank).
+        have full rank). With ``NULL``, the default, no coefficients are fitted
+        (``coef`` and ``disc`` are ``NULL``).
     log
-        ``TRUE`` for the log design, ``FALSE`` for the plain one.
+        ``TRUE`` for the log design, ``FALSE`` for the plain one. Default ``FALSE``.
     rho
         ``NULL``, or a discount rate at which to give the expected cost of each regime:
-        one finite number.
+        one finite number. With ``NULL``, the default, ``cost`` is ``NULL``.
 
     Returns
     -------
@@ -7269,9 +7294,9 @@ def inspg(a: Any, x: Any, steps: Any = 1000, dt: Any = 0.01) -> Any:
     x
         The starting shares: three numbers from 0 summing to 1.
     steps
-        The Runge-Kutta steps: one whole number from 0, at most 1e7.
+        The Runge-Kutta steps: one whole number from 0, at most 1e7. Default ``1000``.
     dt
-        The step size: one positive number.
+        The step size: one positive number. Default ``0.01``.
 
     Returns
     -------
@@ -7344,33 +7369,40 @@ def insphs(temp: Any = None, cost: Any = None, steps: Any = 600, rate: Any = 0.0
     Parameters
     ----------
     temp
-        The temptations and inspection costs of the grid: finite numbers.
+        The temptations and inspection costs of the grid: finite numbers. Defaults 20
+        equally spaced values from 0.05 to 1.8 (``temp``) and from 0.05 to 1.2
+        (``cost``).
     cost
-        The temptations and inspection costs of the grid: finite numbers.
+        The temptations and inspection costs of the grid: finite numbers. Defaults 20
+        equally spaced values from 0.05 to 1.8 (``temp``) and from 0.05 to 1.2
+        (``cost``).
     steps
-        The replicator steps at each point: one whole number from 0.
+        The replicator steps (for ``"perc"``, the lattice steps) at each point: one
+        whole number from 0. Default ``600``.
     rate
-        The step size: one positive number.
+        For ``"mixed"``: the step size, one positive number. Default ``0.05``.
     x0
         The starting shares of C, P and O: three numbers from 0 with a positive sum.
+        Default ``c(0.34, 0.33, 0.33)``.
     model
-        ``"mixed"`` (the replicator steps) or ``"perc"`` (the lattice of Perc, Donnay
-        and Helbing 2013).
+        ``"mixed"`` (the default: the replicator steps) or ``"perc"`` (the lattice of
+        Perc, Donnay and Helbing 2013).
     rew
         For ``"perc"``: the inspection incentive, the reward for a criminal met
-        relative to the fine: one number from 0.
+        relative to the fine: one number from 0. Default ``0.5``.
     noise
         For ``"perc"``: the noise :math:`K` of the Fermi rule: one positive number.
+        Default ``0.5``.
     size
         For ``"perc"``: the side of the lattice: one whole number from 2 (the lattices
-        and the shares over time of the grid at most 1e8 values each).
+        and the shares over time of the grid at most 1e8 values each). Default ``200``.
     seed
         For ``"perc"``: ``NULL`` (drawn from R's generator, so ``set.seed()`` fixes it)
         or a whole number from 0 to 2147483647.
     pay
-        For ``"perc"``: ``"each"``, the inspection cost paid at each of the four
-        encounters (:math:`\\gamma N_C - 4 \\alpha`), or ``"once"``, the paper's equation 3
-        as printed (:math:`\\gamma N_C - \\alpha`).
+        For ``"perc"``: ``"each"`` (the default), the inspection cost paid at each of
+        the four encounters (:math:`\\gamma N_C - 4 \\alpha`), or ``"once"``, the paper's
+        equation 3 as printed (:math:`\\gamma N_C - \\alpha`).
 
     Returns
     -------
@@ -7712,6 +7744,9 @@ def zcomp(x: Any, unit: Any, cat: Any, w: Any = None) -> Any:
     The composite ranks units against one another in this set; it has no unit, and
     adding or removing a unit changes every value.
 
+    Errors: ``x`` below 0; ``unit`` with fewer than two units; ``cat`` not one label
+    per row; ``w`` below 0, or unnamed and not one per category.
+
     **Setting and notation**
 
     Units :math:`u = 1, \\dots, m`, categories :math:`c`, counts :math:`x_{uc}` (summed over
@@ -7730,9 +7765,6 @@ def zcomp(x: Any, unit: Any, cat: Any, w: Any = None) -> Any:
     common one; with skewed counts a single extreme unit dominates the standard
     deviation. Counts are not divided by population here: give rates for units of
     different sizes.
-
-    Errors: ``x`` below 0; ``unit`` with fewer than two units; ``cat`` not one label
-    per row; ``w`` below 0, or unnamed and not one per category.
 
     .. rdoc end
 
@@ -7762,22 +7794,23 @@ def cconc(x: Any, w: Any = None, by: Any = None, fracs: Any = None, pop: Any = N
         The count of each unit (numbers from 0 with a positive total), or the place of
         each event in the order they happened (labels: text or a factor).
     w
-        ``NULL``, or a multiplicity for each count (positive numbers): a banded table
-        of people by number of placements gives each band's count once with its number
-        of people. Counts only.
+        ``NULL`` (each count once), or a multiplicity for each count (positive
+        numbers): a banded table of people by number of placements gives each band's
+        count once with its number of people. Counts only.
     by
-        ``NULL``, or a group for each unit (each event, for places): labels. The Gini
-        is also given within each group.
+        ``NULL`` (no groups), or a group for each unit (each event, for places):
+        labels. The Gini is also given within each group.
     fracs
-        The top shares to report: shares from 0 to 1 of the units.
+        The top shares to report: shares from 0 to 1 of the units. Default
+        ``c(0.01, 0.05, 0.1, 0.25, 0.5)``.
     pop
-        ``NULL``, or the population of each unit (positive numbers; counts only): the
-        urban-scaling exponent of the counts on the population is fitted,
-        ``log x = log pref + beta log pop``, over the units with events.
+        ``NULL`` (no scaling fit), or the population of each unit (positive numbers;
+        counts only): the urban-scaling exponent of the counts on the population is
+        fitted, ``log x = log pref + beta log pop``, over the units with events.
     nsim
         The number of Poisson samples at the observed mean for the null distribution of
         the Gini (0 for none): a whole number, at most 67108864 (2^26). It needs a
-        whole number of units.
+        whole number of units. Default ``2000``.
     seed
         ``NULL`` (the draws follow ``set.seed()``) or a whole number from 0.
 
@@ -7915,13 +7948,13 @@ def hilltl(x: Any, xmin: Any = None, discrete: Any = True, approx: Any = False,
         ``NULL`` (the 50th largest value, or the smallest when there are fewer than 50)
         or the threshold: one positive number.
     discrete
-        ``TRUE`` for counts, ``FALSE`` for measurements.
+        ``TRUE`` for counts, ``FALSE`` for measurements. Default ``TRUE``.
     approx
         ``TRUE`` for the closed form for counts instead of the maximum likelihood
-        estimate.
+        estimate. Default ``FALSE``.
     mintl
         The fewest tail values to fit to: a whole number (at least 2 are always
-        needed).
+        needed). Default ``3``.
 
     Returns
     -------
@@ -8023,10 +8056,10 @@ def crcap(x: Any, kappa: Any = 1, int: Any = None) -> Any:
         0.
     kappa
         The largest factor by which being on one list changes the odds of being on the
-        other: one number from 1 (two lists).
+        other: one number from 1 (two lists). Default ``1``.
     int
-        ``NULL``, or three-way log interactions at which to give the missing cell
-        (three lists).
+        ``NULL`` (no ``sens``), or three-way log interactions at which to give the
+        missing cell (three lists).
 
     Returns
     -------
@@ -8146,7 +8179,7 @@ def dkfig(v: Any = None, r: Any = None, amax: Any = 0, bmax: Any = 0, thr: Any =
 
     From the R help page:
 
-    - With a survey rate ``v`` and a recorded rate ``r``, and survey false positives at most ``amax`` and false negatives at most ``bmax``, the true rate lies in ``[max(r, (v - amax) / (1 -`` ``amax)), min(1, v / (1 -`` ``bmax))]`` and the dark figure (true minus recorded) in that interval shifted by ``r``. Given ``thr``, ``brk`` is the largest ``bmax`` under which the conclusion "the true rate is below ``thr``" survives: ``1 - v / thr``.
+    - With a survey rate ``v`` and a recorded rate ``r``, and survey false positives at most ``amax`` and false negatives at most ``bmax``, the true rate lies in ``[max(r, (v - amax) / (1 - amax)), min(1, v / (1 - bmax))]`` and the dark figure (true minus recorded) in that interval shifted by ``r``. Given ``thr``, ``brk`` is the largest ``bmax`` under which the conclusion "the true rate is below ``thr``" survives: ``1 - v / thr``.
     - When the survey covers only some offences (type A, ``va`` of them, ``ra`` recorded) and the recorded count of the rest is ``rb``, recorded at no less than ``lam`` times A's rate, the total and the dark figure have the bounds in ``cmp``.
     - With ``k``, the number of offences in each recorded incident, the hierarchy rule's arithmetic: one incident in the counts stands for between 1 and ``max(k)`` offences.
 
@@ -8168,8 +8201,7 @@ def dkfig(v: Any = None, r: Any = None, amax: Any = 0, bmax: Any = 0, thr: Any =
     the dark figure :math:`\\theta - r` in ``[lo - r, hi - r]``; ``ratio`` is ``hi / r`` (``NA``
     when :math:`r = 0`). When the data contradict the assumptions
     (:math:`r > v / (1 - \\beta_{\\max})`) the set is empty: ``lo``, ``hi``, ``dlo``, ``dhi``
-    and ``ratio`` are then ``NaN`` for that row and a warning names the rows (before
-    0.1.0 a point :math:`[lo, lo]` was returned silently). ``brk``
+    and ``ratio`` are then ``NaN`` for that row and a warning names the rows. ``brk``
     :math:`= 1 - v/\\mathrm{thr}` is the supremum of :math:`\\beta_{\\max}` for which
     :math:`v / (1 - \\beta_{\\max}) < \\mathrm{thr}`, so the conclusion
     :math:`\\theta < \\mathrm{thr}` holds for every smaller :math:`\\beta_{\\max}`; it does
@@ -8251,7 +8283,8 @@ def bndxw(from_: Any, to: Any, x: Any, unit: Any, w: Any = None) -> Any:
     unit
         The source area of each record: labels (as in ``from``).
     w
-        ``NULL`` (every link weight 1), or the share of each link: numbers from 0.
+        ``NULL`` (default; every link weight 1), or the share of each link: numbers
+        from 0.
 
     Returns
     -------
@@ -8408,9 +8441,9 @@ def clrilr(x: Any, type: Any = "clr", ps: Any = 1e-6) -> Any:
         The compositions: a numeric matrix or data frame of numbers from 0, one row per
         sample and one column per part, at least two parts.
     type
-        ``"clr"`` or ``"ilr"``.
+        ``"clr"`` or ``"ilr"`` (default ``"clr"``).
     ps
-        The pseudocount added to every part: one number from 0.
+        The pseudocount added to every part: one number from 0 (default 1e-6).
 
     Returns
     -------
@@ -8522,7 +8555,7 @@ def preslr(x: Any, m1: Any, s1: Any, m2: Any, s2: Any) -> Any:
     Errors: ``x`` not finite; ``m1`` or ``m2`` not finite; ``s1`` or ``s2`` not
     positive; a parameter neither one number nor one per measurement.
 
-    The bands are the ENFSI (2015) scale as Aitken and Taroni (2021, ch. 1, sec. 1.11)
+    The bands are the ENFSI (2015) scale as Aitken and Taroni (2020, ch. 1, sec. 1.11)
     give it: 0 to 1, 1 to 2, 2 to 3, 3 to 4, 4 to 6 and above 6 on the base-10
     logarithm.
 
@@ -8542,10 +8575,11 @@ def preslr(x: Any, m1: Any, s1: Any, m2: Any, s2: Any) -> Any:
     Institutes. `https://enfsi.eu/wp-content/uploads/2016/09/m1_guideline.pdf
     <https://enfsi.eu/wp-content/uploads/2016/09/m1_guideline.pdf>`__
 
-    Aitken, C. and Taroni, F. (2021). The history of forensic inference and statistics:
+    Aitken, C. and Taroni, F. (2020). The history of forensic inference and statistics:
     a thematic perspective. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
     (eds.), *Handbook of Forensic Statistics*, chapter 1. Chapman and Hall/CRC, Boca
-    Raton.
+    Raton. `https://doi.org/10.1201/9780367527709-1
+    <https://doi.org/10.1201/9780367527709-1>`__
 
     .. rdoc end
 
@@ -8571,19 +8605,22 @@ def tpdmc(pres: Any = 0, decay: Any = 0.5, mum: Any = 0.5, states: Any = None, s
     Parameters
     ----------
     pres
-        The preservation: one number from 0 to 1.
+        The preservation: one number from 0 to 1 (default 0).
     decay
         The chance to advance a stage without preservation: one number above 0, at most
-        1.
+        1 (default 0.5).
     mum
-        The chance to mummify at full preservation: one number from 0 to 1.
+        The chance to mummify at full preservation: one number from 0 to 1 (default
+        0.5).
     states
-        The names of the transient stages, in order.
+        The names of the transient stages, in order (default
+        ``c("fresh", "bloat", "active", "advanced")``).
     start
-        The stage a drawn path starts from: a name of ``states`` or its number.
+        The stage a drawn path starts from: a name of ``states`` or its number (default
+        1).
     steps
         The longest path drawn (it stops when absorbed): one whole number from 0 to
-        67108864 (2^26), 0 for none.
+        67108864 (2^26), 0 for none (default 0).
     seed
         ``NULL`` (the draws follow ``set.seed()``) or a whole number from 0.
 
@@ -8665,15 +8702,17 @@ def tpbhm(y: Any, x: Any, grp: Any = None, pm: Any = 0, psd: Any = 10, level: An
         The predictors: a numeric matrix or data frame of finite numbers, one row per
         case (code a factor as indicator columns first).
     grp
-        ``NULL``, or the group of each case: labels, at least two groups.
+        ``NULL`` (default; no group effects, so ``groups`` is ``NULL``), or the group
+        of each case: labels, at least two groups.
     pm
         The prior means and standard deviations of the intercept and the coefficients:
-        one number each or one per term (``psd`` positive).
+        one number each or one per term (``psd`` positive). Defaults 0 and 10.
     psd
         The prior means and standard deviations of the intercept and the coefficients:
-        one number each or one per term (``psd`` positive).
+        one number each or one per term (``psd`` positive). Defaults 0 and 10.
     level
-        The confidence level of the intervals: one number strictly between 0 and 1.
+        The confidence level of the intervals: one number strictly between 0 and 1
+        (default 0.95).
 
     Returns
     -------
@@ -8850,14 +8889,15 @@ def enpath(x: Any, y: Any, fam: Any = "gaussian", alpha: Any = 1, lambda_: Any =
         The outcome: one finite number per row of ``x``; 0 or 1 for the binomial
         family.
     fam
-        ``"gaussian"`` or ``"binomial"``.
+        ``"gaussian"`` or ``"binomial"``. Default ``"gaussian"``.
     alpha
-        The mixing parameter, from 0 (ridge) to 1 (lasso).
+        The mixing parameter, from 0 (ridge) to 1 (lasso). Default ``1``.
     lambda_
-        ``NULL``, or the penalties to fit: non-negative numbers in decreasing order.
+        ``NULL`` (the default) for a path chosen here (see ``nlam`` and ``lmr``), or
+        the penalties to fit: non-negative numbers in decreasing order.
     nlam
         When ``lambda`` is ``NULL``, the number of penalties on the path: one whole
-        number from 1 to 67108864 (2^26).
+        number from 1 to 67108864 (2^26). Default ``100``.
     lmr
         When ``lambda`` is ``NULL``, the smallest penalty as a share of the largest:
         one number strictly between 0 and 1, or ``NULL`` for 1e-4 when ``x`` has more
@@ -8867,20 +8907,20 @@ def enpath(x: Any, y: Any, fam: Any = "gaussian", alpha: Any = 1, lambda_: Any =
         the share of the deviance explained grows by less than 1e-5 of itself or
         exceeds 0.999.
     fold
-        ``NULL``, or the fold of each row: whole numbers from 1 to the number of folds
-        (at least 2), each fold used.
+        ``NULL`` (the default) for no cross-validation, or the fold of each row: whole
+        numbers from 1 to the number of folds (at least 2), each fold used.
     tol
         The convergence threshold: a pass that moves no standardised coefficient by
         more than ``sqrt(tol)`` (weighted by the curvature, for the binomial family)
-        ends the descent. One positive number.
+        ends the descent. One positive number. Default ``1e-07``.
     maxit
-        The most passes over the columns, in all: one whole number.
+        The most passes over the columns, in all: one whole number. Default ``1e5``.
     scr
         ``TRUE`` to screen the columns of a binomial path by the sequential strong rule
         of Tibshirani et al. (2012) before each penalty (faster; the optimality
         conditions are still checked over every column, so the solution does not
         change), ``FALSE`` to cycle over the active columns only. Ignored for the
-        gaussian family.
+        gaussian family. Default ``TRUE``.
     w
         ``NULL`` (every row 1), or the case weight of each row: positive finite numbers
         (see the section on case weights).
@@ -8972,9 +9012,9 @@ def enpath(x: Any, y: Any, fam: Any = "gaussian", alpha: Any = 1, lambda_: Any =
 
     **Assumptions**
 
-    The path is an algorithm, not a model: the penalised fit is defined for any data.
-    Its use for prediction assumes new rows like the old; the coefficients are not
-    effects (see below), and no standard errors or tests are given.
+    The penalised fit is an algorithm, defined for any data. Its use for prediction
+    assumes new rows like the old; the coefficients are not effects (see below), and no
+    standard errors or tests are given.
 
     **Coefficients are not effects**
 
@@ -9038,9 +9078,9 @@ def lgtreg(x: Any, y: Any, tol: Any = 1e-10, maxit: Any = 50, w: Any = None) -> 
         The outcome: 0 or 1, one per row of ``x``, both present.
     tol
         Newton steps stop when none moves a coefficient by more than
-        ``tol (1 + |coefficient|)``: one positive number.
+        ``tol (1 + |coefficient|)``: one positive number. Default ``1e-10``.
     maxit
-        The most Newton steps: one whole number.
+        The most Newton steps: one whole number. Default ``50``.
     w
         ``NULL`` (every row 1), or the case weight of each row: positive numbers.
 
@@ -9073,7 +9113,7 @@ def lgtreg(x: Any, y: Any, tol: Any = 1e-10, maxit: Any = 50, w: Any = None) -> 
     of predicted risk by the trees, 30.6 per cent are in the top percentile by the
     logit, and those flagged by the logit alone have a lower observed crime rate.
 
-    Liu, Kafadar, Garrett and Yaffe (2021, ch. 21, sec. 21.3.4) review logistic
+    Liu, Kafadar, Garrett and Yaffe (2020, ch. 21, sec. 21.3.4) review logistic
     regression of eyewitness identification accuracy on system and estimator variables.
 
     With a score (or its logit) and group indicators as columns, the group coefficients
@@ -9091,7 +9131,8 @@ def lgtreg(x: Any, y: Any, tol: Any = 1e-10, maxit: Any = 50, w: Any = None) -> 
     **Algorithm**
 
     Newton-Raphson as above, on centred columns, stopping when no step moves a
-    coefficient by more than ``tol`` (or an error after ``maxit`` steps).
+    coefficient by more than ``tol (1 + |coefficient|)`` (or an error after ``maxit``
+    steps).
 
     **Assumptions**
 
@@ -9113,10 +9154,11 @@ def lgtreg(x: Any, y: Any, tol: Any = 1e-10, maxit: Any = 50, w: Any = None) -> 
     133(1), 237-293. `https://doi.org/10.1093/qje/qjx032
     <https://doi.org/10.1093/qje/qjx032>`__
 
-    Liu, A. J., Kafadar, K., Garrett, B. L. and Yaffe, J. (2021). Bringing new
+    Liu, A. J., Kafadar, K., Garrett, B. L. and Yaffe, J. (2020). Bringing new
     statistical approaches to eyewitness evidence. In Banks, D., Kafadar, K., Kaye, D.
     H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 21. Chapman
-    and Hall/CRC, Boca Raton.
+    and Hall/CRC, Boca Raton. `https://doi.org/10.1201/9780367527709-21
+    <https://doi.org/10.1201/9780367527709-21>`__
 
     Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine Learning:
     Limitations and Opportunities*. MIT Press. `https://fairmlbook.org
@@ -9159,20 +9201,21 @@ def rfor(x: Any, y: Any, newx: Any = None, ntree: Any = 500, mtry: Any = None, m
     y
         The outcome: one finite number per row of ``x``; 0 or 1 for a probability.
     newx
-        The rows to predict: a numeric matrix with the columns of ``x``.
+        The rows to predict: a numeric matrix with the columns of ``x``. Default ``x``.
     ntree
-        The number of trees: one whole number, at least 1.
+        The number of trees: one whole number, at least 1. Default ``500``.
     mtry
         The columns tried at each split: ``NULL`` for ``min(ceiling( sqrt(p) + 20), p)``,
         ``p`` the number of columns (the rule of 'grf'), or a whole number from 1 to
         the number of columns.
     minnode
-        Nodes of at most this many rows are not split: one whole number, at least 1 (5
-        is the default of 'ranger' for regression, 10 for probabilities).
+        Nodes of at most this many rows are not split: one whole number, at least 1.
+        Default 5, the default of 'ranger' for regression (10 for probabilities).
     frac
         The size of each bag as a share of the rows of ``x``: above 0, at most 1.
+        Default 1.
     repl
-        ``TRUE`` to draw bags with replacement, ``FALSE`` without.
+        ``TRUE`` (the default) to draw bags with replacement, ``FALSE`` without.
     hon
         ``TRUE`` for honest trees (Wager and Athey 2018): each bag is shuffled, its
         first half places the splits and its second half sets the leaf means (a leaf
@@ -9180,10 +9223,10 @@ def rfor(x: Any, y: Any, newx: Any = None, ntree: Any = 500, mtry: Any = None, m
         bags of at least two rows.
     imb
         Each child of a split must hold at least this share of its node's rows (and one
-        row): one number from 0 to below 0.5 ('grf' uses 0.05).
+        row): one number from 0 to below 0.5. Default 0 ('grf' uses 0.05).
     seed
         The seed of the draws: one number, at least 0. The same seed and data give the
-        same forest.
+        same forest. Default 1.
     w
         ``NULL`` (every row 1), or the case weight of each row: positive finite numbers
         (see the section on case weights).
@@ -9289,8 +9332,8 @@ def rfor(x: Any, y: Any, newx: Any = None, ntree: Any = 500, mtry: Any = None, m
     from those copies, so the two forests agree in distribution, not draw for draw
     (tests: the mean of a forest of unsplit trees is the weighted mean of ``y`` within
     its Monte Carlo error, and forests with splits agree within theirs). Without ``w``
-    every row weighs 1 and the forest is the same, draw for draw, as before weights
-    existed. The weights are not a sampling design: no variance is computed from them.
+    every row weighs 1 and the forest is the unweighted one, draw for draw. The weights
+    are not a sampling design: no variance is computed from them.
 
     **Kept forest**
 
@@ -9418,8 +9461,8 @@ def crchyp(x: Any, y: Any, home: Any = None) -> Any:
         The coordinates of the crime sites: finite numbers, at least two sites, in a
         planar projection (metres, feet).
     home
-        ``NULL``, or the home of the offender: ``c(x, y)``, or a matrix of two columns
-        with one row per candidate home.
+        ``NULL`` (the default; ``mar`` is then ``NULL``), or the home of the offender:
+        ``c(x, y)``, or a matrix of two columns with one row per candidate home.
 
     Returns
     -------
@@ -9508,6 +9551,7 @@ def hitscr(s: Any, home: Any) -> Any:
     **References**
 
     Rossmo, D. K. (2000). *Geographic Profiling*. CRC Press.
+    `https://doi.org/10.1201/9781420048780 <https://doi.org/10.1201/9781420048780>`__
 
     .. rdoc end
 
@@ -9539,14 +9583,17 @@ def rtmfit(y: Any, lay: Any, cell: Any = None, rad: Any = None, kind: Any = "pro
         feature coordinates, a two-column matrix for each layer. Names of the columns
         or list elements name the layers.
     cell
-        ``NULL``, or the cells' centres: a matrix of two columns with one row per cell.
+        ``NULL`` (the default) when ``lay`` holds the layers as columns, or the cells'
+        centres: a matrix of two columns with one row per cell.
     rad
         With ``cell``: the distance within which features count, or the kernel
-        bandwidth: one positive number.
+        bandwidth: one positive number. Default ``NULL``, which only a call without
+        ``cell`` accepts.
     kind
-        With ``cell``: ``"prox"``, ``"dens"`` or ``"kde"``.
+        With ``cell``: ``"prox"``, ``"dens"`` or ``"kde"`` (default ``"prox"``).
     level
-        The confidence level of the intervals: one number strictly between 0 and 1.
+        The confidence level of the intervals: one number strictly between 0 and 1
+        (default 0.95).
 
     Returns
     -------
@@ -9638,18 +9685,20 @@ def agemix(curves: Any = None, shares: Any = None, ages: Any = None, panel: Any 
     Parameters
     ----------
     curves
-        ``NULL``, or the curves of the types: a numeric matrix or a data frame, one row
-        per age and one column per type (at most 30).
+        ``NULL`` (no curves: the panel test alone), or the curves of the types: a
+        numeric matrix or a data frame, one row per age and one column per type (at
+        most 30).
     shares
-        The share of each type: numbers from 0 that sum to 1.
+        The share of each type: numbers from 0 that sum to 1. Needed with ``curves``;
+        ``NULL`` (the default) otherwise.
     ages
         ``NULL`` (1, 2, ...) or the age of each row of ``curves``.
     panel
-        ``NULL``, or the outcomes of individuals at two ages: a numeric matrix or data
-        frame of two columns, at least three rows.
+        ``NULL`` (no panel test), or the outcomes of individuals at two ages: a numeric
+        matrix or data frame of two columns, at least three rows.
     nperm
         The number of permutations of the second age's outcomes for the panel test: a
-        whole number from 0.
+        whole number from 0. Default ``2000``.
     seed
         ``NULL`` (the draws follow ``set.seed()``) or a whole number from 0.
 
@@ -9744,7 +9793,8 @@ def agemix(curves: Any = None, shares: Any = None, ages: Any = None, panel: Any 
     <https://doi.org/10.1037/0033-295X.100.4.674>`__
 
     Gottfredson, M. R. and Hirschi, T. (1990). *A General Theory of Crime*. Stanford,
-    CA: Stanford University Press.
+    CA: Stanford University Press. `https://doi.org/10.1515/9781503621794
+    <https://doi.org/10.1515/9781503621794>`__
 
     .. rdoc end
 
@@ -9780,9 +9830,9 @@ def cumrsk(age: Any, ev: Any, pop: Any, atrisk: Any = None, dth: Any = None,
         ``NULL`` (the population less those already with an event) or the number at
         risk at each age.
     dth
-        ``NULL``, or the death rate at each age, from 0 to below 1.
+        ``NULL`` (no deaths), or the death rate at each age, from 0 to below 1.
     level
-        The level of the interval: one number between 0 and 1.
+        The level of the interval: one number between 0 and 1. Default ``0.95``.
 
     Returns
     -------
@@ -9868,8 +9918,8 @@ def cumrsk(age: Any, ev: Any, pop: Any, atrisk: Any = None, dth: Any = None,
     1974-2001*. Bureau of Justice Statistics Special Report, NCJ 197976. Washington,
     DC: U.S. Department of Justice.
 
-    Greenwood, M. (1926). *The Natural Duration of Cancer*. Reports on Public Health
-    and Medical Subjects, 33. London: His Majesty's Stationery Office.
+    Greenwood, M. (1926). *A Report on the Natural Duration of Cancer*. Reports on
+    Public Health and Medical Subjects, 33. London: His Majesty's Stationery Office.
 
     Kalbfleisch, J. D. and Prentice, R. L. (2002). *The Statistical Analysis of Failure
     Time Data*, 2nd ed. Hoboken, NJ: Wiley. `https://doi.org/10.1002/9781118032985
@@ -9907,17 +9957,19 @@ def jpipe(num: Any, den: Any, win: Any = 12, lag: Any = 0, grp: Any = None) -> A
     den
         The counts of the earlier stage: numbers from 0, one per ``num``.
     win
-        The window, in periods: a whole number from 1.
+        The window, in periods: a whole number from 1. Default ``12``.
     lag
-        The lag between the stages, in periods: a whole number from 0.
+        The lag between the stages, in periods: a whole number from 0. Default ``0``.
     grp
-        ``NULL``, or the group of each period (each group in time order): labels.
+        ``NULL`` (one group), or the group of each period (each group in time order):
+        labels.
 
     Returns
     -------
     A data frame of class ``jpipe`` with one row per period, the groups in label order:
-    ``group``, ``index`` (the period within its group), ``num`` and ``den`` (the window
-    sums, ``NA`` until a full window), ``rate``.
+    ``group`` (``"all"`` when ``grp`` is ``NULL``), ``index`` (the period within its
+    group), ``num`` and ``den`` (the window sums, ``NA`` until a full window),
+    ``rate``.
 
     .. rdoc end
 
@@ -9993,11 +10045,13 @@ def smdbal(x: Any, d: Any, w: Any = None, ps: Any = None, thr: Any = 0.1) -> Any
         The treatment: 0 or 1 (or ``FALSE`` or ``TRUE``), two units in each arm at
         least.
     w
-        ``NULL`` or weights from 0, one per unit (from ``cbatt()``, say).
+        ``NULL`` (no weighted columns) or weights from 0, one per unit (from
+        ``cbatt()``, say).
     ps
-        ``NULL`` or the propensity of each unit, strictly between 0 and 1.
+        ``NULL`` (the logistic regression of ``d`` on ``x``) or the propensity of each
+        unit, strictly between 0 and 1.
     thr
-        The threshold of the verdict: one positive number.
+        The threshold of the verdict: one positive number. Default ``0.1``.
 
     Returns
     -------
@@ -10114,10 +10168,10 @@ def evlx(est: Any, lo: Any = None, hi: Any = None, type: Any = "rr", rare: Any =
     hi
         ``NULL`` or the confidence limits of a ratio.
     type
-        ``"rr"``, ``"or"``, ``"hr"`` or ``"smd"``.
+        ``"rr"``, ``"or"``, ``"hr"`` or ``"smd"``. Default ``"rr"``.
     rare
         ``TRUE`` when the outcome is rare (an odds or hazard ratio is then read as a
-        risk ratio).
+        risk ratio). Default ``FALSE``.
     sd
         ``NULL`` or the standard error of a standardised difference.
     true
@@ -10218,8 +10272,9 @@ def jdgiv(z: Any = None, d: Any = None, y: Any = None, w: Any = None, dsh: Any =
     Parameters
     ----------
     z
-        ``NULL``, or the instrument of each case: 0 for the strict judge, 1 for the
-        lenient (or ``FALSE``, ``TRUE``).
+        ``NULL``, or the instrument of each case: 0 or 1 (or ``FALSE``, ``TRUE``), 1
+        for the judge whose decision is more often 1 (the lenient judge when the
+        decision is release, the strict one when it is detention).
     d
         The decision of each case: 0 or 1; with ``z = NULL``, two columns (a matrix or
         data frame), the decisions under the strict and under the lenient judge.
@@ -10229,9 +10284,10 @@ def jdgiv(z: Any = None, d: Any = None, y: Any = None, w: Any = None, dsh: Any =
     w
         ``NULL``, or a weight from 0 for each case.
     dsh
-        Defier shares for the sensitivity grid: shares from 0 to 1.
+        Defier shares for the sensitivity grid: shares from 0 to 1. Default
+        ``c(0, 0.05, 0.1)``.
     deff
-        Defier effects for the sensitivity grid: numbers.
+        Defier effects for the sensitivity grid: numbers. Default ``0``.
 
     Returns
     -------
@@ -10393,15 +10449,24 @@ def hwkres(times: Any, hor: Any = None, par: Any = None, kernel: Any = "exp", ba
     times
         A fit from ``hwkfit()``, or event times as there.
     hor
-        As for ``hwkfit()`` (not read with a fit); one kernel and one baseline.
+        As for ``hwkfit()`` (not read with a fit); one kernel and one baseline. ``hor``
+        has no usable default: with event times it must be given. Defaults
+        ``kernel = "exp"``, ``base = "const"``, ``per = 365.25``.
     par
-        The parameters, as ``par`` of ``hwkfit()`` (not read with a fit).
+        The parameters, as ``par`` of ``hwkfit()`` (not read with a fit; with event
+        times the default ``NULL`` is an error).
     kernel
-        As for ``hwkfit()`` (not read with a fit); one kernel and one baseline.
+        As for ``hwkfit()`` (not read with a fit); one kernel and one baseline. ``hor``
+        has no usable default: with event times it must be given. Defaults
+        ``kernel = "exp"``, ``base = "const"``, ``per = 365.25``.
     base
-        As for ``hwkfit()`` (not read with a fit); one kernel and one baseline.
+        As for ``hwkfit()`` (not read with a fit); one kernel and one baseline. ``hor``
+        has no usable default: with event times it must be given. Defaults
+        ``kernel = "exp"``, ``base = "const"``, ``per = 365.25``.
     per
-        As for ``hwkfit()`` (not read with a fit); one kernel and one baseline.
+        As for ``hwkfit()`` (not read with a fit); one kernel and one baseline. ``hor``
+        has no usable default: with event times it must be given. Defaults
+        ``kernel = "exp"``, ``base = "const"``, ``per = 365.25``.
 
     Returns
     -------
@@ -10566,12 +10631,14 @@ def stpcp(y: Any, x: Any = None, minseg: Any = 2, nperm: Any = 9999, seed: Any =
     y
         The series, in period order: finite numbers.
     x
-        ``NULL``, or the periods (any vector, one per value): ``at`` then names the
-        last period before each change.
+        ``NULL`` (default; no ``at`` column), or the periods (any vector, one per
+        value): ``at`` then names the last period before each change.
     minseg
-        The fewest periods on either side of a step: one whole number from 1.
+        The fewest periods on either side of a step: one whole number from 1 (default
+        2).
     nperm
-        The reorderings of the step scan's null: one whole number from 1.
+        The reorderings of the step scan's null: one whole number from 1 (default
+        9999).
     seed
         ``NULL`` to draw the seed from R's generator, or one whole number from 0.
 
@@ -10646,6 +10713,7 @@ def arwt(x: Any, from_: Any, to: Any, area: Any = None, id: Any = None, top: Any
         ``names(x)``.
     top
         The numbers of largest targets whose share is reported: whole numbers from 1.
+        Default ``c(10, 20)``.
 
     Returns
     -------
@@ -10715,26 +10783,29 @@ def bandx(x: Any, cnts: Any = None, rule: Any = "midpoint", cap: Any = None, fac
     x
         The band labels: text or a factor.
     cnts
-        ``NULL``, or the number of units in each band: numbers from 0 (rounded to whole
-        numbers when the values are expanded).
+        ``NULL`` (no expansion), or the number of units in each band: numbers from 0
+        (rounded to whole numbers when the values are expanded).
     rule
         Where in a band its value sits: ``"midpoint"``, ``"lower"``, ``"upper"`` or
-        ``"geometric"`` (the midpoint where the lower end is 0).
+        ``"geometric"`` (the midpoint where the lower end is 0 or below). Default
+        ``"midpoint"``.
     cap
-        ``NULL``, or the end assumed for an open top band.
+        ``NULL`` (the end is ``fac`` times the start), or the end assumed for an open
+        top band.
     fac
         Without ``cap``, the open top band ends at ``fac`` times its start: one
-        positive number.
+        positive number. Default ``2``.
     floor
-        ``NULL``, or the start assumed for an open bottom band.
+        ``NULL`` (the start is 0, or the band's end when that is below 0), or the start
+        assumed for an open bottom band.
     clsup
-        ``TRUE`` when ``"60+"`` includes 60.
+        ``TRUE`` when ``"60+"`` includes 60. Default ``TRUE``.
     intsca
         ``TRUE`` when the bands hold whole numbers, so that ``"over 60"`` starts at 61
-        and ``"under 10"`` ends at 9.
+        and ``"under 10"`` ends at 9. Default ``TRUE``.
     drop
         ``TRUE`` to leave out the units of bands that cannot be read; otherwise they
-        are an error.
+        are an error. Default ``FALSE``.
 
     Returns
     -------
@@ -10838,7 +10909,7 @@ def bklog(arrive: Any, dispose: Any, horizon: Any = None, target: Any = None) ->
         ``NULL`` (the latest arrival or disposition) or the end of the window: one
         positive number.
     target
-        ``NULL``, or a target backlog: one number from 0.
+        ``NULL`` (the default: no ``need``), or a target backlog: one number from 0.
 
     Returns
     -------
@@ -10945,7 +11016,7 @@ def bufas(x: Any, y: Any = None, site: Any = None, comp: Any = None, r: Any = No
         The treatment radius: positive, in the unit of the coordinates (metres when
         ``lonlat = TRUE``).
     buf
-        The distance from every site a comparison place keeps, from 0.
+        The distance from every site a comparison place keeps, from 0. Default ``3 * r``.
     lonlat
         ``FALSE`` (the default) when ``x`` and ``y`` are planar coordinates in one
         length unit; ``TRUE`` when they are longitude and latitude in degrees, which
@@ -10977,6 +11048,9 @@ def bufas(x: Any, y: Any = None, site: Any = None, comp: Any = None, r: Any = No
     far an effect can travel, and the counts in ``n`` show how many places each choice
     leaves.
 
+    Errors: ``x``, ``y``, ``site`` or ``comp`` not coordinates of the forms
+    ``cgstat()`` accepts, or not finite; ``r`` not one number above 0; ``buf`` below 0.
+
     **Setting and notation**
 
     Places :math:`i = 1, \\dots, n` at :math:`s_i`, sites :math:`t_1, \\dots, t_S`, comparison
@@ -10997,9 +11071,6 @@ def bufas(x: Any, y: Any = None, site: Any = None, comp: Any = None, r: Any = No
     farther than :math:`B`: a comparison place within the true reach of a site
     understates the effect (or, with displacement, overstates it). Straight-line
     distance stands for exposure; along a street network it can be much longer.
-
-    Errors: ``x``, ``y``, ``site`` or ``comp`` not coordinates of the forms
-    ``cgstat()`` accepts, or not finite; ``r`` not one number above 0; ``buf`` below 0.
 
     **References**
 
@@ -11043,7 +11114,7 @@ def bvmor(x: Any, y: Any, w: Any, nsim: Any = 999, seed: Any = None) -> Any:
         The weights: ``spwt()``'s list, an spdep ``listw`` object, or an ``n x n`` matrix
         of weights from 0 (zero diagonal).
     nsim
-        The number of permutations: a whole number from 0.
+        The number of permutations: a whole number from 0 (default 999).
     seed
         ``NULL`` to draw the simulations' seed from R's generator (so ``set.seed()``
         fixes them), or one whole number from 0.
@@ -11136,16 +11207,18 @@ def calaud(area: Any, risk: Any = None, outcome: Any = None, group: Any = None,
         arguments then left out. A ``clpre`` list from ``clprep()`` is taken too: its
         elements fill the arguments by name.
     risk
-        The risk the algorithm predicts for each record: finite numbers.
+        The risk the algorithm predicts for each record: finite numbers (``NULL`` when
+        ``area`` is a data frame or a ``clpre`` list).
     outcome
         The recorded outcome of each record (a 0 or 1, or a count): finite numbers.
     group
         The group of each record (or area): labels.
     population
-        ``NULL``, or the population of each area: positive, one per record (the same
-        within an area) or one per area named by area.
+        ``NULL`` (an area's rate is its mean outcome), or the population of each area:
+        positive, one per record (the same within an area) or one per area named by
+        area.
     nperm
-        The number of permutations: a whole number from 0 (none).
+        The number of permutations: a whole number from 0 (none). Default ``999``.
     seed
         ``NULL`` to draw the seed of the bootstrap (or the permutations) from R's
         generator, so that ``set.seed()`` fixes it, or one whole number from 0.
@@ -11183,6 +11256,13 @@ def calaud(area: Any, risk: Any = None, outcome: Any = None, group: Any = None,
     ``stats::cor.test()`` gives them. A group's mean gap is tested against shuffling
     the groups across the areas, ``nperm`` times; ``between`` tests all groups at once
     by the between-group sum of squares of the gaps (the gaps sum to 0).
+
+    Errors: neither a data frame of the columns nor ``risk``, ``outcome`` and
+    ``group``; a data frame without the four columns; no record; arguments of different
+    lengths, or ``risk`` or ``outcome`` not finite; fewer than three areas;
+    ``population`` not positive, not one value within an area, not one per record or
+    per area, naming an area twice or missing one; ``nperm`` not a whole number from 0;
+    ``seed`` out of range.
 
     **Setting and notation**
 
@@ -11222,13 +11302,6 @@ def calaud(area: Any, risk: Any = None, outcome: Any = None, group: Any = None,
     under-predicted because they were recorded more (see ``fairsim()``). A gap says the
     two orders disagree for that group's areas; it does not say which order is right or
     why.
-
-    Errors: neither a data frame of the columns nor ``risk``, ``outcome`` and
-    ``group``; a data frame without the four columns; no record; arguments of different
-    lengths, or ``risk`` or ``outcome`` not finite; fewer than three areas;
-    ``population`` not positive, not one value within an area, not one per record or
-    per area, naming an area twice or missing one; ``nperm`` not a whole number from 0;
-    ``seed`` out of range.
 
     **References**
 
@@ -11294,36 +11367,40 @@ def cbatt(y: Any, d: Any, x: Any = None, est: Any = "ipw", tgt: Any = "ate", ps:
         one numeric vector, one row per unit; or ``NULL`` for ``"ipw"``, ``"sub"`` and
         ``"psm"`` with ``ps`` or ``w``.
     est
-        ``"ipw"``, ``"gcomp"``, ``"sub"``, ``"psm"`` or ``"ebal"``.
+        ``"ipw"``, ``"gcomp"``, ``"sub"``, ``"psm"`` or ``"ebal"``. Default ``"ipw"``.
     tgt
-        ``"ate"``, ``"att"`` or ``"atc"``.
+        ``"ate"``, ``"att"`` or ``"atc"``. Default ``"ate"``.
     ps
-        ``NULL`` or the propensity of each unit, strictly between 0 and 1.
+        ``NULL`` (the logistic regression of ``d`` on ``x``) or the propensity of each
+        unit, strictly between 0 and 1.
     k
-        The controls matched to each unit: a whole number from 1.
+        The controls matched to each unit: a whole number from 1. Default ``1``.
     calip
-        ``NULL`` or the caliper in standard deviations of the propensity.
+        ``NULL`` (no caliper) or the caliper in standard deviations of the propensity.
     nsub
-        The subclasses: a whole number from 2.
+        The subclasses: a whole number from 2. Default ``5``.
     reps
-        The bootstrap samples: a whole number from 0 (none).
+        The bootstrap samples: a whole number from 0 (none). Default ``499``.
     seed
         The seed of the bootstrap: ``NULL`` to draw it from R's generator, or a whole
         number from 0.
     level
-        The confidence level of the normal interval.
+        The confidence level of the normal interval. Default ``0.95``.
     norm
         ``TRUE`` for the Hajek form of ``"ipw"``, ``FALSE`` for Horvitz-Thompson.
+        Default ``TRUE``.
     se
         ``"boot"`` or, for ``"ipw"``, ``"if"``: the influence-function standard error.
+        Default ``"boot"``.
     w
         ``NULL`` or inverse probability weights of the average effect, each above 1, in
         place of ``ps``.
     repl
         ``TRUE`` to match with replacement (``"psm"``), with the Abadie-Imbens standard
-        error.
+        error. Default ``FALSE``.
     calsc
         ``"ps"`` or ``"logit"``: the scale of the matching distance and of the caliper.
+        Default ``"ps"``.
 
     Returns
     -------
@@ -11332,11 +11409,6 @@ def cbatt(y: Any, d: Any, x: Any = None, est: Any = "ipw", tgt: Any = "ate", ps:
     and ``"ebal"``); ``w``, the weights (``"ipw"``, ``"ebal"``; else ``NULL``; with
     ``repl``, the match weights); ``match`` (``"psm"``: the rows of each ``focal`` unit
     and its ``match``; else ``NULL``); ``est``; ``tgt``; and ``level``.
-
-    Errors, besides those of each argument: ``"ebal"`` with a target other than the
-    ATT; ``"psm"`` for the ATE; both ``ps`` and ``w``; ``se = "if"`` with an estimator
-    other than ``"ipw"``; no ``x`` where it is needed; ``w`` not above 1; fewer than
-    two units matched.
 
     .. rdoc end
 
@@ -11374,7 +11446,7 @@ def cbatt(y: Any, d: Any, x: Any = None, est: Any = "ipw", tgt: Any = "ate", ps:
     samples of the units, with the propensity fitted again in each; intervals are
     normal.
 
-    Options (each off by default, so the results above are unchanged):
+    Options (each off by default):
 
     - ``norm = FALSE`` gives the Horvitz-Thompson form of ``"ipw"``: each arm's weighted sum of outcomes divided by the number of target units (:math:`n`, :math:`n_1` or :math:`n_0` for the ATE, ATT, ATC) instead of by the sum of its weights, :math:`\\hat\\mu_1 = \\sum_i a_i y_i / n` rather than :math:`\\sum_i a_i y_i / \\sum_i a_i` (Horvitz and Thompson 1952). It is unbiased for known propensities but varies more; the Hajek form is the usual choice.
     - ``se = "if"`` (with ``"ipw"``) replaces the bootstrap by the influence-function standard error with the propensities taken as known (Lunceford and Davidian 2004), :math:`\\sqrt{\\sum_i \\phi_i^2} / n` with :math:`\\phi_i = \\phi_{1i} - \\phi_{0i}`, each arm's :math:`\\phi_i = a_i (y_i - \\hat\\mu) / p` (Hajek) or :math:`(a_i y_i - b_i \\hat\\mu) / p` (Horvitz-Thompson), :math:`a_i` the arm's weight, :math:`b_i` 1 for a target unit and :math:`p` the share of target units (1 for the ATE). For the ATE with propensities fitted by a correct model it is conservative; given ``ps`` from elsewhere, it is the error of the design. ``reps`` is then not used.
@@ -11385,6 +11457,11 @@ def cbatt(y: Any, d: Any, x: Any = None, est: Any = "ipw", tgt: Any = "ate", ps:
 
     A ``clpre`` list from ``clprep()`` may be given as ``y``: its elements fill the
     arguments by name (the ``otis-*-cbatt`` presets).
+
+    Errors, besides those of each argument: ``"ebal"`` with a target other than the
+    ATT; ``"psm"`` for the ATE; both ``ps`` and ``w``; ``se = "if"`` with an estimator
+    other than ``"ipw"``; no ``x`` where it is needed; ``w`` not above 1; fewer than
+    two units matched.
 
     **Setting and notation**
 
@@ -11502,11 +11579,14 @@ def cntreg(y: Any, grp: Any = None, adj: Any = None, expo: Any = None, clus: Any
         The reference group: a label or a position; the first group by default. Only
         with ``grp``.
     gee
-        ``TRUE`` to fit the exchangeable GEE as well (needs ``clus``).
+        ``TRUE`` to fit the exchangeable GEE as well (needs ``clus``). Default
+        ``FALSE``.
     cadj
-        ``TRUE`` for the ``G / (G - 1)`` factor on the cluster-robust variances.
+        ``TRUE`` for the ``G / (G - 1)`` factor on the cluster-robust variances. Default
+        ``TRUE``.
     level
-        The confidence level of the intervals: one number strictly between 0 and 1.
+        The confidence level of the intervals: one number strictly between 0 and 1
+        (default 0.95).
 
     Returns
     -------
@@ -11558,7 +11638,7 @@ def cntreg(y: Any, grp: Any = None, adj: Any = None, expo: Any = None, clus: Any
     clusters when ``cadj`` (the default of ``sandwich::vcovCL()``; ``cadj = FALSE`` gives
     the independence GEE variance of 'geepack'). With ``gee = TRUE`` the Poisson model is
     also fitted by generalised estimating equations with an exchangeable working
-    correlation (row ``"gee"``), as ``geepack::geeglm(corstr =`` ``"exchangeable")``
+    correlation (row ``"gee"``), as ``geepack::geeglm(corstr = "exchangeable")``
     estimates it.
 
     Without ``grp`` the model is a regression of the count on the adjustment columns
@@ -11611,8 +11691,8 @@ def cntreg(y: Any, grp: Any = None, adj: Any = None, expo: Any = None, clus: Any
     they are too small). The GEE estimates are population-averaged and need the mean
     model alone.
 
-    Swapping the groups inverts the rate ratio and its interval: ``proof("cntreg")``
-    (rr_swap, ci_swap).
+    ``proof("cntreg")`` (rr_swap, ci_swap) checks that swapping the groups inverts the
+    rate ratio and its interval.
 
     **References**
 
@@ -11685,7 +11765,7 @@ def crossk(x: Any, y: Any = None, marks: Any = None, i: Any = None, j: Any = Non
     sigma
         ``NULL`` for no segregation test, or the kernel's standard deviation, positive.
     nsim
-        The number of relabellings: a whole number from 0.
+        The number of relabellings: a whole number from 0. Default ``99``.
     seed
         ``NULL`` to draw the simulations' seed from R's generator (so ``set.seed()``
         fixes them), or one whole number from 0.
@@ -11693,8 +11773,8 @@ def crossk(x: Any, y: Any = None, marks: Any = None, i: Any = None, j: Any = Non
     Returns
     -------
     A list of class ``crossk``: ``k``, a data frame of ``r``, ``k``, ``l`` and ``theo``
-    (``pi r^2``); ``seg``, ``NULL`` or a named vector of ``t``, ``p`` (``NaN`` without
-    relabellings) and ``nsim``; ``i`` and ``j``, the types' labels.
+    (``pi r^2``); ``seg``, ``NULL`` without ``sigma``, or a named vector of ``t``, ``p``
+    (``NaN`` without relabellings) and ``nsim``; ``i`` and ``j``, the types' labels.
 
     .. rdoc end
 
@@ -11798,23 +11878,25 @@ def ctabx(row: Any, col: Any = None, w: Any = None, agg: Any = None, correct: An
         sorted values); or a whole table: a numeric matrix or 2-d table of counts, with
         ``col`` ``NULL``; or a ``clpre`` list from ``clprep()``.
     col
-        The column label of each record.
+        The column label of each record; ``NULL`` (the default) when ``row`` is a whole
+        table.
     w
-        ``NULL``, or the value of each record that ``agg`` combines into its cell: a
-        count (``"sum"``), a measure (``"max"``, ``"min"``, ``"mean"``), or an id
-        (``"dist"``, the distinct ids per cell).
+        ``NULL`` (each record counts 1), or the value of each record that ``agg``
+        combines into its cell: a count (``"sum"``), a measure (``"max"``, ``"min"``,
+        ``"mean"``), or an id (``"dist"``, the distinct ids per cell).
     agg
-        How the records of a cell combine: ``"n"`` (count them, the default without
-        ``w``), ``"sum"`` (the default with ``w``), ``"max"``, ``"min"``, ``"mean"`` or
-        ``"dist"``. An empty cell is 0.
+        How the records of a cell combine: ``"n"`` (count them), ``"sum"``, ``"max"``,
+        ``"min"``, ``"mean"`` or ``"dist"``. ``NULL`` (the default) is ``"n"`` without
+        ``w`` and ``"sum"`` with it. An empty cell is 0.
     correct
         ``TRUE`` for the continuity correction of a 2 x 2 chi-square, as
         ``stats::chisq.test()``'s default; ``FALSE`` (here the default) for Pearson's
         statistic.
     exact
-        ``TRUE`` for Fisher's exact test.
+        ``TRUE`` for Fisher's exact test. Default ``FALSE``.
     level
-        The confidence level of the intervals: one number strictly between 0 and 1.
+        The confidence level of the intervals: one number strictly between 0 and 1
+        (default 0.95).
 
     Returns
     -------
@@ -11873,8 +11955,8 @@ def ctabx(row: Any, col: Any = None, w: Any = None, agg: Any = None, correct: An
     strongly; neither says why, and records of police or court activity count what was
     recorded, not all that happened.
 
-    The 2 x 2 statistic's closed form and its invariance to swapping rows:
-    ``proof("ctabx")``.
+    ``proof("ctabx")`` checks the closed form of the 2 x 2 statistic and its invariance
+    to swapping rows.
 
     ``g2`` divided by twice ``n`` is the mutual information of the two columns in nats,
     the information form of independence in Barocas, Hardt and Narayanan (2023, ch. 3).
@@ -11919,17 +12001,21 @@ def cusrv(y: Any, expd: Any = None, start: Any = None, k: Any = 1.04, h: Any = 2
     y
         The counts: numbers from 0.
     expd
-        ``NULL``, or the expected count of each period: positive numbers.
+        ``NULL`` (default; the mean of the counts before ``start``), or the expected
+        count of each period: positive numbers. With ``expd`` every period is watched
+        and ``start`` is not used.
     start
-        Without ``expd``, the first period watched: one whole number from 2.
+        Without ``expd``, the first period watched: one whole number from 2. The
+        default ``NULL`` needs ``expd``.
     k
-        The reference value subtracted each period: one number.
+        The reference value subtracted each period: one number (default 1.04).
     h
-        The decision limit: one positive number.
+        The decision limit: one positive number (default 2.26).
     trans
-        The standardisation: ``"std"``, ``"rossi"``, ``"anscombe"`` or ``"none"``.
+        The standardisation: ``"std"``, ``"rossi"``, ``"anscombe"`` or ``"none"``
+        (default ``"std"``).
     reset
-        ``TRUE`` to start again after each alarm.
+        ``TRUE`` to start again after each alarm (default ``FALSE``).
 
     Returns
     -------
@@ -12010,9 +12096,10 @@ def dastd(x: Any, n: Any, strat: Any, grp: Any = None, std: Any = None, ref: Any
         with ``grp``.
     per
         The rates and differences are given per ``per`` units of ``n`` (1e5 for rates
-        per 100,000, 100 for percentages): one positive number.
+        per 100,000, 100 for percentages): one positive number. Default 1.
     level
-        The confidence level of the intervals: one number strictly between 0 and 1.
+        The confidence level of the intervals: one number strictly between 0 and 1
+        (default 0.95).
 
     Returns
     -------
@@ -12132,9 +12219,9 @@ def dbscn(x: Any, y: Any = None, eps: Any = None, minpts: Any = 5, border: Any =
         ``lonlat = TRUE``).
     minpts
         The fewest points (the point itself included) within ``eps`` of a core point: a
-        whole number from 1.
+        whole number from 1. Default ``5``.
     border
-        ``TRUE`` to put border points in clusters.
+        ``TRUE`` to put border points in clusters. Default ``TRUE``.
     lonlat
         ``FALSE`` (the default) when ``x`` and ``y`` are planar coordinates in one
         length unit; ``TRUE`` when they are longitude and latitude in degrees, which
@@ -12158,7 +12245,8 @@ def dbscn(x: Any, y: Any = None, eps: Any = None, minpts: Any = 5, border: Any =
     **Setting and notation**
 
     Points :math:`p` with distance :math:`d` (Euclidean in the plane of the
-    coordinates); :math:`\\varepsilon` = ``eps``. In symbols, with
+    coordinates; with ``lonlat = TRUE``, in metres after longitude and latitude are
+    projected about their centre); :math:`\\varepsilon` = ``eps``. In symbols, with
     :math:`N_\\varepsilon(p) = \\{q : d(p, q) \\le \\varepsilon\\}` (the point itself included),
     :math:`p` is a core point when :math:`|N_\\varepsilon(p)| \\ge` ``minpts``. A cluster
     is a set of core points joined by chains of core points each within
@@ -12238,36 +12326,40 @@ def didfe(y: Any, unit: Any, time: Any, trt: Any, adj: Any = None, clus: Any = N
     adj
         ``NULL`` or time-varying controls: a data frame or list of columns, a numeric
         matrix, or one vector, one value per row. Factor, text and logical columns
-        enter as indicators of each level but the first.
+        enter as indicators of each level but the first. ``NULL``, the default, fits no
+        controls.
     clus
         ``NULL`` (cluster by unit), the cluster of each row (labels), or a list or data
         frame of two such columns for two-way clustering.
     w
-        ``NULL`` or weights from 0, one per row (population, matching weights); rows of
-        weight 0 take no part.
+        ``NULL`` (the default: every row weight 1) or weights from 0, one per row
+        (population, matching weights); rows of weight 0 take no part.
     fe
         ``"both"`` (unit and period effects) or ``"time"`` (period effects only).
+        Default ``"both"``.
     fam
         ``"ols"`` (least squares), ``"pois"`` (Poisson) or ``"nb"`` (negative binomial)
-        regression.
+        regression. Default ``"ols"``.
     expo
-        ``NULL`` or the exposure of each row for counts (population, person-days):
-        positive numbers; its logarithm is the offset.
+        ``NULL`` (the default: no offset) or the exposure of each row for counts
+        (population, person-days): positive numbers; its logarithm is the offset.
     loo
-        ``TRUE`` for the estimate leaving out each ever-treated unit in turn.
+        ``TRUE`` for the estimate leaving out each ever-treated unit in turn. Default
+        ``FALSE``.
     bacon
-        ``TRUE`` for the Goodman-Bacon decomposition.
+        ``TRUE`` for the Goodman-Bacon decomposition. Default ``FALSE``.
     mtch
         ``0``, or the number of comparison units matched to each treated unit before
-        the fit (more than there are comparison units matches them all).
+        the fit (more than there are comparison units matches them all). Default ``0``.
     exact
-        ``NULL`` or labels, constant within units: match only within them (a region, a
-        district).
+        ``NULL`` (the default: no exact groups) or labels, constant within units: match
+        only within them (a region, a district).
     calip
-        ``NULL`` or the largest distance of a match, in standard deviations of the
-        distances.
+        ``NULL`` (the default: no caliper) or the largest distance of a match, in
+        standard deviations of the distances.
     level
-        The confidence level of the intervals: one number strictly between 0 and 1.
+        The confidence level of the intervals: one number strictly between 0 and 1
+        (default 0.95).
 
     Returns
     -------
@@ -12430,7 +12522,7 @@ def didfe(y: Any, unit: Any, time: Any, trt: Any, adj: Any = None, clus: Any = N
     <https://doi.org/10.1016/S0304-4076(98)00033-5>`__
 
     Allison, P. D. and Waterman, R. P. (2002). Fixed-effects negative binomial
-    regression models. *Sociological Methodology*, 32, 247-265.
+    regression models. *Sociological Methodology*, 32(1), 247-265.
     `https://doi.org/10.1111/1467-9531.00117
     <https://doi.org/10.1111/1467-9531.00117>`__
 
@@ -12484,10 +12576,10 @@ def dissix(x: Any, delta: Any = 0.5, w: Any = None) -> Any:
         The counts: a matrix or data frame of numbers from 0, units by groups (named
         columns), every group with a positive total.
     delta
-        Atkinson's shape, above 0 and below 1.
+        Atkinson's shape, above 0 and below 1. Default ``0.5``.
     w
-        ``NULL``, or weights between the units (as ``gmoran()`` takes them), with a
-        positive total.
+        ``NULL`` (no adjusted index: ``dm`` is ``NULL``), or weights between the units
+        (as ``gmoran()`` takes them), with a positive total.
 
     Returns
     -------
@@ -12559,34 +12651,35 @@ def dktflw(recv: Any = None, disp: Any = None, pend: Any = None, prd: Any = None
     Parameters
     ----------
     recv
-        ``NULL``, or the cases received and disposed in each period: numbers from 0 to
-        2^53.
+        ``NULL`` (the default: no ``flow``, ``mix`` alone), or the cases received and
+        disposed in each period: numbers from 0 to 2^53.
     disp
-        ``NULL``, or the cases received and disposed in each period: numbers from 0 to
-        2^53.
+        ``NULL`` (the default: no ``flow``, ``mix`` alone), or the cases received and
+        disposed in each period: numbers from 0 to 2^53.
     pend
-        ``NULL``, or the cases pending at the end of each period (at most 2^53).
+        ``NULL`` (the default: ``cumnet`` in its place), or the cases pending at the
+        end of each period (at most 2^53).
     prd
         ``NULL`` (1, 2, ...) or the label of each period.
     win
-        The rolling window in periods: a whole number from 1.
+        The rolling window in periods: a whole number from 1 (default 12).
     level
-        The level of the intervals: one number between 0 and 1.
+        The level of the intervals: one number between 0 and 1 (default 0.95).
     span
-        ``NULL``, or the days in each period (one number or one per period); needs
-        ``pend``.
+        ``NULL`` (the default: no filing rate), or the days in each period (one number
+        or one per period); needs ``pend``.
     mtime
-        ``NULL``, or the published mean days to disposition of each period; needs
-        ``span``.
+        ``NULL`` (the default: no ``ratio``), or the published mean days to disposition
+        of each period; needs ``span``.
     shares
-        ``NULL``, or the share of cases in each duration band (a matrix, one row per
-        period) and each band's lower edge.
+        ``NULL`` (the default: no ``floorbd``), or the share of cases in each duration
+        band (a matrix, one row per period) and each band's lower edge.
     floors
-        ``NULL``, or the share of cases in each duration band (a matrix, one row per
-        period) and each band's lower edge.
+        ``NULL`` (the default: no ``floorbd``), or the share of cases in each duration
+        band (a matrix, one row per period) and each band's lower edge.
     mix
-        ``NULL``, or the outcome counts: a numeric matrix of periods by outcomes (named
-        by its dimnames).
+        ``NULL`` (the default: no ``mix``), or the outcome counts: a numeric matrix of
+        periods by outcomes (named by its dimnames).
     scores
         ``NULL`` (1, 2, ...) or the period scores of the trend test.
 
@@ -12717,7 +12810,7 @@ def dmlx(y: Any, d: Any, x: Any = None, model: Any = "plr", fold: Any = None, z:
         ``pred`` is given (no learner then reads it).
     model
         One of ``"plr"``, ``"pliv"``, ``"irm"``, ``"iivm"``, ``"aipw"``, ``"tmle"``,
-        ``"did"``, ``"didcs"``, ``"ssm"``.
+        ``"did"``, ``"didcs"``, ``"ssm"``. Default ``"plr"``.
     fold
         The fold of each row, whole numbers from 1 to the number of folds (at least 2),
         each used; or a matrix of them, one column per repetition of the cross-fitting.
@@ -12727,11 +12820,13 @@ def dmlx(y: Any, d: Any, x: Any = None, model: Any = "plr", fold: Any = None, z:
         at least five rows). With ``pred`` given, ``NULL`` puts every row in one fold:
         for ``"atte"`` the treated share is then that of the whole sample.
     z
-        The instrument (``"pliv"``; 0 and 1 for ``"iivm"``), else ``NULL``.
+        The instrument (``"pliv"``; 0 and 1 for ``"iivm"``), else ``NULL`` (the
+        default).
     s
-        For ``"ssm"``, 1 where the outcome is observed and 0 where not.
+        For ``"ssm"``, 1 where the outcome is observed and 0 where not; else ``NULL``
+        (the default).
     t
-        For ``"didcs"``, the period of each row, 0 or 1.
+        For ``"didcs"``, the period of each row, 0 or 1; else ``NULL`` (the default).
     score
         ``NULL`` for the default (``"po"``, ``"ate"`` or ``"obs"``), or ``"po"`` or
         ``"iv"`` for ``"plr"`` and ``"pliv"``, ``"ate"`` or ``"atte"`` for ``"irm"``,
@@ -12752,29 +12847,30 @@ def dmlx(y: Any, d: Any, x: Any = None, model: Any = "plr", fold: Any = None, z:
         ``ntree`` trees of 3 splits, shrinkage 0.1, half the rows per tree, nodes of at
         least 10 rows, drawn from ``seed``), or ``"stack"`` (the super learner of
         ``suplrn()`` over the learners ``stk``, fitted on ``nstk`` inner folds of each
-        training set).
+        training set). Default ``"lasso"``.
     lrnd
         The learner of the treatment, instrument and selection nuisances, from the same
-        choices.
+        choices. Default ``lrn``.
     alpha
-        The mixing parameter of ``"enet"``, from 0 to 1.
+        The mixing parameter of ``"enet"``, from 0 to 1. Default ``0.5``.
     nlam
         The number of penalties on each elastic net path, at most 67108864 (2^26).
+        Default ``100``.
     nfin
         The number of inner folds that choose the penalty, at least 2 and at most the
-        rows of ``x``.
+        rows of ``x``. Default ``5``.
     tol
         The convergence threshold and the screening of the elastic net learners, as in
-        ``enpath()``.
+        ``enpath()``. Defaults ``tol = 1e-7``, ``scr = TRUE``.
     scr
         The convergence threshold and the screening of the elastic net learners, as in
-        ``enpath()``.
+        ``enpath()``. Defaults ``tol = 1e-7``, ``scr = TRUE``.
     hon
         ``TRUE`` for honest forests, on half-samples without replacement with
-        ``imb = 0.05``, as 'grf' grows them (see ``rfor()``).
+        ``imb = 0.05``, as 'grf' grows them (see ``rfor()``). Default ``FALSE``.
     ntree
         The number of trees of ``"forest"`` and of ``"boost"``: a whole number, at
-        least 1.
+        least 1 (default 500).
     mtry
         The columns tried at each split of ``"forest"``: ``NULL`` for the default of
         ``rfor()``, or a whole number (more than the columns means all of them).
@@ -12785,13 +12881,14 @@ def dmlx(y: Any, d: Any, x: Any = None, model: Any = "plr", fold: Any = None, z:
         0.025 for ``"aipw"``, as 'AIPW'; for ``"tmle"``, ``5 / sqrt(n) / log(n)``, a lower
         bound only, as 'tmle').
     clu
-        ``NULL``, or the cluster of each row (whole numbers from 1 to the number of
-        clusters, each used), for ``"plr"`` and ``"pliv"``; folds must then be constant
-        within clusters. For two-way clustering, a matrix of two such columns, one per
-        kind of cluster; ``fold`` is then a matrix of two columns, the fold of each
-        row's cluster of each kind (constant within it), the test set of each pair of
-        folds is the rows in both and its training set the rows in neither, and the
-        variance is the two-way form of Chiang et al. (2022) as 'DoubleML' computes it.
+        ``NULL`` (the default: no clusters), or the cluster of each row (whole numbers
+        from 1 to the number of clusters, each used), for ``"plr"`` and ``"pliv"``;
+        folds must then be constant within clusters. For two-way clustering, a matrix
+        of two such columns, one per kind of cluster; ``fold`` is then a matrix of two
+        columns, the fold of each row's cluster of each kind (constant within it), the
+        test set of each pair of folds is the rows in both and its training set the
+        rows in neither, and the variance is the two-way form of Chiang et al. (2022)
+        as 'DoubleML' computes it.
     pred
         ``NULL`` to learn the nuisances, or their predictions: a matrix with one row
         per observation and one column per nuisance, in the order listed above (an
@@ -12799,18 +12896,20 @@ def dmlx(y: Any, d: Any, x: Any = None, model: Any = "plr", fold: Any = None, z:
         closed form of these.
     stk
         The learners of ``"stack"``, each named once, from the other choices of
-        ``lrn``.
+        ``lrn``. Default ``c("glm", "lasso", "forest")``.
     nstk
-        The number of inner folds of ``"stack"``, at least 2.
+        The number of inner folds of ``"stack"``, at least 2. Default ``5``.
     disc
         ``TRUE`` for the discrete super learner in ``"stack"`` (the one learner of
         least cross-validated risk), ``FALSE`` for non-negative weights summing to 1.
+        Default ``FALSE``.
     seed
-        The seed of the inner folds and of the forests: one number, at least 0.
+        The seed of the inner folds and of the forests: one number, at least 0. Default
+        ``1``.
     arm
         ``TRUE`` to add the mean outcome under each arm, with its standard error
         (models ``"irm"``, ``"aipw"`` and ``"tmle"``, one column of ``fold``); see
-        Details.
+        Details. Default ``FALSE``.
 
     Returns
     -------
@@ -13068,7 +13167,8 @@ def ebshr(y: Any, v: Any = None, w: Any = None, b: Any = None) -> Any:
         ``NULL`` for the weighted mean of ``y`` (Poisson noise), or the noise variance,
         a number from 0.
     w
-        ``NULL``, or one weight from 0 per place, positive sum.
+        ``NULL`` (the default: weight 1 for every place), or one weight from 0 per
+        place, positive sum.
     b
         ``NULL`` for ``B*``, or a shrinkage factor from 0 to 1.
 
@@ -13087,7 +13187,7 @@ def ebshr(y: Any, v: Any = None, w: Any = None, b: Any = None) -> Any:
     Notes
     -----
 
-    With weights :math:`w_i` (1 by default) and :math:`W = \\sum_i w_i`, the code computes
+    With weights :math:`w_i` (1 by default) and :math:`W = \\sum_i w_i`, the estimates are
 
     .. math::
 
@@ -13170,7 +13270,7 @@ def etasf(times: Any, hor: Any, mag: Any = None, m0: Any = None, start: Any = No
     start
         ``NULL`` or the starting ``mu``, ``k``, ``alpha``, ``c`` and ``p``.
     maxit
-        The most BFGS steps per start: one whole number from 1.
+        The most BFGS steps per start: one whole number from 1. Default ``500``.
 
     Returns
     -------
@@ -13288,44 +13388,48 @@ def evtst(y: Any, unit: Any, time: Any, first: Any, leads: Any = 4, lags: Any = 
     leads
         The periods before and after adoption estimated: whole numbers, ``leads`` at
         least 1 and ``lags`` at least 0, with ``leads`` plus ``lags`` at most the
-        number of rows.
+        number of rows. Defaults ``leads = 4``, ``lags = 4``.
     lags
         The periods before and after adoption estimated: whole numbers, ``leads`` at
         least 1 and ``lags`` at least 0, with ``leads`` plus ``lags`` at most the
-        number of rows.
+        number of rows. Defaults ``leads = 4``, ``lags = 4``.
     ref
-        The event time left out: a whole number from ``-leads`` to ``lags``.
+        The event time left out: a whole number from ``-leads`` to ``lags``. Default
+        ``-1``.
     bin
         ``TRUE`` to bin event times beyond the window into its ends, ``FALSE`` to drop
-        their rows.
+        their rows. Default ``TRUE``.
     adj
         ``NULL`` or time-varying controls: a data frame or list of columns, a numeric
         matrix, or one vector, one value per row. Factor, text and logical columns
-        enter as indicators of each level but the first.
+        enter as indicators of each level but the first. ``NULL``, the default, fits no
+        controls.
     clus
         ``NULL`` (cluster by unit), the cluster of each row (labels), or a list or data
         frame of two such columns for two-way clustering.
     w
-        ``NULL`` or weights from 0, one per row (population, matching weights); rows of
-        weight 0 take no part.
+        ``NULL`` (the default: every row weight 1) or weights from 0, one per row
+        (population, matching weights); rows of weight 0 take no part.
     ma
         The width of the moving average of the cohort means: a whole number, at least 1
-        (1 for none).
+        (1 for none). Default ``1``.
     norm
         ``TRUE`` to scale each cohort's means to 1 in the period before adoption.
+        Default ``TRUE``.
     mbar
-        ``NULL``, or the bounds on the departure from parallel trends relative to the
-        largest before adoption: numbers from 0.
+        ``NULL`` (the default: no sensitivity bounds), or the bounds on the departure
+        from parallel trends relative to the largest before adoption: numbers from 0.
     target
         ``NULL`` for the mean effect after adoption, or one event time from 0.
     draws
         The normal draws of the sensitivity interval: a whole number from 100 to
-        67108864 (2^26).
+        67108864 (2^26). Default ``5000``.
     seed
         The seed of the draws: ``NULL`` to draw it from R's generator, or a whole
         number from 0.
     level
-        The confidence level of the intervals: one number strictly between 0 and 1.
+        The confidence level of the intervals: one number strictly between 0 and 1
+        (default 0.95).
 
     Returns
     -------
@@ -13615,12 +13719,13 @@ def grprr(x: Any, n: Any = None, grp: Any = None, ref: Any = None, type: Any = "
         The reference group: a label or a position; the first group by default. Only
         with ``grp``.
     type
-        ``"rate"`` (events over exposure) or ``"prop"`` (a proportion).
+        ``"rate"`` (events over exposure, the default) or ``"prop"`` (a proportion).
     per
         The rates and differences are given per ``per`` units of ``n`` (1e5 for rates
-        per 100,000, 100 for percentages): one positive number.
+        per 100,000, 100 for percentages): one positive number. Default 1.
     level
-        The confidence level of the intervals: one number strictly between 0 and 1.
+        The confidence level of the intervals: one number strictly between 0 and 1
+        (default 0.95).
 
     Returns
     -------
@@ -13788,7 +13893,8 @@ def hsper(x: Any, y: Any = None, prd: Any = None, cell: Any = None, top: Any = 0
         The side of a cell: positive, in the unit of the coordinates (metres when
         ``lonlat = TRUE``).
     top
-        The share of the active cells counted hot, above 0 and at most 1.
+        The share of the active cells counted hot, above 0 and at most 1. Default
+        ``0.05``.
     org
         ``NULL`` for the lowest ``x`` and ``y``, or the grid's corner ``c(x, y)``
         (projected, as the coordinates are, in metres when ``lonlat = TRUE``).
@@ -13898,11 +14004,12 @@ def hwkfit(times: Any, hor: Any, kernel: Any = "exp", base: Any = "const", per: 
         The end of the observation window: one positive number.
     kernel
         The triggering kernel: one or more of ``"exp"``, ``"weibull"`` and ``"lomax"``.
+        Default ``"exp"``.
     base
-        The baseline: one or both of ``"const"`` and ``"cycle"``.
+        The baseline: one or both of ``"const"`` and ``"cycle"``. Default ``"const"``.
     per
         The length of the cycle of the ``"cycle"`` baseline, in the unit of ``times``
-        (365.25 for a yearly cycle in days).
+        (365.25 for a yearly cycle in days). Default ``365.25``.
     start
         ``NULL``, or the starting parameters of a single kernel and baseline in the
         order of ``par`` (``eta`` between 0 and 1).
@@ -13912,7 +14019,7 @@ def hwkfit(times: Any, hor: Any, kernel: Any = "exp", base: Any = "const", per: 
         ``NULL`` to draw the seed of ``res``'s spreading from R's generator, or one
         whole number from 0.
     maxit
-        The most BFGS steps per start: one whole number from 1.
+        The most BFGS steps per start: one whole number from 1. Default ``500``.
 
     Returns
     -------
@@ -14057,9 +14164,10 @@ def hypq(lam: Any, pref: Any, mu: Any = 1, queue: Any = "loss", tt: Any = None) 
         unit numbers 1 to ``n`` (at most 10 units), or a list of such vectors.
     mu
         The service rate of a unit (1 / mean service time): one positive number.
+        Default ``1``.
     queue
         ``"loss"`` (a call finding every unit busy is lost) or ``"wait"`` (it waits;
-        the calls must be fewer than the units serve).
+        the calls must be fewer than the units serve). Default ``"loss"``.
     tt
         ``NULL`` or the travel times: a matrix with one row per unit and one column per
         atom.
@@ -14172,12 +14280,13 @@ def jmono(judge: Any, d: Any, y: Any = None, grp: Any = None, w: Any = None, lo:
         ``NULL`` (the smallest and largest outcome) or the bounds of the outcome.
     minn
         The fewest cases a judge needs in a group to be compared there: one number from
-        0.
+        0. Default ``30``.
     adj
         The adjustment of the p-values: ``"none"``, ``"bonferroni"``, ``"holm"``,
-        ``"hochberg"``, ``"BH"`` or ``"BY"``.
+        ``"hochberg"``, ``"BH"`` or ``"BY"``. Default ``"holm"``.
     alpha
-        The level at which an adjusted p-value marks a reversal as significant.
+        The level at which an adjusted p-value marks a reversal as significant. Default
+        ``0.05``.
 
     Returns
     -------
@@ -14293,16 +14402,19 @@ def kdsurf(x: Any, y: Any = None, w: Any = None, h: Any = None, win: Any = None,
         (otherwise the points' range widened by ``3 h``), and needed by an edge
         correction.
     nx
-        The grid's number of columns and rows: whole numbers from 2.
+        The grid's number of columns and rows: whole numbers from 2. Defaults
+        ``nx = 100``, ``ny = nx``.
     ny
-        The grid's number of columns and rows: whole numbers from 2.
+        The grid's number of columns and rows: whole numbers from 2. Defaults
+        ``nx = 100``, ``ny = nx``.
     edge
-        ``"none"``, ``"uniform"`` or ``"diggle"``.
+        ``"none"``, ``"uniform"`` or ``"diggle"``. Default ``"none"``.
     at
         ``NULL`` for the grid; ``"points"`` for the intensity at each point, leaving
         the point itself out; or coordinates (as for ``x``) to evaluate at.
     cover
-        Shares between 0 and 1 of the surface's mass for the regions.
+        Shares between 0 and 1 of the surface's mass for the regions. Default
+        ``c(0.5, 0.9)``.
 
     Returns
     -------
@@ -14397,7 +14509,7 @@ def kmrec(time: Any, event: Any = None, grp: Any = None, unit: Any = None, end: 
         With ``unit``, ``NULL`` or the end of observation: one number at or after every
         time.
     level
-        The confidence level: one number strictly between 0 and 1.
+        The confidence level: one number strictly between 0 and 1. Default ``0.95``.
     w
         ``NULL``, or the number of durations each row stands for: whole numbers from 1,
         one per row (not with ``unit``).
@@ -14562,7 +14674,7 @@ def knxnr(x: Any, y: Any = None, t: Any = None, ds: Any = None, dt: Any = None, 
         The upper edges of the time bands: positive and increasing, in the unit of
         ``t``.
     nsim
-        The number of permutations: a whole number from 0 (none).
+        The number of permutations: a whole number from 0 (none). Default ``999``.
     seed
         ``NULL`` to draw the simulations' seed from R's generator (so ``set.seed()``
         fixes them), or one whole number from 0.
@@ -14679,9 +14791,9 @@ def kscan(x: Any, y: Any = None, t: Any = None, r: Any = None, tw: Any = None, m
     tw
         The lengths of the windows: positive, in the unit of ``t``.
     minc
-        The fewest incidents a cluster holds: a whole number from 1.
+        The fewest incidents a cluster holds: a whole number from 1. Default ``2``.
     top
-        The most clusters reported: a whole number from 1.
+        The most clusters reported: a whole number from 1. Default ``1``.
     nsim
         The number of permutations: a whole number from 0.
     seed
@@ -14783,11 +14895,11 @@ def lftab(breaks: Any, events: Any = None, cens: Any = 0, level: Any = 0.95, ci:
     events
         The cases ending in each band: numbers from 0; or ``NULL`` with ``q``.
     cens
-        The cases censored in each band: one number or one per band.
+        The cases censored in each band: one number or one per band (default 0).
     level
-        The level of the intervals: one number between 0 and 1.
+        The level of the intervals: one number between 0 and 1 (default 0.95).
     ci
-        ``"log-log"``, ``"log"`` or ``"plain"``.
+        ``"log-log"``, ``"log"`` or ``"plain"`` (default ``"log-log"``).
     q
         ``NULL``, or in place of ``events`` the conditional probability of ending in
         each band for a case entering it: numbers from 0 to 1.
@@ -14898,16 +15010,18 @@ def lostay(days: Any, w: Any = None, breaks: Any = None, thr: Any = None, flag: 
     days
         The stays: numbers from 0 to 2^53.
     w
-        ``NULL``, or how many stays each value stands for: whole numbers from 0 with a
-        positive total.
+        ``NULL`` (the default: each value one stay), or how many stays each value
+        stands for: whole numbers from 0 with a positive total.
     breaks
-        ``NULL``, or band edges, increasing; a band is ``(lo, hi]``.
+        ``NULL`` (the default: no bands), or band edges, increasing; a band is
+        ``(lo, hi]``.
     thr
-        ``NULL``, or thresholds: numbers from 0.
+        ``NULL`` (the default: no thresholds), or thresholds: numbers from 0.
     flag
-        ``NULL``, or ``TRUE``/``FALSE`` for each stay.
+        ``NULL`` (the default: no flag), or ``TRUE``/``FALSE`` for each stay.
     level
-        The level of the interval of the mean: one number between 0 and 1.
+        The level of the interval of the mean: one number between 0 and 1 (default
+        0.95).
 
     Returns
     -------
@@ -15004,7 +15118,7 @@ def mndla(days: Any, id: Any = None, by: Any = None, w: Any = None, thr: Any = 1
     w
         ``NULL``, or the count each row stands for: numbers from 0.
     thr
-        The days beyond which a stay is prolonged: one number from 0.
+        The days beyond which a stay is prolonged: one number from 0. Default 15.
     hours
         ``NULL``, or the average hours out of cell (from 0) and the percentage of days
         without four hours out (0 to 100) of each stay.
@@ -15016,7 +15130,7 @@ def mndla(days: Any, id: Any = None, by: Any = None, w: Any = None, thr: Any = 1
         or list), each ``TRUE``/``FALSE``, 0/1 or ``"yes"``/``"no"``.
     amin
         The alerts at which a stay qualifies whatever its length: a whole number from
-        1.
+        1. Default 2.
     elig
         ``NULL``, or for each stay ``TRUE`` when it may qualify (``elig``) or when
         contact meeting the rules was recorded (``excl``), in the forms ``alert``
@@ -15026,7 +15140,7 @@ def mndla(days: Any, id: Any = None, by: Any = None, w: Any = None, thr: Any = 1
         contact meeting the rules was recorded (``excl``), in the forms ``alert``
         takes.
     level
-        The level of the exact intervals: one number between 0 and 1.
+        The level of the exact intervals: one number between 0 and - Default 0.95.
 
     Returns
     -------
@@ -15168,7 +15282,7 @@ def morsta(counts: Any, crit: Any = 0.05) -> Any:
         The counts: numbers from 0, at least two, adding up to more than 1 (a
         ``qdrtst()`` count matrix will do).
     crit
-        The level of the critical indices, above 0 and below 1.
+        The level of the critical indices, above 0 and below 1. Default ``0.05``.
 
     Returns
     -------
@@ -15245,7 +15359,7 @@ def mvhwk(times: Any, type: Any, hor: Any, beta: Any = None, start: Any = None,
     start
         ``NULL`` or the starting parameters in the order of ``par`` (positive).
     maxit
-        The most BFGS steps: one whole number from 1.
+        The most BFGS steps: one whole number from 1. Default 500.
 
     Returns
     -------
@@ -15325,24 +15439,26 @@ def pbbnd(x: Any, rnd: Any = None, kind: Any = "nearest", suplim: Any = None, su
         The published cells: numbers from 0, or text holding numbers (with thousands
         separators), ``"<k"`` and suppression markers.
     rnd
-        ``NULL``, or the rounding base: one number above 0.
+        ``NULL`` (the numbers are exact), or the rounding base: one number above 0.
     kind
-        ``"nearest"`` or ``"random"`` rounding.
+        ``"nearest"`` or ``"random"`` rounding. Default ``"nearest"``.
     suplim
-        ``NULL``, or the suppression limit of the cells marked as suppressed without
-        one.
+        ``NULL`` (none: a marked cell without a ``"<k"`` limit is an error), or the
+        suppression limit of the cells marked as suppressed without one.
     supmar
-        The text markers of a suppressed cell.
+        The text markers of a suppressed cell. Default
+        ``c("x", "X", "s", "..", "F", "suppressed", "n/a")``.
     prev
-        ``NULL``, or the cells of an earlier period, in the form of ``x``.
+        ``NULL`` (no change bounds), or the cells of an earlier period, in the form of
+        ``x``.
     pop
-        ``NULL``, or the populations now and before: one number or one per cell, above
-        0.
+        ``NULL`` (no rates), or the populations now and before: one number or one per
+        cell, above 0.
     prepop
-        ``NULL``, or the populations now and before: one number or one per cell, above
-        0.
+        ``NULL`` (no rates), or the populations now and before: one number or one per
+        cell, above 0.
     per
-        The rates are per ``per`` people: one positive number.
+        The rates are per ``per`` people: one positive number. Default ``1000``.
 
     Returns
     -------
@@ -15618,13 +15734,13 @@ def sarml(y: Any, x: Any, w: Any, model: Any = "lag", durbin: Any = False, metho
         ``NULL`` or inverse probability weights of the average effect, each above 1, in
         place of ``ps``.
     model
-        ``"lag"``, ``"error"`` or ``"sac"``.
+        ``"lag"``, ``"error"`` or ``"sac"`` (default ``"lag"``).
     durbin
-        ``TRUE`` to add the lagged covariates.
+        ``TRUE`` to add the lagged covariates (default ``FALSE``).
     method
-        ``"ml"`` or ``"2sls"`` (the lag model only).
+        ``"ml"`` or ``"2sls"`` (the lag model only). Default ``"ml"``.
     int
-        ``TRUE`` to add an intercept.
+        ``TRUE`` to add an intercept (default ``TRUE``).
 
     Returns
     -------
@@ -15739,7 +15855,7 @@ def scrdsp(score: Any, group: Any = None, ref: Any = None, conf: Any = 0.95) -> 
         The reference group: ``NULL`` for the group with the lowest mean (the first on
         ties), its label, or its position from 1.
     conf
-        The confidence level of the intervals, strictly between 0 and 1.
+        The confidence level of the intervals, strictly between 0 and 1 (default 0.95).
 
     Returns
     -------
@@ -15852,17 +15968,18 @@ def sdbsim(n: Any, steps: Any, mode: Any = "agent", a0: Any = 1 / 30, omega: Any
     steps
         The number of steps: one whole number from 0 to 67108864 (2^26).
     mode
-        ``"agent"`` or ``"pde"``.
+        ``"agent"`` or ``"pde"`` (default ``"agent"``).
     a0
-        The static attractiveness: one positive number.
+        The static attractiveness: one positive number (default ``1/30``).
     omega
-        The decay rate of ``b``: one number from 0 (``omega dt`` at most 1).
+        The decay rate of ``b``: one number from 0 (``omega dt`` at most 1). Default
+        ``1/15``.
     eta
-        The spread of ``b`` to neighbours: one number from 0 to 1.
+        The spread of ``b`` to neighbours: one number from 0 to 1 (default 0.03).
     gam
-        The arrival rate of offenders per site: one number from 0.
+        The arrival rate of offenders per site: one number from 0 (default 0.002).
     theta
-        The rise of ``b`` per burglary (``"agent"``): one number from 0.
+        The rise of ``b`` per burglary (``"agent"``): one number from 0 (default 1).
     dt
         The time step: one positive number; ``NULL`` for 1 (``"agent"``) or 0.01
         (``"pde"``).
@@ -15877,21 +15994,22 @@ def sdbsim(n: Any, steps: Any, mode: Any = "agent", a0: Any = 1 / 30, omega: Any
     dx
         The grid spacing, the offenders' diffusion, the rise of ``b`` per unit of crime
         and the lattice's neighbour count of the ``"pde"`` model: positive numbers
-        (``eps`` from 0).
+        (``eps`` from 0). Defaults 1, 1, 1 and 4.
     dif
         The grid spacing, the offenders' diffusion, the rise of ``b`` per unit of crime
         and the lattice's neighbour count of the ``"pde"`` model: positive numbers
-        (``eps`` from 0).
+        (``eps`` from 0). Defaults 1, 1, 1 and 4.
     eps
         The grid spacing, the offenders' diffusion, the rise of ``b`` per unit of crime
         and the lattice's neighbour count of the ``"pde"`` model: positive numbers
-        (``eps`` from 0).
+        (``eps`` from 0). Defaults 1, 1, 1 and 4.
     z
         The grid spacing, the offenders' diffusion, the rise of ``b`` per unit of crime
         and the lattice's neighbour count of the ``"pde"`` model: positive numbers
-        (``eps`` from 0).
+        (``eps`` from 0). Defaults 1, 1, 1 and 4.
     sup
-        ``NULL`` or an ``n`` by ``n`` logical matrix of suppressed sites (``"pde"``).
+        ``NULL`` (the default: no site suppressed) or an ``n`` by ``n`` logical matrix
+        of suppressed sites (``"pde"``).
     seed
         ``NULL`` to draw the seed from R's generator, or one whole number from 0
         (``"agent"``).
@@ -15996,28 +16114,36 @@ def sdbthr(a0: Any, omega: Any, eps: Any, dif: Any, gam: Any, eta: Any, z: Any =
     ----------
     a0
         The model's constants, as for ``sdbsim()``: one number each, ``eps`` and
-        ``eta`` from 0, the others positive.
+        ``eta`` from 0, the others positive. ``z`` has the default 1 here, 4 in
+        ``sdbsim()``.
     omega
         The model's constants, as for ``sdbsim()``: one number each, ``eps`` and
-        ``eta`` from 0, the others positive.
+        ``eta`` from 0, the others positive. ``z`` has the default 1 here, 4 in
+        ``sdbsim()``.
     eps
         The model's constants, as for ``sdbsim()``: one number each, ``eps`` and
-        ``eta`` from 0, the others positive.
+        ``eta`` from 0, the others positive. ``z`` has the default 1 here, 4 in
+        ``sdbsim()``.
     dif
         The model's constants, as for ``sdbsim()``: one number each, ``eps`` and
-        ``eta`` from 0, the others positive.
+        ``eta`` from 0, the others positive. ``z`` has the default 1 here, 4 in
+        ``sdbsim()``.
     gam
         The model's constants, as for ``sdbsim()``: one number each, ``eps`` and
-        ``eta`` from 0, the others positive.
+        ``eta`` from 0, the others positive. ``z`` has the default 1 here, 4 in
+        ``sdbsim()``.
     eta
         The model's constants, as for ``sdbsim()``: one number each, ``eps`` and
-        ``eta`` from 0, the others positive.
+        ``eta`` from 0, the others positive. ``z`` has the default 1 here, 4 in
+        ``sdbsim()``.
     z
         The model's constants, as for ``sdbsim()``: one number each, ``eps`` and
-        ``eta`` from 0, the others positive.
+        ``eta`` from 0, the others positive. ``z`` has the default 1 here, 4 in
+        ``sdbsim()``.
     k
-        ``NULL`` or wavenumbers-squared (numbers from 0) at which to tabulate the
-        trace, the determinant and the growth rate.
+        ``NULL`` (the default; ``disp`` is then ``NULL``) or wavenumbers-squared
+        (numbers from 0) at which to tabulate the trace, the determinant and the growth
+        rate.
 
     Returns
     -------
@@ -16077,12 +16203,12 @@ def sdidx(y: Any, unit: Any, time: Any, first: Any, reps: Any = 200, seed: Any =
         The period each row's unit is first treated, one period for every treated unit;
         ``NA``, 0 or ``Inf`` for the comparison units.
     reps
-        The placebo draws: a whole number, at least 2.
+        The placebo draws: a whole number, at least 2 (default 200).
     seed
         The seed of the placebo draws: ``NULL`` to draw it from R's generator, or a
         whole number from 0.
     level
-        The confidence level of the normal interval.
+        The confidence level of the normal interval. Default ``0.95``.
 
     Returns
     -------
@@ -16228,7 +16354,8 @@ def sirex(x: Any, n: Any, strat: Any, grp: Any, rates: Any = None, level: Any = 
         ``NULL`` for the stratum rates pooled over all groups, or the reference rate of
         each stratum: numbers from 0, named by stratum or in the order of the strata.
     level
-        The confidence level of the intervals: one number strictly between 0 and 1.
+        The confidence level of the intervals: one number strictly between 0 and 1
+        (default 0.95).
 
     Returns
     -------
@@ -16328,17 +16455,19 @@ def spill(fit: Any = None, w: Any = None, rho: Any = None, b: Any = None, th: An
     ----------
     fit
         A ``sarml()`` fit of a lag or combined model (``"lag"`` or ``"sac"``, with or
-        without ``durbin``); or ``NULL``, with ``w``, ``rho``, ``b`` (and ``th``)
-        given.
+        without ``durbin``); or ``NULL`` (the default), with ``w``, ``rho``, ``b`` (and
+        ``th``) given.
     w
         The weights: ``spwt()``'s list, an spdep ``listw`` object, or an ``n x n`` matrix
         of weights from 0 (zero diagonal).
     rho
-        The spatial lag coefficient.
+        Without ``fit``: the spatial lag coefficient (default ``NULL``; required then).
     b
-        The coefficients of the covariates (named, or ``x1``, ``x2``, ...).
+        Without ``fit``: the coefficients of the covariates (named, or ``x1``, ``x2``,
+        ...; default ``NULL``, required then).
     th
-        ``NULL``, or the coefficients of their lags, as many as ``b``.
+        ``NULL`` (the default) for no lagged covariates, or the coefficients of their
+        lags, as many as ``b``.
 
     Returns
     -------
@@ -16434,23 +16563,25 @@ def stgdid(y: Any, unit: Any, time: Any, first: Any = None, trt: Any = None, mth
         The treatment of each row, 0 or 1, or ``NULL`` with ``first``. For
         ``mthd = "csa"`` and ``"wool"`` it must stay on once on.
     mthd
-        ``"csa"``, ``"wool"`` or ``"dcdh"``.
+        ``"csa"``, ``"wool"`` or ``"dcdh"`` (default ``"csa"``).
     ctrl
-        ``"notyet"`` or ``"never"``: the comparison units of ``"csa"``.
+        ``"notyet"`` or ``"never"``: the comparison units of ``"csa"`` (default
+        ``"notyet"``).
     adj
-        ``NULL`` or covariates for ``"csa"``: a data frame or list of columns, a
-        numeric matrix or one vector, one value per row.
+        ``NULL`` (the default: no covariates) or covariates for ``"csa"``: a data frame
+        or list of columns, a numeric matrix or one vector, one value per row.
     est
-        With ``adj``: ``"dr"``, ``"ipw"`` or ``"reg"``.
+        With ``adj``: ``"dr"``, ``"ipw"`` or ``"reg"`` (default ``"dr"``).
     clus
         ``NULL`` (resample units) or the cluster of each row, constant within units.
     reps
-        The bootstrap samples: a whole number from 0 (no standard errors).
+        The bootstrap samples: a whole number from 0 (no standard errors). Default 499.
     seed
         The seed of the bootstrap: ``NULL`` to draw it from R's generator (so
         ``set.seed()`` fixes it), or a whole number from 0.
     level
-        The confidence level of the intervals: one number strictly between 0 and 1.
+        The confidence level of the intervals: one number strictly between 0 and 1
+        (default 0.95).
 
     Returns
     -------
@@ -16666,7 +16797,7 @@ def sthwk(times: Any, x: Any, y: Any, hor: Any, win: Any = None, par: Any = None
     start
         ``NULL`` or the starting parameters, as ``par``.
     maxit
-        The most BFGS steps per start: one whole number from 1.
+        The most BFGS steps per start: one whole number from 1. Default ``500``.
 
     Returns
     -------
@@ -16776,28 +16907,32 @@ def stkflw(people: Any = None, days: Any = None, adp: Any = None, alos: Any = No
         length of stay (positive). A ``clpre`` list from ``clprep()`` is taken too (as
         ``people``): its elements fill the arguments by name.
     t
-        The length of each period in days: one positive number or one per period.
+        The length of each period in days: one positive number or one per period
+        (default 365).
     prd
         ``NULL`` (1, 2, ...) or the label of each period.
     from_
-        ``NULL``, or the first and last day of each period (dates or date strings);
-        then ``t`` is the days from one to the other, counting both.
+        ``NULL`` (the default: ``t`` as given), or the first and last day of each
+        period (dates (dates or date strings); then ``t`` is the days from one to the
+        other, counting both.
     to
-        ``NULL``, or the first and last day of each period (dates or date strings);
-        then ``t`` is the days from one to the other, counting both.
+        ``NULL`` (the default: ``t`` as given), or the first and last day of each
+        period (dates (dates or date strings); then ``t`` is the days from one to the
+        other, counting both.
     expo
-        ``NULL``, or the population at risk: one positive number or one per period, for
-        rates per ``per``.
+        ``NULL`` (the default: no rates), or the population at risk: one positive
+        number or one per period, for rates per ``per``.
     per
         The rates are per ``per`` people: one positive number.
     base
-        Changes against the ``"first"`` period or the ``"previous"`` one.
+        Changes against the ``"first"`` period or the ``"previous"`` one (default
+        ``"first"``).
     rel
-        ``NULL``, or the releases of each period and the days by which every release is
-        brought forward.
+        ``NULL`` (the default: no ``cut``), or the releases of each period and the days
+        by which every release is brought forward.
     early
-        ``NULL``, or the releases of each period and the days by which every release is
-        brought forward.
+        ``NULL`` (the default: no ``cut``), or the releases of each period and the days
+        by which every release is brought forward.
 
     Returns
     -------
@@ -16895,41 +17030,42 @@ def suplrn(x: Any, y: Any, fam: Any = "gaussian", lrns: Any = ["glm", "lasso", "
         The outcome: one finite number per row of ``x``; 0 or 1 for the binomial
         family.
     fam
-        ``"gaussian"`` or ``"binomial"``.
+        ``"gaussian"`` or ``"binomial"``. Default ``"gaussian"``.
     lrns
         The learners to stack, each named once: from ``"glm"``, ``"lasso"``,
         ``"ridge"``, ``"enet"``, ``"forest"``, ``"cart"`` and ``"boost"``, as in
-        ``dmlx()``.
+        ``dmlx()`` (default ``c("glm", "lasso", "forest")``).
     nfold
         The number of folds when ``fold`` is ``NULL``: one whole number from 2 to the
-        rows of ``x``.
+        rows of ``x`` (default 5).
     fold
         ``NULL`` to draw the folds from ``seed`` (a shuffle of the rows dealt round
         robin, so that fold sizes differ by at most one), or the fold of each row:
         whole numbers from 1 to the number of folds, each used.
     disc
         ``TRUE`` for the discrete super learner (all the weight on the learner of least
-        risk), ``FALSE`` for the non-negative weights.
+        risk), ``FALSE`` for the non-negative weights (default ``FALSE``).
     newx
         ``NULL`` to predict the rows of ``x``, or the rows to predict: a numeric matrix
         with the columns of ``x``.
     alpha
         The mixing parameter of ``"enet"``, from 0 to 1, and the number of penalties on
-        each elastic net path, as in ``dmlx()``.
+        each elastic net path, as in ``dmlx()`` (defaults 0.5 and 100).
     nlam
         The mixing parameter of ``"enet"``, from 0 to 1, and the number of penalties on
-        each elastic net path, as in ``dmlx()``.
+        each elastic net path, as in ``dmlx()`` (defaults 0.5 and 100).
     nfin
         The number of inner folds that choose the penalty of the elastic net, at least
-        2 and at most the rows of ``x``.
+        2 and at most the rows of ``x`` (default 5).
     ntree
         The number of trees of ``"forest"`` and of ``"boost"``: a whole number, at
-        least 1.
+        least 1 (default 500).
     mtry
         The columns tried at each split of ``"forest"``: ``NULL`` for the default of
         ``dmlx()``, or a whole number.
     seed
-        The seed of the folds, the inner folds and the forests: one number, at least 0.
+        The seed of the folds, the inner folds and the forests: one number, at least 0
+        (default 1).
     w
         ``NULL`` (every row 1), or the case weight of each row of ``x``: positive
         finite numbers.
@@ -17092,29 +17228,33 @@ def svymx(y: Any, w: Any = None, strata: Any = None, psu: Any = None, fpc: Any =
         The analysis variable: finite numbers, one per respondent (0 or 1 for
         ``"prop"``).
     w
-        ``NULL`` or the sampling weights: positive numbers.
+        ``NULL`` (the default: weight 1 each) or the sampling weights: positive
+        numbers.
     strata
-        ``NULL`` or the stratum of each respondent: labels.
+        ``NULL`` (the default: one stratum) or the stratum of each respondent: labels.
     psu
         ``NULL`` (each respondent its own) or the first-stage unit of each respondent:
         labels.
     fpc
-        ``NULL`` or the number of first-stage units in the population of each
-        respondent's stratum (constant within strata).
+        ``NULL`` (the default: first-stage units drawn with replacement, :math:`f_h = 0`)
+        or the number of first-stage units in the population of each respondent's
+        stratum (constant within strata).
     stat
-        ``"mean"``, ``"total"``, ``"prop"``, ``"ratio"`` or ``"var"``.
+        ``"mean"``, ``"total"``, ``"prop"``, ``"ratio"`` or ``"var"`` (default
+        ``"mean"``).
     den
         For ``"ratio"``, the denominator variable.
     by
-        ``NULL`` or the domain of each respondent: labels.
+        ``NULL`` (the default: one domain, the whole sample) or the domain of each
+        respondent: labels.
     ref
         The reference domain of the comparisons: a label or a position; the first by
         default.
     level
-        The confidence level of the intervals.
+        The confidence level of the intervals. Default ``0.95``.
     lonely
         What a stratum with one first-stage unit does to the variance: ``"fail"``
-        (refused), ``"certainty"`` or ``"adjust"``.
+        (refused), ``"certainty"`` or ``"adjust"`` (default ``"fail"``).
 
     Returns
     -------
@@ -17282,13 +17422,14 @@ def synthc(y: Any, unit: Any, time: Any, first: Any, plac: Any = True, x: Any = 
         on the rows of the comparison units. Exactly one unit is treated, from a period
         after the first.
     plac
-        ``TRUE`` to run the placebo test.
+        ``TRUE`` to run the placebo test (default ``TRUE``).
     x
-        ``NULL``, or predictors: a numeric matrix (or vector) of finite numbers with
-        one row per row of ``y``; only the rows before adoption are read.
+        ``NULL`` (default; the outcomes alone are matched), or predictors: a numeric
+        matrix (or vector) of finite numbers with one row per row of ``y``; only the
+        rows before adoption are read.
     v
         The weight of each standardised predictor: one positive number, or one per
-        column of ``x``.
+        column of ``x`` (default 1).
 
     Returns
     -------
@@ -17394,7 +17535,7 @@ def synthc(y: Any, unit: Any, time: Any, first: Any, plac: Any = True, x: Any = 
     <https://doi.org/10.1198/jasa.2009.ap08746>`__
 
     Wolfe, P. (1976). Finding the nearest point in a polytope. *Mathematical
-    Programming*, 11, 128-149. `https://doi.org/10.1007/BF01580381
+    Programming*, 11(1), 128-149. `https://doi.org/10.1007/BF01580381
     <https://doi.org/10.1007/BF01580381>`__
 
     Golub Capital Social Impact Lab (2023). *Machine Learning-based Causal Inference
@@ -17446,14 +17587,16 @@ def trndrr(y: Any, x: Any = None, expo: Any = None, seas: Any = None, alt: Any =
         ``NULL`` for the periods 1, 2, ..., or the periods: strictly increasing numbers
         (years, say).
     expo
-        ``NULL`` or the exposure of each period (population, person-days): positive
-        numbers.
+        ``NULL`` (default; no offset, the trend in the counts) or the exposure of each
+        period (population, person-days): positive numbers.
     seas
-        ``NULL`` or the season of each count (month, day of week): labels, two or more.
+        ``NULL`` (default; no test of the seasons) or the season of each count (month,
+        day of week): labels, two or more.
     alt
-        The alternative of the Mann-Kendall test: ``"both"``, ``"up"`` or ``"down"``.
+        The alternative of the Mann-Kendall test: ``"both"``, ``"up"`` or ``"down"``
+        (default ``"both"``).
     level
-        The confidence level: one number strictly between 0 and 1.
+        The confidence level: one number strictly between 0 and 1. Default ``0.95``.
 
     Returns
     -------
@@ -17591,7 +17734,7 @@ def trnmat(state: Any, id: Any, time: Any = None) -> Any:
 
     **Algorithm.** One pass counts the moves; :math:`\\pi` solves :math:`\\pi (P - I) = 0`
     with :math:`\\sum_a \\pi_a = 1` by Gaussian elimination with partial pivoting on
-    :math:`(P - I)^\\top` with its last equation replaced by the sum; it is ``NaN`` when a
+    :math:`(P - I)^\\top` with its last equation replaced by the sum; it is ``NA`` when a
     state has no move out or the solution is not unique (several closed classes).
 
     **Assumptions.** A first-order, time-homogeneous Markov chain, the same for every
@@ -17656,36 +17799,39 @@ def wcbx(y: Any, unit: Any, time: Any, trt: Any = None, adj: Any = None, clus: A
     adj
         ``NULL`` or time-varying controls: a data frame or list of columns, a numeric
         matrix, or one vector, one value per row. Factor, text and logical columns
-        enter as indicators of each level but the first.
+        enter as indicators of each level but the first. ``NULL``, the default, fits no
+        controls.
     clus
         ``NULL`` (cluster by unit) or the cluster of each row.
     mthd
-        ``"wild"``, ``"perm"`` or ``"power"``.
+        ``"wild"``, ``"perm"`` or ``"power"`` (default ``"wild"``).
     reps
         The draws: a whole number from 9; ``NULL`` for 9999 (200 for ``"power"``).
         ``reps`` times the clusters and outcomes must be at most 67108864 (2^26).
     wtype
-        ``"rad"`` (Rademacher) or ``"webb"``.
+        ``"rad"`` (Rademacher) or ``"webb"`` (default ``"rad"``).
     ties
-        ``"count"`` or ``"strict"``.
+        ``"count"`` or ``"strict"`` (default ``"count"``).
     stat
-        ``"t"`` or ``"est"``: the statistic permuted.
+        ``"t"`` or ``"est"``: the statistic permuted (default ``"t"``).
     ntrt
-        The clusters treated in each power draw.
+        The clusters treated in each power draw (default 1).
     adopt
-        The adoption periods drawn from, periods of ``time``.
+        The adoption periods drawn from, periods of ``time`` after the first; needed
+        for ``"power"`` (default ``NULL``, which suits the others; they do not use it).
     eff
         ``NULL`` (0 to two standard deviations of ``y`` in five steps) or the effects
         tried.
     alpha
-        The level of the power test.
+        The level of the power test (default 0.05).
     power
-        The power of the minimum detectable effect.
+        The power of the minimum detectable effect (default 0.8).
     seed
         The seed of the draws: ``NULL`` to draw it from R's generator, or a whole
         number from 0.
     level
-        The confidence level of the intervals: one number strictly between 0 and 1.
+        The confidence level of the intervals: one number strictly between 0 and 1
+        (default 0.95).
 
     Returns
     -------
@@ -17717,9 +17863,9 @@ def wcbx(y: Any, unit: Any, time: Any, trt: Any = None, adj: Any = None, clus: A
     ``2^G <= reps`` every sign pattern is enumerated. The interval collects the ``b0``
     not rejected at ``1 - level``, by bisection with the same draws; with Rademacher
     weights the smallest attainable p-value is ``2 / 2^G``, so with four clusters nothing
-    is rejected at 5% and the interval is the whole line: the honest answer. In
-    symbols, with :math:`t` the observed CR1 statistic for :math:`b_0`, :math:`t^*_r`
-    that of draw :math:`r` of :math:`R`,
+    is rejected at 5% and the interval is the whole line. In symbols, with :math:`t`
+    the observed CR1 statistic for :math:`b_0`, :math:`t^*_r` that of draw :math:`r` of
+    :math:`R`,
 
     .. math::
 
@@ -17841,7 +17987,7 @@ def wystep(obs: Any, null: Any) -> Any:
     ``b``, ``q_bj = max_{r >= j} |t*_b(r)|``; the adjusted p-value of the ``j``-th is the
     share of draws with ``q_bj >= |t_(j)|``, made monotone:
     ``p~_(j) = max(p~_(j-1), p_(j))`` (Westfall and Young 1993, algorithm 2.8). Draws with
-    a missing or infinite statistic are left out. In LaTeX, with :math:`B` draws:
+    a missing or infinite statistic are left out. With :math:`B` draws:
 
     .. math::
 
@@ -17918,12 +18064,12 @@ def xcser(x: Any, y: Any, lagmax: Any = None, dif: Any = False, level: Any = 0.9
         every lag, is undefined (0 / 0; ``stats::cor()`` gives ``NA`` and
         ``stats::ccf()`` ``NaN``).
     lagmax
-        ``NULL`` or the largest lag: one whole number from 0, below the number of
-        periods.
+        ``NULL`` (default; the :math:`K` of ``ccf()`` above) or the largest lag: one
+        whole number from 0, below the number of periods.
     dif
-        ``TRUE`` to correlate the period-to-period changes.
+        ``TRUE`` to correlate the period-to-period changes (default ``FALSE``).
     level
-        The confidence level: one number strictly between 0 and 1.
+        The confidence level: one number strictly between 0 and 1. Default ``0.95``.
 
     Returns
     -------
@@ -17987,24 +18133,26 @@ def yoypx(x: Any, prd: Any, by: Any = None, lag: Any = 1, units: Any = "count", 
         The period of each row: numbers (a year, a month index); the earlier period is
         ``prd - lag``.
     by
-        ``NULL``, or the group of each row: labels.
+        ``NULL`` (one group), or the group of each row: labels.
     lag
-        How many periods back: one positive number.
+        How many periods back: one positive number. Default ``1``.
     units
-        ``"count"``, ``"continuous"`` or ``"percent"``.
+        ``"count"``, ``"continuous"`` or ``"percent"``. Default ``"count"``.
     minbase
         Changes from an earlier value below this are flagged: one number from 0.
+        Default ``0``.
     level
-        The level of the intervals: one number between 0 and 1.
+        The level of the intervals: one number between 0 and 1 (default 0.95).
     rnd
-        ``NULL``, or the rounding base of the counts.
+        ``NULL`` (the counts are exact: no envelope), or the rounding base of the
+        counts.
     kind
-        ``"nearest"`` or ``"random"`` rounding.
+        ``"nearest"`` or ``"random"`` rounding. Default ``"nearest"``.
     adj
         The adjustment of the p-values: ``"none"``, ``"bonferroni"``, ``"holm"``,
-        ``"hochberg"``, ``"BH"`` or ``"BY"``.
+        ``"hochberg"``, ``"BH"`` or ``"BY"``. Default ``"BH"``.
     alpha
-        The level at which ``signif`` marks an adjusted p-value.
+        The level at which ``signif`` marks an adjusted p-value. Default ``0.05``.
 
     Returns
     -------
@@ -18194,7 +18342,9 @@ def clprep(data: Any = None, preset: Any = None) -> Any:
     not of the eligible rows only). Every other recode copies, relabels or counts.
 
     Rows with a missing value in any column the preset reads are dropped, as the source
-    analyses drop them; their number is the attribute ``drop``.
+    analyses drop them, and so are the rows a ``filter`` leaves out and those a mapping
+    sends to ``NA``. Their number is the attribute ``drop``; rows a recipe removes are
+    not counted in it.
 
     Outside R, ``clab_jrun()`` (the command line, Python and the bindings) gives the
     same result: ``args``, the generic's arguments, beside ``preset``, ``generic``,
@@ -18255,13 +18405,13 @@ def pedlr(ped: Any, geno: Any, freq: Any, alt: Any = None, mut: Any = "none", ra
         The second tree, laid out as ``ped``; ``NULL`` (the default) for every typed
         person unrelated to every other.
     mut
-        The mutation model: ``"none"``, ``"equal"`` or ``"step"``.
+        The mutation model: ``"none"`` (the default), ``"equal"`` or ``"step"``.
     rate
         The mutation rate per transmission: one number for both parents, or two, the
-        maternal and the paternal rate.
+        maternal and the paternal rate. Default 0.001.
     range
         The ratio of the chance of a mutation of ``d + 1`` steps to that of ``d`` steps
-        under ``"step"``: one number strictly between 0 and 1.
+        under ``"step"``: one number strictly between 0 and 1. Default 0.5.
 
     Returns
     -------
@@ -18369,7 +18519,7 @@ def pedlr(ped: Any, geno: Any, freq: Any, alt: Any = None, mut: Any = "none", ra
     ``"step"``, ``rate`` not one or two numbers from 0 to 1, ``range`` not strictly
     between 0 and 1, a marker too large for exact computation, nobody typed.
 
-    Dawid and Mortera (2021, ch. 8, secs. 8.5.3 and 8.5.4) treat complex family cases
+    Dawid and Mortera (2020, ch. 8, secs. 8.5.3 and 8.5.4) treat complex family cases
     and mutation with object-oriented Bayesian networks; this function computes such
     pedigree likelihoods by exact elimination.
 
@@ -18393,9 +18543,11 @@ def pedlr(ped: Any, geno: Any, freq: Any, alt: Any = None, mut: Any = "none", ra
     `https://doi.org/10.1016/j.fsigen.2016.04.005
     <https://doi.org/10.1016/j.fsigen.2016.04.005>`__
 
-    Dawid, A. P. and Mortera, J. (2021). Bayesian networks in forensic science. In
+    Dawid, A. P. and Mortera, J. (2020). Bayesian networks in forensic science. In
     Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
     Statistics*, chapter 8. Chapman and Hall/CRC, Boca Raton.
+    `https://doi.org/10.1201/9780367527709-8
+    <https://doi.org/10.1201/9780367527709-8>`__
 
     .. rdoc end
 
@@ -18450,18 +18602,18 @@ def gmixlr(peaks: Any, freq: Any, ref: Any = None, hp: Any = None, nc: Any = Non
         second account (``NULL``: none). Contributor ``k`` of an account is its
         ``k``-th named profile, then its unknowns ``U1``, ``U2``, ...
     at
-        The analytical threshold: one number above 0.
+        The analytical threshold: one number above 0. Default ``50``.
     pc
-        The drop-in chance per marker: from 0, below 1.
+        The drop-in chance per marker: from 0, below 1. Default ``0.05``.
     lambda_
         The rate of the exponential distribution of drop-in heights above ``at``: above
-        0.
+        0. Default ``0.01``.
     theta
-        The coancestry coefficient: from 0, below 1.
+        The coancestry coefficient: from 0, below 1. Default ``0``.
     stut
-        ``TRUE`` to model backward stutter and degradation.
+        ``TRUE`` to model backward stutter and degradation. Default ``FALSE`` for both.
     deg
-        ``TRUE`` to model backward stutter and degradation.
+        ``TRUE`` to model backward stutter and degradation. Default ``FALSE`` for both.
     par
         ``NULL`` to fit, or the parameters for both accounts: named numbers ``mu``,
         ``omega``, ``beta`` (with ``deg``), ``xi`` (with ``stut``) and ``m1``, ...,
@@ -18546,24 +18698,23 @@ def gmixlr(peaks: Any, freq: Any, ref: Any = None, hp: Any = None, nc: Any = Non
     the log likelihood with EuroForMix's at given parameters, which agree to 1e-6
     (EuroForMix keeps its genotype weights in single precision), and the fitted maxima.
 
-    Limits, plainly. The result is only as good as the model: the number of
-    contributors is the user's assumption, not estimated; forward and double stutter,
-    locus-specific amplification efficiencies, peak height variance that differs by
-    marker, and relatives among the contributors are not modelled; the frequencies are
-    used as given (sampling error in them is ignored). Taking the alleles not seen as
-    one allele is exact without stutter and degradation; with them, an allele not seen
-    neither stutters nor is sized by its own fragment. Stutter needs numeric labels
-    (repeat numbers) for the alleles seen. The fit is a numerical maximisation (BFGS
-    over transformed parameters from several starts) and can find a local maximum; the
-    sum over the unknowns grows as (number of genotypes)^(unknowns) per marker and is
-    refused above 2 million combinations, so at most 5 contributors and in practice 3
-    unknowns. This is not a validated casework system; its likelihoods are checked
-    against enumeration by hand and against EuroForMix, not against a laboratory's
-    validation data. Give ``par`` to evaluate both accounts at given parameters instead
-    of fitting them.
+    The result is only as good as the model: the number of contributors is the user's
+    assumption, not estimated; forward and double stutter, locus-specific amplification
+    efficiencies, peak height variance that differs by marker, and relatives among the
+    contributors are not modelled; the frequencies are used as given (sampling error in
+    them is ignored). Taking the alleles not seen as one allele is exact without
+    stutter and degradation; with them, an allele not seen neither stutters nor is
+    sized by its own fragment. Stutter needs numeric labels (repeat numbers) for the
+    alleles seen. The fit is a numerical maximisation (BFGS over transformed parameters
+    from several starts) and can find a local maximum; the sum over the unknowns grows
+    as (number of genotypes)^(unknowns) per marker and is refused above 2 million
+    combinations, so at most 5 contributors and in practice 3 unknowns. This is not a
+    validated casework system; its likelihoods are checked against enumeration by hand
+    and against EuroForMix, not against a laboratory's validation data. Give ``par`` to
+    evaluate both accounts at given parameters instead of fitting them.
 
     The gamma model is that of Cowell et al. (2015), presented by Dawid and Mortera
-    (2021, ch. 8, sec. 8.6.2); it is a continuous model in the sense of Weir (2021, ch.
+    (2020, ch. 8, sec. 8.6.2); it is a continuous model in the sense of Weir (2020, ch.
     11, sec. 11.4.2).
 
     **Setting and notation**
@@ -18608,12 +18759,15 @@ def gmixlr(peaks: Any, freq: Any, ref: Any = None, hp: Any = None, nc: Any = Non
     `https://doi.org/10.1016/0379-0738(94)90222-4
     <https://doi.org/10.1016/0379-0738(94)90222-4>`__
 
-    Dawid, A. P. and Mortera, J. (2021). Bayesian networks in forensic science. In
+    Dawid, A. P. and Mortera, J. (2020). Bayesian networks in forensic science. In
     Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
     Statistics*, chapter 8. Chapman and Hall/CRC, Boca Raton.
+    `https://doi.org/10.1201/9780367527709-8
+    <https://doi.org/10.1201/9780367527709-8>`__
 
-    Weir, B. S. (2021). DNA frequencies and probabilities. In the same handbook,
-    chapter 11.
+    Weir, B. S. (2020). DNA frequencies and probabilities. In the same handbook,
+    chapter 11. `https://doi.org/10.1201/9780367527709-11
+    <https://doi.org/10.1201/9780367527709-11>`__
 
     .. rdoc end
 
@@ -18648,15 +18802,15 @@ def cmpsc(a: Any, b: Any, len: Any = 50, npeaks: Any = (5, 3, 1), tx: Any = 25,
         The reference signature, the same way.
     len
         The length of a basis segment in points: one whole number from 2, at most the
-        points of ``a`` from its first value to its last.
+        points of ``a`` from its first value to its last. Default ``50``.
     npeaks
         The number of peaks at each segment length: one to eight whole numbers from 1
         (``c(5, 3, 1)``, Chen et al.'s choice).
     tx
-        The tolerance in points: one whole number from 0.
+        The tolerance in points: one whole number from 0. Default ``25``.
     full
         ``FALSE`` for the overlaps of cmpsR; ``TRUE`` for lags that keep a widened
-        segment wholly inside ``b``.
+        segment wholly inside ``b``. Default ``FALSE``.
 
     Returns
     -------
@@ -18754,7 +18908,7 @@ def cmpsc(a: Any, b: Any, len: Any = 50, npeaks: Any = (5, 3, 1), tx: Any = 25,
     ``full`` not ``TRUE`` or ``FALSE``; with ``full = FALSE``, ``b`` shorter than a
     widened segment.
 
-    VanderPlas et al. (2021, ch. 16, sec. 16.5) describe the signature-based comparison
+    VanderPlas et al. (2020, ch. 16, sec. 16.5) describe the signature-based comparison
     of the land engraved areas of bullets, the setting of this score.
 
     **References**
@@ -18773,10 +18927,12 @@ def cmpsc(a: Any, b: Any, len: Any = 50, npeaks: Any = (5, 3, 1), tx: Any = 25,
     impressions. *The Annals of Applied Statistics*, 11(4), 2332-2356.
     `https://doi.org/10.1214/17-AOAS1080 <https://doi.org/10.1214/17-AOAS1080>`__
 
-    VanderPlas, S., Carriquiry, A., Hofmann, H., Hamby, J. and Tai, X. H. (2021). An
+    VanderPlas, S., Carriquiry, A., Hofmann, H., Hamby, J. and Tai, X. H. (2020). An
     introduction to firearms examination for researchers in statistics. In Banks, D.,
     Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*,
     chapter 16. Chapman and Hall/CRC, Boca Raton.
+    `https://doi.org/10.1201/9780367527709-16
+    <https://doi.org/10.1201/9780367527709-16>`__
 
     .. rdoc end
 
@@ -18814,27 +18970,31 @@ def thrtst(stops: Any, srch: Any, hits: Any, grp: Any, area: Any = None, off: An
         The group of the people stopped: labels, two groups at least, each with
         searches.
     area
-        ``NULL`` or the area (department, precinct) of each row: labels.
+        ``NULL`` (default; one area, with which the threshold model is not identified)
+        or the area (department, precinct) of each row: labels.
     off
-        ``NULL`` or the group of the officers of each row: labels, two groups at least.
+        ``NULL`` (default; no rank-order tests) or the group of the officers of each
+        row: labels, two groups at least.
     ref
-        The reference group: a label or a position; the first group by default. Only
-        with ``grp``.
+        The reference group: a label or a position; ``NULL`` (default) takes the first
+        group.
     level
-        The confidence level of the intervals: one number strictly between 0 and 1.
+        The confidence level of the intervals: one number strictly between 0 and 1
+        (default 0.95).
     maxit
         The quasi-Newton steps of each of the three starts of each fit: one whole
-        number from 1.
+        number from 1 (default 2000).
     rank
         ``"pair"`` or ``"joint"``: the rank-order test by pairs of officer groups or
-        for all of them at once.
+        for all of them at once (default ``"pair"``).
     fit
         ``"ml"`` or ``"bayes"``: the threshold model by maximum likelihood or by
-        Bayesian inference.
+        Bayesian inference (default ``"ml"``).
     chains
-        The chains of the Bayesian fit: one whole number from 2.
+        The chains of the Bayesian fit: one whole number from 2 (default 4).
     iter
-        The steps of each chain, half of them warm-up: one whole number from 20.
+        The steps of each chain, half of them warm-up: one whole number from 20
+        (default 1000).
     seed
         The seed of the Bayesian fit: ``NULL`` to draw it from R's generator, or one
         whole number from 0.
@@ -19003,13 +19163,14 @@ def ibench(y: Any, off: Any, x: Any = None, minn: Any = 20, fdr: Any = 0.05, dr:
         list of numeric columns, or one numeric vector, one row per stop (code a place
         or an hour as indicator columns).
     minn
-        The fewest stops of an officer to test: one whole number from 1.
+        The fewest stops of an officer to test: one whole number from 1. Default
+        ``20``.
     fdr
         The false discovery rate at which an officer is flagged: one number strictly
-        between 0 and 1.
+        between 0 and 1. Default ``0.05``.
     dr
-        ``TRUE`` for the doubly robust benchmark, ``FALSE`` for the propensity weights
-        alone.
+        ``TRUE`` for the doubly robust benchmark, ``FALSE`` (the default) for the
+        propensity weights alone.
     local
         ``TRUE`` to estimate the local false discovery rate and flag by it.
 
@@ -19065,9 +19226,9 @@ def ibench(y: Any, off: Any, x: Any = None, minn: Any = 20, fdr: Any = 0.05, dr:
     ``minn`` stops, or whose propensity model does not converge (circumstances that
     separate this officer's stops from all others), is not tested (``NA``).
 
-    A flag is a screen that says where to look, never a finding of bias by an officer:
-    assignments, partners, calls dispatched and other circumstances outside ``x`` can
-    produce it, and it should lead to a review of the stops, not to a conclusion.
+    A flag says where to look. Assignments, partners, calls dispatched and other
+    circumstances outside ``x`` can produce it, so it calls for a review of the stops
+    before any conclusion about bias by the officer.
 
     **Setting and notation**
 
@@ -19138,23 +19299,27 @@ def lnroc(tp: Any, pick: Any, conf: Any, proc: Any = None, size: Any = None, far
         The confidence of each witness: numbers, higher for surer; ``NA`` is allowed
         where ``pick`` is ``"none"``.
     proc
-        ``NULL`` or the procedure of each witness (simultaneous, sequential): labels.
+        ``NULL`` (the default) for one procedure, or the procedure of each witness
+        (simultaneous, sequential): labels.
     size
-        ``NULL`` when target-absent lineups hold a designated innocent suspect, or the
-        number of people in a lineup: one whole number from 2.
+        ``NULL`` (the default) when target-absent lineups hold a designated innocent
+        suspect, or the number of people in a lineup: one whole number from 2.
     far
-        ``NULL`` or the false alarm rate up to which the partial area runs: one number
+        ``NULL`` (the default) for the smallest of the procedures' largest false alarm
+        rates, or the false alarm rate up to which the partial area runs: one number
         above 0, at most 1.
     nboot
-        The bootstrap samples: one whole number from 0 (none).
+        The bootstrap samples: one whole number from 0 (none). Default ``0``.
     seed
-        The seed of the bootstrap: ``NULL`` to draw it from R's generator, or one whole
-        number from 0.
+        The seed of the bootstrap: ``NULL`` (the default) to draw it from R's
+        generator, or one whole number from 0.
     level
-        The confidence level of the intervals: one number strictly between 0 and 1.
+        The confidence level of the intervals: one number strictly between 0 and 1
+        (default 0.95).
     prev
-        ``NULL``, or the prior chance that the suspect is the culprit, for the
-        predictive values: one number strictly between 0 and 1.
+        ``NULL`` (the default) for no predictive values, or the prior chance that the
+        suspect is the culprit, for the predictive values: one number strictly between
+        0 and 1.
 
     Returns
     -------
@@ -19162,10 +19327,11 @@ def lnroc(tp: Any, pick: Any, conf: Any, proc: Any = None, size: Any = None, far
     when given) and cut (``conf``, ``hr``, ``far``, ``dr``, ``dprime``, ``dpp``, and
     with ``prev`` ``ppv`` and ``npv``); ``cac``, one row per procedure and confidence
     level (``conf``, ``hr``, ``far``, ``acc``); ``pauc``, one row per procedure
-    (``pauc``, ``se``, ``lo``, ``hi``, and ``diff``, ``dse``, ``p`` against the first
-    procedure; the standard errors ``NA`` without the bootstrap; ``dpp``, the mean
-    deviation from perfect performance); ``far``, the false alarm rate used; ``size``;
-    and ``nboot``.
+    (``pauc``, ``se``, ``lo`` and ``hi``, the normal interval ``pauc`` :math:`\\pm z`
+    ``se`` at ``level``; ``diff``, ``dse`` and ``p``, the two-sided normal p-value of
+    ``diff / dse``, against the first procedure; the standard errors ``NA`` without the
+    bootstrap; ``dpp``, the mean deviation from perfect performance); ``far``, the
+    false alarm rate used; ``size``; and ``nboot``.
 
     .. rdoc end
 
@@ -19197,7 +19363,7 @@ def lnroc(tp: Any, pick: Any, conf: Any, proc: Any = None, size: Any = None, far
 
     **Discriminability, DPP and predictive values**
 
-    Liu, Kafadar, Garrett and Yaffe (2021, ch. 21) add three summaries of each point of
+    Liu, Kafadar, Garrett and Yaffe (2020, ch. 21) add three summaries of each point of
     the curve, given here as columns of ``roc``:
 
     - ``dprime``, the discriminability :math:`d' = z(\\mathrm{hr}) - z(\\mathrm{far})` (their eq. 21.2), :math:`z` the standard normal quantile; infinite when a rate is 0 or 1. Under the equal-variance normal model it equals :math:`\\sqrt 2\\, z(\\mathrm{AUC})`; that model is not checked here.
@@ -19205,8 +19371,8 @@ def lnroc(tp: Any, pick: Any, conf: Any, proc: Any = None, size: Any = None, far
     - With ``prev``, the chance :math:`p` that the suspect is the culprit, the positive and negative predictive values of an identification at the cut (their eqs. 21.20 to 21.23), .. math:: \\mathrm{ppv} = \\frac{\\mathrm{hr}\\, p}{\\mathrm{hr}\\, p + \\mathrm{far}\\, (1 - p)}, \\quad \\mathrm{npv} = \\frac{(1 - \\mathrm{far}) (1 - p)}{(1 - \\mathrm{hr})\\, p + (1 - \\mathrm{far}) (1 - p)}, that is :math:`1 / (1 + 1 / (O \\cdot \\mathrm{dr}))` and :math:`1 / (1 + O \\cdot \\mathrm{LR}^-)` with :math:`O = p / (1 - p)` and :math:`\\mathrm{LR}^- = (1 - \\mathrm{hr}) / (1 - \\mathrm{far})`. The value of :math:`p` is an assumption about how often the police put the culprit in a lineup, which the experiment does not show.
 
     No intervals are given for these columns, and the simultaneous confidence bands and
-    the over/underconfidence statistic that chapter reviews are not computed: it does
-    not print their formulas.
+    the over/underconfidence statistic that chapter reviews are not computed, because
+    the chapter does not print their formulas.
 
     The curves compare procedures over many witnesses; they do not say whether one
     witness's identification is correct, and the accuracy of a confidence level depends
@@ -19216,7 +19382,7 @@ def lnroc(tp: Any, pick: Any, conf: Any, proc: Any = None, size: Any = None, far
     The ROC points and the partial areas reproduce the rates of Table 3 of Mickes,
     Flowe and Wixted (2012) and, on their scale, its partial areas (see the tests).
 
-    Liu, Kafadar, Garrett and Yaffe (2021, ch. 21, secs. 21.3.1 to 21.3.3) review
+    Liu, Kafadar, Garrett and Yaffe (2020, ch. 21, secs. 21.3.1 to 21.3.3) review
     diagnosticity ratios, ROC curves and partial areas for lineups.
 
     **Setting and notation**
@@ -19257,11 +19423,15 @@ def lnroc(tp: Any, pick: Any, conf: Any, proc: Any = None, size: Any = None, far
     (2019). Deviation from perfect performance measures the diagnostic utility of
     eyewitness lineups but partial area under the ROC curve does not. *Journal of
     Applied Research in Memory and Cognition*, 8(1), 50-59.
+    `https://doi.org/10.1016/j.jarmac.2018.09.003
+    <https://doi.org/10.1016/j.jarmac.2018.09.003>`__
 
-    Liu, A. J., Kafadar, K., Garrett, B. L. and Yaffe, J. (2021). Bringing new
+    Liu, A. J., Kafadar, K., Garrett, B. L. and Yaffe, J. (2020). Bringing new
     statistical approaches to eyewitness evidence. In Banks, D., Kafadar, K., Kaye, D.
     H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, ch. 21. Chapman and
     Hall/CRC, Boca Raton. ISBN 978-1-138-29540-7.
+    `https://doi.org/10.1201/9780367527709-21
+    <https://doi.org/10.1201/9780367527709-21>`__
 
     .. rdoc end
 
@@ -19294,9 +19464,10 @@ def lnsize(choice: Any, k: Any = None, susp: Any = 1, level: Any = 0.95) -> Any:
         ``NULL`` for the largest position picked, or the lineup's size: one whole
         number from 2 to 67108864 (2^26).
     susp
-        The suspect's position: one whole number from 1 to ``k``.
+        The suspect's position: one whole number from 1 to ``k``. Default ``1``.
     level
-        The confidence level of the intervals: one number strictly between 0 and 1.
+        The confidence level of the intervals: one number strictly between 0 and 1
+        (default 0.95).
 
     Returns
     -------
@@ -19563,8 +19734,10 @@ def wdqx(a: Any, b: Any, c: Any) -> Any:
     Quantitative Criminology*, 19(3), 275-301. `https://doi.org/10.1023/A:1024909009240
     <https://doi.org/10.1023/A:1024909009240>`__
 
-    Guerette, R. T. (2009). *Analyzing Crime Displacement and Diffusion*. Tool Guide
-    No. 10. Center for Problem-Oriented Policing, Arizona State University.
+    Guerette, R. T. (2009). *Analyzing Crime Displacement and Diffusion*.
+    Problem-Oriented Guides for Police, Problem-Solving Tools Series No. 10. Office of
+    Community Oriented Policing Services, U.S. Department of Justice, Washington, DC.
+    ISBN 1-932582-93-2.
 
     .. rdoc end
 
@@ -19614,13 +19787,15 @@ def prohs(x: Any, y: Any = None, t: Any = None, at: Any = None, win: Any = None,
         risk: one positive number.
     tw
         The time before ``at`` within which an incident counts: one positive number.
+        Default 60.
     tunit
-        The unit of age in the weight (7 for weeks when ``t`` is in days): one positive
-        number.
+        The unit of age in the weight (7, the default, for weeks when ``t`` is in
+        days): one positive number.
     top
-        The share of the cells marked hot: above 0 and at most 1.
+        The share of the cells marked hot: above 0 and at most 1. Default 0.1.
     ahead
         The time after ``at`` whose incidents test the forecast: one number from 0.
+        Default 7.
 
     Returns
     -------
@@ -19718,8 +19893,9 @@ def lnkpr(x: Any, y: Any = None, t: Any = None, series: Any = None, mo: Any = No
     series
         The series of each solved crime: labels, ``NA`` for an unsolved crime.
     mo
-        ``NULL`` or the behaviours: a 0/1 or logical matrix, or a data frame or list of
-        0/1 columns, one row per crime.
+        ``NULL`` (the default) for no behaviours (no :math:`J` term), or the
+        behaviours: a 0/1 or logical matrix, or a data frame or list of 0/1 columns,
+        one row per crime.
 
     Returns
     -------
@@ -19826,15 +20002,17 @@ def spcure(time: Any, event: Any, x: Any = None, dist: Any = "weibull", level: A
         Whether each time is a failure (1 or ``TRUE``) or the end of follow-up (0 or
         ``FALSE``); failures and censored times both.
     x
-        ``NULL`` or the covariates of both parts: a numeric matrix, a data frame or
-        list of numeric columns, or one numeric vector, one row per person.
+        ``NULL`` (the default: the intercepts alone) or the covariates of both parts: a
+        numeric matrix, a data frame or list of numeric columns, or one numeric vector,
+        one row per person.
     dist
-        The time to failure: ``"weibull"``, ``"exp"`` or ``"lognormal"``.
+        The time to failure: ``"weibull"``, ``"exp"`` or ``"lognormal"`` (default
+        ``"weibull"``).
     level
         The confidence level of the Wald intervals: one number strictly between 0 and
-        1.
+        1. Default ``0.95``.
     maxit
-        The quasi-Newton steps: one whole number from 1.
+        The quasi-Newton steps: one whole number from 1 (default 500).
 
     Returns
     -------
@@ -19863,8 +20041,8 @@ def spcure(time: Any, event: Any, x: Any = None, dist: Any = "weibull", level: A
     :math:`\\eta_i = x_i^\\top \\beta`. The parameter vector is
     :math:`\\theta = (\\gamma, \\beta, \\log k)` (Weibull), :math:`(\\gamma, \\beta)` (exponential,
     :math:`k = 1`) or :math:`(\\gamma, \\beta, \\log\\sigma)` (lognormal). The Weibull
-    densities are :math:`\\log f_i(t) = \\log k - k\\eta_i + (k - 1)\\log t - (t / \\lambda_i)^k`, so
-    ``R``'s ``dweibull(t, shape = k, scale = lambda_i)``; the lognormal is
+    densities are :math:`\\log f_i(t) = \\log k - k\\eta_i + (k - 1)\\log t - (t / \\lambda_i)^k`, as R's
+    ``dweibull(t, shape = k, scale = lambda_i)`` gives them; the lognormal is
     ``dlnorm(t, eta_i, sigma)``.
 
     **Algorithm.** :math:`\\hat\\theta` maximises :math:`\\ell` above by BFGS on the
@@ -19937,9 +20115,9 @@ def apcie(y: Any, expo: Any, level: Any = 0.95, maxit: Any = 100) -> Any:
         The population at risk of each cell: a matrix of the same dimensions, positive.
     level
         The confidence level of the Wald intervals: one number strictly between 0 and
-        1.
+        1. Default ``0.95``.
     maxit
-        The steps of the fit: one whole number from 1.
+        The steps of the fit: one whole number from 1. Default ``100``.
 
     Returns
     -------
@@ -19989,8 +20167,8 @@ def apcie(y: Any, expo: Any, level: Any = 0.95, maxit: Any = 100) -> Any:
     **Algorithm**
 
     (1) The effect-coded design and the offset :math:`\\log expo_{ij}`. (2) The Poisson
-    fit of ``cntreg()``: the iteratively reweighted least squares of ``glm.fit()`` from
-    :math:`\\mu = y + 0.1`, stopping when the relative change of the deviance,
+    fit of ``cntreg()``: iteratively reweighted least squares as ``glm.fit()`` runs it,
+    from :math:`\\mu = y + 0.1`, stopping when the relative change of the deviance,
     :math:`|D - D_{old}| / (|D| + 0.1)`, is below :math:`10^{-10}`, at most ``maxit`` steps
     (``conv`` 0 when that is reached), the pivoted QR setting the one aliased
     coefficient to 0 (an error if not exactly one column is aliased). (3)
@@ -20046,7 +20224,7 @@ def hsacc(pred: Any, obs: Any, area: Any = None, top: Any = 0.1, prev: Any = Non
         ``NULL`` for cells of equal area, or the area of each cell: positive.
     top
         The shares of the area to mark hot: numbers above 0 and at most 1, one row of
-        the result each (not read when ``pred`` is logical).
+        the result each (not read when ``pred`` is logical). Default ``0.1``.
     prev
         ``NULL`` or the crimes of each cell in the period the map was made from:
         numbers from 0.
@@ -20058,9 +20236,7 @@ def hsacc(pred: Any, obs: Any, area: Any = None, top: Any = 0.1, prev: Any = Non
         ``top`` and ``cells``, ``area``, ``n`` and ``nmax`` may be fractional. The
         sources cited do not say how ties are broken. With any of the three the result
         does not depend on the order of the cells; with no tie across the cut-off all
-        three give the first cells by score whose areas reach ``top``, as before
-        ``ties`` was added (when ties were broken by position, so that reordering the
-        cells could change the result).
+        three give the first cells by score whose areas reach ``top``.
 
     Returns
     -------
@@ -20168,12 +20344,12 @@ def mtrbnd(y: Any, z: Any, ylo: Any = 0, yhi: Any = 1, assume: Any = "both", w: 
         levels, or the sorted values), two at least.
     ylo
         The least and the greatest possible outcome: one number each, ``ylo`` below
-        ``yhi``.
+        ``yhi``; 0 and 1 by default.
     yhi
         The least and the greatest possible outcome: one number each, ``ylo`` below
-        ``yhi``.
+        ``yhi``; 0 and 1 by default.
     assume
-        ``"none"``, ``"mtr"``, ``"mts"`` or ``"both"``.
+        ``"none"``, ``"mtr"``, ``"mts"`` or ``"both"`` (the default).
     w
         ``NULL`` for equal weights, or one weight from 0 per person.
 
@@ -20291,7 +20467,7 @@ def ltrlrng(x: Any, W: Any, model: Any = None, m: Any = 1, navsd: Any = 0) -> An
     x
         Numeric vector: lateral ranges (distances from the track), any sign. For
         ``swpwdth()``, strictly increasing abscissae, or an ``ltrlrng`` object (then
-        ``p`` is taken from it).
+        ``p`` is taken from it). For the ``print()`` methods, the result to print.
     W
         Positive number: the sweep width, in the distance unit of the grid and the
         effort (nautical miles, kilometres: one unit throughout). For ``srchpod()``,
@@ -20477,9 +20653,10 @@ def swpwdth(x: Any, p: Any) -> Any:
     x
         Numeric vector: lateral ranges (distances from the track), any sign. For
         ``swpwdth()``, strictly increasing abscissae, or an ``ltrlrng`` object (then
-        ``p`` is taken from it).
+        ``p`` is taken from it). For the ``print()`` methods, the result to print.
     p
-        Numeric vector in [0, 1]: the lateral range curve at ``x``.
+        Numeric vector in [0, 1]: the lateral range curve at ``x``. Default ``NULL``:
+        taken from ``x`` when it is an ``ltrlrng`` object (otherwise an error).
 
     Returns
     -------
@@ -21236,14 +21413,16 @@ def datumpmap(xedg: Any, yedg: Any, datum: Any = None, center: Any = (0, 0), sig
         in the distance unit (a total probable error ``E`` is ``1.1774 sigma``). Default
         1.
     end
-        Two numbers: the end of a line datum or the opposite corner of an area datum;
-        ``NULL`` for a point datum.
+        Two numbers: the end of a line or corridor datum or the opposite corner of an
+        area datum. Default ``NULL``, accepted only by a point or general datum, which
+        do not use it.
     nodes
         Whole number from 2 to 1000: Gauss-Legendre nodes along a line datum. Default
         64.
     wts
         For ``datum = "general"``: a non-negative matrix of cell weights, one row per
-        ``y`` cell and one column per ``x`` cell.
+        ``y`` cell and one column per ``x`` cell. Default ``NULL``; the other datums
+        ignore it.
 
     Returns
     -------
@@ -21618,7 +21797,7 @@ def opteffort(poc: Any, area: Any = None, W: Any = None, effort: Any = None,
         track length in each area, one number or one per area (a matrix laid out like
         the map when ``area`` is one); default ``NULL``.
     tol
-        Positive number: the bisection tolerance on log lambda.
+        Positive number: the bisection tolerance on log lambda (default 1e-14).
 
     Returns
     -------
@@ -21915,8 +22094,7 @@ def srchfig(fig: Any = None, num: Any = None) -> Any:
     ``image()`` of a map's ``t(poc)`` cells for the chapter 3 maps, ``plot()`` or
     ``matplot()`` of the curves, a dashed rectangle of width :math:`W` and height 1 for
     the equivalent definite range sensor, two tracks drawn as the curve shifted by half
-    the spacing either way); before 0.1.0 22 of the lines called ``plot()`` methods
-    that do not exist.
+    the spacing either way).
 
     Notation, algorithm and assumptions: the figures are indexed :math:`c-k` (chapter
     :math:`c`, figure :math:`k`); the result is a fixed table, so nothing is computed
@@ -21952,7 +22130,7 @@ def pgsig(x: Any, stab: Any = None, set: Any = None) -> Any:
     x
         Downwind distance(s) in metres.
     stab
-        Pasquill stability class, one of ``"A"`` to ``"F"``.
+        Pasquill stability class, one of ``"A"`` to ``"F"``. Default ``"D"``.
     set
         ``"rural"`` (the default) or ``"urban"``: which set of Briggs coefficients to
         use.
@@ -21965,7 +22143,7 @@ def pgsig(x: Any, stab: Any = None, set: Any = None) -> Any:
     a list of class ``advdif2d`` with ``field``, ``mass``, ``cfl``, ``difn``,
     ``stabn``, ``stable``, ``dt``, ``substeps``, the axes ``x`` and ``y``, ``dx``,
     ``dy``, ``units`` and ``title``. ``lagrprt()``: a list of class ``lagrprt`` with
-    ``x``, ``y`` (final particle positions), ``mean_x``, ``meany``, ``grid`` (as given)
+    ``x``, ``y`` (final particle positions), ``meanx``, ``meany``, ``grid`` (as given)
     and, with a grid, ``concentration`` (an ``nx`` by ``ny`` matrix of particle density
     per unit area, summing to the share of particles inside the grid divided by the
     cell area).
@@ -22025,10 +22203,10 @@ def pgsig(x: Any, stab: Any = None, set: Any = None) -> Any:
     advection with forward-time centred-space diffusion); that sum is returned as
     ``stabn`` with ``stable``. A call outside the bound is not run as given: each step
     is split into enough sub-steps of a smaller ``dt`` to satisfy it (reported as
-    ``substeps`` and ``dt``), with a warning, so the field is a solution over the same
-    physical time rather than a numerical explosion. The separate ``cfl`` and ``difn``
-    are reported for reference; each below 1 is necessary, not sufficient.
-    ``lagrprt()``: the random walk
+    ``substeps`` and ``dt``), with a warning, so the field still covers the physical
+    time asked for and stays bounded. The separate ``cfl`` and ``difn`` are reported
+    for reference; each below 1 is necessary, not sufficient. ``lagrprt()``: the random
+    walk
 
     .. math::
 
@@ -22128,14 +22306,16 @@ def pgsig(x: Any, stab: Any = None, set: Any = None) -> Any:
     `https://doi.org/10.1086/707127 <https://doi.org/10.1086/707127>`__
 
     Herrnstadt, E., Heyes, A., Muehlegger, E. and Saberian, S. (2019). Air pollution as
-    a cause of violent crime. Working paper. Published as Herrnstadt, E., Heyes, A.,
-    Muehlegger, E. and Saberian, S. (2021). Air pollution and criminal activity:
-    microgeographic evidence from Chicago. *American Economic Journal: Applied
-    Economics*, 13(4), 70-100. `https://doi.org/10.1257/app.20190091
+    a cause of violent crime. Working paper (data from Los Angeles). A different study
+    by the same authors, with data from Chicago: Herrnstadt, E., Heyes, A., Muehlegger,
+    E. and Saberian, S. (2021). Air pollution and criminal activity: microgeographic
+    evidence from Chicago. *American Economic Journal: Applied Economics*, 13(4),
+    70-100. `https://doi.org/10.1257/app.20190091
     <https://doi.org/10.1257/app.20190091>`__
 
     Briggs, G. A. (1973). *Diffusion Estimation for Small Emissions*. ATDL Contribution
     File No. 79. Oak Ridge, TN: Atmospheric Turbulence and Diffusion Laboratory.
+    `https://doi.org/10.2172/5118833 <https://doi.org/10.2172/5118833>`__
 
     Briggs, G. A. (1975). Plume rise predictions. In D. A. Haugen (ed.), *Lectures on
     Air Pollution and Environmental Impact Analyses*, 59-111. Boston: American
@@ -22205,7 +22385,7 @@ def briggs(x: Any, u: Any, diam: Any, exitvel: Any, stktmp: Any, ambtmp: Any, st
         half a kelvin) has zero rise, and momentum rise from the exit velocity is not
         added.
     stab
-        Pasquill stability class, one of ``"A"`` to ``"F"``.
+        Pasquill stability class, one of ``"A"`` to ``"F"``. Default ``"D"``.
     dthdz
         Potential temperature gradient (K/m) for the stable classes; the defaults are
         0.020 (E) and 0.035 (F).
@@ -22220,7 +22400,7 @@ def briggs(x: Any, u: Any, diam: Any, exitvel: Any, stktmp: Any, ambtmp: Any, st
     a list of class ``advdif2d`` with ``field``, ``mass``, ``cfl``, ``difn``,
     ``stabn``, ``stable``, ``dt``, ``substeps``, the axes ``x`` and ``y``, ``dx``,
     ``dy``, ``units`` and ``title``. ``lagrprt()``: a list of class ``lagrprt`` with
-    ``x``, ``y`` (final particle positions), ``mean_x``, ``meany``, ``grid`` (as given)
+    ``x``, ``y`` (final particle positions), ``meanx``, ``meany``, ``grid`` (as given)
     and, with a grid, ``concentration`` (an ``nx`` by ``ny`` matrix of particle density
     per unit area, summing to the share of particles inside the grid divided by the
     cell area).
@@ -22280,10 +22460,10 @@ def briggs(x: Any, u: Any, diam: Any, exitvel: Any, stktmp: Any, ambtmp: Any, st
     advection with forward-time centred-space diffusion); that sum is returned as
     ``stabn`` with ``stable``. A call outside the bound is not run as given: each step
     is split into enough sub-steps of a smaller ``dt`` to satisfy it (reported as
-    ``substeps`` and ``dt``), with a warning, so the field is a solution over the same
-    physical time rather than a numerical explosion. The separate ``cfl`` and ``difn``
-    are reported for reference; each below 1 is necessary, not sufficient.
-    ``lagrprt()``: the random walk
+    ``substeps`` and ``dt``), with a warning, so the field still covers the physical
+    time asked for and stays bounded. The separate ``cfl`` and ``difn`` are reported
+    for reference; each below 1 is necessary, not sufficient. ``lagrprt()``: the random
+    walk
 
     .. math::
 
@@ -22383,14 +22563,16 @@ def briggs(x: Any, u: Any, diam: Any, exitvel: Any, stktmp: Any, ambtmp: Any, st
     `https://doi.org/10.1086/707127 <https://doi.org/10.1086/707127>`__
 
     Herrnstadt, E., Heyes, A., Muehlegger, E. and Saberian, S. (2019). Air pollution as
-    a cause of violent crime. Working paper. Published as Herrnstadt, E., Heyes, A.,
-    Muehlegger, E. and Saberian, S. (2021). Air pollution and criminal activity:
-    microgeographic evidence from Chicago. *American Economic Journal: Applied
-    Economics*, 13(4), 70-100. `https://doi.org/10.1257/app.20190091
+    a cause of violent crime. Working paper (data from Los Angeles). A different study
+    by the same authors, with data from Chicago: Herrnstadt, E., Heyes, A., Muehlegger,
+    E. and Saberian, S. (2021). Air pollution and criminal activity: microgeographic
+    evidence from Chicago. *American Economic Journal: Applied Economics*, 13(4),
+    70-100. `https://doi.org/10.1257/app.20190091
     <https://doi.org/10.1257/app.20190091>`__
 
     Briggs, G. A. (1973). *Diffusion Estimation for Small Emissions*. ATDL Contribution
     File No. 79. Oak Ridge, TN: Atmospheric Turbulence and Diffusion Laboratory.
+    `https://doi.org/10.2172/5118833 <https://doi.org/10.2172/5118833>`__
 
     Briggs, G. A. (1975). Plume rise predictions. In D. A. Haugen (ed.), *Lectures on
     Air Pollution and Environmental Impact Analyses*, 59-111. Boston: American
@@ -22446,7 +22628,7 @@ def gplume(q: Any, u: Any, h: Any, rcpt: Any, stab: Any = None, set: Any = None,
         A matrix with columns x, y, z, or a list of length-3 vectors, or a vector of x,
         y, z triples.
     stab
-        Pasquill stability class, one of ``"A"`` to ``"F"``.
+        Pasquill stability class, one of ``"A"`` to ``"F"``. Default ``"D"``.
     set
         ``"rural"`` (the default) or ``"urban"``: which set of Briggs coefficients to
         use.
@@ -22465,7 +22647,7 @@ def gplume(q: Any, u: Any, h: Any, rcpt: Any, stab: Any = None, set: Any = None,
     a list of class ``advdif2d`` with ``field``, ``mass``, ``cfl``, ``difn``,
     ``stabn``, ``stable``, ``dt``, ``substeps``, the axes ``x`` and ``y``, ``dx``,
     ``dy``, ``units`` and ``title``. ``lagrprt()``: a list of class ``lagrprt`` with
-    ``x``, ``y`` (final particle positions), ``mean_x``, ``meany``, ``grid`` (as given)
+    ``x``, ``y`` (final particle positions), ``meanx``, ``meany``, ``grid`` (as given)
     and, with a grid, ``concentration`` (an ``nx`` by ``ny`` matrix of particle density
     per unit area, summing to the share of particles inside the grid divided by the
     cell area).
@@ -22525,10 +22707,10 @@ def gplume(q: Any, u: Any, h: Any, rcpt: Any, stab: Any = None, set: Any = None,
     advection with forward-time centred-space diffusion); that sum is returned as
     ``stabn`` with ``stable``. A call outside the bound is not run as given: each step
     is split into enough sub-steps of a smaller ``dt`` to satisfy it (reported as
-    ``substeps`` and ``dt``), with a warning, so the field is a solution over the same
-    physical time rather than a numerical explosion. The separate ``cfl`` and ``difn``
-    are reported for reference; each below 1 is necessary, not sufficient.
-    ``lagrprt()``: the random walk
+    ``substeps`` and ``dt``), with a warning, so the field still covers the physical
+    time asked for and stays bounded. The separate ``cfl`` and ``difn`` are reported
+    for reference; each below 1 is necessary, not sufficient. ``lagrprt()``: the random
+    walk
 
     .. math::
 
@@ -22628,14 +22810,16 @@ def gplume(q: Any, u: Any, h: Any, rcpt: Any, stab: Any = None, set: Any = None,
     `https://doi.org/10.1086/707127 <https://doi.org/10.1086/707127>`__
 
     Herrnstadt, E., Heyes, A., Muehlegger, E. and Saberian, S. (2019). Air pollution as
-    a cause of violent crime. Working paper. Published as Herrnstadt, E., Heyes, A.,
-    Muehlegger, E. and Saberian, S. (2021). Air pollution and criminal activity:
-    microgeographic evidence from Chicago. *American Economic Journal: Applied
-    Economics*, 13(4), 70-100. `https://doi.org/10.1257/app.20190091
+    a cause of violent crime. Working paper (data from Los Angeles). A different study
+    by the same authors, with data from Chicago: Herrnstadt, E., Heyes, A., Muehlegger,
+    E. and Saberian, S. (2021). Air pollution and criminal activity: microgeographic
+    evidence from Chicago. *American Economic Journal: Applied Economics*, 13(4),
+    70-100. `https://doi.org/10.1257/app.20190091
     <https://doi.org/10.1257/app.20190091>`__
 
     Briggs, G. A. (1973). *Diffusion Estimation for Small Emissions*. ATDL Contribution
     File No. 79. Oak Ridge, TN: Atmospheric Turbulence and Diffusion Laboratory.
+    `https://doi.org/10.2172/5118833 <https://doi.org/10.2172/5118833>`__
 
     Briggs, G. A. (1975). Plume rise predictions. In D. A. Haugen (ed.), *Lectures on
     Air Pollution and Environmental Impact Analyses*, 59-111. Boston: American
@@ -22692,7 +22876,7 @@ def gspuff(mass: Any, u: Any, h: Any, rcpt: Any, t: Any, stab: Any = None, set: 
     t
         Time since release (s).
     stab
-        Pasquill stability class, one of ``"A"`` to ``"F"``.
+        Pasquill stability class, one of ``"A"`` to ``"F"``. Default ``"D"``.
     set
         ``"rural"`` (the default) or ``"urban"``: which set of Briggs coefficients to
         use.
@@ -22711,7 +22895,7 @@ def gspuff(mass: Any, u: Any, h: Any, rcpt: Any, t: Any, stab: Any = None, set: 
     a list of class ``advdif2d`` with ``field``, ``mass``, ``cfl``, ``difn``,
     ``stabn``, ``stable``, ``dt``, ``substeps``, the axes ``x`` and ``y``, ``dx``,
     ``dy``, ``units`` and ``title``. ``lagrprt()``: a list of class ``lagrprt`` with
-    ``x``, ``y`` (final particle positions), ``mean_x``, ``meany``, ``grid`` (as given)
+    ``x``, ``y`` (final particle positions), ``meanx``, ``meany``, ``grid`` (as given)
     and, with a grid, ``concentration`` (an ``nx`` by ``ny`` matrix of particle density
     per unit area, summing to the share of particles inside the grid divided by the
     cell area).
@@ -22771,10 +22955,10 @@ def gspuff(mass: Any, u: Any, h: Any, rcpt: Any, t: Any, stab: Any = None, set: 
     advection with forward-time centred-space diffusion); that sum is returned as
     ``stabn`` with ``stable``. A call outside the bound is not run as given: each step
     is split into enough sub-steps of a smaller ``dt`` to satisfy it (reported as
-    ``substeps`` and ``dt``), with a warning, so the field is a solution over the same
-    physical time rather than a numerical explosion. The separate ``cfl`` and ``difn``
-    are reported for reference; each below 1 is necessary, not sufficient.
-    ``lagrprt()``: the random walk
+    ``substeps`` and ``dt``), with a warning, so the field still covers the physical
+    time asked for and stays bounded. The separate ``cfl`` and ``difn`` are reported
+    for reference; each below 1 is necessary, not sufficient. ``lagrprt()``: the random
+    walk
 
     .. math::
 
@@ -22874,14 +23058,16 @@ def gspuff(mass: Any, u: Any, h: Any, rcpt: Any, t: Any, stab: Any = None, set: 
     `https://doi.org/10.1086/707127 <https://doi.org/10.1086/707127>`__
 
     Herrnstadt, E., Heyes, A., Muehlegger, E. and Saberian, S. (2019). Air pollution as
-    a cause of violent crime. Working paper. Published as Herrnstadt, E., Heyes, A.,
-    Muehlegger, E. and Saberian, S. (2021). Air pollution and criminal activity:
-    microgeographic evidence from Chicago. *American Economic Journal: Applied
-    Economics*, 13(4), 70-100. `https://doi.org/10.1257/app.20190091
+    a cause of violent crime. Working paper (data from Los Angeles). A different study
+    by the same authors, with data from Chicago: Herrnstadt, E., Heyes, A., Muehlegger,
+    E. and Saberian, S. (2021). Air pollution and criminal activity: microgeographic
+    evidence from Chicago. *American Economic Journal: Applied Economics*, 13(4),
+    70-100. `https://doi.org/10.1257/app.20190091
     <https://doi.org/10.1257/app.20190091>`__
 
     Briggs, G. A. (1973). *Diffusion Estimation for Small Emissions*. ATDL Contribution
     File No. 79. Oak Ridge, TN: Atmospheric Turbulence and Diffusion Laboratory.
+    `https://doi.org/10.2172/5118833 <https://doi.org/10.2172/5118833>`__
 
     Briggs, G. A. (1975). Plume rise predictions. In D. A. Haugen (ed.), *Lectures on
     Air Pollution and Environmental Impact Analyses*, 59-111. Boston: American
@@ -22947,7 +23133,7 @@ def advdif2d(c0: Any, u: Any, v: Any, kx: Any, ky: Any, dx: Any, dy: Any, dt: An
     nsteps
         Whole number of time steps (0 returns the start).
     source
-        Source grid (concentration per unit time), or ``NULL``.
+        Source grid (concentration per unit time), or ``NULL`` (no source).
     maxwork
         The most cell updates (cells x steps x sub-steps; for ``lagrprt()``, particles
         x steps) a run may take, 100 million by default; ``Inf`` lifts it.
@@ -22960,7 +23146,7 @@ def advdif2d(c0: Any, u: Any, v: Any, kx: Any, ky: Any, dx: Any, dy: Any, dt: An
     a list of class ``advdif2d`` with ``field``, ``mass``, ``cfl``, ``difn``,
     ``stabn``, ``stable``, ``dt``, ``substeps``, the axes ``x`` and ``y``, ``dx``,
     ``dy``, ``units`` and ``title``. ``lagrprt()``: a list of class ``lagrprt`` with
-    ``x``, ``y`` (final particle positions), ``mean_x``, ``meany``, ``grid`` (as given)
+    ``x``, ``y`` (final particle positions), ``meanx``, ``meany``, ``grid`` (as given)
     and, with a grid, ``concentration`` (an ``nx`` by ``ny`` matrix of particle density
     per unit area, summing to the share of particles inside the grid divided by the
     cell area).
@@ -23020,10 +23206,10 @@ def advdif2d(c0: Any, u: Any, v: Any, kx: Any, ky: Any, dx: Any, dy: Any, dt: An
     advection with forward-time centred-space diffusion); that sum is returned as
     ``stabn`` with ``stable``. A call outside the bound is not run as given: each step
     is split into enough sub-steps of a smaller ``dt`` to satisfy it (reported as
-    ``substeps`` and ``dt``), with a warning, so the field is a solution over the same
-    physical time rather than a numerical explosion. The separate ``cfl`` and ``difn``
-    are reported for reference; each below 1 is necessary, not sufficient.
-    ``lagrprt()``: the random walk
+    ``substeps`` and ``dt``), with a warning, so the field still covers the physical
+    time asked for and stays bounded. The separate ``cfl`` and ``difn`` are reported
+    for reference; each below 1 is necessary, not sufficient. ``lagrprt()``: the random
+    walk
 
     .. math::
 
@@ -23123,14 +23309,16 @@ def advdif2d(c0: Any, u: Any, v: Any, kx: Any, ky: Any, dx: Any, dy: Any, dt: An
     `https://doi.org/10.1086/707127 <https://doi.org/10.1086/707127>`__
 
     Herrnstadt, E., Heyes, A., Muehlegger, E. and Saberian, S. (2019). Air pollution as
-    a cause of violent crime. Working paper. Published as Herrnstadt, E., Heyes, A.,
-    Muehlegger, E. and Saberian, S. (2021). Air pollution and criminal activity:
-    microgeographic evidence from Chicago. *American Economic Journal: Applied
-    Economics*, 13(4), 70-100. `https://doi.org/10.1257/app.20190091
+    a cause of violent crime. Working paper (data from Los Angeles). A different study
+    by the same authors, with data from Chicago: Herrnstadt, E., Heyes, A., Muehlegger,
+    E. and Saberian, S. (2021). Air pollution and criminal activity: microgeographic
+    evidence from Chicago. *American Economic Journal: Applied Economics*, 13(4),
+    70-100. `https://doi.org/10.1257/app.20190091
     <https://doi.org/10.1257/app.20190091>`__
 
     Briggs, G. A. (1973). *Diffusion Estimation for Small Emissions*. ATDL Contribution
     File No. 79. Oak Ridge, TN: Atmospheric Turbulence and Diffusion Laboratory.
+    `https://doi.org/10.2172/5118833 <https://doi.org/10.2172/5118833>`__
 
     Briggs, G. A. (1975). Plume rise predictions. In D. A. Haugen (ed.), *Lectures on
     Air Pollution and Environmental Impact Analyses*, 59-111. Boston: American
@@ -23213,7 +23401,7 @@ def lagrprt(n: Any, x0: Any, y0: Any, u: Any, v: Any, kx: Any, ky: Any, dt: Any,
     a list of class ``advdif2d`` with ``field``, ``mass``, ``cfl``, ``difn``,
     ``stabn``, ``stable``, ``dt``, ``substeps``, the axes ``x`` and ``y``, ``dx``,
     ``dy``, ``units`` and ``title``. ``lagrprt()``: a list of class ``lagrprt`` with
-    ``x``, ``y`` (final particle positions), ``mean_x``, ``meany``, ``grid`` (as given)
+    ``x``, ``y`` (final particle positions), ``meanx``, ``meany``, ``grid`` (as given)
     and, with a grid, ``concentration`` (an ``nx`` by ``ny`` matrix of particle density
     per unit area, summing to the share of particles inside the grid divided by the
     cell area).
@@ -23273,10 +23461,10 @@ def lagrprt(n: Any, x0: Any, y0: Any, u: Any, v: Any, kx: Any, ky: Any, dt: Any,
     advection with forward-time centred-space diffusion); that sum is returned as
     ``stabn`` with ``stable``. A call outside the bound is not run as given: each step
     is split into enough sub-steps of a smaller ``dt`` to satisfy it (reported as
-    ``substeps`` and ``dt``), with a warning, so the field is a solution over the same
-    physical time rather than a numerical explosion. The separate ``cfl`` and ``difn``
-    are reported for reference; each below 1 is necessary, not sufficient.
-    ``lagrprt()``: the random walk
+    ``substeps`` and ``dt``), with a warning, so the field still covers the physical
+    time asked for and stays bounded. The separate ``cfl`` and ``difn`` are reported
+    for reference; each below 1 is necessary, not sufficient. ``lagrprt()``: the random
+    walk
 
     .. math::
 
@@ -23376,14 +23564,16 @@ def lagrprt(n: Any, x0: Any, y0: Any, u: Any, v: Any, kx: Any, ky: Any, dt: Any,
     `https://doi.org/10.1086/707127 <https://doi.org/10.1086/707127>`__
 
     Herrnstadt, E., Heyes, A., Muehlegger, E. and Saberian, S. (2019). Air pollution as
-    a cause of violent crime. Working paper. Published as Herrnstadt, E., Heyes, A.,
-    Muehlegger, E. and Saberian, S. (2021). Air pollution and criminal activity:
-    microgeographic evidence from Chicago. *American Economic Journal: Applied
-    Economics*, 13(4), 70-100. `https://doi.org/10.1257/app.20190091
+    a cause of violent crime. Working paper (data from Los Angeles). A different study
+    by the same authors, with data from Chicago: Herrnstadt, E., Heyes, A., Muehlegger,
+    E. and Saberian, S. (2021). Air pollution and criminal activity: microgeographic
+    evidence from Chicago. *American Economic Journal: Applied Economics*, 13(4),
+    70-100. `https://doi.org/10.1257/app.20190091
     <https://doi.org/10.1257/app.20190091>`__
 
     Briggs, G. A. (1973). *Diffusion Estimation for Small Emissions*. ATDL Contribution
     File No. 79. Oak Ridge, TN: Atmospheric Turbulence and Diffusion Laboratory.
+    `https://doi.org/10.2172/5118833 <https://doi.org/10.2172/5118833>`__
 
     Briggs, G. A. (1975). Plume rise predictions. In D. A. Haugen (ed.), *Lectures on
     Air Pollution and Environmental Impact Analyses*, 59-111. Boston: American
@@ -23536,7 +23726,7 @@ def crfpm25(expo: Any, y: Any = None, refconc: Any = 5.8) -> Any:
         and ``"respiratory"`` (deaths; Huangfu and Atkinson 2020, RR 1.02 and 1.03 per
         10 micrograms per cubic metre) or ``"chiast"`` (incident childhood asthma, not
         deaths; Khreis et al. 2017, OR 1.05 per 4 micrograms per cubic metre, scaled to
-        per 10).
+        per 10). Default ``"allcause"``.
     refconc
         Counterfactual concentration below which no excess risk is assumed. PM2.5
         default 5.8, the lower bound of the GBD 2019 theoretical minimum risk exposure
@@ -23656,10 +23846,11 @@ def crfpm25(expo: Any, y: Any = None, refconc: Any = 5.8) -> Any:
     `https://doi.org/10.1086/707127 <https://doi.org/10.1086/707127>`__
 
     Herrnstadt, E., Heyes, A., Muehlegger, E. and Saberian, S. (2019). Air pollution as
-    a cause of violent crime. Working paper. Published as Herrnstadt, E., Heyes, A.,
-    Muehlegger, E. and Saberian, S. (2021). Air pollution and criminal activity:
-    microgeographic evidence from Chicago. *American Economic Journal: Applied
-    Economics*, 13(4), 70-100. `https://doi.org/10.1257/app.20190091
+    a cause of violent crime. Working paper (data from Los Angeles). A different study
+    by the same authors, with data from Chicago: Herrnstadt, E., Heyes, A., Muehlegger,
+    E. and Saberian, S. (2021). Air pollution and criminal activity: microgeographic
+    evidence from Chicago. *American Economic Journal: Applied Economics*, 13(4),
+    70-100. `https://doi.org/10.1257/app.20190091
     <https://doi.org/10.1257/app.20190091>`__
 
     Chen, J. and Hoek, G. (2020). Long-term exposure to PM and all-cause and
@@ -23691,7 +23882,7 @@ def crfpm25(expo: Any, y: Any = None, refconc: Any = 5.8) -> Any:
 
     World Health Organization (2021). *WHO Global Air Quality Guidelines: Particulate
     Matter (PM2.5 and PM10), Ozone, Nitrogen Dioxide, Sulfur Dioxide and Carbon
-    Monoxide*. Geneva: World Health Organization.
+    Monoxide*. Geneva: World Health Organization. ISBN 978-92-4-003422-8.
 
     .. rdoc end
 
@@ -23722,7 +23913,7 @@ def crfno2(expo: Any, y: Any = None, refconc: Any = 10, betaper10: Any = None) -
         and ``"respiratory"`` (deaths; Huangfu and Atkinson 2020, RR 1.02 and 1.03 per
         10 micrograms per cubic metre) or ``"chiast"`` (incident childhood asthma, not
         deaths; Khreis et al. 2017, OR 1.05 per 4 micrograms per cubic metre, scaled to
-        per 10).
+        per 10). Default ``"allcause"``.
     refconc
         Counterfactual concentration below which no excess risk is assumed. PM2.5
         default 5.8, the lower bound of the GBD 2019 theoretical minimum risk exposure
@@ -23846,10 +24037,11 @@ def crfno2(expo: Any, y: Any = None, refconc: Any = 10, betaper10: Any = None) -
     `https://doi.org/10.1086/707127 <https://doi.org/10.1086/707127>`__
 
     Herrnstadt, E., Heyes, A., Muehlegger, E. and Saberian, S. (2019). Air pollution as
-    a cause of violent crime. Working paper. Published as Herrnstadt, E., Heyes, A.,
-    Muehlegger, E. and Saberian, S. (2021). Air pollution and criminal activity:
-    microgeographic evidence from Chicago. *American Economic Journal: Applied
-    Economics*, 13(4), 70-100. `https://doi.org/10.1257/app.20190091
+    a cause of violent crime. Working paper (data from Los Angeles). A different study
+    by the same authors, with data from Chicago: Herrnstadt, E., Heyes, A., Muehlegger,
+    E. and Saberian, S. (2021). Air pollution and criminal activity: microgeographic
+    evidence from Chicago. *American Economic Journal: Applied Economics*, 13(4),
+    70-100. `https://doi.org/10.1257/app.20190091
     <https://doi.org/10.1257/app.20190091>`__
 
     Chen, J. and Hoek, G. (2020). Long-term exposure to PM and all-cause and
@@ -23881,7 +24073,7 @@ def crfno2(expo: Any, y: Any = None, refconc: Any = 10, betaper10: Any = None) -
 
     World Health Organization (2021). *WHO Global Air Quality Guidelines: Particulate
     Matter (PM2.5 and PM10), Ozone, Nitrogen Dioxide, Sulfur Dioxide and Carbon
-    Monoxide*. Geneva: World Health Organization.
+    Monoxide*. Geneva: World Health Organization. ISBN 978-92-4-003422-8.
 
     .. rdoc end
 
@@ -24014,8 +24206,10 @@ def mortdisp(expdel: Any, pop: Any, brate: Any, betaperunit: Any, rare: Any = Fa
         number.
     rare
         ``TRUE`` to admit a baseline rate below 1e-5 or above 0.1 per person-year.
+        Defaults ``rare = FALSE``, ``hirate = FALSE``.
     hirate
         ``TRUE`` to admit a baseline rate below 1e-5 or above 0.1 per person-year.
+        Defaults ``rare = FALSE``, ``hirate = FALSE``.
 
     Returns
     -------
@@ -24108,20 +24302,23 @@ def polbrdn(expomean: Any, expoprev: Any, brate: Any, pop: Any, poll: Any = None
     expoprev
         Proportion of the population at that level (1 for ambient air), in ``[0, 1]``.
     brate
-        Cases per person-year in the unexposed scenario (0.008 is 800 per 100,000).
+        Cases per person-year at the current exposure (0.008 is 800 per 100,000); the
+        attributable cases are a share of these.
     pop
         At-risk population (persons).
     poll
-        ``"PM2.5"`` (also written ``"PM25"``) or ``"NO2"``, in either case.
+        ``"PM2.5"`` (also written ``"PM25"``) or ``"NO2"``, in either case. Default
+        ``"NO2"``.
     y
-        Outcome key passed to the concentration-response function.
+        Outcome key passed to the concentration-response function. Default
+        ``"allcause"``.
     refconc
         Counterfactual concentration; ``NULL`` takes the pollutant's default (PM2.5
         5.8, NO2 10).
     rare
-        As in ``mortdisp``.
+        As in ``mortdisp``. Defaults ``rare = FALSE``, ``hirate = FALSE``.
     hirate
-        As in ``mortdisp``.
+        As in ``mortdisp``. Defaults ``rare = FALSE``, ``hirate = FALSE``.
 
     Returns
     -------
@@ -24391,7 +24588,8 @@ def onlsmry(x: Any = None) -> Any:
     ----------
     x
         Numeric vector (finite; ``NA`` is skipped). Text that reads as numbers is taken
-        as those numbers.
+        as those numbers. For ``onlsmry()``, the default ``NULL`` starts an empty
+        accumulator.
 
     Returns
     -------
@@ -24407,12 +24605,12 @@ def onlsmry(x: Any = None) -> Any:
     Notes
     -----
 
-    The merge is exact algebra, not an approximation: it uses Chan, Golub and LeVeque's
-    parallel combination of central sums, extended to the third and fourth moments by
-    Terriberry, so accumulating a column in blocks gives the answer of one pass over
-    the whole column, to the rounding of double arithmetic. Each block's sums are taken
-    in two passes, as ``var()`` takes them, so values far from zero keep their digits.
-    Memory stays constant in the number of blocks.
+    The merge is exact: it uses Chan, Golub and LeVeque's parallel combination of
+    central sums, extended to the third and fourth moments by Terriberry, so
+    accumulating a column in blocks gives the answer of one pass over the whole column,
+    to the rounding of double arithmetic. Each block's sums are taken in two passes, as
+    ``var()`` takes them, so values far from zero keep their digits. Memory stays
+    constant in the number of blocks.
 
     The state is :math:`(n, \\bar{x}, M_2, M_3, M_4)` with :math:`M_k = \\sum (x_i - \\bar{x})^k`.
     Two states :math:`A` and :math:`B` merge, with :math:`\\delta = \\bar x_B - \\bar x_A` and
@@ -24480,7 +24678,8 @@ def smryupd(acc: Any, x: Any) -> Any:
         Accumulators from ``onlsmry()``.
     x
         Numeric vector (finite; ``NA`` is skipped). Text that reads as numbers is taken
-        as those numbers.
+        as those numbers. For ``onlsmry()``, the default ``NULL`` starts an empty
+        accumulator.
 
     Returns
     -------
@@ -24496,12 +24695,12 @@ def smryupd(acc: Any, x: Any) -> Any:
     Notes
     -----
 
-    The merge is exact algebra, not an approximation: it uses Chan, Golub and LeVeque's
-    parallel combination of central sums, extended to the third and fourth moments by
-    Terriberry, so accumulating a column in blocks gives the answer of one pass over
-    the whole column, to the rounding of double arithmetic. Each block's sums are taken
-    in two passes, as ``var()`` takes them, so values far from zero keep their digits.
-    Memory stays constant in the number of blocks.
+    The merge is exact: it uses Chan, Golub and LeVeque's parallel combination of
+    central sums, extended to the third and fourth moments by Terriberry, so
+    accumulating a column in blocks gives the answer of one pass over the whole column,
+    to the rounding of double arithmetic. Each block's sums are taken in two passes, as
+    ``var()`` takes them, so values far from zero keep their digits. Memory stays
+    constant in the number of blocks.
 
     The state is :math:`(n, \\bar{x}, M_2, M_3, M_4)` with :math:`M_k = \\sum (x_i - \\bar{x})^k`.
     Two states :math:`A` and :math:`B` merge, with :math:`\\delta = \\bar x_B - \\bar x_A` and
@@ -24584,12 +24783,12 @@ def smrymrg(a: Any, b: Any) -> Any:
     Notes
     -----
 
-    The merge is exact algebra, not an approximation: it uses Chan, Golub and LeVeque's
-    parallel combination of central sums, extended to the third and fourth moments by
-    Terriberry, so accumulating a column in blocks gives the answer of one pass over
-    the whole column, to the rounding of double arithmetic. Each block's sums are taken
-    in two passes, as ``var()`` takes them, so values far from zero keep their digits.
-    Memory stays constant in the number of blocks.
+    The merge is exact: it uses Chan, Golub and LeVeque's parallel combination of
+    central sums, extended to the third and fourth moments by Terriberry, so
+    accumulating a column in blocks gives the answer of one pass over the whole column,
+    to the rounding of double arithmetic. Each block's sums are taken in two passes, as
+    ``var()`` takes them, so values far from zero keep their digits. Memory stays
+    constant in the number of blocks.
 
     The state is :math:`(n, \\bar{x}, M_2, M_3, M_4)` with :math:`M_k = \\sum (x_i - \\bar{x})^k`.
     Two states :math:`A` and :math:`B` merge, with :math:`\\delta = \\bar x_B - \\bar x_A` and
@@ -24670,12 +24869,12 @@ def smrystat(acc: Any) -> Any:
     Notes
     -----
 
-    The merge is exact algebra, not an approximation: it uses Chan, Golub and LeVeque's
-    parallel combination of central sums, extended to the third and fourth moments by
-    Terriberry, so accumulating a column in blocks gives the answer of one pass over
-    the whole column, to the rounding of double arithmetic. Each block's sums are taken
-    in two passes, as ``var()`` takes them, so values far from zero keep their digits.
-    Memory stays constant in the number of blocks.
+    The merge is exact: it uses Chan, Golub and LeVeque's parallel combination of
+    central sums, extended to the third and fourth moments by Terriberry, so
+    accumulating a column in blocks gives the answer of one pass over the whole column,
+    to the rounding of double arithmetic. Each block's sums are taken in two passes, as
+    ``var()`` takes them, so values far from zero keep their digits. Memory stays
+    constant in the number of blocks.
 
     The state is :math:`(n, \\bar{x}, M_2, M_3, M_4)` with :math:`M_k = \\sum (x_i - \\bar{x})^k`.
     Two states :math:`A` and :math:`B` merge, with :math:`\\delta = \\bar x_B - \\bar x_A` and
@@ -24745,7 +24944,8 @@ def rsvidx(n: Any, k: Any, seed: Any = 42) -> Any:
         Sample size, one non-negative number. Values above the stream's length return
         the whole stream.
     seed
-        Seed for the generator, a whole number from 0 to below :math:`2^{53}`.
+        Seed for the generator, a whole number from 0 to below :math:`2^{53}` (default
+        ``42L``).
 
     Returns
     -------
@@ -24815,7 +25015,8 @@ def rsvsmp(x: Any, k: Any, seed: Any = 42) -> Any:
         Sample size, one non-negative number. Values above the stream's length return
         the whole stream.
     seed
-        Seed for the generator, a whole number from 0 to below :math:`2^{53}`.
+        Seed for the generator, a whole number from 0 to below :math:`2^{53}` (default
+        ``42L``).
 
     Returns
     -------
@@ -24884,8 +25085,9 @@ def dstnskch(x: Any, p: Any = 14, regstr: Any = None) -> Any:
     p
         Log2 of the register count, a whole number from 4 to 20 (default 14).
     regstr
-        Registers from a previous call (with the same ``p``), to extend; ``NULL``
-        starts afresh. For ``dstncnt()``, the registers.
+        Registers from a previous call (with the same ``p``), to extend; ``NULL`` (the
+        default) starts afresh. For ``dstncnt()``, the registers (``NULL`` or none
+        gives 0).
 
     Returns
     -------
@@ -24964,8 +25166,9 @@ def dstncnt(regstr: Any) -> Any:
     Parameters
     ----------
     regstr
-        Registers from a previous call (with the same ``p``), to extend; ``NULL``
-        starts afresh. For ``dstncnt()``, the registers.
+        Registers from a previous call (with the same ``p``), to extend; ``NULL`` (the
+        default) starts afresh. For ``dstncnt()``, the registers (``NULL`` or none
+        gives 0).
 
     Returns
     -------
@@ -25259,7 +25462,8 @@ def limfrom(est: Any, se: Any = None, cv: Any = None, moe: Any = None, moelev: A
 
     Returns
     -------
-    A data frame: ``estimate``, ``lower``, ``upper``, ``se``.
+    A data frame of class ``c("limfrom", "data.frame")``: ``estimate``, ``lower``,
+    ``upper``, ``se``.
 
     .. rdoc end
 
@@ -25513,15 +25717,16 @@ def exptrnd(cases: Any, n: Any, dose: Any = None, conflvl: Any = 0.95) -> Any:
     n
         Number of people at each level.
     dose
-        The exposure levels, in order (default ``0, 1, 2, ...``); the trend test scores
-        them.
+        The exposure levels, strictly increasing (default ``0, 1, 2, ...``); the trend
+        test scores them.
     conflvl
         Confidence level of the odds ratios' intervals (default 0.95).
 
     Returns
     -------
-    A data frame with ``dose``, ``cases``, ``n``, ``proportion``, ``orratio``,
-    ``lower``, ``upper``; the trend test is the attribute ``trend`` (an ``htest``).
+    A data frame of class ``c("exptrnd", "data.frame")`` with ``dose``, ``cases``,
+    ``n``, ``proportion``, ``orratio``, ``lower``, ``upper`` (1 on the lowest level);
+    the trend test is the attribute ``trend`` (an ``htest``).
 
     .. rdoc end
 
@@ -25621,8 +25826,8 @@ def trccmpl() -> Any:
     Jewell E, Mosby I (2021). Calls to Action Accountability: A 2021 Status Update on
     Reconciliation. Yellowhead Institute, Toronto Metropolitan University.
 
-    Jewell E, Mosby I (2022). Calls to Action Accountability: A 2022 Status Update on
-    Reconciliation. Yellowhead Institute, Toronto Metropolitan University.
+    Jewell E, Mosby I (eds.) (2022). Calls to Action Accountability: A 2022 Status
+    Update on Reconciliation. Yellowhead Institute, Toronto Metropolitan University.
 
     Truth and Reconciliation Commission of Canada (2015). Truth and Reconciliation
     Commission of Canada: Calls to Action. Winnipeg.
@@ -25650,13 +25855,15 @@ def trcprog(done: Any = None, yearend: Any = None, total: Any = 94, start: Any =
     Parameters
     ----------
     done
-        Cumulative number completed at each date (default: ``trccmpl``).
+        Cumulative number completed at each date (default: ``trccmpl()$cumulative``,
+        see ``trccmpl``).
     yearend
-        The year each count was made to (end of year).
+        The year each count was made to (end of year). Default ``trccmpl()$yearend``.
     total
-        Number of Calls to Action (94).
+        Number of Calls to Action (94). Default ``94``.
     start
         When counting began, as a year with a fraction (2015.96: December 15, 2015).
+        Default ``2015.96``.
     conflvl
         Confidence level of the completion rate (default 0.95).
 
@@ -25664,7 +25871,9 @@ def trcprog(done: Any = None, yearend: Any = None, total: Any = 94, start: Any =
     -------
     A one-row data frame of class ``trcprog`` with the columns ``completed``,
     ``remaining``, ``years``, ``rate``, ``ratelo``, ``rateup``, ``cmplby``,
-    ``cmplbyearly`` and ``cmplbylate``;
+    ``cmplbyearly`` and ``cmplbylate`` (the projected year at the rate, at its upper
+    limit and at its lower limit; ``Inf`` at a rate of 0); the attributes ``history``
+    (the counts by year, from ``start``) and ``total``.
 
     .. rdoc end
 
@@ -25801,7 +26010,8 @@ def mhcont(data: Any, grp: Any, ind: Any, est: Any, lower: Any, upper: Any, hope
     **References**
 
     Health Canada, Assembly of First Nations (2015). First Nations Mental Wellness
-    Continuum Framework. Ottawa: Health Canada. Summary report:
+    Continuum Framework. Ottawa: Health Canada. Catalogue no. H34-278/1-2014E-PDF, ISBN
+    978-1-100-25328-2. Summary report:
 
     sac-isc.gc.ca/eng/1576093687903/1576093725971
 
@@ -25849,8 +26059,8 @@ def cwbscr(incpercap: Any, highsch20p: Any, uni25p: Any, notcro: Any, nomajrep: 
 
     Returns
     -------
-    A data frame, one row per community: ``income``, ``education``, ``housing``,
-    ``labour``, ``cwb``.
+    A data frame of class ``cwbscr``, one row per community: ``income``, ``education``,
+    ``housing``, ``labour``, ``cwb`` (``NA`` where any component is ``NA``).
 
     .. rdoc end
 
@@ -25861,7 +26071,7 @@ def cwbscr(incpercap: Any, highsch20p: Any, uni25p: Any, notcro: Any, nomajrep: 
     -----
 
     The components, as the index's methodology sets them out (Penney, O'Sullivan and
-    Senecal 2012; O'Sullivan and McHardy 2013; Indigenous Services Canada's reports on
+    Senecal 2012; O'Sullivan and McHardy 2008; Indigenous Services Canada's reports on
     trends, 1981 to 2016 and 2021):
 
     - *income*: :math:`100 (\\log y - \\log a) / (\\log b - \\log a)` for income per capita :math:`y` (total income over total population) between the bounds :math:`a` and :math:`b` (2,650 and 75,000 dollars in the 2016 and 2021 series; 2,000 and 40,000 in the earlier ones), kept between 0 and 100 here.
@@ -25900,16 +26110,16 @@ def cwbscr(incpercap: Any, highsch20p: Any, uni25p: Any, notcro: Any, nomajrep: 
     **References**
 
     Penney C, O'Sullivan E, Senecal S (2012). The Community Well-Being Index (CWB):
-    Examining Well-Being in Inuit Communities, 1981-2006. Aboriginal Affairs and
-    Northern Development Canada.
+    Examining Well-Being in Inuit Communities, 1981-2006. Ottawa: Aboriginal Affairs
+    and Northern Development Canada. ISBN 978-1-100-21123-7.
 
-    O'Sullivan E, McHardy M (2013). The Community Well-Being (CWB) Index: Disparity in
-    Well-Being Between First Nations and Other Canadian Communities Over Time. In White
-    JP, Peters J, Beavon D, Spence N (eds), Aboriginal Well-Being: Canada's Continuing
-    Challenge. Thompson Educational.
+    O'Sullivan E, McHardy M (2008). The Community Well-being Index (CWB): Well-being in
+    First Nations Communities, Present, Past, and Future. In White JP, Beavon D, Spence
+    N (eds), Aboriginal Well-Being: Canada's Continuing Challenge. Thompson
+    Educational, Toronto. ISBN 978-1-55077-177-0.
 
     Indigenous Services Canada (2019). Report on trends in First Nations communities,
-    1981 to 2016 (Community Well-Being index).
+    1981 to 2016 (Community Well-Being index). Catalogue no. R122-2/2019E-PDF.
 
     sac-isc.gc.ca/eng/1345816651029/1557323327644
 
@@ -26090,7 +26300,7 @@ def healchg(data: Any, grp: Any, ind: Any, prd: Any, est: Any, lower: Any, upper
         ``distress`` given, any other indicator is marked ``"other"``.
     qual
         Optional column of quality flags: ``"E"`` rows are marked use with caution, and
-        suppressed ones (``"F"``, ``"x"``, ``".."``) get no estimate.
+        suppressed ones (``"F"``, ``"x"``, ``".."``, ``"..."``) get no estimate.
     conflvl
         Confidence level of each change's interval (default 0.95).
     distress
@@ -26100,7 +26310,8 @@ def healchg(data: Any, grp: Any, ind: Any, prd: Any, est: Any, lower: Any, upper
     Returns
     -------
     A data frame of class ``healchg``: ``group``, ``indicator``, ``side``, ``from``,
-    ``to``, ``change``, ``lower``, ``upper``, ``usewithcau``.
+    ``to``, ``change``, ``lower``, ``upper``, ``usewithcau``; the attribute ``periods``
+    holds ``from`` and ``to``.
 
     .. rdoc end
 
@@ -26190,10 +26401,12 @@ def commidx(data: Any, grp: Any, ind: Any, est: Any, lower: Any, upper: Any, w: 
         rate per 1,000 beside a percentage makes the weights meaningless).
     w
         Named weights, one per indicator used: positive for a protective factor,
-        negative for a risk factor.
+        negative for a risk factor. Required: the default ``NULL`` is refused with an
+        error, since the function does not choose weights. A group missing one of these
+        indicators, or with it suppressed, gets an ``NA`` index.
     qual
         Optional column of quality flags: ``"E"`` rows are marked use with caution, and
-        suppressed ones (``"F"``, ``"x"``, ``".."``) get no estimate.
+        suppressed ones (``"F"``, ``"x"``, ``".."``, ``"..."``) get no estimate.
     conflvl
         Confidence level of each group's index limits (default 0.95).
 
@@ -26475,7 +26688,9 @@ def ordcmp(data: Any, grp: Any, cat: Any, est: Any, lower: Any, upper: Any, lvls
     -------
     A data frame of class ``ordcmp``: ``group``, ``reference``, ``probbet``, ``lower``,
     ``upper``, ``delta``, ``neff``, ``neffref``, ``usewithcau``, ``poogrp``; the
-    attribute ``shares`` is the matrix of shares (groups by levels), which
+    attribute ``shares`` is the matrix of shares (groups, the reference among them, by
+    levels; each row sums to one, ``NA`` for a group not compared) and ``conflvl`` the
+    confidence level.
 
     .. rdoc end
 
@@ -26638,7 +26853,8 @@ def stdprev(est: Any, lower: Any, upper: Any, std: Any, grp: Any = None, qual: A
 
     Klein RJ, Schoenborn CA (2001). Age adjustment using the 2000 projected U.S.
     population. Healthy People 2010 Statistical Notes 20. National Center for Health
-    Statistics.
+    Statistics. `https://doi.org/10.1037/e583772012-001
+    <https://doi.org/10.1037/e583772012-001>`__
 
     Kumar MB, Tjepkema M (2019). Suicide among First Nations people, Metis and Inuit
     (2011-2016): findings from the 2011 Canadian Census Health and Environment Cohort
@@ -26838,13 +27054,15 @@ def holbal(data: Any, grp: Any, domain: Any, est: Any, lower: Any, upper: Any, w
     seed
         Seed for the draws, so the intervals are reproducible (default 1).
     conflvl
-        Confidence level of the balance intervals (default 0.95).
+        Confidence level of the published limits and of the intervals (default 0.95).
 
     Returns
     -------
-    A data frame of class ``holbal``: ``group``, ``level``, ``lvllo``, ``lvlup``,
-    ``balance``, ``ballo``, ``balup``, ``weadom``, ``usewithcau``; the attributes
-    ``domains`` (the matrix of domain levels, groups by domains) and ``weights``.
+    A data frame of class ``holbal``: ``group``, ``level``, ``lvllo``, ``lvlup``
+    (percent), ``balance``, ``ballo``, ``balup``, ``weadom`` (the domain with the
+    lowest level), ``usewithcau``; the attributes ``domains`` (the matrix of domain
+    levels in percent, groups by domains), ``weights`` (rescaled to sum to one) and
+    ``conflvl``.
 
     .. rdoc end
 
@@ -26980,7 +27198,7 @@ def dualcont(x: Any, well: Any, distress: Any, conflvl: Any = 0.95) -> Any:
     -------
     A data frame of class ``dualcont`` with ``group``, ``wellness``, ``wello``,
     ``welup``, ``distress``, ``distrlo``, ``distrup``, ``strratio``, ``ratiolo``,
-    ``ratioup`` and ``usewithcau``.
+    ``ratioup`` and ``usewithcau``; the attribute ``labels`` names the two indicators.
 
     .. rdoc end
 
@@ -27150,7 +27368,9 @@ def profshr(x: Any, num: Any, den: Any = None, smpfrac: Any = 0.25, deff: Any = 
     -------
     A data frame of class ``profshr`` with ``geo``, ``dguid``, ``residence``,
     ``gender``, ``age``, ``group``, ``numerator``, ``denominator``, ``estimate``
-    (percent), ``lower``, ``upper``, ``quality``; ready for ``indgap``.
+    (percent), ``lower``, ``upper``, ``quality``; ready for ``indgap``. The attribute
+    ``characteristics`` names the numerator's and the denominator's characteristics,
+    and ``conflvl`` is the level.
 
     .. rdoc end
 
@@ -27395,7 +27615,7 @@ def cnscwb(x: Any, dwell: Any = None, groups: Any = None, bounds: Any = None,
     **References**
 
     Indigenous Services Canada (2019). Report on trends in First Nations communities,
-    1981 to 2016 (Community Well-Being index).
+    1981 to 2016 (Community Well-Being index). Catalogue no. R122-2/2019E-PDF.
 
     sac-isc.gc.ca/eng/1345816651029/1557323327644
 
@@ -27446,7 +27666,8 @@ def trcind() -> Any:
 
     Truth and Reconciliation Commission of Canada (2015). Truth and Reconciliation
     Commission of Canada: Calls to Action. Winnipeg. Government of Canada catalogue
-    IR4-8/2015E. publications.gc.ca/collections/collection_2015/trc/IR4-8-2015-eng.pdf
+    IR4-8/2015E-PDF.
+    publications.gc.ca/collections/collection_2015/trc/IR4-8-2015-eng.pdf
 
     .. rdoc end
 
@@ -27684,6 +27905,7 @@ def vgemp(x: Any, y: Any = None, v: Any = None, nbins: Any = 15, cutoff: Any = N
         The values: finite numbers, one per point.
     nbins
         The number of distance bins: one whole number from 1 to 67108864 (2^26).
+        Default ``15``.
     cutoff
         The largest distance used: ``NULL`` for a third of the largest distance between
         two points (the convention of gstat), or one positive number.
@@ -27779,13 +28001,14 @@ def vgfit(x: Any, y: Any = None, v: Any = None, model: Any = "exponential") -> A
     v
         The values: finite numbers, one per point.
     model
-        ``"exponential"``, ``"spherical"`` or ``"gaussian"``.
+        ``"exponential"``, ``"spherical"`` or ``"gaussian"``. Default
+        ``"exponential"``.
 
     Returns
     -------
     A list of class ``vgfit``: ``model``, ``nugget``, ``psill``, ``range``, ``loglik``
-    (the log-likelihood less ``n / 2 log(2 pi)``), ``conv`` (``TRUE`` when the simplex
-    converged) and ``nfn`` (the evaluations).
+    (the log-likelihood without its constant term ``-(n / 2) log(2 pi)``), ``conv``
+    (``TRUE`` when the simplex converged) and ``nfn`` (the evaluations).
 
     .. rdoc end
 
@@ -27805,14 +28028,14 @@ def vgfit(x: Any, y: Any = None, v: Any = None, model: Any = "exponential") -> A
 
     for the spherical, exponential and Gaussian models; the covariance is
     :math:`c_0 + c_1 - \\gamma(h)`. For the exponential and Gaussian models ``range`` is a
-    scale: the semivariance reaches 95% of the sill at about :math:`3a` and
-    :math:`\\sqrt{3}\\,a`.
+    scale: :math:`s(h)` reaches 0.95 (the semivariance 95% of the way from the nugget
+    to the sill) at about :math:`3a` and :math:`\\sqrt{3}\\,a`.
 
     **Setting and notation**
 
     As in ``vgemp()``; :math:`c_0`, :math:`c_1`, :math:`a` the nugget, partial sill and
-    range, :math:`\\mu` the constant mean (profiled by generalised least squares),
-    :math:`\\ell` the Gaussian log-likelihood.
+    range, :math:`\\mu` the constant mean (fixed at the mean of the values, not
+    estimated with the covariance), :math:`\\ell` the Gaussian log-likelihood.
 
     **Assumptions**
 
@@ -27877,8 +28100,10 @@ def okrge(x: Any, y: Any = None, v: Any = None, at: Any = None, vgm: Any = None)
         The prediction locations: a matrix or data frame of two coordinate columns, as
         ``x``.
     vgm
-        ``NULL``, or a list with ``model`` (``"exponential"``, ``"spherical"`` or
-        ``"gaussian"``), ``nugget``, ``psill`` (from 0) and ``range`` (positive).
+        ``NULL`` (the default) for the exponential model fitted by weighted least
+        squares as described above, or a list with ``model`` (``"exponential"``,
+        ``"spherical"`` or ``"gaussian"``), ``nugget``, ``psill`` (from 0) and
+        ``range`` (positive).
 
     Returns
     -------
@@ -28704,15 +28929,15 @@ def bayout(x: Any, freq: Any = 52, b: Any = 0, w: Any = 6, acty: Any = True, alp
     x
         The counts: numbers from 0, ``NA`` for a missing count.
     freq
-        The counts per year: one whole number from 1 (52 for weeks).
+        The counts per year: one whole number from 1 (52 for weeks). Default 52.
     b
-        The number of past years: one whole number from 0.
+        The number of past years: one whole number from 0 (default 0).
     w
-        The half-width of the window: one whole number from 0.
+        The half-width of the window: one whole number from 0 (default 6).
     acty
-        ``TRUE`` to use the ``w`` counts just before ``t``.
+        ``TRUE`` to use the ``w`` counts just before ``t`` (default ``TRUE``).
     alpha
-        The level: one number strictly between 0 and 1.
+        The level: one number strictly between 0 and 1 (default 0.05).
     at
         ``NULL`` for every time from ``b freq + w + 1`` on, or the times to evaluate (from
         1).
@@ -28863,7 +29088,7 @@ def kerexp(x: Any, y: Any = None, src: Any = None, h: Any = None, w: Any = None,
     w
         ``NULL`` for a weight of 1 per source, or one weight from 0 per source.
     kern
-        ``"gaussian"`` or ``"quartic"``.
+        ``"gaussian"`` or ``"quartic"`` (default ``"gaussian"``).
 
     Returns
     -------
@@ -28910,7 +29135,7 @@ def lerprc(w: Any, rho: Any, tau: Any = 1) -> Any:
     rho
         The spatial parameter: one number from 0 to 1.
     tau
-        The precision: one positive number.
+        The precision: one positive number (default 1).
 
     Returns
     -------
@@ -28958,11 +29183,13 @@ def bym2sc(w: Any, tau: Any = 1, phi: Any = 0.5, tol: Any = 1e-10) -> Any:
         The neighbours: ``spwt()``'s list, an spdep ``listw`` or an ``n x n`` matrix of
         weights from 0 (its non-zero entries off the diagonal).
     tau
-        The precision: one positive number.
+        The precision: one positive number (default 1).
     phi
-        The share of the variance that is structured: one number from 0 to 1.
+        The share of the variance that is structured: one number from 0 to 1 (default
+        0.5).
     tol
-        The relative eigenvalue tolerance: one number strictly between 0 and 1.
+        The relative eigenvalue tolerance: one number strictly between 0 and 1 (default
+        1e-10).
 
     Returns
     -------
@@ -29016,17 +29243,20 @@ def ecolrg(y: Any, e: Any, x: Any = None, family: Any = "poisson", z: Any = None
     e
         The expected counts: positive numbers, one per count.
     x
-        ``NULL``, or the covariates: a numeric matrix (or vector) with one row per
-        count. An intercept is added, so a column that does not vary is refused.
+        ``NULL`` (the default) for an intercept only, or the covariates: a numeric
+        matrix (or vector) with one row per count. An intercept is added, so a column
+        that does not vary is refused.
     family
-        ``"poisson"``, ``"negbin"`` or ``"zip"``.
+        ``"poisson"``, ``"negbin"`` or ``"zip"`` (default ``"poisson"``).
     z
-        For ``"zip"``: ``NULL``, or the covariates of the zero part, as ``x``.
+        For ``"zip"``: ``NULL`` (the default) for a zero part on an intercept only, or
+        the covariates of the zero part, as ``x``.
     tol
         The convergence tolerance of ``theta`` and of the zero-inflated log-likelihood:
-        one number strictly between 0 and 1.
+        one number strictly between 0 and 1 (default 1e-12).
     maxit
-        The rounds: one whole number from 1.
+        The rounds: one whole number from 1 (default 500). The zero-inflated fit runs
+        at most ``20 * maxit`` EM rounds.
 
     Returns
     -------
@@ -29055,9 +29285,9 @@ def ecolrg(y: Any, e: Any, x: Any = None, family: Any = "poisson", z: Any = None
     defects in manufacturing. *Technometrics*, 34(1), 1-14.
     `https://doi.org/10.2307/1269547 <https://doi.org/10.2307/1269547>`__
 
-    Lawson, A. B. (2018). *Bayesian Disease Mapping*, third edition. Chapman and
-    Hall/CRC, Boca Raton. `https://doi.org/10.1201/9781351271769
-    <https://doi.org/10.1201/9781351271769>`__
+    Lawson, A. B. (2018). *Bayesian Disease Mapping: Hierarchical Modeling in Spatial
+    Epidemiology*, third edition. Chapman and Hall/CRC, Boca Raton.
+    `https://doi.org/10.1201/9781351271769 <https://doi.org/10.1201/9781351271769>`__
 
     .. rdoc end
 
@@ -29145,15 +29375,15 @@ def spsir(i0: Any, w: Any = None, pop: Any = None, beta: Any = 0.5, gamma: Any =
     pop
         ``NULL`` for 1000 per patch, or the populations (positive, at least ``i0``).
     beta
-        The transmission and recovery rates: numbers from 0.
+        The transmission and recovery rates: numbers from 0 (defaults 0.5 and 0.2).
     gamma
-        The transmission and recovery rates: numbers from 0.
+        The transmission and recovery rates: numbers from 0 (defaults 0.5 and 0.2).
     kappa
-        The share of the pressure from neighbours: from 0 to 1.
+        The share of the pressure from neighbours: from 0 to 1 (default 0.1).
     tmax
-        The horizon and the step: positive; at most 1e6 steps.
+        The horizon and the step: positive; at most 1e6 steps (defaults 100 and 0.1).
     dt
-        The horizon and the step: positive; at most 1e6 steps.
+        The horizon and the step: positive; at most 1e6 steps (defaults 100 and 0.1).
 
     Returns
     -------
@@ -29203,17 +29433,18 @@ def sfrail(time: Any, event: Any, x: Any = None, reg: Any = None, w: Any = None,
     event
         The events: 1 (or ``TRUE``) for a failure, 0 for a censored time.
     x
-        ``NULL``, or the covariates (no intercept: the area effects hold the level), a
-        numeric matrix (or vector) with one row per subject.
+        ``NULL`` (the default) for none, the area effects alone, or the covariates (no
+        intercept: the area effects hold the level), a numeric matrix (or vector) with
+        one row per subject.
     reg
         The area of each subject: whole numbers from 1 to the number of areas of ``w``.
     w
         The neighbours: ``spwt()``'s list, an spdep ``listw`` or an ``n x n`` matrix of
         weights from 0 (its non-zero entries off the diagonal).
     tau
-        The precision of the area effects: one number from 0.
+        The precision of the area effects: one number from 0 (default 1).
     tol
-        The convergence tolerance: one number strictly between 0 and 1.
+        The convergence tolerance: one number strictly between 0 and 1 (default 1e-10).
 
     Returns
     -------
@@ -29280,17 +29511,18 @@ def sfcure(time: Any, event: Any, x: Any = None, reg: Any = None, w: Any = None,
     event
         The events: 1 (or ``TRUE``) for a failure, 0 for a censored time.
     x
-        ``NULL``, or the covariates (no intercept: the area effects hold the level), a
-        numeric matrix (or vector) with one row per subject.
+        ``NULL`` (the default) for none, the area effects alone, or the covariates (no
+        intercept: the area effects hold the level), a numeric matrix (or vector) with
+        one row per subject.
     reg
         The area of each subject: whole numbers from 1 to the number of areas of ``w``.
     w
         The neighbours: ``spwt()``'s list, an spdep ``listw`` or an ``n x n`` matrix of
         weights from 0 (its non-zero entries off the diagonal).
     tau
-        The precision of the area effects: one number from 0.
+        The precision of the area effects: one number from 0 (default 1).
     tol
-        The convergence tolerance: one number strictly between 0 and 1.
+        The convergence tolerance: one number strictly between 0 and 1 (default 1e-10).
 
     Returns
     -------
@@ -29357,16 +29589,19 @@ def evfilt(v: Any, w: Any, x: Any = None, method: Any = "moran", cand: Any = "po
     w
         The neighbours, as in ``lerprc()``, for as many areas as ``v``.
     x
-        ``NULL``, or covariates: a numeric matrix (or vector) with one row per area. An
-        intercept is added, so a column that does not vary is refused.
+        ``NULL`` (the default) for an intercept only, or covariates: a numeric matrix
+        (or vector) with one row per area. An intercept is added, so a column that does
+        not vary is refused.
     method
-        ``"moran"``, ``"aic"``, ``"press"`` or ``"r2"``.
+        ``"moran"``, ``"aic"``, ``"press"`` or ``"r2"`` (default ``"moran"``).
     cand
-        ``"positive"``, ``"negative"`` or ``"all"``.
+        ``"positive"``, ``"negative"`` or ``"all"`` (default ``"positive"``).
     tol
-        The stopping tolerance: one positive number.
+        The stopping tolerance of ``"moran"`` and ``"r2"``: one positive number
+        (default 0.1). ``"aic"`` and ``"press"`` do not use it.
     maxv
-        ``NULL``, or the largest number of vectors.
+        ``NULL`` (the default) for no limit other than the two residual degrees of
+        freedom kept, or the largest number of vectors.
 
     Returns
     -------
@@ -29653,7 +29888,7 @@ def csdev(x: Any, ddof: Any = 1) -> Any:
         Numeric (or logical) vectors; ``a`` and ``b`` of the same length.
     ddof
         The delta degrees of freedom, one whole number from 0: the divisor is
-        ``n - ddof``.
+        ``n - ddof``. Default 1.
 
     Returns
     -------
@@ -29787,9 +30022,10 @@ def cnormpdf(x: Any, mean: Any = 0, sd: Any = 1) -> Any:
     x
         Numeric vector of quantiles.
     mean
-        The mean :math:`\\mu`, one finite number.
+        The mean :math:`\\mu`, one finite number, 0 by default.
     sd
-        The standard deviation :math:`\\sigma`, one positive finite number.
+        The standard deviation :math:`\\sigma`, one positive finite number, 1 by
+        default.
 
     Returns
     -------
@@ -29843,9 +30079,10 @@ def cnormlpdf(x: Any, mean: Any = 0, sd: Any = 1) -> Any:
     x
         Numeric vector of quantiles.
     mean
-        The mean :math:`\\mu`, one finite number.
+        The mean :math:`\\mu`, one finite number, 0 by default.
     sd
-        The standard deviation :math:`\\sigma`, one positive finite number.
+        The standard deviation :math:`\\sigma`, one positive finite number, 1 by
+        default.
 
     Returns
     -------
@@ -29922,7 +30159,7 @@ def cmom(x: Any) -> Any:
 
        g_1 = m_3 / m_2^{3/2}, \\qquad g_2 = m_4 / m_2^2 - 3,
 
-    with :math:`m_k = n^{-1} \\sum_i (x_i - \\bar x)^k`, so kurtosis is EXCESS kurtosis (a
+    with :math:`m_k = n^{-1} \\sum_i (x_i - \\bar x)^k`, so kurtosis is excess kurtosis (a
     normal sample sits near zero). These are the uncorrected ratios (type 1 of Joanes
     and Gill, 1998).
 
@@ -29971,7 +30208,7 @@ def cqnt(x: Any, probs: Any = None) -> Any:
     x
         Numeric (or logical) vector.
     probs
-        Probabilities, each in :math:`[0, 1]`.
+        Probabilities, each in :math:`[0, 1]`. Default ``c(0, 0.25, 0.5, 0.75, 1)``.
 
     Returns
     -------
@@ -30246,8 +30483,8 @@ def ctkyfnc(x: Any, k: Any = 1.5) -> Any:
     x
         Numeric (or logical) vector.
     k
-        The fence width in IQRs, one number from 0 (1.5 is Tukey's convention, 3 the
-        usual far-out cut).
+        The fence width in IQRs, one number from 0: 1.5 by default, Tukey's convention
+        (3 is the usual far-out cut).
 
     Returns
     -------
@@ -30318,6 +30555,7 @@ def ctrmmean(x: Any, trim: Any = 0.1) -> Any:
         Numeric (or logical) vector.
     trim
         The proportion trimmed (or winsorized) at each end, one number from 0 to 0.5.
+        Default 0.1.
 
     Returns
     -------
@@ -30368,6 +30606,7 @@ def cwinsmean(x: Any, trim: Any = 0.1) -> Any:
         Numeric (or logical) vector.
     trim
         The proportion trimmed (or winsorized) at each end, one number from 0 to 0.5.
+        Default 0.1.
 
     Returns
     -------
@@ -30432,7 +30671,7 @@ def cwtd(x: Any, w: Any) -> Any:
     -----
 
     The mean is :math:`\\bar x_w = \\sum_i w_i x_i / \\sum_i w_i`. The weights are read as
-    RELIABILITY weights, so the variance is
+    reliability weights, so the variance is
 
     .. math::
 
@@ -30663,10 +30902,10 @@ def cbootmean(x: Any, B: Any = 1000, seed: Any = 42) -> Any:
     x
         Numeric (or logical) vector to resample.
     B
-        The number of replicates, one whole number from 1.
+        The number of replicates, one whole number from 1: 1000 by default.
     seed
         The seed of the core's generator, one whole number from 0, below
-        :math:`2^{53}`.
+        :math:`2^{53}`; 42 by default.
 
     Returns
     -------
@@ -30730,9 +30969,9 @@ def cipw(treat: Any, ps: Any, trimlo: Any = 0.01, trimhi: Any = 0.99) -> Any:
     ps
         Propensity scores in :math:`[0, 1]`, the length of ``treat``; ``NA`` allowed.
     trimlo
-        The clamp bounds, ``0 < trimlo < trimhi < 1``.
+        The clamp bounds, ``0 < trimlo < trimhi < 1``: 0.01 and 0.99 by default.
     trimhi
-        The clamp bounds, ``0 < trimlo < trimhi < 1``.
+        The clamp bounds, ``0 < trimlo < trimhi < 1``: 0.01 and 0.99 by default.
 
     Returns
     -------
@@ -31061,13 +31300,14 @@ def shrs(x: Any, count: Any = None, by: Any = None, total: Any = None, conflvl: 
         The column of counts (required for a data frame), unquoted or as a string:
         non-negative numbers.
     by
-        ``NULL``, or the grouping columns (names).
+        ``NULL`` (the default) for one total over all rows, or the grouping columns
+        (names).
     total
         The denominator: ``NULL`` (the sum of the counts, so the shares sum to 100),
         one non-negative number, or (for a data frame) the name of a column whose sum
         is the total, for when some of it is not in the table.
     conflvl
-        The level of the interval, in (0, 1).
+        The level of the interval, in (0, 1). Default 0.95.
 
     Returns
     -------
@@ -31092,11 +31332,10 @@ def shrs(x: Any, count: Any = None, by: Any = None, total: Any = None, conflvl: 
 
     with :math:`z` the standard normal quantile for ``conflvl``, in percent and clipped
     to :math:`[0, 100]` (exactly 0 at a count of 0 and 100 at the whole total). The
-    normal interval on a proportion is wrong in exactly the cases people reach for it
-    (small counts, shares near 0 or 100), where it runs past the ends of the scale;
-    Wilson's stays inside and is accurate there (Wilson, 1927). It treats each count as
-    a binomial draw from the total, an approximation when the total is the sum of the
-    counts.
+    normal interval on a proportion fails for small counts and for shares near 0 or
+    100, where it runs past the ends of the scale; Wilson's stays inside and is
+    accurate there (Wilson, 1927). It treats each count as a binomial draw from the
+    total, an approximation when the total is the sum of the counts.
 
     Notation: groups :math:`g` with counts :math:`y_g` and the total :math:`n`.
     Algorithm: the sums, then the closed form for each group; nothing is iterated.
@@ -31532,7 +31771,7 @@ def vrfmrg(x: Any, pub: Any, tol: Any = 0, strict: Any = True) -> Any:
     pub
         The published counts, a named numeric vector (label = count).
     tol
-        The largest difference counted as agreement, one number from 0.
+        The largest difference counted as agreement, one number from 0. Default ``0``.
     strict
         ``TRUE`` (default) stops at a failure; ``FALSE`` returns it.
 
@@ -31562,6 +31801,10 @@ def vrfmrg(x: Any, pub: Any, tol: Any = 0, strict: Any = True) -> Any:
     counts other permutations fit as well. A fitting permutation is a strong hint of
     swapped labels, not a proof: counts can match by chance.
 
+    Errors: ``x`` not a vector; ``tol`` not one number from 0; ``pub`` not a named
+    numeric vector without missing values; with ``strict``, a label of ``x`` not in
+    ``pub``, or counts that differ.
+
     **Setting and notation**
 
     Labels :math:`l` of ``pub`` (in its order), :math:`n_l = \\#\\{i : x_i = l\\}` (missing
@@ -31581,10 +31824,6 @@ def vrfmrg(x: Any, pub: Any, tol: Any = 0, strict: Any = True) -> Any:
     The published counts are of the same population, period and unit as ``x`` (persons
     against incidents, or a different reference date, make every comparison fail or
     match by accident), and ``tol`` covers the publisher's rounding.
-
-    Errors: ``x`` not a vector; ``tol`` not one number from 0; ``pub`` not a named
-    numeric vector without missing values; with ``strict``, a label of ``x`` not in
-    ``pub``, or counts that differ.
 
     .. rdoc end
 
@@ -31614,11 +31853,12 @@ def xfrvrf(imported: Any, soucnts: Any,
     soucnts
         The counts the source program reported, a named numeric vector (label = count).
     codebook
-        ``NULL``, or the source's code book, a named vector code = label.
+        ``NULL`` (no code book: the ``labels`` attribute, or the values as labels), or
+        the source's code book, a named vector code = label.
     tol
-        The largest difference counted as agreement, one number from 0.
+        As in ``vrfmrg()``. Defaults ``tol = 0``, ``strict = TRUE``.
     strict
-        ``TRUE`` (default) stops at a failure; ``FALSE`` returns it.
+        As in ``vrfmrg()``. Defaults ``tol = 0``, ``strict = TRUE``.
 
     Returns
     -------
@@ -31629,8 +31869,7 @@ def xfrvrf(imported: Any, soucnts: Any,
     ``published`` named numeric, ``ok``, ``permutation``, ``message``), ``codebook``
     (logical: ``TRUE`` when every code has the same label in the ``labels`` attribute
     and in ``codebook``, ``FALSE`` otherwise, ``NA`` when either is absent) and
-    ``reasons`` (character, the failures; ``NULL`` when there are none). Defaults:
-    ``tol = 0``, ``strict = TRUE``.
+    ``reasons`` (character, the failures; ``NULL`` when there are none).
 
     .. rdoc end
 
@@ -31937,10 +32176,10 @@ def drftpsi(x: Any, y: Any, bins: Any = 10, eps: Any = 1e-06) -> Any:
         0/1.
     bins
         The number of quantile bins of the reference, one whole number from 2 to
-        1,000,000; fewer are used when quantiles tie.
+        1,000,000; fewer are used when quantiles tie. Default ``10``.
     eps
         The floor of an empty bin in the index, in (0, 1). It is part of the statistic:
-        compare runs at one ``eps``.
+        compare runs at one ``eps``. Default ``1e-6``.
 
     Returns
     -------
@@ -32128,7 +32367,7 @@ def drfthomog(x: Any, y: Any, seed: Any = 1) -> Any:
         Factors or text (or named count vectors): the reference and the new sample.
     seed
         The seed of the Monte Carlo branch, one whole number from -2147483647 to
-        2147483647.
+        2147483647. Default ``1``.
 
     Returns
     -------
@@ -32241,6 +32480,11 @@ def fylbl(endyear: Any, sep: Any = "/", short: Any = True) -> Any:
     mapping: periods it does not name keep their value), or an unnamed vector with one
     label per distinct period, in their order of appearance.
 
+    The rule of ``fylbl()``: a fiscal year ending in year :math:`y` is named
+    ``paste0(y - 1, sep, y %% 100)`` with the second year as two digits (``short = TRUE``), or
+    ``paste0(y - 1, sep, y)``; so ``fylbl(2023)`` is ``"2022/23"`` and ``fylbl(2000)`` is
+    ``"1999/00"``.
+
     .. rdoc end
 
     Examples
@@ -32263,10 +32507,7 @@ def yoylbl(x: Any, labels: Any) -> Any:
     Parameters
     ----------
     x
-        A change table (``yoypx()``). The rule of ``fylbl()``: a fiscal year ending in
-        year :math:`y` is named ``paste0(y - 1, sep, y %% 100)`` with the second year as two
-        digits (``short = TRUE``), or ``paste0(y - 1, sep, y)``; so ``fylbl(2023)`` is
-        ``"2022/23"`` and ``fylbl(2000)`` is ``"1999/00"``.
+        A change table (``yoypx()``).
     labels
         A function of the period column returning one label per row, a named vector or
         one label per distinct period.
@@ -32289,6 +32530,11 @@ def yoylbl(x: Any, labels: Any) -> Any:
     ``labels`` is a function of the periods, a vector named by period (a partial
     mapping: periods it does not name keep their value), or an unnamed vector with one
     label per distinct period, in their order of appearance.
+
+    The rule of ``fylbl()``: a fiscal year ending in year :math:`y` is named
+    ``paste0(y - 1, sep, y %% 100)`` with the second year as two digits (``short = TRUE``), or
+    ``paste0(y - 1, sep, y)``; so ``fylbl(2023)`` is ``"2022/23"`` and ``fylbl(2000)`` is
+    ``"1999/00"``.
 
     .. rdoc end
 
@@ -32313,13 +32559,10 @@ def yoysmry(x: Any, lag: Any = 1) -> Any:
     Parameters
     ----------
     x
-        A change table (``yoypx()``). The rule of ``fylbl()``: a fiscal year ending in
-        year :math:`y` is named ``paste0(y - 1, sep, y %% 100)`` with the second year as two
-        digits (``short = TRUE``), or ``paste0(y - 1, sep, y)``; so ``fylbl(2023)`` is
-        ``"2022/23"`` and ``fylbl(2000)`` is ``"1999/00"``.
+        A change table (``yoypx()``).
     lag
         The periods per step, in the units of the periods: the ``lag`` the table was
-        made with.
+        made with (default 1).
 
     Returns
     -------
@@ -32423,9 +32666,9 @@ def yoycsv(x: Any, file: Any = None,
     Notes
     -----
 
-    The delimited and JSON writers change no value: ``digits``, when given, rounds the
-    percentage columns (``pctchg``, ``ppchg``, ``pctlo``, ``pctup``) and nothing else,
-    and only when asked.
+    The delimited and JSON writers change no value unless ``digits`` is given; it
+    rounds the percentage columns (``pctchg``, ``ppchg``, ``pctlo``, ``pctup``) and
+    nothing else.
 
     .. rdoc end
 
@@ -32488,9 +32731,9 @@ def yoytsv(x: Any, file: Any = None,
     Notes
     -----
 
-    The delimited and JSON writers change no value: ``digits``, when given, rounds the
-    percentage columns (``pctchg``, ``ppchg``, ``pctlo``, ``pctup``) and nothing else,
-    and only when asked.
+    The delimited and JSON writers change no value unless ``digits`` is given; it
+    rounds the percentage columns (``pctchg``, ``ppchg``, ``pctlo``, ``pctup``) and
+    nothing else.
 
     .. rdoc end
 
@@ -32533,7 +32776,7 @@ def yoyjs(x: Any, file: Any = None,
         table's caption.
     lag
         ``yoyjs()``: the periods per step of the table, for its summary
-        (``yoysmry()``), as ``yoyhtml()`` takes it.
+        (``yoysmry()``), as ``yoyhtml()`` takes it (default 1).
 
     Returns
     -------
@@ -32555,9 +32798,9 @@ def yoyjs(x: Any, file: Any = None,
     Notes
     -----
 
-    The delimited and JSON writers change no value: ``digits``, when given, rounds the
-    percentage columns (``pctchg``, ``ppchg``, ``pctlo``, ``pctup``) and nothing else,
-    and only when asked.
+    The delimited and JSON writers change no value unless ``digits`` is given; it
+    rounds the percentage columns (``pctchg``, ``ppchg``, ``pctlo``, ``pctup``) and
+    nothing else.
 
     .. rdoc end
 
@@ -32618,9 +32861,9 @@ def yoymd(x: Any, file: Any = None, digits: Any = 1, align: Any = True, meta: An
     Notes
     -----
 
-    The delimited and JSON writers change no value: ``digits``, when given, rounds the
-    percentage columns (``pctchg``, ``ppchg``, ``pctlo``, ``pctup``) and nothing else,
-    and only when asked.
+    The delimited and JSON writers change no value unless ``digits`` is given; it
+    rounds the percentage columns (``pctchg``, ``ppchg``, ``pctlo``, ``pctup``) and
+    nothing else.
 
     .. rdoc end
 
@@ -32646,16 +32889,13 @@ def yoywr(x: Any, file: Any,
     Parameters
     ----------
     x
-        A change table (``yoypx()``). The rule of ``fylbl()``: a fiscal year ending in
-        year :math:`y` is named ``paste0(y - 1, sep, y %% 100)`` with the second year as two
-        digits (``short = TRUE``), or ``paste0(y - 1, sep, y)``; so ``fylbl(2023)`` is
-        ``"2022/23"`` and ``fylbl(2000)`` is ``"1999/00"``.
+        A change table (``yoypx()``).
     file
         The file path. A name with no suffix is given the format's own (``.html``,
         ``.pdf``).
     format
         ``"auto"`` (from the extension), or one of ``"html"``, ``"pdf"``, ``"csv"``,
-        ``"tsv"``, ``"json"``, ``"markdown"``.
+        ``"tsv"``, ``"json"``, ``"markdown"`` (default ``"auto"``).
 
     Returns
     -------
@@ -32717,8 +32957,7 @@ def co2int(loc: Any = None) -> Any:
     An unknown sub-national code falls back to its country and says so in ``note``.
     ``NULL`` detects the location with ``dtctloc``.
 
-    Computing has a footprint of its own, and research that reports one (as journals
-    and funders increasingly ask) needs the grid's intensity: ``co2fp`` multiplies a
+    The footprint of a computation needs the grid's intensity: ``co2fp`` multiplies a
     computation's energy by it.
 
     **Setting and notation**
@@ -32820,8 +33059,7 @@ def co2inttab() -> Any:
     An unknown sub-national code falls back to its country and says so in ``note``.
     ``NULL`` detects the location with ``dtctloc``.
 
-    Computing has a footprint of its own, and research that reports one (as journals
-    and funders increasingly ask) needs the grid's intensity: ``co2fp`` multiplies a
+    The footprint of a computation needs the grid's intensity: ``co2fp`` multiplies a
     computation's energy by it.
 
     **Setting and notation**
@@ -33099,8 +33337,8 @@ def exprspplr(data: Any, y: Any, expo: Any, confs: Any, nboot: Any = 100,
         Column names: the outcome and the exposure (single strings) and the confounders
         (one or more strings).
     nboot
-        Number of resamples, a non-negative whole number (default 100); at least 10
-        must succeed.
+        Number of resamples, a whole number up to 1,000,000 (default 100); at least 10
+        must succeed, so a smaller ``nboot`` is an error.
     rstate
         Seed for the resampling (default 42), a whole number from -2147483647 to
         :math:`2^{53} - 1`.
@@ -33110,8 +33348,8 @@ def exprspplr(data: Any, y: Any, expo: Any, confs: Any, nboot: Any = 100,
     A list of class ``exprspplr`` with ``ate`` (the full-sample estimate), ``seana``
     (the estimator's standard error), ``seboot`` (the standard deviation of the
     replicates), ``cilobs`` and ``ciupbs`` (the 95% percentile interval), ``nboot``
-    (the number of successful resamples) and ``method`` (the estimator's method with
-    ``" + percentile bootstrap"``).
+    (the number of successful resamples) and ``method`` (the estimator's ``method``, or
+    ``"exposure-response"`` when it gives none, with ``" + percentile bootstrap"``).
 
     .. rdoc end
 
@@ -33333,10 +33571,10 @@ def freqtbl(data: Any, col: Any = None, maxlvl: Any = 25, sort: Any = True) -> A
 
     From the R help page:
 
-    Two percentage columns, because both questions get asked and conflating them is how
-    missingness gets hidden: ``pct`` is the share of ALL rows, ``pctvalid`` the share
-    of rows where the value is present. When a column is 40% missing those two differ
-    enormously, and only the second describes the values that are actually there.
+    There are two percentage columns: ``pct`` is the share of all rows, ``pctvalid``
+    the share of rows where the value is present. Mixing them up hides missingness.
+    When a column is 40% missing the two differ a lot, and only the second describes
+    the values that are there.
 
     With :math:`N` values in all, :math:`N_{NA}` of them missing, and :math:`n_v`
     occurrences of value :math:`v`,
@@ -33496,11 +33734,10 @@ def topcors(data: Any, n: Any = 10, mthd: Any = None, minabs: Any = 0) -> Any:
     Notes
     -----
 
-    Spearman is the default deliberately. Pearson measures LINEAR association only, so
-    it understates a relationship that is perfectly monotone but curved, and a single
-    outlier can manufacture or destroy it. On data you have not yet inspected -- which
-    is the situation this function is for -- the rank correlation is the safer question
-    to ask.
+    Spearman is the default. Pearson measures linear association only, so it
+    understates a relationship that is perfectly monotone but curved, and a single
+    outlier can manufacture or destroy it. On data not yet inspected, the case this
+    function is for, the rank correlation is the safer measure.
 
     Non-numeric columns are ignored. Each pair uses the rows where both values are
     present; a pair with fewer than three such rows, or with a constant column, has no
@@ -33572,9 +33809,9 @@ def drpempty(data: Any, which: Any = None, quiet: Any = False) -> Any:
     -----
 
     A constant column carries no information and breaks anything that scales by
-    variance, so it is worth removing -- but it is also a FINDING. A column that was
-    informative in an earlier release and is constant in a fresh one means the source
-    changed, so check that before deleting it and moving on.
+    variance, so it can go; it is also a finding. A column that was informative in an
+    earlier release and is constant in a fresh one means the source changed, so check
+    that before deleting it and moving on.
 
     ``drpempty()`` removes all-``NA`` columns first, then all-``NA`` rows among the
     remaining columns, and resets the row names. An empty string is a value, not
@@ -33650,9 +33887,9 @@ def drpconst(data: Any, naasval: Any = False, quiet: Any = False) -> Any:
     -----
 
     A constant column carries no information and breaks anything that scales by
-    variance, so it is worth removing -- but it is also a FINDING. A column that was
-    informative in an earlier release and is constant in a fresh one means the source
-    changed, so check that before deleting it and moving on.
+    variance, so it can go; it is also a finding. A column that was informative in an
+    earlier release and is constant in a fresh one means the source changed, so check
+    that before deleting it and moving on.
 
     ``drpempty()`` removes all-``NA`` columns first, then all-``NA`` rows among the
     remaining columns, and resets the row names. An empty string is a value, not
@@ -33747,9 +33984,9 @@ def clncolnms(data: Any, case: Any = None, sep: Any = "_", quiet: Any = False) -
     is unique.
 
     Record the mapping with the data. Cleaning names changes what a downstream script
-    must refer to, so an unrecorded cleaning is itself a reproducibility hazard -- the
-    returned object carries the original names in its ``"orignms"`` attribute for
-    exactly that.
+    must refer to, so an unrecorded cleaning is itself a reproducibility hazard; the
+    returned object carries the original names in its ``"orignms"`` attribute for that
+    reason.
 
     .. rdoc end
 
@@ -33798,11 +34035,10 @@ def mahaoutl(data: Any, alpha: Any = 0.001, robust: Any = True) -> Any:
     Notes
     -----
 
-    Ranks rows by how far they sit from the centre of the data ONCE THE CORRELATIONS
-    ARE ACCOUNTED FOR, which is what a per-column check cannot do: a row can be
-    unremarkable on every variable separately and still be impossible jointly -- a
-    person 1.5 m tall weighing 140 kg is inside both marginal ranges and outside the
-    cloud.
+    Ranks rows by how far they sit from the centre of the data once the correlations
+    are accounted for, which a per-column check cannot do: a row can be unremarkable on
+    every variable separately and still be impossible jointly. A person 1.5 m tall
+    weighing 140 kg is inside both marginal ranges and outside the cloud.
 
     With centre :math:`c` and scatter matrix :math:`S`, the squared distance of row
     :math:`x` is
@@ -33816,19 +34052,18 @@ def mahaoutl(data: Any, alpha: Any = 0.001, robust: Any = True) -> Any:
 
     ``robust = TRUE`` centres each column on its median and scales it by its MAD (the
     1.4826-scaled median absolute deviation; a column whose MAD is zero falls back to
-    its standard deviation), then takes :math:`S` as the sample covariance of the
-    standardised data. ``robust = FALSE`` uses the column means and the sample
-    covariance. The robust centre and scales resist outliers; the correlation shape in
-    :math:`S` is still a classical estimate, so this is not a high-breakdown estimator
-    such as the minimum covariance determinant. The choice matters more than it sounds:
-    outliers inflate the very covariance used to judge them, so with several of them
-    the classical distance hides exactly the rows it is meant to find (the masking
-    effect).
+    its standard deviation, and to 1 when that is zero too), then takes :math:`S` as
+    the sample covariance of the standardised data. ``robust = FALSE`` uses the column
+    means and the sample covariance. The robust centre and scales resist outliers; the
+    correlation shape in :math:`S` is still a classical estimate, so this is not a
+    high-breakdown estimator such as the minimum covariance determinant. Outliers
+    inflate the covariance used to judge them, so with several of them the classical
+    distance hides the rows it is meant to find (the masking effect).
 
     Exactly collinear columns are refused rather than repaired: the distance is
     undefined there, and flooring the covariance's eigenvalues to make it invertible
     would return numbers governed by the floor rather than by the data. Drop the
-    redundant column first -- ``topcors`` will identify it.
+    redundant column first; ``topcors`` finds it.
 
     Errors: ``data`` neither a data frame nor a matrix; no numeric columns; no more
     complete rows than columns; collinear columns (smallest eigenvalue of :math:`S` at
@@ -33898,12 +34133,11 @@ def missruns(data: Any, minrun: Any = 2) -> Any:
     Notes
     -----
 
-    Row order carries meaning in a table far more often than people allow for -- a time
-    series, an ordered export, a paginated download -- and a long unbroken run of
-    missingness means something different from the same count scattered about. A run
-    says an instrument was down, a page failed to fetch, or a period was never
-    collected; scattered gaps say individual records failed. The rate cannot
-    distinguish them.
+    Row order often carries meaning (a time series, an ordered export, a paginated
+    download), and a long unbroken run of missingness means something different from
+    the same count scattered about. A run says an instrument was down, a page failed to
+    fetch, or a period was never collected; scattered gaps say individual records
+    failed. The rate cannot distinguish them.
 
     Each column's missingness indicator ``is.na(x)`` is run-length encoded; every run
     of ``TRUE`` with length at least ``minrun`` is reported. Rows are taken in their
@@ -33949,9 +34183,8 @@ def missgrid(data: Any, height: Any = 20, width: Any = 12) -> Any:
     From the R help page:
 
     Rows are binned so the map fits ``height`` lines; a block is drawn at the shade its
-    missing proportion falls in. Seeing the table at once is the point: a diagonal
-    band, a block of rows, or a single ragged column are all instantly recognisable
-    shapes that a column of percentages is not.
+    missing proportion falls in. A diagonal band, a block of rows or a single ragged
+    column is plain on the map and hidden in a column of percentages.
 
     The :math:`n` rows are split at the cut points
     ``unique(round(seq(0, n, length.out = b + 1)))`` with :math:`b = \\min(\\mathrm{height}, n)`,
@@ -33962,12 +34195,10 @@ def missgrid(data: Any, height: Any = 20, width: Any = 12) -> Any:
     :math:`m = 0`; light (1) for a share :math:`m / k` in :math:`(0, 1/4]`, medium (2) in
     :math:`(1/4, 1/2]`, dark (3) in :math:`(1/2, 3/4]` and full (4) in :math:`(3/4, 1]`,
     as the legend line states. So a single missing cell in a block is always visible,
-    and a full block need not be all missing. (Before 0.1.0 the shade was
-    ``round(4 * m / k)``, and a block with at most one eighth of its cells missing was
-    drawn blank.) Where the console cannot show Unicode the shades are ``" .-+#"``.
-    Column names are written vertically above the map, cut to ``width`` characters. A
-    table with no rows prints ``"(no rows)"``. Errors: ``data`` not a data frame or
-    without columns; ``height`` not a positive whole number.
+    and a full block need not be all missing. Where the console cannot show Unicode the
+    shades are ``" .-+#"``. Column names are written vertically above the map, cut to
+    ``width`` characters. A table with no rows prints ``"(no rows)"``. Errors: ``data``
+    not a data frame or without columns; ``height`` not a positive whole number.
 
     .. rdoc end
 
@@ -34006,7 +34237,7 @@ def mcartst(data: Any, maxit: Any = 500, tol: Any = 1e-07) -> Any:
     entered the statistic), ``nvars`` (columns used), ``iterations`` (EM iterations),
     ``mu`` (named ML means), ``sigma`` (ML covariance matrix), and ``note`` (a caveat
     when the test is degenerate or a pattern was skipped, else ``NA``). With complete
-    data ``df`` is 0 and ``p_value`` is ``NA`` -- there is nothing to test.
+    data ``df`` is 0 and ``p_value`` is ``NA``: there is nothing to test.
 
     .. rdoc end
 
@@ -34016,11 +34247,11 @@ def mcartst(data: Any, maxit: Any = 500, tol: Any = 1e-07) -> Any:
     Notes
     -----
 
-    The assumption matters because it is what licenses the easy options. Dropping
-    incomplete rows is unbiased under MCAR and biased otherwise; mean imputation
-    understates variance under MCAR and distorts the centre as well otherwise. A small
-    p-value here says the easy options are not available. Run it on the numeric columns
-    of a table before deciding how to handle its missing values.
+    The easy options rest on it. Dropping incomplete rows is unbiased under MCAR and
+    biased otherwise; mean imputation understates variance under MCAR and distorts the
+    centre as well otherwise. A small p-value here says the easy options are not
+    available. Run it on the numeric columns of a table before deciding how to handle
+    its missing values.
 
     Rows are grouped by their pattern of missingness. If missingness is unrelated to
     the values, then each pattern's observed-variable means should agree with the
@@ -34036,18 +34267,17 @@ def mcartst(data: Any, maxit: Any = 500, tol: Any = 1e-07) -> Any:
     compared with a chi-square distribution on :math:`\\sum_j p_j - p` degrees of freedom
     (Little 1988).
 
-    The overall :math:`\\hat\\mu` and :math:`\\hat\\Sigma` are the MAXIMUM-LIKELIHOOD
-    estimates under multivariate normality WITH the missing data, obtained by
-    expectation-maximisation -- not the complete-case estimates, which would already
-    embed the bias the test is looking for.
+    The overall :math:`\\hat\\mu` and :math:`\\hat\\Sigma` are the maximum-likelihood
+    estimates under multivariate normality from all rows, incomplete ones included,
+    obtained by expectation-maximisation. The complete-case estimates would already
+    carry the bias the test looks for.
 
-    A large p-value is NOT evidence that the data are MCAR; it is a failure to detect a
+    A large p-value is not evidence that the data are MCAR, only a failure to detect a
     departure, and the test has little power on small samples or with many patterns.
     The test also assumes multivariate normality, so on markedly non-normal columns a
-    rejection may be telling you about the distribution rather than the missingness.
-    Neither this test nor any other can distinguish missing-at-random from
-    missing-NOT-at-random, because that distinction depends on the values that were
-    never observed.
+    rejection may reflect the distribution rather than the missingness. No test, this
+    one included, can distinguish missing at random from missing not at random, because
+    that distinction depends on the values that were never observed.
 
     Collinear or constant columns are refused rather than worked around: the likelihood
     is degenerate there, and the EM step's eigenvalue floor would otherwise return a
@@ -34118,11 +34348,11 @@ def misspat(data: Any, maxpat: Any = 20) -> Any:
 
     From the R help page:
 
-    The distinction decides what to do about the gaps. Two columns each 30% missing at
-    random need different handling from two columns 30% missing in THE SAME rows -- the
-    second is one structural gap (a join that failed, a form section nobody filled in)
-    and often means those rows should be dropped or modelled separately, while the
-    first does not. A per-column rate cannot tell the two apart; this can.
+    Two columns each 30% missing at random need different handling from two columns 30%
+    missing in the same rows. The second is one structural gap (a join that failed, a
+    form section nobody filled in) and often means those rows should be dropped or
+    modelled separately; the first does not. A per-column rate cannot tell the two
+    apart.
 
     Each row is coded as a string with one character per column, ``X`` where
     ``is.na()`` is true and ``.`` otherwise, and the codes are tabulated. Patterns are
@@ -34302,9 +34532,8 @@ def profcols(data: Any, qnts: Any = None) -> Any:
     Notes
     -----
 
-    Reporting the classical and robust centres side by side is the point: where they
-    disagree, the column has outliers or a heavy tail, and the mean is not describing
-    it. That is visible in one glance here and in no single number.
+    Where the classical and robust centres disagree, the column has outliers or a heavy
+    tail, and the mean does not describe it.
 
     A column is numeric when ``is.numeric()`` is ``TRUE``; every other column
     (character, factor, logical, ``Date``, ...) is treated as categorical, and ``top``
@@ -34379,9 +34608,9 @@ def dstntst(data: Any, grp: Any, est: Any, lower: Any, upper: Any, qual: Any = N
     Returns
     -------
     A list of class ``dstntst``: ``groups`` (the estimates used, with their standard
-    errors), ``pooled`` (the inverse-variance mean) and ``poose``, ``q``, ``df``,
-    ``p_value``, ``i2``, ``leftout`` (the rows not used) and ``conflvl``. ``print()``
-    shows it.
+    errors), ``pooled`` (the inverse-variance mean), ``poose`` (its standard error,
+    :math:`(\\sum_g w_g)^{-1/2}`), ``q``, ``df``, ``p_value``, ``i2``, ``leftout`` (the
+    rows not used) and ``conflvl``. ``print()`` shows it.
 
     .. rdoc end
 
@@ -34468,13 +34697,14 @@ def dstfit(x: Any, fams: Any = None, nboot: Any = 200, conflvl: Any = 0.95, seed
         Character vector of families (see Details), or ``NULL`` for every family the
         data allow.
     nboot
-        Whole number, default 200: bootstrap resamples (0 for none).
+        Whole number from 0 to 100,000, default 200: bootstrap resamples (0 for none).
     conflvl
         Number in (0, 1), default 0.95: the bootstrap and Hill interval level.
     seed
         Whole number, default 1: the seed of the bootstrap.
     k
-        Whole number or ``NULL``: the upper order statistics of the Hill estimate.
+        Whole number from 2 to :math:`n - 1` or ``NULL``: the upper order statistics of
+        the Hill estimate. ``NULL``, the default, takes :math:`\\lfloor\\sqrt n\\rfloor`.
 
     Returns
     -------
@@ -34514,11 +34744,12 @@ def dstfit(x: Any, fams: Any = None, nboot: Any = 200, conflvl: Any = 0.95, seed
     near the upper end of the search, :math:`e^{15}` (about 3.3e6).
 
     With ``fams = NULL`` every family the data allow is fitted: for whole numbers of 0 or
-    more the count families; otherwise the positive families for values above 0
-    (``exponential`` for values of 0 or more) and ``beta`` for values strictly between
-    0 and 1; and ``normal`` and ``t`` always. A family named in ``fams`` that the data
-    do not allow is refused. A fit that fails (the optimiser stops at a non-finite
-    likelihood) is a row with ``converged = FALSE`` and no statistics.
+    more the count families (``zip`` and ``zinb`` only when a value is 0); otherwise
+    the positive families for values above 0 (``exponential`` for values of 0 or more)
+    and ``beta`` for values strictly between 0 and 1; and ``normal`` and ``t`` always.
+    A family named in ``fams`` that the data do not allow is refused. A fit that fails
+    (the optimiser stops at a non-finite likelihood) is a row with ``converged = FALSE``
+    and no statistics.
 
     AIC is :math:`2p - 2\\ell` and BIC :math:`p \\log n - 2\\ell`, :math:`p` the parameters and
     :math:`\\ell` the maximised log-likelihood; the smaller, the better the trade of fit
@@ -34745,10 +34976,10 @@ def bbscal(X: Any, ndim: Any = 2, minscale: Any = 8) -> Any:
         A respondent-by-issue matrix of responses, ``NA`` for missing.
     ndim
         The number of dimensions (at most one fewer than the issues and than the scaled
-        respondents).
+        respondents). Default 2.
     minscale
         The fewest responses a respondent needs to be scaled (capped at the number of
-        issues).
+        issues). Default 8.
 
     Returns
     -------
@@ -34845,11 +35076,10 @@ def optcls(votes: Any, ndim: Any = 1, maxit: Any = 500, nstart: Any = 10, seed: 
 
     :math:`\\bar x_{Y_j}` the mean ideal point of the yea voters. A vote with no yea or
     no nay, or with a zero difference of means, keeps its normal (0 from the start); a
-    vote whose normal is 0 is left out of :math:`J_i` in the mean (before 0.1.0 it
-    counted in the divisor and pulled such legislators towards the origin: results
-    differ from 0.0.4), and a legislator with no such vote is put at the origin.
-    Exactly ``maxit`` sweeps are made: there is no convergence test. Each :math:`x_i`
-    is a mean of unit vectors, so :math:`\\lVert x_i \\rVert \\le 1`.
+    vote whose normal is 0 is left out of :math:`J_i` in the mean, and a legislator
+    with no such vote is put at the origin. Exactly ``maxit`` sweeps are made: there is
+    no convergence test. Each :math:`x_i` is a mean of unit vectors, so
+    :math:`\\lVert x_i \\rVert \\le 1`.
 
     **Classification errors.** For vote :math:`j`, with projections
     :math:`p_i = x_i^\\top n_j` of its voters sorted, every split between two distinct
@@ -35090,38 +35320,37 @@ def smacf(
     D
         A symmetric matrix of dissimilarities.
     ndim
-        The number of dimensions; ``ndim`` times the points scaled must be at most
-        67108864 (2^26).
+        The number of dimensions (default 2).
     maxit
-        The most steps.
+        The most steps (default 300).
     tol
-        The convergence tolerance on the change in stress.
+        The convergence tolerance on the change in stress (default 1e-6).
     w
         ``NULL`` for equal weights, or a matrix of weights.
     init
-        ``NULL`` for a random start (normal, from seed 42 as ``set.seed()`` takes it),
+        ``NULL`` for a random start (normal, from ``seed`` as ``set.seed()`` takes it),
         or a starting configuration.
     cons
         ``NULL``, or an n by q matrix :math:`E` of external variables: the
         configuration is restricted to :math:`X = E C` (confirmatory MDS).
     nstart
-        The number of starts; the lowest stress is kept.
+        The number of starts; the lowest stress is kept (default 1).
     p
         The Minkowski exponent, :math:`p \\ge 1` (2 is Euclidean, 1 city block, ``Inf``
-        the dominance metric).
+        the dominance metric). Default 2.
     seed
-        The seed of the random starts (as ``set.seed()`` takes it); with ``nstart = 1``,
-        ``p = 2`` and no ``cons`` the start is the normal one from seed 42 as before.
+        The seed of the random starts, as ``set.seed()`` takes it (default 42).
     smooth
         The number :math:`R` of distance-smoothing stages run before the fit (Groenen,
         Heiser and Meulman 1999); 0 (the default) for none, 20 as in their experiments.
     eps0
-        ``NULL`` or the first smoothing value :math:`\\varepsilon_0` (with ``smooth``).
+        ``NULL`` (the default: the rule above) or the first smoothing value
+        :math:`\\varepsilon_0` (with ``smooth``).
     upd
         ``"exact"``, ``"bound"`` (their eq. 22) or ``"auto"`` (eq. 22 when
-        :math:`n > 50`).
+        :math:`n > 50`). Default ``"exact"``.
     relax
-        ``TRUE`` to try the relaxed update :math:`2X^+ - Y`.
+        ``TRUE`` to try the relaxed update :math:`2X^+ - Y` (default ``FALSE``).
 
     Returns
     -------
@@ -35286,7 +35515,8 @@ def smacf(
 
     Groenen, P. J. F., Mathar, R. and Heiser, W. J. (1995). The majorization approach
     to multidimensional scaling for Minkowski distances. *Journal of Classification*,
-    12(1), 3-19.
+    12(1), 3-19. `https://doi.org/10.1007/bf01202265
+    <https://doi.org/10.1007/bf01202265>`__
 
     Groenen, P. J. F., Heiser, W. J. and Meulman, J. J. (1999). Global optimization in
     least-squares multidimensional scaling by distance smoothing. *Journal of
@@ -35362,8 +35592,7 @@ def nmdsf(D: Any, ndim: Any = 2, maxit: Any = 300, tol: Any = 1e-06) -> Any:
     The iteration stops when :math:`\\max |X^{(t+1)} - X^{(t)}| <` ``tol`` or after
     ``maxit`` steps; the configuration returned is :math:`X^{(t+1)}`, one step after
     the one whose stress is reported. ``conv`` is ``TRUE`` exactly when the criterion
-    stopped the iteration, also at step ``maxit`` (before 0.1.0 a stop at step
-    ``maxit`` counted as not converged).
+    stopped the iteration, also at step ``maxit``.
 
     **Ties.** Tied dissimilarities are neither free (Kruskal's primary approach) nor
     forced equal (the secondary approach): the monotone fit runs along the fixed order
@@ -35579,10 +35808,6 @@ def mlsmu(D: Any, ndim: Any = 2, maxit: Any = 200, tol: Any = 1e-06, nstart: Any
     thermometers to distances) and no standard errors. The solution is defined up to
     rotation and reflection. A respondent or stimulus with no observed cell, and a
     negative or infinite :math:`\\delta`, are refused. Each sweep is :math:`O(|O| d)`.
-    Before 0.1.0 the steps were gradient steps against row-centred dissimilarities
-    while the stress was measured against the raw ones, each set was centred on its own
-    (which moved the two clouds against each other), and any missing cell failed:
-    results differ from 0.0.4.
 
     **Assumptions.** Each respondent's dissimilarities are distances to the stimuli in
     one common space, observed with error of equal variance; the result is a local
@@ -35682,10 +35907,7 @@ def smunf(D: Any, ndim: Any = 2, maxit: Any = 300, tol: Any = 1e-06, type: Any =
     solution is a local minimum from one start and is defined up to rotation,
     reflection and translation. A respondent or stimulus with no observed cell, and a
     negative or infinite :math:`\\delta`, are refused. Each step is :math:`O(N^2 d)`
-    after one :math:`O(N^3)` pseudo-inverse. Before 0.1.0 the step multiplied by
-    :math:`\\mathrm{diag}(W\\mathbf{1})^{-1}` instead of :math:`V^{+}`, which is not a
-    SMACOF step and could increase the stress, and missing cells were refused: results
-    differ from 0.0.4.
+    after one :math:`O(N^3)` pseudo-inverse.
 
     **Assumptions.** Those of ``mlsmu()``: distances in one common space with errors of
     equal variance; a local minimum from one start.
@@ -35844,7 +36066,7 @@ def nomutl(x: Any, zy: Any, zn: Any, beta: Any = 15, w: Any = None) -> Any:
     zn
         The nay outcomes (votes by dimensions).
     beta
-        The signal-to-noise ratio.
+        The signal-to-noise ratio (default 15).
     w
         ``NULL`` for weights of 1, or one weight per dimension.
 
@@ -35971,7 +36193,7 @@ def nomll(votes: Any, x: Any, zy: Any, zn: Any, beta: Any = 15, w: Any = None) -
     zn
         The nay outcomes (votes by dimensions).
     beta
-        The signal-to-noise ratio.
+        The signal-to-noise ratio (default 15).
     w
         ``NULL`` for weights of 1, or one weight per dimension.
 
@@ -36057,7 +36279,8 @@ def procrs(X: Any, target: Any) -> Any:
     **References**
 
     Gower, J. C. and Dijksterhuis, G. B. (2004). *Procrustes Problems*. Oxford
-    University Press.
+    University Press. `https://doi.org/10.1093/acprof:oso/9780198510581.001.0001
+    <https://doi.org/10.1093/acprof:oso/9780198510581.001.0001>`__
 
     .. rdoc end
 
@@ -36215,10 +36438,9 @@ def ordocl(Y: Any, ndim: Any = 2, maxit: Any = 500) -> Any:
     Y
         A respondent-by-item matrix of ordinal responses, ``NA`` for missing.
     ndim
-        The number of dimensions; ``ndim`` times the points scaled must be at most
-        67108864 (2^26).
+        The number of dimensions (default 2).
     maxit
-        The most sweeps.
+        The most sweeps (default 500).
 
     Returns
     -------
@@ -36317,9 +36539,6 @@ def anchv(y: Any, V: Any, ncat: Any = 5) -> Any:
     **What is not done.** No allocation of interval values to scalar ones (omission,
     uniform, censored ordered probit or minimum entropy, Wand, King and Lau 2011,
     section 2) and no parametric model (the compound hierarchical ordered probit).
-    Before 0.1.0 this function sorted each respondent's ratings into thresholds and
-    counted those at or below the self-rating, which is not :math:`C`: results differ
-    from 0.0.4 (the components ``thresh`` and ``dif`` are gone).
 
     **Notation.** As above: respondents :math:`i`, self-rating :math:`y_i`, vignette
     ratings :math:`z_{ij}`, :math:`J` vignettes.
@@ -36433,9 +36652,7 @@ def indscl(D: Any, ndim: Any = 2, maxit: Any = 300, tol: Any = 1e-06) -> Any:
     ``smacof::smacofIndDiff()``, so the two give different solutions. A local minimum
     may be found. The matrices must be symmetric, finite and of one size; mean scalar
     products with fewer than ``ndim`` positive eigenvalues, or a step that meets a
-    singular system, are refused. Each sweep is :math:`O(K n^2 d)`. Before 0.1.0 the
-    function used a heuristic that mixed weights on distances and on squared
-    coordinates and could diverge: results differ from 0.0.4.
+    singular system, are refused. Each sweep is :math:`O(K n^2 d)`.
 
     **Notation.** Subjects :math:`k`, stimuli :math:`i`, the double-centred matrices
     :math:`B_k`, the group space :math:`X` and the subject weights :math:`w_k`, as in
@@ -36544,7 +36761,7 @@ def cutlns(normals: Any, cuts: Any, xlim: Any = (-1, 1)) -> Any:
     cuts
         Each vote's cutpoint :math:`c`.
     xlim
-        The horizontal range.
+        The horizontal range (default ``c(-1, 1)``).
 
     Returns
     -------
@@ -36598,10 +36815,9 @@ def dwnom(votes: Any, ndim: Any = 2, maxit: Any = 100) -> Any:
     votes
         A legislator-by-vote matrix: 1 yea, 0 nay, ``NA`` absent.
     ndim
-        The number of dimensions; ``ndim`` times the points scaled must be at most
-        67108864 (2^26).
+        The number of dimensions (default 2).
     maxit
-        The sweeps.
+        The sweeps (default 100).
 
     Returns
     -------
@@ -36665,9 +36881,9 @@ def nombt(votes: Any, x: Any, normals: Any, cuts: Any, nboot: Any = 100, seed: A
     cuts
         Fitted cutpoints, one per vote.
     nboot
-        The bootstrap replicates.
+        The bootstrap replicates (default 100).
     seed
-        The seed of the random draws.
+        The seed of the random draws (default 42).
 
     Returns
     -------
@@ -36736,20 +36952,21 @@ def irtem(
         A legislator-by-vote matrix: 1 yea, 0 nay, ``NA`` absent.
     ndim
         The number of dimensions; ``ndim`` times the points scaled must be at most
-        67108864 (2^26).
+        67108864 (2^26). Default 1.
     maxit
-        The most iterations, for ``irtem()``.
+        The most iterations, for ``irtem()`` (default 500).
     tol
-        The convergence threshold.
+        The convergence threshold (default 1e-6).
     xprior
-        The prior mean and variance of the ideal points.
+        The prior mean and variance of the ideal points (default ``c(0, 1)``).
     bprior
-        The prior mean and variance of the intercepts and slopes.
+        The prior mean and variance of the intercepts and slopes (default ``c(0, 25)``).
     start
-        ``NULL``, or a list of the starting intercepts, slopes and ideal points.
+        ``NULL`` (the default: the start described above), or a list of the starting
+        intercepts, slopes and ideal points.
     conv
         ``"cor"`` (1 minus the smallest correlation of old and new values, column by
-        column) or ``"abs"`` (the largest absolute change).
+        column) or ``"abs"`` (the largest absolute change). Default ``"cor"``.
 
     Returns
     -------
@@ -36872,7 +37089,8 @@ def scboot(Z: Any, method: Any = 'am', nboot: Any = 200, seed: Any = 42, align: 
     ``minscale = 8`` on the resampled matrix (``"blackbox"``) or on its transpose
     (``"blackbox_t"``).
 
-    **Summaries.** For each position :math:`j`,
+    **Summaries.** For each position :math:`j`, over the replicates (aligned as above
+    unless ``align = FALSE``),
 
     .. math::
 
@@ -36882,14 +37100,13 @@ def scboot(Z: Any, method: Any = 'am', nboot: Any = 200, seed: Any = 42, align: 
     :math:`\\hat\\theta^*_{bj}` (the percentile interval; no bias correction or
     acceleration). The bootstrap treats respondents as independent and identically
     distributed and is valid to the extent that the scaling is a smooth function of
-    their empirical distribution. The estimate on the full data is not returned
-    (compute it with ``amscal()`` or ``bbscal()``); ``mean - estimate`` estimates the
-    bias. A replicate on which the scaling fails stops the whole call. The replicates
-    are not aligned: a Basic Space dimension whose sign flips between replicates
-    inflates ``se``. ``nboot = 1`` gives ``se`` ``NaN``.
+    their empirical distribution. The estimate on the full data is ``est``;
+    ``mean - est`` estimates the bias. A replicate on which the scaling fails stops the
+    whole call. With ``align = FALSE`` the replicates are not aligned, and a Basic Space
+    dimension whose sign flips between replicates inflates ``se``.
 
-    **Notation, algorithm and assumptions.** As in the paragraphs above; the key
-    assumption is that respondents are independent and identically distributed.
+    **Notation, algorithm and assumptions.** As in the paragraphs above; the assumption
+    is that respondents are independent and identically distributed.
 
     **References**
 
@@ -36932,9 +37149,9 @@ def wrdfsh(dtm: Any, maxit: Any = 100, tol: Any = 1e-06) -> Any:
     dtm
         A document-by-term matrix of counts.
     maxit
-        The most sweeps.
+        The most sweeps (default 100).
     tol
-        The convergence tolerance.
+        The convergence tolerance (default 1e-6).
 
     Returns
     -------
@@ -36994,13 +37211,14 @@ def bamscl(Z: Any, nsamp: Any = 1000, burn: Any = 200, polarity: Any = 1, seed: 
         A respondent-by-stimulus matrix of placements, ``NA`` for missing.
     nsamp
         The draws kept; ``nsamp`` times the values kept per draw must be at most
-        67108864 (2^26).
+        67108864 (2^26). Default 1000.
     burn
         The sweeps discarded first; ``burn`` plus ``nsamp`` must be at most 2147483647.
+        Default 200.
     polarity
-        The column of the stimulus placed on the left.
+        The column of the stimulus placed on the left (default 1).
     seed
-        The seed of the random draws.
+        The seed of the random draws (default 42).
 
     Returns
     -------
@@ -37073,17 +37291,17 @@ def bmdsf(
     D
         A square matrix of dissimilarities.
     ndim
-        The number of dimensions; ``ndim`` times the points scaled must be at most
-        67108864 (2^26).
+        The number of dimensions (default 2).
     nsamp
         The draws kept; ``nsamp`` times the values kept per draw must be at most
-        67108864 (2^26).
+        67108864 (2^26). Default 1000.
     burn
         The sweeps discarded first; ``burn`` plus ``nsamp`` must be at most 2147483647.
+        Default 200.
     sigma
-        The starting :math:`\\sigma = \\tau^{-1/2}`.
+        The starting :math:`\\sigma = \\tau^{-1/2}` (default 1).
     seed
-        The seed of the random draws.
+        The seed of the random draws (default 42).
 
     Returns
     -------
@@ -37150,15 +37368,15 @@ def bunfld(D: Any, ndim: Any = 2, nsamp: Any = 1000, burn: Any = 200, seed: Any 
     D
         A respondent-by-stimulus matrix of dissimilarities, ``NA`` for missing.
     ndim
-        The number of dimensions; ``ndim`` times the points scaled must be at most
-        67108864 (2^26).
+        The number of dimensions (default 2).
     nsamp
         The draws kept; ``nsamp`` times the values kept per draw must be at most
-        67108864 (2^26).
+        67108864 (2^26). Default 1000.
     burn
         The sweeps discarded first; ``burn`` plus ``nsamp`` must be at most 2147483647.
+        Default 200.
     seed
-        The seed of the random draws.
+        The seed of the random draws (default 42).
 
     Returns
     -------
@@ -37230,20 +37448,22 @@ def cjrirt(
         A legislator-by-vote matrix: 1 yea, 0 nay, ``NA`` absent.
     ndim
         The number of dimensions; ``ndim`` times the points scaled must be at most
-        67108864 (2^26).
+        67108864 (2^26). Default 1.
     nsamp
         The draws kept; ``nsamp`` times the values kept per draw must be at most
-        67108864 (2^26).
+        67108864 (2^26). Default 1000.
     burn
         The sweeps discarded first; ``burn`` plus ``nsamp`` must be at most 2147483647.
+        Default 200.
     bvar
-        The prior variance :math:`v` of the vote parameters.
+        The prior variance :math:`v` of the vote parameters (default 25).
     start
-        ``NULL``, or starting ideal points.
+        ``NULL`` (the default) to start from the posterior mode of ``irtem()`` with its
+        default settings, or starting ideal points (legislators by dimensions).
     seed
-        The Philox key, a whole number from 0.
+        The Philox key, a whole number from 0 (default 0).
     chains
-        Whether to return the draws as well.
+        Whether to return the draws as well (default ``TRUE``).
 
     Returns
     -------
@@ -37342,26 +37562,26 @@ def anomin(
         A legislator-by-vote matrix: 1 yea, 0 nay, ``NA`` absent.
     ndim
         The number of dimensions; ``ndim`` times the points scaled must be at most
-        67108864 (2^26).
+        67108864 (2^26). Default 1.
     nsamp
         The draws kept; ``nsamp`` times the values kept per draw must be at most
-        67108864 (2^26).
+        67108864 (2^26). Default 500.
     burn
         The sweeps discarded first; ``burn`` plus ``nsamp`` times ``thin`` must be at
-        most 2147483647.
+        most 2147483647 (default 100).
     seed
-        The seed of the random draws.
+        The seed of the random draws (default 42).
     thin
-        Keep every ``thin``-th sweep after ``burn``.
+        Keep every ``thin``-th sweep after ``burn`` (default 1).
     lop
-        The smallest minority share of a kept roll call.
+        The smallest minority share of a kept roll call (default 0.025).
     minvotes
-        The fewest kept roll calls of a kept legislator.
+        The fewest kept roll calls of a kept legislator (default 20).
     polarity
         The row of the legislator placed on the positive side of each dimension
-        (recycled).
+        (recycled). Default 1.
     fixalpha
-        Whether to fix :math:`\\alpha = 1`.
+        Whether to fix :math:`\\alpha = 1` (default ``FALSE``).
 
     Returns
     -------
@@ -37456,16 +37676,18 @@ def ordirt(
         ``NA`` for missing.
     ndim
         The number of dimensions; ``ndim`` times the points scaled must be at most
-        67108864 (2^26).
+        67108864 (2^26). Default 1.
     nsamp
         The draws kept; ``nsamp`` times the values kept per draw must be at most
-        67108864 (2^26).
+        67108864 (2^26). Default 500.
     burn
         The sweeps discarded first; ``burn`` plus ``nsamp`` must be at most 2147483647.
+        Default 100.
     seed
-        The seed of the random draws.
+        The seed of the random draws (default 42).
     lprec
         The prior precision :math:`L_0` of the loadings and intercepts (0, flat).
+        Default 0.
 
     Returns
     -------
@@ -37556,34 +37778,34 @@ def dynirt(
         The period (term) of each vote, one per column.
     nsamp
         The draws kept; ``nsamp`` times the values kept per draw must be at most
-        67108864 (2^26).
+        67108864 (2^26). Default 500.
     burn
         The sweeps discarded first; ``burn`` plus ``nsamp`` times ``thin`` must be at
-        most 2147483647.
+        most 2147483647 (default 100).
     seed
-        The seed of the random draws.
+        The seed of the random draws (default 42).
     thin
-        Keep every ``thin``-th sweep.
+        Keep every ``thin``-th sweep (default 1).
     tau2
-        The evolution variance (its start when estimated).
+        The evolution variance (its start when estimated). Default 1.
     c0
         The inverse-gamma prior of :math:`\\tau^2`, held at ``tau2`` unless both are
-        positive.
+        positive (default -1 each).
     d0
         The inverse-gamma prior of :math:`\\tau^2`, held at ``tau2`` unless both are
-        positive.
+        positive (default -1 each).
     e0
-        The prior mean and variance of the first ideal point.
+        The prior mean and variance of the first ideal point (defaults 0 and 1).
     E0
-        The prior mean and variance of the first ideal point.
+        The prior mean and variance of the first ideal point (defaults 0 and 1).
     a0
-        The prior mean and precision of :math:`\\alpha`.
+        The prior mean and precision of :math:`\\alpha` (defaults 0 and 0.1).
     A0
-        The prior mean and precision of :math:`\\alpha`.
+        The prior mean and precision of :math:`\\alpha` (defaults 0 and 0.1).
     b0
-        The prior mean and precision of :math:`\\beta`.
+        The prior mean and precision of :math:`\\beta` (defaults 0 and 0.1).
     B0
-        The prior mean and precision of :math:`\\beta`.
+        The prior mean and precision of :math:`\\beta` (defaults 0 and 0.1).
     anchor
         ``NULL`` (the largest first principal component score) or the row kept on the
         positive side.
@@ -37669,7 +37891,7 @@ def arimfc(y: Any, h: Any = 12) -> Any:
     y
         The counts, in time order, 24 at least.
     h
-        The periods to forecast, at most 67108864 (2^26).
+        The periods to forecast, at most 67108864 (2^26). Default 12.
 
     Returns
     -------
@@ -37737,11 +37959,12 @@ def sarfc(y: Any, h: Any = 12, order: Any = (1, 1, 1), seasonal: Any = (0, 1, 1,
     y
         The counts, in time order, 36 at least.
     h
-        The values held out.
+        The values held out (default 12).
     order
-        :math:`(p, d, q)`.
+        :math:`(p, d, q)` (default ``c(1, 1, 1)``).
     seasonal
-        :math:`(P, D, Q, s)`, :math:`s` the period (12 for months).
+        :math:`(P, D, Q, s)`, :math:`s` the period (12 for months). Default
+        ``c(0, 1, 1, 12)``.
 
     Returns
     -------
@@ -37878,13 +38101,13 @@ def ousim(y: Any, npath: Any = 100, days: Any = 365, dt: Any = 1, seed: Any = 42
     y
         The counts, in time order, three at least.
     npath
-        The paths.
+        The paths (default 100).
     days
-        The horizon, in the time unit of ``y``.
+        The horizon, in the time unit of ``y`` (default 365).
     dt
-        The step.
+        The step (default 1).
     seed
-        The seed of the random draws.
+        The seed of the random draws (default 42).
 
     Returns
     -------
@@ -37951,9 +38174,9 @@ def fpdens(y: Any, ngrid: Any = 64, nstep: Any = 200) -> Any:
     y
         The counts, in time order, three at least.
     ngrid
-        The grid points, at most 67108864 (2^26).
+        The grid points, at most 67108864 (2^26). Default 64.
     nstep
-        The steps.
+        The steps (default 200).
 
     Returns
     -------
@@ -38016,7 +38239,7 @@ def lvfit(y: Any, year: Any = None) -> Any:
     y
         The yearly counts (counts below 1 count as 1), five at least.
     year
-        ``NULL`` or the year of each count.
+        ``NULL`` (default; the years are numbered 1, 2, ...) or the year of each count.
 
     Returns
     -------
@@ -38085,8 +38308,8 @@ def ppmlfe(data: Any, y: Any, x: Any, fe: Any, expo: Any = None, clus: Any = Non
         ``c("area", "day")``, or ``c("area", "day", "hour")`` for a third set: each is
         absorbed (see the alternating projections above).
     expo
-        ``NULL`` or the name of a column of positive exposures (population): its
-        logarithm is the offset.
+        ``NULL`` (no offset) or the name of a column of positive exposures
+        (population): its logarithm is the offset.
     clus
         ``NULL`` (the fixed effects: the first, or both for ``se = "twoway"``) or the
         names of one or two cluster columns.
@@ -38100,19 +38323,21 @@ def ppmlfe(data: Any, y: Any, x: Any, fe: Any, expo: Any = None, clus: Any = Non
     lag
         ``NULL`` (the rule above) or the Newey-West lag in days.
     nboot
-        The bootstrap draws (at least 2) and ``NULL`` or a whole number for R's
-        generator, for ``se = "boot"``.
+        The bootstrap draws (at least 2) and ``NULL`` (the generator as it stands) or a
+        whole number set for the draws, with the generator's state put back afterwards,
+        for ``se = "boot"``.
     seed
-        The bootstrap draws (at least 2) and ``NULL`` or a whole number for R's
-        generator, for ``se = "boot"``.
+        The bootstrap draws (at least 2) and ``NULL`` (the generator as it stands) or a
+        whole number set for the draws, with the generator's state put back afterwards,
+        for ``se = "boot"``.
     sep
         ``"fe"``, ``"sst"`` or ``"none"``: see Separation.
     level
-        The confidence level of the intervals.
+        The confidence level of the intervals. Default ``0.95``.
     tol
-        The convergence tolerance of the demeaning.
+        The convergence tolerance of the demeaning. Default ``1e-12``.
     maxit
-        The most iterations of the fit.
+        The most iterations of the fit. Default ``100``.
     twc
         The two-way factors, ``"min"`` or ``"each"``, and ``"none"`` or ``"eig"``: see
         Two-way clustering.
@@ -38174,10 +38399,9 @@ def ppmlfe(data: Any, y: Any, x: Any, fe: Any, expo: Any = None, clus: Any = Non
     The fit is iteratively reweighted least squares in which each step demeans the
     working response and the regressors by the fixed effects (alternating projections,
     until the group means left are below ``tol`` of each column's largest value; with
-    three or more sets each sweep takes every set in turn, and one or two sets are done
-    exactly as before), starting from ``mu = (y + mean(y)) / 2``, until the relative change
-    of the deviance is below 1e-10. A regressor that does not vary within the fixed
-    effects is refused.
+    three or more sets each sweep takes every set in turn), starting from
+    ``mu = (y + mean(y)) / 2``, until the relative change of the deviance is below 1e-10. A
+    regressor that does not vary within the fixed effects is refused.
 
     Separation (``sep``). The Poisson estimates may not exist: the likelihood can rise
     without end as a coefficient goes to infinity. Santos Silva and Tenreyro (2010, p. 311) show that this happens when regressors are perfectly collinear on the rows
@@ -38203,9 +38427,9 @@ def ppmlfe(data: Any, y: Any, x: Any, fe: Any, expo: Any = None, clus: Any = Non
     The mechanism. Laboratory and field studies in psychology report that polluted air
     raises anxiety and unethical behaviour (Lu et al. 2018), summarised in a
     meta-analysis (Lu et al. 2020); a commentary with new studies argued that the
-    effect is limited in generality (Heck et al. 2020). These are experiments and a
-    meta-analysis, not estimators: they motivate the designs here and are cited as
-    their mechanism literature and its critique.
+    effect is limited in generality (Heck et al. 2020). These experiments and the
+    meta-analysis supply no estimator; they are cited for the mechanism that motivates
+    the designs here, and for its critique.
 
     Standard errors (``se``), all from the rows' scores ``s_i`` at the final fit and
     the bread ``(X'WX)^-1`` of the demeaned regressors ``X``: ``"cluster"`` (the
@@ -38222,21 +38446,21 @@ def ppmlfe(data: Any, y: Any, x: Any, fe: Any, expo: Any = None, clus: Any = Non
     ``s1 = 2 sum_j j sigma_j``, ``s0 = sigma_0 + 2 sum_j sigma_j`` over ``j = 1..n``,
     ``n = floor(4 (T / 100)^(2/9))``, ``T`` the most days of a unit and ``sigma_j`` the sum
     of the products of the rows' scores (summed over the coefficients) of one unit
-    ``j`` days apart (the earlier default here, ``floor(4 (T / 100)^(2/9))``, is their
-    lag-selection parameter ``n``, not the lag); the appendix of Herrnstadt and others
-    2021); ``"boot"`` (a cluster bootstrap over the first ``clus`` column, ``nboot``
-    draws from R's generator, each refitting the model); ``"quasi"`` (the quasi-Poisson
-    variance, the model-based ``(X'WX)^-1`` times the dispersion ``psi``, Pearson's
-    chi-squared over the residual degrees of freedom ``n - K`` with ``K`` the
-    coefficients and the effects' levels less one each and the intercept, as Armstrong,
-    Gasparrini and Tobias (2014, p. 4) estimate the overdispersion of a case-crossover
-    count, returned as ``psi``; not robust to correlation, and ``ssc`` does not apply).
-    The small-sample factor ``ssc``: ``"G"`` (the default) ``G / (G - 1)`` with ``G`` the
-    (smaller) number of clusters, or ``n / (n - 1)`` for ``"hc1"`` and ``"nw"``; ``"nk"``
-    that times ``(n - 1) / (n - K)``, ``K`` the coefficients, an intercept and the levels
-    less one of each fixed effect not nested in a cluster (fixest's default for
-    clustered errors); ``"none"`` no factor. ``"cluster"`` with ``"G"`` equals
-    ``fixest::fepois()`` with ``ssc(K.adj = FALSE, G.adj =`` ``TRUE, G.df = "min")``.
+    ``j`` days apart (``n`` is their lag-selection parameter, not the lag); the
+    appendix of Herrnstadt and others 2021); ``"boot"`` (a cluster bootstrap over the
+    first ``clus`` column, ``nboot`` draws from R's generator, each refitting the
+    model); ``"quasi"`` (the quasi-Poisson variance, the model-based ``(X'WX)^-1``
+    times the dispersion ``psi``, Pearson's chi-squared over the residual degrees of
+    freedom ``n - K`` with ``K`` the coefficients and the effects' levels less one each
+    and the intercept, as Armstrong, Gasparrini and Tobias (2014, p. 4) estimate the
+    overdispersion of a case-crossover count, returned as ``psi``; not robust to
+    correlation, and ``ssc`` does not apply). The small-sample factor ``ssc``: ``"G"``
+    (the default) ``G / (G - 1)`` with ``G`` the (smaller) number of clusters, or
+    ``n / (n - 1)`` for ``"hc1"`` and ``"nw"``; ``"nk"`` that times ``(n - 1) / (n - K)``, ``K``
+    the coefficients, an intercept and the levels less one of each fixed effect not
+    nested in a cluster (fixest's default for clustered errors); ``"none"`` no factor.
+    ``"cluster"`` with ``"G"`` equals ``fixest::fepois()`` with
+    ``ssc(K.adj = FALSE, G.adj =`` ``TRUE, G.df = "min")``.
 
     Two-way clustering (``twc``, ``psd``), as Cameron, Gelbach and Miller (2011, p. 241) give it: ``twc = "min"`` (the default, their second method and fixest's) puts
     the one factor of ``G = min(G, H)`` on all three components; ``"each"`` (their first,
@@ -38370,29 +38594,41 @@ def ivfe(data: Any, y: Any, endo: Any = None, inst: Any = None, x: Any = None, f
         ``NULL`` or the names of the exogenous controls. For ``print()`` and
         ``plot()``, an object of class ``ivfe``.
     fe
-        As in ``ppmlfe()``.
+        As in ``ppmlfe()``, except that ``se`` takes ``"dk"`` (above) in place of
+        ``"quasi"``.
     clus
-        As in ``ppmlfe()``.
+        As in ``ppmlfe()``, except that ``se`` takes ``"dk"`` (above) in place of
+        ``"quasi"``.
     se
-        As in ``ppmlfe()``.
+        As in ``ppmlfe()``, except that ``se`` takes ``"dk"`` (above) in place of
+        ``"quasi"``.
     ssc
-        As in ``ppmlfe()``.
+        As in ``ppmlfe()``, except that ``se`` takes ``"dk"`` (above) in place of
+        ``"quasi"``.
     time
-        As in ``ppmlfe()``.
+        As in ``ppmlfe()``, except that ``se`` takes ``"dk"`` (above) in place of
+        ``"quasi"``.
     lag
-        As in ``ppmlfe()``.
+        As in ``ppmlfe()``, except that ``se`` takes ``"dk"`` (above) in place of
+        ``"quasi"``.
     nboot
-        As in ``ppmlfe()``.
+        As in ``ppmlfe()``, except that ``se`` takes ``"dk"`` (above) in place of
+        ``"quasi"``.
     seed
-        As in ``ppmlfe()``.
+        As in ``ppmlfe()``, except that ``se`` takes ``"dk"`` (above) in place of
+        ``"quasi"``.
     level
-        As in ``ppmlfe()``.
+        As in ``ppmlfe()``, except that ``se`` takes ``"dk"`` (above) in place of
+        ``"quasi"``.
     tol
-        As in ``ppmlfe()``.
+        As in ``ppmlfe()``, except that ``se`` takes ``"dk"`` (above) in place of
+        ``"quasi"``.
     twc
-        As in ``ppmlfe()``.
+        As in ``ppmlfe()``, except that ``se`` takes ``"dk"`` (above) in place of
+        ``"quasi"``.
     psd
-        As in ``ppmlfe()``.
+        As in ``ppmlfe()``, except that ``se`` takes ``"dk"`` (above) in place of
+        ``"quasi"``.
 
     Returns
     -------
@@ -38404,8 +38640,8 @@ def ivfe(data: Any, y: Any, endo: Any = None, inst: Any = None, x: Any = None, f
     ``NULL``); ``fstab``, the first-stage coefficient of each excluded instrument
     (``endo``, ``inst``, ``est``, ``se``, and ``rel``, ``est`` over the mean of the
     endogenous column; ``NULL`` without ``endo``); ``vcov``; ``n``; ``ncl``; ``se``,
-    ``ssc``, ``lag``; ``rss``; ``draws`` for the bootstrap; ``fe``, ``clus`` and
-    ``level``. ``summary()`` returns ``coef``.
+    ``ssc``, ``lag``; ``rss``, the sum of squared structural residuals; ``draws`` for
+    the bootstrap; ``fe``, ``clus`` and ``level``. ``summary()`` returns ``coef``.
 
     .. rdoc end
 
@@ -38415,15 +38651,14 @@ def ivfe(data: Any, y: Any, endo: Any = None, inst: Any = None, x: Any = None, f
     Notes
     -----
 
-    What an instrument must satisfy, in plain words. Relevance: it moves the exposure,
-    after the fixed effects and controls. Exclusion: it changes the outcome only
-    through the exposure. Wind direction moves pollution, but if it also moves where
-    people are (a wind off a lake on a warm day) the exclusion fails; no statistic can
-    show that it holds. With effects that differ between places, two-stage least
-    squares estimates a weighted average of them over the places and days the
-    instrument moves, and only if the instrument pushes the exposure the same way
-    everywhere (monotonicity; Bondy, Roth and Sager let wind act differently by region
-    for that reason: see ``windiv()``).
+    What an instrument must satisfy. Relevance: it moves the exposure, after the fixed
+    effects and controls. Exclusion: it changes the outcome only through the exposure.
+    Wind direction moves pollution, but if it also moves where people are (a wind off a
+    lake on a warm day) the exclusion fails; no statistic can show that it holds. With
+    effects that differ between places, two-stage least squares estimates a weighted
+    average of them over the places and days the instrument moves, and only if the
+    instrument pushes the exposure the same way everywhere (monotonicity; Bondy, Roth
+    and Sager let wind act differently by region for that reason: see ``windiv()``).
 
     First-stage strength, in ``first``: ``wald``, the robust Wald statistic of the
     excluded instruments divided by their number (the "F-test" Bondy, Roth and Sager
@@ -38591,6 +38826,7 @@ def ivfe(data: Any, y: Any, endo: Any = None, inst: Any = None, x: Any = None, f
 
     Singh, T. P. and Visaria, S. (2021). Up in the air: air pollution and crime.
     Evidence from India. Working paper, Hong Kong University of Science and Technology.
+    `https://doi.org/10.31235/osf.io/hs4xj <https://doi.org/10.31235/osf.io/hs4xj>`__
 
     Wesselbaum, D. (2022). Violent crimes and homicide in New York City: the role of
     weather and pollution. *Journal of Forensic and Legal Medicine*, 91, 102430.
@@ -38598,7 +38834,9 @@ def ivfe(data: Any, y: Any, endo: Any = None, inst: Any = None, x: Any = None, f
     <https://doi.org/10.1016/j.jflm.2022.102430>`__
 
     Bao, J. and Da, Y. (2026). Wildfire smoke and crime: evidence from California.
-    Working paper, Renmin University of China.
+    Selected paper, 2026 AAEA Annual Meeting, Kansas City, MO.
+    `https://doi.org/10.22004/ag.econ.404441
+    <https://doi.org/10.22004/ag.econ.404441>`__
 
     Driscoll, J. and Kraay, A. (1998). Consistent covariance matrix estimation with
     spatially dependent panel data. *Review of Economics and Statistics*, 80(4),
@@ -38674,7 +38912,8 @@ def ppmlcf(data: Any, y: Any, endo: Any, inst: Any, x: Any = None, fe: Any = Non
     nboot
         The number of bootstrap draws, at least 2.
     seed
-        ``NULL`` (the generator's current state) or one whole number.
+        ``NULL`` (the generator's current state) or one whole number, set for the
+        draws, with the generator's state put back afterwards.
     level
         As in ``ppmlfe()``.
     tol
@@ -38690,9 +38929,10 @@ def ppmlcf(data: Any, y: Any, endo: Any, inst: Any, x: Any = None, fe: Any = Non
     An object of class ``ppmlcf``, a list: ``coef`` (as in ``ppmlfe()``, the endogenous
     columns, the controls, then for ``"cf"`` the residual terms ``"vhat:<endo>"``);
     ``first`` (as in ``ivfe()``); ``draws``, the bootstrap estimates (one row per draw;
-    ``NULL`` for ``"naive"``); ``nfail``; ``n``; ``nsep``; ``ncl``; ``nboot``; ``how``,
-    ``se``; ``fe``, ``clus`` and ``level``; with ``family = "nb"``, ``family`` and
-    ``theta``. ``summary()`` returns ``coef``.
+    ``NULL`` for ``"naive"``); ``nfail``, the draws that could not be fitted; ``n``;
+    ``nsep``; ``ncl``; ``nboot`` (0 for ``"naive"``); ``how``, ``se``; ``fe``, ``clus``
+    and ``level``; with ``family = "nb"``, ``family`` and ``theta``. ``summary()``
+    returns ``coef``.
 
     .. rdoc end
 
@@ -38891,14 +39131,14 @@ def windiv(dir: Any, width: Any = 90, start: Any = 0, area: Any = None, base: An
         out of a group's average).
     width
         The width of a sector in degrees; it must divide 360 into at most 67108864
-        (2^26) sectors.
+        (2^26) sectors. Default ``90``.
     start
-        Where the first sector begins, in degrees.
+        Where the first sector begins, in degrees. Default ``0``.
     area
         ``NULL`` or the area of each direction (labels; constant within a ``by``
         group): one set of indicators per area, in sorted order of the labels.
     base
-        The sector left out, counted from 1.
+        The sector left out, counted from 1. Default ``1``.
     sect
         ``NULL``, or two numbers ``c(from, to)`` in degrees: then one indicator, 1 when
         the wind blows from between ``from`` (included) and ``to`` (excluded), going
@@ -38910,9 +39150,11 @@ def windiv(dir: Any, width: Any = 90, start: Any = 0, area: Any = None, base: An
     avg
         ``"vector"``, ``"mode"`` or ``"mean"``: how a group's directions become one.
     share
-        ``TRUE`` for the shares of each group's directions in each sector.
+        ``TRUE`` for the shares of each group's directions in each sector. Default
+        ``FALSE``.
     spd
-        ``NULL`` or wind speeds, weights of the vector average.
+        ``NULL`` (every reading weighted 1) or wind speeds, weights of the vector
+        average.
 
     Returns
     -------
@@ -39049,6 +39291,7 @@ def windiv(dir: Any, width: Any = 90, start: Any = 0, area: Any = None, base: An
 
     Singh, T. P. and Visaria, S. (2021). Up in the air: air pollution and crime.
     Evidence from India. Working paper, Hong Kong University of Science and Technology.
+    `https://doi.org/10.31235/osf.io/hs4xj <https://doi.org/10.31235/osf.io/hs4xj>`__
 
     .. rdoc end
 
@@ -39079,7 +39322,7 @@ def dwnexp(sx: Any, sy: Any, sper: Any, sdir: Any, rx: Any, ry: Any, rid: Any = 
     sy
         The coordinates of the sources.
     sper
-        ``NULL`` (one period) or the period of each source (labels).
+        ``NULL`` (one period, labelled 1) or the period of each source (labels).
     sdir
         The wind direction at each source, degrees clockwise from north.
     rx
@@ -39089,23 +39332,26 @@ def dwnexp(sx: Any, sy: Any, sper: Any, sdir: Any, rx: Any, ry: Any, rid: Any = 
         The coordinates of the places: points, or the vertices of their polygons for
         ``rule = "wedge"``.
     rid
-        ``NULL`` (each row a place) or the place of each row of ``rx`` (labels); for
-        ``rule = "wedge"``, the vertices of a place in order.
+        ``NULL`` (each row a place, labelled by its row number) or the place of each
+        row of ``rx`` (labels); for ``rule = "wedge"``, which refuses ``NULL``, the
+        vertices of a place in order (three or more).
     rule
-        ``"sector"``, ``"wedge"`` or ``"angle"``.
+        ``"sector"``, ``"wedge"`` or ``"angle"``. Default ``"sector"``.
     half
-        The half-angle of the sector, degrees from 0 to 180.
+        The half-angle of the sector or wedge, degrees from 0 to 180. Default ``30``.
     rad
-        The radius of the sector: a positive number or ``Inf``.
+        The radius of the sector or wedge: a positive number or ``Inf``. Default
+        ``Inf``.
     from_
-        ``TRUE`` when ``sdir`` is where the wind blows from.
+        ``TRUE`` when ``sdir`` is where the wind blows from. Default ``TRUE``.
     lonlat
         ``TRUE`` for longitude and latitude in degrees (latitudes from -90 to 90).
+        Default ``FALSE``.
     wrap
-        ``TRUE`` for the angle about the circle (``rule = "angle"``).
+        ``TRUE`` for the angle about the circle (``rule = "angle"``). Default ``TRUE``.
     dwt
         ``"mult"``, ``"div"`` or ``"none"``: the distance weight of the angle
-        (``rule = "angle"``).
+        (``rule = "angle"``). Default ``"mult"``.
 
     Returns
     -------
@@ -39201,7 +39447,9 @@ def dwnexp(sx: Any, sy: Any, sper: Any, sdir: Any, rx: Any, ry: Any, rid: Any = 
     **References**
 
     Bao, J. and Da, Y. (2026). Wildfire smoke and crime: evidence from California.
-    Working paper, Renmin University of China.
+    Selected paper, 2026 AAEA Annual Meeting, Kansas City, MO.
+    `https://doi.org/10.22004/ag.econ.404441
+    <https://doi.org/10.22004/ag.econ.404441>`__
 
     Ayesh, A. (2023). Burned agricultural biomass, air pollution and crime. *Journal of
     Environmental Economics and Management*, 122, 102887.
@@ -39243,17 +39491,17 @@ def idwint(mx: Any, my: Any, mv: Any, tx: Any, ty: Any, p: Any = 2, k: Any = 0, 
     ty
         The coordinates of the targets.
     p
-        The power of the distance, from 0.
+        The power of the distance, from 0 (default 2).
     k
         The number of nearest monitors used, a whole number from 0 (0: all within
-        ``rad``).
+        ``rad``). Default 0.
     rad
-        The radius: a positive number or ``Inf``.
+        The radius: a positive number or ``Inf`` (default ``Inf``).
     lonlat
         ``TRUE`` for longitude and latitude in degrees (distances in kilometres on the
-        sphere); else planar.
+        sphere); else planar (default ``FALSE``).
     zone
-        ``NULL`` or the zone of each target (labels).
+        ``NULL`` (the default: no zonal means) or the zone of each target (labels).
 
     Returns
     -------
@@ -39355,17 +39603,18 @@ def gtwreg(y: Any, x: Any, u: Any, v: Any, t: Any = None, h: Any = None, tau: An
     v
         The coordinates of each observation.
     t
-        ``NULL`` or the time of each observation (numbers).
+        ``NULL`` (the default: geographically weighted regression, no time distance) or
+        the time of each observation (numbers).
     h
         The bandwidths tried: positive numbers.
     tau
-        The ratios of the time to the space scale tried: numbers from 0.
+        The ratios of the time to the space scale tried: numbers from 0 (default 0).
     crit
-        ``"cv"`` or ``"aicc"``: how ``h`` and ``tau`` are chosen.
+        ``"cv"`` or ``"aicc"``: how ``h`` and ``tau`` are chosen (default ``"cv"``).
     lonlat
-        ``TRUE`` for longitude and latitude in degrees.
+        ``TRUE`` for longitude and latitude in degrees (default ``FALSE``).
     cons
-        ``TRUE`` for a local constant.
+        ``TRUE`` for a local constant (default ``TRUE``).
 
     Returns
     -------
@@ -39481,13 +39730,13 @@ def asrule(x: Any, y: Any, minsup: Any = 0.1, minconf: Any = 0.2, empty: Any = T
         The two variables: factors (their levels, in order) or vectors (their sorted
         values), one value per observation, no ``NA``.
     minsup
-        The least support and confidence, from 0 to 1.
+        The least support and confidence, from 0 to 1 (defaults 0.1 and 0.2).
     minconf
-        The least support and confidence, from 0 to 1.
+        The least support and confidence, from 0 to 1 (defaults 0.1 and 0.2).
     empty
-        ``TRUE`` to keep the rules with an empty left-hand side.
+        ``TRUE`` to keep the rules with an empty left-hand side (default ``TRUE``).
     nm
-        The names of the two variables in the items.
+        The names of the two variables in the items (default ``c("x", "y")``).
 
     Returns
     -------
@@ -39574,9 +39823,12 @@ def cemtch(data: Any, d: Any, x: Any, cut: Any = None, lcut: Any = None) -> Any:
         The names of the covariate columns to match on.
     cut
         ``NULL`` or a named list: for a numeric covariate, the number of bins (a whole
-        number from 1) or the breaks (increasing, covering its range).
+        number from 1) or the breaks (increasing, covering its range). A numeric
+        covariate it does not name, and every one when it is ``NULL``, gets
+        ``nclass.Sturges()`` equal-width bins.
     lcut
-        The same for the coarsening on which ``l1`` is measured.
+        The same for the coarsening on which ``l1`` is measured, with
+        ``nclass.scott()`` bins where it names none.
 
     Returns
     -------
@@ -39720,9 +39972,9 @@ def chomap(polys: Any, v: Any, brk: Any = 5, mthd: Any = "quantile") -> Any:
         Numbers, one per area.
     brk
         The number of classes (a whole number from 1 to 9), or the breaks themselves
-        (increasing numbers covering the finite values of ``v``).
+        (increasing numbers covering the finite values of ``v``). Default 5.
     mthd
-        How a number of classes is cut: ``"quantile"`` or ``"equal"``.
+        How a number of classes is cut: ``"quantile"`` (the default) or ``"equal"``.
 
     Returns
     -------
@@ -39829,9 +40081,9 @@ def smmap(polys: Any, v: Any, brk: Any = 5, mthd: Any = "quantile") -> Any:
         column per period; the column names label the periods.
     brk
         The number of classes (a whole number from 1 to 9), or the breaks themselves
-        (increasing numbers covering the finite values of ``v``).
+        (increasing numbers covering the finite values of ``v``). Default 5.
     mthd
-        How a number of classes is cut: ``"quantile"`` or ``"equal"``.
+        How a number of classes is cut: ``"quantile"`` (the default) or ``"equal"``.
 
     Returns
     -------
@@ -40113,11 +40365,13 @@ def tpsurf(x: Any, y: Any, z: Any, lam: Any = 0, nx: Any = 50, ny: Any = None) -
     z
         The value at each point.
     lam
-        The smoothing: one number from 0 (0 interpolates).
+        The smoothing: one number from 0 (0 interpolates). Default 0.
     nx
-        The size of the grid: whole numbers from 2 to 1000.
+        The size of the grid: whole numbers from 2 to 1000 (default 50; ``ny`` defaults
+        to ``nx``).
     ny
-        The size of the grid: whole numbers from 2 to 1000.
+        The size of the grid: whole numbers from 2 to 1000 (default 50; ``ny`` defaults
+        to ``nx``).
 
     Returns
     -------
@@ -40220,16 +40474,19 @@ def dagcol(from_: Any, to: Any, triple: Any = None, x: Any = None, y: Any = None
         ``NULL`` or three labels of nodes, ``a``, ``c`` and ``b``: whether ``a -> c <- b``
         is a collider of the graph, and whether it is shielded.
     x
-        The exposure, a label of a node (for ``print()``, a ``dagcol`` result).
+        ``NULL``, or the exposure: a label of a node (for ``print()``, a ``dagcol``
+        result). With ``x``, ``y`` and ``adj`` all ``NULL`` and ``find = FALSE``, the
+        defaults, no back-door check is made.
     y
         ``NULL``, or the outcome: a label of a node.
     adj
         ``NULL``, or the adjustment set to check: labels of nodes other than ``x`` and
-        ``y`` (``character(0)`` for the empty set).
+        ``y`` (``character(0)`` for the empty set). With ``NULL`` no set is checked
+        (``find = TRUE`` is then needed).
     find
-        ``TRUE`` to list the minimal valid adjustment sets.
+        ``TRUE`` to list the minimal valid adjustment sets. Default ``FALSE``.
     maxk
-        The largest set tried by ``find``: a whole number from 0 to 10.
+        The largest set tried by ``find``: a whole number from 0 to 10. Default ``4``.
 
     Returns
     -------
@@ -40366,12 +40623,13 @@ def lrcce(object: Any, x: Any, ylag: Any = None, level: Any = 0.95) -> Any:
         one named column per term (as its ``bi``).
     x
         The terms of one regressor and its lags (columns of ``bi``), or a named list of
-        such sets, one long-run effect each.
+        such sets, one long-run effect each (a set without a name is named by its first
+        column).
     ylag
-        ``NULL`` (the columns named ``L1.y``, ``L2.y``, ... of ``bi``) or the names of
-        the columns holding the lags of ``y``.
+        ``NULL`` (the default: the columns named ``L1.y``, ``L2.y``, ... of ``bi``) or
+        the names of the columns holding the lags of ``y``.
     level
-        The confidence level of the intervals.
+        The confidence level of the intervals. Default ``0.95``.
 
     Returns
     -------
@@ -40518,19 +40776,20 @@ def ifesc(data: Any, y: Any, d: Any, unit: Any, time: Any, x: Any = None, r: Any
     r
         ``NULL`` (cross-validation) or the number of factors, a whole number from 0.
     rmax
-        The largest number of factors cross-validation tries.
+        The largest number of factors cross-validation tries. Default ``5``.
     se
-        ``"boot"`` (the bootstrap of units) or ``"none"``.
+        ``"boot"`` (the bootstrap of units) or ``"none"``. Default ``"boot"``.
     nboot
         The number of bootstrap draws, at least 2.
     seed
-        ``NULL`` (the generator's current state) or one whole number.
+        ``NULL`` (the generator's current state) or one whole number, set for the
+        draws, with the generator's state put back afterwards.
     level
-        The confidence level of the intervals.
+        The confidence level of the intervals. Default ``0.95``.
     tol
-        The convergence tolerance of ``b``.
+        The convergence tolerance of ``b``. Default ``1e-08``.
     maxit
-        The most alternations of Bai's estimator.
+        The most alternations of Bai's estimator. Default ``1000``.
 
     Returns
     -------
@@ -40669,11 +40928,11 @@ def tailwd(dir: Any, spd: Any, course: Any = 250, by: Any = None, agg: Any = "ma
     spd
         Wind speeds, one per direction, 0 or more (``NA`` allowed).
     course
-        The course flown, degrees clockwise from north.
+        The course flown, degrees clockwise from north. Default ``250``.
     by
-        ``NULL`` or the group of each reading.
+        ``NULL`` (the default: one value per reading) or the group of each reading.
     agg
-        ``"max"`` or ``"mean"``: a group's value.
+        ``"max"`` or ``"mean"``: a group's value. Default ``"max"``.
 
     Returns
     -------
@@ -40919,42 +41178,44 @@ def updwn(data: Any, y: Any, ax: Any, ay: Any, day: Any, wind: Any, src: Any, ar
         ``NULL`` or the name of the area column (needed for point sources and for
         ``agg = FALSE``).
     tol
-        The angle in degrees, above 0 and at most 90.
+        The angle in degrees, above 0 and at most 90. Default ``60``.
     band
         The largest distance of an area from its source, in the coordinates' unit.
+        Default ``Inf``.
     dist
-        ``NULL`` or increasing breaks of distance from 0 for rings.
+        ``NULL`` (one downwind term) or increasing breaks of distance from 0 for rings.
     twin
         ``"drop"``, ``"near"`` or ``"keep"``.
     agg
-        ``TRUE`` to sum the areas on each side of each segment by day.
+        ``TRUE`` to sum the areas on each side of each segment by day. Default
+        ``TRUE``.
     norm
         ``"mean"``, ``"none"``, ``"log"`` or ``"pois"``.
     wx
         ``NULL`` or the names of weather columns, constant within a side and day.
     se
         As in ``ppmlfe()``; the units of ``"nw"`` are the sides (areas) and the time is
-        ``day``.
+        ``day``. Default ``nboot = 199``.
     ssc
         As in ``ppmlfe()``; the units of ``"nw"`` are the sides (areas) and the time is
-        ``day``.
+        ``day``. Default ``nboot = 199``.
     clus
         ``NULL`` (for ``"cluster"``, the sides) or the names of cluster columns,
         constant within each side (area) and day.
     lag
         As in ``ppmlfe()``; the units of ``"nw"`` are the sides (areas) and the time is
-        ``day``.
+        ``day``. Default ``nboot = 199``.
     nboot
         As in ``ppmlfe()``; the units of ``"nw"`` are the sides (areas) and the time is
-        ``day``.
+        ``day``. Default ``nboot = 199``.
     seed
         As in ``ppmlfe()``; the units of ``"nw"`` are the sides (areas) and the time is
-        ``day``.
+        ``day``. Default ``nboot = 199``.
     offs
         ``NULL`` or offsets (in the coordinates' unit, positive to the left of each
         segment) for the placebo segments; segments only.
     level
-        The confidence level.
+        The confidence level. Default ``0.95``.
 
     Returns
     -------
@@ -41185,24 +41446,26 @@ def smkiv(data: Any, plume: Any, unit: Any, day: Any, pm: Any = None, adj: Any =
         For ``"nbr"``, the name of the column naming each row's nearest neighbouring
         place (a value of ``unit``).
     z
-        The number of standard deviations above the background.
+        The number of standard deviations above the background. Default ``1.64``.
     seas
         ``NULL`` (meteorological seasons of a date ``day``: dates, or ISO date text
         such as ``"2024-06-01"``; a ``day`` of numbers has no seasons) or the name of a
         season column.
     dens
-        ``NULL`` or the name of a density-class column (``NA`` or ``""`` for no plume).
+        ``NULL`` (no density indicators) or the name of a density-class column (``NA``
+        or ``""`` for no plume).
     cf
         ``"mean"``, ``"median"`` or ``"childs"``: the background of ``spm``.
     by
-        ``NULL`` or the name of a grouping column (place-month) to aggregate to.
+        ``NULL`` (one row per row of ``data``) or the name of a grouping column
+        (place-month) to aggregate to.
 
     Returns
     -------
     A data frame, one row per row of ``data`` (or per ``by`` group): ``smoke`` (0 or 1,
     or the count of smoke days per group), ``bg`` (the background, with ``pm``),
     ``spm`` (with ``pm``), and one indicator (or count) per density class,
-    ``dens:<class>``.
+    ``dens:<class>``. With ``by``, the group column comes first, under its own name.
 
     .. rdoc end
 
@@ -41298,7 +41561,9 @@ def smkiv(data: Any, plume: Any, unit: Any, day: Any, pm: Any = None, adj: Any =
     <https://doi.org/10.1007/s10640-025-01053-2>`__
 
     Bao, J. and Da, Y. (2026). Wildfire smoke and crime: evidence from California.
-    Working paper, Renmin University of China.
+    Selected paper, 2026 AAEA Annual Meeting, Kansas City, MO.
+    `https://doi.org/10.22004/ag.econ.404441
+    <https://doi.org/10.22004/ag.econ.404441>`__
 
     .. rdoc end
 
@@ -41331,11 +41596,12 @@ def exprun(data: Any, var: Any, unit: Any, day: Any, thr: Any = 0, cap: Any = 3,
     day
         The names of the place and day columns (days numbers or dates).
     thr
-        A day is exposed when ``var`` is above ``thr``.
+        A day is exposed when ``var`` is above ``thr``. Default ``0``.
     cap
         The day of a run from which one indicator takes all, at most 67108864 (2^26).
+        Default ``3``.
     step
-        The length of a day in the units of ``day``.
+        The length of a day in the units of ``day``. Default ``1``.
 
     Returns
     -------
@@ -41444,19 +41710,21 @@ def lmdix(y: Any, q: Any, unit: Any, time: Any, type: Any = "time", at: Any = No
         The period of each row: numbers; each unit at most once per period.
     type
         ``"time"`` (change between periods) or ``"space"`` (gap to the reference region
-        of each period).
+        of each period). Default ``"time"``.
     at
         ``NULL`` or the periods to use, increasing: for ``"time"``, the end points of
         consecutive intervals (default the first and last period; Duan et al. used
         2016, 2018, 2020 and 2023); for ``"space"``, the periods to decompose (default
         all).
     ref
-        ``"mean"`` or ``"gmean"``: the reference region of ``"space"``.
+        ``"mean"`` or ``"gmean"``: the reference region of ``"space"``. Default
+        ``"mean"``.
     zero
         ``0`` (rows with a zero get ``NA``) or a positive number put in place of the
-        zeros.
+        zeros. Default ``0``.
     fnm
-        ``NULL`` or the names of the ``ncol(q) + 1`` factors.
+        ``NULL`` or the names of the ``ncol(q) + 1`` factors. ``NULL``, the default,
+        names them from the columns of ``q``: ``y/q1``, ``q1/q2``, ..., ``qm``.
 
     Returns
     -------
@@ -41466,7 +41734,8 @@ def lmdix(y: Any, q: Any, unit: Any, time: Any, type: Any = "time", at: Any = No
     column of contributions per factor; ``fac``, the count and the factor values of
     every row (``unit``, ``time``, ``y``, one column per factor); ``ref``, for
     ``"space"``, the reference region's count and factors by period, else ``NULL``;
-    ``factors``, the factor names; ``type``; and ``refkind``.
+    ``factors``, the factor names; ``type``; and ``refkind`` (``ref``: ``"mean"`` or
+    ``"gmean"``).
 
     .. rdoc end
 
@@ -41625,9 +41894,10 @@ def fepnl(y: Any, x: Any, unit: Any, time: Any, int: Any = None, clus: Any = Non
     at
         ``NULL`` or the values of ``int[2]`` for the simple slopes.
     ssc
-        ``"cr1"`` or ``"none"``: the small-sample factor of the variance.
+        ``"cr1"`` or ``"none"``: the small-sample factor of the variance. Default
+        ``"cr1"``.
     level
-        The confidence level of the intervals.
+        The confidence level of the intervals. Default ``0.95``.
 
     Returns
     -------
@@ -41857,7 +42127,7 @@ def olsdx(y: Any, x: Any, at: Any = None, int: Any = True, pred: Any = "mean", l
         ``"mean"`` (default) for the interval of the mean at each point, ``"new"`` for
         that of one new row.
     level
-        The level of the intervals: one number between 0 and 1.
+        The level of the intervals: one number between 0 and 1 (default 0.95).
 
     Returns
     -------
@@ -41987,7 +42257,9 @@ def gmmpnl(y: Any, x: Any = None, unit: Any = None, time: Any = None, ylag: Any 
         The count of each row (a unit in a period): numbers from 0.
     x
         ``NULL`` or the regressors: a numeric matrix or data frame, one row per row of
-        ``y``; the column names name them. For ``plot()``, a ``gmmpnl`` result.
+        ``y``; the column names name them. ``NULL``, the default, leaves the lags of
+        ``y`` (and the time dummies and constant) as the only regressors. For
+        ``plot()``, a ``gmmpnl`` result.
     unit
         The unit of each row: labels.
     time
@@ -41997,13 +42269,14 @@ def gmmpnl(y: Any, x: Any = None, unit: Any = None, time: Any = None, ylag: Any 
         first-order model of Arellano and Bond 1991, eq 1).
     gmm
         ``NULL`` or the names of columns of ``x`` instrumented GMM-style, as the lagged
-        outcome is.
+        outcome is. ``NULL``, the default, makes GMM-style instruments for the lagged
+        outcome only.
     iv
         ``NULL`` (every column of ``x`` not in ``gmm``) or the names of the columns of
         ``x`` that instrument themselves, IV-style; ``character(0)`` for none.
     z
         ``NULL`` or excluded IV-style instruments: a numeric matrix or data frame, one
-        row per row of ``y``.
+        row per row of ``y``. ``NULL``, the default, adds none.
     lagmin
         The lags of the GMM-style instruments: one value, or one per GMM-style variable
         (the lagged outcome first); whole numbers from 1, ``lagmax`` also ``Inf``. The
@@ -42049,7 +42322,7 @@ def gmmpnl(y: Any, x: Any = None, unit: Any = None, time: Any = None, ylag: Any 
         The highest order of the Arellano-Bond tests: a whole number from 0 (default 2,
         as xtabond2).
     level
-        The confidence level of the intervals.
+        The confidence level of the intervals. Default ``0.95``.
 
     Returns
     -------
@@ -42193,8 +42466,8 @@ def gmmpnl(y: Any, x: Any = None, unit: Any = None, time: Any = None, ylag: Any 
     cross-sectional dependence (``pcdtst()``) and to Moran's I for each year
     (``gmoran()``).
 
-    **Andreatta et al. (2023), step by step.** Their table 3 is one-step system GMM
-    with robust errors "with small-sample adjustments" (note): ``type = "system"``,
+    Andreatta et al. (2023), step by step. Their table 3 is one-step system GMM with
+    robust errors "with small-sample adjustments" (note): ``type = "system"``,
     ``steps = 1``, ``robust = TRUE``, ``small = TRUE``; time effects, ``tdum = TRUE``; the
     lagged rate, ``ylag = 1``, and the four enforcement and organised-crime variables in
     ``gmm``, instrumented by "their second and third lags" (p. 1373),
@@ -42357,15 +42630,18 @@ def wsctst(y: Any, x: Any = None, unit: Any = None, time: Any = None, cons: Any 
         The count of each row (a unit in a period): numbers from 0.
     x
         ``NULL`` or the regressors: a numeric matrix or data frame, one row per row of
-        ``y``.
+        ``y``. With ``NULL``, the default, the first differences of ``y`` are the
+        residuals of the first regression.
     unit
         The unit of each row: labels.
     time
         The period of each row: numbers; each unit at most once per period.
     cons
-        ``TRUE`` for a constant in the regression of the residual on its lag.
+        ``TRUE`` for a constant in the regression of the residual on its lag. Default
+        ``FALSE``.
     ssc
-        ``"cr1"`` or ``"none"``: the small-sample factor of the variance.
+        ``"cr1"`` or ``"none"``: the small-sample factor of the variance. Default
+        ``"cr1"``.
 
     Returns
     -------
@@ -42451,7 +42727,8 @@ def ccepnl(y: Any, x: Any, unit: Any, time: Any, fac: Any = None, cons: Any = Tr
         The period of each row: numbers; each unit at most once per period.
     fac
         ``NULL`` or observed common factors: a numeric matrix or data frame, one row
-        per row of ``y``, constant within each period.
+        per row of ``y``, constant within each period. ``NULL``, the default, leaves
+        the constant of ``cons`` as the only observed factor.
     cons
         ``TRUE`` (default) for a constant among the observed factors, unit-specific
         intercepts.
@@ -42479,7 +42756,7 @@ def ccepnl(y: Any, x: Any, unit: Any, time: Any, fac: Any = None, cons: Any = Tr
         ``"pesaran"`` (default, eqs 67-69 of Pesaran 2006) or ``"bsw"`` (Brown, Schmidt
         and Wooldridge 2026): the variance of CCEP.
     level
-        The confidence level of the intervals.
+        The confidence level of the intervals. Default ``0.95``.
 
     Returns
     -------
@@ -42487,11 +42764,12 @@ def ccepnl(y: Any, x: Any, unit: Any, time: Any, fac: Any = None, cons: Any = Tr
     estimates (``term``, ``est``, ``se``, ``z``, ``p``, ``lo``, ``hi``; ``pooled``
     ``NULL`` when not made); ``mg0``, the uncorrected mean group estimate with ``bias``
     (``NULL`` otherwise); ``bi``, the unit estimates (units by regressors, corrected
-    with ``bias``); ``vmg``, ``vp`` and ``vmg0``, the variances; ``hb``, the
-    heterogeneity-bias test of CCEP (``NULL`` without CCEP); ``nfac``, the number of
-    factors (``er``, ``thr``, ``avg``); ``fit``, one row (``units``, ``periods``,
-    ``k``, ``h`` the columns of ``H``, ``n`` the rows of the regressions, ``lags``,
-    ``ylag``); ``w``, the weights by unit; ``bias``; ``pvar``; and ``level``.
+    with ``bias``); ``vmg``, ``vp`` and ``vmg0``, the variances (``vp`` ``NULL``
+    without CCEP, ``vmg0`` ``NULL`` without ``bias``); ``hb``, the heterogeneity-bias
+    test of CCEP (``NULL`` without CCEP); ``nfac``, the number of factors (``er``,
+    ``thr``, ``avg``); ``fit``, one row (``units``, ``periods``, ``k``, ``h`` the
+    columns of ``H``, ``n`` the rows of the regressions, ``lags``, ``ylag``); ``w``,
+    the weights by unit; ``bias``; ``pvar``; and ``level``.
 
     .. rdoc end
 
@@ -42554,24 +42832,23 @@ def ccepnl(y: Any, x: Any, unit: Any, time: Any, fac: Any = None, cons: Any = Tr
     regression needs (twice the regressors and lags of ``y``, the averages kept with
     their lags and the observed factors), is refused by name.
 
-    **Dynamic panels.** With ``ylag > 0`` the lags ``1..ylag`` of ``y`` join the
-    regressors (as ``L1.y``, ...), and with ``lags = p`` the averages kept enter ``H``
-    with their lags ``1..p`` as well: the cross-sectionally augmented regression of
-    Chudik and Pesaran (2015, eq 24) for heterogeneous panels with a lagged dependent
-    variable and weakly exogenous regressors (lags of ``x``, as their eq 1 has, are
-    columns of ``x``). A unit's regression runs over the periods in which it is
-    observed together with its ``ylag`` periods before, from the ``p + 1``-th period on
-    (eqs 25-26); the averages are those of every observed unit-period, as above.
-    ``lags = NULL`` takes ``p = 0`` for the static model and, with ``ylag > 0``, the integer
-    part of ``T^(1/3)``, ``T`` the periods, as Chudik and Pesaran recommend (sec. 5.2,
-    eq 40, and p. 404: "we recommend setting ``pT = [T^1/3]``"). The mean group estimator
-    is the mean of the unit estimates (eq 27) with the nonparametric variance of eq 32
-    over ``N``. Pooled dynamic CCE is not supported: Chudik and Pesaran (2015, n. 5)
-    recall that with heterogeneous slopes "pooled estimators are inconsistent in the
-    case of panel data models with lagged dependent variables" (Pesaran and Smith
-    1995), and their theory is that of the mean group estimator; ``pool = NULL``
-    (default) makes CCEP only for the static model, and ``pool = TRUE`` with ``ylag > 0``
-    or with ``bias`` is refused.
+    Dynamic panels. With ``ylag > 0`` the lags ``1..ylag`` of ``y`` join the regressors
+    (as ``L1.y``, ...), and with ``lags = p`` the averages kept enter ``H`` with their
+    lags ``1..p`` as well: the cross-sectionally augmented regression of Chudik and
+    Pesaran (2015, eq 24) for heterogeneous panels with a lagged dependent variable and
+    weakly exogenous regressors (lags of ``x``, as their eq 1 has, are columns of
+    ``x``). A unit's regression runs over the periods in which it is observed together
+    with its ``ylag`` periods before, from the ``p + 1``-th period on (eqs 25-26); the
+    averages are those of every observed unit-period, as above. ``lags = NULL`` takes
+    ``p = 0`` for the static model and, with ``ylag > 0``, the integer part of ``T^(1/3)``,
+    ``T`` the periods, as Chudik and Pesaran recommend (sec. 5.2, eq 40, and p. 404:
+    "we recommend setting ``pT = [T^1/3]``"). The mean group estimator is the mean of the
+    unit estimates (eq 27) with the nonparametric variance of eq 32 over ``N``. Pooled
+    dynamic CCE is not supported: Chudik and Pesaran (2015, n. 5) recall that with
+    heterogeneous slopes "pooled estimators are inconsistent in the case of panel data
+    models with lagged dependent variables" (Pesaran and Smith 1995), and their theory
+    is that of the mean group estimator; ``pool = NULL`` (default) makes CCEP only for
+    the static model, and ``pool = TRUE`` with ``ylag > 0`` or with ``bias`` is refused.
 
     ``bias`` corrects the mean group estimate for the small-T time-series bias as
     Chudik and Pesaran (2015, sec. 4.1) define the corrections. ``"jack"`` is the
@@ -42592,9 +42869,9 @@ def ccepnl(y: Any, x: Any, unit: Any, time: Any, fac: Any = None, cons: Any = Tr
     for ``"rma"``), and the uncorrected estimate and its variance are returned in
     ``mg0`` and ``vmg0`` for comparison.
 
-    **Five lessons.** Juodis and Reese (2026) draw five lessons for applied work. (1)
-    The averages are factor estimates measured with error, which can bias the estimates
-    and change their variance: results should be checked against the number and kind of
+    Five lessons. Juodis and Reese (2026) draw five lessons for applied work. (1) The
+    averages are factor estimates measured with error, which can bias the estimates and
+    change their variance: results should be checked against the number and kind of
     averages (``avg`` keeps a subset), and with slopes common to all units and ``T``
     not small against ``N`` the intervals of CCEP are not centred without a bias
     correction, which this function does not make (sec. 3.1). ``nfac`` reports the
@@ -42621,7 +42898,7 @@ def ccepnl(y: Any, x: Any, unit: Any, time: Any, fac: Any = None, cons: Any = Tr
     proxies (sec. 3.5); this function is linear. For cross-sectional dependence in the
     residuals see ``pcdtst()``.
 
-    **Fixed-T variance.** Brown, Schmidt and Wooldridge (2026, eqs 12-14 and Theorem 1)
+    Fixed-T variance. Brown, Schmidt and Wooldridge (2026, eqs 12-14 and Theorem 1)
     show that CCEP is the pooled least-squares estimate of ``y`` on the regressors with
     the columns of ``H`` partialled out unit by unit, and that time-varying regressors
     ``d_t`` added to it get coefficients of exactly 0. Their fixed-T variance of CCEP,
@@ -42723,27 +43000,27 @@ def rdloc(data: Any, y: Any, run: Any, cut: Any = 0, trt: Any = None, bw: Any = 
     run
         The name of the running-variable column.
     cut
-        The cutoff (treated from ``cut`` on).
+        The cutoff (treated from ``cut`` on). Default 0.
     trt
         ``NULL`` (sharp) or the name of the treatment column (fuzzy).
     bw
-        ``"ik"`` or ``"user"``.
+        ``"ik"`` (the default) or ``"user"``.
     h
         The bandwidth, for ``bw = "user"``.
     kern
-        ``"tri"``, ``"uni"`` or ``"epa"``.
+        ``"tri"`` (the default), ``"uni"`` or ``"epa"``.
     ci
-        ``"robust"`` or ``"conventional"``: the interval named first.
+        ``"robust"`` (the default) or ``"conventional"``: the interval named first.
     se
-        ``"hc1"`` or ``"cluster"``.
+        ``"hc1"`` (the default) or ``"cluster"``.
     clus
         The name of the cluster column, for ``se = "cluster"``.
     ssc
-        ``"G"`` or ``"none"``.
+        ``"G"`` (the default) or ``"none"``.
     plac
         ``NULL`` or false cutoffs, none equal to ``cut``.
     level
-        The confidence level.
+        The confidence level. Default ``0.95``.
 
     Returns
     -------
@@ -42846,8 +43123,8 @@ def rdloc(data: Any, y: Any, run: Any, cut: Any = 0, trt: Any = None, bw: Any = 
     design, :math:`W = \\mathrm{diag}\\{K(r_i / h)\\}` and :math:`\\hat e_i` the residuals, the
     ``"hc1"`` variance is
     :math:`c\\, [(X^\\top W X)^{-1} X^\\top W \\mathrm{diag}(\\hat e_i^2) W X (X^\\top W X)^{-1}]_{\\tau\\tau}`
-    with :math:`c = G / (G - 1)` under ``ssc = "G"`` (:math:`G` the rows of positive weight)
-    and 1 under ``"none"``; no further :math:`m / (m - k)` factor is applied. Algorithm:
+    with :math:`c = \\frac{G}{G - 1} \\frac{m - 1}{m - k} = \\frac{m}{m - k}` under ``ssc = "G"``
+    (:math:`G = m`, the rows of positive weight) and 1 under ``"none"``. Algorithm:
     weighted least squares in closed form; the IK bandwidth is the closed-form sequence
     of steps above, nothing is iterated.
 
@@ -42917,13 +43194,13 @@ def rddens(r: Any, cut: Any = 0, b: Any = None, h: Any = None, level: Any = 0.95
     r
         The running variable (numbers).
     cut
-        The cutoff.
+        The cutoff. Default 0.
     b
         ``NULL`` (the rule above) or the binsize.
     h
         ``NULL`` (the rule above) or the bandwidth.
     level
-        The confidence level.
+        The confidence level. Default ``0.95``.
 
     Returns
     -------
@@ -43033,8 +43310,8 @@ def expgmm(data: Any, y: Any, endo: Any, inst: Any, x: Any = None, fe: Any = Non
         ``NULL`` or the names of the exogenous controls. For ``print()`` and
         ``plot()``, an object of class ``expgmm``.
     fe
-        ``NULL`` or the names of one or two fixed-effect columns, as indicator columns
-        (see Fixed effects).
+        ``NULL`` (no effects: a constant alone) or the names of one or two fixed-effect
+        columns, as indicator columns (see Fixed effects).
     expo
         As in ``ppmlfe()``.
     clus
@@ -43052,10 +43329,10 @@ def expgmm(data: Any, y: Any, endo: Any, inst: Any, x: Any = None, fe: Any = Non
         As in ``ppmlfe()``.
     tol
         The convergence tolerance: the largest change of a coefficient relative to 1
-        plus its size.
+        plus its size. Default ``1e-10``.
     maxit
         The most Gauss-Newton iterations of a step (and the most weights for
-        ``"iter"``).
+        ``"iter"``). Default ``100``.
 
     Returns
     -------
@@ -43226,11 +43503,12 @@ def runfx(data: Any, y: Any, var: Any, unit: Any, day: Any, thr: Any = 0, cap: A
     day
         The names of the place and day columns (days numbers or dates).
     thr
-        A day is exposed when ``var`` is above ``thr``.
+        A day is exposed when ``var`` is above ``thr``. Default ``0``.
     cap
         The day of a run from which one indicator takes all, at most 67108864 (2^26).
+        Default ``3``.
     step
-        The length of a day in the units of ``day``.
+        The length of a day in the units of ``day``. Default ``1``.
     ctrl
         ``NULL`` or the names of other regressors.
     est
@@ -43463,25 +43741,26 @@ def ccross(data: Any, y: Any, unit: Any, day: Any, strat: Any = "ymw", ma: Any =
     strat
         ``"ymw"`` or ``"ym"``.
     ma
-        ``NULL`` or the names of columns to average over days.
+        ``NULL`` (no moving average) or the names of columns to average over days.
     k
-        The days of the moving average.
+        The days of the moving average. Default ``2``.
     lagv
-        ``NULL`` or the names of columns to replace by their value ``lag`` days before
-        (single-day lags).
+        ``NULL`` (no lagged column) or the names of columns to replace by their value
+        ``lag`` days before (single-day lags).
     lag
-        The lag in days for ``lagv``.
+        The lag in days for ``lagv``. Default ``0``.
     ns
-        ``NULL`` or degrees of freedom named by column, for example ``c(temp = 6, rh = 3)``:
-        natural cubic splines of those columns join the controls ``x`` (named
-        ``"<col>:ns<j>"``).
+        ``NULL`` (no splines) or degrees of freedom named by column, for example
+        ``c(temp = 6, rh = 3)``: natural cubic splines of those columns join the controls
+        ``x`` (named ``"<col>:ns<j>"``).
     est
         The estimator, ``ppmlfe()`` or ``ppmlcf()``.
 
     Returns
     -------
-    The fit of ``est``, with the stratum column ``.strat`` and the year-month column
-    ``.ym`` added to the data it used.
+    The fit of ``est`` (its class and fields), made on the data with two columns added:
+    ``.strat``, the stratum (the absorbed effect), and ``.ym``, the year-month (the
+    clusters unless ``clus`` is given).
 
     .. rdoc end
 
@@ -43657,18 +43936,19 @@ def jntx(data: Any, y: Any, x1: Any, x2: Any, form: Any = "spline", k1: Any = 5,
     form
         ``"spline"`` or ``"linear"``.
     k1
-        The knots of the spline bases (3 to 7).
+        The knots of the spline bases (3 to 7). Defaults ``k1 = 5``, ``k2 = 4``.
     k2
-        The knots of the spline bases (3 to 7).
+        The knots of the spline bases (3 to 7). Defaults ``k1 = 5``, ``k2 = 4``.
     p1
-        The two quantiles of ``x1`` compared (``cond``).
+        The two quantiles of ``x1`` compared (``cond``). Default ``c(0.1, 0.9)``.
     p2
-        The quantiles of ``x2`` at which they are compared.
+        The quantiles of ``x2`` at which they are compared. Default
+        ``c(0.05, 0.5, 0.95)``.
     ref
         ``NULL`` (the medians) or the reference point of the surface.
     ngrid
         The points of the surface along each exposure, at most 8192 (``ngrid`` times
-        ``ngrid`` at most 2^26).
+        ``ngrid`` at most 2^26). Default ``15``.
     ctrl
         ``NULL`` or the names of other regressors.
     est
@@ -43679,7 +43959,8 @@ def jntx(data: Any, y: Any, x1: Any, x2: Any, form: Any = "spline", k1: Any = 5,
     A list of class ``jntx``: ``cond``, the log rate ratio (and ``rr``) of ``x1`` at
     ``p1[2]`` against ``p1[1]`` at each quantile of ``x2``, with ``se``, ``lo``,
     ``hi``; ``surf``, the grid (``x1``, ``x2``, ``est``, ``se``, ``rr``) relative to
-    ``ref``; ``test``, the Wald test that every interaction term is 0; ``fit``.
+    ``ref``; ``test``, the Wald test that every interaction term is 0; ``fit``;
+    ``form``.
 
     .. rdoc end
 
@@ -43771,6 +44052,8 @@ def jntx(data: Any, y: Any, x1: Any, x2: Any, form: Any = "spline", k1: Any = 5,
     Berman, J., Burkhardt, J., Bayham, J., Carter, E. and Wilson, A. (2019). Acute air
     pollution exposure, temperature, and the risk of violent behavior in the United
     States. Conference abstract, *Environmental Epidemiology* (ISEE 2019 abstracts).
+    `https://doi.org/10.1097/ede.0000000000001085
+    <https://doi.org/10.1097/ede.0000000000001085>`__
 
     Harrell, F. E. (2015). *Regression Modeling Strategies*, 2nd ed. Springer.
     `https://doi.org/10.1007/978-3-319-19425-7
@@ -43811,11 +44094,12 @@ def dosebin(data: Any, y: Any, var: Any, nq: Any = 5, brk: Any = None, ref: Any 
         The name of the exposure column.
     nq
         The number of quantile bins (when ``brk`` is ``NULL``), at most 67108864
-        (2^26).
+        (2^26). Default ``5``.
     brk
-        ``NULL`` or increasing breaks (right-closed; the lowest included).
+        ``NULL`` (quantile bins by ``nq``) or increasing breaks (right-closed; the
+        lowest included).
     ref
-        The reference bin, counted from 1.
+        The reference bin, counted from 1. Default ``1``.
     ctrl
         ``NULL`` or the names of other regressors.
     est
@@ -43825,7 +44109,7 @@ def dosebin(data: Any, y: Any, var: Any, nq: Any = 5, brk: Any = None, ref: Any 
     -------
     A list of class ``dosebin``: ``tab``, one row per bin (``bin``, ``mid``, the median
     exposure, ``n``, ``est``, ``se``, ``lo``, ``hi``, ``p``; the reference with 0);
-    ``test``, the two Wald tests; ``fit``.
+    ``test``, the two Wald tests (``test``, ``stat``, ``df``, ``p``); ``fit``.
 
     .. rdoc end
 
@@ -43929,7 +44213,8 @@ def typefx(data: Any, ys: Any, term: Any, est: Any = None, adj: Any = "holm", **
     term
         The coefficient reported (the exposure).
     est
-        The estimator.
+        The estimator: ``ppmlfe()`` (the default), or another with a ``data`` argument
+        such as ``ivfe()``.
     adj
         ``"holm"``, ``"bonferroni"``, ``"BH"`` or ``"none"``.
 
@@ -43999,7 +44284,8 @@ def typefx(data: Any, ys: Any, term: Any, est: Any = None, adj: Any = "holm", **
     `https://doi.org/10.2139/ssrn.6906621 <https://doi.org/10.2139/ssrn.6906621>`__
 
     Holm, S. (1979). A simple sequentially rejective multiple test procedure.
-    *Scandinavian Journal of Statistics*, 6(2), 65-70.
+    *Scandinavian Journal of Statistics*, 6(2), 65-70. `https://doi.org/10.2307/4615733
+    <https://doi.org/10.2307/4615733>`__
 
     Benjamini, Y. and Hochberg, Y. (1995). Controlling the false discovery rate: a
     practical and powerful approach to multiple testing. *Journal of the Royal
@@ -44610,7 +44896,7 @@ def plothrz(y: Any, prd: Any, grp: Any = None, bands: Any = 3) -> Any:
     grp
         ``NULL`` (one series) or the series of each value; required by ``plotbump()``.
     bands
-        The number of bands: one whole number from 1 to 6.
+        The number of bands: one whole number from 1 to 6, 3 by default.
 
     Returns
     -------
@@ -44677,7 +44963,7 @@ def plotbump(y: Any, prd: Any, grp: Any, desc: Any = True) -> Any:
     grp
         ``NULL`` (one series) or the series of each value; required by ``plotbump()``.
     desc
-        ``TRUE`` to rank the largest value first.
+        ``TRUE`` (the default) to rank the largest value first.
 
     Returns
     -------
@@ -44745,8 +45031,9 @@ def plotfnl(obs: Any, expd: Any, area: Any = None, lvls: Any = None, target: Any
         ``NULL`` or a label per area.
     lvls
         The levels of the control limits: probabilities strictly between 0 and 1.
+        Default ``c(0.95, 0.998)``.
     target
-        The ratio expected under no excess: one positive number.
+        The ratio expected under no excess: one positive number, 1 by default.
 
     Returns
     -------
@@ -44897,7 +45184,7 @@ def plotrdg(x: Any, grp: Any = None, bw: Any = "nrd0") -> Any:
     bw
         The kernel bandwidth: one positive number or a rule known to
         ``stats::density()`` (``"nrd0"``, ``"nrd"``, ``"ucv"``, ``"bcv"``, ``"sj"``,
-        ``"sj-ste"``, ``"sj-dpi"``).
+        ``"sj-ste"``, ``"sj-dpi"``). Default ``"nrd0"``.
 
     Returns
     -------
@@ -44980,7 +45267,7 @@ def plotvln(x: Any, grp: Any = None, bw: Any = "nrd0") -> Any:
     bw
         The kernel bandwidth: one positive number or a rule known to
         ``stats::density()`` (``"nrd0"``, ``"nrd"``, ``"ucv"``, ``"bcv"``, ``"sj"``,
-        ``"sj-ste"``, ``"sj-dpi"``).
+        ``"sj-ste"``, ``"sj-dpi"``). Default ``"nrd0"``.
 
     Returns
     -------
@@ -45240,15 +45527,15 @@ def co2fp(
         ``NULL`` uses codecarbon's unknown-CPU fallback.
     usage
         ``"process"`` (measured from this process's CPU time), ``"machine"`` (measured
-        from the whole machine's CPU accounting), or a number in between 0 and 1.
-        ``NULL`` means ``"process"``.
+        from the whole machine's CPU accounting), or a number between 0 and 1. ``NULL``
+        means ``"process"``. Default ``"process"``.
     loadcur
         Character scalar: ``"linear"`` (the default; power proportional to utilisation,
         as Green Algorithms) or ``"codecarbon"`` (codecarbon's curves, see Details).
         Applies only when ``cpupwrw`` is given.
     cores
         Number of logical cores the process utilisation is measured against; ``NULL``
-        detects it.
+        detects it (1, recorded as an assumption, when the count cannot be read).
     memgb
         Memory charged to the computation in GB; ``NULL`` detects the machine's total
         memory where it can, else assumes 8 GB.
@@ -45310,19 +45597,18 @@ def co2fp(
     constant 85 W, that is 42.5 W charged for the whole running time whatever the
     measured utilisation (the utilisation is still reported, but not applied).
 
-    **Utilisation** is measured, not assumed, in one of two ways. ``usage = "process"``
-    (the default) is this R process's own CPU time, children included, divided by the
-    wall time and the core count: codecarbon's process tracking mode, which charges
-    only what the computation itself used. ``usage = "machine"`` is the whole machine's
-    busy share over the run, from ``/proc/stat`` on Linux: codecarbon's machine
-    tracking mode, right when the computation is the only thing the machine is doing or
-    when the question is what the machine drew. Where ``/proc/stat`` is absent the
-    process figure is used and the assumptions say so. A number between 0 and 1 fixes
-    the utilisation, as the Green Algorithms calculator asks for it. ``loadcur``
-    chooses how power scales with that utilisation: linearly (Green Algorithms) or
-    along codecarbon's curves, a floor at 10% of :math:`P_{cpu}` for a process and
-    :math:`0.1 + 0.9 u^3` for a machine, so a figure can be made comparable with either
-    tool.
+    **Utilisation** is measured in one of two ways. ``usage = "process"`` (the default)
+    is this R process's own CPU time, children included, divided by the wall time and
+    the core count: codecarbon's process tracking mode, which charges only what the
+    computation itself used. ``usage = "machine"`` is the whole machine's busy share over
+    the run, from ``/proc/stat`` on Linux: codecarbon's machine tracking mode, right
+    when the computation is the only thing the machine is doing or when the question is
+    what the machine drew. Where ``/proc/stat`` is absent the process figure is used
+    and the assumptions say so. A number between 0 and 1 fixes the utilisation, as the
+    Green Algorithms calculator asks for it. ``loadcur`` chooses how power scales with
+    that utilisation: linearly (Green Algorithms) or along codecarbon's curves, a floor
+    at 10% of :math:`P_{cpu}` for a process or a fixed number and :math:`0.1 + 0.9 u^3`
+    for a machine, so a figure can be made comparable with either tool.
 
     **Other devices** (``devices``): the CPU counters and the model cover the CPU and
     memory only. The energy of a graphics card or another accelerator, measured by its
@@ -45435,7 +45721,7 @@ def plothex(x: Any, y: Any, bins: Any = 30) -> Any:
     y
         For ``plothex()``, numbers, one per value of ``x``.
     bins
-        The number of hexagons across: one whole number from 2 to 500.
+        The number of hexagons across: one whole number from 2 to 500, 30 by default.
 
     Returns
     -------
@@ -45601,7 +45887,10 @@ def rvwtim(days: Any, first: Any, due: Any, by: Any = None, cuts: Any = None, le
 
     Sprott, J. B., Doob, A. N. and Iftene, A. (2021). *Do Independent External Decision
     Makers Ensure that "An Inmate's Confinement in a Structured Intervention Unit Is to
-    End as Soon as Possible"?* Schulich School of Law, Dalhousie University, 10 May 2021.
+    End as Soon as Possible"? [Corrections and Conditional Release Act, Section 33]*.
+    Reports and Public Policy Documents 51, Schulich School of Law, Dalhousie
+    University, 10 May 2021. `https://digitalcommons.schulichlaw.dal.ca/reports/51
+    <https://digitalcommons.schulichlaw.dal.ca/reports/51>`__
 
     Clopper, C. J. and Pearson, E. S. (1934). The use of confidence or fiducial limits
     illustrated in the case of the binomial. *Biometrika*, 26(4), 404-413.
@@ -45726,9 +46015,9 @@ def dmvar(dec: Any, dm: Any, out: Any, nmin: Any = None, level: Any = None) -> A
         The decision whose rate is compared: one of the labels of ``dec``.
     nmin
         The cases below which a decision maker is left out of the second test: a whole
-        number from 1.
+        number from 1 (default 5).
     level
-        The level of the exact intervals: one number between 0 and 1.
+        The level of the exact intervals: one number between 0 and 1 (default 0.95).
 
     Returns
     -------
@@ -45775,7 +46064,10 @@ def dmvar(dec: Any, dm: Any, out: Any, nmin: Any = None, level: Any = None) -> A
 
     Sprott, J. B., Doob, A. N. and Iftene, A. (2021). *Do Independent External Decision
     Makers Ensure that "An Inmate's Confinement in a Structured Intervention Unit Is to
-    End as Soon as Possible"?* Schulich School of Law, Dalhousie University, 10 May 2021.
+    End as Soon as Possible"? [Corrections and Conditional Release Act, Section 33]*.
+    Reports and Public Policy Documents 51, Schulich School of Law, Dalhousie
+    University, 10 May 2021. `https://digitalcommons.schulichlaw.dal.ca/reports/51
+    <https://digitalcommons.schulichlaw.dal.ca/reports/51>`__
 
     Clopper, C. J. and Pearson, E. S. (1934). The use of confidence or fiducial limits
     illustrated in the case of the binomial. *Biometrika*, 26(4), 404-413.
@@ -45831,11 +46123,13 @@ def plotcoh(
         treated (those are not drawn).
     win
         The periods before and after adoption to show: two whole numbers, the first -1
-        or below and the second 0 or above.
+        or below and the second 0 or above. Default ``c(-12, 12)``.
     ma
-        The periods in the moving average: a whole number from 1 (no smoothing) to 100.
+        The periods in the moving average: a whole number from 1 (no smoothing) to 100,
+        3 by default.
     norm
-        ``TRUE`` to divide each cohort by its value in the period before adoption.
+        ``TRUE`` (the default) to divide each cohort by its value in the period before
+        adoption.
 
     Returns
     -------
@@ -46143,10 +46437,7 @@ def yoyhtml(
     Parameters
     ----------
     x
-        A change table (``yoypx()``). The rule of ``fylbl()``: a fiscal year ending in
-        year :math:`y` is named ``paste0(y - 1, sep, y %% 100)`` with the second year as two
-        digits (``short = TRUE``), or ``paste0(y - 1, sep, y)``; so ``fylbl(2023)`` is
-        ``"2022/23"`` and ``fylbl(2000)`` is ``"1999/00"``.
+        A change table (``yoypx()``).
     file
         The file path. A name with no suffix is given the format's own (``.html``,
         ``.pdf``).
@@ -46190,10 +46481,10 @@ def yoyhtml(
     the colour for worse, with ``"higher"`` (a completion rate) in the colour for
     better, and with ``"neutral"`` (the default) every change in the neutral colour.
     The palette ``"safe"`` (blue and orange) stays apart in the common forms of colour
-    blindness; ``"mono"`` is for print. The first period of each series, with nothing
-    to compare with, is said once under the table rather than on every first row. The
-    PDF holds ASCII only: dashes and arrows become ``-`` and ``+``, other characters
-    their transliteration (``toascii()``).
+    blindness; ``"mono"`` is for print. The first period of each series has nothing to
+    compare with; one note under the table says so for all the series. The PDF holds
+    ASCII only: dashes and arrows become ``-`` and ``+``, other characters their
+    transliteration (``toascii()``).
 
     What is drawn: one row per row of ``x`` with the columns of ``yoymd()`` (group,
     period or ``perlbl``, value, previous, change, the change in percent or points with
@@ -46247,10 +46538,7 @@ def yoypdf(
     Parameters
     ----------
     x
-        A change table (``yoypx()``). The rule of ``fylbl()``: a fiscal year ending in
-        year :math:`y` is named ``paste0(y - 1, sep, y %% 100)`` with the second year as two
-        digits (``short = TRUE``), or ``paste0(y - 1, sep, y)``; so ``fylbl(2023)`` is
-        ``"2022/23"`` and ``fylbl(2000)`` is ``"1999/00"``.
+        A change table (``yoypx()``).
     file
         The file path. A name with no suffix is given the format's own (``.html``,
         ``.pdf``).
@@ -46298,10 +46586,10 @@ def yoypdf(
     the colour for worse, with ``"higher"`` (a completion rate) in the colour for
     better, and with ``"neutral"`` (the default) every change in the neutral colour.
     The palette ``"safe"`` (blue and orange) stays apart in the common forms of colour
-    blindness; ``"mono"`` is for print. The first period of each series, with nothing
-    to compare with, is said once under the table rather than on every first row. The
-    PDF holds ASCII only: dashes and arrows become ``-`` and ``+``, other characters
-    their transliteration (``toascii()``).
+    blindness; ``"mono"`` is for print. The first period of each series has nothing to
+    compare with; one note under the table says so for all the series. The PDF holds
+    ASCII only: dashes and arrows become ``-`` and ``+``, other characters their
+    transliteration (``toascii()``).
 
     What is drawn: one row per row of ``x`` with the columns of ``yoymd()`` (group,
     period or ``perlbl``, value, previous, change, the change in percent or points with
@@ -46353,14 +46641,18 @@ def polrpttxt(report: Any) -> str:
     exposure data at all, a vector where a single number is expected, an unknown
     outcome, a missing reference, a directory as ``expcsv``) is an ``"error"`` report
     with exit status 2, not an R error (``poll`` aside, see the description); an
-    exposure at or below the reference is a valid run with zero attributable cases. On
-    ``"ok"`` the report also holds ``inputs`` (the resolved exposure mean and
-    prevalence, the rate per 100,000, the population, the reference and the rows
-    dropped), ``assumptions`` (a list of ``assumption``, ``ok``, ``note``) and
-    ``pipeline`` (``crf``, ``paf``, ``pafci``, ``displaced``, ``burden`` and
-    ``equity``, which is ``NULL`` without income data). ``polrpttxt()``: a single
-    character string with embedded newlines, ending in a ``STATUS:`` line (or
-    ``"ERROR:"`` and the message for an error report).
+    exposure at or below the reference is a valid run with zero attributable cases. An
+    ``"error"`` report holds only ``status`` and ``error`` (the message). The others
+    hold ``command``, ``pollutant``, ``outcome``, ``region``, ``years``, ``dsou`` (the
+    data source), ``inputs`` (the resolved exposure mean and prevalence, the rate per
+    100,000, the population, the reference and the rows dropped), ``assumptions`` (a
+    list of ``assumption``, ``ok``, ``note``) and ``pipeline`` (``crf``, ``paf``,
+    ``pafci``, ``displaced``, ``burden`` and ``equity``, which is ``NULL`` without
+    income data); with ``"assumption_failure"`` ``pipeline`` is
+    ``list(skipped = TRUE, reason = "assumptions")``. ``polrpttxt()``: a single character
+    string with embedded newlines, ending in a ``STATUS:`` line (or ``"ERROR:"`` and
+    the message for an error report). ``print()`` writes that text and returns ``x``
+    invisibly.
 
     .. rdoc end
 
@@ -46425,7 +46717,7 @@ def polrpttxt(report: Any) -> str:
 
     **References**
 
-    Levin, M. L. (1953). The occurrence of lung cancer in man. *Acta Unio
+    Levin, M. L. (19(3)53). The occurrence of lung cancer in man. *Acta Unio
     Internationalis Contra Cancrum*, 9, 531-541.
 
     World Health Organization (2021). *WHO global air quality guidelines: particulate
@@ -46470,50 +46762,54 @@ def vrfpol(poll: Any, y: Any = "allcause", reg: Any = None, years: Any = None, d
         name is an R error).
     y
         Outcome key for the concentration-response function; the mortality outcomes
-        count deaths, ``"chiast"`` incident cases.
+        count deaths, ``"chiast"`` incident cases (default ``"allcause"``).
     reg
-        Labels for the report.
+        Labels for the report; ``NULL`` (default) leaves the line out of the printed
+        report.
     years
-        Labels for the report.
+        Labels for the report; ``NULL`` (default) leaves the line out of the printed
+        report.
     demo
-        Use simulated demo data (``TRUE`` or ``FALSE``).
+        Use simulated demo data (``TRUE`` or ``FALSE``). Default ``FALSE``.
     expcsv
-        Path of a CSV with an ``exposure`` column in micrograms per cubic metre, or a
-        NAPS pull with a ``value`` column and a ``unit`` column (required with
-        ``value``): each row is converted by its own unit, NO2 in ppb at 1.88
-        micrograms per cubic metre per ppb (the WHO 2021 conversion at 25 C and 1 atm),
-        and any other unit is an error. With a CSV or the demo data the exposed are the
-        rows above ``ref``: ``expoprev`` is their share and ``expomean`` their mean, so
-        Levin's formula is not diluted twice.
+        ``NULL`` (default; no file) or the path of a CSV with an ``exposure`` column in
+        micrograms per cubic metre, or a NAPS pull with a ``value`` column and a
+        ``unit`` column (required with ``value``): each row is converted by its own
+        unit, NO2 in ppb at 1.88 micrograms per cubic metre per ppb (the WHO 2021
+        conversion at 25 C and 1 atm), and any other unit is an error. With a CSV or
+        the demo data the exposed are the rows above ``ref``: ``expoprev`` is their
+        share and ``expomean`` their mean, so Levin's formula is not diluted twice.
     expomean
         Scalar inputs used when neither ``demo`` nor ``expcsv`` is given: the mean
         exposure among the exposed and the share of the population exposed. They are
-        required together: a prevalence of zero silently zeroes the burden.
+        required together: a prevalence of zero silently zeroes the burden. Default
+        ``NULL`` (not given).
     expoprev
         Scalar inputs used when neither ``demo`` nor ``expcsv`` is given: the mean
         exposure among the exposed and the share of the population exposed. They are
-        required together: a prevalence of zero silently zeroes the burden.
+        required together: a prevalence of zero silently zeroes the burden. Default
+        ``NULL`` (not given).
     ref
         Counterfactual reference concentration; ``NULL`` takes the pollutant's default
         (PM2.5 5.8, NO2 10; see ``crfpm25``).
     brate
         Baseline outcome rate per 100,000 per year (unlike ``polbrdn``, which takes a
-        rate per person-year).
+        rate per person-year). Default 500.
     basrateper
         The denominator ``brate`` is quoted per: 100,000 (the default), or 1 for a rate
         per person-year such as a crude death rate of 0.012.
     pop
-        Population at risk (persons).
+        Population at risk (persons). Default 1e6.
     rare
         ``TRUE`` when the outcome really is rarer than one case per 100,000 per year.
         Without it a rate that converts to less than that is an assumption failure,
         because it is also what a rate per person-year passed as per 100,000 looks like
         (0.008 per person-year is 800 per 100,000; as 0.008 per 100,000 the burden is
-        100,000 times too small).
+        100,000 times too small). Default ``FALSE``.
     hirate
         ``TRUE`` when the outcome really is more common than 10,000 per 100,000 a year
         (no population's all-cause death rate is); without it such a rate is an
-        assumption failure.
+        assumption failure (default ``FALSE``).
 
     Returns
     -------
@@ -46523,14 +46819,18 @@ def vrfpol(poll: Any, y: Any = "allcause", reg: Any = None, years: Any = None, d
     exposure data at all, a vector where a single number is expected, an unknown
     outcome, a missing reference, a directory as ``expcsv``) is an ``"error"`` report
     with exit status 2, not an R error (``poll`` aside, see the description); an
-    exposure at or below the reference is a valid run with zero attributable cases. On
-    ``"ok"`` the report also holds ``inputs`` (the resolved exposure mean and
-    prevalence, the rate per 100,000, the population, the reference and the rows
-    dropped), ``assumptions`` (a list of ``assumption``, ``ok``, ``note``) and
-    ``pipeline`` (``crf``, ``paf``, ``pafci``, ``displaced``, ``burden`` and
-    ``equity``, which is ``NULL`` without income data). ``polrpttxt()``: a single
-    character string with embedded newlines, ending in a ``STATUS:`` line (or
-    ``"ERROR:"`` and the message for an error report).
+    exposure at or below the reference is a valid run with zero attributable cases. An
+    ``"error"`` report holds only ``status`` and ``error`` (the message). The others
+    hold ``command``, ``pollutant``, ``outcome``, ``region``, ``years``, ``dsou`` (the
+    data source), ``inputs`` (the resolved exposure mean and prevalence, the rate per
+    100,000, the population, the reference and the rows dropped), ``assumptions`` (a
+    list of ``assumption``, ``ok``, ``note``) and ``pipeline`` (``crf``, ``paf``,
+    ``pafci``, ``displaced``, ``burden`` and ``equity``, which is ``NULL`` without
+    income data); with ``"assumption_failure"`` ``pipeline`` is
+    ``list(skipped = TRUE, reason = "assumptions")``. ``polrpttxt()``: a single character
+    string with embedded newlines, ending in a ``STATUS:`` line (or ``"ERROR:"`` and
+    the message for an error report). ``print()`` writes that text and returns ``x``
+    invisibly.
 
     .. rdoc end
 
@@ -46595,7 +46895,7 @@ def vrfpol(poll: Any, y: Any = "allcause", reg: Any = None, years: Any = None, d
 
     **References**
 
-    Levin, M. L. (1953). The occurrence of lung cancer in man. *Acta Unio
+    Levin, M. L. (19(3)53). The occurrence of lung cancer in man. *Acta Unio
     Internationalis Contra Cancrum*, 9, 531-541.
 
     World Health Organization (2021). *WHO global air quality guidelines: particulate
@@ -46644,7 +46944,7 @@ def pscred(days: Any, ratio: Any = 1.5, sentence: Any = None) -> Any:
         The days held in custody before sentence: numbers from 0.
     ratio
         The credit for each day: one number, or one per value of ``days``, from 0 to
-        1.5.
+        1.5. Default 1.5.
     sentence
         ``NULL``, or the sentence imposed, in days: one number, or one per value of
         ``days``, from 0.
@@ -47089,8 +47389,9 @@ def ovrkwd(x: Any, vocab: Any = "mhr", html: Any = None) -> Any:
     x
         The reports: pages (HTML) or texts, a character vector.
     vocab
-        The keyword groups: the name of a preset (``"mhr"``), a named list of character
-        vectors (one group each), or a character vector (each word a group of its own).
+        The keyword groups: the name of a preset (``"mhr"``, the default), a named list
+        of character vectors (one group each), or a character vector (each word a group
+        of its own).
     html
         ``NA`` (the default) to read each element as HTML when it holds markup (a ``<``
         followed by a letter, ``/`` or ``!``), ``TRUE`` or ``FALSE`` to say.
@@ -47144,6 +47445,7 @@ def ovrchk(data: Any, schema: Any = None, shape: Any = None) -> Any:
         The coded table: a data frame, one row per report.
     schema
         The fields, as ``ovrsch()`` gives them; only ``name`` and ``rule`` are read.
+        Default ``ovrsch()``, the SIU preset.
     shape
         ``NULL``, or patterns named by column: a named character vector.
 
@@ -47395,11 +47697,12 @@ def gologt(data: Any, y: Any, x: Any, par: Any = None, lev: Any = None, level: A
         the data; needed for text.
     level
         The confidence level of the Wald intervals: one number strictly between 0 and
-        1.
+        1. Default ``0.95``.
     maxit
-        The quasi-Newton steps: one whole number from 1.
+        The quasi-Newton steps: one whole number from 1 (default 500).
     fam
         ``"cum"``, the cumulative logit, or ``"acat"``, the adjacent-category logit.
+        Default ``"cum"``.
 
     Returns
     -------
@@ -47410,7 +47713,7 @@ def gologt(data: Any, y: Any, x: Any, par: Any = None, lev: Any = None, level: A
     against proportional odds (``stat``, ``df``, ``p``; ``NA`` when every slope is
     parallel); ``fit`` (``loglik``, ``aic``, ``iter``, ``conv``, 1 when converged);
     ``vcov``; ``lev``; ``n``; and, for ``fam = "acat"`` only, ``fam``, ``"acat"`` (the
-    cumulative fit has no ``fam``, as before).
+    cumulative fit has no ``fam`` element).
 
     .. rdoc end
 
@@ -47555,59 +47858,65 @@ def ulcate(y: Any, d: Any, x: Any, fold: Any, lrn: Any = "lasso", lrnd: Any = No
         The treatment: 0 or 1, both present.
     x
         The covariates: a numeric matrix, one row per observation; may be ``NULL`` when
-        ``pred`` is given (no learner then reads it).
+        ``pred`` is given (no learner then reads it). For ``print()``, a result of
+        ``ulcate()``.
     fold
         The fold of each row, whole numbers from 1 to the number of folds (at least 2),
         each used.
     lrn
         The learner of the outcome regression ``m``: ``"glm"``, ``"lasso"``,
-        ``"ridge"``, ``"enet"``, ``"forest"`` or ``"stack"``, as in ``dmlx()``.
+        ``"ridge"``, ``"enet"``, ``"forest"`` or ``"stack"``, as in ``dmlx()`` (default
+        ``"lasso"``).
     lrnd
         The learner of the propensity ``e``, from the same choices (a probability:
-        logistic for ``"glm"``).
+        logistic for ``"glm"``). Default ``lrn``.
     lrnt
         The learner that fits ``tau`` to the pseudo-outcome, from the same choices;
-        ``"glm"`` gives an effect linear in the covariates.
+        ``"glm"`` gives an effect linear in the covariates (default ``"glm"``).
     clip
-        The smallest size of ``d - e``: one number above 0 and below 0.5.
+        The smallest size of ``d - e``: one number above 0 and below 0.5 (default 0.01).
     alpha
-        The mixing parameter of ``"enet"``, from 0 to 1.
+        The mixing parameter of ``"enet"``, from 0 to 1. Default ``0.5``.
     nlam
         The number of penalties on each elastic net path, at most 67108864 (2^26).
+        Default ``100``.
     nfin
         The number of inner folds that choose the penalty, at least 2 and at most the
-        rows of ``x``.
+        rows of ``x``. Default ``5``.
     tol
         The convergence threshold and the screening of the elastic net learners, as in
-        ``enpath()``.
+        ``enpath()``. Defaults ``tol = 1e-7``, ``scr = TRUE``.
     scr
         The convergence threshold and the screening of the elastic net learners, as in
-        ``enpath()``.
+        ``enpath()``. Defaults ``tol = 1e-7``, ``scr = TRUE``.
     hon
         ``TRUE`` for honest forests, on half-samples without replacement with
-        ``imb = 0.05``, as 'grf' grows them (see ``rfor()``).
+        ``imb = 0.05``, as 'grf' grows them (see ``rfor()``). Default ``FALSE``.
     ntree
         The number of trees of ``"forest"`` and of ``"boost"``: a whole number, at
-        least 1.
+        least 1 (default 500).
     mtry
         The columns tried at each split of ``"forest"``: ``NULL`` for the default of
         ``rfor()``, or a whole number (more than the columns means all of them).
     pred
-        ``NULL`` to learn ``m`` and ``e``, or their predictions: a matrix with one row
-        per observation and two columns, ``m`` then ``e``.
+        ``NULL`` (default) to learn ``m`` and ``e``, or their predictions: a matrix
+        with one row per observation and two columns, ``m`` then ``e``.
     stk
         The learners of ``"stack"``, each named once, from the other choices of
-        ``lrn``.
+        ``lrn``. Default ``c("glm", "lasso", "forest")``.
     nstk
-        The number of inner folds of ``"stack"``, at least 2.
+        The number of inner folds of ``"stack"``, at least 2. Default ``5``.
     disc
         ``TRUE`` for the discrete super learner in ``"stack"`` (the one learner of
         least cross-validated risk), ``FALSE`` for non-negative weights summing to 1.
+        Default ``FALSE``.
     seed
-        The seed of the inner folds and of the forests: one number, at least 0.
+        The seed of the inner folds and of the forests: one number, at least 0. Default
+        ``1``.
     oof
         ``FALSE`` to fit ``tau`` on all the rows and predict the same rows; ``TRUE`` to
         predict each fold's rows from ``lrnt`` fitted on the other folds (see Details).
+        Default ``FALSE``.
 
     Returns
     -------
@@ -47720,7 +48029,8 @@ def xpshap(x: Any, f: Any, newx: Any = None, y: Any = None, nsamp: Any = 200, se
     ----------
     x
         The reference data: a numeric matrix, its column names those ``f`` sees, no
-        missing values (the rows the learners in ``f`` are fitted to).
+        missing values (the rows the learners in ``f`` are fitted to); for ``print()``,
+        a result of ``xpshap()``.
     f
         The prediction function: a function of a numeric matrix returning one finite
         number per row, or the names of learners of ``suplrn()`` (``"glm"``,
@@ -47730,15 +48040,16 @@ def xpshap(x: Any, f: Any, newx: Any = None, y: Any = None, nsamp: Any = 200, se
         first row).
     y
         The outcome at the rows of ``x``, needed only to fit the learners named in
-        ``f``.
+        ``f`` (default ``NULL``).
     nsamp
-        The samples of each value: one whole number from 1.
+        The samples of each value: one whole number from 1 (default 200).
     seed
-        The seed of the draws: one number, at least 0.
+        The seed of the draws: one number, at least 0 (default 1).
     lctl
         The settings of the learners named in ``f``: a list named by arguments of
         ``suplrn()`` (``fam``, ``nfold``, ``fold``, ``disc``, ``alpha``, ``nlam``,
-        ``nfin``, ``ntree``, ``mtry``, ``seed``); empty for a function.
+        ``nfin``, ``ntree``, ``mtry``, ``seed``); empty for a function (default
+        ``list()``).
 
     Returns
     -------
@@ -47806,7 +48117,7 @@ def xpale(x: Any, f: Any, v: Any, y: Any = None, nbin: Any = 10, lctl: Any = Non
     ----------
     x
         The rows at which to predict: a numeric matrix, its column names those ``f``
-        sees, no missing values.
+        sees, no missing values; for ``print()``, a result of ``xpale()``.
     f
         The prediction function: a function of a numeric matrix returning one finite
         number per row, or the names of learners of ``suplrn()`` (``"glm"``,
@@ -47815,13 +48126,14 @@ def xpale(x: Any, f: Any, v: Any, y: Any = None, nbin: Any = 10, lctl: Any = Non
         The input: the name or the number of one column of ``x``.
     y
         The outcome at the rows of ``x``, needed only to fit the learners named in
-        ``f``.
+        ``f`` (default ``NULL``).
     nbin
-        The intervals asked for: one whole number from 1 to 67108864.
+        The intervals asked for: one whole number from 1 to 67108864 (default 10).
     lctl
         The settings of the learners named in ``f``: a list named by arguments of
         ``suplrn()`` (``fam``, ``nfold``, ``fold``, ``disc``, ``alpha``, ``nlam``,
-        ``nfin``, ``ntree``, ``mtry``, ``seed``); empty for a function.
+        ``nfin``, ``ntree``, ``mtry``, ``seed``); empty for a function (default
+        ``list()``).
 
     Returns
     -------
@@ -48000,7 +48312,7 @@ def xppdp(x: Any, f: Any, v: Any, y: Any = None, grid: Any = 20, gtype: Any = "e
     ----------
     x
         The rows at which to predict: a numeric matrix, its column names those ``f``
-        sees, no missing values.
+        sees, no missing values; for ``print()``, a result of ``xppdp()``.
     f
         The prediction function: a function of a numeric matrix returning one finite
         number per row, or the names of learners of ``suplrn()`` (``"glm"``,
@@ -48009,20 +48321,21 @@ def xppdp(x: Any, f: Any, v: Any, y: Any = None, grid: Any = 20, gtype: Any = "e
         The input: the name or the number of one column of ``x``.
     y
         The outcome at the rows of ``x``, needed only to fit the learners named in
-        ``f``.
+        ``f`` (default ``NULL``).
     grid
         The number of grid points, one whole number from 2, or the values of the grid
-        (at least two).
+        (at least two). Default 20.
     gtype
         ``"even"`` for points evenly spaced over the column's range, ``"quant"`` for
-        its quantiles.
+        its quantiles (default ``"even"``).
     lctl
         The settings of the learners named in ``f``: a list named by arguments of
         ``suplrn()`` (``fam``, ``nfold``, ``fold``, ``disc``, ``alpha``, ``nlam``,
-        ``nfin``, ``ntree``, ``mtry``, ``seed``); empty for a function.
+        ``nfin``, ``ntree``, ``mtry``, ``seed``); empty for a function (default
+        ``list()``).
     scale
         ``"resp"``, the predictions as they are, or ``"clogit"``, probabilities of one
-        of two classes on the centred logit scale.
+        of two classes on the centred logit scale (default ``"resp"``).
 
     Returns
     -------
@@ -48111,7 +48424,7 @@ def xpimp(x: Any, f: Any, y: Any, nrep: Any = 10, loss: Any = "se", ratio: Any =
     ----------
     x
         The rows at which to predict: a numeric matrix, its column names those ``f``
-        sees, no missing values.
+        sees, no missing values; for ``print()``, a result of ``xpimp()``.
     f
         The prediction function: a function of a numeric matrix returning one finite
         number per row, or the names of learners of ``suplrn()`` (``"glm"``,
@@ -48119,22 +48432,24 @@ def xpimp(x: Any, f: Any, y: Any, nrep: Any = 10, loss: Any = "se", ratio: Any =
     y
         The outcome at the rows of ``x``: one finite number per row.
     nrep
-        The shuffles of each column: one whole number from 1.
+        The shuffles of each column: one whole number from 1 (default 10).
     loss
         ``"se"``, the squared error (the Brier score for a 0/1 outcome), ``"ae"``, the
         absolute error, or ``"ce"``, the classification error at 1/2 (a 0/1 ``y``).
+        Default ``"se"``.
     ratio
         ``FALSE`` for the increase of the loss, the loss after shuffling less the loss
-        before; ``TRUE`` for their ratio.
+        before; ``TRUE`` for their ratio (default ``FALSE``).
     seed
-        The seed of the shuffles: one number, at least 0.
+        The seed of the shuffles: one number, at least 0 (default 1).
     lctl
         The settings of the learners named in ``f``: a list named by arguments of
         ``suplrn()`` (``fam``, ``nfold``, ``fold``, ``disc``, ``alpha``, ``nlam``,
-        ``nfin``, ``ntree``, ``mtry``, ``seed``); empty for a function.
+        ``nfin``, ``ntree``, ``mtry``, ``seed``); empty for a function (default
+        ``list()``).
     by
-        ``NULL``, or a group for each row of ``x`` (labels, no missing values; ``by = y``
-        for the importance within each outcome class).
+        ``NULL`` (default; no groups), or a group for each row of ``x`` (labels, no
+        missing values; ``by = y`` for the importance within each outcome class).
 
     Returns
     -------
@@ -48369,23 +48684,26 @@ def blkprm(data: Any, y: Any, d: Any, block: Any, stat: Any = None, alt: Any = N
     block
         The name of the block column (labels).
     stat
-        ``"diff"`` (the difference in means), ``"strat"`` (the block-weighted mean of
-        the blocks' differences) or ``"rank"`` (``"strat"`` in aligned ranks).
+        ``"diff"`` (the difference in means, the default), ``"strat"`` (the
+        block-weighted mean of the blocks' differences) or ``"rank"`` (``"strat"`` in
+        aligned ranks).
     alt
-        The alternative: ``"two.sided"``, ``"greater"`` (the treated higher) or
-        ``"less"``.
+        The alternative: ``"two.sided"`` (the default), ``"greater"`` (the treated
+        higher) or ``"less"``.
     nperm
         The number of arrangements drawn: a whole number from 1 to 10000000 (not used
-        with ``exact``).
+        with ``exact``). Default ``2000``.
     exact
-        ``TRUE`` to enumerate every arrangement.
+        ``TRUE`` to enumerate every arrangement. Default ``FALSE``.
     seed
         ``NULL`` (drawn from R's generator, so ``set.seed()`` fixes it) or a whole
         number from 0 to 2147483647; not used with ``exact``.
     ci
-        ``TRUE`` for the interval of a constant effect and the arrangements.
+        ``TRUE`` for the interval of a constant effect and the arrangements. Default
+        ``FALSE``.
     level
-        The level of the interval: one number strictly between 0 and 1.
+        The level of the interval: one number strictly between 0 and 1. Default
+        ``0.95``.
 
     Returns
     -------
@@ -48457,16 +48775,6 @@ def blkprm(data: Any, y: Any, d: Any, block: Any, stat: Any = None, alt: Any = N
     comparison), ``p`` is a description of how unusual the split is, not a
     randomisation test.
 
-    **Setting and notation**
-
-    Units :math:`i = 1, \\dots, n` in blocks :math:`b` of size :math:`m_b` with :math:`t_b`
-    treated; :math:`d_i \\in \\{0, 1\\}` the treatment (the :math:`D_i` of the shared
-    notation), :math:`y_i` the outcome; an arrangement :math:`\\pi` permutes the labels
-    within every block, :math:`M = \\prod_b \\binom{m_b}{t_b}` of them in all; :math:`T` the
-    statistic and :math:`T_{obs}` its observed value. The null hypothesis is Fisher's
-    sharp null, :math:`y_i(1) = y_i(0)` for every unit; with ``ci``,
-    :math:`y_i(1) = y_i(0) + \\tau`.
-
     Errors: ``data`` not a data frame; ``y``, ``d`` or ``block`` not one column of it;
     ``d`` not 0 or 1, or without both treated and control units; with ``"strat"``, a
     block without both; ``stat`` or ``alt`` not one of theirs; ``exact`` with more than
@@ -48476,6 +48784,16 @@ def blkprm(data: Any, y: Any, d: Any, block: Any, stat: Any = None, alt: Any = N
 
     For paired audit and correspondence studies, see Barocas, Hardt and Narayanan
     (2023, ch. 7).
+
+    **Setting and notation**
+
+    Units :math:`i = 1, \\dots, n` in blocks :math:`b` of size :math:`m_b` with :math:`t_b`
+    treated; :math:`d_i \\in \\{0, 1\\}` the treatment (the :math:`D_i` of the shared
+    notation), :math:`y_i` the outcome; an arrangement :math:`\\pi` permutes the labels
+    within every block, :math:`M = \\prod_b \\binom{m_b}{t_b}` of them in all; :math:`T` the
+    statistic and :math:`T_{obs}` its observed value. The null hypothesis is Fisher's
+    sharp null, :math:`y_i(1) = y_i(0)` for every unit; with ``ci``,
+    :math:`y_i(1) = y_i(0) + \\tau`.
 
     **References**
 
@@ -48533,7 +48851,7 @@ def pwranv(k: Any, n: Any = None, f: Any = None, alpha: Any = 0.05, power: Any =
     f
         The effect sizes to try: numbers from 0.
     alpha
-        The level of the test: one number strictly between 0 and 1.
+        The level of the test: one number strictly between 0 and - Default 0.05.
     power
         ``NULL``, or the power wanted: one number above ``alpha`` and below 1. Give one
         of ``n`` and ``power``.
@@ -48631,31 +48949,32 @@ def pwrsim(n: Any, eff: Any, fam: Any = None, sd: Any = 1, p0: Any = 0.5, mu0: A
         The effects to try: differences in means (in the outcome's units; risk
         differences for ``"binary"``).
     fam
-        The outcome: ``"normal"``, ``"binary"`` or ``"poisson"``.
+        The outcome: ``"normal"`` (the default), ``"binary"`` or ``"poisson"``.
     sd
-        The standard deviation of a normal outcome: positive.
+        The standard deviation of a normal outcome: positive. Default 1.
     p0
         The control arm's chance of a binary outcome, from 0 to 1; ``p0 + eff`` must be
-        too.
+        too. Default 0.5.
     mu0
         The control arm's mean of a Poisson outcome: positive; ``mu0 + eff`` must be at
-        least 0.
+        least 0. Default 1.
     ratio
-        The treated arm's size over the control arm's: positive.
+        The treated arm's size over the control arm's: positive. Default 1.
     test
-        ``"welch"`` or ``"perm"``.
+        ``"welch"`` (the default) or ``"perm"``.
     alt
-        The alternative: ``"two.sided"``, ``"greater"`` (the treated higher) or
-        ``"less"``.
+        The alternative: ``"two.sided"`` (the default), ``"greater"`` (the treated
+        higher) or ``"less"``.
     alpha
-        The level of the test: one number strictly between 0 and 1.
+        The level of the test: one number strictly between 0 and - Default 0.05.
     nsim
-        The trials drawn per design: a whole number from 1 to 1000000.
+        The trials drawn per design: a whole number from 1 to 1000000. Default 1000.
     nperm
         The relabellings of the permutation test: a whole number from 1 to 100000 with
-        ``1 / (nperm + 1)`` at most ``alpha``.
+        ``1 / (nperm + 1)`` at most ``alpha``. Default 199.
     level
-        The level of Wilson's interval: one number strictly between 0 and 1.
+        The level of Wilson's interval: one number strictly between 0 and 1. Default
+        0.95.
     seed
         ``NULL`` (drawn from R's generator, so ``set.seed()`` fixes it) or a whole
         number from 0 to 2147483647.
@@ -48771,25 +49090,27 @@ def falsctl(data: Any, y: Any = None, d: Any = None, nc: Any = None, x: Any = No
     data
         A data frame, one row per unit.
     y
-        ``NULL`` or the name of the outcome of interest (numbers).
+        ``NULL`` (the default: the controls only) or the name of the outcome of
+        interest (numbers).
     d
         The name of the treatment column (numbers; it must vary).
     nc
         The names of the negative-control outcome columns (numbers).
     x
-        ``NULL`` or the names of the covariate columns (numbers); for ``print()``, an
-        object of class ``falsctl``.
+        ``NULL`` (the default: no covariates) or the names of the covariate columns
+        (numbers); for ``print()``, an object of class ``falsctl``.
     se
-        ``"hc1"`` or ``"iid"``.
+        ``"hc1"`` (the default) or ``"iid"``.
     nperm
-        The permutations: a whole number from 0 (none) to 1000000.
+        The permutations: a whole number from 0 (none) to 1000000. Default ``0``.
     adj
         The adjustment of the controls' p-values: ``"holm"``, ``"bonferroni"``,
-        ``"hochberg"``, ``"BH"``, ``"BY"`` or ``"none"``.
+        ``"hochberg"``, ``"BH"``, ``"BY"`` or ``"none"``. Default ``"holm"``.
     alpha
         The level at which a control is flagged: one number strictly between 0 and 1.
+        Default ``0.05``.
     level
-        The level of the intervals: one number strictly between 0 and 1.
+        The level of the intervals: one number strictly between 0 and 1. Default 0.95.
     seed
         ``NULL`` (drawn from R's generator, so ``set.seed()`` fixes it) or a whole
         number from 0 to 2147483647; not used without permutations.
@@ -48920,11 +49241,11 @@ def plntfx(data: Any, y: Any, d: Any, x: Any = None, eff: Any = None, nrep: Any 
     eff
         The effects to plant, in the outcome's units: finite numbers.
     nrep
-        The shuffles per effect: a whole number from 2 to 1000000.
+        The shuffles per effect: a whole number from 2 to 1000000. Default 200.
     se
-        ``"hc1"`` or ``"iid"``.
+        ``"hc1"`` (the default) or ``"iid"``.
     level
-        The level of the intervals: one number strictly between 0 and 1.
+        The level of the intervals: one number strictly between 0 and 1. Default 0.95.
     tol
         ``NULL`` (three Monte Carlo standard errors) or the largest ``|bias|``
         accepted: one number from 0.
@@ -49044,19 +49365,20 @@ def specrv(data: Any, y: Any, d: Any, x: Any = None, opt: Any = None, se: Any = 
     d
         The name of the treatment column (numbers; it must vary).
     x
-        ``NULL`` or the names of the covariates in every specification (numbers); for
-        ``print()``, an object of class ``specrv``.
+        ``NULL`` (the default: none) or the names of the covariates in every
+        specification (numbers); for ``print()``, an object of class ``specrv``.
     opt
-        ``NULL`` or the names of the optional covariates (numbers), at most ten.
+        ``NULL`` (the default: none, one specification per outcome) or the names of the
+        optional covariates (numbers), at most ten.
     se
-        ``"hc1"`` or ``"iid"``.
+        ``"hc1"`` (the default) or ``"iid"``.
     level
         The level of the intervals and of significance: one number strictly between 0
-        and 1.
+        and 1 (default 0.95).
     null
-        ``"perm"`` or ``"boot"``.
+        ``"perm"`` or ``"boot"`` (default ``"perm"``).
     nsim
-        The data sets under the null: a whole number from 1 to 100000.
+        The data sets under the null: a whole number from 1 to 100000 (default 500).
     seed
         ``NULL`` (drawn from R's generator, so ``set.seed()`` fixes it) or a whole
         number from 0 to 2147483647.
@@ -49191,11 +49513,11 @@ def gensw(data: Any, s: Any, x: Any, target: Any = None, trim: Any = 0, bins: An
         The names of the covariate columns (numbers) of the sampling model; for
         ``print()``, an object of class ``gensw``.
     target
-        ``"generalize"`` or ``"transport"``.
+        ``"generalize"`` or ``"transport"``. Default ``"generalize"``.
     trim
-        The bound of the scores, from 0 to below 0.5.
+        The bound of the scores, from 0 to below 0.5. Default ``0``.
     bins
-        The bins of Tipton's index: a whole number from 1 to 10000.
+        The bins of Tipton's index: a whole number from 1 to 10000. Default ``10``.
 
     Returns
     -------
@@ -49347,13 +49669,14 @@ def trnsp(data: Any, y: Any, d: Any, s: Any, x: Any, target: Any = None, trim: A
         The names of the covariate columns (numbers), complete in every row; for
         ``print()``, an object of class ``trnsp``.
     target
-        ``"transport"`` or ``"generalize"``.
+        ``"transport"`` or ``"generalize"`` (default ``"transport"``).
     trim
-        The bound of the sampling scores, from 0 to below 0.5.
+        The bound of the sampling scores, from 0 to below 0.5 (default 0).
     nboot
-        The bootstrap draws: a whole number from 0 (no standard errors) to 100000.
+        The bootstrap draws: a whole number from 0 (no standard errors) to 100000
+        (default 200).
     level
-        The level of the intervals: one number strictly between 0 and 1.
+        The level of the intervals: one number strictly between 0 and 1. Default 0.95.
     seed
         ``NULL`` (drawn from R's generator, so ``set.seed()`` fixes it) or a whole
         number from 0 to 2147483647; not used without draws.
@@ -49477,7 +49800,7 @@ def rcttml(data: Any, y: Any, d: Any, x: Any = None, fam: Any = None, inter: Any
         ``NULL`` or the names of the baseline covariate columns (numbers); for
         ``print()``, an object of class ``rcttml``.
     fam
-        ``"gaussian"`` or ``"binomial"``.
+        ``"gaussian"`` or ``"binomial"``. Default ``"gaussian"``.
     inter
         ``TRUE`` to let the effect vary with the covariates in ``Q``.
     g
@@ -49486,14 +49809,14 @@ def rcttml(data: Any, y: Any, d: Any, x: Any = None, fam: Any = None, inter: Any
     gx
         ``TRUE`` to fit the chance of treatment on ``x``.
     gbound
-        The bound of ``g``, from 0 to below 0.5.
+        The bound of ``g``, from 0 to below 0.5. Default 0.01.
     bounds
         ``NULL`` (the range of ``y``) or two numbers, below and above every outcome,
         that put a continuous outcome on ``[0, 1]``.
     qbound
-        The bound of the scaled ``Q``, above 0 and below 0.5.
+        The bound of the scaled ``Q``, above 0 and below 0.5. Default 0.005.
     level
-        The level of the intervals: one number strictly between 0 and 1.
+        The level of the intervals: one number strictly between 0 and 1. Default 0.95.
     se
         The standard error of the ``gcomp`` row: ``"none"``, ``"hc2"``
         (``fam = "gaussian"`` only) or ``"if"``.
@@ -49550,7 +49873,7 @@ def rcttml(data: Any, y: Any, d: Any, x: Any = None, fam: Any = None, inter: Any
     standard error :math:`\\sqrt{\\sum \\phi_i^2} / n`. Prefer ``"hc2"`` for a continuous
     outcome analysed by regression, as regulators describe it (FDA 2023), and ``"if"``
     for the standardised risk difference of a 0/1 outcome. The default ``"none"``
-    leaves the row without one, as before.
+    leaves the row without one.
 
     **Setting and notation.** Participants :math:`i = 1, \\dots, n` with outcome
     :math:`y_i`, treatment :math:`d_i \\in \\{0, 1\\}` and covariates :math:`x_i`; the
@@ -49653,18 +49976,20 @@ def rscchi(x: Any, y: Any, w: Any = None, strata: Any = None, psu: Any = None,
         with two labels or more; for ``print()``, ``x`` is an object of class
         ``rscchi``.
     w
-        ``NULL`` or the sampling weights: positive numbers.
+        ``NULL`` (the default: weight 1 each) or the sampling weights: positive
+        numbers.
     strata
-        ``NULL`` or the stratum of each respondent: labels.
+        ``NULL`` (the default: one stratum) or the stratum of each respondent: labels.
     psu
         ``NULL`` (each respondent its own) or the first-stage unit of each respondent:
         labels.
     fpc
-        ``NULL`` or the number of first-stage units in the population of each
-        respondent's stratum (constant within strata).
+        ``NULL`` (the default: first-stage units drawn with replacement, :math:`f_h = 0`)
+        or the number of first-stage units in the population of each respondent's
+        stratum (constant within strata).
     lonely
         What a stratum with one first-stage unit does to the variance: ``"fail"``
-        (refused), ``"certainty"`` or ``"adjust"``.
+        (refused), ``"certainty"`` or ``"adjust"`` (default ``"fail"``).
 
     Returns
     -------
@@ -49785,19 +50110,19 @@ def mipmm(data: Any, y: Any, x: Any = None, m: Any = 5, k: Any = 5, maxit: Any =
         ``NULL`` or the names of complete numeric columns that predict them; for
         ``print()``, an object of class ``mipmm``.
     m
-        The imputations: a whole number from 2 to 1000.
+        The imputations: a whole number from 2 to 1000. Default 5.
     k
-        The donors to draw from: a whole number from 1 to 10000.
+        The donors to draw from: a whole number from 1 to 10000. Default 5.
     maxit
-        The rounds of each chain: a whole number from 1 to 1000.
+        The rounds of each chain: a whole number from 1 to 1000. Default 5.
     ridge
-        The ridge, as a share of the diagonal: a number from 0.
+        The ridge, as a share of the diagonal: a number from 0. Default ``1e-5``.
     fy
         ``NULL`` or the outcome of the analysis: a column of ``y`` or ``x``.
     fx
         ``NULL`` or its predictors: columns of ``y`` or ``x`` other than ``fy``.
     level
-        The level of the intervals: one number strictly between 0 and 1.
+        The level of the intervals: one number strictly between 0 and 1. Default 0.95.
     seed
         ``NULL`` (drawn from R's generator, so ``set.seed()`` fixes it) or a whole
         number from 0 to 2147483647.
@@ -49932,14 +50257,16 @@ def cramerv(tbl: Any, biascor: Any = True, level: Any = 0.95) -> Any:
         ``TRUE`` (the default) for Bergsma's bias-corrected V in ``v``; ``FALSE`` for
         the uncorrected one.
     level
-        The confidence level of the intervals: one number strictly between 0 and 1.
+        The confidence level of the intervals: one number strictly between 0 and 1
+        (default 0.95).
 
     Returns
     -------
     A named numeric vector of class ``cramerv``: ``v``, ``vraw``, ``lo``, ``hi``,
     ``chisq``, ``df``, ``p``, ``n``, ``minexp`` (the smallest expected count) and
     ``drop`` (the empty rows and columns left out). In a table with fewer than two rows
-    or columns that hold counts the statistics are ``NA``.
+    or columns that hold counts the statistics are ``NA``. The attributes ``biascor``
+    and ``level`` record the arguments.
 
     .. rdoc end
 
@@ -49953,7 +50280,7 @@ def cramerv(tbl: Any, biascor: Any = True, level: Any = 0.95) -> Any:
     statistic, :math:`n` the total and :math:`k` the smaller dimension. Bergsma's
     correction, with :math:`\\tilde\\varphi^2 = \\max(0, X^2/n - (r - 1)(c - 1)/(n - 1))`,
     :math:`\\tilde r = r - (r - 1)^2/(n - 1)` and :math:`\\tilde c` the same for columns, is
-    :math:`\\sqrt{\\tilde\\varphi^2 / (\\min(\\tilde r, \\tilde c) - 1)}`. In a small table it is
+    :math:`\\sqrt{\\tilde\\varphi^2 / (\\min(\\tilde r, \\tilde c) - 1)}`. In a small table V is
     biased upward (it cannot be negative, so sampling noise alone gives a positive
     value); with ``biascor = TRUE``, the default, ``v`` is Bergsma's bias-corrected form,
     and ``vraw`` holds the uncorrected one. The interval ``lo`` to ``hi`` inverts the
@@ -50045,28 +50372,30 @@ def drfttab(ref: Any, cur: Any, alpha: Any = 0.01, psithr: Any = 0.25, psiminn: 
         The reference and the current table: data frames. Only the columns named in
         both are compared.
     alpha
-        The level of each column's test, in (0, 1).
+        The level of each column's test, in (0, 1). Default ``0.01``.
     psithr
         The population stability index above which a numeric column is flagged; 0.25 is
-        the conventional "material shift".
+        the conventional "material shift". Default ``0.25``.
     psiminn
-        The fewest values each sample needs for ``psithr`` to count.
+        The fewest values each sample needs for ``psithr`` to count. Default ``100``.
     bins
         The number of quantile bins of the reference, one whole number from 2 to
-        1,000,000; fewer are used when quantiles tie.
+        1,000,000; fewer are used when quantiles tie. Default ``10``.
     seed
         The seed of the Monte Carlo p-value ``drfthomog()`` uses for small expected
         counts, and in ``drftcal()`` of the random splits too (there a whole number
-        from 0: ``cunif()`` draws a seed for each split from it, and a split takes the
-        rows of the smaller half of the uniforms drawn at its seed, so a seed gives the
-        same splits in every language of the package).
+        from 0, below :math:`2^{53}`: ``cunif()`` draws a seed for each split from it,
+        and a split takes the rows of the smaller half of the uniforms drawn at its
+        seed, so a seed gives the same splits in every language of the package).
+        Default ``1``.
 
     Returns
     -------
     ``drfttab()`` an object of class ``drfttab``, a data frame with a row per shared
-    column: ``column``, ``type`` (``"numeric"`` or ``"label"``), ``test``,
-    ``statistic``, ``p``, ``psi`` (``NA`` for a label column), ``nref``, ``ncur``,
-    ``flag`` and ``note``; the attributes ``only`` (the columns in one table alone),
+    column: ``column``, ``type`` (``"numeric"``, ``"label"`` or ``"other"``), ``test``
+    (``"ks"``, ``"homogeneity"`` or ``"none"``), ``statistic``, ``p``, ``psi`` (``NA``
+    for a label column), ``nref``, ``ncur``, ``flag`` and ``note``; the attributes
+    ``only`` (the columns in one table alone: a list of ``ref`` and ``cur``),
     ``alpha``, ``psithr`` and ``psiminn``. ``drftcal()`` an object of class
     ``drftcal``, a list: ``columns``, a data frame of ``column`` and ``far`` (the share
     of splits on which it was flagged); ``anyflag``, the share of splits with at least
@@ -50201,30 +50530,32 @@ def drftcal(data: Any, n: Any = 50, alpha: Any = 0.01, seed: Any = 1, psithr: An
     data
         One table, known not to have drifted (one release).
     n
-        The number of random half-splits, from 1 to 1,000,000.
+        The number of random half-splits, from 1 to 1,000,000. Default ``50``.
     alpha
-        The level of each column's test, in (0, 1).
+        The level of each column's test, in (0, 1). Default ``0.01``.
     seed
         The seed of the Monte Carlo p-value ``drfthomog()`` uses for small expected
         counts, and in ``drftcal()`` of the random splits too (there a whole number
-        from 0: ``cunif()`` draws a seed for each split from it, and a split takes the
-        rows of the smaller half of the uniforms drawn at its seed, so a seed gives the
-        same splits in every language of the package).
+        from 0, below :math:`2^{53}`: ``cunif()`` draws a seed for each split from it,
+        and a split takes the rows of the smaller half of the uniforms drawn at its
+        seed, so a seed gives the same splits in every language of the package).
+        Default ``1``.
     psithr
         The population stability index above which a numeric column is flagged; 0.25 is
-        the conventional "material shift".
+        the conventional "material shift". Default ``0.25``.
     psiminn
-        The fewest values each sample needs for ``psithr`` to count.
+        The fewest values each sample needs for ``psithr`` to count. Default ``100``.
     bins
         The number of quantile bins of the reference, one whole number from 2 to
-        1,000,000; fewer are used when quantiles tie.
+        1,000,000; fewer are used when quantiles tie. Default ``10``.
 
     Returns
     -------
     ``drfttab()`` an object of class ``drfttab``, a data frame with a row per shared
-    column: ``column``, ``type`` (``"numeric"`` or ``"label"``), ``test``,
-    ``statistic``, ``p``, ``psi`` (``NA`` for a label column), ``nref``, ``ncur``,
-    ``flag`` and ``note``; the attributes ``only`` (the columns in one table alone),
+    column: ``column``, ``type`` (``"numeric"``, ``"label"`` or ``"other"``), ``test``
+    (``"ks"``, ``"homogeneity"`` or ``"none"``), ``statistic``, ``p``, ``psi`` (``NA``
+    for a label column), ``nref``, ``ncur``, ``flag`` and ``note``; the attributes
+    ``only`` (the columns in one table alone: a list of ``ref`` and ``cur``),
     ``alpha``, ``psithr`` and ``psiminn``. ``drftcal()`` an object of class
     ``drftcal``, a list: ``columns``, a data frame of ``column`` and ``far`` (the share
     of splits on which it was flagged); ``anyflag``, the share of splits with at least
@@ -50486,6 +50817,11 @@ def ruleinset(col: Any, set: Any, napass: Any = True, sev: Any = "warning") -> A
     ``rulecmpl()``: no row has a missing value. ``ruledstn()``: no row repeats, over
     all columns or over ``cols``. ``rulecolcnt()``: the table has ``n`` columns.
 
+    In the result of ``valrules()`` a rule on a column is named after it:
+    ``<col>_in_set``, ``<col>_between``, ``<col>_not_null``, ``<col>_unique``,
+    ``<col>_regex``, ``<col>_increasing`` and ``<col>_within_mads``; the rules on the
+    table are ``complete_rows``, ``distinct_rows`` and ``col_count``.
+
     With ``napass = TRUE``, the default, a missing value passes a rule about values
     (missingness is ``rulenull()``'s question); with ``FALSE`` it fails. ``rulebtw()``,
     ``ruleincr()`` and ``rulemad()`` read numbers (or dates, or ``TRUE`` and
@@ -50582,6 +50918,11 @@ def rulebtw(col: Any, lo: Any, hi: Any, napass: Any = True, sev: Any = "warning"
     ``rulecmpl()``: no row has a missing value. ``ruledstn()``: no row repeats, over
     all columns or over ``cols``. ``rulecolcnt()``: the table has ``n`` columns.
 
+    In the result of ``valrules()`` a rule on a column is named after it:
+    ``<col>_in_set``, ``<col>_between``, ``<col>_not_null``, ``<col>_unique``,
+    ``<col>_regex``, ``<col>_increasing`` and ``<col>_within_mads``; the rules on the
+    table are ``complete_rows``, ``distinct_rows`` and ``col_count``.
+
     With ``napass = TRUE``, the default, a missing value passes a rule about values
     (missingness is ``rulenull()``'s question); with ``FALSE`` it fails. ``rulebtw()``,
     ``ruleincr()`` and ``rulemad()`` read numbers (or dates, or ``TRUE`` and
@@ -50672,6 +51013,11 @@ def rulenull(col: Any, sev: Any = "warning") -> Any:
     ``rulecmpl()``: no row has a missing value. ``ruledstn()``: no row repeats, over
     all columns or over ``cols``. ``rulecolcnt()``: the table has ``n`` columns.
 
+    In the result of ``valrules()`` a rule on a column is named after it:
+    ``<col>_in_set``, ``<col>_between``, ``<col>_not_null``, ``<col>_unique``,
+    ``<col>_regex``, ``<col>_increasing`` and ``<col>_within_mads``; the rules on the
+    table are ``complete_rows``, ``distinct_rows`` and ``col_count``.
+
     With ``napass = TRUE``, the default, a missing value passes a rule about values
     (missingness is ``rulenull()``'s question); with ``FALSE`` it fails. ``rulebtw()``,
     ``ruleincr()`` and ``rulemad()`` read numbers (or dates, or ``TRUE`` and
@@ -50761,6 +51107,11 @@ def ruleuniq(col: Any, sev: Any = "warning") -> Any:
     A value that fails is one to check against its source, not one to delete.
     ``rulecmpl()``: no row has a missing value. ``ruledstn()``: no row repeats, over
     all columns or over ``cols``. ``rulecolcnt()``: the table has ``n`` columns.
+
+    In the result of ``valrules()`` a rule on a column is named after it:
+    ``<col>_in_set``, ``<col>_between``, ``<col>_not_null``, ``<col>_unique``,
+    ``<col>_regex``, ``<col>_increasing`` and ``<col>_within_mads``; the rules on the
+    table are ``complete_rows``, ``distinct_rows`` and ``col_count``.
 
     With ``napass = TRUE``, the default, a missing value passes a rule about values
     (missingness is ``rulenull()``'s question); with ``FALSE`` it fails. ``rulebtw()``,
@@ -50856,6 +51207,11 @@ def rulerx(col: Any, pat: Any, napass: Any = True, sev: Any = "warning") -> Any:
     ``rulecmpl()``: no row has a missing value. ``ruledstn()``: no row repeats, over
     all columns or over ``cols``. ``rulecolcnt()``: the table has ``n`` columns.
 
+    In the result of ``valrules()`` a rule on a column is named after it:
+    ``<col>_in_set``, ``<col>_between``, ``<col>_not_null``, ``<col>_unique``,
+    ``<col>_regex``, ``<col>_increasing`` and ``<col>_within_mads``; the rules on the
+    table are ``complete_rows``, ``distinct_rows`` and ``col_count``.
+
     With ``napass = TRUE``, the default, a missing value passes a rule about values
     (missingness is ``rulenull()``'s question); with ``FALSE`` it fails. ``rulebtw()``,
     ``ruleincr()`` and ``rulemad()`` read numbers (or dates, or ``TRUE`` and
@@ -50909,7 +51265,7 @@ def ruleincr(col: Any, strict: Any = False, sev: Any = "warning") -> Any:
     col
         The column the rule reads: one non-empty string.
     strict
-        ``TRUE`` for strictly increasing.
+        ``TRUE`` for strictly increasing (default ``FALSE``).
     sev
         ``"warning"`` (the default) or ``"fatal"``: how serious a failure is.
         ``valrules()`` records it; the caller decides what follows.
@@ -50947,6 +51303,11 @@ def ruleincr(col: Any, strict: Any = False, sev: Any = "warning") -> Any:
     A value that fails is one to check against its source, not one to delete.
     ``rulecmpl()``: no row has a missing value. ``ruledstn()``: no row repeats, over
     all columns or over ``cols``. ``rulecolcnt()``: the table has ``n`` columns.
+
+    In the result of ``valrules()`` a rule on a column is named after it:
+    ``<col>_in_set``, ``<col>_between``, ``<col>_not_null``, ``<col>_unique``,
+    ``<col>_regex``, ``<col>_increasing`` and ``<col>_within_mads``; the rules on the
+    table are ``complete_rows``, ``distinct_rows`` and ``col_count``.
 
     With ``napass = TRUE``, the default, a missing value passes a rule about values
     (missingness is ``rulenull()``'s question); with ``FALSE`` it fails. ``rulebtw()``,
@@ -51001,8 +51362,8 @@ def rulemad(col: Any, n: Any = 3, napass: Any = True, sev: Any = "warning") -> A
     col
         The column the rule reads: one non-empty string.
     n
-        ``rulemad()``: the number of median absolute deviations allowed.
-        ``rulecolcnt()``: the number of columns.
+        ``rulemad()``: the number of median absolute deviations allowed (default 3).
+        ``rulecolcnt()``: the number of columns (no default).
     napass
         ``TRUE`` (the default) lets a missing value pass.
     sev
@@ -51042,6 +51403,11 @@ def rulemad(col: Any, n: Any = 3, napass: Any = True, sev: Any = "warning") -> A
     A value that fails is one to check against its source, not one to delete.
     ``rulecmpl()``: no row has a missing value. ``ruledstn()``: no row repeats, over
     all columns or over ``cols``. ``rulecolcnt()``: the table has ``n`` columns.
+
+    In the result of ``valrules()`` a rule on a column is named after it:
+    ``<col>_in_set``, ``<col>_between``, ``<col>_not_null``, ``<col>_unique``,
+    ``<col>_regex``, ``<col>_increasing`` and ``<col>_within_mads``; the rules on the
+    table are ``complete_rows``, ``distinct_rows`` and ``col_count``.
 
     With ``napass = TRUE``, the default, a missing value passes a rule about values
     (missingness is ``rulenull()``'s question); with ``FALSE`` it fails. ``rulebtw()``,
@@ -51130,6 +51496,11 @@ def rulecmpl(sev: Any = "warning") -> Any:
     A value that fails is one to check against its source, not one to delete.
     ``rulecmpl()``: no row has a missing value. ``ruledstn()``: no row repeats, over
     all columns or over ``cols``. ``rulecolcnt()``: the table has ``n`` columns.
+
+    In the result of ``valrules()`` a rule on a column is named after it:
+    ``<col>_in_set``, ``<col>_between``, ``<col>_not_null``, ``<col>_unique``,
+    ``<col>_regex``, ``<col>_increasing`` and ``<col>_within_mads``; the rules on the
+    table are ``complete_rows``, ``distinct_rows`` and ``col_count``.
 
     With ``napass = TRUE``, the default, a missing value passes a rule about values
     (missingness is ``rulenull()``'s question); with ``FALSE`` it fails. ``rulebtw()``,
@@ -51221,6 +51592,11 @@ def ruledstn(cols: Any = None, sev: Any = "warning") -> Any:
     ``rulecmpl()``: no row has a missing value. ``ruledstn()``: no row repeats, over
     all columns or over ``cols``. ``rulecolcnt()``: the table has ``n`` columns.
 
+    In the result of ``valrules()`` a rule on a column is named after it:
+    ``<col>_in_set``, ``<col>_between``, ``<col>_not_null``, ``<col>_unique``,
+    ``<col>_regex``, ``<col>_increasing`` and ``<col>_within_mads``; the rules on the
+    table are ``complete_rows``, ``distinct_rows`` and ``col_count``.
+
     With ``napass = TRUE``, the default, a missing value passes a rule about values
     (missingness is ``rulenull()``'s question); with ``FALSE`` it fails. ``rulebtw()``,
     ``ruleincr()`` and ``rulemad()`` read numbers (or dates, or ``TRUE`` and
@@ -51272,8 +51648,8 @@ def rulecolcnt(n: Any, sev: Any = "warning") -> Any:
     Parameters
     ----------
     n
-        ``rulemad()``: the number of median absolute deviations allowed.
-        ``rulecolcnt()``: the number of columns.
+        ``rulemad()``: the number of median absolute deviations allowed (default 3).
+        ``rulecolcnt()``: the number of columns (no default).
     sev
         ``"warning"`` (the default) or ``"fatal"``: how serious a failure is.
         ``valrules()`` records it; the caller decides what follows.
@@ -51311,6 +51687,11 @@ def rulecolcnt(n: Any, sev: Any = "warning") -> Any:
     A value that fails is one to check against its source, not one to delete.
     ``rulecmpl()``: no row has a missing value. ``ruledstn()``: no row repeats, over
     all columns or over ``cols``. ``rulecolcnt()``: the table has ``n`` columns.
+
+    In the result of ``valrules()`` a rule on a column is named after it:
+    ``<col>_in_set``, ``<col>_between``, ``<col>_not_null``, ``<col>_unique``,
+    ``<col>_regex``, ``<col>_increasing`` and ``<col>_within_mads``; the rules on the
+    table are ``complete_rows``, ``distinct_rows`` and ``col_count``.
 
     With ``napass = TRUE``, the default, a missing value passes a rule about values
     (missingness is ``rulenull()``'s question); with ``FALSE`` it fails. ``rulebtw()``,
@@ -51368,10 +51749,10 @@ def ebac(drinks: Any, weight: Any, hours: Any = 0, sex: Any = "male", height: An
     weight
         The body weight, in ``unit``.
     hours
-        The hours since drinking began.
+        The hours since drinking began. Default ``0``.
     sex
         ``"male"`` or ``"female"``, one or one per person: which default ``r`` applies.
-        Not used when ``r`` is given.
+        Not used when ``r`` is given. Default ``"male"``.
     height
         The height in centimetres, for the factor of Seidl, Jensen and Alt; ``NULL``
         (the default) for the fixed factors.
@@ -51379,10 +51760,10 @@ def ebac(drinks: Any, weight: Any, hours: Any = 0, sex: Any = "male", height: An
         The Widmark factor, or ``NULL`` for the factor of ``sex`` (and of ``height``,
         when given).
     beta
-        The elimination, in grams per 100 mL per hour.
+        The elimination, in grams per 100 mL per hour. Default ``0.015``.
     grams
         The grams of ethanol in one standard drink: 14 in the United States, 13.45 in
-        Canada (see ``stddrk()``), 13.6 in the survey above.
+        Canada (see ``stddrk()``), 13.6 in the survey above. Default ``14``.
     unit
         ``"kg"`` (the default) or ``"lb"``: the unit of ``weight``.
 
@@ -51527,7 +51908,8 @@ def stddrk(vol: Any, abv: Any, std: Any = "ca", grams: Any = None) -> Any:
         14 g), ``"uk"`` (a unit, 8 g), ``"au"`` (Australia, 10 g) or ``"who"`` (World
         Health Organization, 10 g).
     grams
-        The grams of ethanol in one drink, in place of ``std``.
+        ``NULL`` (the grams of ``std``) or the grams of ethanol in one drink, in place
+        of ``std``.
 
     Returns
     -------
@@ -51687,9 +52069,11 @@ def lrdg(drinks: Any, sex: Any, f: Any = 2, m: Any = 3) -> Any:
     sex
         ``"male"`` or ``"female"``, one or one per value of ``drinks``.
     f
-        The thresholds for women and for men.
+        The thresholds for women and for men. Defaults ``f = 4``, ``m = 5`` for
+        ``hvydrk()`` and ``f = 2``, ``m = 3`` for ``lrdg()``.
     m
-        The thresholds for women and for men.
+        The thresholds for women and for men. Defaults ``f = 4``, ``m = 5`` for
+        ``hvydrk()`` and ``f = 2``, ``m = 3`` for ``lrdg()``.
 
     Returns
     -------
@@ -52452,7 +52836,7 @@ def svypci(est: Any, se: Any, n: Any, df: Any = None, method: Any = "beta", leve
     method
         ``"beta"`` (the default), ``"wilson"``, ``"logit"`` or ``"wald"``.
     level
-        The confidence level of the intervals.
+        The confidence level of the intervals. Default ``0.95``.
     trunc
         ``TRUE`` (the default) keeps the effective sample size at or below ``n``.
 
@@ -52706,10 +53090,9 @@ def altz(wc: Any, re: Any, ebit: Any, eq: Any, ta: Any, tl: Any, sales: Any = No
 
     distress below 1.10 and safe above 2.60. The three models, their weights and their
     zones are set out in Altman et al. (2017). Between the two cut-offs the score
-    decides nothing: the "grey" zone. A score equal to the lower cut-off is grey and
-    one equal to the upper cut-off is grey too. The emerging-market score of Altman
-    (2005) adds a constant 3.25 to :math:`Z''` and has zones of its own; this function
-    does not add it.
+    decides nothing: the "grey" zone. A score equal to either cut-off is grey. The
+    emerging-market score of Altman (2005) adds a constant 3.25 to :math:`Z''` and has
+    zones of its own; this function does not add it.
 
     The score is a screen. It was fitted to firms of one country and period, and a low
     score is a reason to read the accounts, not a finding about them.
@@ -52801,7 +53184,7 @@ def benm(rec: Any, sales: Any, cogs: Any, ca: Any, ppe: Any, ta: Any, dep: Any, 
     cfo
         Cash flow from operations.
     cut
-        The score above which a year is flagged.
+        The score above which a year is flagged. Default ``-1.78``.
 
     Returns
     -------
@@ -52909,9 +53292,9 @@ def smlci(x: Any, n: Any = None, expo: Any = None, method: Any = None,
         ``"wilson"``, ``"cp"``, ``"ac"``, ``"jeffreys"``, ``"midp"`` (with ``n``),
         ``"garwood"``, ``"byar"`` (without).
     level
-        The confidence level: one number strictly between 0 and 1.
+        The confidence level: one number strictly between 0 and - Default ``0.95``.
     per
-        The scale of a rate or a proportion: one positive number.
+        The scale of a rate or a proportion: one positive number. Default ``1``.
 
     Returns
     -------
@@ -52973,7 +53356,7 @@ def smlci(x: Any, n: Any = None, expo: Any = None, method: Any = None,
     seven; ``level`` outside (0, 1); ``per`` not one positive number; arguments of
     different lengths (a length of 1 is repeated).
 
-    Kaye (2021, ch. 2, Tables 2.1 and 2.4) gives Wilson intervals for an allele
+    Kaye (2020, ch. 2, Tables 2.1 and 2.4) gives Wilson intervals for an allele
     proportion and for a false positive probability.
 
     Barocas, Hardt and Narayanan (2023, ch. 9, Figure 9.2) show accuracies on new test
@@ -53014,9 +53397,11 @@ def smlci(x: Any, n: Any = None, expo: Any = None, method: Any = None,
     National Cancer Institute. SEER\\*Stat help: Byar approximate confidence limits for
     the standardized incidence ratio.
 
-    Kaye, D. H. (2021). Frequentist methods for statistical inference. In Banks, D.,
+    Kaye, D. H. (2020). Frequentist methods for statistical inference. In Banks, D.,
     Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*,
     chapter 2. Chapman and Hall/CRC, Boca Raton.
+    `https://doi.org/10.1201/9780367527709-2
+    <https://doi.org/10.1201/9780367527709-2>`__
 
     Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine Learning:
     Limitations and Opportunities*. MIT Press. `https://fairmlbook.org
@@ -53062,9 +53447,9 @@ def mnarsn(y: Any, d: Any = None, delta: Any = None, arm: Any = "treated",
         bounds.
     null
         The value of the mean or the difference against which the conclusion is drawn:
-        one number.
+        one number. Default ``0``.
     level
-        The confidence level: one number strictly between 0 and 1.
+        The confidence level: one number strictly between 0 and - Default ``0.95``.
 
     Returns
     -------
@@ -53224,9 +53609,9 @@ def hjkipw(y: Any, d: Any, ps: Any = None, w: Any = None, tgt: Any = "ate",
         treated.
     trim
         The scores are kept within ``trim`` of 0 and 1 (as ``cipw()`` does): one number
-        in (0, 0.5).
+        in (0, 0.5). Default ``0.01``.
     level
-        The confidence level: one number strictly between 0 and 1.
+        The confidence level: one number strictly between 0 and - Default ``0.95``.
 
     Returns
     -------
@@ -53367,11 +53752,12 @@ def aipwx(y: Any, d: Any, ps: Any = None, m1: Any = None, m0: Any = None, x: Any
         columns, one row per unit; needed for every nuisance not given.
     fam
         The outcome models fitted from ``x``: ``"gaussian"`` (least squares) or
-        ``"binomial"`` (logistic, for an outcome of 0 and 1).
+        ``"binomial"`` (logistic, for an outcome of 0 and 1). Default ``"gaussian"``.
     trim
-        The scores are kept within ``trim`` of 0 and 1: one number in (0, 0.5).
+        The scores are kept within ``trim`` of 0 and 1: one number in (0, 0.5). Default
+        ``0.025``.
     level
-        The confidence level: one number strictly between 0 and 1.
+        The confidence level: one number strictly between 0 and - Default ``0.95``.
 
     Returns
     -------
@@ -53496,12 +53882,12 @@ def psmtch(d: Any, ps: Any, y: Any = None, k: Any = 1, calip: Any = None,
     y
         ``NULL`` (the matching only) or the outcome: finite numbers, one per unit.
     k
-        The controls matched to each treated unit: a whole number from 1.
+        The controls matched to each treated unit: a whole number from - Default ``1``.
     calip
         ``NULL`` (no caliper) or the caliper in standard deviations of the logit of the
         score: one positive number.
     level
-        The confidence level: one number strictly between 0 and 1.
+        The confidence level: one number strictly between 0 and - Default ``0.95``.
 
     Returns
     -------
@@ -53631,11 +54017,11 @@ def nbreg(y: Any, x: Any = None, expo: Any = None, level: Any = 0.95, tol: Any =
         ``NULL`` or the exposure of each count (population, person-years): positive
         numbers; its logarithm is the offset.
     level
-        The confidence level: one number strictly between 0 and 1.
+        The confidence level: one number strictly between 0 and - Default ``0.95``.
     tol
-        The convergence threshold: one positive number.
+        The convergence threshold: one positive number. Default ``1e-10``.
     maxit
-        The most steps of each stage: a whole number from 1.
+        The most steps of each stage: a whole number from 1. Default ``100``.
 
     Returns
     -------
@@ -54049,9 +54435,9 @@ def kalfl(y: Any, model: Any = "level", var: Any = None, h: Any = 12,
         :math:`\\sigma^2_\\varepsilon` and :math:`\\sigma^2_\\eta`, for ``"trend"`` also
         :math:`\\sigma^2_\\zeta`.
     h
-        The periods to forecast: one whole number from 0.
+        The periods to forecast: one whole number from 0. Default ``12``.
     level
-        The confidence level of the forecast intervals.
+        The confidence level of the forecast intervals. Default ``0.95``.
     init
         The start of the filter: ``"exact"`` (the default), the exact diffuse start, or
         ``"approx"``, a start variance of :math:`10^6` times the variance of the
@@ -54136,7 +54522,7 @@ def kalfl(y: Any, model: Any = "level", var: Any = None, h: Any = 12,
     of the first state's variance, the covariances included). No column is ``NA`` but
     ``resid`` at missing times. Its log-likelihood is
     :math:`-\\frac12 \\sum_t (\\log 2\\pi + \\log F_t + v_t^2 / F_t)` over the values after the first
-    :math:`d`, the approximate diffuse likelihood (Harvey 1989, section 3.4). Its
+    :math:`d`, the approximate diffuse likelihood (Harvey 1990, section 3.4). Its
     filtered states differ from the exact ones by about the variances over the start
     variance. The smoother takes the exact diffuse start under both: from the large
     finite variance the smoothed variances at the first times would be the small
@@ -54147,7 +54533,7 @@ def kalfl(y: Any, model: Any = "level", var: Any = None, h: Any = 12,
     :math:`q_\\eta = \\sigma^2_\\eta / \\sigma^2_\\varepsilon` (and :math:`q_\\zeta`) the filter
     is run with :math:`\\sigma^2_\\varepsilon = 1`, and
     :math:`\\hat\\sigma^2_\\varepsilon = \\sum v_t^2 / F_t` over the :math:`m - d` values after
-    the first :math:`d`, divided by :math:`m - d` (Harvey 1989, section 3.4;
+    the first :math:`d`, divided by :math:`m - d` (Harvey 1990, section 3.4;
     :math:`F_{\\infty,t}` does not depend on the variances). The search is over
     :math:`\\log_{10}` of the ratios from -6 to 3: a grid by 0.5, then a compass search
     from its best point (each ratio moved up and down by a step, halved when no move
@@ -54234,7 +54620,7 @@ def kalfl(y: Any, model: Any = "level", var: Any = None, h: Any = 12,
     Association*, 92(440), 1630-1638. `https://doi.org/10.1080/01621459.1997.10473685
     <https://doi.org/10.1080/01621459.1997.10473685>`__
 
-    Harvey, A. C. (1989). *Forecasting, Structural Time Series Models and the Kalman
+    Harvey, A. C. (1990). *Forecasting, Structural Time Series Models and the Kalman
     Filter*. Cambridge University Press. `https://doi.org/10.1017/CBO9781107049994
     <https://doi.org/10.1017/CBO9781107049994>`__
 
@@ -54276,14 +54662,14 @@ def splfit(y: Any, x: Any, type: Any = "ns", k: Any = 5, nseg: Any = 20, lambda_
     k
         The knots of ``"ns"``: 3 to 7, 5 by default.
     nseg
-        The segments of the B-spline basis of ``"ps"``.
+        The segments of the B-spline basis of ``"ps"``. Default ``20``.
     lambda_
         ``NULL`` (chosen by GCV), or the smoothing parameter of ``"ps"`` or ``"ss"``:
         one number from 0.
     newx
         ``NULL``, or values of ``x`` at which to predict.
     level
-        The confidence level of the intervals.
+        The confidence level of the intervals. Default ``0.95``.
 
     Returns
     -------
@@ -54436,6 +54822,8 @@ def splfit(y: Any, x: Any, type: Any = "ns", k: Any = 5, nseg: Any = 20, lambda_
 
     Green, P. J. and Silverman, B. W. (1994). *Nonparametric Regression and Generalized
     Linear Models*. Chapman and Hall, London.
+    `https://doi.org/10.1007/978-1-4899-4473-3
+    <https://doi.org/10.1007/978-1-4899-4473-3>`__
 
     Hutchinson, M. F. and de Hoog, F. R. (1985). Smoothing noisy data with spline
     functions. *Numerische Mathematik*, 47(1), 99-106.
@@ -54443,6 +54831,8 @@ def splfit(y: Any, x: Any, type: Any = "ns", k: Any = 5, nseg: Any = 20, lambda_
 
     Wahba, G. (1983). Bayesian "confidence intervals" for the cross-validated smoothing
     spline. *Journal of the Royal Statistical Society, Series B*, 45(1), 133-150.
+    `https://doi.org/10.1111/j.2517-6161.1983.tb01239.x
+    <https://doi.org/10.1111/j.2517-6161.1983.tb01239.x>`__
 
     .. rdoc end
 
@@ -54479,11 +54869,12 @@ def jdgdsp(judge: Any, d: Any, strata: Any = None, grp: Any = None, nperm: Any =
         ``NULL``, or the group of each defendant: labels, two groups.
     nperm
         The permutations of the test: one whole number from 0 (no permutation test).
+        Default ``0``.
     seed
         ``NULL`` (drawn from R's generator, so ``set.seed()`` fixes it) or a whole
         number from 0 to 2147483647.
     level
-        The confidence level of the intervals.
+        The confidence level of the intervals. Default ``0.95``.
     q
         ``NULL``, or the number of leniency groups of judges within each stratum: one
         whole number from 2 (5 for quintiles).
@@ -54650,6 +55041,7 @@ def jdgdsp(judge: Any, d: Any, strata: Any = None, grp: Any = None, nperm: Any =
     Landis, J. R., Heyman, E. R. and Koch, G. G. (1978). Average partial association in
     three-way contingency tables: a review and discussion of alternative tests.
     *International Statistical Review*, 46(3), 237-254.
+    `https://doi.org/10.2307/1402373 <https://doi.org/10.2307/1402373>`__
 
     Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and Mullainathan, S. (2018).
     Human decisions and machine predictions. *The Quarterly Journal of Economics*,
@@ -54690,17 +55082,17 @@ def rndtst(y: Any, tr: Any, block: Any = None, stat: Any = "diff", alt: Any = "t
     stat
         ``"diff"`` (the difference in means), ``"rank"`` (in aligned ranks) or
         ``"ratio"`` (matched pairs with a 0/1 outcome: the exact McNemar test; see
-        below).
+        below). Default ``"diff"``.
     alt
         The alternative: ``"two.sided"`` (twice the smaller one-sided p-value),
         ``"greater"`` (the treated higher), ``"less"``, or ``"abs"`` (the share of
-        assignments with :math:`|T| \\ge |T_0|`).
+        assignments with :math:`|T| \\ge |T_0|`). Default ``"two.sided"``.
     level
         The level of the interval for a constant effect: one number strictly between 0
-        and 1.
+        and 1 (default 0.95).
     nperm
         The most assignments enumerated, and the number drawn when there are more: a
-        whole number from 1 to 1000000.
+        whole number from 1 to 1000000 (default 2000).
     seed
         ``NULL`` (drawn from R's generator, so ``set.seed()`` fixes it) or a whole
         number from 0 to 2147483647; not used when every assignment is enumerated.
@@ -54781,11 +55173,11 @@ def rndtst(y: Any, tr: Any, block: Any = None, stat: Any = "diff", alt: Any = "t
     when the distribution of the statistic is symmetric about 0 and every assignment is
     enumerated (:math:`c = 0`); with random draws (:math:`c = 1`) ``"abs"`` is the Monte
     Carlo estimate above, with its +1 in numerator and denominator, and need not equal
-    the two-sided value. ``"abs"`` is the count of Kaye (2021, sec. 2.8.2), whose glass
+    the two-sided value. ``"abs"`` is the count of Kaye (2020, sec. 2.8.2), whose glass
     data give 0.4462 by complete enumeration (the book's 0.44 is from 9,999 random
     permutations); ``"two.sided"`` gives 0.4888. It is not offered for
     ``stat = "ratio"``. When too few assignments exist to reject anything, an end is
-    infinite: the honest answer.
+    infinite.
 
     Errors: ``y`` not finite numbers; ``tr`` not 0 or 1, one per value of ``y``;
     ``block`` not labels, one per value; an arm, or a block's arm, empty; ``level`` not
@@ -54838,6 +55230,8 @@ def rndtst(y: Any, tr: Any, block: Any = None, stat: Any = "diff", alt: Any = "t
     **References**
 
     Fisher, R. A. (1935). *The Design of Experiments*. Oliver and Boyd.
+    `https://doi.org/10.2134/agronj1935.00021962002700120010x
+    <https://doi.org/10.2134/agronj1935.00021962002700120010x>`__
 
     Pitman, E. J. G. (1937). Significance tests which may be applied to samples from
     any populations. *Supplement to the Journal of the Royal Statistical Society*,
@@ -54903,25 +55297,31 @@ def ltnsq(k: Any = None, y: Any = None, row: Any = None, col: Any = None, trt: A
     Parameters
     ----------
     k
-        The order of the square to build: a whole number from 2 to 26.
+        The order of the square to build: a whole number from 2 to 26; ``NULL``
+        (default) when ``y`` is given.
     y
         ``NULL`` to build a square, or the outcome of each cell of one that was run:
         finite numbers.
     row
-        The row, the column and the treatment of each value of ``y``: labels.
+        The row, the column and the treatment of each value of ``y``: labels (default
+        ``NULL``; needed with ``y``).
     col
-        The row, the column and the treatment of each value of ``y``: labels.
+        The row, the column and the treatment of each value of ``y``: labels (default
+        ``NULL``; needed with ``y``).
     trt
-        The row, the column and the treatment of each value of ``y``: labels.
+        The row, the column and the treatment of each value of ``y``: labels (default
+        ``NULL``; needed with ``y``).
     greek
-        ``NULL`` or the Greek symbol of each value of ``y``: labels.
+        ``NULL`` (default; a Latin square) or the Greek symbol of each value of ``y``:
+        labels.
     graeco
-        ``TRUE`` to build a Graeco-Latin square.
+        ``TRUE`` to build a Graeco-Latin square (default ``FALSE``).
     level
-        The level of Tukey's intervals: one number strictly between 0 and 1.
+        The level of Tukey's intervals: one number strictly between 0 and 1 (default
+        0.95).
     seed
         ``NULL`` (drawn from R's generator, so ``set.seed()`` fixes it) or a whole
-        number from 0 to 2147483647; not used when every assignment is enumerated.
+        number from 0 to 2147483647; used only to build a square.
 
     Returns
     -------
@@ -55042,10 +55442,11 @@ def fct2k(k: Any, gen: Any = None, y: Any = None, level: Any = 0.95) -> Any:
         added factor (the last factors), in the letters of the first ones, optionally
         signed and named (``"D = -ABC"``).
     y
-        ``NULL``, or the responses: one per run in standard order, then one per run for
-        each further replicate.
+        ``NULL`` (default; the design only), or the responses: one per run in standard
+        order, then one per run for each further replicate.
     level
-        The level of the margins of error: one number strictly between 0 and 1.
+        The level of the margins of error: one number strictly between 0 and 1 (default
+        0.95).
 
     Returns
     -------
@@ -55108,7 +55509,8 @@ def fct2k(k: Any, gen: Any = None, y: Any = None, level: Any = 0.95) -> Any:
     **References**
 
     Box, G. E. P., Hunter, J. S. and Hunter, W. G. (2005). *Statistics for
-    Experimenters*, 2nd ed. Wiley. ISBN 978-0-471-71813-0.
+    Experimenters: Design, Innovation, and Discovery*, 2nd ed. Wiley, Hoboken, NJ. ISBN
+    978-0-471-71813-0.
 
     Daniel, C. (1959). Use of half-normal plots in interpreting factorial two-level
     experiments. *Technometrics*, 1(4), 311-341.
@@ -55151,7 +55553,7 @@ def blndix(x: Any, level: Any = 0.95) -> Any:
         The counts: a 2 x 3 matrix (or table), rows the arms (treatment, control),
         columns the guesses (treatment, control, don't know).
     level
-        The level of the intervals: one number strictly between 0 and 1.
+        The level of the intervals: one number strictly between 0 and 1. Default 0.95.
 
     Returns
     -------
@@ -55258,11 +55660,12 @@ def rctanc(y: Any, tr: Any, x: Any = None, fam: Any = "gaussian", level: Any = 0
         The arm of each participant: 0 or 1 (or ``FALSE``, ``TRUE``).
     x
         ``NULL`` or the baseline covariates: a numeric vector, matrix or data frame of
-        numeric columns, one row per participant.
+        numeric columns, one row per participant. With ``NULL`` (default) the ``lin``
+        row is the difference in means with Neyman's standard error.
     fam
-        ``"gaussian"`` or ``"binomial"`` (a 0/1 outcome).
+        ``"gaussian"`` or ``"binomial"`` (a 0/1 outcome). Default ``"gaussian"``.
     level
-        The level of the intervals: one number strictly between 0 and 1.
+        The level of the intervals: one number strictly between 0 and 1. Default 0.95.
 
     Returns
     -------
@@ -55420,22 +55823,26 @@ def pkconc(t: Any, dose: Any, weight: Any = None, sub: Any = None, route: Any = 
         ``NULL`` or a substance of the table: ``"psilocin"``, ``"lsd"``, ``"mdma"`` or
         ``"ketamine"``.
     route
-        ``"oral"`` (first-order absorption) or ``"iv"`` (a bolus).
+        ``"oral"`` (first-order absorption, the default) or ``"iv"`` (a bolus).
     f
         The bioavailability: one number above 0 and at most 1; not used for ``"iv"``.
+        ``NULL`` takes it from the table of ``sub``.
     vd
-        The volume of distribution, litres per kilogram.
+        The volume of distribution, litres per kilogram; ``NULL`` takes it (or the
+        table's total volume) from the table of ``sub``.
     tabs
-        The absorption half-life, hours (``"oral"``).
+        The absorption half-life, hours (``"oral"``); ``NULL`` takes it from the table
+        of ``sub``.
     thalf
-        The elimination half-life, hours.
+        The elimination half-life, hours; ``NULL`` takes it from the table of ``sub``.
     tdose
-        The times of the doses, hours: numbers from 0.
+        The times of the doses, hours: numbers from 0. Default 0, one dose at the
+        start.
     thr
         ``NULL`` or a concentration (unit of ``dose`` per litre) whose crossing on the
         way down is wanted.
     unit
-        ``"kg"`` or ``"lb"``: the unit of ``weight``.
+        ``"kg"`` (the default) or ``"lb"``: the unit of ``weight``.
 
     Returns
     -------
@@ -55600,7 +56007,7 @@ def psydose(weight: Any = None, dose: Any = None, mush: Any = None, unit: Any = 
     mush
         ``NULL`` or masses of dried mushroom in grams.
     unit
-        ``"kg"`` or ``"lb"``: the unit of ``weight``.
+        ``"kg"`` (the default) or ``"lb"``: the unit of ``weight``.
 
     Returns
     -------
@@ -55716,12 +56123,12 @@ def nigtst(x: Any, lo: Any = 10, top: Any = 10) -> Any:
     Parameters
     ----------
     x
-        The amounts: numbers; ``NA``, infinite values and amounts below ``lo`` are set
-        aside.
+        The amounts: numbers; ``NA``, infinite values, amounts not above 0 and amounts
+        below ``lo`` are set aside.
     lo
-        The smallest amount used.
+        The smallest amount used. Default ``10``.
     top
-        The most duplicated amounts to return.
+        The most duplicated amounts to return. Default ``10``.
 
     Returns
     -------
@@ -55742,9 +56149,9 @@ def nigtst(x: Any, lo: Any = 10, top: Any = 10) -> Any:
     Notes
     -----
 
-    The amounts used are the finite ones of at least ``lo`` (10 by default, as Nigrini
-    2012 drops amounts below 10 from the first-two digits tests); :math:`n` is their
-    number. With :math:`D(x)` the first two digits of :math:`x` (``bdig()`` with
+    The amounts used are the finite positive ones of at least ``lo`` (10 by default, as
+    Nigrini 2012 drops amounts below 10 from the first-two digits tests); :math:`n` is
+    their number. With :math:`D(x)` the first two digits of :math:`x` (``bdig()`` with
     ``nd = 2``):
 
     The summation test. :math:`S_d` is the sum of the amounts whose first two digits
@@ -55779,8 +56186,8 @@ def nigtst(x: Any, lo: Any = 10, top: Any = 10) -> Any:
     against Cerqueti and Lupi (2023), who give them from Nigrini's table; the second
     digit ones against secondary sources only (see the package notes).
 
-    Errors: ``x`` not numeric; no amount of at least ``lo``; ``lo`` not one number from
-    0; ``top`` not one whole number from 1.
+    Errors: ``x`` not numeric; no positive amount of at least ``lo``; ``lo`` not one
+    number from 0; ``top`` not one whole number from 1.
 
     **Setting and notation**
 
@@ -55933,9 +56340,9 @@ def rndnum(x: Any, by: Any = None, lim: Any = None, w: Any = None, dp: Any = 2,
         ``NULL`` (a tenth of ``lim``), or the width of the bands below and above the
         limit.
     dp
-        The decimals the amounts are recorded to (2: cents).
+        The decimals the amounts are recorded to (2: cents). Default ``2``.
     mult
-        The multiples of the round number test.
+        The multiples of the round number test. Default ``c(10, 100, 1000)``.
 
     Returns
     -------
@@ -56247,15 +56654,15 @@ def crcar(d: Any, id: Any, y: Any, time: Any = "time", k: Any = 3, chr: Any = 5,
         The name of the column of offences in the period: counts from 0, or 0 and 1;
         ``NA`` for a period not observed.
     time
-        The name of the column of periods (years or ages): numbers.
+        The name of the column of periods (years or ages): numbers. Default ``"time"``.
     k
         The clean periods at the end of observation that make a person a desister: a
-        whole number from 1.
+        whole number from 1, 3 by default.
     chr
-        The offences that make a person chronic: a number from 1.
+        The offences that make a person chronic: a number from 1, 5 by default.
     top
         The fractions of people, from the most active, whose share of the offences is
-        reported: numbers above 0, at most 1.
+        reported: numbers above 0, at most 1. Default ``c(0.05, 0.1, 0.2)``.
 
     Returns
     -------
@@ -56406,7 +56813,8 @@ def ncvrt(inc: Any, pop: Any, type: Any = "violent", by: Any = None, year: Any =
         ``V2117``, ``V2118``) or the household file (for property crimes: ``IDHH``,
         ``YEARQ``, ``WGTHHCY``, ``V2117``, ``V2118``).
     type
-        The type of crime: one of the names above, or ``V4529`` codes.
+        The type of crime: one of the names above (``"violent"`` by default), or
+        ``V4529`` codes.
     by
         ``NULL`` or the name of a column of ``pop`` whose values are the domains (sex,
         age group, region): a characteristic of the person or household. A
@@ -56422,7 +56830,7 @@ def ncvrt(inc: Any, pop: Any, type: Any = "violent", by: Any = None, year: Any =
         The most victimisations a series counts for: a whole number from 6, 10 by
         default (BJS since 2012).
     level
-        The confidence level of the intervals.
+        The confidence level of the intervals. Default ``0.95``.
     est
         ``"rate"`` (the default), ``"total"``, the number of victimisations,
         ``"prev"``, the prevalence, or ``"incident"``, the number of incidents.
@@ -56443,7 +56851,8 @@ def ncvrt(inc: Any, pop: Any, type: Any = "violent", by: Any = None, year: Any =
         ``"log"`` (the default), ``"wald"`` or ``"bjs"`` (BJS's printed limits).
     ygrp
         The first year of each Year Group and the year after the last: increasing whole
-        numbers, the last ``Inf`` for a group without an end.
+        numbers, the last ``Inf`` for a group without an end. Default
+        ``c(1993, 1997, 2006, 2016, Inf)``.
     prev
         For ``est = "prev"``, the method: ``"ovam"`` (the default), ``"old"`` or
         ``"oiam"``.
@@ -56744,6 +57153,8 @@ def ncvrt(inc: Any, pop: Any, type: Any = "violent", by: Any = None, year: Any =
 
     Rust, K. F. and Rao, J. N. K. (1996). Variance estimation for complex surveys using
     replication techniques. *Statistical Methods in Medical Research*, 5(3), 283-310.
+    `https://doi.org/10.1177/096228029600500305
+    <https://doi.org/10.1177/096228029600500305>`__
 
     Berg, E. and Tapp, S. N. (2024). *A New Measure of Prevalence for the National
     Crime Victimization Survey*. NCJ 307554. Bureau of Justice Statistics, Washington,
@@ -56752,6 +57163,8 @@ def ncvrt(inc: Any, pop: Any, type: Any = "violent", by: Any = None, year: Any =
     Berzofsky, M., Zimmer, S. and Krebs, C. (2024). *National Crime Victimization
     Survey: Prevalence Estimation Methods*. NCJ 308745. RTI International, for the
     Bureau of Justice Statistics, Washington, DC.
+    `https://doi.org/10.21428/cb6ab371.8c56e13f
+    <https://doi.org/10.21428/cb6ab371.8c56e13f>`__
 
     Bureau of Justice Statistics (2017). *National Crime Victimization Survey, 2016:
     Technical Documentation*. NCJ 251442. Washington, DC.
@@ -56822,9 +57235,11 @@ def ncvpc(inc: Any, pop: Any, chr: Any, val: Any = 1, type: Any = "violent", by:
         The codes of ``chr`` that have the characteristic: numbers (a labelled value
         ``"(1) Yes"`` is read as its code). ``NULL`` (or ``"all"``, the form the command
         line and the other languages take) gives the whole distribution: the percentage
-        of each code found in the victimisations of the type, one after the other.
+        of each code found in the victimisations of the type, one after the other. 1 by
+        default.
     type
-        The type of crime: one of the names above, or ``V4529`` codes.
+        The type of crime: one of the names above (``"violent"`` by default), or
+        ``V4529`` codes.
     by
         ``NULL`` or the name of a column of ``pop`` whose values are the domains (sex,
         age group, region): a characteristic of the person or household. A
@@ -56840,7 +57255,7 @@ def ncvpc(inc: Any, pop: Any, chr: Any, val: Any = 1, type: Any = "violent", by:
         The most victimisations a series counts for: a whole number from 6, 10 by
         default (BJS since 2012).
     level
-        The confidence level of the intervals.
+        The confidence level of the intervals. Default ``0.95``.
     pool
         ``NULL``, or the years to pool: a vector of years (one estimate) or a list of
         them (one estimate each, named by the list's names or else by their years,
@@ -56856,7 +57271,8 @@ def ncvpc(inc: Any, pop: Any, chr: Any, val: Any = 1, type: Any = "violent", by:
         default.
     ygrp
         The first year of each Year Group and the year after the last: increasing whole
-        numbers, the last ``Inf`` for a group without an end.
+        numbers, the last ``Inf`` for a group without an end. Default
+        ``c(1993, 1997, 2006, 2016, Inf)``.
     est
         ``"vic"`` (the default), percentages of victimisations, or ``"incident"``,
         percentages of incidents.
@@ -57035,7 +57451,8 @@ def ncvdf(inc: Any, pop: Any, a: Any, b: Any, type: Any = "violent", by: Any = N
     b
         The years of the two estimates: one year each, or the years pooled for each.
     type
-        The type of crime: one of the names above, or ``V4529`` codes.
+        The type of crime: one of the names above (``"violent"`` by default), or
+        ``V4529`` codes.
     by
         ``NULL`` or the name of a column of ``pop`` whose values are the domains (sex,
         age group, region): a characteristic of the person or household. A
@@ -57055,7 +57472,8 @@ def ncvdf(inc: Any, pop: Any, a: Any, b: Any, type: Any = "violent", by: Any = N
         default (BJS since 2012).
     ygrp
         The first year of each Year Group and the year after the last: increasing whole
-        numbers, the last ``Inf`` for a group without an end.
+        numbers, the last ``Inf`` for a group without an end. Default
+        ``c(1993, 1997, 2006, 2016, Inf)``.
     prev
         For ``est = "prev"``, the method: ``"ovam"`` (the default), ``"old"`` or
         ``"oiam"``.
@@ -57231,7 +57649,7 @@ def ncvgvf(x: Any = None, n: Any = None, a: Any = None, b: Any = None, c: Any = 
     rho
         The correlation :math:`\\hat\\rho` of the test.
     level
-        The confidence level of the interval.
+        The confidence level of the interval. Default 0.95.
     ci
         ``"log"`` (the default) or ``"wald"``.
     year
@@ -57263,120 +57681,12 @@ def ncvgvf(x: Any = None, n: Any = None, a: Any = None, b: Any = None, c: Any = 
     Notes
     -----
 
-    The variance of a total :math:`\\hat t`, a percentage :math:`\\hat p` of a domain of
-    :math:`\\hat N` victimisations, and a rate :math:`\\hat r` per :math:`n_p` (1,000 for
-    BJS's rates) of a domain of :math:`\\hat N` persons or households are
-
-    .. math::
-
-       V_t = a \\hat t^2 + b \\hat t + c\\, \\hat t \\sqrt{\\hat t},
-
-    .. math::
-
-       V_p = b \\frac{\\hat p (100 - \\hat p)}{\\hat N} + c \\frac{\\hat p (\\sqrt{100 \\hat p} - \\hat p)}{\\sqrt{\\hat N}},
-
-    .. math::
-
-       V_r = b \\frac{\\hat r (n_p - \\hat r)}{\\hat N} + c \\frac{\\hat r (\\sqrt{n_p \\hat r} - \\hat r)}{\\sqrt{\\hat N}}
-
-    (Couzens et al., sections 3.1.1 to 3.1.3; the second terms as the guide's worked
-    examples 5 to 12 compute them), with :math:`a`, :math:`b` and :math:`c` the Census
-    Bureau's parameters of the year, the type of crime (personal or property) and the
-    kind of estimate (overall or domain). The standard error is :math:`\\sqrt{V}`:
-    ``NaN`` when :math:`V` is negative, which a negative :math:`a` gives a very large
-    total. ``cv`` is its percent relative standard error,
-    :math:`100 \\sqrt{V} / \\hat\\theta`.
-
-    For an estimate pooled over :math:`n_Y` years the parameters are those of the years
-    combined with :math:`\\hat\\rho`, the correlation of the two most recent years of the
-    set (``rhoy``):
-
-    .. math::
-
-       a_p = \\bar a \\frac{n_Y + \\hat\\rho (3 n_Y - 4)}{n_Y^2}, \\quad b_p = \\bar b \\frac{n_Y + \\hat\\rho (3 n_Y - 4)}{n_Y}, \\quad c_p = \\bar c \\frac{n_Y + \\hat\\rho (3 n_Y - 4)}{n_Y^{3/2}},
-
-    :math:`\\bar a` the mean of the years' :math:`a` (Couzens et al., section 3.2.1).
-    Give a list for ``a``, ``b`` or ``c`` to pool: one vector of the years' values per
-    estimate; a single number is the same in every year. A single year (:math:`n_Y = 1`)
-    takes its parameters as they are. A pooled total is the total over the years (an
-    annual average is it and its standard error divided by :math:`n_Y`).
-
-    The interval: with :math:`q` the normal quantile at ``level`` (1.96 at 95%),
-    ``ci = "wald"`` is :math:`\\hat\\theta \\pm q \\sqrt{V}`, the interval of BJS's bulletins
-    (Tapp and Coen 2025, Methodology), and ``ci = "log"`` (the default) the
-    range-preserving one that Williams et al. (2015, section 4.1) recommend: the
-    log-transform interval of ``ncvrt()`` for totals and rates, the logit interval of
-    ``ncvpc()`` for percentages.
-
-    ``test = TRUE`` compares the two estimates of ``x``:
-
-    .. math::
-
-       z = \\frac{|\\hat\\theta_1 - \\hat\\theta_2|}{\\sqrt{V_1 + V_2 - 2 \\hat\\rho \\sqrt{V_1 V_2}}},
-
-    with :math:`\\hat\\rho` (``rho``) the crime-specific correlation of two consecutive
-    years, and :math:`p = 2 \\Phi(-z)` from the normal. The guide sets :math:`\\hat\\rho = 0`
-    for two domains of one year, two pooled estimates, two years that are not
-    consecutive and two types of crime (Couzens et al., section 3.1.1).
-
-    The parameters and the correlations are published by year, and those of 1993 to
-    2014 are bundled: with ``year`` (and ``set``), ``a``, ``b`` and ``c`` not given are
-    those of the year and parameter set, and with ``crime``, ``rhoy`` and ``rho`` not
-    given are the 2-year correlations of the type of crime: for a pooled estimate that
-    of its two most recent years; for the test of two single years, that of the two
-    years, 0 for one year (two domains) and for years three or more apart, and for two
-    years two apart 0 unless the table has the pair (the guide sets it to 0, the 2016
-    documentation prints those of 2012-2014 and 2013-2015); for two pooled estimates 0
-    (the guide's example 4). A correlation that is needed and not bundled is refused,
-    as is a year without bundled parameters: those of the years from 2015 on are
-    printed in the codebook of each year's file (ICPSR, National Archive of Criminal
-    Justice Data) and must be given. Given values always win.
-
-    ``table = TRUE`` returns the bundled tables: ``par``, a row per year and set,
-    ``year``, ``set`` (``"person"``, ``"pdom"``, ``"property"`` and ``"propdom"``, the
-    overall and domain parameters of personal and of property crimes, sets 1 to 4 of
-    the sources), ``a``, ``b`` and ``c``; and ``rho``, a row per type of crime
-    (``crime``) and a column per pair of years (``"2011-2012"``). The parameters
-    1993-2014 are those of appendix B of Couzens et al. (identical, for 1993 to 2012,
-    to appendix B.4 of Shook-Sa, Couzens and Berzofsky 2015); the correlations of
-    consecutive years 1993-2014 those of its appendix C, tables C-1 to C-4; those of
-    2014-2015, 2012-2014 and 2013-2015 those of appendix G of the 2016 technical
-    documentation (BJS 2017, NCJ 251442, whose 2013-2014 column matches table C-2 and
-    C-4). The rows of ``rho``, in the order of the tables: ``personal``, ``violent``,
-    ``vcomp`` and ``vatt`` (completed and attempted violence), ``rsa``, ``rape``,
-    ``rapec``, ``rapea``, ``sexasl``, ``robbery``, ``robc``, ``robci``, ``robcn``,
-    ``roba``, ``robai``, ``roban`` (completed or attempted, with or without injury),
-    ``assault``, ``aggasl``, ``aggci``, ``agga``, ``smpasl``, ``smpci``, ``smpa``,
-    ``ptheft`` (purse snatching or pocket picking), ``ptc``, ``pta``; ``property``,
-    ``burglary``, ``burc``, ``burf``, ``buru``, ``bura`` (completed, forcible entry,
-    unlawful entry, attempted), ``mvt``, ``mvtc``, ``mvta``, ``theft``, ``thc``,
-    ``th50``, ``th249``, ``th250``, ``thna`` (completed thefts by value), ``tha``. They
-    are works of the United States government, transcribed by the script
-    ``dev/ncvgvf.R`` of the source repository and stored in the package's ``presets``
-    folder (``gvf.tsv``, ``gvfrho.tsv``).
-
-    Notation, algorithm and assumptions: :math:`x` the estimate, :math:`a, b, c` the
-    parameters, closed forms (the interval and test as above). A generalised variance
-    function assumes the estimate's relative variance follows the fitted curve of the
-    year's estimates; it is a smoothed approximation, not the design variance of this
-    estimate.
-
-    Errors: ``b`` or ``c`` not given without ``year``; ``x`` not numbers of 0 or more,
-    a percentage above 100 or a rate above ``np``; ``n`` missing for a percentage or a
-    rate, or not positive; ``a``, ``b`` or ``c`` not one value (or one vector of years)
-    per estimate, or the vectors of an estimate of different lengths; ``rhoy`` or
-    ``rho`` outside -1 to 1; ``level`` not strictly between 0 and 1; ``test = TRUE``
-    without exactly two estimates; ``year`` not whole numbers (or a list of them) one
-    per estimate, ``set`` missing or not one of its four names, ``crime`` not a row of
-    the table, a year or a correlation not bundled.
-
     **References**
 
-    Couzens, G. L., Shook-Sa, B., Lee, P. and Berzofsky, M. (n.d.). *Users' Guide to
-    the National Crime Victimization Survey (NCVS) Generalized Variance Functions*. RTI
-    International, for the Bureau of Justice Statistics, Washington, DC. Appendices B
-    (GVF parameters, 1993-2014) and C (2-year correlations, 1993-2014, tables C-1 to
-    C-4).
+    Couzens, G. L., Shook-Sa, B., Lee, P. and Berzofsky, M. (2015). *Users' Guide to
+    the National Crime Victimization Survey (NCVS) Generalized Variance Functions*. NCJ 249479. RTI International, for the Bureau of Justice Statistics, Washington, DC.
+    Appendices B (GVF parameters, 1993-2014) and C (2-year correlations, 1993-2014,
+    tables C-1 to C-4).
 
     Shook-Sa, B., Couzens, G. L. and Berzofsky, M. (2015). *User's Guide to National
     Crime Victimization Survey (NCVS) Direct Variance Estimation*. NCJ 249474. Bureau
@@ -57443,7 +57753,8 @@ def ncvst(inc: Any, pop: Any, by: Any, type: Any = "violent", est: Any = "rate",
         The name of the column of ``pop`` holding the area of each interview (the state
         on a restricted-use file).
     type
-        The type of crime: one of the names above, or ``V4529`` codes.
+        The type of crime: one of the names above (``"violent"`` by default), or
+        ``V4529`` codes.
     est
         ``"rate"`` (the default), the rate per 1,000; ``"total"``, the annual average
         number of victimisations; or ``"pc"``, the percentage with the characteristic
@@ -57462,7 +57773,7 @@ def ncvst(inc: Any, pop: Any, by: Any, type: Any = "violent", est: Any = "rate",
         The most victimisations a series counts for: a whole number from 6, 10 by
         default (BJS since 2012).
     level
-        The confidence level of the intervals.
+        The confidence level of the intervals. Default ``0.95``.
     cvmax
         The relative standard error (percent) from which an estimate is flagged: 50 by
         default.
@@ -57652,10 +57963,10 @@ def ncvst(inc: Any, pop: Any, by: Any, type: Any = "violent", est: Any = "rate",
     **References**
 
     Moore, A. and Berzofsky, M. (2023). *National Crime Victimization Survey:
-    State-Level Analysis User's Guide*. RTI International, for the Bureau of Justice
-    Statistics, Washington, DC. March 2023.
+    State-Level Analysis User's Guide*. NCJ 306142. RTI International, for the Bureau
+    of Justice Statistics, Washington, DC. March 2023.
 
-    Kena, G. and Morgan, R. E. (2023). *Criminal Victimization in the 22 Largest
+    Kena, G. and Morgan, R. E. (2023). *Criminal Victimization in the 22 Largest U.S.
     States, 2017-2019*. NCJ 305402. Bureau of Justice Statistics, Washington, DC.
 
     Shook-Sa, B., Couzens, G. L. and Berzofsky, M. (2015). *User's Guide to National
@@ -57667,8 +57978,8 @@ def ncvst(inc: Any, pop: Any, by: Any, type: Any = "violent", est: Any = "rate",
     International.
 
     Fay, R. E. (2021). *Constructing and Disseminating Small Area Estimates from the
-    National Crime Victimization Survey, 2007-2018*. NCJ 300603. Office of Justice
-    Programs, U.S. Department of Justice.
+    National Crime Victimization Survey, 2007-2018*. NCJ 300603. Westat, Rockville, MD,
+    for the Bureau of Justice Statistics, Washington, DC.
 
     .. rdoc end
 
@@ -57717,11 +58028,11 @@ def gbtrj(d: Any, id: Any, y: Any, time: Any = "time", k: Any = 2, deg: Any = 2,
         The name of the column of offences in the period: counts from 0, or 0 and 1;
         ``NA`` for a period not observed.
     time
-        The name of the column of periods (years or ages): numbers.
+        The name of the column of periods (years or ages): numbers. Default ``"time"``.
     k
-        The number of groups: a whole number from 1 to 10.
+        The number of groups: a whole number from 1 to 10, 2 by default.
     deg
-        The degree of the polynomials: a whole number from 0 to 5.
+        The degree of the polynomials: a whole number from 0 to 5, 2 by default.
     model
         ``"poisson"`` (the default), ``"zip"``, ``"logit"`` or ``"cnorm"``.
     lo
@@ -57731,11 +58042,12 @@ def gbtrj(d: Any, id: Any, y: Any, time: Any = "time", k: Any = 2, deg: Any = 2,
         For ``"cnorm"``, the censoring points: ``NULL`` for the smallest and the
         largest ``y``.
     starts
-        The number of starts: a whole number from 1 to 5.
+        The number of starts: a whole number from 1 to 5, 1 by default.
     maxit
-        The most iterations of each start.
+        The most iterations of each start: 500 by default.
     tol
-        The relative change of the log-likelihood that ends the iterations.
+        The relative change of the log-likelihood that ends the iterations: ``1e-10``
+        by default.
 
     Returns
     -------
@@ -57853,7 +58165,7 @@ def gbtrj(d: Any, id: Any, y: Any, time: Any = "time", k: Any = 2, deg: Any = 2,
     <https://doi.org/10.1177/0049124101029003005>`__
 
     Nagin, D. S. and Odgers, C. L. (2010). Group-based trajectory modeling in clinical
-    research. *Annual Review of Clinical Psychology*, 6, 109-138.
+    research. *Annual Review of Clinical Psychology*, 6(1), 109-138.
     `https://doi.org/10.1146/annurev.clinpsy.121208.131413
     <https://doi.org/10.1146/annurev.clinpsy.121208.131413>`__
 
@@ -57873,6 +58185,8 @@ def gbtrj(d: Any, id: Any, y: Any, time: Any = "time", k: Any = 2, deg: Any = 2,
 
     Louis, T. A. (1982). Finding the observed information matrix when using the EM
     algorithm. *Journal of the Royal Statistical Society, Series B*, 44(2), 226-233.
+    `https://doi.org/10.1111/j.2517-6161.1982.tb01203.x
+    <https://doi.org/10.1111/j.2517-6161.1982.tb01203.x>`__
 
     .. rdoc end
 
@@ -57907,14 +58221,15 @@ def goprob(fit: Any, at: Any, ref: Any = 1, x: Any = None, level: Any = 0.95,
         A data frame of covariate profiles, one per row, with a column for every
         covariate of the fit (other columns are ignored).
     ref
-        The row of ``at`` the others are compared with.
+        The row of ``at`` the others are compared with. Default ``1``.
     x
-        For a fit of ``lgtreg()`` only: the matrix of predictors it was given.
+        For a fit of ``lgtreg()`` only: the matrix of predictors it was given (needed
+        there; ``NULL``, the default, otherwise).
     level
-        The confidence level of each interval.
+        The confidence level of each interval. Default 0.95.
     nsim
         0 for delta-method intervals, or the number of simulated coefficient vectors
-        (from 2).
+        (from 2). Default ``0``.
     seed
         The seed of the simulation, a whole number from 0 below :math:`2^{53}`;
         ``NULL`` draws one from R's generator.
@@ -58045,9 +58360,9 @@ def acatlg(data: Any, y: Any, x: Any, par: Any = None, lev: Any = None, level: A
         the data; needed for text.
     level
         The confidence level of the Wald intervals: one number strictly between 0 and
-        1.
+        1. Default ``0.95``.
     maxit
-        The most Newton steps.
+        The most Newton steps. Default ``100``.
 
     Returns
     -------
@@ -58142,13 +58457,14 @@ def lmspd(y: Any, x: Any, w: Any, int: Any = True) -> Any:
         The weights: ``spwt()``'s list, an spdep ``listw`` object, or an ``n x n`` matrix
         of weights from 0 (zero diagonal).
     int
-        ``TRUE`` to add an intercept.
+        ``TRUE`` to add an intercept (default ``TRUE``).
 
     Returns
     -------
-    A list: ``moran``, a named vector (``i``, ``e``, ``v``, ``z``, ``p``); ``lm``, a
-    data frame of the five Lagrange multiplier tests (``test``, ``stat``, ``df``,
-    ``p``, the upper chi-squared tail); ``fit`` (``n``, ``k``, ``s2``, ``s0``).
+    A list: ``moran``, a named vector (``i``, ``e``, ``v``, ``z``, ``p``, the upper
+    normal tail of ``z``); ``lm``, a data frame of the five Lagrange multiplier tests
+    (``test``, ``stat``, ``df``, ``p``, the upper chi-squared tail); ``fit`` (``n``,
+    ``k``, ``s2`` the residual variance :math:`e'e/n`, ``s0`` the sum of the weights).
 
     .. rdoc end
 
@@ -58274,26 +58590,26 @@ def bayord(data: Any, y: Any, x: Any, par: Any = None, fam: Any = "acat", lev: A
         ``NULL``, or the names of covariates in ``x`` held parallel (one slope for
         every threshold).
     fam
-        ``"acat"`` (adjacent-category) or ``"cum"`` (cumulative).
+        ``"acat"`` (adjacent-category) or ``"cum"`` (cumulative). Default ``"acat"``.
     lev
         ``NULL``, or the levels of the outcome from lowest to highest, each present in
         the data; needed for text.
     psd
-        The prior standard deviation of every coefficient, or ``Inf``.
+        The prior standard deviation of every coefficient, or ``Inf``. Default ``5``.
     chains
-        The number of chains, 1 to 64.
+        The number of chains, 1 to 64. Default ``4``.
     iter
-        The draws kept per chain, from 4.
+        The draws kept per chain, from 4. Default ``1000``.
     warm
-        The draws discarded at the start of each chain.
+        The draws discarded at the start of each chain. Default ``500``.
     seed
-        The seed, a whole number from 0 below :math:`2^{53}`; ``NULL`` draws one from
-        R's generator.
+        The seed, a whole number from 0 below :math:`2^{53}`; ``NULL`` (the default)
+        draws one from R's generator.
     level
         The confidence level of the Wald intervals: one number strictly between 0 and
-        1.
+        1. Default ``0.95``.
     keep
-        ``TRUE`` to return the draws.
+        ``TRUE`` to return the draws. Default ``FALSE``.
 
     Returns
     -------
@@ -58330,12 +58646,13 @@ def bayord(data: Any, y: Any, x: Any, par: Any = None, fam: Any = "acat", lev: A
     with the step :math:`\\epsilon = \\min(1, P^{-1/4})` (:math:`P` coefficients) times a
     uniform factor from 0.8 to 1.2 drawn at each iteration, and
     :math:`\\lceil 1.5 / \\epsilon \\rceil` steps. Each chain starts at :math:`z` drawn from
-    :math:`N(0, 4I)`, overdispersed about the mode. A trajectory that reaches an
-    impossible point (a negative probability of the cumulative model) is rejected and
-    counted in ``div``. Every random number comes from ``cunif()``: the seed of chain
-    :math:`c` is :math:`\\lfloor 2^{52} u_c \\rfloor`, :math:`u` = ``cunif(chains, seed)``,
-    and the normals are the Box-Muller transforms of its uniforms, so a seed gives the
-    same draws in every language.
+    :math:`N(0, 4I)`, overdispersed about the mode (at the mode itself when that draw is
+    an impossible point). A trajectory that reaches an impossible point (a negative
+    probability of the cumulative model) is rejected and counted in ``div``. Every
+    random number comes from ``cunif()``: the seed of chain :math:`c` is
+    :math:`\\lfloor 2^{52} u_c \\rfloor`, :math:`u` = ``cunif(chains, seed)``, and the
+    normals are the Box-Muller transforms of its uniforms, so a seed gives the same
+    draws in every language.
 
     Each parameter is reported with its posterior mean, median, standard deviation and
     equal-tailed credible interval, the rank-normalised split R-hat (the larger of the
@@ -58421,8 +58738,9 @@ def udscl(D: Any, w: Any = None, nstart: Any = 10, seed: Any = 42, exact: Any = 
         ``NULL`` for equal weights, or a matrix of weights like ``D``.
     nstart
         The number of random start orders (0 for the classical-scaling start only).
+        Default 10.
     seed
-        The seed of the random orders, as ``set.seed()`` takes it.
+        The seed of the random orders, as ``set.seed()`` takes it. Default 42.
     exact
         ``TRUE`` to try every order (at most 10 objects).
 
@@ -58483,7 +58801,7 @@ def udscl(D: Any, w: Any = None, nstart: Any = 10, seed: Any = 42, exact: Any = 
     `https://doi.org/10.1007/0-387-28981-X <https://doi.org/10.1007/0-387-28981-X>`__
 
     Defays, D. (1978). A short note on a method of seriation. *British Journal of
-    Mathematical and Statistical Psychology*, 31, 49-53.
+    Mathematical and Statistical Psychology*, 31(1), 49-53.
     `https://doi.org/10.1111/j.2044-8317.1978.tb00571.x
     <https://doi.org/10.1111/j.2044-8317.1978.tb00571.x>`__
 
@@ -58511,13 +58829,13 @@ def asymds(P: Any, model: Any = "gower", ndim: Any = 2, maxit: Any = 300, tol: A
     P
         A square matrix of asymmetric proximities, ``NA`` allowed on the diagonal.
     model
-        ``"gower"`` or ``"slide"``.
+        ``"gower"`` (the default) or ``"slide"``.
     ndim
-        The dimensions of the slide-vector model.
+        The dimensions of the slide-vector model. Default 2.
     maxit
-        The most steps.
+        The most steps (default 300).
     tol
-        The convergence tolerance on the change in stress.
+        The convergence tolerance on the change in stress (default 1e-6).
 
     Returns
     -------
@@ -58607,20 +58925,20 @@ def shpfit(z: Any, p: Any = 2, weight: Any = False, rotate: Any = False, wmin: A
         An :math:`n \\times m` matrix of points, :math:`n \\ge 3` (two columns with
         ``weight = TRUE``).
     p
-        The Minkowski exponent, :math:`p \\ge 1` (``Inf`` allowed).
+        The Minkowski exponent, :math:`p \\ge 1` (``Inf`` allowed). Default 2.
     weight
-        ``TRUE`` to estimate dimension weights :math:`w_s`.
+        ``TRUE`` to estimate dimension weights :math:`w_s` (default ``FALSE``).
     rotate
-        ``TRUE`` to estimate an orthonormal matrix :math:`T`.
+        ``TRUE`` to estimate an orthonormal matrix :math:`T` (default ``FALSE``).
     wmin
-        The smallest weight allowed (their :math:`w_{\\min}`).
+        The smallest weight allowed (their :math:`w_{\\min}`). Default 0.01.
     init
         ``NULL`` (the centroid of ``z``) or a starting centre.
     maxit
-        The most iterations.
+        The most iterations (default 1000).
     tol
         The convergence tolerance on the largest change of a parameter between
-        iterations.
+        iterations (default 1e-10).
 
     Returns
     -------
@@ -58713,7 +59031,8 @@ def shpfit(z: Any, p: Any = 2, weight: Any = False, rotate: Any = False, wmin: A
     orthonormal, so it may be a reflection: ``angle`` (degrees, anticlockwise,
     :math:`[0, 360)`) is ``NA`` then and for :math:`m \\ne 2`. The centre is reported both
     in the transformed space (``x``) and in the coordinates of ``z`` (``center``,
-    :math:`T W^{-1} x`).
+    :math:`T W^{-1} x`). Reproduces Van Deun and Groenen (2005), Table 2 (the nine points
+    of their Table 1: minimum variance 0.19883320109211).
 
     **References**
 
@@ -58723,15 +59042,14 @@ def shpfit(z: Any, p: Any = 2, weight: Any = False, rotate: Any = False, wmin: A
     <https://doi.org/10.1287/opre.1050.0253>`__
 
     Drezner, Z., Steiner, S. and Wesolowsky, G. O. (2002). On the circle closest to a
-    set of points. *Computers and Operations Research*, 29, 637-650.
+    set of points. *Computers and Operations Research*, 29(6), 637-650.
+    `https://doi.org/10.1016/s0305-0548(99)00105-7
+    <https://doi.org/10.1016/s0305-0548(99)00105-7>`__
 
     Groenen, P. J. F., Heiser, W. J. and Meulman, J. J. (1999). Global optimization in
     least-squares multidimensional scaling by distance smoothing. *Journal of
     Classification*, 16(2), 225-254. `https://doi.org/10.1007/s003579900055
     <https://doi.org/10.1007/s003579900055>`__
-
-    Reproduces Van Deun and Groenen (2005), Table 2 (the nine points of their Table 1:
-    minimum variance 0.19883320109211).
 
     .. rdoc end
 
@@ -58761,7 +59079,8 @@ def losord(R: Any, expo: Any = 3, rev: Any = False) -> Any:
         A :math:`p \\times q` matrix of ratings, individuals in rows and objects in
         columns, low values favourable (as in the paper).
     expo
-        The exponent of DENSE in the adequacy measure (the paper's EXPO, 3).
+        The exponent of DENSE in the adequacy measure (the paper's EXPO, 3). Default
+        ``3``.
     rev
         ``TRUE`` when high values are favourable: each rating is then subtracted from
         the largest rating first.
@@ -58866,16 +59185,20 @@ def addcst(D: Any, type: Any = "cailliez", ndim: Any = 2, c0: Any = None,
     D
         A symmetric matrix of dissimilarities, for ``addcst()``.
     type
-        ``"cailliez"`` (the smallest Euclidean constant) or ``"ma"`` (Messick-Abelson).
+        ``"cailliez"`` (the smallest Euclidean constant, the default) or ``"ma"``
+        (Messick-Abelson).
     ndim
         With ``type = "ma"``, the dimensionality :math:`r`, from 1 to :math:`n - 2`.
+        Default 2.
     c0
         With ``type = "ma"``, the start :math:`c^{[0]}`; ``NULL`` for the
         triangle-inequality constant.
     maxit
-        With ``type = "ma"``, the step limit and relative tolerance of the iteration.
+        With ``type = "ma"``, the step limit and relative tolerance of the iteration: 100
+        and ``1e-10`` by default.
     tol
-        With ``type = "ma"``, the step limit and relative tolerance of the iteration.
+        With ``type = "ma"``, the step limit and relative tolerance of the iteration: 100
+        and ``1e-10`` by default.
 
     Returns
     -------
@@ -58970,7 +59293,8 @@ def addcst(D: Any, type: Any = "cailliez", ndim: Any = 2, c0: Any = None,
     <https://doi.org/10.1007/0-387-28981-X>`__
 
     Messick, S. J. and Abelson, R. P. (1956). The additive constant problem in
-    multidimensional scaling. *Psychometrika*, 21, 1-15.
+    multidimensional scaling. *Psychometrika*, 21(1), 1-15.
+    `https://doi.org/10.1007/bf02289083 <https://doi.org/10.1007/bf02289083>`__
 
     .. rdoc end
 
@@ -59007,22 +59331,23 @@ def mdsbt(V: Any, diss: Any = "rms", method: Any = "cmds", ndim: Any = 2, nboot:
     V
         A numeric matrix, respondents by stimuli, ``NA`` for missing.
     diss
-        ``"rms"``, ``"abs"`` or ``"cor"``.
+        ``"rms"`` (the default), ``"abs"`` or ``"cor"``.
     method
-        ``"cmds"`` (``cmdsf()``), ``"smacof"`` (``smacf()``) or ``"nmds"``
+        ``"cmds"`` (``cmdsf()``, the default), ``"smacof"`` (``smacf()``) or ``"nmds"``
         (``nmdsf()``).
     ndim
-        The dimensions.
+        The dimensions. Default ``2``.
     nboot
-        The bootstrap replicates (2 at least).
+        The bootstrap replicates (2 at least). Default 200.
     level
-        The confidence level of the regions.
+        The confidence level of the regions. Default 0.95.
     seed
-        The seed of the resampling, as ``set.seed()`` takes it.
+        The seed of the resampling, as ``set.seed()`` takes it, and of the random start
+        of the SMACOF fit to all the data. Default 42.
     maxit
-        Passed to ``smacf()`` or ``nmdsf()``.
+        Passed to ``smacf()`` or ``nmdsf()``: 300 and ``1e-6`` by default.
     tol
-        Passed to ``smacf()`` or ``nmdsf()``.
+        Passed to ``smacf()`` or ``nmdsf()``: 300 and ``1e-6`` by default.
 
     Returns
     -------
@@ -59120,11 +59445,11 @@ def gproc(X: Any, maxit: Any = 100, tol: Any = 1e-10, scale: Any = True) -> Any:
         A list of :math:`K \\ge 2` numeric matrices of one size (points by dimensions, the
         rows the same points), or an :math:`n \\times m \\times K` array.
     maxit
-        The most sweeps, for ``gproc()``.
+        The most sweeps, for ``gproc()``. Default 100.
     tol
-        The convergence tolerance on the relative fall of the loss.
+        The convergence tolerance on the relative fall of the loss. Default ``1e-10``.
     scale
-        ``TRUE`` to fit the dilations, ``FALSE`` for rigid motions only.
+        ``TRUE`` (the default) to fit the dilations, ``FALSE`` for rigid motions only.
 
     Returns
     -------
@@ -59225,14 +59550,15 @@ def corran(tbl: Any) -> Any:
 
        D_r^{-1/2} (P - r c^\\top) D_c^{-1/2} = U \\Phi V^\\top
 
-    (eq. 24.5), with the :math:`K \\le \\min(I, J) - 1` dimensions of positive singular value
-    :math:`\\phi_k` kept. Row standard coordinates :math:`D_r^{-1/2} U` (``rows``),
-    principal :math:`D_r^{-1/2} U \\Phi` (``rowp``); columns likewise with :math:`D_c` and
-    :math:`V` (``cols``, ``colp``). Borg and Groenen's row principal map (eq. 24.6) is
-    ``rowp`` with ``cols``. Principal inertias :math:`\\phi_k^2` sum to the total
-    inertia :math:`\\chi^2/n`, :math:`\\chi^2` Pearson's statistic of independence on
-    :math:`(I - 1)(J - 1)` degrees of freedom (``chisq``, ``df``; the statistic is a test
-    only for counts).
+    (eq. 24.5), with the :math:`K \\le \\min(I, J) - 1` dimensions of singular value
+    :math:`\\phi_k > 10^{-12} \\max(\\phi_1, 1)` kept (:math:`\\phi_1 \\le 1`, so a table
+    independent up to rounding has none). Row standard coordinates :math:`D_r^{-1/2} U`
+    (``rows``), principal :math:`D_r^{-1/2} U \\Phi` (``rowp``); columns likewise with
+    :math:`D_c` and :math:`V` (``cols``, ``colp``). Borg and Groenen's row principal
+    map (eq. 24.6) is ``rowp`` with ``cols``. Principal inertias :math:`\\phi_k^2` sum
+    to the total inertia :math:`\\chi^2/n`, :math:`\\chi^2` Pearson's statistic of
+    independence on :math:`(I - 1)(J - 1)` degrees of freedom (``chisq``, ``df``; the
+    statistic is a test only for counts).
 
     **Contributions.** Row :math:`i`: inertia ``rin`` :math:`= r_i d_i^2`,
     :math:`d_i^2 = \\sum_k f_{ik}^2` its squared chi-square distance to the centroid
@@ -59242,8 +59568,14 @@ def corran(tbl: Any) -> Any:
 
     **Conventions.** The sign of each axis is arbitrary. Rows and columns with equal
     profiles get equal coordinates (distributional equivalence). A row or column of
-    zeros is refused. Supplementary points, multiple and joint correspondence analysis
-    are not done.
+    zeros is refused, and so is a table of fewer than two rows or columns or one whose
+    rows and columns are exactly independent (no dimension). Supplementary points,
+    multiple and joint correspondence analysis are not done.
+
+    **Algorithm.** One singular value decomposition of the matrix above.
+
+    **Assumptions.** The map is descriptive and assumes no model; the chi-square
+    statistic tests independence only for counts of independent units.
 
     Reproduces Borg and Groenen (2005) Tables 24.6 and 24.7 (crime rates of 10 U.S.
     states): singular values .195, .143, .123, .086, .014, .002.
@@ -59281,9 +59613,10 @@ def webip(X: Any, D: Any, mass: Any = None, maxit: Any = 1000, tol: Any = 1e-10)
     mass
         ``NULL`` for equal masses, or one non-negative mass per row.
     maxit
-        The most majorisation steps.
+        The most majorisation steps. Default ``1000``.
     tol
-        The convergence tolerance on the relative change of :math:`\\sigma^2`.
+        The convergence tolerance on the relative change of :math:`\\sigma^2`. Default
+        ``1e-10``.
 
     Returns
     -------
@@ -59379,17 +59712,20 @@ def vecunf(P: Any, ndim: Any = 2, ctr: Any = False, xs: Any = None, unit: Any = 
     P
         A numeric matrix of preferences, objects by individuals.
     ndim
-        The dimensions.
+        The dimensions. Default ``2``.
     ctr
-        ``TRUE`` to centre each individual's preferences.
+        ``TRUE`` to centre each individual's preferences. Default ``FALSE``.
     xs
-        ``NULL``, or a given object configuration (objects by dimensions).
+        ``NULL`` (internal analysis: the configuration is fitted), or a given object
+        configuration (objects by dimensions).
     unit
-        ``TRUE`` for unit-length individual vectors (eq. 16.2).
+        ``TRUE`` for unit-length individual vectors (eq. 16.2). Default ``FALSE``.
     maxit
         With ``unit = TRUE``, the step limit and the relative tolerance on the loss.
+        Defaults ``maxit = 500``, ``tol = 1e-10``.
     tol
         With ``unit = TRUE``, the step limit and the relative tolerance on the loss.
+        Defaults ``maxit = 500``, ``tol = 1e-10``.
 
     Returns
     -------
@@ -59491,42 +59827,46 @@ def srf3d(x: Any, y: Any, z: Any, z2: Any = None, theta: Any = -30, phi: Any = 2
         A ``length(x)`` by ``length(y)`` matrix, ``z[i, j]`` the height at
         ``(x[i], y[j])``; ``NA`` cells are left out.
     z2
-        ``NULL`` or a second surface over the same grid, drawn with the first in one
-        back-to-front order (a majoriser over a loss).
+        ``NULL`` (the default: one surface) or a second surface over the same grid,
+        drawn with the first in one back-to-front order (a majoriser over a loss).
     theta
         Viewing angles in degrees: the turn about the vertical axis and the elevation
-        above the floor (0 to 90).
+        above the floor (0 to 90). Defaults -30 and 25.
     phi
         Viewing angles in degrees: the turn about the vertical axis and the elevation
-        above the floor (0 to 90).
+        above the floor (0 to 90). Defaults -30 and 25.
     shade
         ``TRUE`` for grey facets lit from ``ltheta``, ``lphi``; ``FALSE`` for a white
-        wireframe.
+        wireframe (default ``TRUE``).
     ltheta
-        The light, in degrees, turned and raised from the direction of the viewer.
+        The light, in degrees, turned and raised from the direction of the viewer
+        (defaults -60 and 20).
     lphi
-        The light, in degrees, turned and raised from the direction of the viewer.
+        The light, in degrees, turned and raised from the direction of the viewer
+        (defaults -60 and 20).
     expand
-        The height of the box relative to its width.
+        The height of the box relative to its width (default 0.6).
     levels
-        ``NULL`` or the contour levels for the floor.
+        ``NULL`` (the default: about ``nlev`` round levels) or the contour levels for
+        the floor.
     nlev
-        About how many round contour levels when ``levels`` is ``NULL``.
+        About how many round contour levels when ``levels`` is ``NULL`` (default 10).
     floor
         How far the floor lies below the lowest value, as a fraction of the range of
-        the values (0: at the lowest value).
+        the values (0: at the lowest value). Default 0.5.
     px
-        ``NULL`` or points marked on the floor (as stars).
+        ``NULL`` (the default: none) or points marked on the floor (as stars).
     py
-        ``NULL`` or points marked on the floor (as stars).
+        ``NULL`` (the default: none) or points marked on the floor (as stars).
     zlim
-        ``NULL`` or the range of heights of the box; cells with a corner outside it are
-        left out (the surface is cut at the box).
+        ``NULL`` (the default: the range of ``z`` and ``z2``, nothing cut) or the range
+        of heights of the box; cells with a corner outside it are left out (the surface
+        is cut at the box).
     grid
-        ``TRUE`` for dotted grid lines on the back walls and floor.
+        ``TRUE`` for dotted grid lines on the back walls and floor (default ``FALSE``).
     box
         ``TRUE`` for the whole box; ``FALSE`` for the floor and the three far vertical
-        edges (the look of Groenen, Heiser and Meulman 1999).
+        edges (the look of Groenen, Heiser and Meulman 1999). Default ``TRUE``.
 
     Returns
     -------
@@ -59621,14 +59961,15 @@ def smxsrf(X: Any, D: Any, k: Any = 1, j: Any = None, eps: Any = 0, p: Any = 2, 
     D
         The :math:`n \\times n` dissimilarities :math:`\\delta_{ij}`.
     k
-        The point moved.
+        The point moved (default 1).
     j
-        ``NULL``, or one other point: only the error term of the pair :math:`(k, j)`
-        (their Figures 1 and 4).
+        ``NULL`` (the default: every pair with ``k``), or one other point: only the
+        error term of the pair :math:`(k, j)` (their Figures 1 and 4).
     eps
         Smoothing values :math:`\\varepsilon \\ge 0`, one surface each (0: no smoothing).
+        Default 0.
     p
-        The Minkowski exponent :math:`q \\ge 1` (``Inf`` allowed).
+        The Minkowski exponent :math:`q \\ge 1` (``Inf`` allowed). Default 2.
     xlim
         ``NULL`` (the range of ``X`` widened by half its width) or the grid's range for
         the two coordinates of point ``k``.
@@ -59636,13 +59977,14 @@ def smxsrf(X: Any, D: Any, k: Any = 1, j: Any = None, eps: Any = 0, p: Any = 2, 
         ``NULL`` (the range of ``X`` widened by half its width) or the grid's range for
         the two coordinates of point ``k``.
     ngrid
-        Grid points per axis (at most 401).
+        Grid points per axis (at most 401). Default 41.
     full
         ``FALSE``: the terms of the pairs with ``k`` (the part of Stress that varies,
-        as the paper plots it); ``TRUE``: all pairs.
+        as the paper plots it); ``TRUE``: all pairs (default ``FALSE``).
     root
         ``TRUE`` for the square root of the sum, :math:`\\sigma` itself (their Figures 2
-        and 5 plot :math:`\\sigma(x_{41}, x_{42})`, whose square is the sum).
+        and 5 plot :math:`\\sigma(x_{41}, x_{42})`, whose square is the sum). Default
+        ``FALSE``.
 
     Returns
     -------
@@ -59710,14 +60052,15 @@ def smxcrv(eps: Any = 1, gamma: Any = 0.692258, n: Any = 401, lim: Any = 1.6) ->
     Parameters
     ----------
     eps
-        :math:`\\varepsilon > 0`.
+        :math:`\\varepsilon > 0` (default 1).
     gamma
         The ratio :math:`\\gamma/\\varepsilon`; .692258 by default, the minimiser of
         their eq. 6.
     n
-        Points on the curve.
+        Points on the curve (default 401).
     lim
-        The curves are drawn for :math:`|t| \\le` ``lim`` :math:`\\cdot \\varepsilon`.
+        The curves are drawn for :math:`|t| \\le` ``lim`` :math:`\\cdot \\varepsilon`
+        (default 1.6).
 
     Returns
     -------
@@ -59773,7 +60116,7 @@ def shpsrf(z: Any, p: Any = 2, rot: Any = None, w: Any = None, xlim: Any = None,
     z
         An :math:`n \\times 2` matrix of points.
     p
-        The Minkowski exponent :math:`p \\ge 1` (``Inf`` allowed).
+        The Minkowski exponent :math:`p \\ge 1` (``Inf`` allowed). Default 2.
     rot
         ``NULL`` (identity, weights 1) or the rotation :math:`T` and weights of a
         ``shpfit()`` result (its ``T`` and ``w``): the distances are taken between
@@ -59789,9 +60132,9 @@ def shpsrf(z: Any, p: Any = 2, rot: Any = None, w: Any = None, xlim: Any = None,
         ``NULL`` (the range of ``z`` widened by a quarter of its width) or the range of
         the grid of centres.
     ngrid
-        Grid points per axis (at most 401).
+        Grid points per axis (at most 401). Default 41.
     x0
-        ``NULL`` or the supporting point of the majoriser.
+        ``NULL`` (the default: no majoriser) or the supporting point of the majoriser.
 
     Returns
     -------
@@ -59858,48 +60201,50 @@ def smxcmp(D: Any, ndim: Any = 2, p: Any = 2, nstart: Any = 100,
         An :math:`n \\times n` matrix of dissimilarities; ``NA`` for a missing one (weight
         0).
     ndim
-        The dimensionality :math:`p` of the solution (their :math:`p`).
+        The dimensionality :math:`p` of the solution (their :math:`p`). Default 2.
     p
-        The Minkowski exponent (their :math:`q`; ``Inf`` allowed).
+        The Minkowski exponent (their :math:`q`; ``Inf`` allowed). Default 2.
     nstart
         The number of random starts (standard normal coordinates), or one number per
         method: method :math:`k` uses the first ``nstart[k]`` of the same starts (their
-        Table 6: 10 and 100).
+        Table 6: 10 and 100). Default 100.
     methods
         Any of ``"smooth"`` (distance smoothing), ``"smacof"``, ``"kyst"`` and
-        ``"tunnel"``.
+        ``"tunnel"`` (default ``c("smooth", "smacof", "kyst")``).
     smooth
-        The number of smoothing steps :math:`r_{\\max}` (20 in the paper).
+        The number of smoothing steps :math:`r_{\\max}` (20 in the paper). Default 20.
     maxit
-        The most iterations of each fit (1000 in the paper).
+        The most iterations of each fit (1000 in the paper). Default 1000.
     seed
-        The seed of the random starts.
+        The seed of the random starts (default 42).
     upd
         The update of ``smacf()`` (``"auto"``: their eq. 22 when :math:`n > 50`) and the
-        relaxed update (both used in the paper).
+        relaxed update (both used in the paper). Defaults ``"auto"`` and ``TRUE``.
     relax
         The update of ``smacf()`` (``"auto"``: their eq. 22 when :math:`n > 50`) and the
-        relaxed update (both used in the paper).
+        relaxed update (both used in the paper). Defaults ``"auto"`` and ``TRUE``.
     btol
-        A start reaches the lowest stress when its stress-1 is within ``btol`` of it.
+        A start reaches the lowest stress when its stress-1 is within ``btol`` of it
+        (default 1e-4).
     w
-        ``NULL``, or a symmetric matrix of non-negative weights :math:`w_{ij}` (0:
+        ``NULL`` (the default) for weight 1 on every pair whose dissimilarity is not
+        ``NA``, or a symmetric matrix of non-negative weights :math:`w_{ij}` (0:
         missing).
     init
         ``"random"``, or ``"classical"``: one start, the classical scaling of ``D``
-        (Torgerson 1958; Gower 1966), as their Table 4.
+        (Torgerson 1958; Gower 1966), as their Table 4 (default ``"random"``).
     lambda_
         The tunnelling method (``smxtnl()``): pole strength :math:`\\lambda` (1/3), pole
         width :math:`\\omega` (``NULL``: :math:`n/4`, both recommended by Groenen and
-        Heiser 1996, section 5) and the most tunnelling steps.
+        Heiser 1996, section 5) and the most tunnelling steps (default 100).
     omega
         The tunnelling method (``smxtnl()``): pole strength :math:`\\lambda` (1/3), pole
         width :math:`\\omega` (``NULL``: :math:`n/4`, both recommended by Groenen and
-        Heiser 1996, section 5) and the most tunnelling steps.
+        Heiser 1996, section 5) and the most tunnelling steps (default 100).
     ntun
         The tunnelling method (``smxtnl()``): pole strength :math:`\\lambda` (1/3), pole
         width :math:`\\omega` (``NULL``: :math:`n/4`, both recommended by Groenen and
-        Heiser 1996, section 5) and the most tunnelling steps.
+        Heiser 1996, section 5) and the most tunnelling steps (default 100).
 
     Returns
     -------
@@ -59936,10 +60281,10 @@ def smxcmp(D: Any, ndim: Any = 2, p: Any = 2, nstart: Any = 100,
     exponent, stopped when :math:`\\sigma^2/\\eta_\\delta^2` changes by less than
     :math:`10^{-8}`. ``"kyst"``: steepest descent on :math:`\\sigma^2` of the line above
     (the step doubled after a success, halved until the stress falls), stopped when the
-    ratio of successive values lies in :math:`[.999999, 1]`; for the dominance metric
-    with :math:`q = 21`, as the paper ran KYST. This is a heuristic in the manner of KYST
-    (Kruskal 1964; Kruskal, Young and Seery 1977), not that program: its numbers are
-    not the paper's.
+    ratio of successive values lies in :math:`[.999999, 1]`. With ``p = Inf`` (the
+    dominance metric) it descends with :math:`q = 21`, as the paper ran KYST, and reports
+    the stress for ``p = Inf``. This is a heuristic in the manner of KYST (Kruskal 1964;
+    Kruskal, Young and Seery 1977), not that program: its numbers are not the paper's.
 
     **Tunnelling** (``"tunnel"``, Minkowski :math:`1 \\le q \\le 2`): the method of Groenen
     and Heiser (1996), exactly as ``smxtnl()`` runs it from each start: SMACOF to a
@@ -60044,7 +60389,7 @@ def smxsim(n: Any = 10, ndim: Any = 2, p: Any = (1, 2, "Inf"), err: Any = 0, nst
         As for ``smxcmp()`` (``init = "classical"``: one run per cell from the classical
         scaling start, their Table 4).
     nrep
-        Configurations per cell (one in the paper).
+        Configurations per cell (one in the paper). Default 1.
     methods
         As for ``smxcmp()`` (``init = "classical"``: one run per cell from the classical
         scaling start, their Table 4).
@@ -60055,7 +60400,7 @@ def smxsim(n: Any = 10, ndim: Any = 2, p: Any = (1, 2, "Inf"), err: Any = 0, nst
         As for ``smxcmp()`` (``init = "classical"``: one run per cell from the classical
         scaling start, their Table 4).
     seed
-        The seed of the whole design.
+        The seed of the whole design (default 42).
     upd
         As for ``smxcmp()`` (``init = "classical"``: one run per cell from the classical
         scaling start, their Table 4).
@@ -60174,9 +60519,9 @@ def losgeo(V: Any, C: Any, pair: Any = (1, 2), expo: Any = 3) -> Any:
     C
         A :math:`q \\times 2` matrix of objects.
     pair
-        Two rows of ``C``.
+        Two rows of ``C``. Default ``c(1, 2)``.
     expo
-        Passed to ``losord()``.
+        Passed to ``losord()``. Default ``3``.
 
     Returns
     -------
@@ -60244,21 +60589,23 @@ def lossim(nind: Any = 1000, nobj: Any = 12, ndim: Any = 2, expo: Any = 3, shift
     Parameters
     ----------
     nind
-        Individuals and objects (his 1000 and 12).
+        Individuals and objects (his 1000 and 12). Defaults ``nind = 1000``, ``nobj = 12``.
     nobj
-        Individuals and objects (his 1000 and 12).
+        Individuals and objects (his 1000 and 12). Defaults ``nind = 1000``, ``nobj = 12``.
     ndim
-        The dimensionality of the nonmetric scaling (``nmdsf()``).
+        The dimensionality of the nonmetric scaling (``nmdsf()``). Default ``2``.
     expo
-        Passed to ``losord()``.
+        Passed to ``losord()``. Default ``3``.
     shift
         The shift of the individuals' first coordinate (1.5) and the stretch factor (2)
-        of his shifted and stretched distributions.
+        of his shifted and stretched distributions. Defaults ``shift = 1.5``,
+        ``stretch = 2``.
     stretch
         The shift of the individuals' first coordinate (1.5) and the stretch factor (2)
-        of his shifted and stretched distributions.
+        of his shifted and stretched distributions. Defaults ``shift = 1.5``,
+        ``stretch = 2``.
     seed
-        The seed.
+        The seed. Default ``42``.
 
     Returns
     -------
@@ -60279,12 +60626,14 @@ def lossim(nind: Any = 1000, nobj: Any = 12, ndim: Any = 2, expo: Any = 3, shift
 
     **Data.** Objects :math:`o_j` and individuals :math:`v_i` with independent
     :math:`N(0, 1)` coordinates in two dimensions. Overlapping: as drawn; shifted:
-    :math:`v_{i1} + 1.5`; stretched: :math:`2 o_{j1}` and :math:`2 v_{i2}`. The values
+    :math:`v_{i1}` plus ``shift`` (his 1.5); stretched: :math:`o_{j1}` and
+    :math:`v_{i2}` times ``stretch`` (his 2). The values
     :math:`y_{ij} = \\lVert v_i - o_j\\rVert` or :math:`\\ln y_{ij}` ("LN"); "+ E" adds
     independent :math:`N(0, s^2)` errors, :math:`s` the standard deviation of the set
-    (half the variance unexplained, as his). Each set is put in standard scores
-    :math:`z` and coded 1 to 9 at the cut points :math:`-1.75, -1.25, \\dots, 1.75` (a
-    value on a cut point goes to the higher code). Twelve conditions in his row order.
+    (half the variance unexplained, as in his design). Each set is put in standard
+    scores :math:`z` and coded 1 to 9 at the cut points :math:`-1.75, -1.25, \\dots, 1.75`
+    (a value on a cut point goes to the higher code). Twelve conditions in his row
+    order.
 
     **Methods.** Line of sight: ``losord()`` (``rev = FALSE``: small is near), its
     :math:`\\hat b` matrix; sums of squared differences :math:`\\sum_i (r_{ia} - r_{ib})^2`;
@@ -60342,22 +60691,25 @@ def losjnt(R: Any, C: Any = None, X: Any = None, vote: Any = None, grp: Any = No
         An :math:`n \\times q` matrix of ratings, individuals in rows, ``NA`` for a
         missing rating.
     C
-        ``NULL``, or the object configuration (:math:`q` by ``ndim``).
+        ``NULL`` (the default) to find it as in Details, or the object configuration
+        (:math:`q` by ``ndim``).
     X
-        ``NULL``, or the ideal points (:math:`n` by ``ndim``).
+        ``NULL`` (the default) to find them as in Details, or the ideal points
+        (:math:`n` by ``ndim``).
     vote
-        ``NULL``, or each individual's vote: a column of ``R``, ``NA`` for none.
+        ``NULL`` (the default) for no regions of a vote, or each individual's vote: a
+        column of ``R``, ``NA`` for none.
     grp
-        ``NULL``, or a group per individual (factor, or integers from 1), ``NA`` for
-        none.
+        ``NULL`` (the default) for no groups, or a group per individual (factor, or
+        integers from 1), ``NA`` for none.
     ndim
-        The dimensionality.
+        The dimensionality. Default ``2``.
     expo
         Passed to ``losord()`` (``rev = TRUE``: high ratings are favourable, as a feeling
-        thermometer).
+        thermometer). Defaults ``expo = 3``, ``rev = TRUE``.
     rev
         Passed to ``losord()`` (``rev = TRUE``: high ratings are favourable, as a feeling
-        thermometer).
+        thermometer). Defaults ``expo = 3``, ``rev = TRUE``.
 
     Returns
     -------
@@ -60461,36 +60813,39 @@ def smxtnl(D: Any, ndim: Any = 2, p: Any = 2, X: Any = None, init: Any = "random
         An :math:`n \\times n` symmetric matrix of dissimilarities :math:`\\delta_{ij}`;
         ``NA`` for a missing one (weight 0).
     ndim
-        The dimensionality (their :math:`p`).
+        The dimensionality (their :math:`p`). Default 2.
     p
-        The Minkowski exponent (their :math:`q`), from 1 to 2.
+        The Minkowski exponent (their :math:`q`), from 1 to 2 (default 2).
     X
-        ``NULL``, or a start configuration (:math:`n` rows; its columns fix the
-        dimensionality).
+        ``NULL`` (the default) to start as ``init`` says, or a start configuration
+        (:math:`n` rows; its columns fix the dimensionality).
     init
         Without ``X``: ``"random"`` (standard normal coordinates) or ``"classical"``
-        (classical scaling of ``D``).
+        (classical scaling of ``D``). Default ``"random"``.
     lambda_
-        The pole strength :math:`\\lambda`, in (0, 1]; 1/3 as the paper recommends.
+        The pole strength :math:`\\lambda`, in (0, 1]; 1/3 as the paper recommends
+        (default ``1/3``).
     omega
-        The pole width :math:`\\omega` on the normalised scale below; ``NULL`` for
-        :math:`n/4`, as the paper recommends.
+        The pole width :math:`\\omega` on the normalised scale below; ``NULL`` (the
+        default) for :math:`n/4`, as the paper recommends.
     ntun
         The most tunnelling steps (a safeguard: the method stops at its first failed
-        step).
+        step). Default 100.
     maxit
-        The most iterations of each SMACOF local search.
+        The most iterations of each SMACOF local search (default 1000).
     seed
-        The seed of the random start and the perturbations.
+        The seed of the random start and the perturbations (default 42).
     relax
         The relaxed SMACOF update (De Leeuw and Heiser 1980) when it gives the lower
-        stress.
+        stress (default ``TRUE``).
     tmax
         The most iterations of one tunnelling step (1000 in the paper, section 5).
+        Default 1000.
     npole
-        The most poles of one tunnelling step (10: Groenen 1993, p. 79).
+        The most poles of one tunnelling step (10: Groenen 1993, p. 79). Default 10.
     w
-        ``NULL``, or a symmetric matrix of non-negative weights :math:`w_{ij}` (0:
+        ``NULL`` (the default) for weight 1 on every pair whose dissimilarity is not
+        ``NA``, or a symmetric matrix of non-negative weights :math:`w_{ij}` (0:
         missing).
 
     Returns
@@ -60668,13 +61023,14 @@ def smxtau(D: Any, X: Any, Xs: Any, Y: Any = None, p: Any = 2, lambda_: Any = 1 
         The poles: one configuration (the local minimum :math:`X^*`, which also gives
         :math:`s^*`) or several stacked by rows (:math:`rn` rows, :math:`X^*` first).
     Y
-        ``NULL``, or a supporting configuration with a stress above :math:`s^*`.
+        ``NULL`` (the default) for the function and Table 1 only, or a supporting
+        configuration with a stress above :math:`s^*`.
     p
         As for ``smxtnl()``.
     lambda_
-        Pole strength and width (``NULL``: :math:`n/4`).
+        Pole strength (default 1/3) and width (``NULL``, the default, for :math:`n/4`).
     omega
-        Pole strength and width (``NULL``: :math:`n/4`).
+        Pole strength (default 1/3) and width (``NULL``, the default, for :math:`n/4`).
     w
         As for ``smxtnl()``.
 
@@ -60751,10 +61107,11 @@ def smxtun(D: Any, X: Any, lambda_: Any = tuple(1 / (1.5 + 0.5 * k) for k in ran
     X
         The start of the local search.
     lambda_
-        Pole strengths in (0, 1] (the paper: :math:`1/1.5, 1/2, \\dots, 1/10`).
+        Pole strengths in (0, 1] (the paper: :math:`1/1.5, 1/2, \\dots, 1/10`). Default
+        ``1/seq(1.5, 10, by = 0.5)``.
     omega
         Pole widths (the paper: .5, 1, 2, ..., 8), on the normalised scale of
-        ``smxtnl()``.
+        ``smxtnl()`` (default ``c(0.5, 1:8)``).
     p
         As for ``smxtnl()``.
     maxit
@@ -60837,19 +61194,19 @@ def smxloc(D: Any, ndim: Any = 2, p: Any = 2, nstart: Any = 100, maxit: Any = 10
         As for ``smxtnl()``.
     nstart
         The number of random starts (standard normal coordinates; the paper does not
-        state the distribution).
+        state the distribution). Default 100.
     maxit
         As for ``smxtnl()``.
     seed
         As for ``smxtnl()``.
     tol
         Two solutions are one local minimum when the congruence of their distances
-        exceeds ``1 - tol`` (:math:`10^{-7}` in the paper).
+        exceeds ``1 - tol`` (:math:`10^{-7}` in the paper). Default 1e-7.
     anchor
-        ``NULL``, or up to three object numbers :math:`a, b, c` (two dimensions):
-        :math:`a` is placed at the origin, :math:`b` on the positive first axis and
-        :math:`c` on the positive side of the second (their Figure 5); otherwise the
-        configurations are centred.
+        ``NULL`` (the default: centred configurations), or up to three object numbers
+        :math:`a, b, c` (two dimensions): :math:`a` is placed at the origin, :math:`b` on
+        the positive first axis and :math:`c` on the positive side of the second (their
+        Figure 5); otherwise the configurations are centred.
     w
         As for ``smxtnl()``.
 
@@ -60920,13 +61277,15 @@ def smxlsm(n: Any = (5, 10, 20, 40), ndim: Any = (1, 2, 3, 5, 10),
     Parameters
     ----------
     n
-        Numbers of objects (the paper: 5, 10, 20, 40; city-block 5, 10).
+        Numbers of objects (the paper: 5, 10, 20, 40; city-block 5, 10). Default
+        ``c(5, 10, 20, 40)``.
     ndim
-        Dimensionalities (the paper: 1, 2, 3, 5, 10).
+        Dimensionalities (the paper: 1, 2, 3, 5, 10). Default ``c(1, 2, 3, 5, 10)``.
     err
-        Error levels :math:`a` in percent (the paper: 0, 50, 100, 250).
+        Error levels :math:`a` in percent (the paper: 0, 50, 100, 250). Default
+        ``c(0, 50, 100, 250)``.
     p
-        2 (Table 2) or 1 (Table 3), or any exponent from 1 to 2.
+        2 (Table 2) or 1 (Table 3), or any exponent from 1 to 2 (default 2).
     nstart
         As for ``smxloc()`` (100 starts in the paper).
     maxit
@@ -61054,20 +61413,22 @@ def shpnr(z: Any, lim: Any = (-20, 20), step: Any = 2, tol: Any = 1e-05, maxit: 
     z
         An :math:`n \\times 2` matrix of points.
     lim
-        The grid of starts for both coordinates (theirs: -20 to 20 by 2).
+        The grid of starts for both coordinates (theirs and the defaults: -20 to 20 by
+        2).
     step
-        The grid of starts for both coordinates (theirs: -20 to 20 by 2).
+        The grid of starts for both coordinates (theirs and the defaults: -20 to 20 by
+        2).
     tol
         The convergence tolerance: on the change of :math:`L` for the grid, on the move
-        of the centre for the disc starts (theirs: :math:`10^{-5}` each).
+        of the centre for the disc starts (theirs: :math:`10^{-5}` each). Default 1e-5.
     maxit
-        The most iterations.
+        The most iterations (default 1000).
     nstart
-        The disc starts (theirs: 1000 on radius 1).
+        The disc starts (theirs and the defaults: 1000 on radius 1).
     rad
-        The disc starts (theirs: 1000 on radius 1).
+        The disc starts (theirs and the defaults: 1000 on radius 1).
     seed
-        The seed of the disc starts.
+        The seed of the disc starts (default 42).
 
     Returns
     -------
@@ -61134,22 +61495,24 @@ def shpsim(n: Any = (3, 4, 6, 10, 20), err: Any = (0, 0.05), angle: Any = (90, 1
     Parameters
     ----------
     n
-        The design factors (theirs: 3, 4, 6, 10, 20; 0 and 5%; 90, 180 and 360
-        degrees).
+        The design factors (theirs and the defaults: 3, 4, 6, 10, 20; 0 and 5%; 90, 180
+        and 360 degrees).
     err
-        The design factors (theirs: 3, 4, 6, 10, 20; 0 and 5%; 90, 180 and 360
-        degrees).
+        The design factors (theirs and the defaults: 3, 4, 6, 10, 20; 0 and 5%; 90, 180
+        and 360 degrees).
     angle
-        The design factors (theirs: 3, 4, 6, 10, 20; 0 and 5%; 90, 180 and 360
-        degrees).
+        The design factors (theirs and the defaults: 3, 4, 6, 10, 20; 0 and 5%; 90, 180
+        and 360 degrees).
     nrep
-        Replications per cell (theirs: 100).
+        Replications per cell (theirs: 100). Default 100.
     tol
         The stopping rule (theirs: the centre moves less than :math:`10^{-5}`).
+        Defaults 1e-5 and 10000.
     maxit
         The stopping rule (theirs: the centre moves less than :math:`10^{-5}`).
+        Defaults 1e-5 and 10000.
     seed
-        The seed.
+        The seed (default 42).
 
     Returns
     -------

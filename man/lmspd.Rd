@@ -15,13 +15,14 @@ per unit (no intercept column when \code{int = TRUE}).}
 \item{w}{The weights: \code{\link[=spwt]{spwt()}}'s list, an spdep \code{listw} object, or an
 \verb{n x n} matrix of weights from 0 (zero diagonal).}
 
-\item{int}{\code{TRUE} to add an intercept.}
+\item{int}{\code{TRUE} to add an intercept (default \code{TRUE}).}
 }
 \value{
-A list: \code{moran}, a named vector (\code{i}, \code{e}, \code{v}, \code{z}, \code{p});
-\code{lm}, a data frame of the five Lagrange multiplier tests (\code{test},
-\code{stat}, \code{df}, \code{p}, the upper chi-squared tail); \code{fit} (\code{n}, \code{k},
-\code{s2}, \code{s0}).
+A list: \code{moran}, a named vector (\code{i}, \code{e}, \code{v}, \code{z}, \code{p}, the
+upper normal tail of \code{z}); \code{lm}, a data frame of the five Lagrange
+multiplier tests (\code{test}, \code{stat}, \code{df}, \code{p}, the upper chi-squared
+tail); \code{fit} (\code{n}, \code{k}, \code{s2} the residual variance \eqn{e'e/n}{e'e /
+  n}, \code{s0} the sum of the weights).
 }
 \description{
 Whether the residuals of an ordinary least-squares fit to areal data

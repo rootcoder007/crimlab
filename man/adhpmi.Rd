@@ -24,15 +24,15 @@ adhpmi(
 \item{temp}{Temperatures (degrees Celsius), oldest first, one per step,
 the last step ending at collection: finite numbers.}
 
-\item{dt}{Step length in hours: positive.}
+\item{dt}{Step length in hours: positive. Default \code{1}.}
 
 \item{ldt, udt}{Lower and upper developmental thresholds (\code{"adh"}):
-numbers, \code{ldt} below \code{udt} (\code{udt} may be \code{Inf}).}
+numbers, \code{ldt} below \code{udt} (\code{udt} may be \code{Inf}). Default \code{udt = Inf}.}
 
 \item{req}{Required ADH for the stage observed (\code{"adh"}): positive
 numbers.}
 
-\item{method}{\code{"adh"} or \code{"curve"}.}
+\item{method}{\code{"adh"} (the default) or \code{"curve"}.}
 
 \item{curv}{Growth curves (\code{"curve"}): a numeric matrix, one row per
 grid time of \code{tg}, one column per temperature of \code{tc}.}
@@ -47,10 +47,10 @@ increasing, at least two.}
 of \code{curv}.}
 
 \item{post}{\code{TRUE}, \code{FALSE} or \code{NA}: whether the larvae were seen to be
-post-feeding (see the growth-curve section).}
+post-feeding (see the growth-curve section). Default \code{NA}.}
 
-\item{nmax}{\code{NULL} for every step as a candidate start, or the number of
-most recent steps to consider.}
+\item{nmax}{\code{NULL} (every step a candidate start), or the number of most
+recent steps to consider.}
 }
 \value{
 A list of class \code{adhpmi} (plot method \code{\link[=plot.adhpmi]{plot.adhpmi()}}). For
@@ -62,10 +62,6 @@ hatching time in hours before collection (\code{NA} when no start is
 admissible); \code{len}, its reconstructed length at collection; \code{prof}, a
 data frame of \code{before}, \code{len}, \code{post} (falling phase at collection),
 \code{crit} (\eqn{Q}{Q}) and \code{ok} (admissible), one row per candidate.
-
-Errors: missing or non-finite temperatures; \code{udt} not above \code{ldt};
-\code{curv} not \code{length(tg)} by \code{length(tc)}; \code{tc} or \code{tg} not increasing; a
-temperature outside \code{tc}.
 }
 \description{
 Estimates how long before collection immature insects started
@@ -75,7 +71,12 @@ stage (\code{method = "adh"}), or by reconstructing the expected larval
 length under the varying temperatures from the user's constant-temperature
 growth curves and choosing the hatching time whose expected length best
 fits the measured larvae (\code{method = "curve"}, Pigoli, Hall and Aston
-2021, sec. 19.3 and 19.6).
+2020, sec. 19.3 and 19.6).
+}
+\details{
+Errors: missing or non-finite temperatures; \code{udt} not above \code{ldt};
+\code{curv} not \code{length(tg)} by \code{length(tc)}; \code{tc} or \code{tg} not increasing; a
+temperature outside \code{tc}.
 }
 \section{Setting and notation}{
 
@@ -119,7 +120,7 @@ linearly in temperature at each grid time,
 \mathcal{L}_{T^*_k}(u_g) + \frac{T - T^*_k}{T^*_{k+1} - T^*_k}
 \mathcal{L}_{T^*_{k+1}}(u_g),}{L_T(u_g) = ((T*_(k+1) - T) L_Tk(u_g) + (T
 - T*_k) L_T(k+1)(u_g)) / (T*_(k+1) - T*_k),}
-and linearly in \eqn{u}{u} between grid times. This is NOT the
+and linearly in \eqn{u}{u} between grid times. This differs from the
 handbook's interpolation: Pigoli et al. first register the curves
 (landmark warping of hatching, peak and pupation times) and interpolate
 the shapes and the warping functions separately; without registration,
@@ -200,12 +201,12 @@ r <- adhpmi(rep(c(12, 18), each = 40), method = "curve", curv = cv,
 r$start
 }
 \references{
-Pigoli, D., Hall, M. J. R. and Aston, J. A. D. (2021). Estimation of
+Pigoli, D., Hall, M. J. R. and Aston, J. A. D. (2020). Estimation of
 insect age for assessing minimum post-mortem interval in forensic
 entomology casework. In Banks, D., Kafadar, K., Kaye, D. H. and
 Tackett, M. (eds.), \emph{Handbook of Forensic Statistics}, chapter 19.
 Chapman and Hall/CRC, Boca Raton. Sections 19.3 and 19.6.
-\doi{10.1201/9780367527709}
+\doi{10.1201/9780367527709-19}
 
 Pigoli, D., Aston, J. A. D., Ferraty, F., Mazumder, A., Richards, C.
 and Hall, M. J. R. (2017). Estimation of temperature-dependent growth

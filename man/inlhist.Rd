@@ -17,9 +17,9 @@ A length-1 character vector of \code{bins} characters.
 }
 \description{
 Draws a one-line sketch of a column's distribution, as block characters
-(or ASCII where the console cannot render them). The point is density of
-information: a mean and a standard deviation cannot tell you a column is
-bimodal, skewed or has a gap, and this can, in the width of a table cell.
+(or ASCII where the console cannot render them). A mean and a standard
+deviation cannot show that a column is bimodal, skewed or has a gap; the
+sketch shows it in the width of a table cell.
 \code{\link{profcols}} shows one for every numeric column.
 }
 \details{

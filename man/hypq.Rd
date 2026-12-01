@@ -14,10 +14,11 @@ permutation of the unit numbers 1 to \code{n} (at most 10 units), or a
 list of such vectors.}
 
 \item{mu}{The service rate of a unit (1 / mean service time): one
-positive number.}
+positive number. Default \code{1}.}
 
 \item{queue}{\code{"loss"} (a call finding every unit busy is lost) or
-\code{"wait"} (it waits; the calls must be fewer than the units serve).}
+\code{"wait"} (it waits; the calls must be fewer than the units serve).
+Default \code{"loss"}.}
 
 \item{tt}{\code{NULL} or the travel times: a matrix with one row per unit
 and one column per atom.}

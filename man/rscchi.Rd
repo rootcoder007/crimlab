@@ -22,18 +22,23 @@ rscchi(
 per respondent, each with two labels or more; for \code{print()}, \code{x} is an
 object of class \code{rscchi}.}
 
-\item{w}{\code{NULL} or the sampling weights: positive numbers.}
+\item{w}{\code{NULL} (the default: weight 1 each) or the sampling weights:
+positive numbers.}
 
-\item{strata}{\code{NULL} or the stratum of each respondent: labels.}
+\item{strata}{\code{NULL} (the default: one stratum) or the stratum of each
+respondent: labels.}
 
 \item{psu}{\code{NULL} (each respondent its own) or the first-stage unit of
 each respondent: labels.}
 
-\item{fpc}{\code{NULL} or the number of first-stage units in the population
-of each respondent's stratum (constant within strata).}
+\item{fpc}{\code{NULL} (the default: first-stage units drawn with
+replacement, \eqn{f_h = 0}) or the number of first-stage units in
+the population of each respondent's stratum (constant within
+strata).}
 
 \item{lonely}{What a stratum with one first-stage unit does to the
-variance: \code{"fail"} (refused), \code{"certainty"} or \code{"adjust"}.}
+variance: \code{"fail"} (refused), \code{"certainty"} or \code{"adjust"}
+(default \code{"fail"}).}
 
 \item{...}{Not used by \code{print()}.}
 }

@@ -89,6 +89,7 @@ activity. \emph{Journal of Quantitative Criminology}, 19(3), 275-301.
 \doi{10.1023/A:1024909009240}
 
 Guerette, R. T. (2009). \emph{Analyzing Crime Displacement and Diffusion}.
-Tool Guide No. 10. Center for Problem-Oriented Policing, Arizona State
-University.
+Problem-Oriented Guides for Police, Problem-Solving Tools Series No.
+10. Office of Community Oriented Policing Services, U.S. Department of
+Justice, Washington, DC. ISBN 1-932582-93-2.
 }

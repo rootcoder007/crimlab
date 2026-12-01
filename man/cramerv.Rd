@@ -13,14 +13,14 @@ cramerv(tbl, biascor = TRUE, level = 0.95)
 \code{v}; \code{FALSE} for the uncorrected one.}
 
 \item{level}{The confidence level of the intervals: one number strictly
-between 0 and 1.}
+between 0 and 1 (default 0.95).}
 }
 \value{
 A named numeric vector of class \code{cramerv}: \code{v}, \code{vraw}, \code{lo},
 \code{hi}, \code{chisq}, \code{df}, \code{p}, \code{n}, \code{minexp} (the smallest expected count)
 and \code{drop} (the empty rows and columns left out). In a table with
 fewer than two rows or columns that hold counts the statistics are
-\code{NA}.
+\code{NA}. The attributes \code{biascor} and \code{level} record the arguments.
 }
 \description{
 The strength of association in a contingency table as one number: 0 when
@@ -36,7 +36,7 @@ Cramer's V is \eqn{V = \sqrt{X^2 / (n (k - 1))}}{V = sqrt(X^2 / (n (k -
 max(0, X^2/n - (r - 1)(c - 1)/(n - 1))}, \eqn{\tilde r = r - (r -
 1)^2/(n - 1)}{rt = r - (r - 1)^2/(n - 1)} and \eqn{\tilde c}{ct} the
 same for columns, is \eqn{\sqrt{\tilde\varphi^2 / (\min(\tilde r,
-\tilde c) - 1)}}{sqrt(phi2 / (min(rt, ct) - 1))}. In a small table it
+\tilde c) - 1)}}{sqrt(phi2 / (min(rt, ct) - 1))}. In a small table V
 is biased
 upward (it cannot be negative, so sampling noise alone gives a positive
 value); with \code{biascor = TRUE}, the default, \code{v} is Bergsma's

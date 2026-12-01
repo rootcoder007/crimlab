@@ -28,7 +28,8 @@ baseline rate per person-year.}
 the label, exposure, population and rate; defaults \code{"fsa"},
 \code{"exposure"}, \code{"population"} and \code{"brate"}.}
 
-\item{poll, y, rare, hirate}{Passed to \code{\link{polbrdn}} for every area.}
+\item{poll, y, rare, hirate}{Passed to \code{\link{polbrdn}} for every area.
+Defaults \code{poll = "NO2"}, \code{y = "allcause"}, \code{rare = FALSE}, \code{hirate = FALSE}.}
 
 \item{x}{An object of class \code{polbrdarea}.}
 

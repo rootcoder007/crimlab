@@ -19,7 +19,7 @@ as \code{p1}, with \code{p1 + p2} at most 1.}
 \code{p1}.}
 
 \item{level}{Level of the likelihood-ratio interval for
-\eqn{\theta}{theta}: one number strictly between 0 and 1.}
+\eqn{\theta}{theta}: one number strictly between 0 and 1. Default \code{0.95}.}
 
 \item{narm}{\code{TRUE} to drop witnesses with a missing value in any
 argument; \code{FALSE} (the default) refuses them.}
@@ -47,7 +47,7 @@ in a lineup, the probability \eqn{\theta}{theta} that the lineups held
 the culprit, and from it each witness's probability of an accurate
 decision, given each witness's classifier probabilities of choosing the
 target and of not choosing when the target is absent (Liu, Kafadar,
-Garrett and Yaffe 2021, sec. 21.7).
+Garrett and Yaffe 2020, sec. 21.7).
 }
 \section{Setting and notation}{
 
@@ -128,7 +128,7 @@ values: refused, or dropped row-wise with \code{narm = TRUE}.
 ewacc(x = rep(c(TRUE, FALSE), 50), p1 = 0.6, p2 = 0.1, a1 = 0.7)
 }
 \references{
-Liu, A. J., Kafadar, K., Garrett, B. L. and Yaffe, J. (2021). Bringing
+Liu, A. J., Kafadar, K., Garrett, B. L. and Yaffe, J. (2020). Bringing
 new statistical approaches to eyewitness evidence. In Banks, D.,
 Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), \emph{Handbook of Forensic
 Statistics}, 499-539. Chapman and Hall/CRC, Boca Raton. Section 21.7.

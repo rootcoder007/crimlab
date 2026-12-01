@@ -89,6 +89,8 @@ def wavrd(file: Any) -> Any:
     A. (2020). Statistical models in forensic voice comparison. In Banks, D., Kafadar,
     K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, 451-497.
     Chapman and Hall/CRC, Boca Raton. Section 20.2.
+    `https://doi.org/10.1201/9780367527709-20
+    <https://doi.org/10.1201/9780367527709-20>`__
 
     .. rdoc end
 
@@ -113,11 +115,11 @@ def spgrm(x: Any, rate: Any = None, wlen: Any = 0.02, step: Any = 0.01, pre: Any
     rate
         Sampling rate in Hz (ignored for a ``wavrd()`` result).
     wlen
-        Frame length in seconds (0.02 in the chapter).
+        Frame length in seconds (0.02 in the chapter). Default 0.02.
     step
-        Frame advance in seconds (0.01: 50% overlap).
+        Frame advance in seconds (0.01: 50% overlap). Default 0.01.
     pre
-        Pre-emphasis coefficient :math:`a`, from 0 to below 1.
+        Pre-emphasis coefficient :math:`a`, from 0 to below 1 (default 0).
     nfft
         ``NULL`` for the smallest power of 2 at least the frame length, or a power of 2
         at least that.
@@ -187,6 +189,8 @@ def spgrm(x: Any, rate: Any = None, wlen: Any = 0.02, step: Any = 0.01, pre: Any
     A. (2020). Statistical models in forensic voice comparison. In Banks, D., Kafadar,
     K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, 451-497.
     Chapman and Hall/CRC, Boca Raton. Section 20.2.1.
+    `https://doi.org/10.1201/9780367527709-20
+    <https://doi.org/10.1201/9780367527709-20>`__
 
     Harris, F. J. (1978). On the use of windows for harmonic analysis with the discrete
     Fourier transform. *Proceedings of the IEEE*, 66(1), 51-83.
@@ -217,16 +221,17 @@ def mfccx(x: Any, rate: Any = None, nfilt: Any = 26, band: Any = None, ncep: Any
     rate
         Sampling rate (Hz) of a numeric signal.
     nfilt
-        Number of mel filters :math:`J` (26 in the chapter).
+        Number of mel filters :math:`J`: 26 by default, as in the chapter.
     band
         ``NULL`` (0 to the Nyquist frequency) or two frequencies in Hz, e.g.
         ``c(300, 3400)`` for landline telephone speech.
     ncep
-        Number of coefficients :math:`R` kept, below ``nfilt``.
+        Number of coefficients :math:`R` kept, below ``nfilt``. Default 14.
     ord
-        0 (coefficients only), 1 (with deltas) or 2 (with deltas and double deltas).
+        0 (coefficients only), 1 (with deltas) or 2 (with deltas and double deltas, the
+        default).
     k
-        Half-width of the delta regression window (2 or 3 in the chapter).
+        Half-width of the delta regression window (2 or 3 in the chapter). Default 2.
 
     Returns
     -------
@@ -306,6 +311,8 @@ def mfccx(x: Any, rate: Any = None, nfilt: Any = 26, band: Any = None, ncep: Any
     A. (2020). Statistical models in forensic voice comparison. In Banks, D., Kafadar,
     K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, 451-497.
     Chapman and Hall/CRC, Boca Raton. Sections 20.2.1-20.2.2.
+    `https://doi.org/10.1201/9780367527709-20
+    <https://doi.org/10.1201/9780367527709-20>`__
 
     Davis, S. and Mermelstein, P. (1980). Comparison of parametric representations for
     monosyllabic word recognition in continuously spoken sentences. *IEEE Transactions
@@ -336,11 +343,14 @@ def vadrm(x: Any, rate: Any = None, thr: Any = -30, wlen: Any = 0.02, step: Any 
     Parameters
     ----------
     x
-        A numeric signal or a ``wavrd()`` result.
+        A numeric signal or a ``wavrd()`` result. For ``print()`` and ``plot()``, a
+        ``vadrm`` result.
     rate
-        Sampling rate (Hz) of a numeric signal.
+        Sampling rate (Hz) of a numeric signal; ``NULL`` (default) when ``x`` is a
+        ``wavrd()`` result, which carries its rate.
     thr
-        Threshold :math:`\theta` in dB below the loudest frame (at most 0).
+        Threshold :math:`\theta` in dB below the loudest frame (at most 0). Default
+        -30.
     wlen
         Frame length and advance in seconds, as ``spgrm()``.
     step
@@ -395,6 +405,8 @@ def vadrm(x: Any, rate: Any = None, thr: Any = -30, wlen: Any = 0.02, step: Any 
     A. (2020). Statistical models in forensic voice comparison. In Banks, D., Kafadar,
     K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, 451-497.
     Chapman and Hall/CRC, Boca Raton. Section 20.2.3.
+    `https://doi.org/10.1201/9780367527709-20
+    <https://doi.org/10.1201/9780367527709-20>`__
 
     Mandasari, M. I., McLaren, M. and van Leeuwen, D. A. (2012). The effect of noise on
     modern automatic speaker recognition systems. In *Proceedings of the 2012 IEEE
@@ -421,8 +433,9 @@ def cepnm(x: Any, mthd: Any = "cms", win: Any = None) -> Any:
     ----------
     x
         A numeric matrix of frames by dimensions, or an ``mfccx()`` result (its ``c``).
+        For ``print()`` and ``plot()``, a ``cepnm`` result.
     mthd
-        ``"cms"``, ``"cmvn"`` or ``"warp"``.
+        ``"cms"`` (the default), ``"cmvn"`` or ``"warp"``.
     win
         ``NULL`` (the whole recording for CMS and CMVN, 301 frames for warping, as in
         the chapter), 0 (the whole recording) or an odd number of frames.
@@ -487,6 +500,8 @@ def cepnm(x: Any, mthd: Any = "cms", win: Any = None) -> Any:
     A. (2020). Statistical models in forensic voice comparison. In Banks, D., Kafadar,
     K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, 451-497.
     Chapman and Hall/CRC, Boca Raton. Section 20.3.
+    `https://doi.org/10.1201/9780367527709-20
+    <https://doi.org/10.1201/9780367527709-20>`__
 
     Furui, S. (1981). Cepstral analysis technique for automatic speaker verification.
     *IEEE Transactions on Acoustics, Speech, and Signal Processing*, 29(2), 254-272.
@@ -494,7 +509,7 @@ def cepnm(x: Any, mthd: Any = "cms", win: Any = None) -> Any:
     <https://doi.org/10.1109/TASSP.1981.1163530>`__
 
     Viikki, O. and Laurila, K. (1998). Cepstral domain segmental feature vector
-    normalization for noise robust speech recognition. *Speech Communication*, 25,
+    normalization for noise robust speech recognition. *Speech Communication*, 25(1-3),
     133-147. `https://doi.org/10.1016/S0167-6393(98)00033-8
     <https://doi.org/10.1016/S0167-6393(98)00033-8>`__
 
@@ -527,16 +542,17 @@ def ivtrn(ubm: Any, trn: Any, r: Any = 10, maxit: Any = 10, md: Any = True, new:
     trn
         Training recordings: a list of numeric matrices (frames by M), at least two.
     r
-        Number of i-vector dimensions :math:`R`.
+        Number of i-vector dimensions :math:`R`. Default ``10``.
     maxit
-        Number of EM iterations.
+        Number of EM iterations. Default ``10``.
     md
-        ``TRUE`` for the minimum-divergence step after each iteration.
+        ``TRUE`` for the minimum-divergence step after each iteration. Default
+        ``TRUE``.
     new
         ``NULL`` or a list of further recordings to extract i-vectors from with the
         trained :math:`T`.
     seed
-        Seed of the standard normal start of :math:`T`.
+        Seed of the standard normal start of :math:`T`. Default ``1``.
 
     Returns
     -------
@@ -615,6 +631,8 @@ def ivtrn(ubm: Any, trn: Any, r: Any = 10, maxit: Any = 10, md: Any = True, new:
     A. (2020). Statistical models in forensic voice comparison. In Banks, D., Kafadar,
     K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, 451-497.
     Chapman and Hall/CRC, Boca Raton. Section 20.5.1 and appendix 20A.
+    `https://doi.org/10.1201/9780367527709-20
+    <https://doi.org/10.1201/9780367527709-20>`__
 
     Dehak, N., Kenny, P. J., Dehak, R., Dumouchel, P. and Ouellet, P. (2011). Front-end
     factor analysis for speaker verification. *IEEE Transactions on Audio, Speech, and
@@ -622,7 +640,7 @@ def ivtrn(ubm: Any, trn: Any, r: Any = 10, maxit: Any = 10, md: Any = True, new:
     <https://doi.org/10.1109/TASL.2010.2064307>`__
 
     Kenny, P., Boulianne, G. and Dumouchel, P. (2005). Eigenvoice modeling with sparse
-    training data. *IEEE Transactions on Speech and Audio Processing*, 13, 345-354.
+    training data. *IEEE Transactions on Speech and Audio Processing*, 13(3), 345-354.
     `https://doi.org/10.1109/TSA.2004.840940
     <https://doi.org/10.1109/TSA.2004.840940>`__
 
@@ -644,13 +662,15 @@ def cldfr(x: Any, spk: Any, k: Any = None, new: Any = None) -> Any:
     Parameters
     ----------
     x
-        Training vectors: a numeric matrix, one row per recording.
+        Training vectors: a numeric matrix, one row per recording. For ``print()`` and
+        ``plot()``, a ``cldfr`` result.
     spk
         Speaker of each row (any atomic vector; at least two speakers).
     k
         Number of functions kept (default :math:`\min(p, S - 1)`).
     new
-        ``NULL`` or a matrix of further vectors to project.
+        ``NULL`` (``new`` of the result is ``NULL``) or a matrix of further vectors to
+        project.
 
     Returns
     -------
@@ -709,6 +729,8 @@ def cldfr(x: Any, spk: Any, k: Any = None, new: Any = None) -> Any:
     A. (2020). Statistical models in forensic voice comparison. In Banks, D., Kafadar,
     K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, 451-497.
     Chapman and Hall/CRC, Boca Raton. Section 20.5.2.
+    `https://doi.org/10.1201/9780367527709-20
+    <https://doi.org/10.1201/9780367527709-20>`__
 
     Fisher, R. A. (1936). The use of multiple measurements in taxonomic problems.
     *Annals of Eugenics*, 7(2), 179-188.
@@ -716,6 +738,7 @@ def cldfr(x: Any, spk: Any, k: Any = None, new: Any = None) -> Any:
     <https://doi.org/10.1111/j.1469-1809.1936.tb02137.x>`__
 
     Klecka, W. R. (1980). *Discriminant Analysis*. Sage, Beverly Hills.
+    `https://doi.org/10.4135/9781412983938 <https://doi.org/10.4135/9781412983938>`__
 
     .. rdoc end
 
@@ -813,7 +836,8 @@ def pldalr(vq: Any, vk: Any, x: Any = None, spk: Any = None, par: Any = None) ->
     A. (2020). Statistical models in forensic voice comparison. In Banks, D., Kafadar,
     K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, 451-497.
     Chapman and Hall/CRC, Boca Raton. Section 20.5.3. Reproduces the example of eq.
-    20.16.
+    20.16. `https://doi.org/10.1201/9780367527709-20
+    <https://doi.org/10.1201/9780367527709-20>`__
 
     Prince, S. J. D. and Elder, J. H. (2007). Probabilistic linear discriminant
     analysis for inferences about identity. In *Proceedings of the IEEE 11th

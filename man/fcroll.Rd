@@ -18,15 +18,15 @@ fcroll(
 
 \item{per}{The seasonal period: one whole number from 1.}
 
-\item{h}{The largest horizon: one whole number from 1.}
+\item{h}{The largest horizon: one whole number from 1. Default \code{per}.}
 
 \item{mthd}{The methods: any of \code{"naive"}, \code{"snaive"}, \code{"smean"},
-\code{"drift"}, \code{"hw"}.}
+\code{"drift"}, \code{"hw"}. Default all five.}
 
 \item{n0}{\code{NULL} (\eqn{2m + 2}, or \eqn{m + 1} without \code{"hw"}) or the
 first origin: one whole number.}
 
-\item{step}{The step between origins: one whole number from 1.}
+\item{step}{The step between origins: one whole number from 1. Default \code{1}.}
 }
 \value{
 A list of class \code{fcroll}: \code{tab}, a data frame with a row per

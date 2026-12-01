@@ -35,7 +35,7 @@ each arm with two participants or more.}
 \item{x}{\code{NULL} or the names of the baseline covariate columns
 (numbers); for \code{print()}, an object of class \code{rcttml}.}
 
-\item{fam}{\code{"gaussian"} or \code{"binomial"}.}
+\item{fam}{\code{"gaussian"} or \code{"binomial"}. Default \code{"gaussian"}.}
 
 \item{inter}{\code{TRUE} to let the effect vary with the covariates in \code{Q}.}
 
@@ -44,15 +44,16 @@ one number strictly between 0 and 1.}
 
 \item{gx}{\code{TRUE} to fit the chance of treatment on \code{x}.}
 
-\item{gbound}{The bound of \code{g}, from 0 to below 0.5.}
+\item{gbound}{The bound of \code{g}, from 0 to below 0.5. Default 0.01.}
 
 \item{bounds}{\code{NULL} (the range of \code{y}) or two numbers, below and above
 every outcome, that put a continuous outcome on \verb{[0, 1]}.}
 
-\item{qbound}{The bound of the scaled \code{Q}, above 0 and below 0.5.}
+\item{qbound}{The bound of the scaled \code{Q}, above 0 and below 0.5.
+Default 0.005.}
 
 \item{level}{The level of the intervals: one number strictly between 0
-and 1.}
+and 1. Default 0.95.}
 
 \item{se}{The standard error of the \code{gcomp} row: \code{"none"}, \code{"hc2"}
 (\code{fam = "gaussian"} only) or \code{"if"}.}
@@ -109,7 +110,7 @@ standard error \eqn{\sqrt{\sum \phi_i^2} / n}{sqrt(sum phi_i^2) / n}. Prefer
 \code{"hc2"} for a
 continuous outcome analysed by regression, as regulators describe it
 (FDA 2023), and \code{"if"} for the standardised risk difference of a 0/1
-outcome. The default \code{"none"} leaves the row without one, as before.
+outcome. The default \code{"none"} leaves the row without one.
 
 \strong{Setting and notation.} Participants \eqn{i = 1, \dots, n}{i =
 1, ..., n} with outcome \eqn{y_i}, treatment \eqn{d_i \in \{0,

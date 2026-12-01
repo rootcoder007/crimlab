@@ -26,7 +26,7 @@ columns, as \code{x}.}
 \item{w}{\code{NULL} for a weight of 1 per source, or one weight from 0 per
 source.}
 
-\item{kern}{\code{"gaussian"} or \code{"quartic"}.}
+\item{kern}{\code{"gaussian"} or \code{"quartic"} (default \code{"gaussian"}).}
 }
 \value{
 A numeric vector, one value per receptor.
@@ -43,7 +43,7 @@ u^2)^2}{K(u) = 3 / pi (1 - u^2)^2} for \eqn{u < 1}, 0 beyond (Bailey
 and Gatrell 1995). Planar coordinates. Notation as in \code{\link[=bufexp]{bufexp()}};
 algorithm: every pair once, \eqn{O(n m)}{O(n m)}, closed form;
 assumptions: exposure falls off with distance as the kernel says, the
-same in every direction. No DOI is known for the book.
+same in every direction.
 }
 \examples{
 kerexp(rbind(c(0.2, 0.3)), src = rbind(c(0.25, 0.35), c(0.6, 0.8)),

@@ -14,7 +14,7 @@ vignettes, in the assumed order of increasing level), \code{NA} for
 missing.}
 
 \item{ncat}{The number of ordered response categories: every rating
-must be a whole number from 1 to \code{ncat}.}
+must be a whole number from 1 to \code{ncat} (default 5).}
 }
 \value{
 A list of class \code{anchv}: \code{scores} (\eqn{C}, \code{NA} when it is an
@@ -60,10 +60,7 @@ any missing vignette rating gets \code{NA} in \code{scores}, \code{cs}, \code{ce
 \strong{What is not done.} No allocation of interval values to scalar
 ones (omission, uniform, censored ordered probit or minimum entropy,
 Wand, King and Lau 2011, section 2) and no parametric model (the
-compound hierarchical ordered probit). Before 0.1.0 this function
-sorted each respondent's ratings into thresholds and counted those at
-or below the self-rating, which is not \eqn{C}: results differ from
-0.0.4 (the components \code{thresh} and \code{dif} are gone).
+compound hierarchical ordered probit).
 
 \strong{Notation.} As above: respondents \eqn{i}, self-rating
 \eqn{y_i}, vignette ratings \eqn{z_{ij}}, \eqn{J} vignettes.

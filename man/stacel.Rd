@@ -35,20 +35,21 @@ points, all inside \code{win}; no missing values.}
 points may lie outside it.}
 
 \item{nx, ny}{The numbers of grid nodes across and up: whole numbers from
-2 to 10000.}
+2 to 10000 (default 20 each).}
 
 \item{r}{The search radius, positive, in the unit of the coordinates.}
 
 \item{top}{The number of busiest circles kept: one whole number from 1
-(more than the cells of the grid keeps them all).}
+(more than the cells of the grid keeps them all). Default 25.}
 
 \item{minpts}{The fewest points a hot-spot area keeps: a whole number
-from 2.}
+from 2 (default 5).}
 
-\item{k}{The divisor offset: 0, 1 or 2; the total weight must exceed it.}
+\item{k}{The divisor offset: 0, 1 or 2; the total weight must exceed it
+(default 1).}
 
 \item{c}{The multiplier of each cluster's standard deviational ellipse
-(see \code{\link[=sdell]{sdell()}}).}
+(see \code{\link[=sdell]{sdell()}}). Default 1.}
 
 \item{count}{\code{NULL} for points, or for zones: one whole count from 0
 per zone, the points \code{x}, \code{y} being the zones' centroids. A zone is
@@ -56,7 +57,8 @@ taken as \code{count} incidents at its centroid, which these hot-spot rules
 treat exactly as coincident points. Zones with count 0 get \code{NA}; the
 random-expectation threshold counts incidents, not zones.}
 
-\item{...}{Passed to \code{\link[=ptmap]{ptmap()}}, for \code{plot.stacel()}.}
+\item{...}{Passed to \code{\link[=ptmap]{ptmap()}} by \code{plot()} and to \code{\link[=print]{print()}} by
+\code{print()}.}
 
 \item{pts}{\code{NULL}, or the points searched, drawn under the ellipses.}
 
@@ -70,6 +72,8 @@ row per area, by size: \code{points}, \code{mx}, \code{my} (mean centre), \code{
 (centre of minimum distance), \code{a}, \code{b} and \code{angle} (the standard
 deviational ellipse of its points).
 
+\code{print()} and \code{plot()} take the result of \code{stacel()} as \code{x};
+\code{print()} returns it invisibly.
 \code{plot()}: what \code{\link[=ptmap]{ptmap()}} returns, invisibly: the ellipse and the
 mean centre of every hot-spot area.
 }

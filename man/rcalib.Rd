@@ -51,7 +51,7 @@ calibration before and after on them.}
 
 \item{x}{A \code{rcalib} object.}
 
-\item{digits}{Significant digits printed.}
+\item{digits}{Significant digits printed. Default \code{4}.}
 
 \item{bins}{The number of equal-count bins of the reliability diagram.}
 
@@ -96,7 +96,7 @@ s)}{g(s) = P(Y = 1 | S = s)}.
 (1 + exp(-(a + b h(s))))}
 with \eqn{h(s) = \log\{s/(1 - s)\}}{h(s) = log(s / (1 - s))} (\code{link = "logit"}) or \eqn{h(s) = s}, and \eqn{(a, b)} the weighted maximum
 likelihood estimates of the logistic regression of \eqn{y} on
-\eqn{h(s)} (Platt 1999). Platt's adjustment of the 0/1 targets is not
+\eqn{h(s)} (Platt 2000). Platt's adjustment of the 0/1 targets is not
 applied.
 }
 
@@ -180,7 +180,7 @@ predict(r, c(0.05, 0.5, 0.95))
 rcalib(s, y, method = "isotonic")$knots[1:3, ]
 }
 \references{
-Platt, J. C. (1999). Probabilistic outputs for support vector
+Platt, J. C. (2000). Probabilistic outputs for support vector
 machines and comparisons to regularized likelihood methods. In
 Smola, A. J., Bartlett, P., Schoelkopf, B. and Schuurmans, D.
 (eds.), \emph{Advances in Large Margin Classifiers}, 61-74. MIT Press,

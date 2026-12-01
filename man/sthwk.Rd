@@ -34,7 +34,8 @@ and \code{y}.}
 
 \item{start}{\code{NULL} or the starting parameters, as \code{par}.}
 
-\item{maxit}{The most BFGS steps per start: one whole number from 1.}
+\item{maxit}{The most BFGS steps per start: one whole number from 1.
+Default \code{500}.}
 }
 \value{
 An object of class \code{sthwk}, a list: \code{par}, \code{se} and \code{cov}

@@ -12,12 +12,13 @@ numbers from 0.}
 
 \item{n}{The size of the database: whole numbers from 1, not below \code{x}.}
 
-\item{theta}{The coancestry coefficient: one number from 0, below 1.}
+\item{theta}{The coancestry coefficient: one number from 0, below 1.
+Default \code{0}.}
 
-\item{mthd}{\code{"aug"}, \code{"count"} or \code{"cp"}, as in Details.}
+\item{mthd}{\code{"aug"}, \code{"count"} or \code{"cp"}, as in Details. Default \code{"aug"}.}
 
 \item{level}{The one-sided confidence level of \code{"cp"}: one number in (0,
-1).}
+1). Default \code{0.95}.}
 }
 \value{
 A data frame, one row per case: \code{x}, \code{n}, \code{pi} (the estimate of
@@ -41,12 +42,12 @@ A database of \eqn{n} haplotypes holds \eqn{x} copies of haplotype
 counted). \eqn{\pi_A}{pi_A} is the population proportion of \eqn{A} and
 \eqn{\theta}{theta} the chance that two haplotypes drawn from the
 population are identical by descent (for 20 Y-STR loci of order
-\eqn{10^{-5}}{1e-5}, Weir 2021).
+\eqn{10^{-5}}{1e-5}, Weir 2020).
 }
 
 \section{Estimator}{
 
-The match probability is equation 11.4 of Weir (2021),
+The match probability is equation 11.4 of Weir (2020),
 \deqn{P(A \mid A) = \theta + (1 - \theta)\,\hat\pi_A,}{P(A | A) = theta +
 (1 - theta) pi_A,}
 and the ratio is its reciprocal. \code{mthd} chooses \eqn{\hat\pi_A}{pi_A}:
@@ -100,10 +101,10 @@ hapmp(x = 0, n = 2e5, theta = 1e-5, mthd = "cp")
 hapmp(x = c(0, 3), n = 2e5)
 }
 \references{
-Weir, B. S. (2021). DNA frequencies and probabilities. In Banks, D.,
+Weir, B. S. (2020). DNA frequencies and probabilities. In Banks, D.,
 Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), \emph{Handbook of Forensic
 Statistics}, chapter 11, section 11.3.4, equation 11.4. Chapman and
-Hall/CRC, Boca Raton.
+Hall/CRC, Boca Raton. \doi{10.1201/9780367527709-11}
 
 Clopper, C. J. and Pearson, E. S. (1934). The use of confidence or
 fiducial limits illustrated in the case of the binomial. \emph{Biometrika},

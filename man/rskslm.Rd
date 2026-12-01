@@ -28,29 +28,34 @@ case (0/1 indicators in the usual use); for \code{print()}, a result of
 
 \item{y}{The outcomes: 0 or 1 (or \code{FALSE}/\code{TRUE}), one per case.}
 
-\item{size}{The most non-zero points: one whole number, at least 0.}
+\item{size}{The most non-zero points: one whole number, at least 0
+(default 5).}
 
-\item{cmax}{The largest absolute point: one whole number, at least 1.}
+\item{cmax}{The largest absolute point: one whole number, at least 1
+(default 5).}
 
 \item{imax}{The largest absolute intercept: one whole number, at least
-0.}
+0 (default 10).}
 
-\item{c0}{The charge for each non-zero point: one number, at least 0.}
+\item{c0}{The charge for each non-zero point: one number, at least 0
+(default 1e-6).}
 
-\item{loss}{\code{"logistic"} (RiskSLIM) or \code{"01"} (SLIM).}
+\item{loss}{\code{"logistic"} (RiskSLIM) or \code{"01"} (SLIM). Default \code{"logistic"}.}
 
 \item{wpos}{The weight of a case with \eqn{y = 1} (that of
-\eqn{y = 0} is 1): one positive number.}
+\eqn{y = 0} is 1): one positive number (default 1).}
 
-\item{exact}{\code{NULL} to enumerate when there are at most \code{maxenum}
-candidates, \code{TRUE} to enumerate, \code{FALSE} for the heuristic.}
+\item{exact}{\code{NULL} (the default) to enumerate when there are at most
+\code{maxenum} candidates, \code{TRUE} to enumerate, \code{FALSE} for the heuristic.}
 
-\item{maxenum}{The most candidates enumerated when \code{exact} is \code{NULL}.}
+\item{maxenum}{The most candidates enumerated when \code{exact} is \code{NULL}
+(default 2e5).}
 
-\item{fold}{\code{NULL}, or the fold of each case for cross-validation:
-whole numbers from 1 to the number of folds, each used, at least two.}
+\item{fold}{\code{NULL} (the default) for no cross-validation, or the fold
+of each case: whole numbers from 1 to the number of folds, each used,
+at least two.}
 
-\item{digits}{The number of significant digits printed.}
+\item{digits}{The number of significant digits printed. Default 4.}
 
 \item{...}{Not used here.}
 }
@@ -58,7 +63,8 @@ whole numbers from 1 to the number of folds, each used, at least two.}
 A list of class \code{"rskslm"}:
 \item{points}{The intercept and points, named \code{(Intercept)} and by
 the columns of \code{x}.}
-\item{tab}{The score table: \code{score}, \code{n}, \code{events}, \code{obs}, \code{risk}.}
+\item{tab}{The score table: \code{score}, \code{n}, \code{events}, \code{obs}, \code{risk}
+(\code{NaN} for the 0-1 loss).}
 \item{loss, obj}{The loss term and the objective of the result.}
 \item{nnz}{The number of non-zero points.}
 \item{lower, gap}{A lower bound on the optimal objective and the

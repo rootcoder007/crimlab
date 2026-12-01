@@ -43,7 +43,7 @@ the known source is fixed, not a random member of the population.
 A trace measurement \eqn{e_u}{e_u}, a vector of \eqn{p} features, and
 \eqn{m} control measurements \eqn{e_{s1}, \dots, e_{sm}}{e_s1, ...,
 e_sm} of the known source, with mean \eqn{\bar e_s}{ebar_s}. The model is
-that of equation 13.2 of Neumann, Hendricks and Ausdemore (2021): under
+that of equation 13.2 of Neumann, Hendricks and Ausdemore (2020): under
 \eqn{H_0}{H0} (the known source left the trace) \eqn{e_u = \mu_d + u}{e_u
 = mu_d + u} and \eqn{e_{sj} = \mu_d + s_j}{e_sj = mu_d + s_j}; under
 \eqn{H_1}{H1} (another source did) \eqn{e_u = \mu + d + u}{e_u = mu + d
@@ -97,11 +97,11 @@ are independent replicates of the known source.
 sslr(eu = 9.5, es = c(9.2, 8.8, 9.1), mu = 10, cb = 10, cu = 2, cs = 1)
 }
 \references{
-Neumann, C., Hendricks, J. and Ausdemore, M. (2021). Statistical
+Neumann, C., Hendricks, J. and Ausdemore, M. (2020). Statistical
 support for conclusions in fingerprint examinations. In Banks, D.,
 Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), \emph{Handbook of Forensic
 Statistics}, chapter 13, section 13.3, equations 13.2 and 13.4. Chapman
-and Hall/CRC, Boca Raton. \doi{10.1201/9780367527709}
+and Hall/CRC, Boca Raton. \doi{10.1201/9780367527709-13}
 }
 \seealso{
 \code{\link[=tlvlr]{tlvlr()}} for the common-source ratio, \code{\link[=scrlr]{scrlr()}} for scores.

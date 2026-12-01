@@ -36,8 +36,9 @@ of the verdict printed (default 0.95).}
 }
 \value{
 A list of class \code{dstntst}: \code{groups} (the estimates used,
-with their standard errors), \code{pooled} (the inverse-variance mean)
-and \code{poose}, \code{q}, \code{df}, \code{p_value}, \code{i2},
+with their standard errors), \code{pooled} (the inverse-variance mean),
+\code{poose} (its standard error, \eqn{(\sum_g w_g)^{-1/2}}{(sum
+  w_g)^(-1/2)}), \code{q}, \code{df}, \code{p_value}, \code{i2},
 \code{leftout} (the rows not used) and \code{conflvl}. \code{print()}
 shows it.
 }

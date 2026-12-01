@@ -28,21 +28,22 @@ specification of the outcome.}
 
 \item{d}{The name of the treatment column (numbers; it must vary).}
 
-\item{x}{\code{NULL} or the names of the covariates in every specification
-(numbers); for \code{print()}, an object of class \code{specrv}.}
+\item{x}{\code{NULL} (the default: none) or the names of the covariates in
+every specification (numbers); for \code{print()}, an object of class
+\code{specrv}.}
 
-\item{opt}{\code{NULL} or the names of the optional covariates (numbers), at
-most ten.}
+\item{opt}{\code{NULL} (the default: none, one specification per outcome)
+or the names of the optional covariates (numbers), at most ten.}
 
-\item{se}{\code{"hc1"} or \code{"iid"}.}
+\item{se}{\code{"hc1"} (the default) or \code{"iid"}.}
 
 \item{level}{The level of the intervals and of significance: one
-number strictly between 0 and 1.}
+number strictly between 0 and 1 (default 0.95).}
 
-\item{null}{\code{"perm"} or \code{"boot"}.}
+\item{null}{\code{"perm"} or \code{"boot"} (default \code{"perm"}).}
 
 \item{nsim}{The data sets under the null: a whole number from 1 to
-100000.}
+100000 (default 500).}
 
 \item{seed}{\code{NULL} (drawn from R's generator, so \code{\link[=set.seed]{set.seed()}} fixes it)
 or a whole number from 0 to 2147483647.}

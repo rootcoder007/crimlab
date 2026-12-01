@@ -11,10 +11,11 @@ drftpsi(x, y, bins = 10L, eps = 1e-06)
 vectors are read as 0/1.}
 
 \item{bins}{The number of quantile bins of the reference, one whole
-number from 2 to 1,000,000; fewer are used when quantiles tie.}
+number from 2 to 1,000,000; fewer are used when quantiles tie.
+Default \code{10}.}
 
 \item{eps}{The floor of an empty bin in the index, in (0, 1). It is part
-of the statistic: compare runs at one \code{eps}.}
+of the statistic: compare runs at one \code{eps}. Default \code{1e-6}.}
 }
 \value{
 A named numeric vector of class \code{drftpsi}: \code{psi} and \code{jsdiv},

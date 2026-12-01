@@ -36,9 +36,9 @@ with at most 1e9 cells.}
 \item{tab}{For \code{type = "table"}: at least two values from 0.}
 
 \item{metric}{\code{"euclid"} (straight-line distance) or \code{"manhattan"}
-(\verb{|dx| + |dy|}, a street grid aligned with the axes).}
+(\verb{|dx| + |dy|}, a street grid aligned with the axes). Default \code{"euclid"}.}
 
-\item{mode}{\code{"sum"} or \code{"lik"}.}
+\item{mode}{\code{"sum"} or \code{"lik"} (default \code{"sum"}).}
 }
 \value{
 A list. \code{raw} and \code{prob}, matrices of \code{nx} rows (across) and

@@ -10,13 +10,13 @@ optcls(votes, ndim = 1, maxit = 500, nstart = 10, seed = 42)
 \item{votes}{A legislator-by-vote matrix: 1 yea, 0 nay, \code{NA} absent.}
 
 \item{ndim}{The number of dimensions; \code{ndim} times the points scaled
-must be at most 67108864 (2^26).}
+must be at most 67108864 (2^26). Default 1.}
 
-\item{maxit}{The sweeps per start.}
+\item{maxit}{The sweeps per start (default 500).}
 
-\item{nstart}{The random starts.}
+\item{nstart}{The random starts (default 10).}
 
-\item{seed}{The seed of the starts, as \code{\link[=set.seed]{set.seed()}} takes it.}
+\item{seed}{The seed of the starts, as \code{\link[=set.seed]{set.seed()}} takes it (default 42).}
 }
 \value{
 A list of class \code{optcls}: \code{ideal}, \code{normals} (votes by
@@ -61,9 +61,8 @@ s_ij n_j,}
 \eqn{\bar x_{Y_j}}{the mean} the mean ideal point of the yea voters.
 A vote with no yea or no nay, or with a zero difference of means,
 keeps its normal (0 from the start); a vote whose normal is 0 is left
-out of \eqn{J_i} in the mean (before 0.1.0 it counted in the divisor
-and pulled such legislators towards the origin: results differ from
-0.0.4), and a legislator with no such vote is put at the origin.
+out of \eqn{J_i} in the mean, and a legislator with no such vote is
+put at the origin.
 Exactly \code{maxit} sweeps are made: there is no convergence test. Each \eqn{x_i}
 is a mean of unit vectors, so
 \eqn{\lVert x_i \rVert \le 1}{|x_i| <= 1}.

@@ -28,7 +28,7 @@ denominator of \code{\link[stats:var]{stats::var()}}. The shape statistics are t
 moment ratios \deqn{g_1 = m_3 / m_2^{3/2}, \qquad g_2 = m_4 / m_2^2 - 3,}{g_1
 = m_3 / m_2^(3/2), g_2 = m_4 / m_2^2 - 3,}
 with \eqn{m_k = n^{-1} \sum_i (x_i - \bar x)^k}{m_k = sum_i (x_i - xbar)^k /
-n}, so kurtosis is EXCESS kurtosis (a normal sample sits near zero). These
+n}, so kurtosis is excess kurtosis (a normal sample sits near zero). These
 are the uncorrected ratios (type 1 of Joanes and Gill, 1998).
 
 Notation: \eqn{x_i} the values, \eqn{\bar x}{xbar} the mean of \code{\link[=cmn]{cmn()}},

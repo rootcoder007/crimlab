@@ -31,27 +31,28 @@ def cxsim(reps: Any = 200, n: Any = 2000, beta: Any = 0.26236426446749106, ncl: 
     Parameters
     ----------
     reps
-        The replicates: a whole number from 1 to 10000000.
+        The replicates: a whole number from 1 to 10000000. Default ``200``.
     n
-        The person-years of each table: a whole number from 50 to 10000000.
+        The person-years of each table: a whole number from 50 to 10000000. Default
+        ``2000``.
     beta
-        The log rate ratio of ``cx``, from -20 to 20.
+        The log rate ratio of ``cx``, from -20 to 20. Default ``log(1.3)``.
     ncl
         The clusters (a whole number from 2 to ``n / 10``) and the standard deviation of
-        their intercepts (from 0 to 10).
+        their intercepts (from 0 to 10). Defaults ``ncl = 24``, ``sdcl = 1``.
     sdcl
         The clusters (a whole number from 2 to ``n / 10``) and the standard deviation of
-        their intercepts (from 0 to 10).
+        their intercepts (from 0 to 10). Defaults ``ncl = 24``, ``sdcl = 1``.
     theta
         The negative binomial dispersion (the size): above 0; a larger value is closer
-        to Poisson.
+        to Poisson. Default ``2``.
     b0
-        The intercept of the log mean, from -20 to 20.
+        The intercept of the log mean, from -20 to 20. Default ``-2.5``.
     conf
-        0, or the effect of the unobserved trait, from -20 to 20.
+        0, or the effect of the unobserved trait, from -20 to 20. Default ``0``.
     seed
         The seed of the whole run, set once before the first table is drawn: one whole
-        number. The session's own random stream is left as it was.
+        number. The session's own random stream is left as it was. Default ``1``.
 
     Returns
     -------
@@ -238,14 +239,17 @@ def abcbf(obs: Any, sim0: Any, sim1: Any, n: Any = 1e4, q: Any = 0.01, tol: Any 
         ``length(obs)`` columns (or a vector of ``n`` numbers when ``obs`` is one
         number). Each draws its parameters from their prior and then the data.
     n
-        :math:`N`, the number of iterations: a whole number at least 2.
+        :math:`N`, the number of iterations: a whole number at least 2. Default
+        ``10000``.
     q
         The share of all draws accepted: one number strictly between 0 and 1 (not read
-        when ``tol`` is given).
+        when ``tol`` is given). Default ``0.01``.
     tol
-        ``NULL``, or the tolerance :math:`t`: one number at least 0.
+        ``NULL`` (the ``q`` quantile of the distances), or the tolerance :math:`t`: one
+        number at least 0.
     prior
-        :math:`(\pi_0, \pi_1)`: two positive numbers, scaled to sum to 1.
+        :math:`(\pi_0, \pi_1)`: two positive numbers, scaled to sum to 1. Default
+        ``c(0.5, 0.5)``.
     dist
         ``NULL`` for the Euclidean distance, or a function of the observed summary and
         the matrix of simulated summaries returning one distance per row.
@@ -258,10 +262,6 @@ def abcbf(obs: Any, sim0: Any, sim1: Any, n: Any = 1e4, q: Any = 0.01, tol: Any 
     A list: ``bf`` and ``rr`` at the tolerance, ``tol``, ``acc`` (named ``h0``, ``h1``:
     :math:`A_0, A_1`), ``n`` (named ``h0``, ``h1``: :math:`N_0, N_1`) and ``prof``, a
     data frame of ``q``, ``tol``, ``a0``, ``a1``, ``bf`` and ``rr``.
-
-    Errors: simulators that are not functions or return the wrong shape or non-finite
-    values; ``prior`` not two positive numbers; distances that are not finite numbers
-    at least 0.
 
     .. rdoc end
 
@@ -287,6 +287,10 @@ def abcbf(obs: Any, sim0: Any, sim1: Any, n: Any = 1e4, q: Any = 0.01, tol: Any 
     .. rdoc begin
 
     From the R help page:
+
+    Errors: simulators that are not functions or return the wrong shape or non-finite
+    values; ``prior`` not two positive numbers; distances that are not finite numbers
+    at least 0.
 
     **Setting and notation**
 
@@ -365,7 +369,8 @@ def abcbf(obs: Any, sim0: Any, sim1: Any, n: Any = 1e4, q: Any = 0.01, tol: Any 
     Neumann, C., Hendricks, J. and Ausdemore, M. (2020). Statistical support for
     conclusions in fingerprint examinations. In Banks, D., Kafadar, K., Kaye, D. H. and
     Tackett, M. (eds.), *Handbook of Forensic Statistics*, 277-324. Chapman and
-    Hall/CRC, Boca Raton. Section 13.4.3.
+    Hall/CRC, Boca Raton. Section 13.4.3. `https://doi.org/10.1201/9780367527709-13
+    <https://doi.org/10.1201/9780367527709-13>`__
 
     Kachitvichyanukul, V. and Schmeiser, B. W. (1988). Binomial random variate
     generation. *Communications of the ACM*, 31(2), 216-222.
@@ -374,6 +379,18 @@ def abcbf(obs: Any, sim0: Any, sim1: Any, n: Any = 1e4, q: Any = 0.01, tol: Any 
     Didelot, X., Everitt, R. G., Johansen, A. M. and Lawson, D. J. (2011).
     Likelihood-free estimation of model evidence. *Bayesian Analysis*, 6(1), 49-76.
     `https://doi.org/10.1214/11-BA602 <https://doi.org/10.1214/11-BA602>`__
+
+    Robert, C. P., Cornuet, J.-M., Marin, J.-M. and Pillai, N. S. (2011). Lack of
+    confidence in approximate Bayesian computation model choice. *Proceedings of the
+    National Academy of Sciences*, 108(37), 15112-15117.
+    `https://doi.org/10.1073/pnas.1102900108
+    <https://doi.org/10.1073/pnas.1102900108>`__
+
+    Hendricks, J. H., Neumann, C. and Saunders, C. P. (2019). A ROC-based approximate
+    Bayesian computation algorithm for model selection: application to fingerprint
+    comparisons in forensic science. Technical report, arXiv:1803.10121.
+    `https://doi.org/10.48550/arXiv.1803.10121
+    <https://doi.org/10.48550/arXiv.1803.10121>`__
 
     .. rdoc end
 

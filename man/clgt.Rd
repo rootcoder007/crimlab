@@ -17,9 +17,10 @@ alternative.}
 
 \item{case}{The name of the column identifying the case.}
 
-\item{level}{The confidence level of the intervals.}
+\item{level}{The confidence level of the intervals. Default \code{0.95}.}
 
-\item{tol, maxit}{The convergence tolerance and the most Newton steps.}
+\item{tol, maxit}{The convergence tolerance and the most Newton steps.
+Defaults \code{tol = 1e-10}, \code{maxit = 100}.}
 }
 \value{
 A list of class \code{clgt}: \code{coef} (a data frame: \code{term}, \code{est},
@@ -117,10 +118,10 @@ d$y <- as.numeric(ave(u, d$case, FUN = function(v) v == max(v)))
 clgt(d, "y", c("dist", "targets"), "case")$coef
 }
 \references{
-Levine, N. (2015). \emph{CrimeStat IV: A Spatial Statistics
-Program for the Analysis of Crime Incident Locations}, version 4.02,
-ch. 21-22. Ned Levine & Associates, Houston, and the National
-Institute of Justice, Washington, DC.
+Levine, N. (2013). \emph{CrimeStat IV: A Spatial Statistics
+Program for the Analysis of Crime Incident Locations}, NCJ 242960
+(program version 4.02), ch. 21-22. Ned Levine & Associates, Houston, and
+the National Institute of Justice, Washington, DC.
 
 McFadden, D. (1974). Conditional logit analysis of qualitative choice
 behavior. In P. Zarembka (ed.), \emph{Frontiers in Econometrics}, 105-142.

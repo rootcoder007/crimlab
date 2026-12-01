@@ -17,20 +17,22 @@ cusrv(
 \arguments{
 \item{y}{The counts: numbers from 0.}
 
-\item{expd}{\code{NULL}, or the expected count of each period: positive
-numbers.}
+\item{expd}{\code{NULL} (default; the mean of the counts before \code{start}), or
+the expected count of each period: positive numbers. With \code{expd}
+every period is watched and \code{start} is not used.}
 
 \item{start}{Without \code{expd}, the first period watched: one whole number
-from 2.}
+from 2. The default \code{NULL} needs \code{expd}.}
 
-\item{k}{The reference value subtracted each period: one number.}
+\item{k}{The reference value subtracted each period: one number
+(default 1.04).}
 
-\item{h}{The decision limit: one positive number.}
+\item{h}{The decision limit: one positive number (default 2.26).}
 
 \item{trans}{The standardisation: \code{"std"}, \code{"rossi"}, \code{"anscombe"} or
-\code{"none"}.}
+\code{"none"} (default \code{"std"}).}
 
-\item{reset}{\code{TRUE} to start again after each alarm.}
+\item{reset}{\code{TRUE} to start again after each alarm (default \code{FALSE}).}
 }
 \value{
 A data frame, one row per period watched: \code{i}, its position;

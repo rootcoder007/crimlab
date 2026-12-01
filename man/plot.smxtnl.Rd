@@ -9,7 +9,7 @@
 \arguments{
 \item{x}{A \code{\link[=smxtnl]{smxtnl()}} result with at least one tunnelling step.}
 
-\item{which}{\code{"slice"} or \code{"major"}.}
+\item{which}{\code{"slice"} or \code{"major"} (default \code{"slice"}).}
 
 \item{...}{Not used.}
 

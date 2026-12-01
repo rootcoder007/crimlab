@@ -13,9 +13,10 @@ curepl(y, mu, x = NULL, z = 2, adj = FALSE)
 
 \item{x}{\code{NULL} (the fitted values), or the variable to order by.}
 
-\item{z}{The multiplier of the limits.}
+\item{z}{The multiplier of the limits. Default \code{2}.}
 
-\item{adj}{\code{TRUE} for the curve adjusted to start and end at 0.}
+\item{adj}{\code{TRUE} for the curve adjusted to start and end at 0.
+Default \code{FALSE}.}
 }
 \value{
 A data frame of class \code{curepl}, sorted by \code{x}: \code{x}, \code{res},
@@ -51,6 +52,15 @@ With \code{adj = TRUE} the curve is the cumulative residual less the straight
 line from \eqn{(x_{(1)}, S_1)} to \eqn{(x_{(n)}, S_n)} in \eqn{x}, so
 that it starts and ends at 0 (the adjustment Lord et al. describe for
 comparing models).
+}
+
+\section{Algorithm}{
+
+Order the rows by \eqn{x}{x} (a stable sort), then the cumulative sums
+of the residuals and of their squares, \eqn{\sigma^*_j}{s*_j} and the
+limits; with \code{adj}, the straight line taken off (when all \eqn{x}{x}
+are equal, \eqn{S_1}{S_1} alone). One pass after the sort. A set of
+residuals that are all 0 is refused: there is no band.
 }
 
 \section{Assumptions and use}{

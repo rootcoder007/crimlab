@@ -18,7 +18,8 @@ limfrom(est, se = NULL, cv = NULL, moe = NULL, moelev = 0.9, conflvl = 0.95)
 \item{conflvl}{The level of the limits returned (default 0.95).}
 }
 \value{
-A data frame: \code{estimate}, \code{lower}, \code{upper}, \code{se}.
+A data frame of class \code{c("limfrom", "data.frame")}:
+\code{estimate}, \code{lower}, \code{upper}, \code{se}.
 }
 \description{
 The comparisons of this family take an estimate and its published confidence

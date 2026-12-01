@@ -20,7 +20,8 @@ jdgbal(
 \arguments{
 \item{idx}{The index of baseline risk: numbers, one per case.}
 
-\item{len}{\code{NULL}, or the leniency group of each case: labels.}
+\item{len}{\code{NULL} (the groups are then formed from \code{dm} and \code{rel}), or
+the leniency group of each case: labels.}
 
 \item{strata}{\code{NULL} (one cell), or the cell of each case: labels.}
 
@@ -31,17 +32,18 @@ the groups with \code{rel}).}
 form the groups.}
 
 \item{q}{The number of leniency groups formed in each cell: a whole
-number from 2.}
+number from 2. Default \code{5}.}
 
 \item{minj}{The fewest decision-makers a cell needs for groups: \code{NULL}
 (\code{q}) or a whole number from 2.}
 
 \item{nperm}{The most arrangements enumerated, and the random
-permutations otherwise: a whole number from 1.}
+permutations otherwise: a whole number from 1 to 1e6. Default \code{1000}.}
 
 \item{seed}{\code{NULL} (drawn from R's generator) or a whole number from 0.}
 
-\item{narm}{\code{FALSE} refuses missing values; \code{TRUE} drops those cases.}
+\item{narm}{\code{FALSE} refuses missing values; \code{TRUE} drops those cases.
+Default \code{FALSE}.}
 }
 \value{
 A list of class \code{jdgbal}: \code{cells}, a data frame with a row per

@@ -17,7 +17,8 @@ etasf(times, hor, mag = NULL, m0 = NULL, start = NULL, maxit = 500)
 
 \item{start}{\code{NULL} or the starting \code{mu}, \code{k}, \code{alpha}, \code{c} and \code{p}.}
 
-\item{maxit}{The most BFGS steps per start: one whole number from 1.}
+\item{maxit}{The most BFGS steps per start: one whole number from 1.
+Default \code{500}.}
 }
 \value{
 An object of class \code{etasf}, a list: \code{par}, \code{se} and \code{cov} of

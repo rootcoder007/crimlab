@@ -42,9 +42,9 @@ judges, courts) for the cluster-robust covariance.}
 with a column for every covariate in \code{x}, for predicted
 probabilities.}
 
-\item{level}{The confidence level of each interval.}
+\item{level}{The confidence level of each interval. Default 0.95.}
 
-\item{maxit}{The most Newton steps.}
+\item{maxit}{The most Newton steps. Default \code{100}.}
 
 \item{...}{Not used here.}
 }

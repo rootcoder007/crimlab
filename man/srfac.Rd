@@ -20,27 +20,31 @@ srfac(
 )
 }
 \arguments{
-\item{len}{The shift length in hours: numbers in (0, 24], one per scheme.}
+\item{len}{The shift length in hours: numbers in (0, 24], one per scheme
+(default 8).}
 
 \item{off}{The hours off per officer per year (summed over their
-kinds): numbers from 0, one per scheme.}
+kinds): numbers from 0, one per scheme. No default: \code{NULL} is refused
+unless a preset sets it.}
 
 \item{aww}{\code{NULL} (Wilson and Weiss: \eqn{A = D L - T}), or the paid
 hours of the average week (Police Allocation Manual: \eqn{A = D W/7 -
 T}): positive numbers.}
 
-\item{days}{The days in the year: one number in [1, 366].}
+\item{days}{The days in the year: one number in [1, 366] (default 365).}
 
-\item{cover}{The hours a day a post is covered: numbers in (0, 24].}
+\item{cover}{The hours a day a post is covered: numbers in (0, 24]
+(default 24).}
 
-\item{posts}{The posts: numbers from 0.}
+\item{posts}{The posts: numbers from 0 (default 1).}
 
-\item{wage}{\code{NULL}, or the hourly wage: numbers from 0.}
+\item{wage}{\code{NULL} (the default: no costs), or the hourly wage: numbers
+from 0.}
 
-\item{otx}{The overtime premium: numbers from 0 (1.5).}
+\item{otx}{The overtime premium: numbers from 0 (default 1.5).}
 
 \item{short}{The hours a year to be covered beyond the roster: numbers
-from 0 (with \code{wage}).}
+from 0 (with \code{wage}). Default 0.}
 
 \item{pre}{\code{NULL}, the name of a preset (see \code{\link[=opspre]{opspre()}}) or a named
 list of values: the values are used for the arguments the call does
@@ -149,7 +153,7 @@ factor, pp. 51-52).
 
 Stenzel, W. W. (1993). \emph{Police Personnel Allocation Manual: User's
 Guide. Determination of the Number and Allocation of Personnel for
-Patrol and Traffic Services for Municipal Police Departments},
+Patrol and Traffic Services for Municipal Law Enforcement Agencies},
 version M3.0. National Highway Traffic Safety Administration, U.S.
 Department of Transportation (prepared by the Traffic Institute,
 Northwestern University). NCJ 154019.

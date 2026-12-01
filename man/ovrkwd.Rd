@@ -9,9 +9,9 @@ ovrkwd(x, vocab = "mhr", html = NA)
 \arguments{
 \item{x}{The reports: pages (HTML) or texts, a character vector.}
 
-\item{vocab}{The keyword groups: the name of a preset (\code{"mhr"}), a
-named list of character vectors (one group each), or a character
-vector (each word a group of its own).}
+\item{vocab}{The keyword groups: the name of a preset (\code{"mhr"}, the
+default), a named list of character vectors (one group each), or a
+character vector (each word a group of its own).}
 
 \item{html}{\code{NA} (the default) to read each element as HTML when it
 holds markup (a \code{<} followed by a letter, \code{/} or \code{!}), \code{TRUE} or

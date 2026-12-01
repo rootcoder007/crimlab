@@ -26,20 +26,22 @@ cubic metre. With \code{expoprev = 1} that is the population mean.}
 \item{expoprev}{Proportion of the population at that level (1 for
 ambient air), in \code{[0, 1]}.}
 
-\item{brate}{Cases per person-year in the unexposed scenario (0.008 is
-800 per 100,000).}
+\item{brate}{Cases per person-year at the current exposure (0.008 is
+800 per 100,000); the attributable cases are a share of these.}
 
 \item{pop}{At-risk population (persons).}
 
 \item{poll}{\code{"PM2.5"} (also written \code{"PM25"}) or \code{"NO2"},
-in either case.}
+in either case. Default \code{"NO2"}.}
 
-\item{y}{Outcome key passed to the concentration-response function.}
+\item{y}{Outcome key passed to the concentration-response function.
+Default \code{"allcause"}.}
 
 \item{refconc}{Counterfactual concentration; \code{NULL} takes the
 pollutant's default (PM2.5 5.8, NO2 10).}
 
-\item{rare, hirate}{As in \code{\link{mortdisp}}.}
+\item{rare, hirate}{As in \code{\link{mortdisp}}.
+Defaults \code{rare = FALSE}, \code{hirate = FALSE}.}
 
 \item{x}{An object of class \code{polbrdn}.}
 

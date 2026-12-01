@@ -28,28 +28,35 @@ data frame in \code{x} with \code{y = NULL}; planar, finite.}
 
 \item{v}{The values: finite numbers, one per point.}
 
-\item{breaks}{\code{NULL} or increasing band limits from 0 (at least two).}
+\item{breaks}{\code{NULL} (the default: \code{nb} equal bands) or increasing band
+limits from 0 (at least two).}
 
 \item{nb}{The number of equal bands up to the largest distance when
-\code{breaks} is \code{NULL}.}
+\code{breaks} is \code{NULL} (default 10).}
 
-\item{stat}{\code{"moran"}, \code{"geary"} or \code{"getis"}.}
+\item{stat}{\code{"moran"}, \code{"geary"} or \code{"getis"} (default \code{"moran"}).}
 
-\item{wt}{\code{"binary"} or \code{"inverse"} (distance) weights within a band.}
+\item{wt}{\code{"binary"} or \code{"inverse"} (distance) weights within a band
+(default \code{"binary"}).}
 
-\item{dmin}{Distances below \code{dmin} count as \code{dmin} in inverse weights.}
+\item{dmin}{Distances below \code{dmin} count as \code{dmin} in inverse weights
+(default 0).}
 
-\item{cum}{\code{TRUE} for cumulative bands (all pairs up to each limit).}
+\item{cum}{\code{TRUE} for cumulative bands (all pairs up to each limit).
+Default \code{FALSE}.}
 
-\item{nsim}{The number of permutations for the envelope (0 for none).}
+\item{nsim}{The number of permutations for the envelope (0 for none).
+Default 99.}
 
-\item{seed}{The seed of the permutations.}
+\item{seed}{The seed of the permutations (default 42).}
 
-\item{level}{The coverage of the pointwise envelope.}
+\item{level}{The coverage of the pointwise envelope (default 0.95).}
 
 \item{...}{Passed to the plotting layer (\code{xlim}, \code{ylim}, ...).}
 
-\item{main, col, pal}{The title, colours and palette, as for \link{plotm}.}
+\item{main, col, pal}{The title, colours and palette, as for \link{plotm}.
+\code{NULL}, the defaults, give the default title, colours from \code{pal} and
+the session palette.}
 }
 \value{
 A list of class \code{spcorr}: \code{tab}, a data frame with one row per
@@ -159,10 +166,10 @@ r$tab[, c("hi", "stat", "envlo", "envhi")]
 plot(r)
 }
 \references{
-Levine, N. (2015). \emph{CrimeStat IV: A Spatial Statistics
-Program for the Analysis of Crime Incident Locations}, version 4.02,
-ch. 5, pp. 5.26-5.39. Ned Levine & Associates, Houston, and the
-National Institute of Justice, Washington, DC.
+Levine, N. (2013). \emph{CrimeStat IV: A Spatial Statistics
+Program for the Analysis of Crime Incident Locations}, NCJ 242960
+(program version 4.02), ch. 5, pp. 5.26-5.39. Ned Levine & Associates,
+Houston, and the National Institute of Justice, Washington, DC.
 
 Cliff, A. D. and Ord, J. K. (1981). \emph{Spatial Processes: Models and
 Applications}. Pion, London.

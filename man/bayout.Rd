@@ -9,15 +9,16 @@ bayout(x, freq = 52, b = 0, w = 6, acty = TRUE, alpha = 0.05, at = NULL)
 \arguments{
 \item{x}{The counts: numbers from 0, \code{NA} for a missing count.}
 
-\item{freq}{The counts per year: one whole number from 1 (52 for weeks).}
+\item{freq}{The counts per year: one whole number from 1 (52 for weeks).
+Default 52.}
 
-\item{b}{The number of past years: one whole number from 0.}
+\item{b}{The number of past years: one whole number from 0 (default 0).}
 
-\item{w}{The half-width of the window: one whole number from 0.}
+\item{w}{The half-width of the window: one whole number from 0 (default 6).}
 
-\item{acty}{\code{TRUE} to use the \code{w} counts just before \code{t}.}
+\item{acty}{\code{TRUE} to use the \code{w} counts just before \code{t} (default \code{TRUE}).}
 
-\item{alpha}{The level: one number strictly between 0 and 1.}
+\item{alpha}{The level: one number strictly between 0 and 1 (default 0.05).}
 
 \item{at}{\code{NULL} for every time from \verb{b freq + w + 1} on, or the times
 to evaluate (from 1).}
@@ -33,7 +34,7 @@ are the \code{w} before it (\code{acty = TRUE}) and, in each of the \code{b} yea
 the \verb{2 w + 1} counts around the same time of year (\code{freq} counts per
 year); missing counts are left out. With \eqn{s} their sum and \eqn{n}
 their number, the posterior predictive distribution of the count
-\eqn{x_t} under a Poisson model with a flat (Jeffreys) prior is
+\eqn{x_t} under a Poisson model with the Jeffreys prior is
 \deqn{x_t \sim \mathrm{NegBin}\left(\mathrm{size} = s + \tfrac12,\;
   \mathrm{prob} = \frac{n}{n + 1}\right),}{x_t ~ NegBin(size = s + 1/2,
   prob = n / (n + 1)),}
@@ -50,9 +51,8 @@ series is refused. Assumptions: the reference counts are Poisson with
 the same mean as \eqn{x_t} (no trend, no outbreak in the past
 windows); a trend or a past outbreak raises the bound.
 An alarm says the count is unusual against its own past, a
-reason to look at the records, not evidence of a cause. The same series
-may be
-calls for service, emergency visits or reported crimes of one kind.
+reason to look at the records, not evidence of a cause. The series may
+be calls for service, emergency visits or reported crimes of one kind.
 }
 \examples{
 bayout(c(3, 5, 2, 4, 6, 3, 4, 12), w = 6, at = 8)

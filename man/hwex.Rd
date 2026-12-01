@@ -11,7 +11,7 @@ hwex(geno, nsim = 10000, seed = NULL, narm = FALSE)
 \code{a2}, one row per person and marker.}
 
 \item{nsim}{The number of permutations for markers of more than two
-alleles: a whole number from 1 to 1e7.}
+alleles: a whole number from 1 to 1e7. Default \code{10000}.}
 
 \item{seed}{\code{NULL} (one is drawn from R's generator) or a whole number
 from 0 to 2147483647.}
@@ -31,7 +31,7 @@ frequency database, say) are in Hardy-Weinberg proportions, by the exact
 conditional test given the allele counts: exactly for two alleles,
 by permutation of the alleles for more. A database is checked this way
 before its frequencies are multiplied into match probabilities (Weir
-2021, section 11.3.1); a small p-value says the genotypes are not
+2020, section 11.3.1); a small p-value says the genotypes are not
 independent pairs of alleles, through population structure, typing
 error (allele drop-out, null alleles) or chance among many markers.
 }
@@ -97,10 +97,10 @@ g <- data.frame(locus = "A", a1 = c("a", rep("a", 8), "b"),
 hwex(g)
 }
 \references{
-Weir, B. S. (2021). DNA frequencies and probabilities. In Banks, D.,
+Weir, B. S. (2020). DNA frequencies and probabilities. In Banks, D.,
 Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), \emph{Handbook of Forensic
 Statistics}, chapter 11, section 11.3.1. Chapman and Hall/CRC, Boca
-Raton.
+Raton. \doi{10.1201/9780367527709-11}
 
 Levene, H. (1949). On a matching problem arising in genetics. \emph{The
 Annals of Mathematical Statistics}, 20(1), 91-94.

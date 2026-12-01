@@ -44,17 +44,19 @@ Give \code{area} or \code{fixd}, not both.}
 \item{fixd}{A fixed threshold distance instead, positive.}
 
 \item{p}{The one-tailed probability that a pair is as close by chance:
-one number strictly between 0 and 1.}
+one number strictly between 0 and 1 (default 0.5).}
 
 \item{minpts, minhi}{The fewest points (order 1) and member units (higher
-orders) a cluster keeps: whole numbers from 2.}
+orders) a cluster keeps: whole numbers from 2 (default 10; \code{minhi}
+defaults to \code{minpts}).}
 
-\item{maxord}{The highest order: one whole number from 1 to 20.}
+\item{maxord}{The highest order: one whole number from 1 to 20 (default 3).}
 
-\item{k}{The divisor offset: 0, 1 or 2; the total weight must exceed it.}
+\item{k}{The divisor offset: 0, 1 or 2; the total weight must exceed it
+(default 1).}
 
 \item{c}{The multiplier of each cluster's standard deviational ellipse
-(see \code{\link[=sdell]{sdell()}}).}
+(see \code{\link[=sdell]{sdell()}}). Default 1.}
 
 \item{count}{\code{NULL} for points, or for zones: one whole count from 0
 per zone, the points \code{x}, \code{y} being the zones' centroids. A zone is
@@ -68,7 +70,8 @@ latitude in degrees, which are then projected to metres by \code{\link[=eqproj]{
 about their own centre, and centres are returned in degrees. It is
 never guessed.}
 
-\item{...}{Passed to \code{\link[=ptmap]{ptmap()}}.}
+\item{...}{Passed to \code{\link[=ptmap]{ptmap()}} by \code{plot()} and to \code{\link[=print]{print()}} by
+\code{print()}.}
 
 \item{pts}{\code{NULL}, or the points that were clustered, drawn under the
 ellipses.}
@@ -85,6 +88,8 @@ in degrees when \code{lonlat = TRUE}), \code{a}, \code{b}, \code{angle} (the ell
 member units, \code{NaN} when too few for the divisor) and \code{thresh} (the
 threshold distance used).
 
+\code{print()} and \code{plot()} take the result of \code{nnhclu()} as \code{x};
+\code{print()} returns it invisibly.
 \code{plot()}: what \code{\link[=ptmap]{ptmap()}} returns, invisibly: the ellipse and the
 mean centre of every cluster of every order.
 }

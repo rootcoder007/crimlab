@@ -9,10 +9,9 @@ dwnom(votes, ndim = 2, maxit = 100)
 \arguments{
 \item{votes}{A legislator-by-vote matrix: 1 yea, 0 nay, \code{NA} absent.}
 
-\item{ndim}{The number of dimensions; \code{ndim} times the points scaled
-must be at most 67108864 (2^26).}
+\item{ndim}{The number of dimensions (default 2).}
 
-\item{maxit}{The sweeps.}
+\item{maxit}{The sweeps (default 100).}
 }
 \value{
 A list of class \code{dwnom}: \code{ideal}, \code{weights}, \code{normals}, \code{mids}

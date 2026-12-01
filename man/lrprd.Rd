@@ -35,9 +35,16 @@ to write it to.}
 \value{
 \code{lrprd()}: a list with \code{pred}, the forecasts (one value per
 row, or for \code{type = "prob"} a matrix with one column per class), and
-for a model with classes \code{lev}, the classes. \code{lrmdl()} writing: the
-JSON text (invisibly the file, with \code{file}); reading: a result of the
-learner's class holding \code{mdl} and what its \code{\link[=predict]{predict()}} method reads.
+for a model with classes \code{lev}, the classes; for a forest, the result
+of \code{\link[=rfprd]{rfprd()}}. \code{lrmdl()} writing: the
+JSON text (invisibly the file, with \code{file}); reading: for \code{\link[=cartr]{cartr()}},
+\code{\link[=sgbst]{sgbst()}}, \code{\link[=svmfit]{svmfit()}}, \code{\link[=mlpfit]{mlpfit()}}, \code{\link[=poltr]{poltr()}} and \code{\link[=ctrhon]{ctrhon()}} a result
+of the learner's class holding \code{mdl} and what its \code{\link[=predict]{predict()}} method
+reads; for a forest of \code{\link[=rfor]{rfor()}} or \code{\link[=rfcls]{rfcls()}} the forest, as
+\code{\link[=frmdl]{frmdl()}} reads it; for the other kinds (\code{\link[=rsfor]{rsfor()}}, \code{\link[=xgbst]{xgbst()}},
+\code{\link[=dnnfit]{dnnfit()}}, \code{\link[=svmkr]{svmkr()}}, \code{\link[=ldafit]{ldafit()}}, \code{\link[=knnfit]{knnfit()}}, \code{\link[=nbfit]{nbfit()}}, \code{\link[=qrfor]{qrfor()}},
+\code{\link[=gamfit]{gamfit()}}) the model itself, a list with \code{fmt} (\code{"crimlab model"}),
+\code{kind} and the fitted values that \code{lrprd()} reads.
 }
 \description{
 \code{lrprd()} forecasts new rows from the model a learner keeps: the \code{mdl}

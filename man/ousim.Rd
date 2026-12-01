@@ -9,13 +9,13 @@ ousim(y, npath = 100, days = 365, dt = 1, seed = 42)
 \arguments{
 \item{y}{The counts, in time order, three at least.}
 
-\item{npath}{The paths.}
+\item{npath}{The paths (default 100).}
 
-\item{days}{The horizon, in the time unit of \code{y}.}
+\item{days}{The horizon, in the time unit of \code{y} (default 365).}
 
-\item{dt}{The step.}
+\item{dt}{The step (default 1).}
 
-\item{seed}{The seed of the random draws.}
+\item{seed}{The seed of the random draws (default 42).}
 }
 \value{
 A list of class \code{ousim}: \code{theta}, \code{mu}, \code{sigma}, \code{halflife}
@@ -36,11 +36,9 @@ with \eqn{W} a Wiener process. \eqn{\theta}{theta}, \eqn{\mu}{mu} and
 pairs and estimates two coefficients, \eqn{a} and \eqn{b}, so its
 residuals have \eqn{n - 3} degrees of freedom (as \code{lm()} gives;
 \eqn{\mu}{mu} and \eqn{\theta}{theta} are functions of \eqn{a} and
-\eqn{b}, not further parameters of the regression; before 0.1.0 the
-divisor was \eqn{n - 2}). With three values the fit is exact and
-\eqn{\sigma = 0}{sigma = 0}. The time step of \code{y} is taken as 1.
-The paths follow the
-Euler-Maruyama scheme (Kloeden and Platen 1992)
+\eqn{b}, not further parameters of the regression). With three values the fit
+is exact and \eqn{\sigma = 0}{sigma = 0}. The time step of \code{y} is taken as 1.
+The paths follow the Euler-Maruyama scheme (Kloeden and Platen 1992)
 \deqn{X_{k+1} = X_k + \theta (\mu - X_k) \Delta + \sigma \sqrt\Delta\,
   Z_k,}{X_(k+1) = X_k + theta (mu - X_k) dt + sigma sqrt(dt) Z_k,}
 \eqn{\Delta}{dt} = \code{dt}, \eqn{Z_k} standard normal, from the last value:

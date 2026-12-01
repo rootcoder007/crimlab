@@ -25,18 +25,20 @@ vectors of the same length (at least one edge) with no missing values.}
 \item{triple}{\code{NULL} or three labels of nodes, \code{a}, \code{c} and \code{b}: whether
 \code{a -> c <- b} is a collider of the graph, and whether it is shielded.}
 
-\item{x}{The exposure, a label of a node (for \code{print()}, a \code{dagcol}
-result).}
+\item{x}{\code{NULL}, or the exposure: a label of a node (for \code{print()}, a
+\code{dagcol} result). With \code{x}, \code{y} and \code{adj} all \code{NULL} and \code{find = FALSE}, the defaults, no back-door check is made.}
 
 \item{y}{\code{NULL}, or the outcome: a label of a node.}
 
 \item{adj}{\code{NULL}, or the adjustment set to check: labels of nodes
-other than \code{x} and \code{y} (\code{character(0)} for the empty set).}
+other than \code{x} and \code{y} (\code{character(0)} for the empty set). With \code{NULL}
+no set is checked (\code{find = TRUE} is then needed).}
 
-\item{find}{\code{TRUE} to list the minimal valid adjustment sets.}
+\item{find}{\code{TRUE} to list the minimal valid adjustment sets.
+Default \code{FALSE}.}
 
 \item{maxk}{The largest set tried by \code{find}: a whole number from 0 to
-10.}
+10. Default \code{4}.}
 
 \item{...}{Not used by \code{print()}.}
 }

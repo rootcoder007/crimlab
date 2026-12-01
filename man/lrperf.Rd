@@ -11,11 +11,12 @@ lrperf(same, diff, p0 = 0.5, k = c(10, 100, 1000), level = 0.95)
 comparisons: positive finite numbers.}
 
 \item{p0}{The prior of the same-source proposition for \code{brier}, in (0,
-1).}
+1). Default \code{0.5}.}
 
-\item{k}{The thresholds of \code{bound}: numbers above 1.}
+\item{k}{The thresholds of \code{bound}: numbers from 1.
+Default \code{c(10, 100, 1000)}.}
 
-\item{level}{The confidence level of the intervals.}
+\item{level}{The confidence level of the intervals. Default \code{0.95}.}
 }
 \value{
 A list: \code{stat}, a named vector (\code{cllr}, \code{min}, \code{cal}, \code{brier},
@@ -30,7 +31,7 @@ Errors: either set empty or not positive finite numbers; \code{p0}, \code{k} or
 \description{
 The performance of a likelihood-ratio system on a validation set of
 same-source and different-source comparisons, in the metrics of Ramos et
-al. (2021): the log-likelihood-ratio cost and its split into
+al. (2020): the log-likelihood-ratio cost and its split into
 discrimination and calibration, the quadratic (Brier) score, the rates of
 misleading evidence with exact intervals, the area under the ROC curve
 with its DeLong interval, the equal error rate of the ROC convex hull,
@@ -51,7 +52,7 @@ p0)}.
 \section{Metrics}{
 
 \code{cllr}, \code{min}, \code{cal}: as \code{\link[=cllrmin]{cllrmin()}} (bits). \code{brier}: the quadratic rule
-of equation 7.2 of Ramos et al. (2021), averaged within each class and
+of equation 7.2 of Ramos et al. (2020), averaged within each class and
 weighted by the prior,
 \deqn{B = \frac{\pi_0}{N_s} \sum_i (1 - P_i)^2 + \frac{1 - \pi_0}{N_d}
 \sum_j P_j^2.}{B = (p0 / Ns) sum_i (1 - P_i)^2 + ((1 - p0) / Nd) sum_j
@@ -72,7 +73,7 @@ F_t)} (the ROCCH-EER of Brummer and du Preez 2006). \code{bound}: for each
 \eqn{k}, the observed \eqn{\#\{\mathrm{LR}_j \ge k\}/N_d}{#(LR_j >= k) /
 Nd} and \eqn{\#\{\mathrm{LR}_i \le 1/k\}/N_s}{#(LR_i <= 1/k) / Ns} beside
 \eqn{1/k}, which bounds both for ratios that are calibrated (Royall's
-bound, as Kaye 2021 gives it). \code{cal}: each ratio and its value after
+bound, as Kaye 2020 gives it). \code{cal}: each ratio and its value after
 \code{\link[=lrcal]{lrcal()}}.
 }
 
@@ -84,28 +85,28 @@ LR_j)} and \eqn{W_j = N_s^{-1} \sum_i \psi(\mathrm{LR}_i,
 \mathrm{LR}_j)}{W_j = (1 / Ns) sum_i psi(LR_i, LR_j)},
 \deqn{\widehat{\mathrm{Var}}(\hat A) = \frac{s_V^2}{N_s} +
 \frac{s_W^2}{N_d},}{Var(A) = s_V^2 / Ns + s_W^2 / Nd,}
-\eqn{s^2} the sample variances (divisor \eqn{n - 1}); the interval is
+\eqn{s^2} the sample variances (divisor \eqn{n - 1}; a term is 0 when
+its set holds one ratio); the interval is
 \eqn{\hat A \pm z \widehat{\mathrm{se}}}{A +/- z se}, cut to \eqn{[0,
 1]}. The other metrics have no interval here.
 }
 
 \section{Assumptions}{
 
-Independent comparisons. Comparisons sharing items (the usual design of
-a validation set) are dependent and the intervals understate the
-uncertainty. \code{min} and \code{cal} use calibration fitted to the same data, so
-\code{min} flatters the system.
-
-
-Independent comparisons whose ground truth is known; the intervals are
-for the validation set's sampling, not for its relevance to a case.
+Independent comparisons whose ground truth is known. Comparisons
+sharing items (the usual design of a validation set) are dependent and
+the intervals understate the uncertainty. The intervals are for the
+validation set's sampling, not for its relevance to a case. \code{min} and
+\code{cal} use calibration fitted to the same data, so \code{min} flatters the
+system.
 }
 
 \section{Algorithm}{
 
 Closed forms for the costs and rates; the calibration by the
-pool-adjacent-violators fit of \code{\link[=lrcal]{lrcal()}}; the AUC by midranks with
-DeLong's variance; the ROC convex hull of the sorted ratios for the
+pool-adjacent-violators fit of \code{\link[=lrcal]{lrcal()}}; the AUC over all pairs of
+ratios (the Mann-Whitney statistic) with DeLong's variance; the ROC
+convex hull of the sorted ratios for the
 equal error rate; exact (Clopper-Pearson) intervals by the beta
 quantiles.
 }
@@ -116,14 +117,14 @@ r$stat
 r$rme
 }
 \references{
-Ramos, D., Meuwly, D., Haraksim, R. and Berger, C. E. H. (2021).
+Ramos, D., Meuwly, D., Haraksim, R. and Berger, C. E. H. (2020).
 Validation of forensic automatic likelihood ratio methods. In Banks,
 D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), \emph{Handbook of
 Forensic Statistics}, chapter 7, section 7.3. Chapman and Hall/CRC,
-Boca Raton.
+Boca Raton. \doi{10.1201/9780367527709-7}
 
-Kaye, D. H. (2021). Forensic statistics in the courtroom. In the same
-handbook, chapter 10, section 10.3.3.
+Kaye, D. H. (2020). Forensic statistics in the courtroom. In the same
+handbook, chapter 10, section 10.3.3. \doi{10.1201/9780367527709-10}
 
 Brummer, N. and du Preez, J. (2006). Application-independent
 evaluation of speaker detection. \emph{Computer Speech and Language}, 20(2-3),

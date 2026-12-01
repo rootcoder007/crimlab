@@ -18,11 +18,11 @@ erlmap(lbar, ra, mu, tgt, np = 24, plen = 1, days = 2)
 
 \item{tgt}{The target probability of delay: one number in (0, 1).}
 
-\item{np}{The periods of the day: one whole number from 2.}
+\item{np}{The periods of the day: one whole number from 2. Default \code{24}.}
 
-\item{plen}{The period length: one number above 0.}
+\item{plen}{The period length: one number above 0. Default \code{1}.}
 
-\item{days}{The repeats of the day: one whole number from 1.}
+\item{days}{The repeats of the day: one whole number from 1. Default \code{2}.}
 
 \item{x}{An \code{erlmap} result.}
 
@@ -94,11 +94,12 @@ plot(m)
 \references{
 Green, L. V., Kolesar, P. J. and Soares, J. (2001). Improving the SIPP
 approach for staffing service systems that have cyclic demands.
-\emph{Operations Research} 49, 549-564.
+\emph{Operations Research} 49(4), 549-564. \doi{10.1287/opre.49.4.549.11228}
 
 Green, L. V., Kolesar, P. J. and Whitt, W. (2007). Coping with
 time-varying demand when setting staffing requirements for a service
-system. \emph{Production and Operations Management} 16, 13-39.
+system. \emph{Production and Operations Management} 16(1), 13-39.
+\doi{10.1111/j.1937-5956.2007.tb00164.x}
 }
 \seealso{
 \code{\link[=erltr]{erltr()}}, \code{\link[=erlstf]{erlstf()}}.

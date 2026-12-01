@@ -17,7 +17,7 @@ fmreg(a, b, na = 256, nr = 128)
 \code{\link[=shprep]{shprep()}} or \code{\link[=thrbin]{thrbin()}} results) of the same size.}
 
 \item{na, nr}{Numbers of angles and radii of the log-polar grid (powers
-of 2).}
+of 2). Defaults \code{na = 256}, \code{nr = 128}.}
 
 \item{x}{An \code{"fmreg"} object.}
 
@@ -39,7 +39,7 @@ phase-only correlation; the image is then rotated and scaled back and
 the translation found by a cross-correlation on the common support. An
 aid for comparing
 shoeprints beyond the methods of Wiesner, Kaplan-Damary, Eltzner and
-Huckemann (2021, ch. 17). The plot shows \code{a}, \code{b} and \code{b} brought back.
+Huckemann (2020, ch. 17). The plot shows \code{a}, \code{b} and \code{b} brought back.
 }
 \section{Setting and notation}{
 

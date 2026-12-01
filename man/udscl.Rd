@@ -12,9 +12,10 @@ udscl(D, w = NULL, nstart = 10, seed = 42, exact = FALSE)
 \item{w}{\code{NULL} for equal weights, or a matrix of weights like \code{D}.}
 
 \item{nstart}{The number of random start orders (0 for the
-classical-scaling start only).}
+classical-scaling start only). Default 10.}
 
-\item{seed}{The seed of the random orders, as \code{\link[=set.seed]{set.seed()}} takes it.}
+\item{seed}{The seed of the random orders, as \code{\link[=set.seed]{set.seed()}} takes it.
+Default 42.}
 
 \item{exact}{\code{TRUE} to try every order (at most 10 objects).}
 }
@@ -81,7 +82,7 @@ Multidimensional Scaling: Theory and Applications}, 2nd ed. Springer,
 section 13.5, pp. 278-281. \doi{10.1007/0-387-28981-X}
 
 Defays, D. (1978). A short note on a method of seriation. \emph{British
-Journal of Mathematical and Statistical Psychology}, 31, 49-53.
+Journal of Mathematical and Statistical Psychology}, 31(1), 49-53.
 \doi{10.1111/j.2044-8317.1978.tb00571.x}
 
 Hubert, L. J. and Arabie, P. (1986). Unidimensional scaling and

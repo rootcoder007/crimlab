@@ -34,13 +34,15 @@ of them, in days or seconds).}
 \item{cs, ct}{The constants of the reciprocal transforms: numbers from 0
 (0 uses the raw distance or interval).}
 
-\item{nsim}{The number of permutations: one whole number from 0.}
+\item{nsim}{The number of permutations: one whole number from 0
+(default 999).}
 
 \item{seed}{\code{NULL} to draw the simulations' seed from R's generator (so
 \code{\link[=set.seed]{set.seed()}} fixes them), or one whole number from 0.}
 
 \item{metric}{The spatial distance: \code{"euclid"} or \code{"manhattan"}; the
-test permutes times and needs no expectation, so both are exact.}
+test permutes times and needs no expectation, so both are exact.
+Default \code{"euclid"}.}
 
 \item{lonlat}{\code{FALSE} (the default) when \code{x} and \code{y} are planar
 coordinates in one length unit; \code{TRUE} when they are longitude and

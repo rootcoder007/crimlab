@@ -29,7 +29,7 @@ Reads an uncompressed RIFF/WAVE file (integer PCM of 8, 16, 24 or 32
 bits, or IEEE floats of 32 or 64 bits, any number of channels) into one
 mono signal, the input of the feature extraction of automatic forensic
 voice comparison (Morrison, Enzinger, Ramos, Gonzalez-Rodriguez and
-Lozano-Diez 2021, sec. 20.2). The file is read on this machine only;
+Lozano-Diez 2020, sec. 20.2). The file is read on this machine only;
 nothing is sent anywhere. No other audio format is decoded.
 }
 \section{Setting and notation}{
@@ -94,10 +94,10 @@ unlink(f)
 }
 \references{
 Morrison, G. S., Enzinger, E., Ramos, D., Gonzalez-Rodriguez, J. and
-Lozano-Diez, A. (2021). Statistical models in forensic voice
+Lozano-Diez, A. (2020). Statistical models in forensic voice
 comparison. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
 (eds.), \emph{Handbook of Forensic Statistics}, 451-497. Chapman and
-Hall/CRC, Boca Raton. Section 20.2.
+Hall/CRC, Boca Raton. Section 20.2. \doi{10.1201/9780367527709-20}
 }
 \seealso{
 \code{\link[=spgrm]{spgrm()}}, \code{\link[=mfccx]{mfccx()}}, \code{\link[=vadrm]{vadrm()}}

@@ -12,7 +12,7 @@ an unreachable pair.}
 
 \item{b}{The bias table, indexed by distance from 0.}
 
-\item{ub}{The bias of an unreachable pair: one number.}
+\item{ub}{The bias of an unreachable pair: one number (default -10).}
 }
 \value{
 A list: \code{bias} (a matrix the shape of \code{d}) and \code{ub}.

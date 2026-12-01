@@ -19,18 +19,19 @@ numeric columns), no missing values, no constant column. For
 
 \item{y}{The response: one number per row of \code{x}.}
 
-\item{deg}{The degree: 1 (piecewise linear) or 3 (cubic).}
+\item{deg}{The degree: 1 (piecewise linear) or 3 (cubic). Default 1.}
 
 \item{k}{The number of knots of each column at its quantiles, from 0
-(a global polynomial), when \code{knots} is \code{NULL}.}
+(a global polynomial), when \code{knots} is \code{NULL} (default 3).}
 
-\item{knots}{\code{NULL}, or a list of one vector of knots per column (a
-vector for one predictor).}
+\item{knots}{\code{NULL} (the default) for \code{k} knots at the quantiles of
+each column, or a list of one vector of knots per column (a vector
+for one predictor).}
 
-\item{newx}{\code{NULL}, or points at which to predict, with the columns of
-\code{x}.}
+\item{newx}{\code{NULL} (the default; \code{pred} is then \code{NULL}), or points at
+which to predict, with the columns of \code{x}.}
 
-\item{level}{The level of the intervals, between 0 and 1.}
+\item{level}{The level of the intervals, between 0 and 1 (default 0.95).}
 
 \item{...}{Not used.}
 

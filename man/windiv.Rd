@@ -23,15 +23,15 @@ windiv(
 \code{NA}, and is left out of a group's average).}
 
 \item{width}{The width of a sector in degrees; it must divide 360 into
-at most 67108864 (2^26) sectors.}
+at most 67108864 (2^26) sectors. Default \code{90}.}
 
-\item{start}{Where the first sector begins, in degrees.}
+\item{start}{Where the first sector begins, in degrees. Default \code{0}.}
 
 \item{area}{\code{NULL} or the area of each direction (labels; constant
 within a \code{by} group): one set of indicators per area, in sorted order
 of the labels.}
 
-\item{base}{The sector left out, counted from 1.}
+\item{base}{The sector left out, counted from 1. Default \code{1}.}
 
 \item{sect}{\code{NULL}, or two numbers \code{c(from, to)} in degrees: then one
 indicator, 1 when the wind blows from between \code{from} (included) and
@@ -46,9 +46,10 @@ are not used.}
 become one.}
 
 \item{share}{\code{TRUE} for the shares of each group's directions in each
-sector.}
+sector. Default \code{FALSE}.}
 
-\item{spd}{\code{NULL} or wind speeds, weights of the vector average.}
+\item{spd}{\code{NULL} (every reading weighted 1) or wind speeds, weights
+of the vector average.}
 }
 \value{
 A numeric matrix, one row per direction (or per \code{by} group,
@@ -207,7 +208,7 @@ pollution and crime behavior. DIW Berlin Discussion Paper.
 
 Singh, T. P. and Visaria, S. (2021). Up in the air: air pollution and
 crime. Evidence from India. Working paper, Hong Kong University of
-Science and Technology.
+Science and Technology. \doi{10.31235/osf.io/hs4xj}
 }
 \seealso{
 \code{\link[=ivfe]{ivfe()}}, \code{\link[=ppmlcf]{ppmlcf()}}, \code{\link[=invsn]{invsn()}}, \code{\link[=dwnexp]{dwnexp()}}

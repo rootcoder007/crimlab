@@ -35,12 +35,13 @@ bartfx(
 \arguments{
 \item{object}{A \code{bartfx} object fitted with \code{keep = TRUE}.}
 
-\item{newx}{\code{NULL}, or rows to forecast: a matrix with the columns of
+\item{newx}{\code{NULL} (the default) for no forecasts, or rows to forecast:
+a matrix with the columns of
 \code{x}, for \code{bartfx()}.}
 
 \item{draws}{For \code{predict()}: \code{TRUE} for the kept draws at \code{newx} (a
 matrix, one row per draw; for several classes a list of them by
-class), \code{FALSE} for their summaries.}
+class), \code{FALSE} for their summaries. Default \code{FALSE}.}
 
 \item{...}{Not used here.}
 
@@ -52,39 +53,46 @@ columns), at least two rows, no missing values, for \code{bartfx()}.}
 sorted) or two or more classes (\code{"multinom"}, levels in the order of
 a factor's levels, else sorted).}
 
-\item{fam}{\code{"gaussian"} or \code{"binomial"}.}
+\item{fam}{\code{"gaussian"} or \code{"binomial"}. Default \code{"gaussian"}.}
 
 \item{w}{\code{NULL} for 1, or one weight per row, none negative.}
 
-\item{ntree}{The trees \eqn{m}.}
+\item{ntree}{The trees \eqn{m}. Default \code{200}.}
 
-\item{ndpost, nskip}{The iterations kept and dropped first.}
+\item{ndpost, nskip}{The iterations kept and dropped first.
+Defaults \code{ndpost = 1000}, \code{nskip = 100}.}
 
 \item{base, power}{The split probability \eqn{base (1 + d)^{-power}}{base
-(1 + d)^-power}: \code{base} strictly between 0 and 1, \code{power} at least 0.}
+(1 + d)^-power}: \code{base} strictly between 0 and 1, \code{power} at least 0.
+Defaults \code{base = 0.95}, \code{power = 2}.}
 
-\item{k}{The prior scale of the leaf values: one positive number.}
+\item{k}{The prior scale of the leaf values: one positive number.
+Default \code{2}.}
 
 \item{nu, q}{The prior of \eqn{\sigma^2}{sigma^2}: degrees of freedom and
-the quantile at \code{sigest} (numeric outcome only).}
+the quantile at \code{sigest} (numeric outcome only).
+Defaults \code{nu = 3}, \code{q = 0.9}.}
 
-\item{sigest}{\eqn{\hat\sigma}{sigma^}: \code{NULL} for the standard
-deviation of \code{y}, or one positive number.}
+\item{sigest}{\eqn{\hat\sigma}{sigma^}: \code{NULL} (the default) for the
+standard deviation of \code{y}, or one positive number (numeric outcome
+only; ignored for classes).}
 
-\item{numcut}{The most cut points of a column.}
+\item{numcut}{The most cut points of a column. Default \code{100}.}
 
-\item{level}{The probability of the intervals.}
+\item{level}{The probability of the intervals. Default \code{0.95}.}
 
 \item{seed}{The seed of the chain: one whole number from 0 to
-4294967295.}
+4294967295. Default \code{1}.}
 
-\item{keep}{\code{TRUE} to keep the data and settings, for \code{predict()}.}
+\item{keep}{\code{TRUE} to keep the data and settings, for \code{predict()}.
+Default \code{FALSE}.}
 
-\item{moves}{\code{"bd"} (birth and death proposals only, as before) or
+\item{moves}{\code{"bd"} (birth and death proposals only) or
 \code{"all"}: also change (probability 0.4) and swap (0.1) proposals,
-birth or death otherwise (Chipman, George and McCulloch 1998).}
+birth or death otherwise (Chipman, George and McCulloch 1998).
+Default \code{"bd"}.}
 
-\item{digits}{The significant digits printed.}
+\item{digits}{The significant digits printed. Default \code{4}.}
 }
 \value{
 An object of class \code{bartfx}, a list: \code{fit} and (with \code{newx})
@@ -108,7 +116,9 @@ or the draws at \code{newx}. \code{print()} returns the object invisibly.
 \description{
 Fits a sum-of-trees model by Bayesian backfitting MCMC (Chipman, George
 and McCulloch 2010) for a numeric outcome or, through a probit link,
-two classes, and returns posterior means, standard deviations and
+two classes (\code{fam = "multinom"}: two or more classes, through
+\eqn{K - 1}{K - 1} binary fits), and returns posterior means, standard
+deviations and
 intervals of the regression function (or of the probability of the
 second class) at the rows of \code{x} and \code{newx}. Berk (2019, sec. 5.7)
 finds no advantage of BART over forests for risk forecasts; it is here
@@ -223,7 +233,8 @@ reruns the chain), no variable selection prior, no missing values,
 numeric columns only.
 The defaults are those of Chipman et al. (2010) except \code{sigest}, whose
 default in 'BART' and 'dbarts' is the residual standard deviation of a
-linear regression; no BART package was installed to compare with.
+linear regression; the results have not been compared with those
+packages.
 }
 
 \examples{

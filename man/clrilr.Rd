@@ -11,9 +11,10 @@ clrilr(x, type = "clr", ps = 1e-06)
 from 0, one row per sample and one column per part, at least two
 parts.}
 
-\item{type}{\code{"clr"} or \code{"ilr"}.}
+\item{type}{\code{"clr"} or \code{"ilr"} (default \code{"clr"}).}
 
-\item{ps}{The pseudocount added to every part: one number from 0.}
+\item{ps}{The pseudocount added to every part: one number from 0
+(default 1e-6).}
 }
 \value{
 A matrix with one row per sample: \code{d} columns named as the parts

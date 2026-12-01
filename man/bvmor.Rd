@@ -12,7 +12,8 @@ constant.}
 
 \item{w}{The weights: \code{\link[=spwt]{spwt()}}'s list, an spdep \code{listw} object, or an \verb{n x n} matrix of weights from 0 (zero diagonal).}
 
-\item{nsim}{The number of permutations: a whole number from 0.}
+\item{nsim}{The number of permutations: a whole number from 0 (default
+999).}
 
 \item{seed}{\code{NULL} to draw the simulations' seed from R's generator (so
 \code{\link[=set.seed]{set.seed()}} fixes them), or one whole number from 0.}

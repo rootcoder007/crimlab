@@ -13,11 +13,12 @@ fct2k(k, gen = NULL, y = NULL, level = 0.95)
 one word per added factor (the last factors), in the letters of the
 first ones, optionally signed and named (\code{"D = -ABC"}).}
 
-\item{y}{\code{NULL}, or the responses: one per run in standard order, then
+\item{y}{\code{NULL} (default; the design only), or the responses: one per
+run in standard order, then
 one per run for each further replicate.}
 
 \item{level}{The level of the margins of error: one number strictly
-between 0 and 1.}
+between 0 and 1 (default 0.95).}
 }
 \value{
 A list: \code{design}, the runs (a data frame of -1 and +1, one
@@ -101,7 +102,8 @@ try(fct2k(4, gen = "AE"))
 }
 \references{
 Box, G. E. P., Hunter, J. S. and Hunter, W. G. (2005). \emph{Statistics
-for Experimenters}, 2nd ed. Wiley. ISBN 978-0-471-71813-0.
+for Experimenters: Design, Innovation, and Discovery}, 2nd ed. Wiley,
+Hoboken, NJ. ISBN 978-0-471-71813-0.
 
 Daniel, C. (1959). Use of half-normal plots in interpreting factorial
 two-level experiments. \emph{Technometrics}, 1(4), 311-341.

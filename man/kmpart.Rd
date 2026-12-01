@@ -43,14 +43,16 @@ points.}
 points' bounding box, taken by decreasing count, a cell's centre
 becoming a seed when it is at least \code{cell[2]} from every earlier one),
 or the \code{k} starting centres as a matrix or data frame of coordinates
-(degrees when \code{lonlat = TRUE}).}
+(degrees when \code{lonlat = TRUE}). Default \code{"pp"}.}
 
 \item{cell}{For \code{init = "cells"}: \code{c(side, separation)}, the side
-positive and the separation from 0, in the unit of the coordinates.}
+positive and the separation from 0, in the unit of the coordinates;
+otherwise not used (default \code{NULL}).}
 
-\item{upd}{The centre update: \code{"mean"} or \code{"weber"}.}
+\item{upd}{The centre update: \code{"mean"} or \code{"weber"} (default \code{"mean"}).}
 
-\item{maxit}{The largest number of iterations: one whole number from 0.}
+\item{maxit}{The largest number of iterations: one whole number from 0
+(default 100).}
 
 \item{seed}{\code{NULL} to draw the simulations' seed from R's generator (so
 \code{\link[=set.seed]{set.seed()}} fixes them), or one whole number from 0.}
@@ -66,7 +68,8 @@ latitude in degrees, which are then projected to metres by \code{\link[=eqproj]{
 about their own centre, and centres are returned in degrees. It is
 never guessed.}
 
-\item{...}{Passed to \code{\link[=ptmap]{ptmap()}}.}
+\item{...}{Passed to \code{\link[=ptmap]{ptmap()}} by \code{plot()} and to \code{\link[=print]{print()}} by
+\code{print()}.}
 
 \item{pts}{\code{NULL}, or the points that were grouped, drawn in the colour
 of their group.}
@@ -82,6 +85,8 @@ distances to the centre) and \code{sd} (sum of distances). \code{fit}, a named
 vector: \code{ss} and \code{sd} (totals), \code{iter} (moves made) and \code{conv} (1 if no
 point changed group at the end).
 
+\code{print()} and \code{plot()} take the result of \code{kmpart()} as \code{x};
+\code{print()} returns it invisibly.
 \code{plot()}: what \code{\link[=ptmap]{ptmap()}} returns, invisibly: the points by group
 and the group centres.
 }
@@ -189,7 +194,7 @@ algorithm. \emph{Expert Systems with Applications}, 40(1), 200-210.
 \doi{10.1016/j.eswa.2012.07.021}
 
 Levine, N. (2013). \emph{CrimeStat IV: A Spatial Statistics Program for the
-Analysis of Crime Incident Locations} (version 4.0). Ned Levine &
-Associates, Houston, TX, and the National Institute of Justice,
+Analysis of Crime Incident Locations} (version 4.0). NCJ 242960. Ned
+Levine & Associates, Houston, TX, and the National Institute of Justice,
 Washington, DC.
 }

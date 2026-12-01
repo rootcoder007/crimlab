@@ -26,15 +26,16 @@ with no missing values.}
 \item{y}{The outcome: one finite number per row of \code{x}; 0 or 1 for the
 binomial family.}
 
-\item{fam}{\code{"gaussian"} or \code{"binomial"}.}
+\item{fam}{\code{"gaussian"} or \code{"binomial"}. Default \code{"gaussian"}.}
 
-\item{alpha}{The mixing parameter, from 0 (ridge) to 1 (lasso).}
+\item{alpha}{The mixing parameter, from 0 (ridge) to 1 (lasso). Default \code{1}.}
 
-\item{lambda}{\code{NULL}, or the penalties to fit: non-negative numbers in
+\item{lambda}{\code{NULL} (the default) for a path chosen here (see \code{nlam}
+and \code{lmr}), or the penalties to fit: non-negative numbers in
 decreasing order.}
 
 \item{nlam}{When \code{lambda} is \code{NULL}, the number of penalties on the
-path: one whole number from 1 to 67108864 (2^26).}
+path: one whole number from 1 to 67108864 (2^26). Default \code{100}.}
 
 \item{lmr}{When \code{lambda} is \code{NULL}, the smallest penalty as a share of
 the largest: one number strictly between 0 and 1, or \code{NULL} for 1e-4
@@ -44,20 +45,23 @@ times it, evenly spaced on the log scale, and stops early as 'glmnet'
 does: from the fifth penalty on, once the share of the deviance
 explained grows by less than 1e-5 of itself or exceeds 0.999.}
 
-\item{fold}{\code{NULL}, or the fold of each row: whole numbers from 1 to the
-number of folds (at least 2), each fold used.}
+\item{fold}{\code{NULL} (the default) for no cross-validation, or the fold
+of each row: whole numbers from 1 to the number of folds (at least
+2), each fold used.}
 
 \item{tol}{The convergence threshold: a pass that moves no standardised
 coefficient by more than \code{sqrt(tol)} (weighted by the curvature, for
-the binomial family) ends the descent. One positive number.}
+the binomial family) ends the descent. One positive number.
+Default \code{1e-07}.}
 
-\item{maxit}{The most passes over the columns, in all: one whole number.}
+\item{maxit}{The most passes over the columns, in all: one whole number.
+Default \code{1e5}.}
 
 \item{scr}{\code{TRUE} to screen the columns of a binomial path by the
 sequential strong rule of Tibshirani et al. (2012) before each penalty
 (faster; the optimality conditions are still checked over every
 column, so the solution does not change), \code{FALSE} to cycle over the
-active columns only. Ignored for the gaussian family.}
+active columns only. Ignored for the gaussian family. Default \code{TRUE}.}
 
 \item{w}{\code{NULL} (every row 1), or the case weight of each row: positive
 finite numbers (see the section on case weights).}
@@ -177,8 +181,8 @@ net penalty \eqn{\lambda[(1 - \alpha) \lVert\beta\rVert_2^2 / 2 +
 
 \section{Assumptions}{
 
-The path is an algorithm, not a model: the penalised fit is defined
-for any data. Its use for prediction assumes new rows like the old;
+The penalised fit is an algorithm, defined for any data. Its use for
+prediction assumes new rows like the old;
 the coefficients are not effects (see below), and no standard errors
 or tests are given.
 }

@@ -20,17 +20,19 @@ package; otherwise by position. No missing or infinite values.}
 
 \item{v}{The values: finite numbers, one per point.}
 
-\item{model}{\code{"exponential"}, \code{"spherical"} or \code{"gaussian"}.}
+\item{model}{\code{"exponential"}, \code{"spherical"} or \code{"gaussian"}.
+Default \code{"exponential"}.}
 }
 \value{
 A list of class \code{vgfit}: \code{model}, \code{nugget}, \code{psill}, \code{range},
-\code{loglik} (the log-likelihood less \verb{n / 2 log(2 pi)}), \code{conv} (\code{TRUE}
+\code{loglik} (the log-likelihood without its constant term
+\verb{-(n / 2) log(2 pi)}), \code{conv} (\code{TRUE}
 when the simplex converged) and \code{nfn} (the evaluations).
 }
 \description{
 Fits the nugget, partial sill and range of a spherical, exponential or
 Gaussian covariance model by maximising the Gaussian log-likelihood of
-the values about a constant mean (Mardia and Marshall 1984). The search
+the values about their mean (Mardia and Marshall 1984). The search
 is the Nelder-Mead simplex of R's \code{optim()} (at most 800 evaluations)
 on the logarithms of the three parameters, from 0.1 and 0.9 of the
 variance of the values and a quarter of the largest distance. The
@@ -48,14 +50,16 @@ s(h)}{gamma(h) = c0 + c1 s(h)} (0 at \eqn{h = 0}), with
 (Gaussian)}
 for the spherical, exponential and Gaussian models; the covariance is
 \eqn{c_0 + c_1 - \gamma(h)}{c0 + c1 - gamma(h)}. For the exponential
-and Gaussian models \code{range} is a scale: the semivariance reaches 95\%
-of the sill at about \eqn{3a} and \eqn{\sqrt{3}\,a}{sqrt(3) a}.
+and Gaussian models \code{range} is a scale: \eqn{s(h)} reaches 0.95 (the
+semivariance 95\% of the way from the nugget to the sill) at about
+\eqn{3a} and \eqn{\sqrt{3}\,a}{sqrt(3) a}.
 }
 \section{Setting and notation}{
 
 As in \code{\link[=vgemp]{vgemp()}}; \eqn{c_0}, \eqn{c_1}, \eqn{a} the nugget, partial sill
-and range, \eqn{\mu}{mu} the constant mean (profiled by generalised
-least squares), \eqn{\ell}{l} the Gaussian log-likelihood.
+and range, \eqn{\mu}{mu} the constant mean (fixed at the mean of the
+values, not estimated with the covariance), \eqn{\ell}{l} the Gaussian
+log-likelihood.
 }
 
 \section{Assumptions}{

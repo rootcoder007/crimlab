@@ -24,25 +24,28 @@ shprep(
 }
 \arguments{
 \item{x}{A grey image: a numeric matrix with values in \eqn{[0, 1]}{[0,
-1]}, or a \code{\link[=pnmrd]{pnmrd()}} result.}
+1]}, or a \code{\link[=pnmrd]{pnmrd()}} result. For \code{print()} and \code{plot()}, a \code{shprep}
+result.}
 
 \item{inv}{\code{NA} (decide as above), \code{TRUE} or \code{FALSE}.}
 
-\item{mthd}{\code{"local"}, \code{"global"} or \code{"none"} (no contrast step).}
+\item{mthd}{\code{"local"}, \code{"global"} or \code{"none"} (no contrast step).
+Default \code{"local"}.}
 
-\item{blk}{Block size in pixels (local contrast).}
+\item{blk}{Block size in pixels (local contrast). Default 32.}
 
 \item{dmin}{Minimal contrast \eqn{d_{min}}{dmin}, in \eqn{(0, 1]}{(0,
-1]}.}
+1]} (default 0.1).}
 
-\item{L}{Interpolation length in pixels (default \code{blk}).}
+\item{L}{Interpolation length in pixels; \code{NULL} (the default) takes
+\code{blk}.}
 
 \item{sig}{Standard deviation of the Gaussian filter in pixels (0:
-none).}
+none). Default 0.}
 
-\item{lap}{Laplacian magnitude \eqn{\lambda}{lambda} (0: none).}
+\item{lap}{Laplacian magnitude \eqn{\lambda}{lambda} (0: none). Default 0.}
 
-\item{ord}{\code{"gl"} (Gaussian first) or \code{"lg"}.}
+\item{ord}{\code{"gl"} (Gaussian first) or \code{"lg"} (default \code{"gl"}).}
 
 \item{...}{Ignored (print) or passed to \code{\link[graphics:image]{graphics::image()}} (plot).}
 }
@@ -53,7 +56,7 @@ An object of class \code{"shprep"}: \code{img} (the processed image),
 }
 \description{
 The preprocessing of the ElementAccidentalSensor of Wiesner,
-Kaplan-Damary, Eltzner and Huckemann (2021, sec. 17.7.1): inversion so
+Kaplan-Damary, Eltzner and Huckemann (2020, sec. 17.7.1): inversion so
 that the pattern is bright on a dark background, global or local
 contrast adjustment by brightness maps \eqn{I_-}{I-} and \eqn{I_+}{I+},
 and Gaussian and Laplacian filters in either order. The result goes to
@@ -126,11 +129,11 @@ p
 plot(p)
 }
 \references{
-Wiesner, S., Kaplan-Damary, N., Eltzner, B. and Huckemann, S. (2021).
+Wiesner, S., Kaplan-Damary, N., Eltzner, B. and Huckemann, S. (2020).
 Shoeprints: the path from practice to science. In Banks, D., Kafadar,
 K., Kaye, D. H. and Tackett, M. (eds.), \emph{Handbook of Forensic
 Statistics}, 391-410. Chapman and Hall/CRC, Boca Raton. Section
-17.7.1.
+17.7.1. \doi{10.1201/9780367527709-17}
 
 Eltzner, B., Wollnik, C., Gottschlich, C., Huckemann, S. and
 Rehfeldt, F. (2015). The filament sensor for near real-time detection

@@ -15,7 +15,7 @@ from 0, with \code{t0 + s} at most \code{length(lam) - 1}.}
 
 \item{s}{The sentence in periods: a whole number from 1.}
 
-\item{r}{The replacement share: one number from 0 to 1.}
+\item{r}{The replacement share: one number from 0 to 1. Default \code{0}.}
 }
 \value{
 A named numeric vector: \code{prev} (crimes prevented), \code{net} (net of

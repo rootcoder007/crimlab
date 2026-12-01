@@ -21,12 +21,15 @@ rndalc(
 \item{n}{The number of participants: a whole number from 1 to
 10000000. With \code{strata} it may be left out (it is their total).}
 
-\item{arms}{The names of the arms: two or more, each once.}
+\item{arms}{The names of the arms: two or more, each once.
+Default \code{c("A", "B")}.}
 
-\item{ratio}{The allocation ratio: one whole number from 1 per arm.}
+\item{ratio}{The allocation ratio: one whole number from 1 per arm.
+Default 1 for every arm.}
 
 \item{block}{The block sizes drawn from: whole numbers, each a multiple
-of \code{sum(ratio)}; 0 for simple randomisation.}
+of \code{sum(ratio)}; 0 for simple randomisation. Default
+\code{c(2, 3) * sum(ratio)}.}
 
 \item{strata}{\code{NULL}, or the strata and their places: a named vector of
 whole numbers from 0.}
@@ -34,7 +37,7 @@ whole numbers from 0.}
 \item{seed}{\code{NULL} (drawn from R's generator, so \code{\link[=set.seed]{set.seed()}} fixes it)
 or a whole number from 0 to 2147483647.}
 
-\item{prefix}{The start of the participant ids: one string.}
+\item{prefix}{The start of the participant ids: one string. Default \code{"P"}.}
 
 \item{x}{An object of class \code{rndalc}.}
 

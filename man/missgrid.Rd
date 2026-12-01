@@ -29,9 +29,9 @@ terminal connection, in a log, and in a plain-text summary.
 }
 \details{
 Rows are binned so the map fits \code{height} lines; a block is drawn at
-the shade its missing proportion falls in. Seeing the table at once is the
-point: a diagonal band, a block of rows, or a single ragged column are all
-instantly recognisable shapes that a column of percentages is not.
+the shade its missing proportion falls in. A diagonal band, a block of
+rows or a single ragged column is plain on the map and hidden in a column
+of percentages.
 
 The \eqn{n} rows are split at the cut points
 \code{unique(round(seq(0, n, length.out = b + 1)))} with
@@ -45,10 +45,8 @@ numbers): blank (\eqn{s = 0}) only when \eqn{m = 0}; light (1) for a
 share \eqn{m / k} in \eqn{(0, 1/4]}, medium (2) in \eqn{(1/4, 1/2]},
 dark (3) in \eqn{(1/2, 3/4]} and full (4) in \eqn{(3/4, 1]}, as the
 legend line states. So a single missing cell in a block is always
-visible, and a full block need not be all missing. (Before 0.1.0 the
-shade was \code{round(4 * m / k)}, and a block with at most one eighth
-of its cells missing was drawn blank.) Where the console cannot show
-Unicode the
+visible, and a full block need not be all missing. Where the console
+cannot show Unicode the
 shades are \code{" .-+#"}. Column names are written vertically above the
 map, cut to \code{width} characters. A table with no rows prints
 \code{"(no rows)"}. Errors: \code{data} not a data frame or without

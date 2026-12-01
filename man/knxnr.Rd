@@ -27,7 +27,8 @@ increasing, in the unit of the coordinates (metres when \code{lonlat = TRUE}).}
 \item{dt}{The upper edges of the time bands: positive and increasing, in
 the unit of \code{t}.}
 
-\item{nsim}{The number of permutations: a whole number from 0 (none).}
+\item{nsim}{The number of permutations: a whole number from 0 (none).
+Default \code{999}.}
 
 \item{seed}{\code{NULL} to draw the simulations' seed from R's generator (so
 \code{\link[=set.seed]{set.seed()}} fixes them), or one whole number from 0.}

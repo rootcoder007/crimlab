@@ -12,12 +12,14 @@ lrdec(lr, prior, rl = NULL, alpha = 0.001, astar = 0.01)
 \item{prior}{The prior probability of the first proposition, strictly
 between 0 and 1: one value or one per ratio.}
 
-\item{rl}{\code{NULL}, or the loss ratio \eqn{r} of the two-action rule: one
+\item{rl}{\code{NULL} (the default) for no two-action rule, or the loss
+ratio \eqn{r} of the two-action rule: one
 positive number.}
 
-\item{alpha, astar}{The indifference probabilities of an inconclusive and
-of a false exclusion, \eqn{0 < \alpha < \alpha^* < 1}{0 < alpha <
-alpha* < 1}.}
+\item{alpha, astar}{The indifference probabilities: \code{alpha} that of a
+false identification against an inconclusive, \code{astar} that of a
+false exclusion, \eqn{0 < \alpha < \alpha^* < 1}{0 < alpha <
+alpha* < 1}. Defaults \code{alpha = 0.001}, \code{astar = 0.01}.}
 }
 \value{
 A list of class \code{lrdec} (plot method: expected utilities
@@ -35,7 +37,7 @@ Errors: values out of range; \code{alpha} not below \code{astar}.
 \description{
 Turns a likelihood ratio and a prior into the decision that maximises
 expected utility among identification, inconclusive and exclusion, with
-the utilities of Taroni, Bozza and Biedermann (2021) set by two
+the utilities of Taroni, Bozza and Biedermann (2020) set by two
 indifference probabilities, and, given a loss ratio, into the two-action
 rule "identify when the posterior odds exceed the loss ratio" with the
 smallest ratio that makes identification the better decision. The prior
@@ -57,7 +59,7 @@ the findings \eqn{E}, and the posterior is
 
 Decisions \eqn{d_1}{d1} identification, \eqn{d_2}{d2} inconclusive,
 \eqn{d_3}{d3} exclusion, with the utilities of Table 5.3 of Taroni,
-Bozza and Biedermann (2021) on a (0, 1) scale: \eqn{U(d_1, \theta_1) =
+Bozza and Biedermann (2020) on a (0, 1) scale: \eqn{U(d_1, \theta_1) =
 U(d_3, \theta_2) = 1}{U(d1, theta1) = U(d3, theta2) = 1}, \eqn{U(d_1,
 \theta_2) = 0}{U(d1, theta2) = 0}, \eqn{U(d_2, \cdot) = 1 - \alpha}{U(d2,
 .) = 1 - alpha}, \eqn{U(d_3, \theta_1) = 1 - \alpha^*}{U(d3, theta1) = 1 -
@@ -111,14 +113,16 @@ lrdec(lr = c(10, 1e4, 1e7), prior = 1e-3)
 lrdec(lr = 1e5, prior = 1e-3, rl = 100)$tab
 }
 \references{
-Taroni, F., Bozza, S. and Biedermann, A. (2021). Decision theory. In
+Taroni, F., Bozza, S. and Biedermann, A. (2020). Decision theory. In
 Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), \emph{Handbook of
 Forensic Statistics}, chapter 5, sections 5.2.5-5.2.6 and 5.3.2.1,
 Tables 5.3 and 5.4. Chapman and Hall/CRC, Boca Raton.
+\doi{10.1201/9780367527709-5}
 
 Biedermann, A., Bozza, S. and Taroni, F. (2008). Decision theoretic
 properties of forensic identification: underlying logic and argumentative
-implications. \emph{Forensic Science International}, 177, 120-132.
+implications. \emph{Forensic Science International}, 177(2-3), 120-132.
+\doi{10.1016/j.forsciint.2007.11.008}
 }
 \seealso{
 \code{\link[=lrpost]{lrpost()}}, \code{\link[=lrverb]{lrverb()}}.

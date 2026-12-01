@@ -20,22 +20,26 @@ pbbnd(
 \item{x}{The published cells: numbers from 0, or text holding numbers
 (with thousands separators), \code{"<k"} and suppression markers.}
 
-\item{rnd}{\code{NULL}, or the rounding base: one number above 0.}
+\item{rnd}{\code{NULL} (the numbers are exact), or the rounding base: one
+number above 0.}
 
-\item{kind}{\code{"nearest"} or \code{"random"} rounding.}
+\item{kind}{\code{"nearest"} or \code{"random"} rounding. Default \code{"nearest"}.}
 
-\item{suplim}{\code{NULL}, or the suppression limit of the cells marked as
-suppressed without one.}
+\item{suplim}{\code{NULL} (none: a marked cell without a \code{"<k"} limit is an
+error), or the suppression limit of the cells marked as suppressed
+without one.}
 
-\item{supmar}{The text markers of a suppressed cell.}
+\item{supmar}{The text markers of a suppressed cell. Default
+\code{c("x", "X", "s", "..", "F", "suppressed", "n/a")}.}
 
-\item{prev}{\code{NULL}, or the cells of an earlier period, in the form of
-\code{x}.}
+\item{prev}{\code{NULL} (no change bounds), or the cells of an earlier
+period, in the form of \code{x}.}
 
-\item{pop, prepop}{\code{NULL}, or the populations now and before: one number
-or one per cell, above 0.}
+\item{pop, prepop}{\code{NULL} (no rates), or the populations now and before:
+one number or one per cell, above 0.}
 
-\item{per}{The rates are per \code{per} people: one positive number.}
+\item{per}{The rates are per \code{per} people: one positive number. Default
+\code{1000}.}
 }
 \value{
 An object of class \code{pbbnd}, a list: \code{bnd}, a data frame (\code{value}

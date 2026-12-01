@@ -15,12 +15,12 @@ numeric vector, matrix or data frame, one row per count.}
 \item{z}{\code{NULL} (an intercept only, one shape) or the covariates of
 \eqn{\nu}{nu}, as \code{x}.}
 
-\item{expo}{\code{NULL} or positive exposures; their logarithm is the
-offset of \eqn{\log\mu}{logmu}.}
+\item{expo}{\code{NULL} (every exposure 1) or positive exposures; their
+logarithm is the offset of \eqn{\log\mu}{logmu}.}
 
-\item{level}{The level of the intervals.}
+\item{level}{The level of the intervals. Default \code{0.95}.}
 
-\item{maxit}{The most BFGS steps: a whole number from 1.}
+\item{maxit}{The most BFGS steps: a whole number from 1. Default \code{500}.}
 }
 \value{
 A list of class \code{cmpreg}: \code{coef} (\code{part} \code{"mu"} or \code{"nu"},
@@ -114,7 +114,8 @@ rather than truncated. Lord et al. (2021) note the model's use for
 under-dispersed crash data (their exercise 3.3, data not printed).
 
 Errors: \code{y} not whole numbers from 0 or all 0; \code{x}, \code{z} not finite
-numeric columns, one row per count; \code{expo} not positive; \code{level}
+numeric columns, one row per count, or a column of either that is
+constant or a combination of the others; \code{expo} not positive; \code{level}
 outside (0, 1); a normalising sum needing more than 131072 terms; an
 information matrix that is not positive definite at the fit.
 }

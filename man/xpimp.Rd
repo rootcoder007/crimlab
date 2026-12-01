@@ -21,7 +21,8 @@ xpimp(
 }
 \arguments{
 \item{x}{The rows at which to predict: a numeric matrix, its column
-names those \code{f} sees, no missing values.}
+names those \code{f} sees, no missing values; for \code{print()}, a result
+of \code{xpimp()}.}
 
 \item{f}{The prediction function: a function of a numeric matrix
 returning one finite number per row, or the names of learners of
@@ -29,23 +30,26 @@ returning one finite number per row, or the names of learners of
 
 \item{y}{The outcome at the rows of \code{x}: one finite number per row.}
 
-\item{nrep}{The shuffles of each column: one whole number from 1.}
+\item{nrep}{The shuffles of each column: one whole number from 1
+(default 10).}
 
 \item{loss}{\code{"se"}, the squared error (the Brier score for a 0/1
 outcome), \code{"ae"}, the absolute error, or \code{"ce"}, the classification
-error at 1/2 (a 0/1 \code{y}).}
+error at 1/2 (a 0/1 \code{y}). Default \code{"se"}.}
 
 \item{ratio}{\code{FALSE} for the increase of the loss, the loss after
-shuffling less the loss before; \code{TRUE} for their ratio.}
+shuffling less the loss before; \code{TRUE} for their ratio (default \code{FALSE}).}
 
-\item{seed}{The seed of the shuffles: one number, at least 0.}
+\item{seed}{The seed of the shuffles: one number, at least 0 (default 1).}
 
 \item{lctl}{The settings of the learners named in \code{f}: a list named by
 arguments of \code{\link[=suplrn]{suplrn()}} (\code{fam}, \code{nfold}, \code{fold}, \code{disc}, \code{alpha},
-\code{nlam}, \code{nfin}, \code{ntree}, \code{mtry}, \code{seed}); empty for a function.}
+\code{nlam}, \code{nfin}, \code{ntree}, \code{mtry}, \code{seed}); empty for a function
+(default \code{list()}).}
 
-\item{by}{\code{NULL}, or a group for each row of \code{x} (labels, no missing
-values; \code{by = y} for the importance within each outcome class).}
+\item{by}{\code{NULL} (default; no groups), or a group for each row of \code{x}
+(labels, no missing values; \code{by = y} for the importance within each outcome
+class).}
 
 \item{...}{Not used by \code{print()}.}
 }

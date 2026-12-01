@@ -55,7 +55,8 @@ lagrprt(
 \arguments{
 \item{x}{Downwind distance(s) in metres.}
 
-\item{stab}{Pasquill stability class, one of \code{"A"} to \code{"F"}.}
+\item{stab}{Pasquill stability class, one of \code{"A"} to \code{"F"}.
+Default \code{"D"}.}
 
 \item{set}{\code{"rural"} (the default) or \code{"urban"}: which set of
 Briggs coefficients to use.}
@@ -103,7 +104,8 @@ row per x cell and one column per y cell.}
 
 \item{nsteps}{Whole number of time steps (0 returns the start).}
 
-\item{source}{Source grid (concentration per unit time), or \code{NULL}.}
+\item{source}{Source grid (concentration per unit time), or \code{NULL}
+(no source).}
 
 \item{maxwork}{The most cell updates (cells x steps x sub-steps; for
 \code{lagrprt()}, particles x steps) a run may take, 100 million by
@@ -135,7 +137,7 @@ count particles into a concentration grid.}
 \code{dt}, \code{substeps}, the axes \code{x} and \code{y}, \code{dx},
 \code{dy}, \code{units} and \code{title}. \code{lagrprt()}: a list of
 class \code{lagrprt} with \code{x}, \code{y} (final particle
-positions), \code{mean_x}, \code{meany}, \code{grid} (as given) and,
+positions), \code{meanx}, \code{meany}, \code{grid} (as given) and,
 with a grid, \code{concentration} (an \code{nx} by \code{ny} matrix of
 particle density per unit area, summing to the share of particles
 inside the grid divided by the cell area).
@@ -222,8 +224,8 @@ Neumann bound for upwind advection with forward-time centred-space
 diffusion); that sum is returned as \code{stabn} with \code{stable}. A
 call outside the bound is not run as given: each step is split into
 enough sub-steps of a smaller \code{dt} to satisfy it (reported as
-\code{substeps} and \code{dt}), with a warning, so the field is a
-solution over the same physical time rather than a numerical explosion.
+\code{substeps} and \code{dt}), with a warning, so the field still
+covers the physical time asked for and stays bounded.
 The separate \code{cfl} and \code{difn} are reported for reference; each
 below 1 is necessary, not sufficient.
 \code{lagrprt()}: the random walk
@@ -374,7 +376,7 @@ round(f$mass, 3)
 p <- lagrprt(2000, x0 = 0, y0 = 0, u = 1, v = 0, kx = 1, ky = 1,
              dt = 1, nsteps = 10, seed = 1,
              grid = c(-10, 30, -20, 20, 8, 8))
-c(p$mean_x, p$meany)
+c(p$meanx, p$meany)
 
 # inputs that cannot be right are refused
 try(pgsig(100, "G"))
@@ -387,7 +389,8 @@ contemporaneous relationship between air pollution and crime.
 Economists}, 7(3), 555-585. \doi{10.1086/707127}
 
 Herrnstadt, E., Heyes, A., Muehlegger, E. and Saberian, S. (2019). Air
-pollution as a cause of violent crime. Working paper. Published as
+pollution as a cause of violent crime. Working paper (data from Los
+Angeles). A different study by the same authors, with data from Chicago:
 Herrnstadt, E., Heyes, A., Muehlegger, E. and Saberian, S. (2021). Air
 pollution and criminal activity: microgeographic evidence from
 Chicago. \emph{American Economic Journal: Applied Economics}, 13(4),
@@ -395,7 +398,7 @@ Chicago. \emph{American Economic Journal: Applied Economics}, 13(4),
 
 Briggs, G. A. (1973). \emph{Diffusion Estimation for Small Emissions}.
 ATDL Contribution File No. 79. Oak Ridge, TN: Atmospheric Turbulence
-and Diffusion Laboratory.
+and Diffusion Laboratory. \doi{10.2172/5118833}
 
 Briggs, G. A. (1975). Plume rise predictions. In D. A. Haugen (ed.),
 \emph{Lectures on Air Pollution and Environmental Impact Analyses},

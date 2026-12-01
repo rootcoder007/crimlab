@@ -23,7 +23,8 @@ with \code{type} left out, the table of areas (rows) by types (columns): a
 numeric matrix, a 2-d table or a data frame of numeric columns, with
 counts from 0.}
 
-\item{type}{\code{NULL}, or the type of each event: labels, one per value of
+\item{type}{\code{NULL} (the default) when \code{area} is a table, or the type
+of each event: labels, one per value of
 \code{area}.}
 
 \item{w}{\code{NULL} (each row one event), or the count of each row of
@@ -40,7 +41,7 @@ positive numbers, matched to the areas as \code{ref} is to the types.}
 
 \item{ci}{\code{"delta"} (the default) or \code{"exact"}.}
 
-\item{level}{The confidence level of the intervals.}
+\item{level}{The confidence level of the intervals. Default \code{0.95}.}
 
 \item{x}{A \code{locqt} result.}
 
@@ -66,7 +67,7 @@ share a type takes of an area's events, over the share it takes in the
 reference, with an interval for each cell. A quotient above 1 says the
 area has more of the type than its total would lead one to expect; it
 says nothing of the area's volume or rate of crime (Brantingham and
-Brantingham 1998).
+Brantingham 1997).
 }
 \details{
 With \eqn{n_{ij}}{n_ij} the events of type \eqn{j} in area \eqn{i},
@@ -132,7 +133,8 @@ or \code{w} of another length; a count below 0 or not finite; no events;
 \code{ref} or \code{pop} not one positive number per type or area, or both given;
 \code{ci} not one of the two; \code{level} outside (0, 1).
 
-The plot is a heat map of the log quotients (areas down, types
+The plot is a heat map of the base-2 log quotients (areas
+down, types
 across), each cell labelled with its quotient, and returns what it
 drew.
 }
@@ -173,7 +175,7 @@ plot(q)
 par(op)
 }
 \references{
-Brantingham, P. L. and Brantingham, P. J. (1998). Mapping crime for
+Brantingham, P. L. and Brantingham, P. J. (1997). Mapping crime for
 analytic purposes: location quotients, counts and rates. In D.
 Weisburd and T. McEwen (eds), \emph{Crime Mapping and Crime Prevention},
 Crime Prevention Studies 8, 263-288. Criminal Justice Press, Monsey,

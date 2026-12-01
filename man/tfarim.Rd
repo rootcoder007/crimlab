@@ -20,30 +20,38 @@ tfarim(
 \arguments{
 \item{y}{The series, oldest first: finite numbers.}
 
-\item{x}{\code{NULL}, or the inputs: a numeric vector, matrix or data frame
-with a row per time (a step: \code{as.numeric(seq_along(y) >= t0)}).}
+\item{x}{\code{NULL} (default; no inputs: an ARIMA model of \code{y}), or the
+inputs: a numeric vector, matrix or data frame with a row per time (a
+step: \code{as.numeric(seq_along(y) >= t0)}). For \code{plot()}, a result of
+\code{tfarim()}.}
 
 \item{tf}{The orders of each input: \code{NULL} (all (0, 0, 0)), or a
 matrix (or one vector) with a row \code{c(r, s, b)} per input, whole
 numbers from 0.}
 
-\item{order}{The ARIMA orders \code{c(p, d, q)} of the noise.}
+\item{order}{The ARIMA orders \code{c(p, d, q)} of the noise
+(default \code{c(0, 0, 0)}).}
 
 \item{mean}{\code{TRUE} to fit \eqn{\mu}{mu} (default when \code{d} is 0).}
 
-\item{xnew}{\code{NULL}, or the inputs of the periods to forecast (a row
+\item{xnew}{\code{NULL} (default; no forecasts), or the inputs of the
+periods to forecast (a row
 per period; with no inputs, \code{matrix(0, h, 0)} for \code{h} periods).}
 
 \item{level}{The level of the forecast intervals: one number in (0,
-1).}
+1). Default 0.95.}
 
 \item{...}{Graphical parameters passed to \code{plot()}, for \code{plot.tfarim()}.}
 
-\item{main}{The title (default a description), for \code{plot.tfarim()}.}
+\item{main}{The title, for \code{plot.tfarim()}; \code{NULL} (default) gives
+\code{"Transfer-function model"}.}
 
-\item{col}{Colours: the series, the fit, then one per input effect.}
+\item{col}{Colours: the series, the fit, then one per input effect;
+\code{NULL} (default) takes them from \code{pal}.}
 
-\item{pal}{A palette name for the colours, for \code{plot.tfarim()}.}
+\item{pal}{A palette name for the colours, for \code{plot.tfarim()};
+\code{NULL} (default) takes the palette of the option \code{crimlab.plot}
+(\code{"grey"} when unset).}
 }
 \value{
 A list of class \code{tfarim}: \code{coef}, a data frame (\code{term}, \code{est},
@@ -64,7 +72,7 @@ input and forecasts when future inputs are given.
 \details{
 \code{plot()} draws the series with the fitted values and, below,
 the estimated effect path of each input (the dynamic response to an
-intervention); it returns the effect matrix.
+intervention); it returns the effect matrix invisibly.
 }
 \section{Setting and notation}{
 

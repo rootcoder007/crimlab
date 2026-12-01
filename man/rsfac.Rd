@@ -24,7 +24,7 @@ sum of its amounts), \code{max}, \code{second}, \code{rsf}, \code{rsfm} and \cod
 \description{
 For each vendor, payee or employee, the largest amount divided by the
 next largest: the relative size factor of Nigrini (2011). An amount
-many times the subset's usual size is an error of entry (a misplaced
+many times the subset's usual size can be an error of entry (a misplaced
 decimal point), a payment to the wrong account, or a fraud slipped in
 among honest ones; a vendor with one large invoice among small ones
 stands out here although its invoice is small beside the ledger's

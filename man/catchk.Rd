@@ -10,10 +10,10 @@ catchk(x, ref = NULL, nmin = 5)
 \item{x}{A vector, a data frame, or a list of vectors (each one a
 variable, named by its name or position).}
 
-\item{ref}{\code{NULL}, or the reference level the analysis intends: one
-level for every variable, or levels named by variable (a named vector
-or list). Matched exactly to the levels as text; a factor by its
-label.}
+\item{ref}{\code{NULL} (no stated reference: \code{want} and \code{state} are \code{NA}),
+or the reference level the analysis intends: one level for every
+variable, or levels named by variable (a named vector or list).
+Matched exactly to the levels as text; a factor by its label.}
 
 \item{nmin}{Levels counted fewer times (but at least once) are reported
 as low: one whole number from 1 (default 5).}

@@ -20,20 +20,22 @@ cxdml(
 \item{x}{A person-year table from \code{\link[=otpyr]{otpyr()}}, or what \code{\link[=otpyr]{otpyr()}} takes (a
 data frame of the release or a table key).}
 
-\item{by}{\code{"pool"} for the years together, \code{"year"} for each year.}
+\item{by}{\code{"pool"} (the default) for the years together, \code{"year"} for
+each year.}
 
 \item{yterm}{\code{TRUE} to adjust for the fiscal year in the pooled
-propensity and count models.}
+propensity and count models. Default \code{TRUE}.}
 
-\item{lrn}{The learner of \code{\link[=dmlx]{dmlx()}}, for both nuisances.}
+\item{lrn}{The learner of \code{\link[=dmlx]{dmlx()}}, for both nuisances. Default \code{"forest"}.}
 
-\item{ntree}{The trees of a forest.}
+\item{ntree}{The trees of a forest. Default \code{500}.}
 
-\item{nfold}{The folds of the cross-fitting: a whole number from 2.}
+\item{nfold}{The folds of the cross-fitting: a whole number from 2.
+Default \code{3}.}
 
-\item{trim}{Propensities are kept within \code{trim} of 0 and 1.}
+\item{trim}{Propensities are kept within \code{trim} of 0 and 1. Default \code{0.01}.}
 
-\item{seed}{The seed of the folds and of the learners.}
+\item{seed}{The seed of the folds and of the learners. Default \code{1}.}
 
 \item{...}{Passed to \code{\link[=otpyr]{otpyr()}} when \code{x} is not a person-year table.}
 }
@@ -50,7 +52,8 @@ learner of \code{\link[=dmlx]{dmlx()}}) for the outcome regressions and the prop
 covariates gender, age group, regional cluster and (pooled, with
 \code{yterm}) fiscal year. Both the average effect (ATE) and the effect on
 the treated (ATTE) are given, from one set of cross-fitted nuisances.
-The same refusals as \code{\link[=cxvol]{cxvol()}} apply.
+The same refusals as \code{\link[=cxvol]{cxvol()}} apply, and a sample with fewer
+person-years than \code{nfold} in either group is refused.
 }
 \details{
 With \eqn{\hat g_d(X)}{g_d(X)} the cross-fitted outcome regressions for

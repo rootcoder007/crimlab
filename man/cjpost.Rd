@@ -19,14 +19,16 @@ for the methods, a \code{cjpost} result.}
 \item{n}{The trials (\code{"binom"}, a whole number from 0) or the exposure
 (\code{"pois"}, a number from 0).}
 
-\item{fam}{\code{"binom"} (beta prior) or \code{"pois"} (gamma prior).}
+\item{fam}{\code{"binom"} (beta prior, the default) or \code{"pois"} (gamma
+prior).}
 
 \item{a, b}{The prior parameters \eqn{\alpha, \beta}{alpha, beta}:
-positive numbers (for \code{"pois"} \code{b} is the rate).}
+positive numbers (for \code{"pois"} \code{b} is the rate). Defaults \code{a = 1}, \code{b = 1}.}
 
-\item{level}{The level of the credible interval.}
+\item{level}{The level of the credible interval. Default \code{0.95}.}
 
-\item{thr}{\code{NULL}, or thresholds \eqn{\theta_0}{theta0} for \code{pthr}.}
+\item{thr}{\code{NULL} (no \code{thr} table), or thresholds
+\eqn{\theta_0}{theta0} for \code{pthr}.}
 
 \item{...}{Further graphical arguments.}
 
@@ -51,7 +53,7 @@ the posterior: mean, variance, median, an equal-tailed credible
 interval, the posterior probability above a threshold, the weight of
 the prior in the posterior mean, and the prior predictive probability of
 a count at least as large as the one observed (the computation of Banks
-and Tackett 2021, sec. 3.2.2, for a nurse with many deaths on his
+and Tackett 2020, sec. 3.2.2, for a nurse with many deaths on his
 shifts).
 }
 \section{Setting and notation}{
@@ -105,7 +107,7 @@ n}\right)^k}{P(X = k) = Gamma(alpha + k) / (k! Gamma(alpha)) (beta /
 (equation of sec. 3.2.2 at \eqn{n = 1}), computed as one minus the
 distribution function at \eqn{x - 1}. It asks how surprising the count
 is for a unit whose rate is drawn from the prior; it is not a posterior
-quantity (Banks and Tackett 2021 call it a hybrid).
+quantity (Banks and Tackett 2020 call it a hybrid).
 }
 
 \section{Algorithm and assumptions}{
@@ -127,11 +129,11 @@ plot(cjpost(3, 50, a = 0.5, b = 0.5))
 par(op)
 }
 \references{
-Banks, D. and Tackett, M. (2021). Bayesian methods and forensic
+Banks, D. and Tackett, M. (2020). Bayesian methods and forensic
 inference. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
 (eds.), \emph{Handbook of Forensic Statistics}, chapter 3, sections 3.2.1
 and 3.2.2, Figures 3.1 and 3.2. Chapman and Hall/CRC, Boca Raton.
-ISBN 978-1-138-29540-7.
+ISBN 978-1-138-29540-7. \doi{10.1201/9780367527709-3}
 
 Gelman, A., Carlin, J. B., Stern, H. S., Dunson, D. B., Vehtari, A.
 and Rubin, D. B. (2013). \emph{Bayesian Data Analysis}, 3rd ed., chapter 2.

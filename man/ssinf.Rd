@@ -24,17 +24,18 @@ values. For \code{print()}, an \code{ssinf} object.}
 \item{y}{The response: one number per row of \code{x}.}
 
 \item{frac}{The share of the rows that selects: from 0 to 1, leaving at
-least 3 rows on each side.}
+least 3 rows on each side (default 0.5).}
 
-\item{crit}{\code{"aic"} or \code{"bic"}.}
+\item{crit}{\code{"aic"} or \code{"bic"} (default \code{"aic"}).}
 
-\item{maxp}{\code{NULL}, or the most predictors to choose: one whole number
-from 0.}
+\item{maxp}{\code{NULL} (the default: \eqn{\min(p, n_A - 2, n_B - 2)}{min(p,
+n_A - 2, n_B - 2)}), or the most predictors to choose: one whole
+number from 0, capped at that bound.}
 
-\item{level}{The level of the intervals, between 0 and 1.}
+\item{level}{The level of the intervals, between 0 and 1 (default 0.95).}
 
 \item{seed}{The seed of the split: one whole number from 0 to
-2147483647.}
+2147483647 (default 1).}
 
 \item{...}{Not used.}
 }

@@ -28,7 +28,7 @@ columns, as \code{x}.}
 source.}
 
 \item{lonlat}{\code{TRUE} when the receptors and sources are longitude and
-latitude in degrees.}
+latitude in degrees (default \code{FALSE}).}
 }
 \value{
 A data frame with one row per receptor: \code{count}, \code{wsum} and

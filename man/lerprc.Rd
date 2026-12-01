@@ -13,7 +13,7 @@ diagonal).}
 
 \item{rho}{The spatial parameter: one number from 0 to 1.}
 
-\item{tau}{The precision: one positive number.}
+\item{tau}{The precision: one positive number (default 1).}
 }
 \value{
 The \verb{n x n} precision matrix.

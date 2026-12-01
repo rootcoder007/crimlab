@@ -56,32 +56,37 @@ def cartr(x: Any, y: Any, w: Any = None, prior: Any = None, loss: Any = None,
         class 2 five times as costly as a false one (Berk 2019, sec. 5.3). Classes
         only.
     crit
-        The impurity of the splits for classes: ``"gini"`` or ``"entropy"``.
+        The impurity of the splits for classes: ``"gini"`` or ``"entropy"``. Default
+        ``"gini"``.
     minsplit
-        A node with fewer rows is not split: one whole number, at least 1.
+        A node with fewer rows is not split: one whole number, at least 1. Default
+        ``20``.
     minbkt
-        The fewest rows of a child: one whole number, at least 1.
+        The fewest rows of a child: one whole number, at least 1. Default
+        ``round(minsplit/3)``.
     maxdepth
         The most splits between the root and a leaf: one whole number from 0 to 30.
+        Default ``30``.
     cp
         The complexity below which a split is not kept, as a share of the risk of the
-        root: one number, at least 0.
+        root: one number, at least 0. Default ``0.01``.
     maxcat
         With more than two classes, the most levels of a categorical column for which
-        every division into two sets is tried: one whole number from 2 to 15.
+        every division into two sets is tried: one whole number from 2 to 15. Default
+        ``10``.
     fold
         ``NULL`` for no cross-validation; one whole number, at least 2, to deal the
         rows of positive weight into that many folds from ``seed`` (as ``suplrn()``
         deals its folds); or the fold of each row, whole numbers from 1.
     rule
-        With ``fold``, the subtree kept: ``"min"`` or ``"1se"``.
+        With ``fold``, the subtree kept: ``"min"`` or ``"1se"``. Default ``"min"``.
     newx
         The rows to forecast in ``pred``: ``NULL`` for the rows of ``x``, or a numeric
         matrix with the columns of ``x`` (a data frame when some of them are
         categories).
     seed
         The seed of the folds: one whole number from 0 to 4294967295. The same seed and
-        data give the same folds on every platform.
+        data give the same folds on every platform. Default ``1``.
 
     Returns
     -------
@@ -248,10 +253,10 @@ def cartr(x: Any, y: Any, w: Any = None, prior: Any = None, loss: Any = None,
 
     **What is not done**
 
-    Missing values are refused: there are no surrogate splits, so rows with a missing
+    With ``sur = 0`` (the default) missing values are refused: rows with a missing
     predictor must be dropped, imputed (see ``mipmm()``) or given an indicator column
-    before the call. No splits on linear combinations of columns, no Poisson or
-    survival trees.
+    before the call, or ``sur`` set above 0. No splits on linear combinations of
+    columns, no Poisson or survival trees.
 
     **Relation to rpart**
 
@@ -345,30 +350,31 @@ def rfcls(x: Any, y: Any, w: Any = None, nbag: Any = None, repl: Any = True, ntr
         the classes or named by them.
     repl
         ``TRUE`` to draw with replacement, ``FALSE`` without (a stratum then needs as
-        many rows as are drawn from it).
+        many rows as are drawn from it). Default ``TRUE``.
     ntree
-        The number of trees: one whole number, at least 1.
+        The number of trees: one whole number, at least 1. Default ``500``.
     mtry
         The columns tried at each split: ``NULL`` for the whole part of
         :math:`\sqrt{p}`, :math:`p` the number of columns, or one whole number from 1
         to :math:`p`.
     minnode
         A node with at most this many bagged rows is not split: one whole number, at
-        least 1.
+        least 1. Default ``1``.
     maxcat
         With more than two classes, the most levels of a categorical column for which
         every division into two sets is tried (see ``cartr()``): one whole number from
-        2 to 15.
+        2 to 15. Default ``10``.
     imp
-        ``TRUE`` to compute the importance of each column.
+        ``TRUE`` to compute the importance of each column. Default ``FALSE``.
     keep
-        ``TRUE`` to keep the forest in the result, for ``predict()``.
+        ``TRUE`` to keep the forest in the result, for ``predict()``. Default
+        ``FALSE``.
     newx
-        ``NULL``, or rows to forecast now: a numeric matrix with the columns of ``x``
-        (a data frame when some are categories).
+        ``NULL`` (the default) for no forecasts, or rows to forecast now: a numeric
+        matrix with the columns of ``x`` (a data frame when some are categories).
     seed
         The seed of the draws: one whole number from 0 to 4294967295. The same seed and
-        data give the same forest on every platform.
+        data give the same forest on every platform. Default ``1``.
 
     Returns
     -------
@@ -609,35 +615,40 @@ def sgbst(x: Any, y: Any, fam: Any = "binomial", alpha: Any = 0.5, w: Any = None
         ``"link"`` forecasts are then matrices of the :math:`F_k`, ``"response"`` of
         the probabilities, ``"class"`` the largest; its kept model holds the :math:`K`
         tree sequences one after another, for ``lrprd()``); or ``"adam1"``, discrete
-        AdaBoost.M1 (see its section).
+        AdaBoost.M1 (see its section). Default ``"binomial"``.
     alpha
-        For ``"quantile"``, the quantile: one number strictly between 0 and 1.
+        For ``"quantile"``, the quantile: one number strictly between 0 and 1. Default
+        ``0.5``.
     w
         Case weights: ``NULL`` for 1, or one number per row, none negative, at least
         two positive.
     ntree
         The number of trees :math:`M`, or with ``fold`` the most: one whole number, at
-        least 1.
+        least 1. Default ``100``.
     shr
         The shrinkage :math:`\nu`: one positive number, or with ``fold`` several to
-        choose from.
+        choose from. Default ``0.1``.
     nsplit
         The splits of each tree (``interaction.depth`` of 'gbm'; 1 for stumps): one
-        whole number from 1 to 30, or with ``fold`` several to choose from.
+        whole number from 1 to 30, or with ``fold`` several to choose from. Default
+        ``1``.
     bag
         The share of the rows of positive weight drawn for each tree: one number in (0,
-        1].
+        1]. Default ``0.5``.
     minnode
-        The fewest rows of the bag in a child: one whole number, at least 1.
+        The fewest rows of the bag in a child: one whole number, at least 1. Default
+        ``10``.
     fold
-        ``NULL``; one whole number :math:`K \ge 2` to deal the rows of positive weight
-        into :math:`K` folds from ``seed``; or the fold of each row (whole numbers from
-        1).
+        ``NULL`` (the default) for no cross-validation: one ``shr`` and one ``nsplit``,
+        ``ntree`` trees; one whole number :math:`K \ge 2` to deal the rows of positive
+        weight into :math:`K` folds from ``seed``; or the fold of each row (whole
+        numbers from 1).
     newx
         The rows to forecast in ``pred``: ``NULL`` for the rows of ``x``, or a matrix
         or data frame with the columns of ``x``.
     seed
-        The seed of the bags and folds: one whole number from 0 to 4294967295.
+        The seed of the bags and folds: one whole number from 0 to 4294967295. Default
+        ``1``.
 
     Returns
     -------
@@ -879,7 +890,7 @@ def svmfit(x: Any, y: Any, cost: Any = 1, gamma: Any = None, cw: Any = None, w: 
         The class of each row, two classes: a factor (its levels in order), or text,
         logical or numeric values (sorted).
     cost
-        The bound :math:`C`: one positive number.
+        The bound :math:`C`: one positive number. Default ``1``.
     gamma
         The kernel's :math:`\gamma`: ``NULL`` for :math:`1/p`, or one positive number.
     cw
@@ -889,9 +900,9 @@ def svmfit(x: Any, y: Any, cost: Any = 1, gamma: Any = None, cw: Any = None, w: 
         ``NULL``, or one weight per row, none negative, multiplying the bound of the
         row; rows of weight 0 are left out.
     eps
-        The stopping tolerance: one positive number.
+        The stopping tolerance: one positive number. Default ``0.001``.
     maxit
-        The most iterations: one whole number.
+        The most iterations: one whole number. Default ``1e6``.
     newx
         The rows to forecast in ``pred``: ``NULL`` for the rows of ``x``, or a matrix
         with the columns of ``x``.
@@ -1037,28 +1048,32 @@ def mlpfit(x: Any, y: Any, size: Any = 2, fam: Any = "gaussian", decay: Any = 0,
         The outcome: numbers for ``"gaussian"``; two classes for ``"binomial"`` (a
         factor, its second level the class 1; or values, sorted).
     size
-        The hidden units :math:`h`: one whole number from 1 to 1000.
+        The hidden units :math:`h`: one whole number from 1 to 1000. Default ``2``.
     fam
-        ``"gaussian"`` or ``"binomial"``.
+        ``"gaussian"`` or ``"binomial"``. Default ``"gaussian"``.
     decay
-        The decay :math:`\lambda \ge 0`.
+        The decay :math:`\lambda \ge 0`. Default ``0``.
     w
         ``NULL`` for 1, or one weight per row, none negative.
     wts
-        ``NULL``, or the :math:`h(p + 2) + 1` starting weights.
+        ``NULL`` (the default) for uniform starting weights drawn with ``rang`` and
+        ``seed``, or the :math:`h(p + 2) + 1` starting weights.
     rang
-        The half-width of the uniform starting weights.
+        The half-width of the uniform starting weights. Default ``0.7``.
     maxit
-        The most iterations of BFGS: one whole number (0: none).
+        The most iterations of BFGS: one whole number (0: none). Default ``100``.
     abstol
-        The stopping tolerances, as in ``optim()``.
+        The stopping tolerances, as in ``optim()``. Defaults ``abstol = 1e-04``,
+        ``reltol = 1e-08``.
     reltol
-        The stopping tolerances, as in ``optim()``.
+        The stopping tolerances, as in ``optim()``. Defaults ``abstol = 1e-04``,
+        ``reltol = 1e-08``.
     newx
         The rows to forecast in ``pred``: ``NULL`` for the rows of ``x``, or a matrix
         with the columns of ``x``.
     seed
         The seed of the starting weights: one whole number from 0 to 4294967295.
+        Default ``1``.
 
     Returns
     -------
@@ -1141,7 +1156,8 @@ def mlpfit(x: Any, y: Any, size: Any = 2, fam: Any = "gaussian", decay: Any = 0,
     **References**
 
     Ripley, B. D. (1996). *Pattern Recognition and Neural Networks*. Cambridge
-    University Press, Cambridge.
+    University Press, Cambridge. `https://doi.org/10.1017/cbo9780511812651
+    <https://doi.org/10.1017/cbo9780511812651>`__
 
     Venables, W. N. and Ripley, B. D. (2002). *Modern Applied Statistics with S*, 4th
     ed. Springer, New York. `https://doi.org/10.1007/978-0-387-21706-2
@@ -1191,41 +1207,41 @@ def bartfx(x: Any, y: Any, fam: Any = "gaussian", w: Any = None, ntree: Any = 20
         its second level the class 1; or values, sorted) or two or more classes
         (``"multinom"``, levels in the order of a factor's levels, else sorted).
     fam
-        ``"gaussian"`` or ``"binomial"``.
+        ``"gaussian"`` or ``"binomial"``. Default ``"gaussian"``.
     w
         ``NULL`` for 1, or one weight per row, none negative.
     ntree
-        The trees :math:`m`.
+        The trees :math:`m`. Default ``200``.
     ndpost
-        The iterations kept and dropped first.
+        The iterations kept and dropped first. Defaults ``ndpost = 1000``, ``nskip = 100``.
     nskip
-        The iterations kept and dropped first.
+        The iterations kept and dropped first. Defaults ``ndpost = 1000``, ``nskip = 100``.
     base
         The split probability :math:`base (1 + d)^{-power}`: ``base`` strictly between 0
-        and 1, ``power`` at least 0.
+        and 1, ``power`` at least 0. Defaults ``base = 0.95``, ``power = 2``.
     power
         The split probability :math:`base (1 + d)^{-power}`: ``base`` strictly between 0
-        and 1, ``power`` at least 0.
+        and 1, ``power`` at least 0. Defaults ``base = 0.95``, ``power = 2``.
     k
-        The prior scale of the leaf values: one positive number.
+        The prior scale of the leaf values: one positive number. Default ``2``.
     nu
         The prior of :math:`\sigma^2`: degrees of freedom and the quantile at
-        ``sigest`` (numeric outcome only).
+        ``sigest`` (numeric outcome only). Defaults ``nu = 3``, ``q = 0.9``.
     q
         The prior of :math:`\sigma^2`: degrees of freedom and the quantile at
-        ``sigest`` (numeric outcome only).
+        ``sigest`` (numeric outcome only). Defaults ``nu = 3``, ``q = 0.9``.
     sigest
-        :math:`\hat\sigma`: ``NULL`` for the standard deviation of ``y``, or one
-        positive number.
+        :math:`\hat\sigma`: ``NULL`` (the default) for the standard deviation of ``y``,
+        or one positive number (numeric outcome only; ignored for classes).
     numcut
-        The most cut points of a column.
+        The most cut points of a column. Default ``100``.
     level
-        The probability of the intervals.
+        The probability of the intervals. Default ``0.95``.
     newx
-        ``NULL``, or rows to forecast: a matrix with the columns of ``x``, for
-        ``bartfx()``.
+        ``NULL`` (the default) for no forecasts, or rows to forecast: a matrix with the
+        columns of ``x``, for ``bartfx()``.
     seed
-        The seed of the chain: one whole number from 0 to 4294967295.
+        The seed of the chain: one whole number from 0 to 4294967295. Default ``1``.
 
     Returns
     -------
@@ -1358,7 +1374,7 @@ def bartfx(x: Any, y: Any, fam: Any = "gaussian", w: Any = None, ntree: Any = 20
     (``predict()`` reruns the chain), no variable selection prior, no missing values,
     numeric columns only. The defaults are those of Chipman et al. (2010) except
     ``sigest``, whose default in 'BART' and 'dbarts' is the residual standard deviation
-    of a linear regression; no BART package was installed to compare with.
+    of a linear regression; the results have not been compared with those packages.
 
     **References**
 

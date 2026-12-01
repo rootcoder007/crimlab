@@ -40,7 +40,7 @@ hours (-6 for Central Standard Time, -5 during daylight saving),
 one or one per stop; or, in R, one Olson name such as
 \code{"America/Chicago"}, from which the offset of each stop is taken
 with its daylight saving (the command line and Python take offsets
-only).}
+only). Default 0.}
 
 \item{ref}{\code{NULL} (the first group in sorted order) or the label of
 the reference group.}
@@ -48,24 +48,26 @@ the reference group.}
 \item{win}{\code{"evening"} (the default) or \code{"morning"}.}
 
 \item{zen}{The zenith distance of the sun that ends twilight, in
-degrees: above 90.833 and at most 108; 96 is civil twilight.}
+degrees: above 90.833 and at most 108; 96 is civil twilight (default 96).}
 
 \item{drop}{\code{TRUE} (the default) leaves out the stops in twilight;
 \code{FALSE} counts them as daylight.}
 
-\item{k}{The knots of the spline in clock time: 3 to 7.}
+\item{k}{The knots of the spline in clock time: 3 to 7 (default 5).}
 
-\item{dow}{\code{TRUE} adds the day of the week to the regression.}
+\item{dow}{\code{TRUE} adds the day of the week to the regression
+(default \code{FALSE}).}
 
-\item{by}{\code{NULL}, or a stratum of each stop (a precinct): labels.}
+\item{by}{\code{NULL} (default; no strata), or a stratum of each stop (a
+precinct): labels.}
 
-\item{x}{\code{NULL}, or further covariates: a numeric vector, matrix or
-data frame with a row per stop and no missing value.}
+\item{x}{\code{NULL} (default; none), or further covariates: a numeric vector,
+matrix or data frame with a row per stop and no missing value.}
 
 \item{clus}{\code{NULL} (the model's standard errors), or the cluster of
 each stop for cluster-robust ones: labels.}
 
-\item{level}{The confidence level of the intervals.}
+\item{level}{The confidence level of the intervals. Default \code{0.95}.}
 }
 \value{
 A list of class \code{vodprp}: \code{win}, a named vector (\code{lo} and
@@ -289,7 +291,7 @@ American Statistical Association}, 101(475), 878-887.
 
 Ridgeway, G. (2009). \emph{Cincinnati Police Department Traffic Stops:
 Applying RAND's Framework to Analyze Racial Disparities}. RAND
-Corporation, Santa Monica, CA.
+Corporation, Santa Monica, CA. \doi{10.7249/mg914}
 
 Pierson, E., Simoiu, C., Overgoor, J., Corbett-Davies, S., Jenson,
 D., Shoemaker, A., Ramachandran, V., Barghouty, P., Phillips, C.,

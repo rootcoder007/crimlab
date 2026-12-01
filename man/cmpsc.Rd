@@ -12,15 +12,16 @@ cmpsc(a, b, len = 50, npeaks = c(5, 3, 1), tx = 25, full = FALSE)
 \item{b}{The reference signature, the same way.}
 
 \item{len}{The length of a basis segment in points: one whole number
-from 2, at most the points of \code{a} from its first value to its last.}
+from 2, at most the points of \code{a} from its first value to its last.
+Default \code{50}.}
 
 \item{npeaks}{The number of peaks at each segment length: one to eight
 whole numbers from 1 (\code{c(5, 3, 1)}, Chen et al.'s choice).}
 
-\item{tx}{The tolerance in points: one whole number from 0.}
+\item{tx}{The tolerance in points: one whole number from 0. Default \code{25}.}
 
 \item{full}{\code{FALSE} for the overlaps of cmpsR; \code{TRUE} for lags that keep
-a widened segment wholly inside \code{b}.}
+a widened segment wholly inside \code{b}. Default \code{FALSE}.}
 }
 \value{
 An object of class \code{cmpsc}, a list: \code{score}, the number of
@@ -126,7 +127,7 @@ last; \code{npeaks} not one to eight whole numbers from 1; \code{tx} not a whole
 number from 0; \code{full} not \code{TRUE} or \code{FALSE}; with \code{full = FALSE}, \code{b}
 shorter than a widened segment.
 
-VanderPlas et al. (2021, ch. 16, sec. 16.5) describe the signature-based
+VanderPlas et al. (2020, ch. 16, sec. 16.5) describe the signature-based
 comparison of the land engraved areas of bullets, the setting of this score.
 }
 
@@ -152,10 +153,10 @@ bullet land impressions. \emph{The Annals of Applied Statistics}, 11(4),
 2332-2356. \doi{10.1214/17-AOAS1080}
 
 VanderPlas, S., Carriquiry, A., Hofmann, H., Hamby, J. and Tai, X. H.
-(2021). An introduction to firearms examination for researchers in
+(2020). An introduction to firearms examination for researchers in
 statistics. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.),
 \emph{Handbook of Forensic Statistics}, chapter 16. Chapman and Hall/CRC, Boca
-Raton.
+Raton. \doi{10.1201/9780367527709-16}
 }
 \seealso{
 \code{\link[=chmb]{chmb()}} for raw tool-mark profiles.

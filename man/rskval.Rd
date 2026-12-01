@@ -2,6 +2,8 @@
 % Please edit documentation in R/rskval.R
 \name{rskval}
 \alias{rskval}
+\alias{print.rskval}
+\alias{plot.rskval}
 \title{Validation of a risk score: discrimination, Brier score, calibration}
 \usage{
 rskval(
@@ -22,6 +24,10 @@ rskval(
   alt = NULL,
   level = 0.95
 )
+
+\method{print}{rskval}(x, ...)
+
+\method{plot}{rskval}(x, ..., main = NULL, col = NULL, pal = NULL)
 }
 \arguments{
 \item{score}{The score of each case: finite numbers, none missing;
@@ -38,7 +44,7 @@ numbers.}
 \item{score2}{\code{NULL} or a second score of the same cases, compared
 with \code{score} by the paired test.}
 
-\item{bins}{The number of bins: one whole number from 2.}
+\item{bins}{The number of bins: one whole number from 2 (default 10).}
 
 \item{cut}{\code{NULL} or the cuts at which to classify: finite numbers.}
 
@@ -46,7 +52,7 @@ with \code{score} by the paired test.}
 finite numbers.}
 
 \item{cost}{The cost of a missed outcome relative to a false alarm:
-one positive number.}
+one positive number (default 1).}
 
 \item{time, event, at}{\code{NULL}, or the time of each case (finite
 numbers from 0), whether it ended in the event (1 or \code{TRUE}) or was
@@ -67,7 +73,19 @@ finite numbers, one per case. Its mean is given by bin of the score
 and group (\code{alt}, \code{altdif}): the label-choice audit below.}
 
 \item{level}{The confidence level of the intervals: one number
-strictly between 0 and 1.}
+strictly between 0 and 1. Default \code{0.95}.}
+
+\item{x}{A result of \code{\link[=rskval]{rskval()}}.}
+
+\item{...}{Not used by \code{print()}; passed to \code{\link[graphics:plot]{graphics::plot()}} by
+\code{plot()}.}
+
+\item{main}{\code{NULL} (a default title) or one string.}
+
+\item{col}{\code{NULL} (the palette) or colours, one per group drawn.}
+
+\item{pal}{\code{NULL} (the session palette, see \code{\link[=plotopt]{plotopt()}}) or a palette
+name for \code{\link[=blpal]{blpal()}}.}
 }
 \value{
 An object of class \code{rskval}, a list of data frames with the
@@ -114,6 +132,14 @@ The outcome is given as 0/1, or as a time and an event indicator with
 a horizon. Report the table at the cut in use as well as the area:
 discrimination alone does not show the costs of the two kinds of
 error (Berk 2019, sec. 5.4).
+}
+\details{
+\code{print()} gives the areas under the curve, their differences,
+the risk bands, the Brier score and the calibration. \code{plot()} draws
+the observed rate in each bin of the score against its mean
+prediction, with its interval, one line per group (the groups only
+when there are several), the diagonal for probabilities; it returns
+the rows drawn invisibly.
 }
 \section{Setting and notation}{
 
@@ -494,6 +520,7 @@ fiducial limits illustrated in the case of the binomial.
 Graf, E., Schmoor, C., Sauerbrei, W. and Schumacher, M. (1999).
 Assessment and comparison of prognostic classification schemes for
 survival data. \emph{Statistics in Medicine}, 18(17-18), 2529-2545.
+\doi{10.1002/(sici)1097-0258(19990915/30)18:17/18<2529::aid-sim274>3.0.co;2-5}
 
 Obermeyer, Z., Powers, B., Vogeli, C. and Mullainathan, S. (2019).
 Dissecting racial bias in an algorithm used to manage the health of
@@ -507,7 +534,7 @@ Cambridge, MA.
 Uno, H., Cai, T., Tian, L. and Wei, L. J. (2007). Evaluating
 prediction rules for t-year survivors with censored regression
 models. \emph{Journal of the American Statistical Association},
-102(478), 527-537.
+102(478), 527-537. \doi{10.1198/016214507000000149}
 
 Steyerberg, E. W., Vickers, A. J., Cook, N. R., Gerds, T., Gonen,
 M., Obuchowski, N., Pencina, M. J. and Kattan, M. W. (2010).

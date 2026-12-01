@@ -19,17 +19,19 @@ evfilt(
 
 \item{w}{The neighbours, as in \code{\link[=lerprc]{lerprc()}}, for as many areas as \code{v}.}
 
-\item{x}{\code{NULL}, or covariates: a numeric matrix (or vector) with one
-row per area. An intercept is added, so a column that does not vary
-is refused.}
+\item{x}{\code{NULL} (the default) for an intercept only, or covariates: a
+numeric matrix (or vector) with one row per area. An intercept is
+added, so a column that does not vary is refused.}
 
-\item{method}{\code{"moran"}, \code{"aic"}, \code{"press"} or \code{"r2"}.}
+\item{method}{\code{"moran"}, \code{"aic"}, \code{"press"} or \code{"r2"} (default \code{"moran"}).}
 
-\item{cand}{\code{"positive"}, \code{"negative"} or \code{"all"}.}
+\item{cand}{\code{"positive"}, \code{"negative"} or \code{"all"} (default \code{"positive"}).}
 
-\item{tol}{The stopping tolerance: one positive number.}
+\item{tol}{The stopping tolerance of \code{"moran"} and \code{"r2"}: one positive
+number (default 0.1). \code{"aic"} and \code{"press"} do not use it.}
 
-\item{maxv}{\code{NULL}, or the largest number of vectors.}
+\item{maxv}{\code{NULL} (the default) for no limit other than the two
+residual degrees of freedom kept, or the largest number of vectors.}
 }
 \value{
 A list of class \code{evfilt}: \code{sel} (the selected eigenvectors in

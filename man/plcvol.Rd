@@ -14,8 +14,8 @@ numbers), compared as text.}
 \item{id}{The person-year of each record: one label, or a list of labels
 (person and year) combined.}
 
-\item{ord}{\code{"region"} or \code{"given"}, the order of the records within a
-person-year.}
+\item{ord}{\code{"region"} (the default) or \code{"given"}, the order of the
+records within a person-year.}
 }
 \value{
 A data frame of class \code{plcvol}, one row per person-year in the

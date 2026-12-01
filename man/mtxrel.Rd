@@ -22,15 +22,16 @@ mtxrel(
 \item{dil}{Whether water dilutes each matrix: \code{TRUE} or \code{FALSE}, one per
 matrix.}
 
-\item{days}{The days the body was submerged: one number from 0.}
+\item{days}{The days the body was submerged: one number from 0 (default 0).}
 
-\item{stage}{The decomposition stage (0 fresh): one number from 0.}
+\item{stage}{The decomposition stage (0 fresh): one number from 0
+(default 0).}
 
 \item{dmax, smax}{The days and the stage at which the loss reaches its
-rate's full scale: positive numbers.}
+rate's full scale: positive numbers (defaults 30 and 10).}
 
 \item{dcap, scap}{The largest losses to dilution and to decomposition:
-numbers from 0 to 1.}
+numbers from 0 to 1 (defaults 0.8 and 0.6).}
 }
 \value{
 A data frame with one row per matrix, the most reliable first:

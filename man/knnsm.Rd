@@ -17,13 +17,15 @@ knnsm(x, y, k = NULL, span = 0.25, newx = NULL)
 
 \item{y}{The response: one number per row of \code{x}.}
 
-\item{k}{\code{NULL}, or the number of neighbours: one whole number from 1
+\item{k}{\code{NULL} (the default) to set it from \code{span}, or the number of
+neighbours: one whole number from 1
 to \eqn{n}.}
 
 \item{span}{Used when \code{k} is \code{NULL}: the share of the rows in each
-neighbourhood, from 0 to 1.}
+neighbourhood, from 0 to 1. Default \code{0.25}.}
 
-\item{newx}{\code{NULL}, or points at which to smooth: a vector (one
+\item{newx}{\code{NULL} (the default) for no predictions, or points at
+which to smooth: a vector (one
 predictor) or a matrix with the columns of \code{x}.}
 
 \item{...}{Not used.}

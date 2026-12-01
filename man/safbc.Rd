@@ -11,13 +11,17 @@ safbc(ben, cost, i = NULL, y = NULL, red = NULL, proj = NULL)
 
 \item{cost}{Present cost of each project: positive numbers.}
 
-\item{i}{\code{NULL}, or the discount rate (0.04 for 4 per cent).}
+\item{i}{\code{NULL} (the default: \code{ben} is already a present value), or the
+discount rate (0.04 for 4 per cent).}
 
-\item{y}{The service life in years (with \code{i}).}
+\item{y}{The service life in years: one positive number, needed with
+\code{i} and not read without it (default \code{NULL}).}
 
-\item{red}{\code{NULL}, or the collisions each project avoids.}
+\item{red}{\code{NULL} (the default; \code{ceff} is then \code{NA}), or the collisions
+each project avoids: positive numbers.}
 
-\item{proj}{\code{NULL}, or project names.}
+\item{proj}{\code{NULL} (the default: the projects are numbered \code{"1"},
+\code{"2"}, ...), or project names.}
 }
 \value{
 A data frame of class \code{safbc} with one row per project:

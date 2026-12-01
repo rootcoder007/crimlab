@@ -2,6 +2,7 @@
 % Please edit documentation in R/cfair.R
 \name{cfair}
 \alias{cfair}
+\alias{print.cfair}
 \title{Counterfactual fairness of a score under a linear causal model}
 \usage{
 cfair(
@@ -18,6 +19,8 @@ cfair(
   level = 0.95,
   narm = FALSE
 )
+
+\method{print}{cfair}(x, digits = 4, ...)
 }
 \arguments{
 \item{data}{A data frame with the group, the modelled variables and
@@ -39,11 +42,20 @@ target level.}
 \item{paths}{\code{NULL} (every path), or the names (modelled variables and
 possibly \code{a}) whose paths carry the change.}
 
-\item{link}{For coefficients \code{f}: \code{"identity"} or \code{"logit"}.}
+\item{link}{For coefficients \code{f}: \code{"identity"} (the default) or
+\code{"logit"}.}
 
-\item{tol}{The size of a difference counted in \code{share}.}
+\item{tol}{The size of a difference counted in \code{share}. Default \code{0.01}.}
 
-\item{nboot, seed, level, narm}{As in \code{\link[=gelbd]{gelbd()}}.}
+\item{nboot, seed, level, narm}{As in \code{\link[=gelbd]{gelbd()}}.
+Defaults \code{nboot = 0}, \code{level = 0.95}, \code{narm = FALSE}.}
+
+\item{x}{A result of \code{\link[=cfair]{cfair()}}.}
+
+\item{digits}{The significant digits of the summary table printed:
+default \code{4}.}
+
+\item{...}{Not used.}
 }
 \value{
 An object of class \code{cfair}, a list: \code{rows}, one row per input
@@ -111,8 +123,8 @@ counterfactual of Chiappa (2019) for a linear model.
 \eqn{\alpha_j, \beta_{jk}}{alpha_j, beta_jk} by least squares of each
 \eqn{V_j} on its parents. No analytic variance: with \code{nboot} \eqn{> 0},
 rows are drawn with replacement, the model refitted and the summaries
-recomputed; \code{sum} gives the replicates' standard deviation and their
-percentile interval for \code{mean} and \code{meanabs}.
+recomputed; \code{boot} gives the replicates' standard deviation and their
+percentile interval for the overall \code{mean} and \code{meanabs}.
 }
 
 \section{Algorithm}{
@@ -159,7 +171,7 @@ Kusner, M. J., Loftus, J. R., Russell, C. and Silva, R.
 Processing Systems 30}, 4069-4079.
 
 Chiappa, S. (2019). Path-specific counterfactual fairness.
-\emph{Proceedings of the AAAI Conference on Artificial Intelligence}, 33,
+\emph{Proceedings of the AAAI Conference on Artificial Intelligence}, 33(01),
 7801-7808. \doi{10.1609/aaai.v33i01.33017801}
 
 Pearl, J. (2009). \emph{Causality: Models, Reasoning, and Inference} (2nd

@@ -82,6 +82,8 @@ file size), \code{sha256} (character, 64 hexadecimal digits) and \code{url}.
 \code{"socrata"}, \code{"arcgis"}, \code{"statcan"}, \code{"url"} or \code{"page"}), \code{portal}
 and \code{id}. \code{srcurl()} one address: for a CKAN dataset the first CSV
 file's (else the first file's), for a page or a portal its own.
+Without the internet, or when the publisher does not answer, a
+message saying why and an invisible \code{NULL} (no error).
 }
 \description{
 Police services, courts and corrections ministries publish through a
@@ -203,7 +205,7 @@ chunks that a later call continues; see this section of \code{\link[=odtab]{odta
 
 \examples{
 srcls()[, c("key", "publisher", "kind")]
-\dontrun{
+\donttest{
 # needs the internet
 f <- ckanres("https://data.ontario.ca",
              "jahn-settlement-data-inmates-ontario")

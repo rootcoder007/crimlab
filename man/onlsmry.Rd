@@ -20,7 +20,8 @@ smrystat(acc)
 }
 \arguments{
 \item{x}{Numeric vector (finite; \code{NA} is skipped). Text that reads
-as numbers is taken as those numbers.}
+as numbers is taken as those numbers. For \code{onlsmry()}, the
+default \code{NULL} starts an empty accumulator.}
 
 \item{acc, a, b}{Accumulators from \code{onlsmry()}.}
 
@@ -40,7 +41,7 @@ file read in chunks, results from several machines). Start one with
 \code{smrymrg()} and read the result with \code{smrystat()}.
 }
 \details{
-The merge is exact algebra, not an approximation: it uses Chan, Golub and
+The merge is exact: it uses Chan, Golub and
 LeVeque's parallel combination of central sums, extended to the third
 and fourth moments by Terriberry, so accumulating a column in blocks
 gives the answer of one pass over the whole column, to the rounding of

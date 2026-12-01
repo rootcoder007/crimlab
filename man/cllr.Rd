@@ -38,7 +38,7 @@ more than 1 bit; a value above 1 overall means the ratios do worse
 than reporting 1. \code{\link[=cllrmin]{cllrmin()}} splits the cost into discrimination and
 calibration.
 
-Ramos, Meuwly, Haraksim and Berger (2021, ch. 7, secs. 7.3.1 to 7.3.3) set
+Ramos, Meuwly, Haraksim and Berger (2020, ch. 7, secs. 7.3.1 to 7.3.3) set
 out \eqn{C_{llr}}{Cllr} as the empirical cross-entropy at even prior odds,
 its split by the pool-adjacent-violators algorithm into discrimination and
 calibration, and its place in validation.
@@ -72,8 +72,8 @@ Brummer, N. and du Preez, J. (2006). Application-independent
 evaluation of speaker detection. \emph{Computer Speech and Language}, 20(2-3),
 230-275. \doi{10.1016/j.csl.2005.08.001}
 
-Ramos, D., Meuwly, D., Haraksim, R. and Berger, C. E. H. (2021). Validation
+Ramos, D., Meuwly, D., Haraksim, R. and Berger, C. E. H. (2020). Validation
 of forensic automatic likelihood ratio methods. In Banks, D., Kafadar, K.,
 Kaye, D. H. and Tackett, M. (eds.), \emph{Handbook of Forensic Statistics},
-chapter 7. Chapman and Hall/CRC, Boca Raton.
+chapter 7. Chapman and Hall/CRC, Boca Raton. \doi{10.1201/9780367527709-7}
 }

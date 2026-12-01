@@ -33,27 +33,28 @@ a smooth. For the methods, a \code{gamfit} object.}
 counts (\code{"poisson"}).}
 
 \item{fam}{\code{"gaussian"} (identity link), \code{"binomial"} (logit) or
-\code{"poisson"} (log).}
+\code{"poisson"} (log). Default \code{"gaussian"}.}
 
 \item{nseg}{The segments of each spline's range (the basis has
-\code{nseg + 3} B-splines, one fewer after centring): from 1 to 100.}
+\code{nseg + 3} B-splines, one fewer after centring): from 1 to 100.
+Default \code{20}.}
 
 \item{lambda}{\code{NULL} to choose the penalties by GCV, or one number from
 0 (recycled) or one per column.}
 
-\item{w}{\code{NULL}, or prior weights, positive.}
+\item{w}{\code{NULL} (every weight 1), or prior weights, positive.}
 
 \item{newx}{\code{NULL}, or rows to forecast, inside the range of \code{x}.}
 
-\item{level}{The probability of the pointwise bands.}
+\item{level}{The probability of the pointwise bands. Default \code{0.95}.}
 
 \item{object}{A \code{gamfit} object (for \code{predict()}).}
 
-\item{type}{For \code{predict()}: \code{"response"} or \code{"link"}.}
+\item{type}{For \code{predict()}: \code{"response"} (the default) or \code{"link"}.}
 
 \item{...}{Not used.}
 
-\item{digits}{Significant digits printed.}
+\item{digits}{Significant digits printed. Default \code{4}.}
 
 \item{main, col, pal}{Title, colours and palette of the plot.}
 }
@@ -159,13 +160,13 @@ Eilers, P. H. C. and Marx, B. D. (1996). Flexible smoothing with
 B-splines and penalties. \emph{Statistical Science}, 11(2), 89-121.
 \doi{10.1214/ss/1038425655}
 
-Craven, P. and Wahba, G. (1979). Smoothing noisy data with spline
-functions. \emph{Numerische Mathematik}, 31, 377-403.
+Craven, P. and Wahba, G. (1978). Smoothing noisy data with spline
+functions. \emph{Numerische Mathematik}, 31(4), 377-403.
 \doi{10.1007/BF01404567}
 
 Wahba, G. (1983). Bayesian "confidence intervals" for the
 cross-validated smoothing spline. \emph{Journal of the Royal Statistical
-Society B}, 45(1), 133-150.
+Society B}, 45(1), 133-150. \doi{10.1111/j.2517-6161.1983.tb01239.x}
 
 Wood, S. N. (2017). \emph{Generalized Additive Models: An Introduction
 with R}, 2nd ed. Chapman and Hall/CRC, Boca Raton.

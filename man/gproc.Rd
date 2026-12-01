@@ -11,12 +11,13 @@ gproc(X, maxit = 100, tol = 1e-10, scale = TRUE)
 (points by dimensions, the rows the same points), or an \eqn{n \times m
 \times K}{n by m by K} array.}
 
-\item{maxit}{The most sweeps, for \code{gproc()}.}
+\item{maxit}{The most sweeps, for \code{gproc()}. Default 100.}
 
-\item{tol}{The convergence tolerance on the relative fall of the loss.}
+\item{tol}{The convergence tolerance on the relative fall of the loss.
+Default \code{1e-10}.}
 
-\item{scale}{\code{TRUE} to fit the dilations, \code{FALSE} for rigid motions
-only.}
+\item{scale}{\code{TRUE} (the default) to fit the dilations, \code{FALSE} for
+rigid motions only.}
 }
 \value{
 A list of class \code{gproc}: \code{fitted} (\eqn{n \times m \times K}{n by

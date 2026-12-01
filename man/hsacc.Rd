@@ -17,7 +17,8 @@ hsacc(pred, obs, area = NULL, top = 0.1, prev = NULL, ties = "in")
 positive.}
 
 \item{top}{The shares of the area to mark hot: numbers above 0 and at
-most 1, one row of the result each (not read when \code{pred} is logical).}
+most 1, one row of the result each (not read when \code{pred} is logical).
+Default \code{0.1}.}
 
 \item{prev}{\code{NULL} or the crimes of each cell in the period the map was
 made from: numbers from 0.}
@@ -30,9 +31,7 @@ so that the hot area is \code{top} and \code{cells}, \code{area}, \code{n} and \
 be fractional. The sources cited do not say how ties are broken. With
 any of the three the result does not depend on the order of the
 cells; with no tie across the cut-off all three give the first cells
-by score whose areas reach \code{top}, as before \code{ties} was added (when ties
-were broken by position, so that reordering the cells could change
-the result).}
+by score whose areas reach \code{top}.}
 }
 \value{
 A data frame with one row per \code{top}: \code{top}, \code{cells}, \code{area}

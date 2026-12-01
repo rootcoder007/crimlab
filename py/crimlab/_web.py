@@ -167,7 +167,9 @@ def ckanres(portal: Any, id: Any, fetch: Optional[Fetch] = None, resp: Optional[
     ``srcls()`` a data frame: ``key``, ``publisher``, ``what``, ``kind`` (``"ckan"``,
     ``"socrata"``, ``"arcgis"``, ``"statcan"``, ``"url"`` or ``"page"``), ``portal``
     and ``id``. ``srcurl()`` one address: for a CKAN dataset the first CSV file's (else
-    the first file's), for a page or a portal its own.
+    the first file's), for a page or a portal its own. Without the internet, or when
+    the publisher does not answer, a message saying why and an invisible ``NULL`` (no
+    error).
 
     .. rdoc end
 
@@ -330,7 +332,9 @@ def ckanls(portal: Any, q: Any, rows: Any = None, fetch: Optional[Fetch] = None,
     ``srcls()`` a data frame: ``key``, ``publisher``, ``what``, ``kind`` (``"ckan"``,
     ``"socrata"``, ``"arcgis"``, ``"statcan"``, ``"url"`` or ``"page"``), ``portal``
     and ``id``. ``srcurl()`` one address: for a CKAN dataset the first CSV file's (else
-    the first file's), for a page or a portal its own.
+    the first file's), for a page or a portal its own. Without the internet, or when
+    the publisher does not answer, a message saying why and an invisible ``NULL`` (no
+    error).
 
     .. rdoc end
 
@@ -482,7 +486,9 @@ def socres(domain: Any, id: Any, fetch: Optional[Fetch] = None, resp: Optional[l
     ``srcls()`` a data frame: ``key``, ``publisher``, ``what``, ``kind`` (``"ckan"``,
     ``"socrata"``, ``"arcgis"``, ``"statcan"``, ``"url"`` or ``"page"``), ``portal``
     and ``id``. ``srcurl()`` one address: for a CKAN dataset the first CSV file's (else
-    the first file's), for a page or a portal its own.
+    the first file's), for a page or a portal its own. Without the internet, or when
+    the publisher does not answer, a message saying why and an invisible ``NULL`` (no
+    error).
 
     .. rdoc end
 
@@ -640,7 +646,9 @@ def arcres(layer: Any, fetch: Optional[Fetch] = None, resp: Optional[list] = Non
     ``srcls()`` a data frame: ``key``, ``publisher``, ``what``, ``kind`` (``"ckan"``,
     ``"socrata"``, ``"arcgis"``, ``"statcan"``, ``"url"`` or ``"page"``), ``portal``
     and ``id``. ``srcurl()`` one address: for a CKAN dataset the first CSV file's (else
-    the first file's), for a page or a portal its own.
+    the first file's), for a page or a portal its own. Without the internet, or when
+    the publisher does not answer, a message saying why and an invisible ``NULL`` (no
+    error).
 
     .. rdoc end
 
@@ -801,7 +809,9 @@ def scres(pid: Any, lang: Any = None, fetch: Optional[Fetch] = None, resp: Optio
     ``srcls()`` a data frame: ``key``, ``publisher``, ``what``, ``kind`` (``"ckan"``,
     ``"socrata"``, ``"arcgis"``, ``"statcan"``, ``"url"`` or ``"page"``), ``portal``
     and ``id``. ``srcurl()`` one address: for a CKAN dataset the first CSV file's (else
-    the first file's), for a page or a portal its own.
+    the first file's), for a page or a portal its own. Without the internet, or when
+    the publisher does not answer, a message saying why and an invisible ``NULL`` (no
+    error).
 
     .. rdoc end
 
@@ -953,7 +963,9 @@ def srcls() -> Any:
     ``srcls()`` a data frame: ``key``, ``publisher``, ``what``, ``kind`` (``"ckan"``,
     ``"socrata"``, ``"arcgis"``, ``"statcan"``, ``"url"`` or ``"page"``), ``portal``
     and ``id``. ``srcurl()`` one address: for a CKAN dataset the first CSV file's (else
-    the first file's), for a page or a portal its own.
+    the first file's), for a page or a portal its own. Without the internet, or when
+    the publisher does not answer, a message saying why and an invisible ``NULL`` (no
+    error).
 
     .. rdoc end
 
@@ -1110,7 +1122,9 @@ def srcurl(key: Any, fetch: Optional[Fetch] = None, resp: Optional[list] = None)
     ``srcls()`` a data frame: ``key``, ``publisher``, ``what``, ``kind`` (``"ckan"``,
     ``"socrata"``, ``"arcgis"``, ``"statcan"``, ``"url"`` or ``"page"``), ``portal``
     and ``id``. ``srcurl()`` one address: for a CKAN dataset the first CSV file's (else
-    the first file's), for a page or a portal its own.
+    the first file's), for a page or a portal its own. Without the internet, or when
+    the publisher does not answer, a message saying why and an invisible ``NULL`` (no
+    error).
 
     .. rdoc end
 
@@ -1275,7 +1289,9 @@ def srcget(url: Any, dest: Any, over: Any = None, wait: Any = None, fetch: Optio
     ``srcls()`` a data frame: ``key``, ``publisher``, ``what``, ``kind`` (``"ckan"``,
     ``"socrata"``, ``"arcgis"``, ``"statcan"``, ``"url"`` or ``"page"``), ``portal``
     and ``id``. ``srcurl()`` one address: for a CKAN dataset the first CSV file's (else
-    the first file's), for a page or a portal its own.
+    the first file's), for a page or a portal its own. Without the internet, or when
+    the publisher does not answer, a message saying why and an invisible ``NULL`` (no
+    error).
 
     .. rdoc end
 
@@ -1427,6 +1443,8 @@ def ovrget(drid: Any, dest: Any, lang: Any = None, over: Any = None, wait: Any =
     Returns
     -------
     As ``srcget()``: invisibly, a list of ``path``, ``bytes``, ``sha256`` and ``url``.
+    Without the internet, or when the publisher does not answer, a message saying why
+    and an invisible ``NULL`` (no error).
 
     .. rdoc end
 
@@ -1508,7 +1526,8 @@ def odls(base: Any = None, fetch: Optional[Fetch] = None, resp: Optional[list] =
     digits; ``NA`` for a table that cannot be checked) and ``columns``, a list of
     character vectors of the column names. ``odtab()`` the table as a data frame, its
     columns character, integer or double as described above, in the file's order (or in
-    the order of ``cols``).
+    the order of ``cols``). Without the internet, or when the publisher does not
+    answer, a message saying why and an invisible ``NULL`` (no error).
 
     .. rdoc end
 
@@ -1586,12 +1605,12 @@ def odls(base: Any = None, fetch: Optional[Fetch] = None, resp: Optional[list] =
     **Large files and poor connections**
 
     Downloads made by ``odtab()``, ``srcget()``, ``ovrget()`` and the other functions
-    that fetch data take care of themselves. A request that times out, loses its
-    connection or meets a busy server (429 or 5xx) is tried again, after a pause that
-    doubles each time, with some randomness, up to a minute (longer if the server asks
-    for it with Retry-After); a request the server refuses outright (400, 401, 403,
-    404, 410) is not. A file of more than one chunk (8 MiB) from a server that serves
-    byte ranges is fetched in chunks, four at a time, into part files beside the
+    that fetch data are retried and resumed as follows. A request that times out, loses
+    its connection or meets a busy server (429 or 5xx) is tried again, after a pause
+    that doubles each time, with some randomness, up to a minute (longer if the server
+    asks for it with Retry-After); a request the server refuses outright (400, 401,
+    403, 404, 410) is not. A file of more than one chunk (8 MiB) from a server that
+    serves byte ranges is fetched in chunks, four at a time, into part files beside the
     destination (named ``.crimlab-*``); each is checked for its length, and the file
     appears only when all are there and joined. When a download stops (an error, a lost
     connection, ``Ctrl-C``), calling the function again continues it: the chunks
@@ -1665,7 +1684,8 @@ def odtab(key: Any, cols: Any = None, refresh: Any = None, base: Any = None, fet
     digits; ``NA`` for a table that cannot be checked) and ``columns``, a list of
     character vectors of the column names. ``odtab()`` the table as a data frame, its
     columns character, integer or double as described above, in the file's order (or in
-    the order of ``cols``).
+    the order of ``cols``). Without the internet, or when the publisher does not
+    answer, a message saying why and an invisible ``NULL`` (no error).
 
     .. rdoc end
 
@@ -1743,12 +1763,12 @@ def odtab(key: Any, cols: Any = None, refresh: Any = None, base: Any = None, fet
     **Large files and poor connections**
 
     Downloads made by ``odtab()``, ``srcget()``, ``ovrget()`` and the other functions
-    that fetch data take care of themselves. A request that times out, loses its
-    connection or meets a busy server (429 or 5xx) is tried again, after a pause that
-    doubles each time, with some randomness, up to a minute (longer if the server asks
-    for it with Retry-After); a request the server refuses outright (400, 401, 403,
-    404, 410) is not. A file of more than one chunk (8 MiB) from a server that serves
-    byte ranges is fetched in chunks, four at a time, into part files beside the
+    that fetch data are retried and resumed as follows. A request that times out, loses
+    its connection or meets a busy server (429 or 5xx) is tried again, after a pause
+    that doubles each time, with some randomness, up to a minute (longer if the server
+    asks for it with Retry-After); a request the server refuses outright (400, 401,
+    403, 404, 410) is not. A file of more than one chunk (8 MiB) from a server that
+    serves byte ranges is fetched in chunks, four at a time, into part files beside the
     destination (named ``.crimlab-*``); each is checked for its length, and the file
     appears only when all are there and joined. When a download stops (an error, a lost
     connection, ``Ctrl-C``), calling the function again continues it: the chunks
@@ -1816,7 +1836,8 @@ def indtabs(pat: Any = None, base: Any = None, fetch: Optional[Fetch] = None,
     A data frame with a row per table: ``key`` (character, the ``odtab()`` key),
     ``rows`` (numeric, the table's row count as the manifest states it),
     ``description``, ``licence`` and ``source`` (character, from the manifest; ``""``
-    where it states none).
+    where it states none). Without the internet, or when the publisher does not answer,
+    a message saying why and an invisible ``NULL`` (no error).
 
     .. rdoc end
 
@@ -1865,8 +1886,8 @@ def indtabs(pat: Any = None, base: Any = None, fetch: Optional[Fetch] = None,
 
     **References**
 
-    Statistics Canada. *Indigenous Population Profile, 2021 Census of Population*.
-    Ottawa.
+    Statistics Canada (2023). *Indigenous Population Profile, 2021 Census of
+    Population*. Catalogue no. 98-510-X. Ottawa.
 
     Statistics Canada. *Statistics Canada Open Licence*.
     `https://www.statcan.gc.ca/en/reference/licence
@@ -1889,9 +1910,9 @@ def indiex(name: Any = None, load: Any = None, base: Any = None, fetch: Optional
     ----------
     name
         The subject: ``"health"``, ``"mentalhealth"``, ``"wellbeing"``, ``"suicide"``,
-        ``"censuspop"``, ``"censushh"``, ``"lifeexp"`` or ``"infantmort"``. The rule:
-        the rows of ``indtabs()`` whose description matches, without regard to case,
-        the regular expression of the subject: ``health``
+        ``"censuspop"``, ``"censushh"``, ``"lifeexp"`` or ``"infantmort"`` (default
+        ``"health"``). The rule: the rows of ``indtabs()`` whose description matches,
+        without regard to case, the regular expression of the subject: ``health``
         ``"health indicator|chronic condition|health characteristic"``, ``mentalhealth``
         ``"mental health"``, ``wellbeing`` ``"well-?being|life satisfaction"``,
         ``suicide`` ``"suicid"``, ``censuspop`` ``"population|identity"``, ``censushh``
@@ -1910,7 +1931,9 @@ def indiex(name: Any = None, load: Any = None, base: Any = None, fetch: Optional
     Returns
     -------
     The rows of ``indtabs()`` for the subject (same columns); with ``load = TRUE``, the
-    first of those tables as ``odtab()`` returns it.
+    first of those tables as ``odtab()`` returns it. Without the internet, or when the
+    publisher does not answer, a message saying why and an invisible ``NULL`` (no
+    error).
 
     .. rdoc end
 
@@ -1955,8 +1978,8 @@ def indiex(name: Any = None, load: Any = None, base: Any = None, fetch: Optional
 
     **References**
 
-    Statistics Canada. *Indigenous Population Profile, 2021 Census of Population*.
-    Ottawa.
+    Statistics Canada (2023). *Indigenous Population Profile, 2021 Census of
+    Population*. Catalogue no. 98-510-X. Ottawa.
 
     Statistics Canada. *Statistics Canada Open Licence*.
     `https://www.statcan.gc.ca/en/reference/licence
@@ -1985,7 +2008,9 @@ def fbiget(what: Any = None, place: Any = None, offense: Any = None, from_: Any 
         ``NULL`` (the nation), a state's postal abbreviation (``"VT"``) or an agency's
         ORI (``"VT0090200"``, as ``"agency"`` lists).
     offense
-        The offense (or bias) code, as above.
+        The offense (or bias) code, as above. ``NULL`` (the default) means ``"all"``
+        for ``"arrest"`` and ``"hate"`` and is refused for the other groups that need a
+        code.
     from_
         The first and last years (``to`` is ``from`` by default); not used for
         ``"agency"``.
@@ -1997,7 +2022,7 @@ def fbiget(what: Any = None, place: Any = None, offense: Any = None, from_: Any 
     key
         The api.data.gov key; ``NULL`` reads ``FBI_API_KEY``.
     wait
-        The seconds to wait for the answer.
+        The seconds to wait for the answer. Default ``60``.
 
     Returns
     -------
@@ -2130,7 +2155,9 @@ def fbiblk(set: Any = None, state: Any = None, year: Any = None, dir: Any = None
     for NIBRS, the master file's id, the LEOKA collection), ``state`` (``NA`` but for
     NIBRS), ``year``, ``key`` (the file's name on the FBI's storage), ``url`` and
     ``bytes`` (``NA`` until downloaded); with ``dir``, also ``path`` and ``sha256``.
-    For ``"alt"``: ``title``, ``publisher``, ``doi`` and ``url``.
+    For ``"alt"``: ``title``, ``publisher``, ``doi`` and ``url``. Without the internet,
+    or when the publisher does not answer, a message saying why and an invisible
+    ``NULL`` (no error).
 
     .. rdoc end
 

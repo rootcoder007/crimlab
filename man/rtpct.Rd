@@ -17,17 +17,21 @@ rtpct(
 \arguments{
 \item{x}{The times: numbers from 0.}
 
-\item{p}{The probabilities of the percentiles: numbers in (0, 1).}
+\item{p}{The probabilities of the percentiles: numbers in (0, 1).
+Default \code{c(0.5, 0.9)}.}
 
-\item{tgt}{\code{NULL}, or the target time: one number from 0.}
+\item{tgt}{\code{NULL} (the default: no share is computed), or the target
+time: one number from 0.}
 
 \item{grp}{\code{NULL} (one group), or the group of each time: labels.}
 
-\item{type}{The quantile type of \code{\link[stats:quantile]{stats::quantile()}}: 7 or 1.}
+\item{type}{The quantile type of \code{\link[stats:quantile]{stats::quantile()}}: 7 or 1 (default 7).}
 
-\item{level}{The level of the intervals.}
+\item{level}{The level of the intervals: one number in (0, 1) (default
+0.95).}
 
-\item{narm}{\code{TRUE} to drop missing times (and their groups' labels).}
+\item{narm}{\code{TRUE} to drop missing times (and their groups' labels).
+Default \code{FALSE}.}
 }
 \value{
 A list of class \code{rtpct}: \code{tab}, a data frame with a row per

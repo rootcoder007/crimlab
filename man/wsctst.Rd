@@ -10,7 +10,8 @@ wsctst(y, x = NULL, unit, time, cons = FALSE, ssc = "cr1")
 \item{y}{The count of each row (a unit in a period): numbers from 0.}
 
 \item{x}{\code{NULL} or the regressors: a numeric matrix or data frame, one
-row per row of \code{y}.}
+row per row of \code{y}. With \code{NULL}, the default, the first differences
+of \code{y} are the residuals of the first regression.}
 
 \item{unit}{The unit of each row: labels.}
 
@@ -18,10 +19,10 @@ row per row of \code{y}.}
 per period.}
 
 \item{cons}{\code{TRUE} for a constant in the regression of the residual on
-its lag.}
+its lag. Default \code{FALSE}.}
 
 \item{ssc}{\code{"cr1"} or \code{"none"}: the small-sample factor of the
-variance.}
+variance. Default \code{"cr1"}.}
 }
 \value{
 An object of class \code{wsctst}, a list: \code{stat}, a named vector

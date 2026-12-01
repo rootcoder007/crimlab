@@ -11,18 +11,20 @@ ecolrg(y, e, x = NULL, family = "poisson", z = NULL, tol = 1e-12, maxit = 500)
 
 \item{e}{The expected counts: positive numbers, one per count.}
 
-\item{x}{\code{NULL}, or the covariates: a numeric matrix (or vector) with one
-row per count. An intercept is added, so a column that does not vary
-is refused.}
+\item{x}{\code{NULL} (the default) for an intercept only, or the covariates:
+a numeric matrix (or vector) with one row per count. An intercept is
+added, so a column that does not vary is refused.}
 
-\item{family}{\code{"poisson"}, \code{"negbin"} or \code{"zip"}.}
+\item{family}{\code{"poisson"}, \code{"negbin"} or \code{"zip"} (default \code{"poisson"}).}
 
-\item{z}{For \code{"zip"}: \code{NULL}, or the covariates of the zero part, as \code{x}.}
+\item{z}{For \code{"zip"}: \code{NULL} (the default) for a zero part on an
+intercept only, or the covariates of the zero part, as \code{x}.}
 
 \item{tol}{The convergence tolerance of \code{theta} and of the zero-inflated
-log-likelihood: one number strictly between 0 and 1.}
+log-likelihood: one number strictly between 0 and 1 (default 1e-12).}
 
-\item{maxit}{The rounds: one whole number from 1.}
+\item{maxit}{The rounds: one whole number from 1 (default 500). The
+zero-inflated fit runs at most \code{20 * maxit} EM rounds.}
 }
 \value{
 A list of class \code{ecolrg}: \code{coef} (the intercept first), \code{theta}
@@ -74,7 +76,8 @@ Lambert, D. (1992). Zero-inflated Poisson regression, with an
 application to defects in manufacturing. \emph{Technometrics}, 34(1), 1-14.
 \doi{10.2307/1269547}
 
-Lawson, A. B. (2018). \emph{Bayesian Disease Mapping}, third edition.
+Lawson, A. B. (2018). \emph{Bayesian Disease Mapping: Hierarchical Modeling in
+Spatial Epidemiology}, third edition.
 Chapman and Hall/CRC, Boca Raton. \doi{10.1201/9781351271769}
 }
 \seealso{

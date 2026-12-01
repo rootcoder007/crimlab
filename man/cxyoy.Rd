@@ -11,7 +11,7 @@ cxyoy(x, level = 0.95, ...)
 data frame of the release or a table key).}
 
 \item{level}{The confidence level of the gamma intervals of both rates:
-one number strictly between 0 and 1.}
+one number strictly between 0 and 1. Default \code{0.95}.}
 
 \item{...}{Passed to \code{\link[=otpyr]{otpyr()}} when \code{x} is not a person-year table.}
 }
@@ -39,7 +39,8 @@ interval are
 \eqn{G^{-1}(p; s)} the \eqn{p} quantile of the gamma distribution of
 shape \eqn{s} and scale 1, so a count of 0 has lower limit 0. The
 percent change of a value \eqn{v} is \eqn{100 (v_t / v_{t-1} -
-1)}{100 (v_t / v_(t-1) - 1)}, \code{NA} in the first year.
+1)}{100 (v_t / v_(t-1) - 1)}, \code{NA} in the first year. A year with no
+placement is refused: its rate per placement has no denominator.
 }
 \details{
 The two rates can disagree in direction: placements per person-year

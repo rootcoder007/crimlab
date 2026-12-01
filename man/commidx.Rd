@@ -24,11 +24,14 @@ scale (percent, for example: a rate per 1,000 beside a percentage makes the
 weights meaningless).}
 
 \item{w}{Named weights, one per indicator used: positive for a protective
-factor, negative for a risk factor.}
+factor, negative for a risk factor. Required: the default \code{NULL} is
+refused with an error, since the function does not choose weights. A
+group missing one of these indicators, or with it suppressed, gets an
+\code{NA} index.}
 
 \item{qual}{Optional column of quality flags: \code{"E"} rows are marked use
-with caution, and suppressed ones (\code{"F"}, \code{"x"}, \code{".."})
-get no estimate.}
+with caution, and suppressed ones (\code{"F"}, \code{"x"}, \code{".."},
+\code{"..."}) get no estimate.}
 
 \item{conflvl}{Confidence level of each group's index limits (default 0.95).}
 }

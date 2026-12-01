@@ -13,10 +13,10 @@ webip(X, D, mass = NULL, maxit = 1000, tol = 1e-10)
 
 \item{mass}{\code{NULL} for equal masses, or one non-negative mass per row.}
 
-\item{maxit}{The most majorisation steps.}
+\item{maxit}{The most majorisation steps. Default \code{1000}.}
 
 \item{tol}{The convergence tolerance on the relative change of
-\eqn{\sigma^2}{sigma^2}.}
+\eqn{\sigma^2}{sigma^2}. Default \code{1e-10}.}
 }
 \value{
 A list of class \code{webip}: \code{w}, \code{stress} (\eqn{\sigma^2}{sigma^2}),

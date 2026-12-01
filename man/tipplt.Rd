@@ -36,7 +36,7 @@ evidence in favour of the same source; one minus the height of the
 same-source curve just above 0 is the rate in favour of different
 sources.
 
-Aitken and Taroni (2021, ch. 1, sec. 1.12) describe Tippett plots and the
+Aitken and Taroni (2020, ch. 1, sec. 1.12) describe Tippett plots and the
 rates of misleading evidence read off them; they count the values greater
 than a point, the curves here those at or above it, which differs only at
 ties.
@@ -68,10 +68,10 @@ for the validation of likelihood ratio methods used for forensic
 evidence evaluation. \emph{Forensic Science International}, 276, 142-153.
 \doi{10.1016/j.forsciint.2016.03.048}
 
-Aitken, C. and Taroni, F. (2021). The history of forensic inference and
+Aitken, C. and Taroni, F. (2020). The history of forensic inference and
 statistics: a thematic perspective. In Banks, D., Kafadar, K., Kaye, D. H.
 and Tackett, M. (eds.), \emph{Handbook of Forensic Statistics}, chapter 1.
-Chapman and Hall/CRC, Boca Raton.
+Chapman and Hall/CRC, Boca Raton. \doi{10.1201/9780367527709-1}
 }
 \seealso{
 \code{\link[=cllr]{cllr()}}, \code{\link[=eceplt]{eceplt()}}.

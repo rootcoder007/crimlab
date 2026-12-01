@@ -24,7 +24,8 @@ dwnexp(
 \arguments{
 \item{sx, sy}{The coordinates of the sources.}
 
-\item{sper}{\code{NULL} (one period) or the period of each source (labels).}
+\item{sper}{\code{NULL} (one period, labelled 1) or the period of each source
+(labels).}
 
 \item{sdir}{The wind direction at each source, degrees clockwise from
 north.}
@@ -32,24 +33,30 @@ north.}
 \item{rx, ry}{The coordinates of the places: points, or the vertices of
 their polygons for \code{rule = "wedge"}.}
 
-\item{rid}{\code{NULL} (each row a place) or the place of each row of \code{rx}
-(labels); for \code{rule = "wedge"}, the vertices of a place in order.}
+\item{rid}{\code{NULL} (each row a place, labelled by its row number) or the
+place of each row of \code{rx} (labels); for \code{rule = "wedge"}, which
+refuses \code{NULL}, the vertices of a place in order (three or more).}
 
-\item{rule}{\code{"sector"}, \code{"wedge"} or \code{"angle"}.}
+\item{rule}{\code{"sector"}, \code{"wedge"} or \code{"angle"}. Default \code{"sector"}.}
 
-\item{half}{The half-angle of the sector, degrees from 0 to 180.}
+\item{half}{The half-angle of the sector or wedge, degrees from 0 to
+180.
+Default \code{30}.}
 
-\item{rad}{The radius of the sector: a positive number or \code{Inf}.}
+\item{rad}{The radius of the sector or wedge: a positive number or
+\code{Inf}.
+Default \code{Inf}.}
 
-\item{from}{\code{TRUE} when \code{sdir} is where the wind blows from.}
+\item{from}{\code{TRUE} when \code{sdir} is where the wind blows from. Default \code{TRUE}.}
 
 \item{lonlat}{\code{TRUE} for longitude and latitude in degrees (latitudes
-from -90 to 90).}
+from -90 to 90). Default \code{FALSE}.}
 
-\item{wrap}{\code{TRUE} for the angle about the circle (\code{rule = "angle"}).}
+\item{wrap}{\code{TRUE} for the angle about the circle (\code{rule = "angle"}).
+Default \code{TRUE}.}
 
 \item{dwt}{\code{"mult"}, \code{"div"} or \code{"none"}: the distance weight of the
-angle (\code{rule = "angle"}).}
+angle (\code{rule = "angle"}). Default \code{"mult"}.}
 }
 \value{
 A data frame, one row per place and period (places fastest):
@@ -210,7 +217,8 @@ dwnexp(0, 0, NULL, 180, sq$x, sq$y, sq$id, rule = "wedge", rad = 100)
 }
 \references{
 Bao, J. and Da, Y. (2026). Wildfire smoke and crime: evidence from
-California. Working paper, Renmin University of China.
+California. Selected paper, 2026 AAEA Annual Meeting, Kansas City, MO.
+\doi{10.22004/ag.econ.404441}
 
 Ayesh, A. (2023). Burned agricultural biomass, air pollution and
 crime. \emph{Journal of Environmental Economics and Management},

@@ -23,9 +23,9 @@ kalfl(
 for \code{"trend"}
 also \eqn{\sigma^2_\zeta}{sigma^2_zeta}.}
 
-\item{h}{The periods to forecast: one whole number from 0.}
+\item{h}{The periods to forecast: one whole number from 0. Default \code{12}.}
 
-\item{level}{The confidence level of the forecast intervals.}
+\item{level}{The confidence level of the forecast intervals. Default \code{0.95}.}
 
 \item{init}{The start of the filter: \code{"exact"} (the default), the
 exact diffuse start, or \code{"approx"}, a start variance of \eqn{10^6}
@@ -52,7 +52,7 @@ and \code{model}.
 \description{
 Follows the underlying level of a noisy series (offences per month,
 calls for service per week) with the local level model, or its level
-and slope with the local linear trend model (Harvey 1989, section
+and slope with the local linear trend model (Harvey 1990, section
 2.3; Durbin and Koopman 2012, sections 2.1 and 3.2):
 \deqn{y_t = \mu_t + \varepsilon_t, \quad
   \mu_{t+1} = \mu_t + \nu_t + \eta_t, \quad
@@ -142,7 +142,7 @@ but \code{resid} at missing times. Its
 log-likelihood is \eqn{-\frac12 \sum_t (\log 2\pi + \log F_t + v_t^2 /
 F_t)}{-(1 / 2) sum_t (log 2pi + log F_t + v_t^2 / F_t)} over the values after
 the first \eqn{d}, the approximate diffuse
-likelihood (Harvey 1989, section 3.4). Its filtered states differ from
+likelihood (Harvey 1990, section 3.4). Its filtered states differ from
 the exact ones by about the variances over the start variance. The
 smoother takes the exact diffuse start under both: from the large
 finite variance the smoothed variances at the first times would be the
@@ -156,7 +156,7 @@ sigma^2_eta / sigma^2_epsilon} (and
 1}{sigma^2_epsilon = 1},
 and \eqn{\hat\sigma^2_\varepsilon = \sum v_t^2 / F_t}{s2_eps = sum v_t^2 /
 F_t} over the \eqn{m - d} values after the first \eqn{d}, divided by \eqn{m -
-d} (Harvey 1989, section 3.4; \eqn{F_{\infty,t}}{F_(Inf,t)} does not depend
+d} (Harvey 1990, section 3.4; \eqn{F_{\infty,t}}{F_(Inf,t)} does not depend
 on the
 variances). The search is over \eqn{\log_{10}}{log_10} of the ratios from
 -6 to 3: a grid by 0.5, then a compass search from its best point
@@ -265,7 +265,7 @@ for nonstationary time series models. \emph{Journal of the American
 Statistical Association}, 92(440), 1630-1638.
 \doi{10.1080/01621459.1997.10473685}
 
-Harvey, A. C. (1989). \emph{Forecasting, Structural Time Series Models and
+Harvey, A. C. (1990). \emph{Forecasting, Structural Time Series Models and
 the Kalman Filter}. Cambridge University Press.
 \doi{10.1017/CBO9781107049994}
 

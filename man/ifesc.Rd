@@ -44,19 +44,21 @@ column (numbers or dates; ordered by value).}
 \item{r}{\code{NULL} (cross-validation) or the number of factors, a whole
 number from 0.}
 
-\item{rmax}{The largest number of factors cross-validation tries.}
+\item{rmax}{The largest number of factors cross-validation tries.
+Default \code{5}.}
 
-\item{se}{\code{"boot"} (the bootstrap of units) or \code{"none"}.}
+\item{se}{\code{"boot"} (the bootstrap of units) or \code{"none"}. Default \code{"boot"}.}
 
 \item{nboot}{The number of bootstrap draws, at least 2.}
 
-\item{seed}{\code{NULL} (the generator's current state) or one whole number.}
+\item{seed}{\code{NULL} (the generator's current state) or one whole number,
+set for the draws, with the generator's state put back afterwards.}
 
-\item{level}{The confidence level of the intervals.}
+\item{level}{The confidence level of the intervals. Default \code{0.95}.}
 
-\item{tol}{The convergence tolerance of \code{b}.}
+\item{tol}{The convergence tolerance of \code{b}. Default \code{1e-08}.}
 
-\item{maxit}{The most alternations of Bai's estimator.}
+\item{maxit}{The most alternations of Bai's estimator. Default \code{1000}.}
 
 \item{...}{Not used by \code{print()} and \code{summary()}; for \code{plot()}, passed
 to the base-graphics call.}

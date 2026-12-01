@@ -50,12 +50,12 @@ def erlq(lam: Any, mu: Any = 1, c: Any = None, t: Any = 0, pat: Any = None) -> A
         The arrival rate of each period: numbers from 0 (calls per unit of time).
     mu
         The service rate: positive numbers (1 over the mean handling time, in the unit
-        of ``lam``).
+        of ``lam``). Default ``1``.
     c
         The servers of each period: whole numbers from 1.
     t
         The answer-time target of the service level: one number from 0, in the unit of
-        time of ``lam``.
+        time of ``lam``. Default ``0``.
     pat
         ``NULL`` (no abandonment: Erlang C), or the mean patience of a waiting caller:
         positive numbers (Erlang A).
@@ -240,12 +240,12 @@ def erlstf(lam: Any, mu: Any = None, tgt: Any = None, t: Any = None, by: Any = N
     lam
         The arrival rate of each period: numbers from 0.
     mu
-        The service rate: positive numbers.
+        The service rate: positive numbers. Default ``1``.
     tgt
         The target: one number (a share for ``"sl"``, ``"pw"``, ``"pab"``, a time for
-        ``"wq"``).
+        ``"wq"``). Default ``0.8``.
     t
-        The answer-time target of ``"sl"``: one number from 0.
+        The answer-time target of ``"sl"``: one number from 0. Default ``0``.
     by
         ``"sl"`` (share answered within ``t``, the default), ``"pw"`` (probability of
         waiting), ``"wq"`` (mean wait) or ``"pab"`` (share abandoning, with ``pat``).
@@ -257,16 +257,16 @@ def erlstf(lam: Any, mu: Any = None, tgt: Any = None, t: Any = None, by: Any = N
     lag
         ``"none"`` (plain SIPP), ``"mean"``, ``"max"`` or ``"mix"`` (the rate lagged by
         a mean service time: average, largest, or the mixed rule) or ``"inf"``
-        (infinite-server offered load): see the section.
+        (infinite-server offered load): see the section. Default ``"none"``.
     plen
         The length of each period in the unit of time of ``lam`` (with ``lag``): one
-        positive number.
+        positive number. Default ``1``.
     tv
         ``TRUE`` to evaluate the staffing on the time-varying queue (see the section;
-        needs one ``mu``).
+        needs one ``mu``). Default ``FALSE``.
     nstep
         The Runge-Kutta steps per period of that evaluation: one whole number from 4 to
-        1e4.
+        1e4. Default ``60``.
     pre
         ``NULL``, the name of a preset (see ``opspre()``) or a named list of values:
         the values are used for the arguments the call does not give.
@@ -279,10 +279,11 @@ def erlstf(lam: Any, mu: Any = None, tgt: Any = None, t: Any = None, by: Any = N
     Returns
     -------
     A list of class ``erlstf``: ``tab``, the ``erlq()`` table at the chosen numbers
-    (``c`` is :math:`c^*`) with ``beta`` and ``csr`` (and with ``tv``, ``pdmax`` and
-    ``pdavg``); with ``tv`` also ``tv``, the curve (``t``, ``pd``) and ``plen``;
-    ``tgt``, ``by``, ``t``, ``pat``, ``model`` and ``need``, the sum of :math:`c^*`
-    over the periods (staff-periods).
+    (``c`` is :math:`c^*`) with ``leff`` (the arrival rate staffed for, ``lam`` itself
+    without ``lag``), ``beta`` and ``csr`` (and with ``tv``, ``pdmax`` and ``pdavg``);
+    with ``tv`` also ``tv``, the curve (``t``, ``pd``) and ``plen``; ``tgt``, ``by``,
+    ``lag``, ``t``, ``pat``, ``model`` and ``need``, the sum of :math:`c^*` over the
+    periods (staff-periods).
 
     .. rdoc end
 
@@ -345,7 +346,7 @@ def erlstf(lam: Any, mu: Any = None, tgt: Any = None, t: Any = None, by: Any = N
     3.46); it is solved by bisection on :math:`[0, 40]` to :math:`10^{-12}` and given as
     ``csr`` when ``by = "pw"`` (else ``NA``). For every period ``beta`` is
     :math:`(c^* - a)/\sqrt{a}`, the safety staffing of the chosen number in units of
-    :math:`\sqrt{a}`.
+    :math:`\sqrt{a}` (``NA`` in a period without load).
 
     **Assumptions and limits**
 
@@ -421,7 +422,7 @@ def erlstf(lam: Any, mu: Any = None, tgt: Any = None, t: Any = None, by: Any = N
 
     Errors: those of ``erlq()``; ``by`` not one of the four; ``tgt`` outside (0,
 
-    - for ``"sl"``, ``"pw"``, ``"pab"`` or not positive for ``"wq"``; ``by = "pab"`` without ``pat``; ``cmax`` below 1; no number of servers up to ``cmax`` meeting the target in a period (named).
+    - for ``"sl"``, ``"pw"``, ``"pab"`` or not positive for ``"wq"``; ``by = "pab"`` without ``pat``; ``cmax`` below 1; no number of servers up to ``cmax`` meeting the target in a period (named); ``lag`` other than ``"none"``, or ``tv``, with more than one service rate; ``plen`` not positive; ``nstep`` not a whole number from 4 to 1e4.
 
     **References**
 
@@ -469,26 +470,26 @@ def srfac(len: Any = None, off: Any = None, aww: Any = None, days: Any = None, c
     Parameters
     ----------
     len
-        The shift length in hours: numbers in (0, 24], one per scheme.
+        The shift length in hours: numbers in (0, 24], one per scheme (default 8).
     off
         The hours off per officer per year (summed over their kinds): numbers from 0,
-        one per scheme.
+        one per scheme. No default: ``NULL`` is refused unless a preset sets it.
     aww
         ``NULL`` (Wilson and Weiss: :math:`A = D L - T`), or the paid hours of the average
         week (Police Allocation Manual: :math:`A = D W/7 - T`): positive numbers.
     days
-        The days in the year: one number in [1, 366].
+        The days in the year: one number in [1, 366] (default 365).
     cover
-        The hours a day a post is covered: numbers in (0, 24].
+        The hours a day a post is covered: numbers in (0, 24] (default 24).
     posts
-        The posts: numbers from 0.
+        The posts: numbers from 0 (default 1).
     wage
-        ``NULL``, or the hourly wage: numbers from 0.
+        ``NULL`` (the default: no costs), or the hourly wage: numbers from 0.
     otx
-        The overtime premium: numbers from 0 (1.5).
+        The overtime premium: numbers from 0 (default 1.5).
     short
         The hours a year to be covered beyond the roster: numbers from 0 (with
-        ``wage``).
+        ``wage``). Default 0.
     pre
         ``NULL``, the name of a preset (see ``opspre()``) or a named list of values:
         the values are used for the arguments the call does not give.
@@ -593,9 +594,9 @@ def srfac(len: Any = None, off: Any = None, aww: Any = None, days: Any = None, c
 
     Stenzel, W. W. (1993). *Police Personnel Allocation Manual: User's Guide.
     Determination of the Number and Allocation of Personnel for Patrol and Traffic
-    Services for Municipal Police Departments*, version M3.0. National Highway Traffic
-    Safety Administration, U.S. Department of Transportation (prepared by the Traffic
-    Institute, Northwestern University). NCJ 154019.
+    Services for Municipal Law Enforcement Agencies*, version M3.0. National Highway
+    Traffic Safety Administration, U.S. Department of Transportation (prepared by the
+    Traffic Institute, Northwestern University). NCJ 154019.
 
     .. rdoc end
 
@@ -629,17 +630,19 @@ def ptstaf(cfs: Any, tpc: Any = None, bkup: Any = None, plen: Any = None, days: 
         The mean time per call, in hours: numbers from 0.
     bkup
         The share of calls with a back-up unit: numbers from 0 (0.25 in Wilson and
-        Weiss's examples).
+        Weiss's examples). Default 0.
     plen
         The hours of the period in a day: numbers in (0, 24] (8 for a shift, 1 for an
-        hour).
+        hour). Default 8.
     days
         The days the counts cover: positive numbers (365 for a year, 1 for a day's or
-        an hour's average).
+        an hour's average). Default 365.
     share
-        The share of on-duty time to be spent on calls: numbers in (0, 1].
+        The share of on-duty time to be spent on calls: numbers in (0, 1]. Default
+        ``1/3``.
     srf
-        The shift-relief factor: positive numbers (1 for officers on duty only).
+        The shift-relief factor: positive numbers (1, the default, for officers on duty
+        only).
     on
         ``NULL``, or the officers on duty now in each period: positive numbers (for the
         saturation index).
@@ -772,13 +775,15 @@ def shmin(dem: Any, len: Any = 8, start: Any = None, srf: Any = None) -> Any:
         The staff needed in each hour of the cycle, starting at hour 0: numbers from 0
         (24 for a day, 168 for a week).
     len
-        The shift length in hours: one whole number from 1 to the length of ``dem``.
+        The shift length in hours: one whole number from 1 to the length of ``dem``
+        (default 8).
     start
-        ``NULL`` (a shift may start at any hour), or the hours at which shifts may
-        start (whole numbers from 0), or a logical vector, one value per hour.
+        ``NULL`` (the default: a shift may start at any hour), or the hours at which
+        shifts may start (whole numbers from 0), or a logical vector, one value per
+        hour.
     srf
-        ``NULL``, or a shift-relief factor: the officers to assign are then the total
-        times ``srf``.
+        ``NULL`` (the default: no ``ros``), or a shift-relief factor: the officers to
+        assign are then the total times ``srf``.
 
     Returns
     -------
@@ -884,13 +889,14 @@ def rotcov(pat: Any = None, len: Any = None, start: Any = None, off: Any = None,
     pat
         ``NULL``, or the cycle day by day: 0 (off) and 1 (on).
     len
-        The shift length: one whole number of hours from 1 to 24.
+        The shift length: one whole number of hours from 1 to 24. Default 12.
     start
-        The start hour of each squad's shift: whole numbers from 0 to 23.
+        The start hour of each squad's shift: whole numbers from 0 to 23. Default 7.
     off
-        The day of the pattern each squad is on at day 0: whole numbers from 0.
+        The day of the pattern each squad is on at day 0: whole numbers from 0. Default
+        0.
     size
-        The officers in each squad: numbers from 0.
+        The officers in each squad: numbers from 0. Default 1.
     need
         ``NULL``, or the officers required on duty: one number, 24 (by hour of day) or
         168 (by hour of week).
@@ -1021,7 +1027,7 @@ def howprf(time: Any, w: Any = None, tz: Any = 0, from_: Any = None, to: Any = N
         ``NULL``, or the count of each time: numbers from 0.
     tz
         The offset of local time from UTC in hours: one number (-5 for Eastern Standard
-        Time).
+        Time). Default ``0`` (UTC).
     from_
         ``NULL``, or the start and end of the window: date-times or seconds (the end
         excluded).
@@ -1029,7 +1035,7 @@ def howprf(time: Any, w: Any = None, tz: Any = 0, from_: Any = None, to: Any = N
         ``NULL``, or the start and end of the window: date-times or seconds (the end
         excluded).
     level
-        The level of the intervals.
+        The level of the intervals. Default ``0.95``.
     narm
         ``TRUE`` to drop events with a missing time (counted in ``miss``); ``FALSE``
         (the default) refuses them.
@@ -1412,17 +1418,19 @@ def rtpct(x: Any, p: Any = None, tgt: Any = None, grp: Any = None, type: Any = 7
     x
         The times: numbers from 0.
     p
-        The probabilities of the percentiles: numbers in (0, 1).
+        The probabilities of the percentiles: numbers in (0, 1). Default
+        ``c(0.5, 0.9)``.
     tgt
-        ``NULL``, or the target time: one number from 0.
+        ``NULL`` (the default: no share is computed), or the target time: one number
+        from 0.
     grp
         ``NULL`` (one group), or the group of each time: labels.
     type
-        The quantile type of ``stats::quantile()``: 7 or 1.
+        The quantile type of ``stats::quantile()``: 7 or 1 (default 7).
     level
-        The level of the intervals.
+        The level of the intervals: one number in (0, 1) (default 0.95).
     narm
-        ``TRUE`` to drop missing times (and their groups' labels).
+        ``TRUE`` to drop missing times (and their groups' labels). Default ``FALSE``.
 
     Returns
     -------
@@ -1531,7 +1539,8 @@ def hwfc(y: Any, per: Any, type: Any = "additive", h: Any = None, alpha: Any = N
     type
         ``"additive"`` (the default) or ``"multiplicative"``.
     h
-        The steps to forecast: one whole number from 1, for ``hwfc()``.
+        The steps to forecast: one whole number from 1, for ``hwfc()``. Default
+        ``per``.
     alpha
         ``NULL`` (estimated) or the smoothing parameter of the level, trend and season:
         one number in [0, 1] (``alpha`` above 0).
@@ -1544,13 +1553,13 @@ def hwfc(y: Any, per: Any, type: Any = "additive", h: Any = None, alpha: Any = N
     trend
         ``TRUE`` (the default) for a trend term, ``FALSE`` without.
     level
-        The level of the prediction intervals.
+        The level of the prediction intervals. Default ``0.95``.
     nsim
         The simulated paths of the multiplicative intervals: one whole number from 10
-        to 1e6.
+        to 1e6. Default ``2000``.
     seed
         The seed of those paths: one whole number (R's generator; the caller's random
-        stream is left as it was).
+        stream is left as it was). Default ``42``.
 
     Returns
     -------
@@ -1695,25 +1704,26 @@ def fcacc(y: Any, f: Any, ins: Any = None, per: Any = 1, lo: Any = None, hi: Any
     ins
         ``NULL``, or the training series of the forecast, for MASE.
     per
-        The seasonal period of the naive scale: one whole number from 1.
+        The seasonal period of the naive scale: one whole number from 1. Default ``1``.
     lo
         ``NULL``, or the limits of prediction intervals.
     hi
         ``NULL``, or the limits of prediction intervals.
     level
-        The nominal level of the intervals.
+        The nominal level of the intervals. Default ``0.95``.
     q
         ``NULL``, or quantile forecasts: a matrix with a row per value of ``y`` and a
         column per ``tau`` (a vector for one ``tau``).
     tau
-        The probabilities of the columns of ``q``.
+        The probabilities of the columns of ``q``: numbers in (0, 1), required with
+        ``q``. ``NULL``, the default, is read only without ``q``.
 
     Returns
     -------
     A list of class ``fcacc``: ``acc``, a one-row data frame (``n``, ``me``, ``mae``,
-    ``rmse``, ``mape``, ``nzero``, ``mase``); with intervals ``int`` (``level``,
-    ``cover``, ``width``, ``score``); with quantiles ``pin`` (``tau``, ``loss``);
-    ``scale``, the MASE denominator (``NA`` without ``ins``).
+    ``rmse``, ``mape``, ``nzero``, ``mase``, ``NA`` without ``ins``); with intervals
+    ``int`` (``level``, ``cover``, ``width``, ``score``); with quantiles ``pin``
+    (``tau``, ``loss``); ``scale``, the MASE denominator (``NA`` without ``ins``).
 
     .. rdoc end
 
@@ -1817,15 +1827,15 @@ def fcroll(y: Any, per: Any, h: Any = None, mthd: Any = None, n0: Any = None,
     per
         The seasonal period: one whole number from 1.
     h
-        The largest horizon: one whole number from 1.
+        The largest horizon: one whole number from 1. Default ``per``.
     mthd
         The methods: any of ``"naive"``, ``"snaive"``, ``"smean"``, ``"drift"``,
-        ``"hw"``.
+        ``"hw"``. Default all five.
     n0
         ``NULL`` (:math:`2m + 2`, or :math:`m + 1` without ``"hw"``) or the first origin:
         one whole number.
     step
-        The step between origins: one whole number from 1.
+        The step between origins: one whole number from 1. Default ``1``.
 
     Returns
     -------
@@ -1916,35 +1926,40 @@ def trfx(aadt: Any = None, len: Any = None, year: Any = None, days: Any = 365, d
     Parameters
     ----------
     aadt
-        Average annual daily traffic: numbers from 0 (or ``NA``).
+        Average annual daily traffic: numbers from 0 (or ``NA``). Default ``NULL``:
+        needed with ``len`` unless ``tev`` is given.
     len
-        Section length in km: numbers from 0.
+        Section length in km: numbers from 0 (default ``NULL``, as ``aadt``).
     year
-        ``NULL``, or the year of each row (leap years have 366 days).
+        ``NULL`` (default; ``days`` days in every year), or the year of each row (leap
+        years have 366 days).
     days
-        The days of a year without ``year``: one number (365).
+        The days of a year without ``year``: one number (default 365).
     dhv
-        ``NULL``, or the DHV percentage, the design-hour directional split percentage
-        and the truck percentage of each row.
+        ``NULL`` (default; their columns are left out), or the DHV percentage, the
+        design-hour directional split percentage and the truck percentage of each row.
     dsplit
-        ``NULL``, or the DHV percentage, the design-hour directional split percentage
-        and the truck percentage of each row.
+        ``NULL`` (default; their columns are left out), or the DHV percentage, the
+        design-hour directional split percentage and the truck percentage of each row.
     trk
-        ``NULL``, or the DHV percentage, the design-hour directional split percentage
-        and the truck percentage of each row.
+        ``NULL`` (default; their columns are left out), or the DHV percentage, the
+        design-hour directional split percentage and the truck percentage of each row.
     sadt
-        ``NULL``, or the seasonal volumes of each row.
+        ``NULL`` (default; their ratios are left out), or the seasonal volumes of each
+        row.
     sawdt
-        ``NULL``, or the seasonal volumes of each row.
+        ``NULL`` (default; their ratios are left out), or the seasonal volumes of each
+        row.
     wadt
-        ``NULL``, or the seasonal volumes of each row.
+        ``NULL`` (default; their ratios are left out), or the seasonal volumes of each
+        row.
     n
-        ``NULL``, or the collisions of each row over ``yrs`` years.
+        ``NULL`` (default; no rate), or the collisions of each row over ``yrs`` years.
     yrs
-        The years the collisions cover: one positive number.
+        The years the collisions cover: one positive number (default 1).
     tev
-        ``NULL``, or the total entering vehicles per day of each intersection (in place
-        of ``aadt`` and ``len``).
+        ``NULL`` (default; road sections), or the total entering vehicles per day of
+        each intersection (in place of ``aadt`` and ``len``).
 
     Returns
     -------
@@ -2042,7 +2057,7 @@ def crtrt(n: Any, expo: Any, grp: Any = None, level: Any = 0.95, p: Any = None) 
     grp
         ``NULL`` (one population), or the reference population of each site: labels.
     level
-        The one-sided confidence level of :math:`P`.
+        The one-sided confidence level of :math:`P`. Default ``0.95``.
     p
         ``NULL``, or :math:`P` itself: one positive number (then ``level`` is not
         used).
@@ -2116,8 +2131,8 @@ def crtrt(n: Any, expo: Any, grp: Any = None, level: Any = 0.95, p: Any = None) 
 
     American Association of State Highway and Transportation Officials (2010). *Highway
     Safety Manual*, 1st edition, chapter 4 (network screening), section 4.4.2.5.
-    AASHTO, Washington, DC. Checked against the published edition: chapter 4, equations
-    4-10 and 4-11 and exhibit 4-46, sample problem pp. 4-36 to 4-39.
+    AASHTO, Washington, DC. Chapter 4, equations 4-10 and 4-11 and exhibit 4-46, sample
+    problem pp. 4-36 to 4-39.
 
     .. rdoc end
 
@@ -2153,9 +2168,10 @@ def ebsafe(obs: Any, pred: Any, k: Any, site: Any = None, year: Any = None, afte
     year
         ``NULL`` (rows in time order within a site), or the year of each row.
     after
-        ``NULL``, or ``TRUE`` for the rows of the after period.
+        ``NULL``, or ``TRUE`` for the rows of the after period. With ``NULL``, the
+        default, every row is in one period and no before-after evaluation is made.
     level
-        The level of the interval of :math:`\theta`.
+        The level of the interval of :math:`\theta`. Default ``0.95``.
 
     Returns
     -------
@@ -2218,6 +2234,14 @@ def ebsafe(obs: Any, pred: Any, k: Any, site: Any = None, year: Any = None, afte
     effectiveness"). The manual's sample problem (section 9.10, 13 passing-lane sites:
     :math:`\hat\theta = 0.695`, SE 0.138, 30.5 per cent) is reproduced in the tests.
 
+    **Algorithm**
+
+    For each site, over its before rows sorted by year: the sums :math:`P_i` and
+    :math:`X_i`, the weight :math:`w_i`, the estimate :math:`N_i` and its variance, and
+    the final-year estimate; with ``after``, the after sums, :math:`r_i`,
+    :math:`\lambda_i` and its variance. Then the sums over the sites,
+    :math:`\hat\theta` and its variance. Closed forms.
+
     **Assumptions**
 
     The SPF is calibrated to sites like these (same type, region, years) and its
@@ -2240,10 +2264,10 @@ def ebsafe(obs: Any, pred: Any, k: Any, site: Any = None, year: Any = None, afte
 
     American Association of State Highway and Transportation Officials (2010). *Highway
     Safety Manual*, 1st edition, chapter 4 (network screening), section 4.4.2.11, and
-    chapter 9 (safety effectiveness evaluation). AASHTO, Washington, DC. Checked
-    against the published edition: chapter 4, equations 4-25 to 4-32; Part C
-    introduction, equations C-8 and C-9; Part C appendix, equations A-4 and A-5;
-    chapter 9, section 9.10 and appendix 9A (equations 9A.1-1 to 9A.1-13).
+    chapter 9 (safety effectiveness evaluation). AASHTO, Washington, DC. Chapter 4,
+    equations 4-25 to 4-32; Part C introduction, equations C-8 and C-9; Part C
+    appendix, equations A-4 and A-5; chapter 9, section 9.10 and appendix 9A (equations
+    9A.1-1 to 9A.1-13).
 
     .. rdoc end
 
@@ -2269,12 +2293,12 @@ def trfgr(aadt: Any, year: Any, grp: Any = None, h: Any = None, level: Any = 0.9
     year
         The year of each volume: whole numbers.
     grp
-        ``NULL`` (one station), or the station of each row: labels (the ``key`` of
-        ``mtord()``).
+        ``NULL`` (default; one station), or the station of each row: labels (the
+        ``key`` of ``mtord()``).
     h
-        ``NULL``, or the years to forecast: numbers.
+        ``NULL`` (default; no forecasts), or the years to forecast: numbers.
     level
-        The level of the intervals.
+        The level of the intervals. Default ``0.95``.
 
     Returns
     -------
@@ -2348,13 +2372,13 @@ def ptintv(miles: Any, units: Any = None, speed: Any = None, fu: Any = 1, pi: An
     speed
         The patrol speed per hour, in the unit of ``miles``.
     fu
-        The share of time on uncommitted patrol: numbers in (0, 1].
+        The share of time on uncommitted patrol: numbers in (0, 1]. Default 1.
     pi
         ``NULL``, or the target interval in hours (gives the units).
     wc
-        The hours of cover a week: numbers in (0, 168].
+        The hours of cover a week: numbers in (0, 168]. Default 168.
     slen
-        The shift length in hours: numbers in (0, 24].
+        The shift length in hours: numbers in (0, 24]. Default 8.
 
     Returns
     -------
@@ -2404,8 +2428,9 @@ def ptintv(miles: Any, units: Any = None, speed: Any = None, fu: Any = 1, pi: An
 
     Stenzel, W. W. (1993). *Police Personnel Allocation Manual: User's Guide.
     Determination of the Number and Allocation of Personnel for Patrol and Traffic
-    Services for Municipal Police Departments*, version M3.0, appendix D.2. National
-    Highway Traffic Safety Administration, U.S. Department of Transportation. NCJ 154019.
+    Services for Municipal Law Enforcement Agencies*, version M3.0, appendix D.2.
+    National Highway Traffic Safety Administration, U.S. Department of Transportation.
+    NCJ 154019.
 
     .. rdoc end
 
@@ -2462,6 +2487,11 @@ def erlpri(lam: Any, mu: Any, c: Any) -> Any:
     arrival-weighted mean of the :math:`W_k` is the first-come first-served mean wait
     :math:`C/(c\mu - \lambda)` (the conservation of work, which the tests check).
 
+    **Algorithm**
+
+    Erlang C at the total load, the cumulative loads :math:`\sigma_k`, then :math:`W_k`
+    for each class. Closed form.
+
     **Assumptions**
 
     Those of Erlang C, with one service rate for every class; with different service
@@ -2504,7 +2534,7 @@ def enfal(w: Any, total: Any, min: Any = 0) -> Any:
     total
         The hours (or units) to share: one whole number from 0.
     min
-        The floor of each site: whole numbers from 0.
+        The floor of each site: whole numbers from 0. Default ``0``.
 
     Returns
     -------
@@ -2527,6 +2557,11 @@ def enfal(w: Any, total: Any, min: Any = 0) -> Any:
     to the sites with the largest remainders, ties to the earlier site (Hamilton's
     method of largest remainders). :math:`H` and the floors must be whole for ``int``.
 
+    **Algorithm**
+
+    The quotas :math:`(H - \sum f)\, w_i / \sum w`, their whole parts, then the units left
+    given in order of decreasing remainder (ties by position). Closed form, one sort.
+
     **Assumptions**
 
     choosing weights: The weights are a policy choice, not an estimate. Raw collision
@@ -2544,7 +2579,7 @@ def enfal(w: Any, total: Any, min: Any = 0) -> Any:
 
     Hauer, E., Harwood, D. W., Council, F. M. and Griffith, M. S. (2002). Estimating
     safety by the empirical Bayes method: a tutorial. *Transportation Research Record*,
-    1784, 126-131. `https://doi.org/10.3141/1784-16
+    1784(1), 126-131. `https://doi.org/10.3141/1784-16
     <https://doi.org/10.3141/1784-16>`__
 
     .. rdoc end
@@ -2675,14 +2710,14 @@ def erlcmp(lam: Any, mu: Any, tgt: Any = 0.2, rules: Any = None, plen: Any = 1, 
     mu
         The service rate: one positive number.
     tgt
-        The target probability of delay: one number in (0, 1).
+        The target probability of delay: one number in (0, 1). Default ``0.2``.
     rules
         The rules compared: any of ``"none"``, ``"mean"``, ``"max"``, ``"mix"``,
-        ``"inf"`` (see ``erlstf()``).
+        ``"inf"`` (see ``erlstf()``). Default all five.
     plen
-        The length of a period in the unit of time of the rates.
+        The length of a period in the unit of time of the rates. Default ``1``.
     nstep
-        The Runge-Kutta steps per period.
+        The Runge-Kutta steps per period. Default ``60``.
 
     Returns
     -------
@@ -2710,6 +2745,13 @@ def erlcmp(lam: Any, mu: Any, tgt: Any = 0.2, rules: Any = None, plen: Any = 1, 
     :math:`\max_{t \in i} p_D^R(t) > 1.1\,\mathrm{tgt}` (the paper's count of planning
     periods whose delay probability exceeds 110 per cent of the target); ``pdmax`` and
     ``pdavg``, the largest and mean :math:`p_D^R(t)` over the cycle.
+
+    **Algorithm**
+
+    For each rule, in the order ``"none"``, ``"mean"``, ``"max"``, ``"mix"``, ``"inf"``
+    whatever the order of ``rules``: ``erlstf()`` with ``tv = TRUE`` (staffing and the
+    Runge-Kutta evaluation, ``nstep`` steps a period), then the four measures from its
+    tables.
 
     **Assumptions**
 

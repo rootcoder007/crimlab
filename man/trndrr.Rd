@@ -13,16 +13,17 @@ least 3.}
 \item{x}{\code{NULL} for the periods 1, 2, ..., or the periods: strictly
 increasing numbers (years, say).}
 
-\item{expo}{\code{NULL} or the exposure of each period (population,
-person-days): positive numbers.}
+\item{expo}{\code{NULL} (default; no offset, the trend in the counts) or the
+exposure of each period (population, person-days): positive numbers.}
 
-\item{seas}{\code{NULL} or the season of each count (month, day of week):
-labels, two or more.}
+\item{seas}{\code{NULL} (default; no test of the seasons) or the season of
+each count (month, day of week): labels, two or more.}
 
 \item{alt}{The alternative of the Mann-Kendall test: \code{"both"}, \code{"up"}
-or \code{"down"}.}
+or \code{"down"} (default \code{"both"}).}
 
-\item{level}{The confidence level: one number strictly between 0 and 1.}
+\item{level}{The confidence level: one number strictly between 0 and 1.
+Default \code{0.95}.}
 }
 \value{
 An object of class \code{trndrr}, a list: \code{rr}, the rate ratio row

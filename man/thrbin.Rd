@@ -14,10 +14,11 @@ thrbin(x, mthd = c("li", "otsu"))
 }
 \arguments{
 \item{x}{A grey image: a numeric matrix in \eqn{[0, 1]}{[0, 1]}, or a
-\code{\link[=pnmrd]{pnmrd()}} or \code{\link[=shprep]{shprep()}} result.}
+\code{\link[=pnmrd]{pnmrd()}} or \code{\link[=shprep]{shprep()}} result. For \code{print()} and \code{plot()}, a
+\code{thrbin} result.}
 
 \item{mthd}{\code{"li"} (minimum cross entropy, the chapter's choice) or
-\code{"otsu"}.}
+\code{"otsu"} (default \code{"li"}).}
 
 \item{...}{Ignored (print) or passed to \code{\link[graphics:image]{graphics::image()}} (plot).}
 }
@@ -30,7 +31,7 @@ white), \code{thr}, \code{crit} (the criterion for \eqn{t = 2, \dots, 256}{t =
 Sets every pixel of a grey image to white (pattern) or black
 (background) by one global threshold, chosen by the minimum cross
 entropy criterion of Li and Lee (1993) as in the ElementAccidentalSensor
-of Wiesner, Kaplan-Damary, Eltzner and Huckemann (2021, sec. 17.7.1),
+of Wiesner, Kaplan-Damary, Eltzner and Huckemann (2020, sec. 17.7.1),
 or by Otsu's (1979) between-class variance. The plot shows the binary
 image and the criterion against the threshold.
 }
@@ -81,11 +82,11 @@ b
 plot(b)
 }
 \references{
-Wiesner, S., Kaplan-Damary, N., Eltzner, B. and Huckemann, S. (2021).
+Wiesner, S., Kaplan-Damary, N., Eltzner, B. and Huckemann, S. (2020).
 Shoeprints: the path from practice to science. In Banks, D., Kafadar,
 K., Kaye, D. H. and Tackett, M. (eds.), \emph{Handbook of Forensic
 Statistics}, 391-410. Chapman and Hall/CRC, Boca Raton. Section
-17.7.1.
+17.7.1. \doi{10.1201/9780367527709-17}
 
 Li, C. H. and Lee, C. K. (1993). Minimum cross entropy thresholding.
 \emph{Pattern Recognition}, 26(4), 617-625.

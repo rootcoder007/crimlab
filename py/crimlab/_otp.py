@@ -202,7 +202,8 @@ def otpyr(x: Any, cols: Any = None, years: Any = None, ord: Any = "region",
 
     The counts describe records, not people: a high volatility or complexity is a
     feature of how placements were recorded in a year, not a finding about the person
-    behind an identifier.
+    behind an identifier. Without the internet, or when the publisher does not answer,
+    a message saying why and an invisible ``NULL`` (no error).
 
     .. rdoc end
 
@@ -287,7 +288,7 @@ def cxyoy(x: Any, level: Any = 0.95, **kw: Any) -> Any:
         of the release or a table key).
     level
         The confidence level of the gamma intervals of both rates: one number strictly
-        between 0 and 1.
+        between 0 and 1. Default ``0.95``.
 
     Returns
     -------
@@ -372,8 +373,8 @@ def bnet(cpt: Any, ev: Any = None) -> Any:
         dimension the states. A parent's states must be those of its own table (any
         order).
     ev
-        ``NULL``, or evidence: a named list or named character vector from node to
-        observed state.
+        ``NULL`` (no evidence), or evidence: a named list or named character vector
+        from node to observed state.
 
     Returns
     -------
@@ -381,11 +382,6 @@ def bnet(cpt: Any, ev: Any = None) -> Any:
     margA named list, one named numeric vector per node: its distribution given the
     evidence (the prior marginal without evidence). pev\ :math:`P(E)`, the probability
     of the evidence (1 without evidence).
-
-    Errors: tables that are not probabilities or do not sum to 1 over the node's states
-    (to within 1e-9) for each parent configuration; a parent that is not a node; parent
-    states that differ from the parent's own; a directed cycle; evidence naming an
-    unknown node or state; evidence of probability 0; a joint table above 1e6 cells.
 
     .. rdoc end
 
@@ -401,6 +397,11 @@ def bnet(cpt: Any, ev: Any = None) -> Any:
     .. rdoc begin
 
     From the R help page:
+
+    Errors: tables that are not probabilities or do not sum to 1 over the node's states
+    (to within 1e-9) for each parent configuration; a parent that is not a node; parent
+    states that differ from the parent's own; a directed cycle; evidence naming an
+    unknown node or state; evidence of probability 0; a joint table above 1e6 cells.
 
     **Setting and notation**
 
@@ -467,12 +468,13 @@ def bnet(cpt: Any, ev: Any = None) -> Any:
 
     Dawid, A. P. and Mortera, J. (2020). Bayesian networks in forensic science. In
     Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
-    Statistics*, 165-200. Chapman and Hall/CRC, Boca Raton. Section 8.3.
-    `https://doi.org/10.1201/9780367527709 <https://doi.org/10.1201/9780367527709>`__
+    Statistics*, 165-197. Chapman and Hall/CRC, Boca Raton. Section 8.3.
+    `https://doi.org/10.1201/9780367527709-8
+    <https://doi.org/10.1201/9780367527709-8>`__
 
     Lauritzen, S. L. and Spiegelhalter, D. J. (1988). Local computations with
     probabilities on graphical structures and their application to expert systems.
-    *Journal of the Royal Statistical Society, Series B*, 50(2), 157-224.
+    *Journal of the Royal Statistical Society, Series B*, 50(2), 157-194.
     `https://doi.org/10.1111/j.2517-6161.1988.tb01721.x
     <https://doi.org/10.1111/j.2517-6161.1988.tb01721.x>`__
 
@@ -713,14 +715,16 @@ def cntmix(y: Any, x: Any, grp: Any, fam: Any = "nb", w: Any = None, level: Any 
         The cluster of each count: labels, at least two clusters, one of them with two
         rows or more.
     fam
-        ``"nb"`` or ``"poisson"``.
+        ``"nb"`` (the default) or ``"poisson"``.
     w
-        ``NULL`` or a weight from 0 for each count.
+        ``NULL`` (weight 1) or a weight from 0 for each count.
     level
-        The confidence level of the intervals: one number strictly between 0 and 1.
+        The level of the intervals of the coefficients and of the variance parameters:
+        one number strictly between 0 and 1. Default ``0.95``.
     expo
-        ``NULL`` or the exposure of each count (population, person-days): positive
-        finite numbers, one per count; its logarithm is the offset.
+        ``NULL`` (every exposure 1, no offset) or the exposure of each count
+        (population, person-days): positive finite numbers, one per count; its
+        logarithm is the offset.
 
     Returns
     -------
@@ -729,7 +733,11 @@ def cntmix(y: Any, x: Any, grp: Any, fam: Any = "nb", w: Any = None, level: Any 
     estimated); ``sigma``, the standard deviation of the intercepts; ``theta`` (``NA``
     for Poisson); ``loglik``, ``aic``; ``fam``, the family reported; ``n``, ``ngrp``;
     ``conv``, the optimiser's code (0 when it converged); ``level``; ``notes``, why a
-    term has no estimate (empty when every term has one).
+    term or a variance parameter has no estimate, standard error or limit (empty when
+    every one has); ``vc``, a data frame of the variance parameters (``par``:
+    ``"sigma"``, and ``"theta"`` for the negative binomial; ``est``, ``se``, ``lo``,
+    ``hi``, ``kind``); ``lr0``, the tests of their boundaries (``par``, ``stat``,
+    ``p``).
 
     .. rdoc end
 
@@ -803,8 +811,9 @@ def cntmix(y: Any, x: Any, grp: Any, fam: Any = "nb", w: Any = None, level: Any 
     column is 0); and an estimate whose variance from the Hessian is not a positive
     number.
 
-    ``exp(beta)`` is a ratio of rates with the other terms and the cluster held fixed,
-    and the negative binomial variance exceeds the Poisson one: ``proof("cntmix")``.
+    ``proof("cntmix")`` checks that ``exp(beta)`` is a ratio of rates with the other
+    terms and the cluster held fixed, and that the negative binomial variance exceeds
+    the Poisson one.
 
     **Setting and notation**
 
@@ -814,8 +823,9 @@ def cntmix(y: Any, x: Any, grp: Any, fam: Any = "nb", w: Any = None, level: Any 
     standard deviation :math:`\sigma`; :math:`\theta` the negative binomial size (NB2:
     variance :math:`\mu + \mu^2 / \theta`, :math:`\alpha = 1 / \theta` in the other
     parameterisation). The optimisation is over :math:`(\beta, \log\sigma, \log\theta)`;
-    standard errors of :math:`\sigma` and :math:`\theta` are on the log scale.
-    :math:`z` is :math:`z_{(1 + \mathrm{level})/2}`.
+    :math:`\hat\ell` is the maximum of the log-likelihood and
+    :math:`\chi^2_{1,\mathrm{level}}` the ``level`` quantile of the chi-square law of 1
+    degree of freedom. :math:`z` is :math:`z_{(1 + \mathrm{level})/2}`.
 
     **Assumptions**
 
@@ -823,8 +833,58 @@ def cntmix(y: Any, x: Any, grp: Any, fam: Any = "nb", w: Any = None, level: Any 
     given them the counts are independent Poisson or NB2. The coefficients are
     conditional (cluster-specific) effects, not population-averaged ones. The Laplace
     approximation is accurate when clusters carry enough counts; with small counts per
-    cluster it can bias :math:`\sigma` downwards. Wald intervals for :math:`\sigma`
-    near 0 are poor (the boundary).
+    cluster it can bias :math:`\sigma` downwards. A :math:`\sigma` near 0, or a
+    :math:`\theta` so large that the counts are nearly Poisson, lies near the boundary
+    of its range, where a Wald interval is poor: the profile likelihood interval is
+    given there (see Variance parameters).
+
+    **Variance parameters**
+
+    For :math:`\psi = \log\sigma` and :math:`\psi = \log\theta`,
+    :math:`\widehat{\mathrm{se}}(\hat\psi)` is the square root of its diagonal element
+    of the inverse Hessian of :math:`-\ell` at the maximum, and by the delta method
+
+    .. math::
+
+       \widehat{\mathrm{se}}(e^{\hat\psi}) = e^{\hat\psi}\, \widehat{\mathrm{se}}(\hat\psi).
+
+    The interval is Wald on the log scale,
+    :math:`\exp(\hat\psi \pm z\, \widehat{\mathrm{se}}(\hat\psi))`, which stays positive,
+    unless the parameter's boundary lies inside the likelihood-ratio region or the
+    Hessian gives :math:`\hat\psi` no positive variance. The boundaries are
+    :math:`\sigma = 0` (the model without random intercepts, log-likelihood
+    :math:`\ell_0`) and, for the negative binomial, :math:`\theta = \infty` (the Poisson
+    model with random intercepts); each is tested by
+
+    .. math::
+
+       \mathrm{LR} = 2(\hat\ell - \ell_0),\quad p = \tfrac{1}{2} P(\chi^2_1 \ge \mathrm{LR})\ (p = 1 \text{ at } \mathrm{LR} = 0),
+
+    the reference law of a single variance parameter on the boundary of its range, the
+    others being interior, being the 50:50 mixture of a point mass at 0 and the
+    chi-square law of 1 degree of freedom (Self and Liang 1987, Case 5, p. 608; for the
+    negative binomial written with :math:`a = 1/\theta`, the test of :math:`a = 0`, the
+    Poisson model, has the same law: Lawless 1987, Section 5, p. 218, who notes that it
+    overstates significance unless :math:`n` or the means are large), whose ``level``
+    quantile is :math:`c = \chi^2_{1,\,2\,\mathrm{level} - 1}`. When
+    :math:`\mathrm{LR} \le c` (the test does not reject at :math:`1 - \mathrm{level}`), or
+    the variance is not positive, the interval is the profile likelihood one, with
+    :math:`\ell_p(\psi)` the maximum of :math:`\ell` over the other parameters at
+    :math:`\psi`: its end away from the boundary solves
+    :math:`2(\hat\ell - \ell_p(\psi)) = \chi^2_{1,\mathrm{level}}`; its end on the
+    boundary's side is the boundary (:math:`\sigma = 0`, :math:`\theta = \infty`) when
+    :math:`\mathrm{LR} \le c`, and otherwise solves :math:`2(\hat\ell - \ell_p(\psi)) = c`,
+    so that the boundary is in the interval exactly when its test does not reject. Both
+    are brought back by :math:`\exp`. Each boundary is tested with the other parameter
+    free. When neither test rejects, both parameters may lie on their boundaries at
+    once, where the reference law is another mixture (Self and Liang 1987, Cases 7-8,
+    p. 608); it is not computed here: the 50:50 mixture is still used for each test,
+    and ``notes`` says so. Algorithm: :math:`\ell_0` and each :math:`\ell_p(\psi)` by
+    BFGS from the estimates (as the fit); a limit is bracketed by steps of 1 in
+    :math:`\psi` from :math:`\hat\psi` (at most 50; the boundary when none leaves the
+    region, with a note) and found by Brent's root finder (``stats::uniroot()``,
+    tolerance :math:`10^{-8}`). ``vc$kind`` says which interval each row has:
+    ``"wald-log"`` or ``"profile"``.
 
     **References**
 
@@ -843,6 +903,16 @@ def cntmix(y: Any, x: Any, grp: Any, fam: Any = "nb", w: Any = None, level: Any 
     and injury among persons with serious mental illness. *BMC Psychiatry*, 21, 500.
     `https://doi.org/10.1186/s12888-021-03510-w
     <https://doi.org/10.1186/s12888-021-03510-w>`__
+
+    Lawless, J. F. (1987). Negative binomial and mixed Poisson regression. *The
+    Canadian Journal of Statistics*, 15(3), 209-225. `https://doi.org/10.2307/3314912
+    <https://doi.org/10.2307/3314912>`__
+
+    Self, S. G. and Liang, K.-Y. (1987). Asymptotic properties of maximum likelihood
+    estimators and likelihood ratio tests under nonstandard conditions. *Journal of the
+    American Statistical Association*, 82(398), 605-610.
+    `https://doi.org/10.1080/01621459.1987.10478472
+    <https://doi.org/10.1080/01621459.1987.10478472>`__
 
     .. rdoc end
 
@@ -867,12 +937,12 @@ def cxvol(x: Any, by: Any = "pool", yterm: Any = True, fam: Any = "nb", **kw: An
         A person-year table from ``otpyr()``, or what ``otpyr()`` takes (a data frame
         of the release or a table key).
     by
-        ``"pool"`` for the years together, ``"year"`` for each year.
+        ``"pool"`` (the default) for the years together, ``"year"`` for each year.
     yterm
         ``TRUE`` to adjust for the fiscal year in the pooled propensity and count
-        models.
+        models. Default ``TRUE``.
     fam
-        The family of ``cntmix()``.
+        The family of ``cntmix()``: ``"nb"`` (the default) or ``"poisson"``.
 
     Returns
     -------
@@ -893,8 +963,8 @@ def cxvol(x: Any, by: Any = "pool", yterm: Any = True, fam: Any = "nb", **kw: An
     Notes
     -----
 
-    The question it answers: do person-years with complex alert profiles see more
-    regional placement changes than comparable person-years without? In symbols, with
+    It asks whether person-years with complex alert profiles see more regional
+    placement changes than comparable person-years without. In symbols, with
     :math:`\bar v_1` and :math:`\bar v_0` the mean changes (``vm``) of person-years with
     and without complex alerts, ``crude`` is :math:`\bar v_1 / \bar v_0` on the whole
     sample. On the matched frame (``nm`` rows), the count model is
@@ -930,7 +1000,9 @@ def cxvol(x: Any, by: Any = "pool", yterm: Any = True, fam: Any = "nb", **kw: An
 
     A single fiscal year cannot identify a year term: ``by = "pool"`` with one year and
     ``yterm = TRUE`` is refused; ``by = "year"`` drops the term in each year and says so. A
-    sample with no complex person-year, or none without, is refused, naming it.
+    sample with no complex person-year, or none without, is refused, naming it. A
+    covariate with one value in a sample (one gender in a year, say) is left out of
+    that sample's models; a sample with one value of every covariate is refused.
 
     **Setting and notation**
 
@@ -987,20 +1059,20 @@ def cxdml(x: Any, by: Any = "pool", yterm: Any = True, lrn: Any = "forest", ntre
         A person-year table from ``otpyr()``, or what ``otpyr()`` takes (a data frame
         of the release or a table key).
     by
-        ``"pool"`` for the years together, ``"year"`` for each year.
+        ``"pool"`` (the default) for the years together, ``"year"`` for each year.
     yterm
         ``TRUE`` to adjust for the fiscal year in the pooled propensity and count
-        models.
+        models. Default ``TRUE``.
     lrn
-        The learner of ``dmlx()``, for both nuisances.
+        The learner of ``dmlx()``, for both nuisances. Default ``"forest"``.
     ntree
-        The trees of a forest.
+        The trees of a forest. Default ``500``.
     nfold
-        The folds of the cross-fitting: a whole number from 2.
+        The folds of the cross-fitting: a whole number from 2. Default ``3``.
     trim
-        Propensities are kept within ``trim`` of 0 and 1.
+        Propensities are kept within ``trim`` of 0 and 1. Default ``0.01``.
     seed
-        The seed of the folds and of the learners.
+        The seed of the folds and of the learners. Default ``1``.
 
     Returns
     -------
@@ -1091,21 +1163,23 @@ def lrncmp(x: Any, y: Any, lrns: Any = None, test: Any = None, nfold: Any = 5, c
         The learners: built-in names (``"glm"``, ``"lasso"``, ``"forest"``), or a named
         list whose elements are such a name or a list with functions ``fit(x, y, w, par)``
         and ``pred(m, newx)`` and optionally ``grid`` (a list of tuning values) and
-        ``size(m)``.
+        ``size(m)`` (default ``c("glm", "lasso", "forest")``).
     test
         The test cases: a share of the cases in (0, 1) drawn at random, or a logical
-        vector, one per case.
+        vector, one per case (default ``1/3``).
     nfold
-        The number of inner and outer folds: one whole number, at least 2.
+        The number of inner and outer folds: one whole number, at least 2 (default 5).
     cw
-        The weights of the positive class: positive numbers.
+        The weights of the positive class: positive numbers (default 1).
     fold
-        ``NULL``, or the outer fold of each training case (in the order of the training
-        cases): whole numbers from 1 to the number of folds, each used.
+        ``NULL`` (the default) for a shuffle of the training cases dealt round robin
+        into ``nfold`` folds from ``seed``, or the outer fold of each training case (in
+        the order of the training cases): whole numbers from 1 to the number of folds,
+        each used.
     cut
-        The cut on the probabilities: a number in (0, 1).
+        The cut on the probabilities: a number in (0, 1). Default 0.5.
     seed
-        The seed of the split and the outer folds: one whole number.
+        The seed of the split and the outer folds: one whole number (default 1).
 
     Returns
     -------

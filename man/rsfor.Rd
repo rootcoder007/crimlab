@@ -34,16 +34,16 @@ rsfor(
 \item{x}{The predictors: a numeric matrix (or data frame of numeric
 columns), one row per time, no missing values.}
 
-\item{ntree}{The trees.}
+\item{ntree}{The trees. Default 200.}
 
 \item{mtry}{The columns tried at each split; \code{NULL} for
 \eqn{\lceil \sqrt p \rceil}{ceiling(sqrt(p))}.}
 
 \item{minnode}{The fewest rows of a node that may be split is
-\code{2 * minnode}, and each child keeps at least \code{minnode} rows.}
+\code{2 * minnode}, and each child keeps at least \code{minnode} rows. Default 15.}
 
 \item{nsplit}{The cut points tried per column at a node, drawn at
-random among its distinct values (0: every distinct value).}
+random among its distinct values (0: every distinct value). Default 10.}
 
 \item{imp}{\code{TRUE} for the permutation importance of each column.}
 
@@ -52,17 +52,17 @@ random among its distinct values (0: every distinct value).}
 \item{seed}{The seed of the bootstrap samples, the columns and the
 cuts: the core's generator draws them as R's \code{sample.int()} draws
 after \code{set.seed(seed)}, so R, the command line and Python grow the
-same forest (R's own stream is not touched).}
+same forest (R's own stream is not touched). Default 1.}
 
 \item{object}{A \code{rsfor} object (for \code{predict()}; \code{x} of \code{print()} and
 \code{plot()} is one too).}
 
 \item{...}{Not used.}
 
-\item{digits}{Significant digits printed.}
+\item{digits}{Significant digits printed. Default \code{4}.}
 
 \item{rows}{For \code{plot()}: the rows of \code{newx} (or, without \code{newx}, of
-\code{x}, out of bag) whose survival curves are drawn.}
+\code{x}, out of bag) whose survival curves are drawn. Default \code{1:3}.}
 
 \item{main, col, pal}{Title, colours and palette of the plot, for \code{rsfor()}.}
 }

@@ -14,15 +14,15 @@ the arguments by name.}
 \item{x}{The predictors: a numeric matrix or data frame of finite
 numbers, one row per case (code a factor as indicator columns first).}
 
-\item{grp}{\code{NULL}, or the group of each case: labels, at least two
-groups.}
+\item{grp}{\code{NULL} (default; no group effects, so \code{groups} is \code{NULL}),
+or the group of each case: labels, at least two groups.}
 
 \item{pm, psd}{The prior means and standard deviations of the intercept
 and the coefficients: one number each or one per term (\code{psd}
-positive).}
+positive). Defaults 0 and 10.}
 
 \item{level}{The confidence level of the intervals: one number strictly
-between 0 and 1.}
+between 0 and 1 (default 0.95).}
 }
 \value{
 A list: \code{coef}, a data frame with one row per term (\code{term},

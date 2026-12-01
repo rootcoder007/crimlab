@@ -11,9 +11,10 @@ fdrep(x, grp, lambda = 1, narm = FALSE)
 
 \item{grp}{The groups: labels, or a list of label vectors.}
 
-\item{lambda}{The amount of repair, from 0 (none) to 1 (full).}
+\item{lambda}{The amount of repair, from 0 (none) to 1 (full). Default \code{1}.}
 
-\item{narm}{\code{TRUE} to leave rows with a missing group unchanged.}
+\item{narm}{\code{TRUE} to leave rows with a missing group unchanged.
+Default \code{FALSE}.}
 }
 \value{
 A list of class \code{fdrep}: \code{x}, the repaired features in the form

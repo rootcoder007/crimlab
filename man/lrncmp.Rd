@@ -28,25 +28,28 @@ case; for \code{print()}, a result of \code{lrncmp()}.}
 \item{lrns}{The learners: built-in names (\code{"glm"}, \code{"lasso"},
 \code{"forest"}), or a named list whose elements are such a name or a list
 with functions \code{fit(x, y, w, par)} and \code{pred(m, newx)} and optionally
-\code{grid} (a list of tuning values) and \code{size(m)}.}
+\code{grid} (a list of tuning values) and \code{size(m)}
+(default \code{c("glm", "lasso", "forest")}).}
 
 \item{test}{The test cases: a share of the cases in (0, 1) drawn at
-random, or a logical vector, one per case.}
+random, or a logical vector, one per case (default \code{1/3}).}
 
 \item{nfold}{The number of inner and outer folds: one whole number, at
-least 2.}
+least 2 (default 5).}
 
-\item{cw}{The weights of the positive class: positive numbers.}
+\item{cw}{The weights of the positive class: positive numbers (default 1).}
 
-\item{fold}{\code{NULL}, or the outer fold of each training case (in the order
-of the training cases): whole numbers from 1 to the number of folds,
-each used.}
+\item{fold}{\code{NULL} (the default) for a shuffle of the training cases
+dealt round robin into \code{nfold} folds from \code{seed}, or the outer fold of
+each training case (in the order of the training cases): whole numbers
+from 1 to the number of folds, each used.}
 
-\item{cut}{The cut on the probabilities: a number in (0, 1).}
+\item{cut}{The cut on the probabilities: a number in (0, 1). Default 0.5.}
 
-\item{seed}{The seed of the split and the outer folds: one whole number.}
+\item{seed}{The seed of the split and the outer folds: one whole number
+(default 1).}
 
-\item{digits}{The number of significant digits printed.}
+\item{digits}{The number of significant digits printed. Default 4.}
 
 \item{...}{Not used here.}
 }

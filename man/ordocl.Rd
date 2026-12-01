@@ -10,10 +10,9 @@ ordocl(Y, ndim = 2, maxit = 500)
 \item{Y}{A respondent-by-item matrix of ordinal responses, \code{NA} for
 missing.}
 
-\item{ndim}{The number of dimensions; \code{ndim} times the points scaled
-must be at most 67108864 (2^26).}
+\item{ndim}{The number of dimensions (default 2).}
 
-\item{maxit}{The most sweeps.}
+\item{maxit}{The most sweeps (default 500).}
 }
 \value{
 A list of class \code{ordocl}: \code{ideal}, \code{cuts} (one vector per

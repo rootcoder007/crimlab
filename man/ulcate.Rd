@@ -38,63 +38,67 @@ ulcate(
 \item{d}{The treatment: 0 or 1, both present.}
 
 \item{x}{The covariates: a numeric matrix, one row per observation;
-may be \code{NULL} when \code{pred} is given (no learner then reads it).}
+may be \code{NULL} when \code{pred} is given (no learner then reads it). For
+\code{print()}, a result of \code{ulcate()}.}
 
 \item{fold}{The fold of each row, whole numbers from 1 to the number of
 folds (at least 2), each used.}
 
 \item{lrn}{The learner of the outcome regression \code{m}: \code{"glm"},
 \code{"lasso"}, \code{"ridge"}, \code{"enet"}, \code{"forest"} or \code{"stack"}, as in
-\code{\link[=dmlx]{dmlx()}}.}
+\code{\link[=dmlx]{dmlx()}} (default \code{"lasso"}).}
 
 \item{lrnd}{The learner of the propensity \code{e}, from the same choices (a
-probability: logistic for \code{"glm"}).}
+probability: logistic for \code{"glm"}). Default \code{lrn}.}
 
 \item{lrnt}{The learner that fits \code{tau} to the pseudo-outcome, from the
-same choices; \code{"glm"} gives an effect linear in the covariates.}
+same choices; \code{"glm"} gives an effect linear in the covariates
+(default \code{"glm"}).}
 
 \item{clip}{The smallest size of \code{d - e}: one number above 0 and below
-0.5.}
+0.5 (default 0.01).}
 
-\item{alpha}{The mixing parameter of \code{"enet"}, from 0 to 1.}
+\item{alpha}{The mixing parameter of \code{"enet"}, from 0 to 1. Default \code{0.5}.}
 
 \item{nlam}{The number of penalties on each elastic net path, at most
-67108864 (2^26).}
+67108864 (2^26). Default \code{100}.}
 
 \item{nfin}{The number of inner folds that choose the penalty, at
-least 2 and at most the rows of \code{x}.}
+least 2 and at most the rows of \code{x}. Default \code{5}.}
 
 \item{tol, scr}{The convergence threshold and the screening of the
-elastic net learners, as in \code{\link[=enpath]{enpath()}}.}
+elastic net learners, as in \code{\link[=enpath]{enpath()}}.
+Defaults \code{tol = 1e-7}, \code{scr = TRUE}.}
 
 \item{hon}{\code{TRUE} for honest forests, on half-samples without
-replacement with \code{imb = 0.05}, as 'grf' grows them (see \code{\link[=rfor]{rfor()}}).}
+replacement with \code{imb = 0.05}, as 'grf' grows them (see \code{\link[=rfor]{rfor()}}).
+Default \code{FALSE}.}
 
 \item{ntree}{The number of trees of \code{"forest"} and of \code{"boost"}: a whole
-number, at least 1.}
+number, at least 1 (default 500).}
 
 \item{mtry}{The columns tried at each split of \code{"forest"}: \code{NULL} for the
 default of \code{\link[=rfor]{rfor()}}, or a whole number (more than the columns means all
 of them).}
 
-\item{pred}{\code{NULL} to learn \code{m} and \code{e}, or their predictions: a matrix
-with one row per observation and two columns, \code{m} then \code{e}.}
+\item{pred}{\code{NULL} (default) to learn \code{m} and \code{e}, or their predictions: a
+matrix with one row per observation and two columns, \code{m} then \code{e}.}
 
 \item{stk}{The learners of \code{"stack"}, each named once, from the other
-choices of \code{lrn}.}
+choices of \code{lrn}. Default \code{c("glm", "lasso", "forest")}.}
 
-\item{nstk}{The number of inner folds of \code{"stack"}, at least 2.}
+\item{nstk}{The number of inner folds of \code{"stack"}, at least 2. Default \code{5}.}
 
 \item{disc}{\code{TRUE} for the discrete super learner in \code{"stack"} (the one
 learner of least cross-validated risk), \code{FALSE} for non-negative
-weights summing to 1.}
+weights summing to 1. Default \code{FALSE}.}
 
 \item{seed}{The seed of the inner folds and of the forests: one number,
-at least 0.}
+at least 0. Default \code{1}.}
 
 \item{oof}{\code{FALSE} to fit \code{tau} on all the rows and predict the same
 rows; \code{TRUE} to predict each fold's rows from \code{lrnt} fitted on the
-other folds (see Details).}
+other folds (see Details). Default \code{FALSE}.}
 
 \item{...}{Not used by \code{print()}.}
 }

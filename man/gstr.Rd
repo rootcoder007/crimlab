@@ -14,7 +14,8 @@ each cell's exposure (its area inside the study window, say), 0 for a
 cell outside (its results are \code{NaN}).}
 
 \item{rad}{The neighbourhood radius in cell widths, from 0 to 1000 (1:
-the cell and its four rook neighbours; 1.5: the queen neighbourhood).}
+the cell and its four rook neighbours; 1.5: the queen neighbourhood).
+Default 1.5.}
 
 \item{nsim}{The number of permutations: a whole number from 0.}
 

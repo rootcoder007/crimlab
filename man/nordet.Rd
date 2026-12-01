@@ -16,9 +16,10 @@ with columns \code{x} and \code{y} (or two columns), planar coordinates.}
 (distances are Euclidean; an officer exactly at \code{radius} counts).}
 
 \item{p}{The chance one officer in range sees an incident: one number
-above 0 and at most 1.}
+above 0 and at most 1. Default \code{0.85}.}
 
-\item{draw}{\code{TRUE} to draw whether each incident is detected.}
+\item{draw}{\code{TRUE} to draw whether each incident is detected. Default
+\code{FALSE}.}
 
 \item{seed}{\code{NULL} to draw the seed of the detections from R's
 generator, or one whole number from 0; read only with \code{draw}.}

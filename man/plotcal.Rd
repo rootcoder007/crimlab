@@ -45,9 +45,10 @@ name for \code{\link[=blpal]{blpal()}}.}
 \item{grp}{\code{NULL} (one series) or the series of each value; required by
 \code{plotbump()}.}
 
-\item{bands}{The number of bands: one whole number from 1 to 6.}
+\item{bands}{The number of bands: one whole number from 1 to 6, 3 by
+default.}
 
-\item{desc}{\code{TRUE} to rank the largest value first.}
+\item{desc}{\code{TRUE} (the default) to rank the largest value first.}
 }
 \value{
 Invisibly, a data frame of what was drawn: for \code{plotcal()} the

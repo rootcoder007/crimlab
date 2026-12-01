@@ -31,36 +31,43 @@ srf3d(
 \item{z}{A \code{length(x)} by \code{length(y)} matrix, \code{z[i, j]} the height at
 \verb{(x[i], y[j])}; \code{NA} cells are left out.}
 
-\item{z2}{\code{NULL} or a second surface over the same grid, drawn with the
-first in one back-to-front order (a majoriser over a loss).}
+\item{z2}{\code{NULL} (the default: one surface) or a second surface over the
+same grid, drawn with the first in one back-to-front order (a
+majoriser over a loss).}
 
 \item{theta, phi}{Viewing angles in degrees: the turn about the vertical
-axis and the elevation above the floor (0 to 90).}
+axis and the elevation above the floor (0 to 90). Defaults -30 and 25.}
 
 \item{shade}{\code{TRUE} for grey facets lit from \code{ltheta}, \code{lphi}; \code{FALSE}
-for a white wireframe.}
+for a white wireframe (default \code{TRUE}).}
 
 \item{ltheta, lphi}{The light, in degrees, turned and raised from the
-direction of the viewer.}
+direction of the viewer (defaults -60 and 20).}
 
-\item{expand}{The height of the box relative to its width.}
+\item{expand}{The height of the box relative to its width (default 0.6).}
 
-\item{levels}{\code{NULL} or the contour levels for the floor.}
+\item{levels}{\code{NULL} (the default: about \code{nlev} round levels) or the
+contour levels for the floor.}
 
-\item{nlev}{About how many round contour levels when \code{levels} is \code{NULL}.}
+\item{nlev}{About how many round contour levels when \code{levels} is \code{NULL}
+(default 10).}
 
 \item{floor}{How far the floor lies below the lowest value, as a
-fraction of the range of the values (0: at the lowest value).}
+fraction of the range of the values (0: at the lowest value). Default 0.5.}
 
-\item{px, py}{\code{NULL} or points marked on the floor (as stars).}
+\item{px, py}{\code{NULL} (the default: none) or points marked on the floor
+(as stars).}
 
-\item{zlim}{\code{NULL} or the range of heights of the box; cells with a
-corner outside it are left out (the surface is cut at the box).}
+\item{zlim}{\code{NULL} (the default: the range of \code{z} and \code{z2}, nothing
+cut) or the range of heights of the box; cells with a corner outside
+it are left out (the surface is cut at the box).}
 
-\item{grid}{\code{TRUE} for dotted grid lines on the back walls and floor.}
+\item{grid}{\code{TRUE} for dotted grid lines on the back walls and floor
+(default \code{FALSE}).}
 
 \item{box}{\code{TRUE} for the whole box; \code{FALSE} for the floor and the three
-far vertical edges (the look of Groenen, Heiser and Meulman 1999).}
+far vertical edges (the look of Groenen, Heiser and Meulman 1999).
+Default \code{TRUE}.}
 }
 \value{
 A list of class \code{srf3d}: \code{fx}, \code{fy} (four page corners per facet,

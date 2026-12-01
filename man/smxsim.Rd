@@ -32,9 +32,9 @@ Minkowski exponents (their \eqn{q}{q}) and error variances
 \item{nstart, methods, smooth, maxit, upd, relax, btol, init, lambda, omega, ntun}{As for \code{\link[=smxcmp]{smxcmp()}} (\code{init = "classical"}: one run per cell from the
 classical scaling start, their Table 4).}
 
-\item{nrep}{Configurations per cell (one in the paper).}
+\item{nrep}{Configurations per cell (one in the paper). Default 1.}
 
-\item{seed}{The seed of the whole design.}
+\item{seed}{The seed of the whole design (default 42).}
 }
 \value{
 A list of class \code{smxsim}: \code{cells} (a data frame: \code{n}, \code{ndim},

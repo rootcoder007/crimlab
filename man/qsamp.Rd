@@ -14,7 +14,7 @@ qsamp(at, st, c = 1)
 
 \item{st}{The service times: finite numbers from 0, one per arrival.}
 
-\item{c}{The servers: one whole number from 1.}
+\item{c}{The servers: one whole number from 1. Default \code{1}.}
 
 \item{x}{A \code{qsamp} result.}
 
@@ -116,12 +116,12 @@ ISBN 9781118943526. Section 1.6 (Tables 1.4-1.6, equation 1.7,
 Figures 1.12-1.13).
 
 Lindley, D. V. (1952). The theory of queues with a single server.
-\emph{Mathematical Proceedings of the Cambridge Philosophical Society} 48,
+\emph{Mathematical Proceedings of the Cambridge Philosophical Society} 48(2),
 277-289. \doi{10.1017/S0305004100027638}
 
 Kiefer, J. and Wolfowitz, J. (1955). On the theory of queues with
-many servers. \emph{Transactions of the American Mathematical Society} 78,
-1-18.
+many servers. \emph{Transactions of the American Mathematical Society} 78(1),
+1-18. \doi{10.1090/s0002-9947-1955-0066587-3}
 }
 \seealso{
 \code{\link[=bdq]{bdq()}}, \code{\link[=mgq]{mgq()}} for the models a log can be compared with.

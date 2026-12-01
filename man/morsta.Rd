@@ -10,7 +10,8 @@ morsta(counts, crit = 0.05)
 \item{counts}{The counts: numbers from 0, at least two, adding up to
 more than 1 (a \code{\link[=qdrtst]{qdrtst()}} count matrix will do).}
 
-\item{crit}{The level of the critical indices, above 0 and below 1.}
+\item{crit}{The level of the critical indices, above 0 and below 1.
+Default \code{0.05}.}
 }
 \value{
 A named vector: \code{imor}, \code{mclu}, \code{muni}, \code{imst}, \code{chi} and \code{p}

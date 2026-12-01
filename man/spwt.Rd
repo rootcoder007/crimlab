@@ -29,10 +29,10 @@ columns are never taken by position. Vectors given separately (\code{x},
 when every one is named and no name repeats, as elsewhere in the
 package; otherwise by position. No missing or infinite values.}
 
-\item{type}{\code{"knn"}, \code{"band"} or \code{"contig"}.}
+\item{type}{\code{"knn"}, \code{"band"} or \code{"contig"} (default \code{"knn"}).}
 
 \item{k}{For \code{"knn"}: the number of neighbours, from 1 to the number of
-points less 1.}
+points less 1 (default 4).}
 
 \item{d}{For \code{"band"}: the distance, positive, in the unit of the
 coordinates (metres when \code{lonlat = TRUE}).}
@@ -41,11 +41,12 @@ coordinates (metres when \code{lonlat = TRUE}).}
 of neighbour numbers (from 1; \code{0} alone for none).}
 
 \item{idw}{The power of the inverse distance: 0 (binary weights) or more;
-above 0 it needs the points.}
+above 0 it needs the points (default 0).}
 
-\item{style}{\code{"row"} or \code{"raw"}.}
+\item{style}{\code{"row"} or \code{"raw"} (default \code{"row"}).}
 
-\item{metric}{\code{"euclid"} or \code{"manhattan"} (\verb{|dx| + |dy|}).}
+\item{metric}{\code{"euclid"} or \code{"manhattan"} (\verb{|dx| + |dy|}).
+Default \code{"euclid"}.}
 
 \item{lonlat}{\code{FALSE} (the default) when \code{x} and \code{y} are planar
 coordinates in one length unit; \code{TRUE} when they are longitude and
@@ -74,8 +75,8 @@ none), \code{"raw"} leaves them.
 For units \eqn{i = 1, \dots, n}{i = 1, ..., n} at points \eqn{s_i} with
 distance \eqn{d_{ij}} (\code{metric = "euclid"}: \eqn{\lVert s_i - s_j
 \rVert_2}{sqrt(dx^2 + dy^2)}; \code{"manhattan"}: \eqn{|\Delta x| + |\Delta
-y|}{|dx| + |dy|}; with \code{lonlat = TRUE} both are taken on the
-azimuthal equidistant projection of \code{\link[=eqproj]{eqproj()}} about the centre of the
+y|}{|dx| + |dy|}; with \code{lonlat = TRUE} both are taken on the Lambert
+azimuthal equal-area projection of \code{\link[=eqproj]{eqproj()}} about the centre of the
 points, in metres), the neighbour set \eqn{N(i)} is
 \deqn{N(i) = \begin{cases} \text{the } k \text{ units } j \ne i
 \text{ of smallest } d_{ij} & \text{knn} \\ \{j \ne i : d_{ij} \le d\}

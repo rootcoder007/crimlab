@@ -29,22 +29,26 @@ erlrel(
 \bar\lambda/\mu}{rho = lbar / mu}: numbers above 0.}
 
 \item{ra, plen, tgt}{The relative amplitudes (in (0, 1]), planning
-periods and targets (in (0, 1)) of the grid.}
+periods and targets (in (0, 1)) of the grid.
+Defaults \code{ra = 1}, \code{plen = 1}, \code{tgt = 0.2}.}
 
 \item{rules}{\code{NULL} (the paper's six: \code{"savg"}, \code{"smax"}, \code{"smix"},
 \code{"lavg"}, \code{"lmax"}, \code{"lmix"}) or names among those and \code{"spha"},
 \code{"lspha"}, \code{"mavg"}, \code{"mmax"}.}
 
-\item{lag}{\code{"emw"} (the default), \code{"mu"} or the lag: one number.}
+\item{lag}{\code{"emw"} (the default), \code{"mu"} or the lag: one number from 0
+to \code{cyc}.}
 
 \item{mx}{\code{"grid"} (the default) or \code{"exact"}: the largest rate of a
 window over the record points or exactly.}
 
-\item{cyc}{The cycle length: one number above 0 (24).}
+\item{cyc}{The cycle length: one number above 0. Default \code{24}.}
 
-\item{nrec}{The record points of the cycle: one whole number (288).}
+\item{nrec}{The record points of the cycle: one whole number from 2 to
+\eqn{10^5}{1e5}. Default \code{288}.}
 
-\item{nint}{The intervals of the error count: one whole number (48).}
+\item{nint}{The intervals of the error count: one whole number.
+Default \code{48}.}
 
 \item{x}{A result of \code{\link[=erlrel]{erlrel()}}.}
 

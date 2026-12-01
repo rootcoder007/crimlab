@@ -27,7 +27,8 @@ flgcmp(
 \item{y}{The outcome: 0 or 1 (or \code{FALSE}/\code{TRUE}), one per case; \code{NA}
 where it is unknown.}
 
-\item{top}{The top shares: numbers above 0 and at most 1.}
+\item{top}{The top shares: numbers above 0 and at most 1.
+Default \code{c(0.01, 0.05, 0.1, 0.25)}.}
 
 \item{obs}{\code{NULL} (the outcome is known where \code{y} is not missing), or
 \code{TRUE}/\code{FALSE} per case: whether the outcome is known (released
@@ -45,7 +46,7 @@ one column per system, one row per case.}
 labels.}
 
 \item{nperm}{The permutations of the test of \code{sys}: a whole number from
-0 (no test).}
+0 (no test). Default \code{0}.}
 
 \item{seed}{\code{NULL} (drawn from R's generator) or a whole number from 0.}
 
@@ -110,7 +111,7 @@ B_q) / W(A_q)}{= W(A_q and B_q) / W(A_q)}, and the rates \code{both}
 \eqn{= \bar y(B_q \setminus A_q)}{= ybar(B_q not A_q)}, \code{a}
 \eqn{= \bar y(A_q)}{= ybar(A_q)} and \code{b} \eqn{= \bar y(B_q)}{=
 ybar(B_q)}; \code{oboth}, \code{oaonly} and \code{obonly} count the cases with a
-known outcome behind the first three rates.
+known outcome and a positive weight behind the first three rates.
 }
 
 \section{Systemic failure across K systems}{

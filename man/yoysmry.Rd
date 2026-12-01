@@ -7,14 +7,10 @@
 yoysmry(x, lag = 1)
 }
 \arguments{
-\item{x}{A change table (\code{\link[=yoypx]{yoypx()}}).
-The rule of \code{fylbl()}: a fiscal year ending in year \eqn{y} is named
-\code{paste0(y - 1, sep, y \%\% 100)} with the second year as two digits
-(\code{short = TRUE}), or \code{paste0(y - 1, sep, y)}; so \code{fylbl(2023)} is
-\code{"2022/23"} and \code{fylbl(2000)} is \code{"1999/00"}.}
+\item{x}{A change table (\code{\link[=yoypx]{yoypx()}}).}
 
 \item{lag}{The periods per step, in the units of the periods: the \code{lag}
-the table was made with.}
+the table was made with (default 1).}
 }
 \value{
 A data frame of class \code{yoysmry}: \code{group} (for a grouped table),

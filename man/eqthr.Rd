@@ -24,24 +24,27 @@ higher risk.}
 \item{y}{The outcomes: 0 or 1 (or \code{FALSE}/\code{TRUE}), one per case; may
 be \code{NULL} with \code{crit = "use"}.}
 
-\item{grp}{The group of each case: labels, no missing values.}
+\item{grp}{The group of each case: labels, no missing values. Required:
+the default \code{NULL} is refused.}
 
 \item{crit}{The rate made equal to the target: \code{"fpr"}, \code{"tpr"} or
 \code{"use"} (the share flagged); or \code{"opp"} (equal opportunity) or
-\code{"odds"} (equalised odds) at least cost, where \code{target} is not used.}
+\code{"odds"} (equalised odds) at least cost, where \code{target} is not used
+(default \code{"fpr"}).}
 
-\item{target}{\code{NULL}, one rate in [0, 1] for all groups, or one per
-group (in the order of the groups, or named by them).}
+\item{target}{\code{NULL} (the default) for the pooled rate of the common
+rule at \code{cut}, one rate in [0, 1] for all groups, or one per group
+(in the order of the groups, or named by them).}
 
 \item{cut}{The common cut whose pooled rate is the default target and
-whose table is \code{tab0}.}
+whose table is \code{tab0} (default 0.5).}
 
 \item{ratio}{The cost of a false negative relative to a false positive,
-\eqn{\lambda}{l}: a positive number.}
+\eqn{\lambda}{l}: a positive number (default 1).}
 
 \item{x}{A result of \code{eqthr()}.}
 
-\item{digits}{The number of significant digits printed.}
+\item{digits}{The number of significant digits printed. Default 4.}
 
 \item{...}{Not used here.}
 }
@@ -242,7 +245,8 @@ Criminal Justice Settings}. Springer.
 
 Hardt, M., Price, E. and Srebro, N. (2016). Equality of opportunity
 in supervised learning. \emph{Advances in Neural Information Processing
-Systems}, 29, 3315-3323.
+Systems}, 29. Curran Associates.
+\url{https://proceedings.neurips.cc/paper_files/paper/2016/hash/6a9659feb1216f14f7384ba499518b38-Abstract.html}
 
 Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and
 Mullainathan, S. (2018). Human decisions and machine predictions.

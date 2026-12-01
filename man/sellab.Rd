@@ -98,7 +98,8 @@ sellab(y, rel = risk < 0.7, rule = risk < 0.8, per = "all")
 }
 \references{
 Lakkaraju, H., Kleinberg, J., Leskovec, J., Ludwig, J. and
-Mullainathan, S. (2017). The selective labels problem. \emph{Proceedings of
+Mullainathan, S. (2017). The selective labels problem: evaluating
+algorithmic predictions in the presence of unobservables. \emph{Proceedings of
 the 23rd ACM SIGKDD International Conference on Knowledge Discovery and
 Data Mining}, 275-284. \doi{10.1145/3097983.3098066}
 

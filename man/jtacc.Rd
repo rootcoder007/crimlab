@@ -55,4 +55,5 @@ jtacc(s$prob, win = c(0, 6, 0, 6), base = c(3.2, 2.9))
 }
 \references{
 Rossmo, D. K. (2000). \emph{Geographic Profiling}. CRC Press.
+\doi{10.1201/9781420048780}
 }

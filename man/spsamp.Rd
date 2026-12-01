@@ -12,7 +12,7 @@ spsamp(x, size, dens = TRUE, seed = NULL)
 \item{size}{The number of points: one whole number from 0 to the number
 of points.}
 
-\item{dens}{\code{TRUE} to sample by local density.}
+\item{dens}{\code{TRUE} to sample by local density. Default \code{TRUE}.}
 
 \item{seed}{\code{NULL} (a seed drawn from R's generator, so that
 \code{set.seed()} fixes the draws) or one whole number from 0.}

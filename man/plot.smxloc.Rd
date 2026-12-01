@@ -9,7 +9,7 @@
 \arguments{
 \item{x}{A \code{\link[=smxloc]{smxloc()}} result (two dimensions for the configurations).}
 
-\item{which}{\code{"hist"}, \code{"minima"} or \code{"config"}.}
+\item{which}{\code{"hist"}, \code{"minima"} or \code{"config"} (default \code{"hist"}).}
 
 \item{lab}{Object labels (default: the row names of \code{D}, else
 numbers).}

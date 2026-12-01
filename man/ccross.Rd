@@ -32,16 +32,18 @@ line gives dates).}
 
 \item{strat}{\code{"ymw"} or \code{"ym"}.}
 
-\item{ma}{\code{NULL} or the names of columns to average over days.}
+\item{ma}{\code{NULL} (no moving average) or the names of columns to average
+over days.}
 
-\item{k}{The days of the moving average.}
+\item{k}{The days of the moving average. Default \code{2}.}
 
-\item{lagv}{\code{NULL} or the names of columns to replace by their value
-\code{lag} days before (single-day lags).}
+\item{lagv}{\code{NULL} (no lagged column) or the names of columns to
+replace by their value \code{lag} days before (single-day lags).}
 
-\item{lag}{The lag in days for \code{lagv}.}
+\item{lag}{The lag in days for \code{lagv}. Default \code{0}.}
 
-\item{ns}{\code{NULL} or degrees of freedom named by column, for example
+\item{ns}{\code{NULL} (no splines) or degrees of freedom named by column,
+for example
 \code{c(temp = 6, rh = 3)}: natural cubic splines of those columns join
 the controls \code{x} (named \code{"<col>:ns<j>"}).}
 
@@ -51,8 +53,9 @@ the controls \code{x} (named \code{"<col>:ns<j>"}).}
 \code{clus} to change the clustering).}
 }
 \value{
-The fit of \code{est}, with the stratum column \code{.strat} and the
-year-month column \code{.ym} added to the data it used.
+The fit of \code{est} (its class and fields), made on the data with
+two columns added: \code{.strat}, the stratum (the absorbed effect), and
+\code{.ym}, the year-month (the clusters unless \code{clus} is given).
 }
 \description{
 Compares each day's count with the counts of the same place on the

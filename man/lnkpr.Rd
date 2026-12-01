@@ -17,7 +17,8 @@ At least two points; no missing values.}
 \item{series}{The series of each solved crime: labels, \code{NA} for an
 unsolved crime.}
 
-\item{mo}{\code{NULL} or the behaviours: a 0/1 or logical matrix, or a data
+\item{mo}{\code{NULL} (the default) for no behaviours (no \eqn{J} term), or
+the behaviours: a 0/1 or logical matrix, or a data
 frame or list of 0/1 columns, one row per crime.}
 }
 \value{

@@ -17,8 +17,9 @@ JSON file.}
 \item{newx}{The rows to forecast: a numeric matrix with the columns of
 \code{x} (for a forest with categories, a data frame, as \code{x} was).}
 
-\item{type}{For \code{\link[=rfcls]{rfcls()}}: \code{"class"}, \code{"vote"} (the vote shares, one
-column per class) or \code{"clogit"} (the centred log shares).}
+\item{type}{For \code{\link[=rfcls]{rfcls()}}: \code{"class"} (the default), \code{"vote"} (the vote
+shares, one column per class) or \code{"clogit"} (the centred log
+shares).}
 
 \item{x}{For \code{frmdl()}: a kept forest (a result or its \code{mdl}) to write,
 or JSON text or a file path to read.}

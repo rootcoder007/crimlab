@@ -225,11 +225,12 @@ def blproj(x: Any = None, y: Any = None, d: Any = None, m1: Any = None, m0: Any 
         The probability of treatment of each row (one number for a trial), above 0 and
         below 1.
     score
-        ``NULL``, or the doubly robust scores: a matrix of two columns (untreated,
-        treated), the vector of their differences, or the result of ``dmlx()`` with
-        ``arm = TRUE`` (its ``score``).
+        ``NULL`` (the scores are formed from ``y``, ``d``, ``m1``, ``m0`` and ``ps``),
+        or the doubly robust scores: a matrix of two columns (untreated, treated), the
+        vector of their differences, or the result of ``dmlx()`` with ``arm = TRUE`` (its
+        ``score``).
     level
-        The level of the intervals: above 0, below 1.
+        The level of the intervals: above 0, below 1. Default 0.95.
 
     .. rdoc end
 
@@ -380,17 +381,20 @@ def cateq(tau: Any, fold: Any = None, y: Any = None, d: Any = None, m1: Any = No
         The probability of treatment of each row (one number for a trial), above 0 and
         below 1.
     score
-        ``NULL``, or the doubly robust scores: a matrix of two columns (untreated,
-        treated), the vector of their differences, or the result of ``dmlx()`` with
-        ``arm = TRUE`` (its ``score``).
+        ``NULL`` (the scores are formed from ``y``, ``d``, ``m1``, ``m0`` and ``ps``),
+        or the doubly robust scores: a matrix of two columns (untreated, treated), the
+        vector of their differences, or the result of ``dmlx()`` with ``arm = TRUE`` (its
+        ``score``).
     q
-        The number of groups: a whole number, at least 2.
+        The number of groups: a whole number, at least 2. Default ``5``.
     nrep
-        The draws for the adjusted p-values: a whole number, 0 for none.
+        The draws for the adjusted p-values: a whole number, 0 for none. Default
+        ``10000``.
     seed
-        The seed of the draws; the random number state is restored afterwards.
+        The seed of the draws; the random number state is restored afterwards. Default
+        ``1``.
     level
-        The level of the intervals: above 0, below 1.
+        The level of the intervals: above 0, below 1. Default 0.95.
 
     .. rdoc end
 
@@ -537,8 +541,8 @@ def catcal(y: Any = None, d: Any = None, tau: Any = None, m: Any = None, ps: Any
     tau
         The predicted effect of each row, out of fold.
     m
-        ``NULL``, or the predicted outcome of each row given its covariates alone, out
-        of fold.
+        ``NULL`` (formed from ``m1``, ``m0`` and ``ps``), or the predicted outcome of
+        each row given its covariates alone, out of fold.
     ps
         The probability of treatment of each row (one number for a trial), above 0 and
         below 1. Not needed with ``score``.
@@ -547,11 +551,12 @@ def catcal(y: Any = None, d: Any = None, tau: Any = None, m: Any = None, ps: Any
     m0
         The predicted outcome of each row if untreated.
     score
-        ``NULL``, or doubly robust scores: an n x 2 matrix (untreated, treated), a
-        vector of effect scores, or the result of ``dmlx()`` with ``arm = TRUE`` (its
-        ``score``); ``y``, ``d``, ``m``, ``ps``, ``m1`` and ``m0`` are then not used.
+        ``NULL`` (the residual form), or doubly robust scores: an n x 2 matrix
+        (untreated, treated), a vector of effect scores, or the result of ``dmlx()``
+        with ``arm = TRUE`` (its ``score``); ``y``, ``d``, ``m``, ``ps``, ``m1`` and
+        ``m0`` are then not used.
     level
-        The level of the intervals: above 0, below 1.
+        The level of the intervals: above 0, below 1. Default 0.95.
 
     .. rdoc end
 
@@ -705,17 +710,21 @@ def ratetc(pri: Any, y: Any = None, d: Any = None, m1: Any = None, m0: Any = Non
         The probability of treatment of each row (one number for a trial), above 0 and
         below 1.
     score
-        ``NULL``, or the doubly robust scores: a matrix of two columns (untreated,
-        treated), the vector of their differences, or the result of ``dmlx()`` with
-        ``arm = TRUE`` (its ``score``).
+        ``NULL`` (the scores are formed from ``y``, ``d``, ``m1``, ``m0`` and ``ps``),
+        or the doubly robust scores: a matrix of two columns (untreated, treated), the
+        vector of their differences, or the result of ``dmlx()`` with ``arm = TRUE`` (its
+        ``score``).
     q
-        The shares at which the TOC is reported: above 0, at most 1.
+        The shares at which the TOC is reported: above 0, at most 1. Default
+        ``seq(0.1, 1, 0.1)``.
     nboot
-        The half-sample replicates: a whole number, 0 for no standard errors.
+        The half-sample replicates: a whole number, 0 or 1 for no standard errors.
+        Default ``200``.
     seed
         The seed of the replicates; the random number state is restored afterwards.
+        Default ``1``.
     level
-        The level of the intervals: above 0, below 1.
+        The level of the intervals: above 0, below 1. Default 0.95.
 
     .. rdoc end
 
@@ -871,14 +880,14 @@ def poltr(x: Any, y: Any = None, d: Any = None, m1: Any = None, m0: Any = None,
         ``dmlx()`` with ``arm = TRUE`` (its ``score``).
     cost
         The cost of treatment in units of the outcome: one number or one per row; with
-        more than two actions one per action or a matrix as ``score``.
+        more than two actions one per action or a matrix as ``score``. Default 0.
     depth
-        The depth of the tree: 1 or 2.
+        The depth of the tree: 1 or 2 (the default).
     minnode
-        The fewest rows in a leaf: a whole number, at least 1.
+        The fewest rows in a leaf: a whole number, at least 1. Default 1.
     bins
         The most cut points tried per covariate: a whole number, at least 2; ``Inf``
-        for every distinct value.
+        for every distinct value. Default 256.
 
     .. rdoc end
 
@@ -1005,20 +1014,24 @@ def cstcrv(pri: Any, y: Any = None, d: Any = None, m1: Any = None, m0: Any = Non
         The probability of treatment of each row (one number for a trial), above 0 and
         below 1.
     score
-        ``NULL``, or the doubly robust scores: a matrix of two columns (untreated,
-        treated), the vector of their differences, or the result of ``dmlx()`` with
-        ``arm = TRUE`` (its ``score``).
+        ``NULL`` (the scores are formed from ``y``, ``d``, ``m1``, ``m0`` and ``ps``),
+        or the doubly robust scores: a matrix of two columns (untreated, treated), the
+        vector of their differences, or the result of ``dmlx()`` with ``arm = TRUE`` (its
+        ``score``).
     cost
         The cost of treating each row, or a score of it: one number for every row or
-        one per row, none negative.
+        one per row, none negative. Default ``1``.
     q
-        The shares treated at which the curve is reported: above 0, at most 1.
+        The shares treated at which the curve is reported: above 0, at most 1. Default
+        ``seq(0.1, 1, 0.1)``.
     nboot
-        The half-sample replicates: a whole number, 0 for no standard errors.
+        The half-sample replicates: a whole number, 0 or 1 for no standard errors.
+        Default ``200``.
     seed
         The seed of the replicates; the random number state is restored afterwards.
+        Default ``1``.
     level
-        The level of the intervals: above 0, below 1.
+        The level of the intervals: above 0, below 1. Default 0.95.
 
     .. rdoc end
 
@@ -1115,9 +1128,9 @@ def cstcrv(pri: Any, y: Any = None, d: Any = None, m1: Any = None, m0: Any = Non
 
     **Edge cases**
 
-    Missing values are refused, as are negative costs and a total cost of 0. A mean
-    score of exactly 0 gives an area that is not a number. Constant priorities give the
-    diagonal (area 0).
+    Missing values are refused, as are negative costs and a total cost of 0, and fewer
+    than four rows. A mean score of exactly 0 gives an area that is not a number.
+    Constant priorities give the diagonal (area 0).
 
     **References**
 
@@ -1180,39 +1193,43 @@ def cfrst(y: Any = None, d: Any = None, x: Any = None, fold: Any = None, m: Any 
     fold
         The fold of each row (numbers, or labels), at least two folds.
     m
-        ``NULL``, or the predicted outcome :math:`\hat m(X_i)` of each row (out of
-        fold); with ``ps``.
+        ``NULL`` (random forests estimate both nuisances), or the predicted outcome
+        :math:`\hat m(X_i)` of each row (out of fold); with ``ps``.
     ps
-        ``NULL``, or the propensity of each row, above 0 and below 1; with ``m``.
+        ``NULL`` (estimated with ``m``), or the propensity of each row, above 0 and
+        below 1; with ``m``.
     score
-        ``NULL``, or doubly robust scores: an n x 2 matrix (untreated, treated), a
-        vector of effect scores, or the result of ``dmlx()`` with ``arm = TRUE`` (its
-        ``score``); ``y``, ``d``, ``m`` and ``ps`` are then not used.
+        ``NULL`` (the R-learner forest on ``y`` and ``d``), or doubly robust scores: an
+        n x 2 matrix (untreated, treated), a vector of effect scores, or the result of
+        ``dmlx()`` with ``arm = TRUE`` (its ``score``); ``y``, ``d``, ``m`` and ``ps``
+        are then not used.
     newx
-        ``NULL``, or a matrix with the columns of ``x``: effects there from the mean of
-        the fold forests.
+        ``NULL`` (no ``new`` in the result), or a matrix with the columns of ``x``:
+        effects there from the mean of the fold forests.
     ntree
-        Trees per forest, at least 2 (rounded up to even).
+        Trees per forest, at least 2 (rounded up to even). Default ``500``.
     mtry
         Columns tried at each split; ``NULL`` is ``min(ceiling(sqrt(p) + 20), p)``.
     minnode
         The smallest number of rows of a child (and of rows on each side of the mean
-        treatment residual in it).
+        treatment residual in it). Default ``5``.
     frac
         The share :math:`f` of the training rows in each tree, above 0 and at most 0.5.
+        Default ``0.5``.
     hon
-        ``TRUE`` for honest trees.
+        ``TRUE`` for honest trees. Default ``TRUE``.
     imb
         The smallest share of a node each child must hold, at least 0 and below 0.5.
+        Default ``0.05``.
     trim
         The clipping of the forest propensities, at least 0 and below 0.5 (not applied
-        to ``ps``).
+        to ``ps``). Default ``0.01``.
     seed
         A whole number: the seeds of the nuisance forests are ``seed + k`` and of the
         causal forests ``seed + 1000 + k``. The forests draw from their own generator: R's
-        random state is not used.
+        random state is not used. Default ``1``.
     level
-        The confidence level of each interval.
+        The confidence level of each interval. Default 0.95.
 
     .. rdoc end
 
@@ -1315,9 +1332,9 @@ def cfrst(y: Any = None, d: Any = None, x: Any = None, fold: Any = None, m: Any 
        \hat\tau(x) = \frac{\overline{\tilde D \tilde Y}(x) - \bar{\tilde D}(x)\, \bar{\tilde Y}(x)}{\overline{\tilde D^2}(x) - \bar{\tilde D}(x)^2} = \frac{\sum_i \alpha_i(x) (\tilde D_i - \bar D_\alpha) (\tilde Y_i - \bar Y_\alpha)}{\sum_i \alpha_i(x) (\tilde D_i - \bar D_\alpha)^2},
 
     ``NA`` when the denominator is below :math:`10^{-12}`. With scores,
-    :math:`\hat\tau(x) = \sum_i \alpha_i(x) \Gamma_i`. For a row of fold :math:`k` and for
-    ``newx`` (the mean over the :math:`K` fold forests) the forests of the folds are
-    used as described above.
+    :math:`\hat\tau(x) = \sum_i \alpha_i(x) \Gamma_i`. A row of fold :math:`k` takes its
+    effect from the forest of fold :math:`k`; a row of ``newx`` takes the mean of the
+    effects and of the variances of the :math:`K` fold forests.
 
     **Variance and interval**
 
@@ -1361,7 +1378,7 @@ def cfrst(y: Any = None, d: Any = None, x: Any = None, fold: Any = None, m: Any 
     and the residuals; (2) the causal forest of the section Trees on :math:`T_k` (seed
     ``seed + 1000 + k``), each tree grown greedily by the gradient criterion until no node
     can be split; (3) the estimate and its variance at the rows of fold :math:`k`, as
-    below. Then the AIPW scores and the average effect over all rows. No iterative
+    above. Then the AIPW scores and the average effect over all rows. No iterative
     fitting: each tree is a fixed number of greedy splits. Cost about
     :math:`O(K B\, \mathrm{mtry}\, N \log N)`.
 
@@ -1445,31 +1462,33 @@ def ctrhon(x: Any, y: Any = None, d: Any = None, m1: Any = None, m0: Any = None,
     d
         The treatment, 0 or 1; not needed with ``score``.
     m1
-        ``NULL``, or the predicted outcome of each row if treated.
+        ``NULL`` (only with ``score``), or the predicted outcome of each row if
+        treated.
     m0
-        ``NULL``, or the predicted outcome of each row if untreated.
+        ``NULL`` (only with ``score``), or the predicted outcome of each row if
+        untreated.
     ps
-        ``NULL``, or the probability of treatment of each row (one number for a trial),
-        above 0 and below 1.
+        ``NULL`` (only with ``score``), or the probability of treatment of each row
+        (one number for a trial), above 0 and below 1.
     score
-        ``NULL``, or the doubly robust scores: an n x 2 matrix (untreated, treated), a
-        vector of effect scores, or the result of ``dmlx()`` with ``arm = TRUE`` (its
-        ``score``).
+        ``NULL`` (scores from ``y``, ``d``, ``m1``, ``m0`` and ``ps``), or the doubly
+        robust scores: an n x 2 matrix (untreated, treated), a vector of effect scores,
+        or the result of ``dmlx()`` with ``arm = TRUE`` (its ``score``).
     split
-        ``NULL``, or ``TRUE`` for each training row and ``FALSE`` for each estimation
-        row.
+        ``NULL`` (a random share ``frac``), or ``TRUE`` for each training row and
+        ``FALSE`` for each estimation row.
     frac
         Without ``split``, the share of rows drawn at random for training, above 0 and
-        below 1.
+        below 1. Default ``0.5``.
     depth
-        The largest depth, a whole number from 0 (one leaf).
+        The largest depth, a whole number from 0 (one leaf). Default ``3``.
     minnode
-        The fewest training rows of a leaf, at least 2.
+        The fewest training rows of a leaf, at least 2. Default ``10``.
     seed
         The seed of the draw of the training rows; R's random state is restored
-        afterwards.
+        afterwards. Default ``1``.
     level
-        The confidence level of each interval.
+        The confidence level of each interval. Default 0.95.
 
     .. rdoc end
 
@@ -1609,15 +1628,15 @@ def mcnnm(y: Any, unit: Any, time: Any, trt: Any, lam: Any = None, nlam: Any = 1
     lam
         ``NULL`` (cross-validation) or the penalty :math:`\lambda`, a positive number.
     nlam
-        The number of penalties tried, at least 2.
+        The number of penalties tried, at least 2. Default 10.
     nfold
-        The folds of the cross-validation, at least 2.
+        The folds of the cross-validation, at least 2. Default 5.
     tol
-        The relative change of the fit that stops the iterations.
+        The relative change of the fit that stops the iterations. Default ``1e-6``.
     maxit
-        The most iterations of one fit.
+        The most iterations of one fit. Default 5000.
     seed
-        The seed of the folds; R's random state is restored.
+        The seed of the folds; R's random state is restored. Default 1.
 
     .. rdoc end
 

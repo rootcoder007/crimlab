@@ -18,14 +18,16 @@ erlcmp(
 
 \item{mu}{The service rate: one positive number.}
 
-\item{tgt}{The target probability of delay: one number in (0, 1).}
+\item{tgt}{The target probability of delay: one number in (0, 1).
+Default \code{0.2}.}
 
 \item{rules}{The rules compared: any of \code{"none"}, \code{"mean"}, \code{"max"},
-\code{"mix"}, \code{"inf"} (see \code{\link[=erlstf]{erlstf()}}).}
+\code{"mix"}, \code{"inf"} (see \code{\link[=erlstf]{erlstf()}}). Default all five.}
 
-\item{plen}{The length of a period in the unit of time of the rates.}
+\item{plen}{The length of a period in the unit of time of the rates.
+Default \code{1}.}
 
-\item{nstep}{The Runge-Kutta steps per period.}
+\item{nstep}{The Runge-Kutta steps per period. Default \code{60}.}
 }
 \value{
 A list of class \code{erlcmp}: \code{tab}, a data frame with a row per
@@ -55,6 +57,14 @@ p_D^R(t) > 1.1\,\mathrm{tgt}}{max pD > 1.1 tgt} (the paper's count of
 planning periods whose delay probability exceeds 110 per cent of the
 target); \code{pdmax} and \code{pdavg}, the largest and mean \eqn{p_D^R(t)} over
 the cycle.
+}
+
+\section{Algorithm}{
+
+For each rule, in the order \code{"none"}, \code{"mean"}, \code{"max"}, \code{"mix"},
+\code{"inf"} whatever the order of \code{rules}: \code{\link[=erlstf]{erlstf()}} with \code{tv = TRUE}
+(staffing and the Runge-Kutta evaluation, \code{nstep} steps a period), then
+the four measures from its tables.
 }
 
 \section{Assumptions}{

@@ -39,11 +39,10 @@ row. It is the first look at a categorical variable (a charge type, a
 region, a response category).
 }
 \details{
-Two percentage columns, because both questions get asked and conflating
-them is how missingness gets hidden: \code{pct} is the share of ALL rows,
-\code{pctvalid} the share of rows where the value is present. When a column
-is 40\% missing those two differ enormously, and only the second describes
-the values that are actually there.
+There are two percentage columns: \code{pct} is the share of all rows,
+\code{pctvalid} the share of rows where the value is present. Mixing them
+up hides missingness. When a column is 40\% missing the two differ a lot,
+and only the second describes the values that are there.
 
 With \eqn{N} values in all, \eqn{N_{NA}} of them missing, and
 \eqn{n_v} occurrences of value \eqn{v},

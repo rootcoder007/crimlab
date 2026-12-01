@@ -19,7 +19,7 @@ ncpost(mix, freq, ref = NULL, known = NULL, xmax = 4, prior = NULL)
 \item{known}{The ids of \code{ref} taken as contributors (\code{NULL}: none).}
 
 \item{xmax}{The largest number of unknown contributors: a whole number
-from 1 to 10.}
+from 1 to 10. Default 4.}
 
 \item{prior}{\code{NULL} (uniform) or the prior of \eqn{x_0, \dots,
 x_{\max}}{x0, ..., xmax}: non-negative numbers with a positive sum.}
@@ -39,7 +39,7 @@ contributors taken as known, under the model of \code{\link[=mixlr]{mixlr()}}: e
 of every contributor is seen, nothing else is, people are unrelated and
 markers independent. The number of contributors is otherwise an
 assumption of every mixture ratio; this shows how far the alleles alone
-constrain it (Dawid and Mortera 2021, section 8.6.1).
+constrain it (Dawid and Mortera 2020, section 8.6.1).
 }
 \section{Setting and notation}{
 
@@ -100,10 +100,10 @@ freq <- data.frame(locus = rep(c("D3", "vWA"), c(4, 3)),
 ncpost(mix, freq)
 }
 \references{
-Dawid, A. P. and Mortera, J. (2021). Bayesian networks in forensic
+Dawid, A. P. and Mortera, J. (2020). Bayesian networks in forensic
 science. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.),
 \emph{Handbook of Forensic Statistics}, chapter 8, section 8.6.1. Chapman
-and Hall/CRC, Boca Raton.
+and Hall/CRC, Boca Raton. \doi{10.1201/9780367527709-8}
 
 Weir, B. S., Triggs, C. M., Starling, L., Stowell, L. I., Walsh, K. A.
 J. and Buckleton, J. (1997). Interpreting DNA mixtures. \emph{Journal of

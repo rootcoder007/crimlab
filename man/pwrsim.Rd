@@ -30,34 +30,38 @@ pwrsim(
 \item{eff}{The effects to try: differences in means (in the outcome's
 units; risk differences for \code{"binary"}).}
 
-\item{fam}{The outcome: \code{"normal"}, \code{"binary"} or \code{"poisson"}.}
+\item{fam}{The outcome: \code{"normal"} (the default), \code{"binary"} or
+\code{"poisson"}.}
 
-\item{sd}{The standard deviation of a normal outcome: positive.}
+\item{sd}{The standard deviation of a normal outcome: positive. Default 1.}
 
 \item{p0}{The control arm's chance of a binary outcome, from 0 to 1;
-\code{p0 + eff} must be too.}
+\code{p0 + eff} must be too. Default 0.5.}
 
 \item{mu0}{The control arm's mean of a Poisson outcome: positive;
-\code{mu0 + eff} must be at least 0.}
+\code{mu0 + eff} must be at least 0. Default 1.}
 
-\item{ratio}{The treated arm's size over the control arm's: positive.}
+\item{ratio}{The treated arm's size over the control arm's: positive.
+Default 1.}
 
-\item{test}{\code{"welch"} or \code{"perm"}.}
+\item{test}{\code{"welch"} (the default) or \code{"perm"}.}
 
-\item{alt}{The alternative: \code{"two.sided"}, \code{"greater"} (the treated
-higher) or \code{"less"}.}
+\item{alt}{The alternative: \code{"two.sided"} (the default), \code{"greater"}
+(the treated higher) or \code{"less"}.}
 
 \item{alpha}{The level of the test: one number strictly between 0 and
-1.}
+\enumerate{
+\item Default 0.05.
+}}
 
 \item{nsim}{The trials drawn per design: a whole number from 1 to
-1000000.}
+1000000. Default 1000.}
 
 \item{nperm}{The relabellings of the permutation test: a whole number
-from 1 to 100000 with \code{1 / (nperm + 1)} at most \code{alpha}.}
+from 1 to 100000 with \code{1 / (nperm + 1)} at most \code{alpha}. Default 199.}
 
 \item{level}{The level of Wilson's interval: one number strictly
-between 0 and 1.}
+between 0 and 1. Default 0.95.}
 
 \item{seed}{\code{NULL} (drawn from R's generator, so \code{\link[=set.seed]{set.seed()}} fixes it)
 or a whole number from 0 to 2147483647.}

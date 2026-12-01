@@ -21,31 +21,36 @@ bandx(
 \arguments{
 \item{x}{The band labels: text or a factor.}
 
-\item{cnts}{\code{NULL}, or the number of units in each band: numbers from 0
-(rounded to whole numbers when the values are expanded).}
+\item{cnts}{\code{NULL} (no expansion), or the number of units in each band:
+numbers from 0 (rounded to whole numbers when the values are
+expanded).}
 
 \item{rule}{Where in a band its value sits: \code{"midpoint"}, \code{"lower"},
-\code{"upper"} or \code{"geometric"} (the midpoint where the lower end is 0).}
+\code{"upper"} or \code{"geometric"} (the midpoint where the lower end is 0 or
+below).
+Default \code{"midpoint"}.}
 
-\item{cap}{\code{NULL}, or the end assumed for an open top band.}
+\item{cap}{\code{NULL} (the end is \code{fac} times the start), or the end
+assumed for an open top band.}
 
 \item{fac}{Without \code{cap}, the open top band ends at \code{fac} times its
-start: one positive number.}
+start: one positive number. Default \code{2}.}
 
-\item{floor}{\code{NULL}, or the start assumed for an open bottom band.}
+\item{floor}{\code{NULL} (the start is 0, or the band's end when that is
+below 0), or the start assumed for an open bottom band.}
 
-\item{clsup}{\code{TRUE} when \code{"60+"} includes 60.}
+\item{clsup}{\code{TRUE} when \code{"60+"} includes 60. Default \code{TRUE}.}
 
-\item{intsca}{\code{TRUE} when the bands hold whole numbers, so that \code{"over 60"} starts at 61 and \code{"under 10"} ends at 9.}
+\item{intsca}{\code{TRUE} when the bands hold whole numbers, so that \code{"over 60"} starts at 61 and \code{"under 10"} ends at 9. Default \code{TRUE}.}
 
 \item{caps}{\code{NULL}, or the caps at which to recompute \code{stat} (by
 default 12 caps from 1.05 to 20 times the open band's start).}
 
-\item{stat}{\code{NULL}, or a function of the expanded values giving one
-number (with \code{cnts}, and an open top band).}
+\item{stat}{\code{NULL} (no cap sensitivity), or a function of the expanded
+values giving one number (with \code{cnts}, and an open top band).}
 
 \item{drop}{\code{TRUE} to leave out the units of bands that cannot be read;
-otherwise they are an error.}
+otherwise they are an error. Default \code{FALSE}.}
 }
 \value{
 An object of class \code{bandx}, a list: \code{bands}, a data frame

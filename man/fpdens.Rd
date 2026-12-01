@@ -9,9 +9,9 @@ fpdens(y, ngrid = 64, nstep = 200)
 \arguments{
 \item{y}{The counts, in time order, three at least.}
 
-\item{ngrid}{The grid points, at most 67108864 (2^26).}
+\item{ngrid}{The grid points, at most 67108864 (2^26). Default 64.}
 
-\item{nstep}{The steps.}
+\item{nstep}{The steps (default 200).}
 }
 \value{
 A list of class \code{fpdens}: \code{theta}, \code{mu}, \code{sigma}, \code{grid},

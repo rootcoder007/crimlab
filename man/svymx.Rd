@@ -22,29 +22,36 @@ svymx(
 \item{y}{The analysis variable: finite numbers, one per respondent (0 or
 1 for \code{"prop"}).}
 
-\item{w}{\code{NULL} or the sampling weights: positive numbers.}
+\item{w}{\code{NULL} (the default: weight 1 each) or the sampling weights:
+positive numbers.}
 
-\item{strata}{\code{NULL} or the stratum of each respondent: labels.}
+\item{strata}{\code{NULL} (the default: one stratum) or the stratum of each
+respondent: labels.}
 
 \item{psu}{\code{NULL} (each respondent its own) or the first-stage unit of
 each respondent: labels.}
 
-\item{fpc}{\code{NULL} or the number of first-stage units in the population
-of each respondent's stratum (constant within strata).}
+\item{fpc}{\code{NULL} (the default: first-stage units drawn with
+replacement, \eqn{f_h = 0}) or the number of first-stage units in
+the population of each respondent's stratum (constant within
+strata).}
 
-\item{stat}{\code{"mean"}, \code{"total"}, \code{"prop"}, \code{"ratio"} or \code{"var"}.}
+\item{stat}{\code{"mean"}, \code{"total"}, \code{"prop"}, \code{"ratio"} or \code{"var"}
+(default \code{"mean"}).}
 
 \item{den}{For \code{"ratio"}, the denominator variable.}
 
-\item{by}{\code{NULL} or the domain of each respondent: labels.}
+\item{by}{\code{NULL} (the default: one domain, the whole sample) or the
+domain of each respondent: labels.}
 
 \item{ref}{The reference domain of the comparisons: a label or a
 position; the first by default.}
 
-\item{level}{The confidence level of the intervals.}
+\item{level}{The confidence level of the intervals. Default \code{0.95}.}
 
 \item{lonely}{What a stratum with one first-stage unit does to the
-variance: \code{"fail"} (refused), \code{"certainty"} or \code{"adjust"}.}
+variance: \code{"fail"} (refused), \code{"certainty"} or \code{"adjust"}
+(default \code{"fail"}).}
 }
 \value{
 An object of class \code{svymx}, a list: \code{est}, one row per domain

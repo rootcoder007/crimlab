@@ -15,16 +15,18 @@ the excluded sign and values outside the exact range are set aside and
 counted.}
 
 \item{nd}{The number of leading digits: from 1 to 9 for \code{bdig()}, 1 to
-6 for \code{bnft()}.}
+6 for \code{bnft()} (default 1).}
 
-\item{dp}{\code{-1}, or the number of decimals the data were recorded to.}
+\item{dp}{\code{-1}, or the number of decimals the data were recorded to
+(default -1).}
 
 \item{sgn}{Which values to keep: \code{"pos"}, \code{"neg"} or \code{"both"} (by
-absolute value).}
+absolute value). Default \code{"pos"}.}
 
 \item{dig}{Digits as \code{bdig()} returns them (0 is skipped).}
 
-\item{nsim}{The number of Monte Carlo samples: a whole number from 0.}
+\item{nsim}{The number of Monte Carlo samples: a whole number from 0
+(default 0).}
 
 \item{seed}{\code{NULL} to draw the simulations' seed from R's generator (so
 \code{\link[=set.seed]{set.seed()}} fixes them), or one whole number from 0.}

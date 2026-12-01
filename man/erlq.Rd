@@ -11,12 +11,12 @@ erlq(lam, mu = 1, c, t = 0, pat = NULL)
 unit of time).}
 
 \item{mu}{The service rate: positive numbers (1 over the mean handling
-time, in the unit of \code{lam}).}
+time, in the unit of \code{lam}). Default \code{1}.}
 
 \item{c}{The servers of each period: whole numbers from 1.}
 
 \item{t}{The answer-time target of the service level: one number from 0,
-in the unit of time of \code{lam}.}
+in the unit of time of \code{lam}. Default \code{0}.}
 
 \item{pat}{\code{NULL} (no abandonment: Erlang C), or the mean patience of a
 waiting caller: positive numbers (Erlang A).}

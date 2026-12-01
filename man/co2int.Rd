@@ -4,7 +4,7 @@
 \alias{co2int}
 \alias{co2inttab}
 \alias{print.co2int}
-\title{Carbon intensity of electricity by location, offline, anywhere}
+\title{Carbon intensity of electricity by location, offline}
 \usage{
 co2int(loc = "WORLD")
 
@@ -57,8 +57,7 @@ name (\code{"Canada"}), case-insensitively. An unknown sub-national code
 falls back to its country and says so in \code{note}. \code{NULL} detects
 the location with \code{\link{dtctloc}}.
 
-Computing has a footprint of its own, and research that reports one
-(as journals and funders increasingly ask) needs the grid's intensity:
+The footprint of a computation needs the grid's intensity:
 \code{\link{co2fp}} multiplies a computation's energy by it.
 }
 \section{Setting and notation}{

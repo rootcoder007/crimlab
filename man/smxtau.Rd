@@ -15,10 +15,11 @@ smxtau(D, X, Xs, Y = NULL, p = 2, lambda = 1/3, omega = NULL, w = NULL)
 \eqn{X^*}{X*}, which also gives \eqn{s^*}{s*}) or several stacked by
 rows (\eqn{rn}{r n} rows, \eqn{X^*}{X*} first).}
 
-\item{Y}{\code{NULL}, or a supporting configuration with a stress above
-\eqn{s^*}{s*}.}
+\item{Y}{\code{NULL} (the default) for the function and Table 1 only, or a
+supporting configuration with a stress above \eqn{s^*}{s*}.}
 
-\item{lambda, omega}{Pole strength and width (\code{NULL}: \eqn{n/4}{n/4}).}
+\item{lambda, omega}{Pole strength (default 1/3) and width (\code{NULL}, the
+default, for \eqn{n/4}{n/4}).}
 }
 \value{
 A list: \code{s}, \code{sstar}, \code{P} (one per pole), \code{tau}, \code{ltau},

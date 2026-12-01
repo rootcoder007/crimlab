@@ -41,8 +41,8 @@ expgmm(
 \item{x}{\code{NULL} or the names of the exogenous controls. For
 \code{print()} and \code{plot()}, an object of class \code{expgmm}.}
 
-\item{fe}{\code{NULL} or the names of one or two fixed-effect columns, as
-indicator columns (see Fixed effects).}
+\item{fe}{\code{NULL} (no effects: a constant alone) or the names of one or
+two fixed-effect columns, as indicator columns (see Fixed effects).}
 
 \item{clus}{\code{NULL} (the first \code{fe} column) or the name of one cluster
 column, for \code{se = "cluster"}.}
@@ -56,10 +56,10 @@ column, for \code{se = "cluster"}.}
 \item{ssc}{\code{"G"} or \code{"none"}: the small-sample factor.}
 
 \item{tol}{The convergence tolerance: the largest change of a
-coefficient relative to 1 plus its size.}
+coefficient relative to 1 plus its size. Default \code{1e-10}.}
 
 \item{maxit}{The most Gauss-Newton iterations of a step (and the most
-weights for \code{"iter"}).}
+weights for \code{"iter"}). Default \code{100}.}
 
 \item{...}{Not used by \code{print()} and \code{summary()}; for \code{plot()}, passed
 to the base-graphics call.}

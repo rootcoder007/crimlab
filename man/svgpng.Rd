@@ -146,7 +146,7 @@ unlink(f)
 }
 \references{
 Porter, T. and Duff, T. (1984). Compositing digital images.
-\emph{Computer Graphics} 18(3), 253-259.
+\emph{Computer Graphics} 18(3), 253-259. \doi{10.1145/964965.808606}
 
 Deutsch, P. and Gailly, J.-L. (1996). \emph{ZLIB Compressed Data Format
 Specification version 3.3}. RFC 1950. \doi{10.17487/RFC1950}

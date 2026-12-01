@@ -28,7 +28,7 @@ are no longer independent: with \eqn{c_{11} \propto a e}{c11 ~ a e},
 (1 - a) e}{c01 ~ (1 - a) e} and \eqn{c_{00} \propto (1 - a)(1 - e)
 \, b_g}{c00 ~ (1 - a)(1 - e) bg}, their odds ratio
 \eqn{c_{11} c_{00} / (c_{10} c_{01})}{c11 c00 / (c10 c01)} is exactly
-\eqn{b_g}, below 1, and the
+\eqn{b_g}, below 1 whenever \eqn{b_g < 1}{bg < 1}, and the
 negative association grows as arrests for other reasons become rare.
 Studying arrestees alone manufactures it (Hernan and Robins, Fine Point
 8.2).

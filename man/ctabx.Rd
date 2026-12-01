@@ -20,24 +20,26 @@ numbers by their sorted values); or a whole table: a numeric matrix or
 2-d table of counts, with \code{col} \code{NULL}; or a \code{clpre} list from
 \code{\link[=clprep]{clprep()}}.}
 
-\item{col}{The column label of each record.}
+\item{col}{The column label of each record; \code{NULL} (the default) when
+\code{row} is a whole table.}
 
-\item{w}{\code{NULL}, or the value of each record that \code{agg} combines into
-its cell: a count (\code{"sum"}), a measure (\code{"max"}, \code{"min"}, \code{"mean"}), or
-an id (\code{"dist"}, the distinct ids per cell).}
+\item{w}{\code{NULL} (each record counts 1), or the value of each record
+that \code{agg} combines into its cell: a count (\code{"sum"}), a measure
+(\code{"max"}, \code{"min"}, \code{"mean"}), or an id (\code{"dist"}, the distinct ids
+per cell).}
 
-\item{agg}{How the records of a cell combine: \code{"n"} (count them, the
-default without \code{w}), \code{"sum"} (the default with \code{w}), \code{"max"}, \code{"min"},
-\code{"mean"} or \code{"dist"}. An empty cell is 0.}
+\item{agg}{How the records of a cell combine: \code{"n"} (count them),
+\code{"sum"}, \code{"max"}, \code{"min"}, \code{"mean"} or \code{"dist"}. \code{NULL} (the
+default) is \code{"n"} without \code{w} and \code{"sum"} with it. An empty cell is 0.}
 
 \item{correct}{\code{TRUE} for the continuity correction of a 2 x 2
 chi-square, as \code{\link[stats:chisq.test]{stats::chisq.test()}}'s default; \code{FALSE} (here the
 default) for Pearson's statistic.}
 
-\item{exact}{\code{TRUE} for Fisher's exact test.}
+\item{exact}{\code{TRUE} for Fisher's exact test. Default \code{FALSE}.}
 
 \item{level}{The confidence level of the intervals: one number strictly
-between 0 and 1.}
+between 0 and 1 (default 0.95).}
 }
 \value{
 An object of class \code{ctabx}, a list: \code{tab}, the table (all labels);
@@ -104,8 +106,8 @@ A test says whether rows and columns are associated in these records,
 and V how strongly; neither says why, and records of police or court
 activity count what was recorded, not all that happened.
 
-The 2 x 2 statistic's closed form and its invariance to swapping rows:
-\code{proof("ctabx")}.
+\code{proof("ctabx")} checks the closed form of the 2 x 2 statistic and its
+invariance to swapping rows.
 
 \code{g2} divided by twice \code{n} is the mutual information of the two columns in
 nats, the information form of independence in Barocas, Hardt and Narayanan

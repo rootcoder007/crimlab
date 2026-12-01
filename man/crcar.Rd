@@ -15,15 +15,17 @@ crcar(d, id, y, time = "time", k = 3, chr = 5, top = c(0.05, 0.1, 0.2))
 from 0, or 0 and 1; \code{NA} for a period not observed.}
 
 \item{time}{The name of the column of periods (years or ages):
-numbers.}
+numbers. Default \code{"time"}.}
 
 \item{k}{The clean periods at the end of observation that make a
-person a desister: a whole number from 1.}
+person a desister: a whole number from 1, 3 by default.}
 
-\item{chr}{The offences that make a person chronic: a number from 1.}
+\item{chr}{The offences that make a person chronic: a number from 1, 5
+by default.}
 
 \item{top}{The fractions of people, from the most active, whose share
-of the offences is reported: numbers above 0, at most 1.}
+of the offences is reported: numbers above 0, at most 1. Default
+\code{c(0.05, 0.1, 0.2)}.}
 }
 \value{
 An object of class \code{crcar}, a list: \code{per}, one row per person

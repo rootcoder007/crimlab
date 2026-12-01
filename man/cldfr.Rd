@@ -13,7 +13,8 @@ cldfr(x, spk, k = NULL, new = NULL)
 \method{plot}{cldfr}(x, ...)
 }
 \arguments{
-\item{x}{Training vectors: a numeric matrix, one row per recording.}
+\item{x}{Training vectors: a numeric matrix, one row per recording.
+For \code{print()} and \code{plot()}, a \code{cldfr} result.}
 
 \item{spk}{Speaker of each row (any atomic vector; at least two
 speakers).}
@@ -21,10 +22,11 @@ speakers).}
 \item{k}{Number of functions kept (default \eqn{\min(p, S - 1)}{min(p,
 S - 1)}).}
 
-\item{new}{\code{NULL} or a matrix of further vectors to project.}
+\item{new}{\code{NULL} (\code{new} of the result is \code{NULL}) or a matrix of
+further vectors to project.}
 
-\item{...}{Ignored (print) or passed to \code{\link[graphics:plot]{graphics::plot()}} (plot), for
-\code{print.cldfr()}.}
+\item{...}{Ignored by \code{print()}; passed to \code{\link[graphics:plot]{graphics::plot()}} by
+\code{plot()}.}
 }
 \value{
 An object of class \code{"cldfr"}: \code{W} (\eqn{p \times k}{p x k}),
@@ -34,7 +36,7 @@ An object of class \code{"cldfr"}: \code{W} (\eqn{p \times k}{p x k}),
 }
 \description{
 The i-vector domain mismatch compensation of Morrison, Enzinger, Ramos,
-Gonzalez-Rodriguez and Lozano-Diez (2021, sec. 20.5.2), called "LDA" in
+Gonzalez-Rodriguez and Lozano-Diez (2020, sec. 20.5.2), called "LDA" in
 the speaker-recognition literature: canonical linear discriminant
 functions (Fisher 1936; Klecka 1980) trained on vectors of several
 recordings per speaker, used to project vectors onto the few directions
@@ -93,16 +95,17 @@ plot(f)
 }
 \references{
 Morrison, G. S., Enzinger, E., Ramos, D., Gonzalez-Rodriguez, J. and
-Lozano-Diez, A. (2021). Statistical models in forensic voice
+Lozano-Diez, A. (2020). Statistical models in forensic voice
 comparison. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
 (eds.), \emph{Handbook of Forensic Statistics}, 451-497. Chapman and
-Hall/CRC, Boca Raton. Section 20.5.2.
+Hall/CRC, Boca Raton. Section 20.5.2. \doi{10.1201/9780367527709-20}
 
 Fisher, R. A. (1936). The use of multiple measurements in taxonomic
 problems. \emph{Annals of Eugenics}, 7(2), 179-188.
 \doi{10.1111/j.1469-1809.1936.tb02137.x}
 
 Klecka, W. R. (1980). \emph{Discriminant Analysis}. Sage, Beverly Hills.
+\doi{10.4135/9781412983938}
 }
 \seealso{
 \code{\link[=ivtrn]{ivtrn()}}, \code{\link[=pldalr]{pldalr()}}

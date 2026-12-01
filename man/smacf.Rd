@@ -24,41 +24,40 @@ smacf(
 \arguments{
 \item{D}{A symmetric matrix of dissimilarities.}
 
-\item{ndim}{The number of dimensions; \code{ndim} times the points scaled
-must be at most 67108864 (2^26).}
+\item{ndim}{The number of dimensions (default 2).}
 
-\item{maxit}{The most steps.}
+\item{maxit}{The most steps (default 300).}
 
-\item{tol}{The convergence tolerance on the change in stress.}
+\item{tol}{The convergence tolerance on the change in stress (default 1e-6).}
 
 \item{w}{\code{NULL} for equal weights, or a matrix of weights.}
 
-\item{init}{\code{NULL} for a random start (normal, from seed 42 as
+\item{init}{\code{NULL} for a random start (normal, from \code{seed} as
 \code{\link[=set.seed]{set.seed()}} takes it), or a starting configuration.}
 
 \item{cons}{\code{NULL}, or an n by q matrix \eqn{E} of external variables:
 the configuration is restricted to \eqn{X = E C} (confirmatory MDS).}
 
-\item{nstart}{The number of starts; the lowest stress is kept.}
+\item{nstart}{The number of starts; the lowest stress is kept (default 1).}
 
 \item{p}{The Minkowski exponent, \eqn{p \ge 1}{p >= 1} (2 is
-Euclidean, 1 city block, \code{Inf} the dominance metric).}
+Euclidean, 1 city block, \code{Inf} the dominance metric). Default 2.}
 
-\item{seed}{The seed of the random starts (as \code{\link[=set.seed]{set.seed()}} takes it);
-with \code{nstart = 1}, \code{p = 2} and no \code{cons} the start is the normal one
-from seed 42 as before.}
+\item{seed}{The seed of the random starts, as \code{\link[=set.seed]{set.seed()}} takes it
+(default 42).}
 
 \item{smooth}{The number \eqn{R} of distance-smoothing stages run
 before the fit (Groenen, Heiser and Meulman 1999); 0 (the default)
 for none, 20 as in their experiments.}
 
-\item{eps0}{\code{NULL} or the first smoothing value \eqn{\varepsilon_0}{e0}
-(with \code{smooth}).}
+\item{eps0}{\code{NULL} (the default: the rule above) or the first
+smoothing value \eqn{\varepsilon_0}{e0} (with \code{smooth}).}
 
 \item{upd}{\code{"exact"}, \code{"bound"} (their eq. 22) or \code{"auto"} (eq. 22 when
-\eqn{n > 50}{n > 50}).}
+\eqn{n > 50}{n > 50}). Default \code{"exact"}.}
 
-\item{relax}{\code{TRUE} to try the relaxed update \eqn{2X^+ - Y}{2 X+ - Y}.}
+\item{relax}{\code{TRUE} to try the relaxed update \eqn{2X^+ - Y}{2 X+ - Y}
+(default \code{FALSE}).}
 }
 \value{
 A list of class \code{smacf}: \code{coords}, \code{stress} (raw stress), \code{iter}
@@ -255,6 +254,7 @@ restrictions on the configuration. In P. R. Krishnaiah (ed.),
 Groenen, P. J. F., Mathar, R. and Heiser, W. J. (1995). The
 majorization approach to multidimensional scaling for Minkowski
 distances. \emph{Journal of Classification}, 12(1), 3-19.
+\doi{10.1007/bf01202265}
 
 Groenen, P. J. F., Heiser, W. J. and Meulman, J. J. (1999). Global
 optimization in least-squares multidimensional scaling by distance

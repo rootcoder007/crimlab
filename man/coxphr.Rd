@@ -34,23 +34,23 @@ matrix, or one vector, one row per time. Factor, text and logical
 columns enter as indicators of each level but the first (a factor's
 levels in their order, text sorted in the C locale).}
 
-\item{strata}{\code{NULL} or the stratum of each row: labels. Each stratum
-has its own baseline hazard.}
+\item{strata}{\code{NULL} (one stratum) or the stratum of each row: labels.
+Each stratum has its own baseline hazard.}
 
-\item{clus}{\code{NULL} or the cluster of each row: labels, at least two
-clusters.}
+\item{clus}{\code{NULL} (no clusters: \code{var} is \code{nvar}) or the cluster of
+each row: labels, at least two clusters.}
 
 \item{ties}{\code{"efron"} (the default) or \code{"breslow"}.}
 
-\item{start}{\code{NULL}, or the time at which each row comes under
-observation: numbers below \code{time}. The row is at risk on
-\verb{(start, time]}.}
+\item{start}{\code{NULL} (every row at risk from minus infinity), or the
+time at which each row comes under observation: numbers below
+\code{time}. The row is at risk on \verb{(start, time]}.}
 
-\item{w}{\code{NULL} or the weight of each row: positive numbers,
+\item{w}{\code{NULL} (weight 1) or the weight of each row: positive numbers,
 frequencies without \code{clus} and sampling weights with it.}
 
-\item{at}{\code{NULL} or the times by which \code{risk} gives the absolute
-risk: finite numbers from 0.}
+\item{at}{\code{NULL} (no absolute risks: \code{risk} is \code{NULL}) or the times by
+which \code{risk} gives the absolute risk: finite numbers from 0.}
 
 \item{newx}{\code{NULL} (the rows of the data) or the covariates of the
 rows \code{risk} is for, in the form of \code{x} with the same column names;
@@ -59,18 +59,21 @@ a text column needs only the levels it holds.}
 \item{coef}{\code{NULL} (estimate), or coefficients to apply as given:
 finite numbers named by term, as \code{coef$term} of a fit names them.}
 
-\item{base}{With \code{coef}, \code{NULL} or the baseline cumulative hazard at
+\item{base}{With \code{coef}, \code{NULL} (Breslow's estimator at \code{coef} in
+these data) or the baseline cumulative hazard at
 covariates 0 to use for \code{risk}: a data frame with the columns
 \code{time} and \code{haz} (and \code{strata}), as \code{base} of a fit.}
 
 \item{level}{The confidence level of the intervals: one number
-strictly between 0 and 1.}
+strictly between 0 and 1. Default \code{0.95}.}
 
 \item{maxit}{The most Newton-Raphson iterations: a whole number from
-1.}
+\enumerate{
+\item Default \code{30}.
+}}
 
 \item{tol}{The relative change of the log-likelihood that ends the
-iterations: one positive number.}
+iterations: one positive number. Default \code{1e-12}.}
 }
 \value{
 An object of class \code{coxphr}, a list: \code{coef}, one row per
@@ -143,7 +146,7 @@ t_i\}}{R_j = {i : s_i < t_(j) <= t_i}} the risk set, \eqn{r_i =
   sum_(i in R_j) w_i r_i x_i^(q), T^(q)_j = sum_(i in D_j) w_i r_i
   x_i^(q),}
 where \eqn{x^{\otimes 0} = 1}{x^(0) = 1}, \eqn{x^{\otimes 1} =
-x}{x^(1) = x} and \eqn{x^{\otimes 2} = x x^\top}{x^(2) = x x'}. For
+x}{x^(1) = x} and \eqn{x^{\otimes 2} = x x^\top}{x^(2) = x x'}.
 A tied time is taken in steps \eqn{k = 0, \dots, K_j - 1}{k = 0,
 ..., K_j - 1}: with Efron's ties \eqn{K_j = d_j}, \eqn{f_{jk} = k /
 d_j}{f_jk = k / d_j} and step weight \eqn{\omega_j = \bar
@@ -203,7 +206,7 @@ normal p-value, and the interval of the hazard ratio is
 \eqn{\exp(\hat\beta_k \pm z_{(1 + level)/2}\,
 \mathrm{se}_k)}{exp(beta^_k +/- z se_k)}.
 
-\strong{Weights.} \code{w} multiplies each row's contribution, as
+Weights. \code{w} multiplies each row's contribution, as
 \code{survival::coxph(weights = )} does. Alone, the weights are taken as
 frequencies: a row of weight 3 stands for three identical records (a
 count of placements), and \code{nvar} is the variance the repeated rows
@@ -387,7 +390,7 @@ try(coxphr(c(1, 2, 3), c(0, 0, 0), c(1, 2, 3)))
 }
 \references{
 Cox, D. R. (1972). Regression models and life-tables. \emph{Journal of
-the Royal Statistical Society, Series B}, 34(2), 187-220.
+the Royal Statistical Society, Series B}, 34(2), 187-202.
 \doi{10.1111/j.2517-6161.1972.tb00899.x}
 
 Breslow, N. (1974). Covariance analysis of censored survival data.

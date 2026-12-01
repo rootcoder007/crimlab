@@ -10,11 +10,14 @@ asrule(x, y, minsup = 0.1, minconf = 0.2, empty = TRUE, nm = c("x", "y"))
 \item{x, y}{The two variables: factors (their levels, in order) or
 vectors (their sorted values), one value per observation, no \code{NA}.}
 
-\item{minsup, minconf}{The least support and confidence, from 0 to 1.}
+\item{minsup, minconf}{The least support and confidence, from 0 to 1
+(defaults 0.1 and 0.2).}
 
-\item{empty}{\code{TRUE} to keep the rules with an empty left-hand side.}
+\item{empty}{\code{TRUE} to keep the rules with an empty left-hand side
+(default \code{TRUE}).}
 
-\item{nm}{The names of the two variables in the items.}
+\item{nm}{The names of the two variables in the items
+(default \code{c("x", "y")}).}
 }
 \value{
 A data frame, one row per rule: \code{lhs}, \code{rhs} (items \code{"name=level"},

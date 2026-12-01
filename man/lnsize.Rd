@@ -14,10 +14,11 @@ least must be chosen.}
 \item{k}{\code{NULL} for the largest position picked, or the lineup's size:
 one whole number from 2 to 67108864 (2^26).}
 
-\item{susp}{The suspect's position: one whole number from 1 to \code{k}.}
+\item{susp}{The suspect's position: one whole number from 1 to \code{k}.
+Default \code{1}.}
 
 \item{level}{The confidence level of the intervals: one number strictly
-between 0 and 1.}
+between 0 and 1 (default 0.95).}
 }
 \value{
 An object of class \code{lnsize}, a list: \code{count}, the choices of each

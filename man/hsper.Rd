@@ -26,7 +26,7 @@ with no missing values.}
 (metres when \code{lonlat = TRUE}).}
 
 \item{top}{The share of the active cells counted hot, above 0 and at
-most 1.}
+most 1. Default \code{0.05}.}
 
 \item{org}{\code{NULL} for the lowest \code{x} and \code{y}, or the grid's corner
 \code{c(x, y)} (projected, as the coordinates are, in metres when \code{lonlat = TRUE}).}

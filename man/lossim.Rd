@@ -15,17 +15,19 @@ lossim(
 )
 }
 \arguments{
-\item{nind, nobj}{Individuals and objects (his 1000 and 12).}
+\item{nind, nobj}{Individuals and objects (his 1000 and 12).
+Defaults \code{nind = 1000}, \code{nobj = 12}.}
 
-\item{ndim}{The dimensionality of the nonmetric scaling (\code{\link[=nmdsf]{nmdsf()}}).}
+\item{ndim}{The dimensionality of the nonmetric scaling (\code{\link[=nmdsf]{nmdsf()}}).
+Default \code{2}.}
 
-\item{expo}{Passed to \code{\link[=losord]{losord()}}.}
+\item{expo}{Passed to \code{\link[=losord]{losord()}}. Default \code{3}.}
 
 \item{shift, stretch}{The shift of the individuals' first coordinate
 (1.5) and the stretch factor (2) of his shifted and stretched
-distributions.}
+distributions. Defaults \code{shift = 1.5}, \code{stretch = 2}.}
 
-\item{seed}{The seed.}
+\item{seed}{The seed. Default \code{42}.}
 }
 \value{
 A list of class \code{lossim}: \code{R1} (the coded ratings of the first
@@ -45,12 +47,14 @@ and the densities of his Figure 5. Computed in the C++ core.
 \details{
 \strong{Data.} Objects \eqn{o_j}{o_j} and individuals \eqn{v_i}{v_i}
 with independent \eqn{N(0, 1)}{N(0, 1)} coordinates in two dimensions.
-Overlapping: as drawn; shifted: \eqn{v_{i1} + 1.5}{v_i1 + 1.5};
-stretched: \eqn{2 o_{j1}}{2 o_j1} and \eqn{2 v_{i2}}{2 v_i2}. The values
+Overlapping: as drawn; shifted: \eqn{v_{i1}}{v_i1} plus \code{shift} (his
+1.5); stretched: \eqn{o_{j1}}{o_j1} and \eqn{v_{i2}}{v_i2} times
+\code{stretch} (his 2). The values
 \eqn{y_{ij} = \lVert v_i - o_j\rVert}{y_ij = ||v_i - o_j||} or
 \eqn{\ln y_{ij}}{ln y_ij} ("LN"); "+ E" adds independent \eqn{N(0,
 s^2)}{N(0, s^2)} errors, \eqn{s}{s} the standard deviation of the set
-(half the variance unexplained, as his). Each set is put in standard
+(half the variance unexplained, as in his design). Each set is put in
+standard
 scores \eqn{z}{z} and coded 1 to 9 at the cut points \eqn{-1.75, -1.25,
 \dots, 1.75}{-1.75, -1.25, ..., 1.75} (a value on a cut point goes to
 the higher code). Twelve conditions in his row order.

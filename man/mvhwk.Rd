@@ -19,7 +19,7 @@ number.}
 \item{start}{\code{NULL} or the starting parameters in the order of \code{par}
 (positive).}
 
-\item{maxit}{The most BFGS steps: one whole number from 1.}
+\item{maxit}{The most BFGS steps: one whole number from 1. Default 500.}
 }
 \value{
 An object of class \code{mvhwk}, a list: \code{par}, \code{se} and \code{cov} (named

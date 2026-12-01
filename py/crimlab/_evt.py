@@ -40,21 +40,23 @@ def coxphr(time: Any, event: Any, x: Any, strata: Any = None, clus: Any = None,
         of each level but the first (a factor's levels in their order, text sorted in
         the C locale).
     strata
-        ``NULL`` or the stratum of each row: labels. Each stratum has its own baseline
-        hazard.
+        ``NULL`` (one stratum) or the stratum of each row: labels. Each stratum has its
+        own baseline hazard.
     clus
-        ``NULL`` or the cluster of each row: labels, at least two clusters.
+        ``NULL`` (no clusters: ``var`` is ``nvar``) or the cluster of each row: labels,
+        at least two clusters.
     ties
         ``"efron"`` (the default) or ``"breslow"``.
     start
-        ``NULL``, or the time at which each row comes under observation: numbers below
-        ``time``. The row is at risk on ``(start, time]``.
+        ``NULL`` (every row at risk from minus infinity), or the time at which each row
+        comes under observation: numbers below ``time``. The row is at risk on
+        ``(start, time]``.
     w
-        ``NULL`` or the weight of each row: positive numbers, frequencies without
-        ``clus`` and sampling weights with it.
+        ``NULL`` (weight 1) or the weight of each row: positive numbers, frequencies
+        without ``clus`` and sampling weights with it.
     at
-        ``NULL`` or the times by which ``risk`` gives the absolute risk: finite numbers
-        from 0.
+        ``NULL`` (no absolute risks: ``risk`` is ``NULL``) or the times by which
+        ``risk`` gives the absolute risk: finite numbers from 0.
     newx
         ``NULL`` (the rows of the data) or the covariates of the rows ``risk`` is for,
         in the form of ``x`` with the same column names; a text column needs only the
@@ -63,16 +65,17 @@ def coxphr(time: Any, event: Any, x: Any, strata: Any = None, clus: Any = None,
         ``NULL`` (estimate), or coefficients to apply as given: finite numbers named by
         term, as ``coef$term`` of a fit names them.
     base
-        With ``coef``, ``NULL`` or the baseline cumulative hazard at covariates 0 to
-        use for ``risk``: a data frame with the columns ``time`` and ``haz`` (and
-        ``strata``), as ``base`` of a fit.
+        With ``coef``, ``NULL`` (Breslow's estimator at ``coef`` in these data) or the
+        baseline cumulative hazard at covariates 0 to use for ``risk``: a data frame
+        with the columns ``time`` and ``haz`` (and ``strata``), as ``base`` of a fit.
     level
         The confidence level of the intervals: one number strictly between 0 and 1.
+        Default ``0.95``.
     maxit
-        The most Newton-Raphson iterations: a whole number from 1.
+        The most Newton-Raphson iterations: a whole number from - Default ``30``.
     tol
         The relative change of the log-likelihood that ends the iterations: one
-        positive number.
+        positive number. Default ``1e-12``.
 
     Returns
     -------
@@ -191,7 +194,7 @@ def coxphr(time: Any, event: Any, x: Any, strata: Any = None, clus: Any = None,
        S^{(q)}_j = \sum_{i \in R_j} w_i r_i x_i^{\otimes q}, \qquad T^{(q)}_j = \sum_{i \in D_j} w_i r_i x_i^{\otimes q},
 
     where :math:`x^{\otimes 0} = 1`, :math:`x^{\otimes 1} = x` and
-    :math:`x^{\otimes 2} = x x^\top`. For A tied time is taken in steps
+    :math:`x^{\otimes 2} = x x^\top`. A tied time is taken in steps
     :math:`k = 0, \dots, K_j - 1`: with Efron's ties :math:`K_j = d_j`, :math:`f_{jk} = k / d_j`
     and step weight :math:`\omega_j = \bar w_j`; with Breslow's one step, :math:`K_j = 1`,
     :math:`f_{j0} = 0` and :math:`\omega_j = d_j \bar w_j`. For each step
@@ -241,14 +244,14 @@ def coxphr(time: Any, event: Any, x: Any, strata: Any = None, clus: Any = None,
     :math:`\hat\beta_k / \mathrm{se}_k` with a two-sided normal p-value, and the interval
     of the hazard ratio is :math:`\exp(\hat\beta_k \pm z_{(1 + level)/2}\, \mathrm{se}_k)`.
 
-    **Weights.** ``w`` multiplies each row's contribution, as
-    ``survival::coxph(weights = )`` does. Alone, the weights are taken as frequencies: a
-    row of weight 3 stands for three identical records (a count of placements), and
-    ``nvar`` is the variance the repeated rows would give (exactly so with Breslow's
-    ties; with Efron's, the ties among the copies of one row are not multiplied). For
-    sampling weights give ``clus`` as well (the sampled unit, or ``seq_along(time)``):
-    the sandwich then treats the weights as sampling weights, as ``coxph(robust = TRUE)``
-    does. Give the person as ``clus`` when one person has several rows.
+    Weights. ``w`` multiplies each row's contribution, as ``survival::coxph(weights = )``
+    does. Alone, the weights are taken as frequencies: a row of weight 3 stands for
+    three identical records (a count of placements), and ``nvar`` is the variance the
+    repeated rows would give (exactly so with Breslow's ties; with Efron's, the ties
+    among the copies of one row are not multiplied). For sampling weights give ``clus``
+    as well (the sampled unit, or ``seq_along(time)``): the sandwich then treats the
+    weights as sampling weights, as ``coxph(robust = TRUE)`` does. Give the person as
+    ``clus`` when one person has several rows.
 
     **Tests**
 
@@ -383,7 +386,7 @@ def coxphr(time: Any, event: Any, x: Any, strata: Any = None, clus: Any = None,
     **References**
 
     Cox, D. R. (1972). Regression models and life-tables. *Journal of the Royal
-    Statistical Society, Series B*, 34(2), 187-220.
+    Statistical Society, Series B*, 34(2), 187-202.
     `https://doi.org/10.1111/j.2517-6161.1972.tb00899.x
     <https://doi.org/10.1111/j.2517-6161.1972.tb00899.x>`__
 
@@ -481,14 +484,15 @@ def cmprk(time: Any, cause: Any, grp: Any = None, cens: Any = 0, w: Any = None,
         How each time ended: labels (numbers, text or a factor), ``cens`` where
         observation stopped before any ending; at least one ending.
     grp
-        ``NULL``, or the group of each time: labels.
+        ``NULL`` (one group, ``all``, and no test), or the group of each time: labels.
     cens
         The label of a censored time in ``cause`` (``"Pending"``, ``"open"``): one
-        value.
+        value. Default ``0``.
     w
-        ``NULL`` or the number of records each row stands for: positive numbers.
+        ``NULL`` (each row one record) or the number of records each row stands for:
+        positive numbers.
     level
-        The confidence level: one number strictly between 0 and 1.
+        The confidence level: one number strictly between 0 and - Default ``0.95``.
 
     Returns
     -------
@@ -497,7 +501,9 @@ def cmprk(time: Any, cause: Any, grp: Any = None, cens: Any = 0, w: Any = None,
     ``cif``, ``se``, ``lo``, ``hi``); ``tot``, one row per group and cause (``grp``,
     ``cause``, ``n``, ``events``, ``cif``, the incidence at the group's last time);
     ``test``, ``NULL`` for one group, otherwise one row per cause (``cause``, ``stat``,
-    ``df``, ``p``); ``n``, the records; and ``level``.
+    ``df``, ``p``); ``n``, the records; and ``level``. ``plot()`` of the result draws
+    the curve of each cause, one line type per group; with ``stack = TRUE`` the causes
+    are stacked in one panel per group.
 
     .. rdoc end
 
@@ -758,13 +764,14 @@ def rskval(score: Any, y: Any = None, grp: Any = None, w: Any = None, score2: An
         ``NULL`` or a second score of the same cases, compared with ``score`` by the
         paired test.
     bins
-        The number of bins: one whole number from 2.
+        The number of bins: one whole number from 2 (default 10).
     cut
         ``NULL`` or the cuts at which to classify: finite numbers.
     cuts
         ``NULL`` or the limits between risk bands: increasing finite numbers.
     cost
-        The cost of a missed outcome relative to a false alarm: one positive number.
+        The cost of a missed outcome relative to a false alarm: one positive number
+        (default 1).
     time
         ``NULL``, or the time of each case (finite numbers from 0), whether it ended in
         the event (1 or ``TRUE``) or was censored (0 or ``FALSE``), and the horizon
@@ -791,6 +798,7 @@ def rskval(score: Any, y: Any = None, grp: Any = None, w: Any = None, score2: An
         label-choice audit below.
     level
         The confidence level of the intervals: one number strictly between 0 and 1.
+        Default ``0.95``.
 
     Returns
     -------
@@ -875,6 +883,12 @@ def rskval(score: Any, y: Any = None, grp: Any = None, w: Any = None, score2: An
     .. rdoc begin
 
     From the R help page:
+
+    ``print()`` gives the areas under the curve, their differences, the risk bands, the
+    Brier score and the calibration. ``plot()`` draws the observed rate in each bin of
+    the score against its mean prediction, with its interval, one line per group (the
+    groups only when there are several), the diagonal for probabilities; it returns the
+    rows drawn invisibly.
 
     **Setting and notation**
 
@@ -1170,6 +1184,8 @@ def rskval(score: Any, y: Any = None, grp: Any = None, w: Any = None, score2: An
     Graf, E., Schmoor, C., Sauerbrei, W. and Schumacher, M. (1999). Assessment and
     comparison of prognostic classification schemes for survival data. *Statistics in
     Medicine*, 18(17-18), 2529-2545.
+    `https://doi.org/10.1002/(sici)1097-0258(19990915/30)18:17/18%3C2529::aid-sim274%3E3.0.co;2-5
+    <https://doi.org/10.1002/(sici)1097-0258(19990915/30)18:17/18%3C2529::aid-sim274%3E3.0.co;2-5>`__
 
     Obermeyer, Z., Powers, B., Vogeli, C. and Mullainathan, S. (2019). Dissecting
     racial bias in an algorithm used to manage the health of populations. *Science*,
@@ -1182,6 +1198,8 @@ def rskval(score: Any, y: Any = None, grp: Any = None, w: Any = None, score2: An
     Uno, H., Cai, T., Tian, L. and Wei, L. J. (2007). Evaluating prediction rules for
     t-year survivors with censored regression models. *Journal of the American
     Statistical Association*, 102(478), 527-537.
+    `https://doi.org/10.1198/016214507000000149
+    <https://doi.org/10.1198/016214507000000149>`__
 
     Steyerberg, E. W., Vickers, A. J., Cook, N. R., Gerds, T., Gonen, M., Obuchowski,
     N., Pencina, M. J. and Kattan, M. W. (2010). Assessing the performance of
@@ -1264,19 +1282,21 @@ def dynprb(d: Any, id: Any, y: Any, time: Any = "time", x: Any = None, nq: Any =
     y
         The name of the 0/1 outcome column (``NA`` where not observed).
     time
-        The name of the period column: numbers, equally spaced.
+        The name of the period column: numbers, equally spaced. Default ``"time"``.
     x
         ``NULL`` or the names of the covariate columns: numbers (``NA`` where not
-        observed).
+        observed). ``NULL``, the default, fits the model with the lagged outcome,
+        ``y0`` and the intercept only.
     nq
-        The number of quadrature points: a whole number from 2 to 200.
+        The number of quadrature points: a whole number from 2 to 200. Default ``12``.
     level
         The confidence level of the intervals: one number strictly between 0 and 1.
+        Default ``0.95``.
     maxit
-        The most Newton-Raphson iterations: a whole number from 1.
+        The most Newton-Raphson iterations: a whole number from - Default ``100``.
     tol
         The largest change of a parameter in a step that ends the iterations: one
-        positive number.
+        positive number. Default ``1e-8``.
 
     Returns
     -------
@@ -1433,10 +1453,11 @@ def dynprb(d: Any, id: Any, y: Any, time: Any = "time", x: Any = None, nq: Any =
     **Test of no heterogeneity**
 
     :math:`H_0: \sigma = 0` against :math:`\sigma > 0` by the likelihood-ratio statistic
-    ``lr`` :math:`= 2 (\ell - \ell_0)` (taken as 0 if negative), :math:`\ell_0` the pooled
-    probit's. The null value is on the boundary of the parameter space, so the
-    asymptotic reference distribution is the equal mixture of a point mass at 0 and a
-    chi-square on 1 degree of freedom (Self and Liang 1987): ``plr`` is
+    ``lr`` :math:`= 2 (\ell - \ell_0)`, :math:`\ell_0` the pooled probit's, taken as 0 when
+    at most :math:`10^{-10} \max(1, |\ell_0|)` (negative, or a difference at the rounding
+    of the two log-likelihoods). The null value is on the boundary of the parameter
+    space, so the asymptotic reference distribution is the equal mixture of a point
+    mass at 0 and a chi-square on 1 degree of freedom (Self and Liang 1987): ``plr`` is
     :math:`\frac12 P(\chi^2_1 > lr)`, and 1 when ``lr`` is 0. A lag coefficient that falls
     from the pooled probit (``pool``) to this fit is the part of the apparent state
     dependence that heterogeneity explains.

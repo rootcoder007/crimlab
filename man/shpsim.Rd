@@ -15,15 +15,15 @@ shpsim(
 )
 }
 \arguments{
-\item{n, err, angle}{The design factors (theirs: 3, 4, 6, 10, 20; 0 and
-5\%; 90, 180 and 360 degrees).}
+\item{n, err, angle}{The design factors (theirs and the defaults: 3, 4,
+6, 10, 20; 0 and 5\%; 90, 180 and 360 degrees).}
 
-\item{nrep}{Replications per cell (theirs: 100).}
+\item{nrep}{Replications per cell (theirs: 100). Default 100.}
 
 \item{tol, maxit}{The stopping rule (theirs: the centre moves less than
-\eqn{10^{-5}}{1e-5}).}
+\eqn{10^{-5}}{1e-5}). Defaults 1e-5 and 10000.}
 
-\item{seed}{The seed.}
+\item{seed}{The seed (default 42).}
 }
 \value{
 A list of class \code{shpsim}: \code{runs} (\code{n}, \code{err}, \code{angle}, \code{dist}),

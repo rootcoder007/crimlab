@@ -19,20 +19,24 @@ shpfit(
 \item{z}{An \eqn{n \times m}{n x m} matrix of points, \eqn{n \ge 3}{n >= 3}
 (two columns with \code{weight = TRUE}).}
 
-\item{p}{The Minkowski exponent, \eqn{p \ge 1}{p >= 1} (\code{Inf} allowed).}
+\item{p}{The Minkowski exponent, \eqn{p \ge 1}{p >= 1} (\code{Inf} allowed).
+Default 2.}
 
-\item{weight}{\code{TRUE} to estimate dimension weights \eqn{w_s}{w_s}.}
+\item{weight}{\code{TRUE} to estimate dimension weights \eqn{w_s}{w_s}
+(default \code{FALSE}).}
 
-\item{rotate}{\code{TRUE} to estimate an orthonormal matrix \eqn{T}{T}.}
+\item{rotate}{\code{TRUE} to estimate an orthonormal matrix \eqn{T}{T}
+(default \code{FALSE}).}
 
-\item{wmin}{The smallest weight allowed (their \eqn{w_{\min}}{w_min}).}
+\item{wmin}{The smallest weight allowed (their \eqn{w_{\min}}{w_min}).
+Default 0.01.}
 
 \item{init}{\code{NULL} (the centroid of \code{z}) or a starting centre.}
 
-\item{maxit}{The most iterations.}
+\item{maxit}{The most iterations (default 1000).}
 
 \item{tol}{The convergence tolerance on the largest change of a
-parameter between iterations.}
+parameter between iterations (default 1e-10).}
 }
 \value{
 A list of class \code{shpfit}: \code{center}, \code{x}, \code{radius} (\eqn{R}{R}),
@@ -141,7 +145,8 @@ used 200. \eqn{T}{T} is orthonormal, so it may be a reflection: \code{angle}
 (degrees, anticlockwise, \eqn{[0, 360)}{[0, 360)}) is \code{NA} then and for
 \eqn{m \ne 2}{m != 2}. The centre is reported both in the transformed
 space (\code{x}) and in the coordinates of \code{z} (\code{center}, \eqn{T W^{-1}
-x}{T W^-1 x}).
+x}{T W^-1 x}). Reproduces Van Deun and Groenen (2005), Table 2 (the
+nine points of their Table 1: minimum variance 0.19883320109211).
 }
 
 \examples{
@@ -159,16 +164,13 @@ rhombi. \emph{Operations Research}, 53(6), 957-967.
 \doi{10.1287/opre.1050.0253}
 
 Drezner, Z., Steiner, S. and Wesolowsky, G. O. (2002). On the circle
-closest to a set of points. \emph{Computers and Operations Research}, 29,
-637-650.
+closest to a set of points. \emph{Computers and Operations Research}, 29(6),
+637-650. \doi{10.1016/s0305-0548(99)00105-7}
 
 Groenen, P. J. F., Heiser, W. J. and Meulman, J. J. (1999). Global
 optimization in least-squares multidimensional scaling by distance
 smoothing. \emph{Journal of Classification}, 16(2), 225-254.
 \doi{10.1007/s003579900055}
-
-Reproduces Van Deun and Groenen (2005), Table 2 (the nine points of
-their Table 1: minimum variance 0.19883320109211).
 }
 \seealso{
 Other scaling:

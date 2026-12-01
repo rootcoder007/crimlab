@@ -17,7 +17,7 @@ as the number of co-offences).}
 results and the way to include isolated nodes.}
 
 \item{res}{The resolution: one positive number; above 1 favours smaller
-communities.}
+communities. Default 1.}
 
 \item{seed}{\code{NULL} for node order, or one whole number from 0.}
 }

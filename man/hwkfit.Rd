@@ -23,12 +23,13 @@ hwkfit(
 \item{hor}{The end of the observation window: one positive number.}
 
 \item{kernel}{The triggering kernel: one or more of \code{"exp"},
-\code{"weibull"} and \code{"lomax"}.}
+\code{"weibull"} and \code{"lomax"}. Default \code{"exp"}.}
 
-\item{base}{The baseline: one or both of \code{"const"} and \code{"cycle"}.}
+\item{base}{The baseline: one or both of \code{"const"} and \code{"cycle"}.
+Default \code{"const"}.}
 
 \item{per}{The length of the cycle of the \code{"cycle"} baseline, in the
-unit of \code{times} (365.25 for a yearly cycle in days).}
+unit of \code{times} (365.25 for a yearly cycle in days). Default \code{365.25}.}
 
 \item{start}{\code{NULL}, or the starting parameters of a single kernel and
 baseline in the order of \code{par} (\code{eta} between 0 and 1).}
@@ -39,7 +40,8 @@ positive number.}
 \item{seed}{\code{NULL} to draw the seed of \code{res}'s spreading from R's
 generator, or one whole number from 0.}
 
-\item{maxit}{The most BFGS steps per start: one whole number from 1.}
+\item{maxit}{The most BFGS steps per start: one whole number from 1.
+Default \code{500}.}
 }
 \value{
 An object of class \code{hwkfit}, a list: \code{par}, the estimates

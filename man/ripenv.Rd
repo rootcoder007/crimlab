@@ -28,14 +28,16 @@ area.}
 in the unit of the coordinates.}
 
 \item{corr}{The edge correction: \code{"iso"}, \code{"border"}, \code{"modif"} or
-\code{"none"}.}
+\code{"none"} (default \code{"iso"}).}
 
-\item{nsim}{The number of simulated patterns: one whole number from 1.}
+\item{nsim}{The number of simulated patterns: one whole number from 1
+(default 99).}
 
 \item{seed}{\code{NULL} to draw the simulations' seed from R's generator (so
 \code{\link[=set.seed]{set.seed()}} fixes them), or one whole number from 0.}
 
-\item{...}{Passed to the plotting of lines (as in \link{plotm}).}
+\item{...}{Passed to the plotting of lines (as in \link{plotm}) by
+\code{plot()} and to \code{\link[=print]{print()}} by \code{print()}.}
 
 \item{main, col, pal}{Title, colours and palette as in \link{plotm}, for
 \code{plot.ripenv()}.}
@@ -46,6 +48,8 @@ A list. \code{env}, a data frame with one row per radius: \code{r}, \code{obs}
 \code{mean}. \code{test}, a named vector: \code{t} (the maximum absolute deviation)
 and \code{p} (its Monte Carlo p-value).
 
+\code{print()} and \code{plot()} take the result of \code{ripenv()} as \code{x};
+\code{print()} returns it invisibly.
 \code{plot()}: \eqn{L(r) - r}{L(r) - r} of the data with the
 pointwise envelope and the mean of the simulations, invisibly the data
 drawn.

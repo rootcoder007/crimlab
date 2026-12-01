@@ -60,29 +60,31 @@ dimnames set to them; \code{NULL} for 1 off the diagonal. A ratio of
 as costly as a false one (Berk 2019, sec. 5.3). Classes only.}
 
 \item{crit}{The impurity of the splits for classes: \code{"gini"} or
-\code{"entropy"}.}
+\code{"entropy"}. Default \code{"gini"}.}
 
 \item{minsplit}{A node with fewer rows is not split: one whole number,
-at least 1.}
+at least 1. Default \code{20}.}
 
-\item{minbkt}{The fewest rows of a child: one whole number, at least 1.}
+\item{minbkt}{The fewest rows of a child: one whole number, at least 1.
+Default \code{round(minsplit/3)}.}
 
 \item{maxdepth}{The most splits between the root and a leaf: one whole
-number from 0 to 30.}
+number from 0 to 30. Default \code{30}.}
 
 \item{cp}{The complexity below which a split is not kept, as a share of
-the risk of the root: one number, at least 0.}
+the risk of the root: one number, at least 0. Default \code{0.01}.}
 
 \item{maxcat}{With more than two classes, the most levels of a
 categorical column for which every division into two sets is tried:
-one whole number from 2 to 15.}
+one whole number from 2 to 15. Default \code{10}.}
 
 \item{fold}{\code{NULL} for no cross-validation; one whole number, at least
 2, to deal the rows of positive weight into that many folds from
 \code{seed} (as \code{\link[=suplrn]{suplrn()}} deals its folds); or the fold of each row,
 whole numbers from 1.}
 
-\item{rule}{With \code{fold}, the subtree kept: \code{"min"} or \code{"1se"}.}
+\item{rule}{With \code{fold}, the subtree kept: \code{"min"} or \code{"1se"}.
+Default \code{"min"}.}
 
 \item{newx}{The rows to forecast in \code{pred}: \code{NULL} for the rows of
 \code{x}, or a numeric matrix with the columns of \code{x} (a data frame when
@@ -90,30 +92,28 @@ some of them are categories).}
 
 \item{seed}{The seed of the folds: one whole number from 0 to
 4294967295. The same seed and data give the same folds on every
-platform.}
+platform. Default \code{1}.}
 
-\item{sur}{The most surrogate splits kept per split (0: none, the
-default; \code{TRUE} for 5, \code{FALSE} for 0). With \code{sur > 0} \code{x} may have
-missing values (\code{NA}) and rows with a missing \code{y} are dropped with a
-message. The split of a node on a column is then searched on the rows
-that column observes, and its decrease of impurity is that of those
-rows in units of weight, not scaled by the share of the node they
-hold (as rpart's code computes its improvement; Therneau and
-Atkinson, "An Introduction to Recursive Partitioning Using the RPART
-Routines", sec. 5; \code{minbkt} counts the rows observed); the rows
-missing the chosen column are then sent down by
-its first surrogate they have, else the majority way (rpart's
-\code{usesurrogate = 2}), and count in the children. Each split keeps,
-among the other columns,
-the splits that best mimic it (CART's surrogate splits: a cut of a
-numeric column, or the best two-way partition of a categorical
-column's levels, each level to the side the split sends most of its
-weight), computed on the rows observed on both columns and kept when
-they agree more than the majority rule on those rows, ranked by the
-agreeing weight over the weight observed on the primary column, and
-rows with missing values (\code{NA}) are accepted by \code{predict()}, \code{newx}
-and \code{\link[=lrprd]{lrprd()}}: a row missing the split's column follows the first
-surrogate whose column it has, else the majority of the node.}
+\item{sur}{The most surrogate splits kept per split: one whole number
+from 0 to 100 (0, the default, for none), or \code{TRUE} for 5 and \code{FALSE}
+for 0. With \code{sur > 0}, \code{x} may have missing values (\code{NA}), and rows
+with a missing \code{y} are dropped with a message. The split of a node on
+a column is then searched on the rows that column observes, and its
+decrease of impurity is that of those rows in units of weight, not
+scaled by the share of the node they hold (as rpart's code computes
+its improvement; Therneau and Atkinson, "An Introduction to Recursive
+Partitioning Using the RPART Routines", sec. 5); \code{minbkt} counts the
+rows observed. Each split keeps, among the other columns, the splits
+that best mimic it (CART's surrogate splits): a cut of a numeric
+column, or the best two-way partition of a categorical column's
+levels, each level going to the side to which the split sends most of
+its weight. They are computed on the rows observed on both columns,
+kept when they agree more than the majority rule on those rows, and
+ranked by the agreeing weight over the weight observed on the primary
+column. A row missing the chosen column goes down by the first
+surrogate whose column it has, else the majority way (rpart's
+\code{usesurrogate = 2}), and counts in the children. \code{predict()}, \code{newx}
+and \code{\link[=lrprd]{lrprd()}} accept rows with missing values by the same rule.}
 
 \item{object}{A \code{cartr} object.}
 
@@ -125,7 +125,7 @@ class; \code{"node"}, the number of the leaf.}
 \item{...}{For \code{plot()}, passed to \code{\link[graphics:plot]{graphics::plot()}}; otherwise not
 used.}
 
-\item{digits}{The significant digits printed.}
+\item{digits}{The significant digits printed. Default \code{4}.}
 }
 \value{
 An object of class \code{cartr}, a list: \code{tree}, a data frame of the
@@ -299,9 +299,10 @@ treats the rows as independent.
 
 \section{What is not done}{
 
-Missing values are refused: there are no surrogate splits, so rows with
-a missing predictor must be dropped, imputed (see \code{\link[=mipmm]{mipmm()}}) or given
-an indicator column before the call. No splits on linear combinations
+With \code{sur = 0} (the default) missing values are refused: rows with a
+missing predictor must be dropped, imputed (see \code{\link[=mipmm]{mipmm()}}) or given an
+indicator column before the call, or \code{sur} set above 0. No splits on
+linear combinations
 of columns, no Poisson or survival trees.
 }
 

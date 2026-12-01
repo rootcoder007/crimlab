@@ -13,13 +13,14 @@ list of single numbers or a one-row data frame.}
 
 \item{q}{Frequency of the second allele at each locus; not read where
 \code{hom} is \code{TRUE}. Named inputs are matched to \code{p} by locus name, unnamed
-ones by position (only names protect against a mismatch).}
+ones by position (only names protect against a mismatch). \code{NULL}, the
+default, gives no second allele, which suits homozygous loci only.}
 
 \item{hom}{\code{TRUE} where the genotype is homozygous: one value, or one per
 locus, matched to \code{p} by name when both are named.}
 
 \item{theta}{The coancestry coefficient: one number from 0 up to, not
-including, 1.}
+including, 1. Default \code{0}.}
 
 \item{rel}{\code{NULL} (an unrelated alternative source) or the relationship
 of the alternative source to the person, as in \code{\link[=kinidx]{kinidx()}}:
@@ -27,7 +28,7 @@ of the alternative source to the person, as in \code{\link[=kinidx]{kinidx()}}:
 probabilities of sharing 0, 1 and 2 alleles by descent.}
 
 \item{f}{The inbreeding coefficient: one number from 0 to 1; above 0
-only with \code{theta = 0} and no \code{rel}.}
+only with \code{theta = 0} and no \code{rel}. Default \code{0}.}
 
 \item{w}{\code{NULL}, or the proportions of the subpopulations of a mixed
 reference population: positive numbers that sum to 1, optionally
@@ -80,9 +81,9 @@ The match probability is the chance of the profile in an unrelated
 person; it is not the chance that the person who matches is innocent,
 nor that someone else left the trace (see \code{\link[=lrpost]{lrpost()}}).
 
-The two match probabilities are equations 11.3 of Weir (2021, ch. 11, sec.
+The two match probabilities are equations 11.3 of Weir (2020, ch. 11, sec.
 11.3.3), from the allelic sampling formula given there and as equation 12.3
-of Weir (2021, ch. 12).
+of Weir (2020, ch. 12).
 }
 \section{A relative as the alternative source}{
 
@@ -94,7 +95,7 @@ four alleles of the two people reduce to the sets that are not
 identical by descent, and the sampling formula
 \eqn{\Pr(u \mid n_u \text{ of } n) = [n_u \theta + (1 - \theta)
 p_u] / [1 + (n - 1) \theta]}{Pr(u | n_u of n) = (n_u theta + (1 -
-theta) p_u) / (1 + (n - 1) theta)} (Weir 2021, eq. 12.3) gives each
+theta) p_u) / (1 + (n - 1) theta)} (Weir 2020, eq. 12.3) gives each
 set's chance, so that
 \deqn{P(uu \mid uu) = k_0 M_{uu} + k_1 \frac{2\theta + (1 - \theta)
 p}{1 + \theta} + k_2,}{P(uu | uu) = k0 M_uu + k1 (2 theta + (1 -
@@ -103,13 +104,13 @@ theta) p) / (1 + theta) + k2,}
 (p + q)}{2 (1 + \theta)} + k_2,}{P(uv | uv) = k0 M_uv + k1 (2 theta +
 (1 - theta)(p + q)) / (2 (1 + theta)) + k2,}
 with \eqn{M_{uu}}{M_uu} and \eqn{M_{uv}}{M_uv} the unrelated match
-probabilities above (Weir 2021, sec. 12.2.2.1; checked by derivation
+probabilities above (Weir 2020, sec. 12.2.2.1; checked by derivation
 from the sampling formula). \code{mp} is then the chance that the relative
 has the profile, and \code{log10lr} the weight of the evidence for the
 person against the relative as the source. With \eqn{\theta = 0}{theta = 0}
 and
 full siblings a homozygote gives \eqn{(1 + p)^2 / 4}, the ratio
-\eqn{4 / (1 + p)^2} of Weir (2021, sec. 12.2.2). \code{rel = c(1, 0, 0)}
+\eqn{4 / (1 + p)^2} of Weir (2020, sec. 12.2.2). \code{rel = c(1, 0, 0)}
 gives the unrelated values. The loci are still multiplied, which
 assumes that the relationship acts independently at each locus.
 }
@@ -118,7 +119,7 @@ assumes that the relationship acts independently at each locus.
 
 With \code{f} above 0 (and \eqn{\theta = 0}{theta = 0}, no \code{rel}), \code{mp} is the
 genotype probability within a population with inbreeding coefficient
-\eqn{f} (also written \eqn{F_{IS}}), Weir (2021, eq. 12.1):
+\eqn{f} (also written \eqn{F_{IS}}), Weir (2020, eq. 12.1):
 \deqn{P_{uu} = p^2 + f p (1 - p), \quad P_{uv} = 2 p q (1 - f).}{P_uu
 = p^2 + f p (1 - p), P_uv = 2 p q (1 - f).}
 It is the chance of the genotype in a person of that population, not a
@@ -131,7 +132,7 @@ combination of \code{f} with \eqn{\theta}{theta} or \code{rel} is not provided.
 With \code{w}, the reference population is a mixture of \eqn{S}
 subpopulations in proportions \eqn{w_s}, and \code{p} and \code{q} are matrices
 with a row per locus and a column per subpopulation. As in the
-Bayesian networks of Dawid and Mortera (2021, sec. 8.7.2), the
+Bayesian networks of Dawid and Mortera (2020, sec. 8.7.2), the
 alternative source belongs to one subpopulation for all loci, and given
 it the loci are independent, so
 \deqn{P = \sum_s w_s \prod_l P_{l}(s),}{P = sum_s w_s prod_l P_l(s),}
@@ -197,18 +198,20 @@ National Research Council (1996). \emph{The Evaluation of Forensic DNA
 Evidence}. National Academy Press, Washington, DC. Chapter 4.
 \doi{10.17226/5141}
 
-Weir, B. S. (2021). DNA frequencies and probabilities. In Banks, D.,
+Weir, B. S. (2020). DNA frequencies and probabilities. In Banks, D.,
 Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), \emph{Handbook of Forensic
 Statistics}, chapter 11. Chapman and Hall/CRC, Boca Raton.
+\doi{10.1201/9780367527709-11}
 
-Weir, B. S. (2021). Kinship. In Banks, D., Kafadar, K., Kaye, D. H.
+Weir, B. S. (2020). Kinship. In Banks, D., Kafadar, K., Kaye, D. H.
 and Tackett, M. (eds.), \emph{Handbook of Forensic Statistics}, ch. 12.
 Chapman and Hall/CRC, Boca Raton. ISBN 978-1-138-29540-7.
+\doi{10.1201/9780367527709-12}
 
-Dawid, A. P. and Mortera, J. (2021). Bayesian networks in forensic
+Dawid, A. P. and Mortera, J. (2020). Bayesian networks in forensic
 science. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
 (eds.), \emph{Handbook of Forensic Statistics}, ch. 8. Chapman and
-Hall/CRC, Boca Raton. ISBN 978-1-138-29540-7.
+Hall/CRC, Boca Raton. ISBN 978-1-138-29540-7. \doi{10.1201/9780367527709-8}
 }
 \seealso{
 \code{\link[=kinidx]{kinidx()}} for relatives, \code{\link[=dbsrch]{dbsrch()}} for a database trawl.

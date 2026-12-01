@@ -13,13 +13,13 @@ frame (numeric, factor, text or logical columns), at least two rows.}
 \item{y}{The class of each row, no missing values.}
 
 \item{iter}{The rounds of growing and imputing: one whole number, at
-least 1.}
+least 1. Default 5.}
 
-\item{ntree}{The trees of each forest.}
+\item{ntree}{The trees of each forest. Default 300.}
 
 \item{seed}{The seed of the first forest; round \eqn{r} uses `seed + r
 \itemize{
-\item 1`.
+\item 1`. Default 1.
 }}
 
 \item{...}{Further arguments of \code{\link[=rfcls]{rfcls()}} (not \code{prox}, \code{keep},
@@ -82,6 +82,7 @@ anyNA(r$x)
 Breiman, L. (2003). \emph{Manual on setting up, using, and understanding
 random forests V4.0}. University of California, Berkeley, Department
 of Statistics.
+\url{https://www.stat.berkeley.edu/~breiman/Using_random_forests_v4.0.pdf}
 
 Liaw, A. and Wiener, M. (2002). Classification and regression by
 randomForest. \emph{R News}, 2(3), 18-22.

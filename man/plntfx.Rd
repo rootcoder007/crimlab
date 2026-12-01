@@ -32,12 +32,13 @@ plntfx(
 
 \item{eff}{The effects to plant, in the outcome's units: finite numbers.}
 
-\item{nrep}{The shuffles per effect: a whole number from 2 to 1000000.}
+\item{nrep}{The shuffles per effect: a whole number from 2 to 1000000.
+Default 200.}
 
-\item{se}{\code{"hc1"} or \code{"iid"}.}
+\item{se}{\code{"hc1"} (the default) or \code{"iid"}.}
 
 \item{level}{The level of the intervals: one number strictly between 0
-and 1.}
+and 1. Default 0.95.}
 
 \item{tol}{\code{NULL} (three Monte Carlo standard errors) or the largest
 \verb{|bias|} accepted: one number from 0.}

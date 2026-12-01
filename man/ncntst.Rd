@@ -33,18 +33,19 @@ ncntst(
 \item{known}{The ids of undisputed contributors in \code{ref} (\code{NULL}: none).}
 
 \item{xp, xd}{The numbers of unknown contributors under \eqn{H_p}{Hp} and
-\eqn{H_d}{Hd}: whole numbers from 0 to 10.}
+\eqn{H_d}{Hd}: whole numbers from 0 to 10; 0 and 1 by default.}
 
 \item{nsim}{The number of draws when the exact distribution is too
-large.}
+large. Default 10000.}
 
 \item{seed}{\code{NULL} (one is drawn from R's generator) or a whole number
 from 0 to 2147483647.}
 
 \item{level}{The confidence level of the interval of a simulated
-\eqn{p}.}
+\eqn{p}. Default 0.95.}
 
-\item{emax}{The largest number of combinations enumerated exactly.}
+\item{emax}{The largest number of combinations enumerated exactly.
+Default \code{1e6}.}
 }
 \value{
 A list: \code{lr} and \code{log10lr} (the person of interest's), \code{p},
@@ -61,8 +62,8 @@ would get a likelihood ratio at least as large as the person of
 interest's: the person of interest is replaced by people drawn from the
 population, and the share whose ratio reaches the observed one is the
 tail probability \eqn{P(\mathrm{LR} \ge \mathrm{LR}_{\mathrm{POI}} \mid
-H_d)}{P(LR >= LR_POI | Hd)} (Gill and Haned 2013; Weir 2021, section
-11.2; Kaye 2021, section 10.3.3). Under the model of \code{\link[=mixlr]{mixlr()}} the
+H_d)}{P(LR >= LR_POI | Hd)} (Gill and Haned 2013; Weir 2020, section
+11.2; Kaye 2020, section 10.3.3). Under the model of \code{\link[=mixlr]{mixlr()}} the
 distribution is computed exactly when it is small enough, by simulation
 otherwise.
 }
@@ -156,13 +157,13 @@ interpret complex DNA profiles using likelihood ratios. \emph{Forensic
 Science International: Genetics}, 7(2), 251-263.
 \doi{10.1016/j.fsigen.2012.11.002}
 
-Weir, B. S. (2021). DNA frequencies and probabilities. In Banks, D.,
+Weir, B. S. (2020). DNA frequencies and probabilities. In Banks, D.,
 Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), \emph{Handbook of Forensic
 Statistics}, chapter 11, section 11.2. Chapman and Hall/CRC, Boca
-Raton.
+Raton. \doi{10.1201/9780367527709-11}
 
-Kaye, D. H. (2021). Forensic statistics in the courtroom. In the same
-handbook, chapter 10, section 10.3.3.
+Kaye, D. H. (2020). Forensic statistics in the courtroom. In the same
+handbook, chapter 10, section 10.3.3. \doi{10.1201/9780367527709-10}
 }
 \seealso{
 \code{\link[=mixlr]{mixlr()}}, \code{\link[=ncpost]{ncpost()}}, \code{\link[=semilr]{semilr()}}.

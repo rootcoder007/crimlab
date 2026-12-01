@@ -32,7 +32,8 @@ def erlcyc(lam: Any = None, interp: Any = "step", lbar: Any = None, ra: Any = No
     ----------
     lam
         ``NULL`` or the arrival rate on equal cells of the cycle: rates from 0 (a step
-        function, or with ``interp = "linear"`` the rates at the cell starts).
+        function, or with ``interp = "linear"`` the rates at the cell starts). ``NULL``,
+        the default, takes the sinusoid of ``lbar`` and ``ra``.
     interp
         ``"step"`` (the default: ``lam`` constant on each cell) or ``"linear"``
         (``lam`` joined by straight lines, periodic).
@@ -45,28 +46,31 @@ def erlcyc(lam: Any = None, interp: Any = "step", lbar: Any = None, ra: Any = No
     mu
         The service rate: one number above 0 (per unit of ``cyc``).
     tgt
-        The target probability that a call waits: one number in (0, 1).
+        The target probability that a call waits: one number in (0, 1). Default
+        ``0.2``.
     plen
-        The planning period: one number dividing ``cyc``.
+        The planning period: one number dividing ``cyc``. Default ``1``.
     rules
         ``NULL`` (the paper's six: ``"savg"``, ``"smax"``, ``"smix"``, ``"lavg"``,
         ``"lmax"``, ``"lmix"``) or names among those and ``"spha"``, ``"lspha"``,
         ``"mavg"``, ``"mmax"``.
     lag
-        ``"emw"`` (the default), ``"mu"`` or the lag: one number.
+        ``"emw"`` (the default), ``"mu"`` or the lag: one number from 0 to ``cyc``.
     mx
         ``"grid"`` (the default) or ``"exact"``: the largest rate of a window over the
         record points or exactly.
     pat
-        ``NULL`` or the mean patience (Erlang A): one number above 0.
+        ``NULL`` or the mean patience (Erlang A): one number above 0. ``NULL``, the
+        default, means no abandonment (Erlang C).
     cyc
-        The cycle length: one number above 0 (24).
+        The cycle length: one number above 0. Default ``24``.
     ph
-        The shift of the sinusoid: one number (0).
+        The shift of the sinusoid: one number. Default ``0``.
     nrec
-        The record points of the cycle: one whole number (288).
+        The record points of the cycle: one whole number from 2 to :math:`10^5`.
+        Default ``288``.
     nint
-        The intervals of the error count: one whole number (48).
+        The intervals of the error count: one whole number. Default ``48``.
 
     Returns
     -------
@@ -76,9 +80,10 @@ def erlcyc(lam: Any = None, interp: Any = "step", lbar: Any = None, ra: Any = No
     ``t0``, ``leff`` the effective rate, ``s``); ``curve`` (a row per rule and record
     point: ``rule``, ``t``, ``pd``, ``lq`` the mean queue :math:`E[(N - s)^+]`, ``en``
     the mean number in system); ``rate`` (``t``, ``lam``, ``fit`` the sinusoid nearest
-    it); ``win``; ``kind`` (``"sin"`` or ``"grid"``); ``ncell`` (the cells of ``lam``,
-    0 for the sinusoid); ``lbar``, ``ra``, ``ph``, ``cyc``, ``mu``, ``th``, ``tgt``,
-    ``plen``, ``lag`` (the lag used), ``lagby``, ``mx``, ``nrec``, ``nint``.
+    it); ``win``; ``kind`` (``"sin"`` or ``"grid"``); ``interp`` (``"step"`` or
+    ``"linear"``); ``ncell`` (the cells of ``lam``, 0 for the sinusoid); ``lbar``,
+    ``ra``, ``ph``, ``cyc``, ``mu``, ``th``, ``tgt``, ``plen``, ``lag`` (the lag used),
+    ``lagby``, ``mx``, ``nrec``, ``nint``.
 
     .. rdoc end
 
@@ -206,7 +211,8 @@ def erlcyc(lam: Any = None, interp: Any = "step", lbar: Any = None, ra: Any = No
     the paper's Table 9 when the six rules ``savg`` to ``lmix`` are all asked for:
     among the rules with ``n110 == 0`` the one with the fewest staff-hours, ties broken
     in the order SIPP Avg, SIPP Max, Lag Avg, Lag Max, SIPP Mix, Lag Mix; 4 SIPP Avg, 5
-    SIPP Max, 6 SIPP Mix, 7 Lag Avg, 8 Lag Max, 9 Lag Mix, 0 when none is reliable.
+    SIPP Max, 6 SIPP Mix, 7 Lag Avg, 8 Lag Max, 9 Lag Mix, 0 when none is reliable, -1
+    when the six are not all asked for.
 
     **Assumptions and limits**
 
@@ -226,8 +232,9 @@ def erlcyc(lam: Any = None, interp: Any = "step", lbar: Any = None, ra: Any = No
 
     Errors: no rate, or both ``lam`` and ``lbar``; ``ra`` outside [0, 1]; a negative
     rate; ``plen`` that does not divide ``cyc``; ``nrec`` not a multiple of the periods
-    and of ``nint``; a rule not among those above; no number of servers up to
-    :math:`10^6` meeting the target; more than :math:`2\times 10^5` states.
+    and of ``nint``, or above :math:`10^5`; a rule not among those above; no number of
+    servers up to :math:`10^6` meeting the target; more than :math:`2\times 10^5`
+    states.
 
     **Evaluation by simulation**
 
@@ -300,7 +307,8 @@ def erlinf(lam: Any = None, interp: Any = "step", lbar: Any = None, ra: Any = No
     ----------
     lam
         ``NULL`` or the arrival rate on equal cells of the cycle: rates from 0 (a step
-        function, or with ``interp = "linear"`` the rates at the cell starts).
+        function, or with ``interp = "linear"`` the rates at the cell starts). ``NULL``,
+        the default, takes the sinusoid of ``lbar`` and ``ra``.
     interp
         ``"step"`` (the default: ``lam`` constant on each cell) or ``"linear"``
         (``lam`` joined by straight lines, periodic).
@@ -313,11 +321,12 @@ def erlinf(lam: Any = None, interp: Any = "step", lbar: Any = None, ra: Any = No
     mu
         The service rate: one number above 0 (per unit of ``cyc``).
     cyc
-        The cycle length: one number above 0 (24).
+        The cycle length: one number above 0. Default ``24``.
     ph
-        The shift of the sinusoid: one number (0).
+        The shift of the sinusoid: one number. Default ``0``.
     n
-        The points of the cycle: one whole number from 2.
+        The points of the cycle: one whole number from 2 to :math:`10^6`. Default
+        ``288``.
 
     Returns
     -------
@@ -413,28 +422,29 @@ def erlrel(mu: Any, rho: Any, ra: Any = 1, plen: Any = 1, tgt: Any = 0.2, rules:
         The service rates and the sizes :math:`\rho = \bar\lambda/\mu`: numbers above 0.
     ra
         The relative amplitudes (in (0, 1]), planning periods and targets (in (0, 1))
-        of the grid.
+        of the grid. Defaults ``ra = 1``, ``plen = 1``, ``tgt = 0.2``.
     plen
         The relative amplitudes (in (0, 1]), planning periods and targets (in (0, 1))
-        of the grid.
+        of the grid. Defaults ``ra = 1``, ``plen = 1``, ``tgt = 0.2``.
     tgt
         The relative amplitudes (in (0, 1]), planning periods and targets (in (0, 1))
-        of the grid.
+        of the grid. Defaults ``ra = 1``, ``plen = 1``, ``tgt = 0.2``.
     rules
         ``NULL`` (the paper's six: ``"savg"``, ``"smax"``, ``"smix"``, ``"lavg"``,
         ``"lmax"``, ``"lmix"``) or names among those and ``"spha"``, ``"lspha"``,
         ``"mavg"``, ``"mmax"``.
     lag
-        ``"emw"`` (the default), ``"mu"`` or the lag: one number.
+        ``"emw"`` (the default), ``"mu"`` or the lag: one number from 0 to ``cyc``.
     mx
         ``"grid"`` (the default) or ``"exact"``: the largest rate of a window over the
         record points or exactly.
     cyc
-        The cycle length: one number above 0 (24).
+        The cycle length: one number above 0. Default ``24``.
     nrec
-        The record points of the cycle: one whole number (288).
+        The record points of the cycle: one whole number from 2 to :math:`10^5`.
+        Default ``288``.
     nint
-        The intervals of the error count: one whole number (48).
+        The intervals of the error count: one whole number. Default ``48``.
 
     Returns
     -------
@@ -503,7 +513,8 @@ def erlisa(lam: Any = None, interp: Any = "step", lbar: Any = None, ra: Any = No
     ----------
     lam
         ``NULL`` or the arrival rate on equal cells of the cycle: rates from 0 (a step
-        function, or with ``interp = "linear"`` the rates at the cell starts).
+        function, or with ``interp = "linear"`` the rates at the cell starts). ``NULL``,
+        the default, takes the sinusoid of ``lbar`` and ``ra``.
     interp
         ``"step"`` (the default: ``lam`` constant on each cell) or ``"linear"``
         (``lam`` joined by straight lines, periodic).
@@ -516,21 +527,23 @@ def erlisa(lam: Any = None, interp: Any = "step", lbar: Any = None, ra: Any = No
     mu
         The service rate: one number above 0 (per unit of ``cyc``).
     tgt
-        The target :math:`\alpha`: one number in (0, 1).
+        The target :math:`\alpha`: one number in (0, 1). Default ``0.2``.
     plen
-        The planning period of ``per``: one number dividing ``cyc``.
+        The planning period of ``per``: one number dividing ``cyc``. Default ``1``.
     pat
-        ``NULL`` or the mean patience (Erlang A): one number above 0.
+        ``NULL`` or the mean patience (Erlang A): one number above 0. ``NULL``, the
+        default, means no abandonment (Erlang C).
     cyc
-        The cycle length: one number above 0 (24).
+        The cycle length: one number above 0. Default ``24``.
     ph
-        The shift of the sinusoid: one number (0).
+        The shift of the sinusoid: one number. Default ``0``.
     nrec
-        The record points of the cycle: one whole number (288).
+        The record points of the cycle: one whole number from 2 to :math:`10^5`.
+        Default ``288``.
     nint
-        The intervals of the error count: one whole number (48).
+        The intervals of the error count: one whole number. Default ``48``.
     maxit
-        The most iterations: one whole number from 1 (50).
+        The most iterations: one whole number from 1. Default ``50``.
     tol
         The largest change that stops: one whole number from 0 (``NULL``: 0 with
         ``eval = "exact"``, 1 with ``eval = "sim"``).

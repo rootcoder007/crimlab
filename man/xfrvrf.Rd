@@ -12,13 +12,11 @@ xfrvrf(imported, soucnts, codebook = NULL, tol = 0, strict = TRUE)
 \item{soucnts}{The counts the source program reported, a named numeric
 vector (label = count).}
 
-\item{codebook}{\code{NULL}, or the source's code book, a named vector code =
+\item{codebook}{\code{NULL} (no code book: the \code{labels} attribute, or the
+values as labels), or the source's code book, a named vector code =
 label.}
 
-\item{tol}{The largest difference counted as agreement, one number from
-0.}
-
-\item{strict}{\code{TRUE} (default) stops at a failure; \code{FALSE} returns it.}
+\item{tol, strict}{As in \code{\link[=vrfmrg]{vrfmrg()}}. Defaults \code{tol = 0}, \code{strict = TRUE}.}
 }
 \value{
 A list of class \code{xfrvrf}: \code{ok} (logical: the code book check
@@ -30,7 +28,6 @@ numeric, \code{ok}, \code{permutation}, \code{message}), \code{codebook} (logica
 when every code has the same label in the \code{labels} attribute and in
 \code{codebook}, \code{FALSE} otherwise, \code{NA} when either is absent) and
 \code{reasons} (character, the failures; \code{NULL} when there are none).
-Defaults: \code{tol = 0}, \code{strict = TRUE}.
 }
 \description{
 Checks a categorical column after it was exported by one program and

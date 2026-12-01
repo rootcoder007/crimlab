@@ -23,19 +23,22 @@ hwksim(
 \item{hor}{The end of the window: one positive number.}
 
 \item{kernel, base, per}{As for \code{\link[=hwkfit]{hwkfit()}}; one kernel and one baseline
-(not read with a fit).}
+(not read with a fit).
+Defaults \code{kernel = "exp"}, \code{base = "const"}, \code{per = 365.25}.}
 
 \item{win}{\code{NULL}, or the rectangle \code{c(xmin, xmax, ymin, ymax)} of a
 space-time process.}
 
 \item{sigma}{The spread of offspring in space with \code{win}: one positive
-number.}
+number. \code{NULL} (the default) is accepted only without \code{win}, where
+\code{sigma} is not read; with \code{win} it must be given. With a \code{\link[=sthwk]{sthwk()}} fit
+the fit's \code{sigma} and \code{win} are used and these arguments are not read.}
 
 \item{seed}{\code{NULL} to draw the seed from R's generator, or one whole
 number from 0.}
 
 \item{nmax}{The most events simulated: one whole number from 1 to
-67108864 (2^26; more events than \code{nmax} are an error).}
+67108864 (2^26; more events than \code{nmax} are an error). Default \code{1e5}.}
 }
 \value{
 A data frame in time order: \code{t}, with \code{x} and \code{y} in space, and

@@ -18,14 +18,15 @@ synthc(y, unit, time, first, plac = TRUE, x = NULL, v = 1)
 \code{NA}, 0 or \code{Inf} on the rows of the comparison units. Exactly one
 unit is treated, from a period after the first.}
 
-\item{plac}{\code{TRUE} to run the placebo test.}
+\item{plac}{\code{TRUE} to run the placebo test (default \code{TRUE}).}
 
-\item{x}{\code{NULL}, or predictors: a numeric matrix (or vector) of finite
+\item{x}{\code{NULL} (default; the outcomes alone are matched), or
+predictors: a numeric matrix (or vector) of finite
 numbers with one row per row of \code{y}; only the rows before adoption
 are read.}
 
 \item{v}{The weight of each standardised predictor: one positive
-number, or one per column of \code{x}.}
+number, or one per column of \code{x} (default 1).}
 }
 \value{
 An object of class \code{synthc}, a list: \code{weights} (\code{unit}, \code{w});
@@ -146,7 +147,7 @@ Statistical Association}, 105(490), 493-505.
 \doi{10.1198/jasa.2009.ap08746}
 
 Wolfe, P. (1976). Finding the nearest point in a polytope.
-\emph{Mathematical Programming}, 11, 128-149. \doi{10.1007/BF01580381}
+\emph{Mathematical Programming}, 11(1), 128-149. \doi{10.1007/BF01580381}
 
 Golub Capital Social Impact Lab (2023). \emph{Machine Learning-based
 Causal Inference Tutorial} (version of 11 May 2023).

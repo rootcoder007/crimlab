@@ -946,6 +946,8 @@ def eqthr(score: Any, y: Any = None, grp: Any = None, crit: Any = "fpr", target:
     Hardt, M., Price, E. and Srebro, N. (2016). Equality of opportunity in supervised
     learning. *Advances in Neural Information Processing Systems*, 29. Curran
     Associates.
+    `https://proceedings.neurips.cc/paper_files/paper/2016/hash/6a9659feb1216f14f7384ba499518b38-Abstract.html
+    <https://proceedings.neurips.cc/paper_files/paper/2016/hash/6a9659feb1216f14f7384ba499518b38-Abstract.html>`__
 
     Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and Mullainathan, S. (2018).
     Human decisions and machine predictions. *The Quarterly Journal of Economics*,
@@ -1127,8 +1129,9 @@ def fairfr(score: Any, y: Any = None, grp: Any = None, crit: Any = "fpr", ratio:
     It searches one cut per group, with a probability at that cut. Mixing two cuts per
     group reaches the convex hull of the group's ROC curve and can do better where the
     curve is not concave; that, and constraints on two rates at once (equalised odds,
-    Hardt, Price and Srebro 2016), are searched here (see ``eqthr()`` for equalised
-    odds at least cost). It does not refit the score: remedies before or within fitting
+    Hardt, Price and Srebro 2016), are not searched for the frontier; only the policies
+    ``opp`` and ``odds`` use the ROC hulls (see ``eqthr()`` for equalised odds at least
+    cost). It does not refit the score: remedies before or within fitting
     (``eqbase()``) can move the frontier itself; training under a fairness constraint
     is not provided.
 
@@ -1145,6 +1148,8 @@ def fairfr(score: Any, y: Any = None, grp: Any = None, crit: Any = "fpr", ratio:
     Hardt, M., Price, E. and Srebro, N. (2016). Equality of opportunity in supervised
     learning. *Advances in Neural Information Processing Systems*, 29. Curran
     Associates.
+    `https://proceedings.neurips.cc/paper_files/paper/2016/hash/6a9659feb1216f14f7384ba499518b38-Abstract.html
+    <https://proceedings.neurips.cc/paper_files/paper/2016/hash/6a9659feb1216f14f7384ba499518b38-Abstract.html>`__
 
     .. rdoc end
 
@@ -1517,11 +1522,14 @@ def optbs(fit: Any, perf: Any, data: Any, nboot: int = 200, seed: Any = None) ->
     Harrell, F. E., Lee, K. L. and Mark, D. B. (1996). Multivariable prognostic models:
     issues in developing models, evaluating assumptions and adequacy, and measuring and
     reducing errors. *Statistics in Medicine*, 15(4), 361-387.
+    `https://doi.org/10.1002/(sici)1097-0258(19960229)15:4%3C361::aid-sim168%3E3.0.co;2-4
+    <https://doi.org/10.1002/(sici)1097-0258(19960229)15:4%3C361::aid-sim168%3E3.0.co;2-4>`__
 
     Fazel, S., Chang, Z., Fanshawe, T., Langstrom, N., Lichtenstein, P., Larsson, H.
     and Mallett, S. (2016). Prediction of violent reoffending on release from prison:
     derivation and external validation of a scalable tool. *The Lancet Psychiatry*,
-    3(6), 535-543.
+    3(6), 535-543. `https://doi.org/10.1016/s2215-0366(16)00103-6
+    <https://doi.org/10.1016/s2215-0366(16)00103-6>`__
 
     .. rdoc end
 
@@ -1645,7 +1653,8 @@ def tripod(ans: Any = None, type: Any = "D") -> Any:
     Fazel, S., Chang, Z., Fanshawe, T., Langstrom, N., Lichtenstein, P., Larsson, H.
     and Mallett, S. (2016). Prediction of violent reoffending on release from prison:
     derivation and external validation of a scalable tool. *The Lancet Psychiatry*,
-    3(6), 535-543.
+    3(6), 535-543. `https://doi.org/10.1016/s2215-0366(16)00103-6
+    <https://doi.org/10.1016/s2215-0366(16)00103-6>`__
 
     .. rdoc end
 

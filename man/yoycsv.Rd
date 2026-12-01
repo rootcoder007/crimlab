@@ -37,7 +37,7 @@ the JSON, or as the table's caption.}
 \item{pretty}{\code{TRUE} (default) indents the JSON.}
 
 \item{lag}{\code{yoyjs()}: the periods per step of the table, for its summary
-(\code{\link[=yoysmry]{yoysmry()}}), as \code{\link[=yoyhtml]{yoyhtml()}} takes it.}
+(\code{\link[=yoysmry]{yoysmry()}}), as \code{\link[=yoyhtml]{yoyhtml()}} takes it (default 1).}
 
 \item{align}{\code{TRUE} (default) pads the Markdown columns to a common
 width.}
@@ -69,9 +69,9 @@ reading, with the values rounded for display and Markdown's own
 characters escaped.
 }
 \details{
-The delimited and JSON writers change no value: \code{digits}, when given,
-rounds the percentage columns (\code{pctchg}, \code{ppchg}, \code{pctlo}, \code{pctup}) and
-nothing else, and only when asked.
+The delimited and JSON writers change no value unless \code{digits} is
+given; it rounds the percentage columns (\code{pctchg}, \code{ppchg}, \code{pctlo},
+\code{pctup}) and nothing else.
 }
 \examples{
 # simulated police-reported counts by offence and year, any agency

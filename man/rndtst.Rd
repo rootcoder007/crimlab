@@ -25,17 +25,18 @@ rndtst(
 
 \item{stat}{\code{"diff"} (the difference in means), \code{"rank"} (in aligned
 ranks) or \code{"ratio"} (matched pairs with a 0/1 outcome: the exact
-McNemar test; see below).}
+McNemar test; see below). Default \code{"diff"}.}
 
 \item{alt}{The alternative: \code{"two.sided"} (twice the smaller one-sided
 p-value), \code{"greater"} (the treated higher), \code{"less"}, or \code{"abs"} (the
-share of assignments with \eqn{|T| \ge |T_0|}{|T| >= |T_0|}).}
+share of assignments with \eqn{|T| \ge |T_0|}{|T| >= |T_0|}).
+Default \code{"two.sided"}.}
 
 \item{level}{The level of the interval for a constant effect: one
-number strictly between 0 and 1.}
+number strictly between 0 and 1 (default 0.95).}
 
 \item{nperm}{The most assignments enumerated, and the number drawn when
-there are more: a whole number from 1 to 1000000.}
+there are more: a whole number from 1 to 1000000 (default 2000).}
 
 \item{seed}{\code{NULL} (drawn from R's generator, so \code{\link[=set.seed]{set.seed()}} fixes it)
 or a whole number from 0 to 2147483647; not used when every
@@ -128,12 +129,12 @@ p-value. The two agree when the distribution of the statistic is
 symmetric about 0 and every assignment is enumerated (\eqn{c = 0}); with
 random draws (\eqn{c = 1}) \code{"abs"} is the Monte Carlo estimate above,
 with its +1 in numerator and denominator, and need not equal the
-two-sided value. \code{"abs"} is the count of Kaye (2021, sec. 2.8.2),
+two-sided value. \code{"abs"} is the count of Kaye (2020, sec. 2.8.2),
 whose glass data give 0.4462 by complete enumeration (the book's 0.44
 is from 9,999 random permutations); \code{"two.sided"} gives 0.4888. It is
 not offered for \code{stat = "ratio"}. When too few assignments exist to
 reject anything, an end is
-infinite: the honest answer.
+infinite.
 
 Errors: \code{y} not finite numbers; \code{tr} not 0 or 1, one per value of \code{y};
 \code{block} not labels, one per value; an arm, or a block's arm, empty;
@@ -213,6 +214,7 @@ rndtst(cb, rep(c(1, 0), 40), block = rep(1:40, each = 2),
 }
 \references{
 Fisher, R. A. (1935). \emph{The Design of Experiments}. Oliver and Boyd.
+\doi{10.2134/agronj1935.00021962002700120010x}
 
 Pitman, E. J. G. (1937). Significance tests which may be applied to
 samples from any populations. \emph{Supplement to the Journal of the Royal

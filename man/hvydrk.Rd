@@ -15,7 +15,8 @@ lrdg(drinks, sex, f = 2, m = 3)
 
 \item{sex}{\code{"male"} or \code{"female"}, one or one per value of \code{drinks}.}
 
-\item{f, m}{The thresholds for women and for men.}
+\item{f, m}{The thresholds for women and for men. Defaults \code{f = 4},
+\code{m = 5} for \code{hvydrk()} and \code{f = 2}, \code{m = 3} for \code{lrdg()}.}
 }
 \value{
 A logical vector: \code{TRUE} where the drinking is heavy

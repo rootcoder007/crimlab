@@ -9,9 +9,9 @@ wrdfsh(dtm, maxit = 100, tol = 1e-06)
 \arguments{
 \item{dtm}{A document-by-term matrix of counts.}
 
-\item{maxit}{The most sweeps.}
+\item{maxit}{The most sweeps (default 100).}
 
-\item{tol}{The convergence tolerance.}
+\item{tol}{The convergence tolerance (default 1e-6).}
 }
 \value{
 A list of class \code{wrdfsh}: \code{pos} (\eqn{\omega}{omega}), \code{beta},

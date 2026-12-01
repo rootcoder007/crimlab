@@ -36,12 +36,14 @@ than two columns a vector is the action of each row, from 1.}
 \item{pol2}{\code{NULL}, or a second policy, as \code{pol}: the difference
 \code{pol} minus \code{pol2} is then reported.}
 
-\item{m1}{\code{NULL}, or the predicted outcome of each row if treated.}
+\item{m1}{\code{NULL} (only with \code{score}), or the predicted outcome of
+each row if treated.}
 
-\item{m0}{\code{NULL}, or the predicted outcome of each row if untreated.}
+\item{m0}{\code{NULL} (only with \code{score}), or the predicted outcome of each
+row if untreated.}
 
-\item{ps}{\code{NULL}, or the probability of treatment of each row (one
-number for a trial), above 0 and below 1.}
+\item{ps}{\code{NULL} (only with \code{score}), or the probability of treatment
+of each row (one number for a trial), above 0 and below 1.}
 
 \item{score}{\code{NULL}, or the matrix of doubly robust scores, one row
 per observation and one column per action (untreated then treated
@@ -50,9 +52,9 @@ for two), or the result of \code{\link[=dmlx]{dmlx()}} with \code{arm = TRUE} (i
 
 \item{cost}{The cost of treatment in units of the outcome: one number
 or one per row; with more than two actions one per action or a
-matrix as \code{score}.}
+matrix as \code{score}. Default 0.}
 
-\item{level}{The level of the intervals: above 0, below 1.}
+\item{level}{The level of the intervals: above 0, below 1. Default 0.95.}
 
 \item{x}{A result of \code{polval()}.}
 

@@ -13,13 +13,13 @@ working unit calls for service): one number above 0.}
 
 \item{mu}{The service rate of one server: one number above 0.}
 
-\item{c}{The servers: one whole number from 1.}
+\item{c}{The servers: one whole number from 1. Default \code{1}.}
 
 \item{k}{The most people the station holds (in service and waiting):
-one whole number from \code{c}, or \code{Inf} (no limit).}
+one whole number from \code{c}, or \code{Inf} (no limit). Default \code{Inf}.}
 
 \item{src}{The size of the calling population: one whole number from 1,
-or \code{Inf} (Poisson arrivals).}
+or \code{Inf} (Poisson arrivals). Default \code{Inf}.}
 
 \item{mu0}{The service rate of one server while fewer than \code{ks} people
 are present: one number above 0 (default \code{mu}).}

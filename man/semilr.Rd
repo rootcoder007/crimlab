@@ -24,7 +24,8 @@ dropped out).}
 \item{freq}{The allele frequencies: a data frame with columns \code{locus},
 \code{allele} and \code{freq}; every allele seen must be listed.}
 
-\item{ref}{\code{NULL}, or reference profiles: a data frame with columns \code{id},
+\item{ref}{\code{NULL} (the default) for none, or reference profiles: a data
+frame with columns \code{id},
 \code{locus}, \code{a1} and \code{a2}. Every profile typed at a marker conditions the
 unknowns' genotypes when \code{theta} is above 0.}
 
@@ -33,11 +34,11 @@ account (\code{NULL}: none).}
 
 \item{nc}{The number of contributors: one whole number from 1 to 5.}
 
-\item{d}{The drop-out chance per allele copy: from 0, below 1.}
+\item{d}{The drop-out chance per allele copy: from 0, below 1 (default 0.1).}
 
-\item{pc}{The drop-in chance per marker: from 0, below 1.}
+\item{pc}{The drop-in chance per marker: from 0, below 1 (default 0.05).}
 
-\item{theta}{The coancestry coefficient: from 0, below 1.}
+\item{theta}{The coancestry coefficient: from 0, below 1 (default 0).}
 }
 \value{
 A list: \code{lr}, \code{log10lr} and \code{locus}, a data frame (\code{locus}, \code{lp},
@@ -52,7 +53,7 @@ The weight of a DNA profile, possibly a mixture of low template, for one
 account of its contributors against another, from which alleles were
 seen, allowing alleles of a contributor to drop out and foreign alleles
 to drop in: the semi-continuous model (Gill et al. 2006; Gill and Haned
-2013) that Weir (2021, section 11.4.1) describes. Peak heights are not
+2013) that Weir (2020, section 11.4.1) describes. Peak heights are not
 used (\code{\link[=gmixlr]{gmixlr()}} uses them); with no drop-out and no drop-in the ratio is
 that of \code{\link[=mixlr]{mixlr()}}.
 }
@@ -115,10 +116,10 @@ ref <- data.frame(id = "S", locus = "L", a1 = "a", a2 = "b")
 semilr(alle, freq, ref, hp = "S", nc = 1, d = 0.3, pc = 0.05)
 }
 \references{
-Weir, B. S. (2021). DNA frequencies and probabilities. In Banks, D.,
+Weir, B. S. (2020). DNA frequencies and probabilities. In Banks, D.,
 Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), \emph{Handbook of Forensic
 Statistics}, chapter 11, section 11.4.1. Chapman and Hall/CRC, Boca
-Raton.
+Raton. \doi{10.1201/9780367527709-11}
 
 Gill, P., Brenner, C. H., Buckleton, J. S., Carracedo, A., Krawczak,
 M., Mayr, W. R., Morling, N., Prinz, M., Schneider, P. M. and Weir, B.

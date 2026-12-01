@@ -14,18 +14,21 @@ agemix(
 )
 }
 \arguments{
-\item{curves}{\code{NULL}, or the curves of the types: a numeric matrix or a
-data frame, one row per age and one column per type (at most 30).}
+\item{curves}{\code{NULL} (no curves: the panel test alone), or the curves of
+the types: a numeric matrix or a data frame, one row per age and one
+column per type (at most 30).}
 
-\item{shares}{The share of each type: numbers from 0 that sum to 1.}
+\item{shares}{The share of each type: numbers from 0 that sum to 1.
+Needed with \code{curves}; \code{NULL} (the default) otherwise.}
 
 \item{ages}{\code{NULL} (1, 2, ...) or the age of each row of \code{curves}.}
 
-\item{panel}{\code{NULL}, or the outcomes of individuals at two ages: a
-numeric matrix or data frame of two columns, at least three rows.}
+\item{panel}{\code{NULL} (no panel test), or the outcomes of individuals at
+two ages: a numeric matrix or data frame of two columns, at least three
+rows.}
 
 \item{nperm}{The number of permutations of the second age's outcomes for
-the panel test: a whole number from 0.}
+the panel test: a whole number from 0. Default \code{2000}.}
 
 \item{seed}{\code{NULL} (the draws follow \code{\link[=set.seed]{set.seed()}}) or a whole number
 from 0.}
@@ -140,6 +143,7 @@ antisocial behavior: a developmental taxonomy. \emph{Psychological Review},
 
 Gottfredson, M. R. and Hirschi, T. (1990). \emph{A General Theory of
 Crime}. Stanford, CA: Stanford University Press.
+\doi{10.1515/9781503621794}
 }
 \seealso{
 \code{\link[=cumrsk]{cumrsk()}} for the share of a cohort with a first event.

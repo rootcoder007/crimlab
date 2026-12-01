@@ -9,17 +9,20 @@ lostay(days, w = NULL, breaks = NULL, thr = NULL, flag = NULL, level = 0.95)
 \arguments{
 \item{days}{The stays: numbers from 0 to 2^53.}
 
-\item{w}{\code{NULL}, or how many stays each value stands for: whole numbers
-from 0 with a positive total.}
+\item{w}{\code{NULL} (the default: each value one stay), or how many stays
+each value stands for: whole numbers from 0 with a positive total.}
 
-\item{breaks}{\code{NULL}, or band edges, increasing; a band is \verb{(lo, hi]}.}
+\item{breaks}{\code{NULL} (the default: no bands), or band edges,
+increasing; a band is \verb{(lo, hi]}.}
 
-\item{thr}{\code{NULL}, or thresholds: numbers from 0.}
+\item{thr}{\code{NULL} (the default: no thresholds), or thresholds: numbers
+from 0.}
 
-\item{flag}{\code{NULL}, or \code{TRUE}/\code{FALSE} for each stay.}
+\item{flag}{\code{NULL} (the default: no flag), or \code{TRUE}/\code{FALSE} for each
+stay.}
 
 \item{level}{The level of the interval of the mean: one number between
-0 and 1.}
+0 and 1 (default 0.95).}
 }
 \value{
 An object of class \code{lostay}, a list: \code{stay}, a named vector

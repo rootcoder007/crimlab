@@ -16,21 +16,21 @@ fbloop(
 }
 \arguments{
 \item{lambda}{The discovery rates of the regions: at least two numbers
-from 0 to 1, named or not.}
+from 0 to 1, at least one above 0, named or not.}
 
-\item{days}{The days simulated: a whole number from 1.}
+\item{days}{The days simulated: a whole number from 1. Default \code{365}.}
 
 \item{prior}{The initial urn weights: one positive number or one per
-region.}
+region. Default \code{1}.}
 
-\item{fix}{\code{TRUE} for the inverse-probability update.}
+\item{fix}{\code{TRUE} for the inverse-probability update. Default \code{FALSE}.}
 
-\item{nrep}{The runs: a whole number from 1.}
+\item{nrep}{The runs: a whole number from 1. Default \code{100}.}
 
 \item{seed}{\code{NULL} to use R's generator as it stands, or one whole number
 (the caller's stream is restored).}
 
-\item{level}{The coverage of the bands.}
+\item{level}{The coverage of the bands. Default \code{0.9}.}
 }
 \value{
 An object of class \code{fbloop}, a list: \code{share}, a data frame with

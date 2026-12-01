@@ -19,21 +19,23 @@ cjrirt(
 \item{votes}{A legislator-by-vote matrix: 1 yea, 0 nay, \code{NA} absent.}
 
 \item{ndim}{The number of dimensions; \code{ndim} times the points scaled
-must be at most 67108864 (2^26).}
+must be at most 67108864 (2^26). Default 1.}
 
 \item{nsamp}{The draws kept; \code{nsamp} times the values kept per draw
-must be at most 67108864 (2^26).}
+must be at most 67108864 (2^26). Default 1000.}
 
 \item{burn}{The sweeps discarded first; \code{burn} plus \code{nsamp} must be at
-most 2147483647.}
+most 2147483647. Default 200.}
 
-\item{bvar}{The prior variance \eqn{v} of the vote parameters.}
+\item{bvar}{The prior variance \eqn{v} of the vote parameters (default 25).}
 
-\item{start}{\code{NULL}, or starting ideal points.}
+\item{start}{\code{NULL} (the default) to start from the posterior mode of
+\code{\link[=irtem]{irtem()}} with its default settings, or starting ideal points
+(legislators by dimensions).}
 
-\item{seed}{The Philox key, a whole number from 0.}
+\item{seed}{The Philox key, a whole number from 0 (default 0).}
 
-\item{chains}{Whether to return the draws as well.}
+\item{chains}{Whether to return the draws as well (default \code{TRUE}).}
 }
 \value{
 A list of class \code{cjrirt}: \code{ideal}, \code{sd}, \code{alpha}, \code{beta},

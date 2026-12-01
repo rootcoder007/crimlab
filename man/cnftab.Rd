@@ -32,12 +32,12 @@ values.}
 non-negative, 0 on the diagonal.}
 
 \item{base}{The group the differences are taken against: its label or
-its position from 1.}
+its position from 1. Default 1, the first group.}
 
-\item{level}{The confidence level, strictly between 0 and 1.}
+\item{level}{The confidence level, strictly between 0 and 1. Default 0.95.}
 
-\item{nboot}{0 for Wilson and Newcombe intervals, or the number of
-bootstrap replicates for percentile intervals.}
+\item{nboot}{0 (the default) for Wilson and Newcombe intervals, or the
+number of bootstrap replicates for percentile intervals.}
 
 \item{seed}{\code{NULL} to draw from R's generator (so that \code{\link[=set.seed]{set.seed()}}
 fixes the draws), or one whole number: the generator is set from it
@@ -45,7 +45,7 @@ and restored afterwards.}
 
 \item{x}{A result of \code{cnftab()}.}
 
-\item{digits}{The number of decimals printed.}
+\item{digits}{The number of decimals printed. Default 4.}
 
 \item{...}{Not used here.}
 }

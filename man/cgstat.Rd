@@ -27,7 +27,8 @@ package; otherwise by position. No missing or infinite values.}
 \item{w}{\code{NULL} for equal weights, or one non-negative weight per point
 (counts at a location, say), with a positive sum.}
 
-\item{k}{The divisor offset: 0, 1 or 2; the total weight must exceed it.}
+\item{k}{The divisor offset: 0, 1 or 2; the total weight must exceed it
+(default 1).}
 
 \item{lonlat}{\code{FALSE} (the default) when \code{x} and \code{y} are planar
 coordinates in one length unit; \code{TRUE} when they are longitude and
@@ -35,7 +36,8 @@ latitude in degrees, which are then projected to metres by \code{\link[=eqproj]{
 about their own centre, and centres are returned in degrees. It is
 never guessed.}
 
-\item{...}{Passed to \code{\link[=ptmap]{ptmap()}}.}
+\item{...}{Passed to \code{\link[=ptmap]{ptmap()}} by \code{plot()} and to \code{\link[=print]{print()}} by
+\code{print()}.}
 
 \item{pts}{\code{NULL}, or the points the result was computed from, drawn
 under it.}
@@ -52,6 +54,8 @@ value under positive weight, and for \code{lonlat = TRUE} (they depend on the
 origin of the coordinates). Lengths are in the unit of the coordinates,
 or metres.
 
+\code{print()} and \code{plot()} take the result of \code{cgstat()} as \code{x};
+\code{print()} returns it invisibly.
 \code{plot()}: what \code{\link[=ptmap]{ptmap()}} returns, invisibly: the mean centre
 (cross) with the circle of the standard distance, and the geometric
 and harmonic centres where they exist.

@@ -35,11 +35,7 @@ yoypdf(
 )
 }
 \arguments{
-\item{x}{A change table (\code{\link[=yoypx]{yoypx()}}).
-The rule of \code{fylbl()}: a fiscal year ending in year \eqn{y} is named
-\code{paste0(y - 1, sep, y \%\% 100)} with the second year as two digits
-(\code{short = TRUE}), or \code{paste0(y - 1, sep, y)}; so \code{fylbl(2023)} is
-\code{"2022/23"} and \code{fylbl(2000)} is \code{"1999/00"}.}
+\item{x}{A change table (\code{\link[=yoypx]{yoypx()}}).}
 
 \item{file}{The file path. A name with no suffix is given the
 format's own (\code{.html}, \code{.pdf}).}
@@ -90,9 +86,9 @@ segregation) a rise is drawn in the colour for worse, with \code{"higher"}
 (a completion rate) in the colour for better, and with \code{"neutral"} (the
 default) every change in the neutral colour. The palette \code{"safe"}
 (blue and orange) stays apart in the common forms of colour blindness;
-\code{"mono"} is for print. The first period of each series, with nothing to
-compare with, is said once under the table rather than on every first
-row. The PDF holds ASCII only: dashes and arrows become \code{-} and \code{+},
+\code{"mono"} is for print. The first period of each series has nothing to
+compare with; one note under the table says so for all the series.
+The PDF holds ASCII only: dashes and arrows become \code{-} and \code{+},
 other characters their transliteration (\code{\link[=toascii]{toascii()}}).
 
 What is drawn: one row per row of \code{x} with the columns of \code{\link[=yoymd]{yoymd()}}

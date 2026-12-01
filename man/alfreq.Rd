@@ -13,13 +13,14 @@ alfreq(prof, cnt, theta = 0, a = 0.5, q = 0.99, nsim = 10000, seed = NULL)
 \code{allele} and \code{n} (whole numbers from 0); every marker of \code{prof} must
 appear.}
 
-\item{theta}{The coancestry coefficient: from 0, below 1.}
+\item{theta}{The coancestry coefficient: from 0, below 1. Default \code{0}.}
 
-\item{a}{The Dirichlet prior parameter: one positive number.}
+\item{a}{The Dirichlet prior parameter: one positive number. Default \code{0.5}.}
 
-\item{q}{The quantile of the match probability reported: in (0, 1).}
+\item{q}{The quantile of the match probability reported: in (0, 1).
+Default \code{0.99}.}
 
-\item{nsim}{The number of posterior draws: 100 to 1e6.}
+\item{nsim}{The number of posterior draws: 100 to 1e6. Default \code{10000}.}
 
 \item{seed}{\code{NULL} (one is drawn from R's generator) or a whole number
 from 0 to 2147483647.}
@@ -27,10 +28,7 @@ from 0 to 2147483647.}
 \value{
 A list: \code{mp}, \code{mean}, \code{up}, \code{log10lr}, \code{log10lo}; \code{locus}, a
 data frame (\code{locus}, \code{a1}, \code{a2}, \code{mp}, \code{mean}, \code{up}, the marker's own
-figures); \code{nsim}, \code{seed}.
-
-Errors: \code{prof} with a marker twice or missing from \code{cnt}; counts not
-whole numbers from 0; a marker with no count.
+figures); \code{nsim}; \code{seed}, the seed used (drawn when \code{seed} is \code{NULL}).
 }
 \description{
 How much a profile's match probability could change because the allele
@@ -38,8 +36,12 @@ frequencies come from a database of limited size: the frequencies are
 given the Dirichlet posterior of the database counts, the match
 probability is computed for draws from it, and an upper quantile of the
 draws gives a lower bound on the likelihood ratio (the approach Weir
-2021, section 11.2, attributes to Beecham and Weir 2011, and Dawid and
-Mortera 2021, section 8.7.1, describe as a Dirichlet posterior).
+2020, section 11.2, attributes to Beecham and Weir 2011, and Dawid and
+Mortera 2020, section 8.7.1, describe as a Dirichlet posterior).
+}
+\details{
+Errors: \code{prof} with a marker twice or missing from \code{cnt}; counts not
+whole numbers from 0; a marker with no count.
 }
 \section{Setting and notation}{
 
@@ -96,14 +98,14 @@ cnt <- data.frame(locus = "L", allele = c("a", "b", "c"),
 alfreq(prof, cnt, nsim = 2000, seed = 7)[c("mp", "up", "log10lo")]
 }
 \references{
-Weir, B. S. (2021). DNA frequencies and probabilities. In Banks, D.,
+Weir, B. S. (2020). DNA frequencies and probabilities. In Banks, D.,
 Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), \emph{Handbook of Forensic
 Statistics}, chapter 11, section 11.2. Chapman and Hall/CRC, Boca
-Raton. \doi{10.1201/9780367527709}
+Raton. \doi{10.1201/9780367527709-11}
 
-Dawid, A. P. and Mortera, J. (2021). Bayesian networks in forensic
+Dawid, A. P. and Mortera, J. (2020). Bayesian networks in forensic
 science. In the same handbook, chapter 8, section 8.7.1.
-\doi{10.1201/9780367527709}
+\doi{10.1201/9780367527709-8}
 }
 \seealso{
 \code{\link[=gtmp]{gtmp()}}, \code{\link[=hapmp]{hapmp()}}.

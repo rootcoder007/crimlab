@@ -13,7 +13,8 @@ numbers from 0, at least one above 0.}
 \item{mu}{The service rate of each class: numbers above 0 (recycled).}
 
 \item{cs2}{The squared coefficient of variation of service of each
-class: numbers from 0 (recycled; 1 exponential, \code{1/k} Erlang-k).}
+class: numbers from 0 (recycled; 1, the default, exponential; \code{1/k}
+Erlang-k).}
 }
 \value{
 A list of class \code{prepri}: \code{tab}, a data frame with a row per
@@ -88,11 +89,12 @@ Shortle, J. F., Thompson, J. M., Gross, D. and Harris, C. M. (2018).
 ISBN 9781118943526. Section 4.4.3 (preemptive priorities).
 
 Avi-Itzhak, B. and Naor, P. (1963). Some queuing problems with the
-service station subject to breakdown. \emph{Operations Research} 11,
-303-320.
+service station subject to breakdown. \emph{Operations Research} 11(3),
+303-320. \doi{10.1287/opre.11.3.303}
 
 White, H. and Christie, L. S. (1958). Queuing with preemptive
-priorities or with breakdown. \emph{Operations Research} 6, 79-95.
+priorities or with breakdown. \emph{Operations Research} 6(1), 79-95.
+\doi{10.1287/opre.6.1.79}
 }
 \seealso{
 \code{\link[=erlpri]{erlpri()}}, \code{\link[=mgq]{mgq()}}.

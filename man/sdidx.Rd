@@ -17,12 +17,12 @@ sdidx(y, unit, time, first, reps = 200, seed = NULL, level = 0.95)
 \item{first}{The period each row's unit is first treated, one period for
 every treated unit; \code{NA}, 0 or \code{Inf} for the comparison units.}
 
-\item{reps}{The placebo draws: a whole number, at least 2.}
+\item{reps}{The placebo draws: a whole number, at least 2 (default 200).}
 
 \item{seed}{The seed of the placebo draws: \code{NULL} to draw it from R's
 generator, or a whole number from 0.}
 
-\item{level}{The confidence level of the normal interval.}
+\item{level}{The confidence level of the normal interval. Default \code{0.95}.}
 }
 \value{
 An object of class \code{sdidx}, a list: \code{est} (\code{est}, \code{se}, \code{lo},

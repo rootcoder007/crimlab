@@ -30,22 +30,24 @@ values. For \code{print()}, an \code{svrfit} object.}
 
 \item{y}{The response: one number per row of \code{x}.}
 
-\item{kern}{\code{"radial"}, \code{"linear"} or \code{"polynomial"}.}
+\item{kern}{\code{"radial"}, \code{"linear"} or \code{"polynomial"} (default \code{"radial"}).}
 
-\item{cost}{The bound \eqn{C}: one positive number.}
+\item{cost}{The bound \eqn{C}: one positive number. Default \code{1}.}
 
 \item{epsilon}{The half width of the insensitive tube: one number from
-0.}
+0 (default 0.1).}
 
 \item{gamma}{\code{NULL} (\eqn{1/p}) or one positive number.}
 
-\item{coef0, degree}{\eqn{c_0} and \eqn{d} of the polynomial kernel.}
+\item{coef0, degree}{\eqn{c_0} and \eqn{d} of the polynomial kernel
+(\code{degree} default 3).}
 
-\item{eps}{The stopping tolerance: one positive number.}
+\item{eps}{The stopping tolerance: one positive number. Default \code{0.001}.}
 
-\item{maxit}{The most iterations, for \code{svrfit()}.}
+\item{maxit}{The most iterations, for \code{svrfit()} (default 1e6).}
 
-\item{newx}{\code{NULL}, or rows at which to predict, for \code{svrfit()}.}
+\item{newx}{\code{NULL} (the default: \code{pred} is \code{NULL}), or rows at which to
+predict, for \code{svrfit()}.}
 
 \item{object}{An \code{svrfit} object.}
 

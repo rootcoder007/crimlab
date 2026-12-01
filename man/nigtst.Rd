@@ -7,12 +7,12 @@
 nigtst(x, lo = 10, top = 10)
 }
 \arguments{
-\item{x}{The amounts: numbers; \code{NA}, infinite values and amounts below
-\code{lo} are set aside.}
+\item{x}{The amounts: numbers; \code{NA}, infinite values, amounts not above 0
+and amounts below \code{lo} are set aside.}
 
-\item{lo}{The smallest amount used.}
+\item{lo}{The smallest amount used. Default \code{10}.}
 
-\item{top}{The most duplicated amounts to return.}
+\item{top}{The most duplicated amounts to return. Default \code{10}.}
 }
 \value{
 A list: \code{conf}, a data frame of \code{test} (\code{"first"}, \code{"second"},
@@ -33,8 +33,8 @@ reason to look, not a finding of fraud, and many honest ledgers (fixed
 prices, fees, instalments) depart.
 }
 \details{
-The amounts used are the finite ones of at least \code{lo} (10 by default,
-as Nigrini 2012 drops amounts below 10 from the first-two digits
+The amounts used are the finite positive ones of at least \code{lo} (10 by
+default, as Nigrini 2012 drops amounts below 10 from the first-two digits
 tests); \eqn{n} is their number. With \eqn{D(x)} the first two digits
 of \eqn{x} (\code{\link[=bdig]{bdig()}} with \code{nd = 2}):
 
@@ -77,7 +77,7 @@ thresholds were checked against Cerqueti and Lupi (2023), who give
 them from Nigrini's table; the second digit ones against secondary
 sources only (see the package notes).
 
-Errors: \code{x} not numeric; no amount of at least \code{lo}; \code{lo} not one
+Errors: \code{x} not numeric; no positive amount of at least \code{lo}; \code{lo} not one
 number from 0; \code{top} not one whole number from 1.
 }
 \section{Setting and notation}{

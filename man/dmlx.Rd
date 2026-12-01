@@ -44,7 +44,7 @@ change between the periods; for \code{"ssm"}, \code{NA} allowed where \code{s} i
 may be \code{NULL} when \code{pred} is given (no learner then reads it).}
 
 \item{model}{One of \code{"plr"}, \code{"pliv"}, \code{"irm"}, \code{"iivm"}, \code{"aipw"},
-\code{"tmle"}, \code{"did"}, \code{"didcs"}, \code{"ssm"}.}
+\code{"tmle"}, \code{"did"}, \code{"didcs"}, \code{"ssm"}. Default \code{"plr"}.}
 
 \item{fold}{The fold of each row, whole numbers from 1 to the number of
 folds (at least 2), each used; or a matrix of them, one column per
@@ -55,11 +55,14 @@ random from \code{seed} by the generator \code{\link[=suplrn]{suplrn()}} deals i
 five rows). With \code{pred} given, \code{NULL} puts every row in one fold: for
 \code{"atte"} the treated share is then that of the whole sample.}
 
-\item{z}{The instrument (\code{"pliv"}; 0 and 1 for \code{"iivm"}), else \code{NULL}.}
+\item{z}{The instrument (\code{"pliv"}; 0 and 1 for \code{"iivm"}), else \code{NULL}
+(the default).}
 
-\item{s}{For \code{"ssm"}, 1 where the outcome is observed and 0 where not.}
+\item{s}{For \code{"ssm"}, 1 where the outcome is observed and 0 where not;
+else \code{NULL} (the default).}
 
-\item{t}{For \code{"didcs"}, the period of each row, 0 or 1.}
+\item{t}{For \code{"didcs"}, the period of each row, 0 or 1; else \code{NULL} (the
+default).}
 
 \item{score}{\code{NULL} for the default (\code{"po"}, \code{"ate"} or \code{"obs"}), or
 \code{"po"} or \code{"iv"} for \code{"plr"} and \code{"pliv"}, \code{"ate"} or \code{"atte"} for
@@ -82,27 +85,29 @@ the binomial deviance for a 0/1 target, \code{ntree} trees of 3 splits,
 shrinkage 0.1, half the rows per tree, nodes of at least 10 rows,
 drawn from \code{seed}), or \code{"stack"} (the super learner of \code{\link[=suplrn]{suplrn()}}
 over the learners \code{stk}, fitted on \code{nstk} inner folds of each training
-set).}
+set). Default \code{"lasso"}.}
 
 \item{lrnd}{The learner of the treatment, instrument and selection
-nuisances, from the same choices.}
+nuisances, from the same choices. Default \code{lrn}.}
 
-\item{alpha}{The mixing parameter of \code{"enet"}, from 0 to 1.}
+\item{alpha}{The mixing parameter of \code{"enet"}, from 0 to 1. Default \code{0.5}.}
 
 \item{nlam}{The number of penalties on each elastic net path, at most
-67108864 (2^26).}
+67108864 (2^26). Default \code{100}.}
 
 \item{nfin}{The number of inner folds that choose the penalty, at
-least 2 and at most the rows of \code{x}.}
+least 2 and at most the rows of \code{x}. Default \code{5}.}
 
 \item{tol, scr}{The convergence threshold and the screening of the
-elastic net learners, as in \code{\link[=enpath]{enpath()}}.}
+elastic net learners, as in \code{\link[=enpath]{enpath()}}.
+Defaults \code{tol = 1e-7}, \code{scr = TRUE}.}
 
 \item{hon}{\code{TRUE} for honest forests, on half-samples without
-replacement with \code{imb = 0.05}, as 'grf' grows them (see \code{\link[=rfor]{rfor()}}).}
+replacement with \code{imb = 0.05}, as 'grf' grows them (see \code{\link[=rfor]{rfor()}}).
+Default \code{FALSE}.}
 
 \item{ntree}{The number of trees of \code{"forest"} and of \code{"boost"}: a whole
-number, at least 1.}
+number, at least 1 (default 500).}
 
 \item{mtry}{The columns tried at each split of \code{"forest"}: \code{NULL} for the
 default of \code{\link[=rfor]{rfor()}}, or a whole number (more than the columns means all
@@ -114,7 +119,8 @@ the default of the reference implementation (1e-12 for \code{"irm"},
 'DoubleML' for 'Python'; 0.025 for \code{"aipw"}, as 'AIPW'; for \code{"tmle"},
 \code{5 / sqrt(n) / log(n)}, a lower bound only, as 'tmle').}
 
-\item{clu}{\code{NULL}, or the cluster of each row (whole numbers from 1 to
+\item{clu}{\code{NULL} (the default: no clusters), or the cluster of each
+row (whole numbers from 1 to
 the number of clusters, each used), for \code{"plr"} and \code{"pliv"}; folds
 must then be constant within clusters. For two-way clustering, a
 matrix of two such columns, one per kind of cluster; \code{fold} is then a
@@ -129,20 +135,20 @@ the order listed above (an array with a third dimension for several
 repetitions). The estimate is then a closed form of these.}
 
 \item{stk}{The learners of \code{"stack"}, each named once, from the other
-choices of \code{lrn}.}
+choices of \code{lrn}. Default \code{c("glm", "lasso", "forest")}.}
 
-\item{nstk}{The number of inner folds of \code{"stack"}, at least 2.}
+\item{nstk}{The number of inner folds of \code{"stack"}, at least 2. Default \code{5}.}
 
 \item{disc}{\code{TRUE} for the discrete super learner in \code{"stack"} (the one
 learner of least cross-validated risk), \code{FALSE} for non-negative
-weights summing to 1.}
+weights summing to 1. Default \code{FALSE}.}
 
 \item{seed}{The seed of the inner folds and of the forests: one number,
-at least 0.}
+at least 0. Default \code{1}.}
 
 \item{arm}{\code{TRUE} to add the mean outcome under each arm, with its
 standard error (models \code{"irm"}, \code{"aipw"} and \code{"tmle"}, one column of
-\code{fold}); see Details.}
+\code{fold}); see Details. Default \code{FALSE}.}
 }
 \value{
 A list: \code{coef} and \code{se}, the estimate and its standard error;

@@ -11,12 +11,15 @@ dtrid(p, s, c, y = NULL, log = FALSE, rho = NULL)
 numbers, one per regime (\code{p} and \code{s} positive with \code{log = TRUE}).}
 
 \item{y}{\code{NULL}, or the response of each regime: finite numbers (the
-design must then have full rank).}
+design must then have full rank). With \code{NULL}, the default, no
+coefficients are fitted (\code{coef} and \code{disc} are \code{NULL}).}
 
-\item{log}{\code{TRUE} for the log design, \code{FALSE} for the plain one.}
+\item{log}{\code{TRUE} for the log design, \code{FALSE} for the plain one.
+Default \code{FALSE}.}
 
 \item{rho}{\code{NULL}, or a discount rate at which to give the expected cost
-of each regime: one finite number.}
+of each regime: one finite number. With \code{NULL}, the default, \code{cost} is
+\code{NULL}.}
 }
 \value{
 A list: \code{rank}; \code{ident} and \code{const}, for \code{certainty},

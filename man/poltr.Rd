@@ -48,14 +48,15 @@ for two), or the result of \code{\link[=dmlx]{dmlx()}} with \code{arm = TRUE} (i
 
 \item{cost}{The cost of treatment in units of the outcome: one number
 or one per row; with more than two actions one per action or a
-matrix as \code{score}.}
+matrix as \code{score}. Default 0.}
 
-\item{depth}{The depth of the tree: 1 or 2.}
+\item{depth}{The depth of the tree: 1 or 2 (the default).}
 
-\item{minnode}{The fewest rows in a leaf: a whole number, at least 1.}
+\item{minnode}{The fewest rows in a leaf: a whole number, at least 1.
+Default 1.}
 
 \item{bins}{The most cut points tried per covariate: a whole number,
-at least 2; \code{Inf} for every distinct value.}
+at least 2; \code{Inf} for every distinct value. Default 256.}
 
 \item{object}{A result of \code{poltr()}; for \code{predict()}, \code{newx} is
 then the covariates of the rows to assign.}

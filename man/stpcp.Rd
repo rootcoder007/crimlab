@@ -9,14 +9,15 @@ stpcp(y, x = NULL, minseg = 2, nperm = 9999, seed = NULL)
 \arguments{
 \item{y}{The series, in period order: finite numbers.}
 
-\item{x}{\code{NULL}, or the periods (any vector, one per value): \code{at} then
+\item{x}{\code{NULL} (default; no \code{at} column), or the periods (any vector,
+one per value): \code{at} then
 names the last period before each change.}
 
 \item{minseg}{The fewest periods on either side of a step: one whole
-number from 1.}
+number from 1 (default 2).}
 
 \item{nperm}{The reorderings of the step scan's null: one whole number
-from 1.}
+from 1 (default 9999).}
 
 \item{seed}{\code{NULL} to draw the seed from R's generator, or one whole
 number from 0.}

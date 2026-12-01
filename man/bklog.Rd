@@ -15,7 +15,8 @@ pending.}
 \item{horizon}{\code{NULL} (the latest arrival or disposition) or the end of
 the window: one positive number.}
 
-\item{target}{\code{NULL}, or a target backlog: one number from 0.}
+\item{target}{\code{NULL} (the default: no \code{need}), or a target backlog: one
+number from 0.}
 }
 \value{
 An object of class \code{bklog}, a list: \code{est}, a named vector

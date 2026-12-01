@@ -41,38 +41,40 @@ for \code{"power"}.}
 \item{adj}{\code{NULL} or time-varying controls: a data frame or list of
 columns, a numeric matrix, or one vector, one value per row. Factor,
 text and logical columns enter as indicators of each level but the
-first.}
+first. \code{NULL}, the default, fits no controls.}
 
 \item{clus}{\code{NULL} (cluster by unit) or the cluster of each row.}
 
-\item{mthd}{\code{"wild"}, \code{"perm"} or \code{"power"}.}
+\item{mthd}{\code{"wild"}, \code{"perm"} or \code{"power"} (default \code{"wild"}).}
 
 \item{reps}{The draws: a whole number from 9; \code{NULL} for 9999 (200 for
 \code{"power"}). \code{reps} times the clusters and outcomes must be at most
 67108864 (2^26).}
 
-\item{wtype}{\code{"rad"} (Rademacher) or \code{"webb"}.}
+\item{wtype}{\code{"rad"} (Rademacher) or \code{"webb"} (default \code{"rad"}).}
 
-\item{ties}{\code{"count"} or \code{"strict"}.}
+\item{ties}{\code{"count"} or \code{"strict"} (default \code{"count"}).}
 
-\item{stat}{\code{"t"} or \code{"est"}: the statistic permuted.}
+\item{stat}{\code{"t"} or \code{"est"}: the statistic permuted (default \code{"t"}).}
 
-\item{ntrt}{The clusters treated in each power draw.}
+\item{ntrt}{The clusters treated in each power draw (default 1).}
 
-\item{adopt}{The adoption periods drawn from, periods of \code{time}.}
+\item{adopt}{The adoption periods drawn from, periods of \code{time} after
+the first; needed for \code{"power"} (default \code{NULL}, which suits the
+others; they do not use it).}
 
 \item{eff}{\code{NULL} (0 to two standard deviations of \code{y} in five steps) or
 the effects tried.}
 
-\item{alpha}{The level of the power test.}
+\item{alpha}{The level of the power test (default 0.05).}
 
-\item{power}{The power of the minimum detectable effect.}
+\item{power}{The power of the minimum detectable effect (default 0.8).}
 
 \item{seed}{The seed of the draws: \code{NULL} to draw it from R's generator,
 or a whole number from 0.}
 
 \item{level}{The confidence level of the intervals: one number strictly
-between 0 and 1.}
+between 0 and 1 (default 0.95).}
 }
 \value{
 An object of class \code{wcbx}, a list: \code{res}, for \code{"wild"} one row
@@ -106,7 +108,7 @@ and \code{2^G <= reps} every sign pattern is enumerated. The interval collects
 the \code{b0} not rejected at \code{1 - level}, by bisection with the same draws;
 with Rademacher weights the smallest attainable p-value is \code{2 / 2^G}, so
 with four clusters nothing is rejected at 5\% and the interval is the
-whole line: the honest answer. In symbols, with \eqn{t} the observed
+whole line. In symbols, with \eqn{t} the observed
 CR1 statistic for \eqn{b_0}, \eqn{t^*_r} that of draw \eqn{r} of
 \eqn{R},
 \deqn{p = \frac{1}{R} \sum_r 1(|t^*_r| \ge |t|) \;

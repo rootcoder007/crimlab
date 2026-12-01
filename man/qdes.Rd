@@ -32,7 +32,8 @@ qdes(
 \arguments{
 \item{lam}{\code{NULL} or the arrival rate on equal cells of the cycle: rates
 from 0 (a step function, or with \code{interp = "linear"} the rates at the
-cell starts).}
+cell starts). \code{NULL}, the default, takes the sinusoid of \code{lbar} and
+\code{ra}.}
 
 \item{interp}{\code{"step"} (the default: \code{lam} constant on each cell) or
 \code{"linear"} (\code{lam} joined by straight lines, periodic).}
@@ -61,14 +62,14 @@ a server removed while busy finishes or releases its call.}
 \item{room}{\code{NULL} (unlimited) or the waiting places: one whole number
 from 0.}
 
-\item{tau}{The service-level threshold: one number from 0.}
+\item{tau}{The service-level threshold: one number from 0 (0).}
 
-\item{cyc}{The cycle length: one number above 0 (24).}
+\item{cyc}{The cycle length: one number above 0. Default \code{24}.}
 
-\item{ph}{The shift of the sinusoid: one number (0).}
+\item{ph}{The shift of the sinusoid: one number. Default \code{0}.}
 
 \item{plen}{The planning period of the summaries: one number dividing
-\code{cyc}.}
+\code{cyc}. Default 1.}
 
 \item{nrec}{The record points of the cycle: one whole number, a
 multiple of the periods (288).}

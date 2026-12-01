@@ -14,11 +14,13 @@ band labels as \code{\link[=bandx]{bandx()}} reads them (\code{"0-3"}, \code{"Ov
 \item{events}{The cases ending in each band: numbers from 0; or \code{NULL}
 with \code{q}.}
 
-\item{cens}{The cases censored in each band: one number or one per band.}
+\item{cens}{The cases censored in each band: one number or one per band
+(default 0).}
 
-\item{level}{The level of the intervals: one number between 0 and 1.}
+\item{level}{The level of the intervals: one number between 0 and 1
+(default 0.95).}
 
-\item{ci}{\code{"log-log"}, \code{"log"} or \code{"plain"}.}
+\item{ci}{\code{"log-log"}, \code{"log"} or \code{"plain"} (default \code{"log-log"}).}
 
 \item{q}{\code{NULL}, or in place of \code{events} the conditional probability of
 ending in each band for a case entering it: numbers from 0 to 1.}

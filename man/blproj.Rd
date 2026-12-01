@@ -36,11 +36,12 @@ coefficients. \code{NULL} for the constant alone (the average effect).}
 \item{ps}{The probability of treatment of each row (one number for a
 trial), above 0 and below 1.}
 
-\item{score}{\code{NULL}, or the doubly robust scores: a matrix of two
+\item{score}{\code{NULL} (the scores are formed from \code{y}, \code{d}, \code{m1}, \code{m0}
+and \code{ps}), or the doubly robust scores: a matrix of two
 columns (untreated, treated), the vector of their differences, or the
 result of \code{\link[=dmlx]{dmlx()}} with \code{arm = TRUE} (its \code{score}).}
 
-\item{level}{The level of the intervals: above 0, below 1.}
+\item{level}{The level of the intervals: above 0, below 1. Default 0.95.}
 
 \item{...}{Not used here.}
 }

@@ -35,12 +35,12 @@ runfx(
 \item{unit, day}{The names of the place and day columns (days numbers or
 dates).}
 
-\item{thr}{A day is exposed when \code{var} is above \code{thr}.}
+\item{thr}{A day is exposed when \code{var} is above \code{thr}. Default \code{0}.}
 
 \item{cap}{The day of a run from which one indicator takes all, at most
-67108864 (2^26).}
+67108864 (2^26). Default \code{3}.}
 
-\item{step}{The length of a day in the units of \code{day}.}
+\item{step}{The length of a day in the units of \code{day}. Default \code{1}.}
 
 \item{y}{The name of the outcome column.}
 

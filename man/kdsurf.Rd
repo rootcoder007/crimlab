@@ -32,16 +32,17 @@ positive numbers: the kernel's standard deviations along x and y.}
 the grid's extent (otherwise the points' range widened by \verb{3 h}), and
 needed by an edge correction.}
 
-\item{nx, ny}{The grid's number of columns and rows: whole numbers from 2.}
+\item{nx, ny}{The grid's number of columns and rows: whole numbers from 2.
+Defaults \code{nx = 100}, \code{ny = nx}.}
 
-\item{edge}{\code{"none"}, \code{"uniform"} or \code{"diggle"}.}
+\item{edge}{\code{"none"}, \code{"uniform"} or \code{"diggle"}. Default \code{"none"}.}
 
 \item{at}{\code{NULL} for the grid; \code{"points"} for the intensity at each
 point, leaving the point itself out; or coordinates (as for \code{x}) to
 evaluate at.}
 
 \item{cover}{Shares between 0 and 1 of the surface's mass for the
-regions.}
+regions. Default \code{c(0.5, 0.9)}.}
 }
 \value{
 A list of class \code{kdsurf}: \code{x}, \code{y} (the grid's coordinates, or

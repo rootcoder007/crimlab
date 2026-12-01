@@ -18,18 +18,19 @@ shpnr(
 \arguments{
 \item{z}{An \eqn{n \times 2}{n x 2} matrix of points.}
 
-\item{lim, step}{The grid of starts for both coordinates (theirs: -20 to
-20 by 2).}
+\item{lim, step}{The grid of starts for both coordinates (theirs and the
+defaults: -20 to 20 by 2).}
 
 \item{tol}{The convergence tolerance: on the change of \eqn{L}{L} for the
 grid, on the move of the centre for the disc starts (theirs:
-\eqn{10^{-5}}{1e-5} each).}
+\eqn{10^{-5}}{1e-5} each). Default 1e-5.}
 
-\item{maxit}{The most iterations.}
+\item{maxit}{The most iterations (default 1000).}
 
-\item{nstart, rad}{The disc starts (theirs: 1000 on radius 1).}
+\item{nstart, rad}{The disc starts (theirs and the defaults: 1000 on
+radius 1).}
 
-\item{seed}{The seed of the disc starts.}
+\item{seed}{The seed of the disc starts (default 42).}
 }
 \value{
 A list of class \code{shpnr}: \code{x}, \code{y} (the grid), \code{znr}, \code{zmaj} (the

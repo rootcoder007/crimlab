@@ -31,40 +31,47 @@ svyglr(
 or a numeric matrix, one row per respondent. Factor, text and logical
 columns enter as indicators of each level but the first.}
 
-\item{w}{\code{NULL} or the sampling weights: finite numbers from 0.}
+\item{w}{\code{NULL} (default; every weight 1) or the sampling weights:
+finite numbers from 0.}
 
-\item{strata}{\code{NULL} or the stratum of each respondent: labels.}
+\item{strata}{\code{NULL} (the default: one stratum) or the stratum of each
+respondent: labels.}
 
 \item{psu}{\code{NULL} (each respondent its own) or the first-stage unit of
 each respondent: labels.}
 
-\item{fpc}{\code{NULL} or the number of first-stage units in the population
-of each respondent's stratum (constant within strata).}
+\item{fpc}{\code{NULL} (the default: first-stage units drawn with
+replacement, \eqn{f_h = 0}) or the number of first-stage units in
+the population of each respondent's stratum (constant within
+strata).}
 
-\item{rep}{\code{NULL} or the replicate weights, as in \code{\link[=svyrep]{svyrep()}}.}
+\item{rep}{\code{NULL} (default; linearisation, or the jackknife built here
+with \code{type = "jkn"}) or the replicate weights, as in \code{\link[=svyrep]{svyrep()}}.}
 
 \item{fam}{\code{"gaussian"} (linear), \code{"binomial"} (logistic) or
-\code{"poisson"} (log-linear).}
+\code{"poisson"} (log-linear). Default \code{"gaussian"}.}
 
 \item{lonely}{What a stratum with one first-stage unit does to the
-variance by linearisation: \code{"fail"}, \code{"certainty"} or \code{"adjust"}.}
+variance by linearisation: \code{"fail"}, \code{"certainty"} or \code{"adjust"}
+(default \code{"fail"}).}
 
-\item{expo}{For \code{"poisson"}: \code{NULL} or the exposure of each
-respondent, positive numbers; its logarithm is the offset.}
+\item{expo}{For \code{"poisson"}: \code{NULL} (the default: offset 0) or the
+exposure of each respondent, positive numbers; its logarithm is the
+offset.}
 
-\item{df}{\code{NULL} or the degrees of freedom of the tests and intervals:
-one number from 1.}
+\item{df}{\code{NULL} (the default: \eqn{d} as stated above) or the degrees
+of freedom of the tests and intervals: one number from 1.}
 
 \item{level}{The confidence level of the intervals: one number strictly
-between 0 and 1.}
+between 0 and 1 (default 0.95).}
 
 \item{tol}{The convergence tolerance on the coefficients: one positive
-number.}
+number (default 1e-10).}
 
-\item{maxit}{The most iterations: one whole number from 1.}
+\item{maxit}{The most iterations: one whole number from 1 (default 50).}
 
 \item{narm}{\code{TRUE} to leave out the rows with a missing \code{y}, \code{x} or
-\code{expo}.}
+\code{expo} (default \code{FALSE}).}
 
 \item{...}{With \code{rep} (or for \code{type = "jkn"}): \code{type}, \code{mean}, \code{fay},
 \code{scale}, \code{rscales}, \code{ctr}, \code{id} and \code{key} of \code{\link[=svyrep]{svyrep()}}.}

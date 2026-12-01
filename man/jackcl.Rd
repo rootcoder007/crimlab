@@ -92,11 +92,12 @@ ISBN 9781118943526. Section 5.3 (closed Jackson networks, Buzen's
 algorithm, Example 5.4) and Section 7.6.1 (Example 7.6, Table 7.2).
 
 Buzen, J. P. (1973). Computational algorithms for closed queueing
-networks with exponential servers. \emph{Communications of the ACM} 16,
-527-531.
+networks with exponential servers. \emph{Communications of the ACM} 16(9),
+527-531. \doi{10.1145/362342.362345}
 
 Gordon, W. J. and Newell, G. F. (1967). Closed queuing systems with
-exponential servers. \emph{Operations Research} 15, 254-265.
+exponential servers. \emph{Operations Research} 15(2), 254-265.
+\doi{10.1287/opre.15.2.254}
 }
 \seealso{
 \code{\link[=jacknw]{jacknw()}} for the open network.

@@ -18,7 +18,8 @@ shpsrf(
 \arguments{
 \item{z}{An \eqn{n \times 2}{n x 2} matrix of points.}
 
-\item{p}{The Minkowski exponent \eqn{p \ge 1}{p >= 1} (\code{Inf} allowed).}
+\item{p}{The Minkowski exponent \eqn{p \ge 1}{p >= 1} (\code{Inf} allowed).
+Default 2.}
 
 \item{rot, w}{\code{NULL} (identity, weights 1) or the rotation \eqn{T} and
 weights of a \code{\link[=shpfit]{shpfit()}} result (its \code{T} and \code{w}): the distances are
@@ -27,9 +28,10 @@ taken between \eqn{W T^\top z_i}{W T'z_i} and \eqn{W T^\top c}{W T'c}.}
 \item{xlim, ylim}{\code{NULL} (the range of \code{z} widened by a quarter of its
 width) or the range of the grid of centres.}
 
-\item{ngrid}{Grid points per axis (at most 401).}
+\item{ngrid}{Grid points per axis (at most 401). Default 41.}
 
-\item{x0}{\code{NULL} or the supporting point of the majoriser.}
+\item{x0}{\code{NULL} (the default: no majoriser) or the supporting point of
+the majoriser.}
 }
 \value{
 A list of class \code{shpsrf}: \code{x}, \code{y}, \code{z} (\code{ngrid} by \code{ngrid}) and,

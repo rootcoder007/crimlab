@@ -19,19 +19,21 @@ object.}
 
 \item{y}{The response: one number per row of \code{x}.}
 
-\item{lambda}{\code{NULL}, or the smoothing parameter: one positive number.}
+\item{lambda}{\code{NULL} (default; chosen by \code{df} or by GCV), or the
+smoothing parameter: one positive number.}
 
-\item{df}{\code{NULL}, or the degrees of freedom to fit, above 3 and below
-\eqn{n} (instead of \code{lambda}).}
+\item{df}{\code{NULL} (default), or the degrees of freedom to fit, above 3 and
+below \eqn{n} (instead of \code{lambda}).}
 
-\item{newx}{\code{NULL}, or points at which to evaluate the surface: a
-matrix with two columns.}
+\item{newx}{\code{NULL} (default; \code{pred} is \code{NULL}), or points at which to
+evaluate the surface: a matrix with two columns.}
 
 \item{...}{Not used.}
 
-\item{ngrid}{For \code{plot()}: the grid points on each axis.}
+\item{ngrid}{For \code{plot()}: the grid points on each axis (default 40).}
 
-\item{main, pal}{For \code{plot()}: title and palette.}
+\item{main, pal}{For \code{plot()}: title and palette; \code{NULL} (default) gives
+the title \code{"Thin-plate spline"} and the palette \code{"sequential"}.}
 }
 \value{
 An object of class \code{tpsreg}, a list: \code{fit}, \eqn{\hat
@@ -127,6 +129,7 @@ Philadelphia. \doi{10.1137/1.9781611970128}
 
 Green, P. J. and Silverman, B. W. (1994). \emph{Nonparametric Regression
 and Generalized Linear Models}. Chapman and Hall, London, ch. 7.
+\doi{10.1007/978-1-4899-4473-3}
 
 Craven, P. and Wahba, G. (1978). Smoothing noisy data with spline
 functions. \emph{Numerische Mathematik}, 31(4), 377-403.

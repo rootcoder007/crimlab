@@ -12,13 +12,13 @@
 \arguments{
 \item{x}{A \code{\link[=shpnr]{shpnr()}} or \code{\link[=shpsim]{shpsim()}} result.}
 
-\item{theta, phi}{Viewing angles, as for \code{\link[=srf3d]{srf3d()}}.}
+\item{theta, phi}{Viewing angles, as for \code{\link[=srf3d]{srf3d()}} (defaults 40 and 25).}
 
 \item{...}{Not used.}
 
 \item{main}{Title, or \code{NULL} for the default.}
 
-\item{err}{For \code{shpsim}: the error level drawn.}
+\item{err}{For \code{shpsim}: the error level drawn (default \code{x$cells$err[1]}).}
 }
 \value{
 Invisibly, \code{x}.

@@ -40,19 +40,21 @@ ratetc(
 \item{ps}{The probability of treatment of each row (one number for a
 trial), above 0 and below 1.}
 
-\item{score}{\code{NULL}, or the doubly robust scores: a matrix of two
+\item{score}{\code{NULL} (the scores are formed from \code{y}, \code{d}, \code{m1}, \code{m0}
+and \code{ps}), or the doubly robust scores: a matrix of two
 columns (untreated, treated), the vector of their differences, or the
 result of \code{\link[=dmlx]{dmlx()}} with \code{arm = TRUE} (its \code{score}).}
 
-\item{q}{The shares at which the TOC is reported: above 0, at most 1.}
+\item{q}{The shares at which the TOC is reported: above 0, at most 1.
+Default \code{seq(0.1, 1, 0.1)}.}
 
-\item{nboot}{The half-sample replicates: a whole number, 0 for no
-standard errors.}
+\item{nboot}{The half-sample replicates: a whole number, 0 or 1 for no
+standard errors. Default \code{200}.}
 
 \item{seed}{The seed of the replicates; the random number state is
-restored afterwards.}
+restored afterwards. Default \code{1}.}
 
-\item{level}{The level of the intervals: above 0, below 1.}
+\item{level}{The level of the intervals: above 0, below 1. Default 0.95.}
 
 \item{x}{A result of \code{ratetc()}.}
 

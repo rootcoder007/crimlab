@@ -30,19 +30,21 @@ sdbsim(
 \item{steps}{The number of steps: one whole number from 0 to 67108864
 (2^26).}
 
-\item{mode}{\code{"agent"} or \code{"pde"}.}
+\item{mode}{\code{"agent"} or \code{"pde"} (default \code{"agent"}).}
 
-\item{a0}{The static attractiveness: one positive number.}
+\item{a0}{The static attractiveness: one positive number (default \code{1/30}).}
 
 \item{omega}{The decay rate of \code{b}: one number from 0 (\verb{omega dt} at
-most 1).}
+most 1). Default \code{1/15}.}
 
-\item{eta}{The spread of \code{b} to neighbours: one number from 0 to 1.}
+\item{eta}{The spread of \code{b} to neighbours: one number from 0 to 1
+(default 0.03).}
 
-\item{gam}{The arrival rate of offenders per site: one number from 0.}
+\item{gam}{The arrival rate of offenders per site: one number from 0
+(default 0.002).}
 
 \item{theta}{The rise of \code{b} per burglary (\code{"agent"}): one number from
-0.}
+0 (default 1).}
 
 \item{dt}{The time step: one positive number; \code{NULL} for 1 (\code{"agent"})
 or 0.01 (\code{"pde"}).}
@@ -54,10 +56,11 @@ default).}
 
 \item{dx, dif, eps, z}{The grid spacing, the offenders' diffusion, the
 rise of \code{b} per unit of crime and the lattice's neighbour count of
-the \code{"pde"} model: positive numbers (\code{eps} from 0).}
+the \code{"pde"} model: positive numbers (\code{eps} from 0). Defaults 1, 1, 1
+and 4.}
 
-\item{sup}{\code{NULL} or an \code{n} by \code{n} logical matrix of suppressed sites
-(\code{"pde"}).}
+\item{sup}{\code{NULL} (the default: no site suppressed) or an \code{n} by \code{n}
+logical matrix of suppressed sites (\code{"pde"}).}
 
 \item{seed}{\code{NULL} to draw the seed from R's generator, or one whole
 number from 0 (\code{"agent"}).}

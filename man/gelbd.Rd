@@ -38,20 +38,23 @@ one block.}
 \item{base}{The base group: \code{NULL} for the first, its label, or its
 position.}
 
-\item{w}{\code{NULL}, or weights of the least squares fits: numbers from 0.}
+\item{w}{\code{NULL} (every weight 1), or weights of the least squares fits:
+numbers from 0.}
 
 \item{clus}{\code{NULL}, or cluster labels for the cluster-robust variance
 and the cluster bootstrap.}
 
-\item{level}{The confidence level of the intervals, between 0 and 1.}
+\item{level}{The confidence level of the intervals, between 0 and 1.
+Default \code{0.95}.}
 
 \item{nboot}{0 for the delta-method standard errors, or the number of
-bootstrap replicates.}
+bootstrap replicates. Default \code{0}.}
 
 \item{seed}{\code{NULL} to use R's generator as it stands, or one whole number
 for the bootstrap (the caller's stream is restored).}
 
-\item{narm}{\code{TRUE} to drop cases with a missing value in any input.}
+\item{narm}{\code{TRUE} to drop cases with a missing value in any input.
+Default \code{FALSE}.}
 }
 \value{
 An object of class \code{gelbd}, a list: \code{gap}, one row per non-base

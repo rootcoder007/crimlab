@@ -9,12 +9,12 @@ sarfc(y, h = 12, order = c(1, 1, 1), seasonal = c(0, 1, 1, 12))
 \arguments{
 \item{y}{The counts, in time order, 36 at least.}
 
-\item{h}{The values held out.}
+\item{h}{The values held out (default 12).}
 
-\item{order}{\eqn{(p, d, q)}.}
+\item{order}{\eqn{(p, d, q)} (default \code{c(1, 1, 1)}).}
 
 \item{seasonal}{\eqn{(P, D, Q, s)}, \eqn{s} the period (12 for
-months).}
+months). Default \code{c(0, 1, 1, 12)}.}
 }
 \value{
 A list of class \code{sarfc}: \code{fc}, \code{actual}, \code{coef}, \code{aic}, \code{bic}

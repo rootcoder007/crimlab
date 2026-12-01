@@ -31,10 +31,12 @@ without \code{trim}.}
 effect on the treated.}
 
 \item{trim}{The scores are kept within \code{trim} of 0 and 1 (as
-\code{\link[=cipw]{cipw()}} does): one number in (0, 0.5).}
+\code{\link[=cipw]{cipw()}} does): one number in (0, 0.5). Default \code{0.01}.}
 
 \item{level}{The confidence level: one number strictly between 0 and
-1.}
+\enumerate{
+\item Default \code{0.95}.
+}}
 }
 \value{
 A data frame of six rows, \code{method} (\code{"ht"}, \code{"hajek"}) by

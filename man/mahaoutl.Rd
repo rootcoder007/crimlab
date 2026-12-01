@@ -36,16 +36,16 @@ settings. The print method shows the number of flagged rows and the ten
 most distant.
 }
 \description{
-Finds the rows of a numeric table that are unusual as a combination of
-values, not just on one variable at a time, and gives each row a
+Finds the rows of a numeric table whose combination of values is
+unusual, even when no single value is, and gives each row a
 distance, a p-value and an outlier flag. Use it before modelling to find
 records that are probably data-entry or linkage errors.
 }
 \details{
-Ranks rows by how far they sit from the centre of the data ONCE THE
-CORRELATIONS ARE ACCOUNTED FOR, which is what a per-column check cannot
-do: a row can be unremarkable on every variable separately and still be
-impossible jointly -- a person 1.5 m tall weighing 140 kg is inside both
+Ranks rows by how far they sit from the centre of the data once the
+correlations are accounted for, which a per-column check cannot do: a
+row can be unremarkable on every variable separately and still be
+impossible jointly. A person 1.5 m tall weighing 140 kg is inside both
 marginal ranges and outside the cloud.
 
 With centre \eqn{c} and scatter matrix \eqn{S}, the squared distance of
@@ -57,21 +57,20 @@ p-value and the cut-off.
 
 \code{robust = TRUE} centres each column on its median and scales it by
 its MAD (the 1.4826-scaled median absolute deviation; a column whose MAD
-is zero falls back to its standard deviation), then takes \eqn{S} as the
+is zero falls back to its standard deviation, and to 1 when that is zero
+too), then takes \eqn{S} as the
 sample covariance of the standardised data. \code{robust = FALSE} uses the
 column means and the sample covariance. The robust centre and scales
 resist outliers; the correlation shape in \eqn{S} is still a classical
 estimate, so this is not a high-breakdown estimator such as the minimum
-covariance determinant. The choice matters more than it sounds: outliers
-inflate the very covariance used to judge them, so with several of them
-the classical distance hides exactly the rows it is meant to find (the
-masking effect).
+covariance determinant. Outliers inflate the covariance used to judge
+them, so with several of them the classical distance hides the rows it
+is meant to find (the masking effect).
 
 Exactly collinear columns are refused rather than repaired: the distance
 is undefined there, and flooring the covariance's eigenvalues to make it
 invertible would return numbers governed by the floor rather than by the
-data. Drop the redundant column first -- \code{\link{topcors}} will
-identify it.
+data. Drop the redundant column first; \code{\link{topcors}} finds it.
 
 Errors: \code{data} neither a data frame nor a matrix; no numeric columns;
 no more complete rows than columns; collinear columns (smallest eigenvalue

@@ -39,26 +39,30 @@ for \code{"prop"}).}
 
 \item{w}{The sampling weights: finite numbers from 0.}
 
-\item{rep}{\code{NULL} or the replicate weights: a numeric matrix or data
+\item{rep}{\code{NULL} (the default: the jackknife built from \code{strata} and
+\code{psu}) or the replicate weights: a numeric matrix or data
 frame, one row per respondent and one column per replicate, holding
 whole weights (not factors of \code{w}).}
 
-\item{stat}{\code{"mean"}, \code{"total"}, \code{"prop"}, \code{"ratio"} or \code{"quantile"}.}
+\item{stat}{\code{"mean"}, \code{"total"}, \code{"prop"}, \code{"ratio"} or \code{"quantile"}
+(default \code{"mean"}).}
 
 \item{den}{For \code{"ratio"}, the denominator variable.}
 
-\item{by}{\code{NULL} or the domain of each respondent: labels.}
+\item{by}{\code{NULL} (the default: one domain, the whole sample) or the
+domain of each respondent: labels.}
 
 \item{ref}{The reference domain of the comparisons: a label or a
 position; the first by default.}
 
 \item{type}{How \code{rep} was made: \code{"boot"} (bootstrap or mean bootstrap),
-\code{"brr"}, \code{"fay"}, \code{"jk1"}, \code{"jkn"} or \code{"other"}.}
+\code{"brr"}, \code{"fay"}, \code{"jk1"}, \code{"jkn"} or \code{"other"} (default \code{"boot"}).}
 
 \item{mean}{For \code{"boot"}, the number of bootstrap samples averaged into
-each replicate weight: one number from 1.}
+each replicate weight: one number from 1 (default 1).}
 
-\item{fay}{For \code{"fay"}, Fay's coefficient: one number from 0, below 1.}
+\item{fay}{For \code{"fay"}, Fay's coefficient: one number from 0, below 1
+(default 0).}
 
 \item{scale}{For \code{"other"}, the factor \eqn{c}: one positive number.}
 
@@ -69,32 +73,35 @@ replicate: numbers from 0, one per column of \code{rep}.}
 of each respondent (labels; \code{NULL} for one stratum, or each
 respondent a unit), from which the stratified jackknife is built.}
 
-\item{id}{\code{NULL} or the identifier of each respondent (labels, none
-missing or repeated), by which the rows of the data frame \code{rep} are
-matched.}
+\item{id}{\code{NULL} (the default: the rows of \code{rep} are in the order of
+\code{y}) or the identifier of each respondent (labels, none missing or
+repeated), by which the rows of the data frame \code{rep} are matched.}
 
 \item{key}{With \code{id}: the name of the identifier column of \code{rep}; its
 first column by default.}
 
 \item{ctr}{The centre of the squares: \code{"est"}, the estimate, or
-\code{"mean"}, the mean of the replicate estimates.}
+\code{"mean"}, the mean of the replicate estimates (default \code{"est"}).}
 
 \item{q}{For \code{"quantile"}, the share: one number strictly between 0 and
-1.}
+1 (default 0.5).}
 
-\item{ci}{The interval: \code{"t"}, or \code{"logit"} (for \code{"prop"} only).}
+\item{ci}{The interval: \code{"t"}, or \code{"logit"} (for \code{"prop"} only).
+Default \code{"t"}.}
 
-\item{df}{\code{NULL} or the degrees of freedom: one number from 1.}
+\item{df}{\code{NULL} (the default: the degrees of freedom of the design,
+as stated above) or the degrees of freedom: one number from 1.}
 
 \item{level}{The confidence level of the intervals: one number strictly
-between 0 and 1.}
+between 0 and 1 (default 0.95).}
 
-\item{narm}{\code{TRUE} to drop the rows with a missing \code{y}, \code{den} or \code{by}.}
+\item{narm}{\code{TRUE} to drop the rows with a missing \code{y}, \code{den} or \code{by}
+(default \code{FALSE}).}
 
 \item{cvlo, cvhi, nmin, dmin}{The thresholds of \code{qual}, as in \code{\link[=svyqual]{svyqual()}}:
 the coefficients of variation (percent) up to which an estimate is
 acceptable and marginal, and the fewest unweighted observations in
-\code{n} and in \code{d}.}
+\code{n} and in \code{d} (defaults 16.6, 33.3, 10 and 50).}
 }
 \value{
 An object of class \code{svyrep}, a list: \code{est}, one row per domain

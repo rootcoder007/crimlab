@@ -37,6 +37,8 @@ A data frame with a row per file: \code{set}, \code{file} (the collection:
 FBI's storage), \code{url} and \code{bytes} (\code{NA} until downloaded); with \code{dir},
 also \code{path} and \code{sha256}. For \code{"alt"}: \code{title}, \code{publisher}, \code{doi}
 and \code{url}.
+Without the internet, or when the publisher does not answer, a
+message saying why and an invisible \code{NULL} (no error).
 }
 \description{
 Lists, and with \code{dir} downloads, the files of the FBI's Crime Data
@@ -107,7 +109,7 @@ again as R tries it.
 
 \examples{
 fbiblk("alt")[, c("publisher", "doi")]
-\dontrun{
+\donttest{
 # needs the internet
 f <- fbiblk("nibrs", state = "VT", year = 2022)
 g <- fbiblk("nibrs", state = "VT", year = 2022, dir = tempdir())

@@ -12,13 +12,14 @@ cpelt(y, pen = NULL, s2 = NULL, minseg = 1)
 \arguments{
 \item{y}{The series in time order: finite numbers, at least two.}
 
-\item{pen}{The penalty per change: one number from 0 (default
-\code{2 * log(length(y))}).}
+\item{pen}{The penalty per change: one number from 0. \code{NULL} (the
+default) is \code{2 * log(length(y))}.}
 
-\item{s2}{The noise variance: one number above 0 (default the robust
-estimate above).}
+\item{s2}{The noise variance: one number above 0. \code{NULL} (the default)
+takes the robust estimate above, or the variance of \code{y} when that is
+0, or 1 when both are 0.}
 
-\item{minseg}{The shortest segment: one whole number from 1.}
+\item{minseg}{The shortest segment: one whole number from 1. Default \code{1}.}
 
 \item{x}{A \code{cpelt} result.}
 
@@ -106,12 +107,13 @@ plot(p)
 \references{
 Killick, R., Fearnhead, P. and Eckley, I. A. (2012). Optimal detection
 of changepoints with a linear computational cost. \emph{Journal of the
-American Statistical Association} 107, 1590-1598.
+American Statistical Association} 107(500), 1590-1598.
 \doi{10.1080/01621459.2012.737745}
 
 Jackson, B., Scargle, J. D. et al. (2005). An algorithm for optimal
 partitioning of
-data on an interval. \emph{IEEE Signal Processing Letters} 12, 105-108.
+data on an interval. \emph{IEEE Signal Processing Letters} 12(2), 105-108.
+\doi{10.1109/lsp.2001.838216}
 }
 \seealso{
 \code{\link[=stpcp]{stpcp()}} for a single change.

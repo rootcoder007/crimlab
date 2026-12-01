@@ -39,13 +39,14 @@ year): labels, at least two clusters.}
 \item{ref}{The reference group: a label or a position; the first group
 by default. Only with \code{grp}.}
 
-\item{gee}{\code{TRUE} to fit the exchangeable GEE as well (needs \code{clus}).}
+\item{gee}{\code{TRUE} to fit the exchangeable GEE as well (needs \code{clus}).
+Default \code{FALSE}.}
 
 \item{cadj}{\code{TRUE} for the \code{G / (G - 1)} factor on the cluster-robust
-variances.}
+variances. Default \code{TRUE}.}
 
 \item{level}{The confidence level of the intervals: one number strictly
-between 0 and 1.}
+between 0 and 1 (default 0.95).}
 }
 \value{
 An object of class \code{cntreg}, a list: \code{irr}, a data frame with one
@@ -93,7 +94,7 @@ errors, rows \code{"poiscl"} and \code{"nbcl"}:
 over the clusters' scores \eqn{U_h}, with \eqn{c = G / (G - 1)} for
 \eqn{G} clusters when \code{cadj} (the default of \code{sandwich::vcovCL()}; \code{cadj = FALSE} gives the independence GEE variance of 'geepack'). With \code{gee = TRUE} the Poisson model is also fitted by generalised estimating
 equations with an exchangeable working correlation (row \code{"gee"}), as
-\verb{geepack::geeglm(corstr =} \verb{"exchangeable")} estimates it.
+\code{geepack::geeglm(corstr = "exchangeable")} estimates it.
 
 Without \code{grp} the model is a regression of the count on the adjustment
 columns alone (an intercept when there are none): \code{irr} then has no
@@ -157,8 +158,8 @@ and independence across clusters (with few clusters they are too
 small). The GEE estimates are population-averaged and need the mean
 model alone.
 
-Swapping the groups inverts the rate ratio and its interval:
-\code{proof("cntreg")} (rr_swap, ci_swap).
+\code{proof("cntreg")} (rr_swap, ci_swap) checks that swapping the groups
+inverts the rate ratio and its interval.
 }
 
 \examples{

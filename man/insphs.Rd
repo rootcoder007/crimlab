@@ -20,33 +20,36 @@ insphs(
 }
 \arguments{
 \item{temp, cost}{The temptations and inspection costs of the grid:
-finite numbers.}
+finite numbers. Defaults 20 equally spaced values from 0.05 to 1.8
+(\code{temp}) and from 0.05 to 1.2 (\code{cost}).}
 
-\item{steps}{The replicator steps at each point: one whole number from
-0.}
+\item{steps}{The replicator steps (for \code{"perc"}, the lattice steps) at
+each point: one whole number from 0. Default \code{600}.}
 
-\item{rate}{The step size: one positive number.}
+\item{rate}{For \code{"mixed"}: the step size, one positive number. Default
+\code{0.05}.}
 
 \item{x0}{The starting shares of C, P and O: three numbers from 0 with a
-positive sum.}
+positive sum. Default \code{c(0.34, 0.33, 0.33)}.}
 
-\item{model}{\code{"mixed"} (the replicator steps) or \code{"perc"} (the lattice
-of Perc, Donnay and Helbing 2013).}
+\item{model}{\code{"mixed"} (the default: the replicator steps) or \code{"perc"}
+(the lattice of Perc, Donnay and Helbing 2013).}
 
 \item{rew}{For \code{"perc"}: the inspection incentive, the reward for a
-criminal met relative to the fine: one number from 0.}
+criminal met relative to the fine: one number from 0. Default \code{0.5}.}
 
 \item{noise}{For \code{"perc"}: the noise \eqn{K} of the Fermi rule: one
-positive number.}
+positive number. Default \code{0.5}.}
 
 \item{size}{For \code{"perc"}: the side of the lattice: one whole number
 from 2 (the lattices and the shares over time of the grid at most
-1e8 values each).}
+1e8 values each). Default \code{200}.}
 
 \item{seed}{For \code{"perc"}: \code{NULL} (drawn from R's generator, so
 \code{\link[=set.seed]{set.seed()}} fixes it) or a whole number from 0 to 2147483647.}
 
-\item{pay}{For \code{"perc"}: \code{"each"}, the inspection cost paid at each of
+\item{pay}{For \code{"perc"}: \code{"each"} (the default), the inspection cost
+paid at each of
 the four encounters (\eqn{\gamma N_C - 4 \alpha}{gamma N_C - 4 alpha}), or
 \code{"once"}, the
 paper's equation 3 as printed (\eqn{\gamma N_C - \alpha}{gamma N_C -

@@ -10,7 +10,8 @@ srchfig(fig = NULL, num = NULL)
 \item{fig}{A figure number as text, \code{"5-7"}, or the chapter as a
 number with \code{num}; \code{NULL} (the default) lists every figure.}
 
-\item{num}{The figure's number within chapter \code{fig}, or \code{NULL}.}
+\item{num}{The figure's number within chapter \code{fig}. Default
+\code{NULL}: \code{fig} is then the whole figure number as text.}
 }
 \value{
 A data frame of four character columns, \code{fig} (as
@@ -56,8 +57,7 @@ table has 28 \code{"model"}, 4 \code{"schematic"} and 4
 chapter 3 maps, \code{plot()} or \code{matplot()} of the curves, a
 dashed rectangle of width \eqn{W} and height 1 for the equivalent
 definite range sensor, two tracks drawn as the curve shifted by half
-the spacing either way); before 0.1.0 22 of the lines called
-\code{plot()} methods that do not exist.
+the spacing either way).
 
 Notation, algorithm and assumptions: the figures are indexed \eqn{c-k}
 (chapter \eqn{c}, figure \eqn{k}); the result is a fixed table, so

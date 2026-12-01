@@ -24,13 +24,15 @@ marker). Every allele of \code{geno} must be listed at its marker.}
 \item{alt}{The second tree, laid out as \code{ped}; \code{NULL} (the default) for
 every typed person unrelated to every other.}
 
-\item{mut}{The mutation model: \code{"none"}, \code{"equal"} or \code{"step"}.}
+\item{mut}{The mutation model: \code{"none"} (the default), \code{"equal"} or
+\code{"step"}.}
 
 \item{rate}{The mutation rate per transmission: one number for both
-parents, or two, the maternal and the paternal rate.}
+parents, or two, the maternal and the paternal rate. Default 0.001.}
 
 \item{range}{The ratio of the chance of a mutation of \code{d + 1} steps to
-that of \code{d} steps under \code{"step"}: one number strictly between 0 and 1.}
+that of \code{d} steps under \code{"step"}: one number strictly between 0 and 1.
+Default 0.5.}
 }
 \value{
 An object of class \code{pedlr}, a list: \code{locus}, a data frame with
@@ -145,7 +147,7 @@ under \code{"step"}), non-numeric allele labels under \code{"step"}, \code{rate}
 one or two numbers from 0 to 1, \code{range} not strictly between 0 and 1,
 a marker too large for exact computation, nobody typed.
 
-Dawid and Mortera (2021, ch. 8, secs. 8.5.3 and 8.5.4) treat complex family
+Dawid and Mortera (2020, ch. 8, secs. 8.5.3 and 8.5.4) treat complex family
 cases and mutation with object-oriented Bayesian networks; this function
 computes such pedigree likelihoods by exact elimination.
 }
@@ -183,9 +185,10 @@ Simonsson, I. and Mostad, P. (2016). Stationary mutation models.
 \emph{Forensic Science International: Genetics}, 23, 217-225.
 \doi{10.1016/j.fsigen.2016.04.005}
 
-Dawid, A. P. and Mortera, J. (2021). Bayesian networks in forensic science.
+Dawid, A. P. and Mortera, J. (2020). Bayesian networks in forensic science.
 In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), \emph{Handbook of
 Forensic Statistics}, chapter 8. Chapman and Hall/CRC, Boca Raton.
+\doi{10.1201/9780367527709-8}
 }
 \seealso{
 \code{\link[=kinidx]{kinidx()}} and \code{\link[=patidx]{patidx()}} for single relationships, \code{\link[=lrpost]{lrpost()}}

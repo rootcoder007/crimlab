@@ -42,16 +42,17 @@ an account is its \code{k}-th named profile, then its unknowns \code{U1},
 
 \item{nc}{The number of contributors: one whole number from 1 to 5.}
 
-\item{at}{The analytical threshold: one number above 0.}
+\item{at}{The analytical threshold: one number above 0. Default \code{50}.}
 
-\item{pc}{The drop-in chance per marker: from 0, below 1.}
+\item{pc}{The drop-in chance per marker: from 0, below 1. Default \code{0.05}.}
 
 \item{lambda}{The rate of the exponential distribution of drop-in
-heights above \code{at}: above 0.}
+heights above \code{at}: above 0. Default \code{0.01}.}
 
-\item{theta}{The coancestry coefficient: from 0, below 1.}
+\item{theta}{The coancestry coefficient: from 0, below 1. Default \code{0}.}
 
-\item{stut, deg}{\code{TRUE} to model backward stutter and degradation.}
+\item{stut, deg}{\code{TRUE} to model backward stutter and degradation.
+Default \code{FALSE} for both.}
 
 \item{par}{\code{NULL} to fit, or the parameters for both accounts: named
 numbers \code{mu}, \code{omega}, \code{beta} (with \code{deg}), \code{xi} (with \code{stut}) and
@@ -140,7 +141,7 @@ conditions the unknowns). Its tests compare the log likelihood with
 EuroForMix's at given parameters, which agree to 1e-6 (EuroForMix keeps
 its genotype weights in single precision), and the fitted maxima.
 
-Limits, plainly. The result is only as good as the model: the number of
+The result is only as good as the model: the number of
 contributors is the user's assumption, not estimated; forward and
 double stutter, locus-specific amplification efficiencies, peak
 height variance that differs by marker, and relatives among the
@@ -161,8 +162,8 @@ given parameters instead
 of fitting them.
 
 The gamma model is that of Cowell et al. (2015), presented by Dawid and
-Mortera (2021, ch. 8, sec. 8.6.2); it is a continuous model in the sense of
-Weir (2021, ch. 11, sec. 11.4.2).
+Mortera (2020, ch. 8, sec. 8.6.2); it is a continuous model in the sense of
+Weir (2020, ch. 11, sec. 11.4.2).
 }
 \section{Setting and notation}{
 
@@ -225,12 +226,13 @@ probability calculation: how to allow for population stratification,
 relatedness, database selection and single bands. \emph{Forensic Science
 International}, 64(2-3), 125-140. \doi{10.1016/0379-0738(94)90222-4}
 
-Dawid, A. P. and Mortera, J. (2021). Bayesian networks in forensic science.
+Dawid, A. P. and Mortera, J. (2020). Bayesian networks in forensic science.
 In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), \emph{Handbook of
 Forensic Statistics}, chapter 8. Chapman and Hall/CRC, Boca Raton.
+\doi{10.1201/9780367527709-8}
 
-Weir, B. S. (2021). DNA frequencies and probabilities. In the same
-handbook, chapter 11.
+Weir, B. S. (2020). DNA frequencies and probabilities. In the same
+handbook, chapter 11. \doi{10.1201/9780367527709-11}
 }
 \seealso{
 \code{\link[=mixlr]{mixlr()}} for the alleles only, \code{\link[=pedlr]{pedlr()}} for relatives.

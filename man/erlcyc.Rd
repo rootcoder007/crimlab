@@ -36,7 +36,8 @@ erlcyc(
 \arguments{
 \item{lam}{\code{NULL} or the arrival rate on equal cells of the cycle: rates
 from 0 (a step function, or with \code{interp = "linear"} the rates at the
-cell starts).}
+cell starts). \code{NULL}, the default, takes the sinusoid of \code{lbar} and
+\code{ra}.}
 
 \item{interp}{\code{"step"} (the default: \code{lam} constant on each cell) or
 \code{"linear"} (\code{lam} joined by straight lines, periodic).}
@@ -46,28 +47,33 @@ relative amplitude (from 0 to 1) of the sinusoid.}
 
 \item{mu}{The service rate: one number above 0 (per unit of \code{cyc}).}
 
-\item{tgt}{The target probability that a call waits: one number in (0, 1).}
+\item{tgt}{The target probability that a call waits: one number in (0, 1).
+Default \code{0.2}.}
 
-\item{plen}{The planning period: one number dividing \code{cyc}.}
+\item{plen}{The planning period: one number dividing \code{cyc}. Default \code{1}.}
 
 \item{rules}{\code{NULL} (the paper's six: \code{"savg"}, \code{"smax"}, \code{"smix"},
 \code{"lavg"}, \code{"lmax"}, \code{"lmix"}) or names among those and \code{"spha"},
 \code{"lspha"}, \code{"mavg"}, \code{"mmax"}.}
 
-\item{lag}{\code{"emw"} (the default), \code{"mu"} or the lag: one number.}
+\item{lag}{\code{"emw"} (the default), \code{"mu"} or the lag: one number from 0
+to \code{cyc}.}
 
 \item{mx}{\code{"grid"} (the default) or \code{"exact"}: the largest rate of a
 window over the record points or exactly.}
 
-\item{pat}{\code{NULL} or the mean patience (Erlang A): one number above 0.}
+\item{pat}{\code{NULL} or the mean patience (Erlang A): one number above 0.
+\code{NULL}, the default, means no abandonment (Erlang C).}
 
-\item{cyc}{The cycle length: one number above 0 (24).}
+\item{cyc}{The cycle length: one number above 0. Default \code{24}.}
 
-\item{ph}{The shift of the sinusoid: one number (0).}
+\item{ph}{The shift of the sinusoid: one number. Default \code{0}.}
 
-\item{nrec}{The record points of the cycle: one whole number (288).}
+\item{nrec}{The record points of the cycle: one whole number from 2 to
+\eqn{10^5}{1e5}. Default \code{288}.}
 
-\item{nint}{The intervals of the error count: one whole number (48).}
+\item{nint}{The intervals of the error count: one whole number.
+Default \code{48}.}
 
 \item{eval}{\code{"exact"} (the default: the Markov evaluation above) or
 \code{"sim"}: also simulate the staffing of each rule with \code{\link[=qdes]{qdes()}}.}
@@ -76,7 +82,10 @@ window over the record points or exactly.}
 \code{eval = "sim"}: the simulation settings of \code{\link[=qdes]{qdes()}} (service law of
 mean \eqn{1/\mu}{1 / mu}, patience law of mean \code{pat}, removal rule,
 waiting room, service-level threshold, replications, cycles, cycles
-discarded, interval level, seed); ignored with \code{eval = "exact"}.}
+discarded, interval level, seed); ignored with \code{eval = "exact"}.
+Defaults \code{rel = "exh"}, \code{tau = 0}, \code{nrep = 20}, \code{ncyc = 3}, \code{nwarm = 1},
+\code{level = 0.95}, \code{seed = 42}; \code{svc} and \code{patd} \code{NULL} (exponential),
+\code{room} \code{NULL} (unlimited).}
 }
 \value{
 A list of class \code{erlcyc}: \code{tab} (a row per rule: \code{rule}, \code{lab},
@@ -86,7 +95,8 @@ A list of class \code{erlcyc}: \code{tab} (a row per rule: \code{rule}, \code{la
 record point: \code{rule}, \code{t}, \code{pd}, \code{lq} the mean queue
 \eqn{E[(N - s)^+]}{E(N - s)+}, \code{en} the mean number in system);
 \code{rate} (\code{t}, \code{lam}, \code{fit} the sinusoid nearest it); \code{win}; \code{kind}
-(\code{"sin"} or \code{"grid"}); \code{ncell} (the cells of \code{lam}, 0 for the
+(\code{"sin"} or \code{"grid"}); \code{interp} (\code{"step"} or \code{"linear"}); \code{ncell} (the
+cells of \code{lam}, 0 for the
 sinusoid); \code{lbar}, \code{ra}, \code{ph}, \code{cyc}, \code{mu}, \code{th}, \code{tgt},
 \code{plen}, \code{lag} (the lag used), \code{lagby}, \code{mx}, \code{nrec}, \code{nint}.
 }
@@ -228,7 +238,8 @@ paper's Table 9 when the six rules \code{savg} to \code{lmix} are all asked for:
 among the rules with \code{n110 == 0} the one with the fewest staff-hours,
 ties broken in the order SIPP Avg, SIPP Max, Lag Avg, Lag Max, SIPP
 Mix, Lag Mix; 4 SIPP Avg, 5 SIPP Max, 6 SIPP Mix, 7 Lag Avg, 8 Lag Max,
-9 Lag Mix, 0 when none is reliable.
+9 Lag Mix, 0 when none is reliable, -1 when the six are not all asked
+for.
 }
 
 \section{Assumptions and limits}{
@@ -251,7 +262,8 @@ to the rounding in some cases and differ by a few hundredths in others
 
 Errors: no rate, or both \code{lam} and \code{lbar}; \code{ra} outside [0, 1]; a
 negative rate; \code{plen} that does not divide \code{cyc}; \code{nrec} not a multiple
-of the periods and of \code{nint}; a rule not among those above; no number of
+of the periods and of \code{nint}, or above \eqn{10^5}{1e5}; a rule not among
+those above; no number of
 servers up to \eqn{10^6}{1e6} meeting the target; more than
 \eqn{2\times 10^5}{2e5} states.
 }

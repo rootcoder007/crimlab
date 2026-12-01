@@ -22,9 +22,9 @@ package; otherwise by position. No missing or infinite values.}
 coordinates (metres when \code{lonlat = TRUE}).}
 
 \item{minpts}{The fewest points (the point itself included) within \code{eps}
-of a core point: a whole number from 1.}
+of a core point: a whole number from 1. Default \code{5}.}
 
-\item{border}{\code{TRUE} to put border points in clusters.}
+\item{border}{\code{TRUE} to put border points in clusters. Default \code{TRUE}.}
 
 \item{lonlat}{\code{FALSE} (the default) when \code{x} and \code{y} are planar
 coordinates in one length unit; \code{TRUE} when they are longitude and
@@ -50,7 +50,8 @@ are the clusters of \code{dbscan::dbscan()}, numbered the same way.
 \section{Setting and notation}{
 
 Points \eqn{p}{p} with distance \eqn{d}{d} (Euclidean in the plane of
-the coordinates); \eqn{\varepsilon}{eps} = \code{eps}.
+the coordinates; with \code{lonlat = TRUE}, in metres after longitude and
+latitude are projected about their centre); \eqn{\varepsilon}{eps} = \code{eps}.
 In symbols, with \eqn{N_\varepsilon(p) = \{q : d(p, q) \le
 \varepsilon\}}{N_eps(p) = {q : d(p, q) <= eps}} (the point itself
 included), \eqn{p} is a core point when \eqn{|N_\varepsilon(p)| \ge}{

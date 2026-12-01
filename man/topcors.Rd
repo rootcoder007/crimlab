@@ -38,11 +38,10 @@ near-duplicate columns, derived columns and the relationships worth a
 closer look.
 }
 \details{
-Spearman is the default deliberately. Pearson measures LINEAR association
-only, so it understates a relationship that is perfectly monotone but
-curved, and a single outlier can manufacture or destroy it. On data you
-have not yet inspected -- which is the situation this function is for --
-the rank correlation is the safer question to ask.
+Spearman is the default. Pearson measures linear association only, so it
+understates a relationship that is perfectly monotone but curved, and a
+single outlier can manufacture or destroy it. On data not yet inspected,
+the case this function is for, the rank correlation is the safer measure.
 
 Non-numeric columns are ignored. Each pair uses the rows where both values
 are present; a pair with fewer than three such rows, or with a constant

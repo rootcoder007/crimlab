@@ -31,7 +31,9 @@ diagonal matrices.
 \strong{Estimator.} The SVD \deqn{D_r^{-1/2} (P - r c^\top) D_c^{-1/2} =
 U \Phi V^\top}{Dr^-1/2 (P - r c') Dc^-1/2 = U Phi V'} (eq. 24.5), with
 the \eqn{K \le \min(I, J) - 1}{K <= min(I, J) - 1} dimensions of
-positive singular value \eqn{\phi_k}{phi_k} kept. Row standard
+singular value \eqn{\phi_k > 10^{-12} \max(\phi_1, 1)}{phi_k >
+1e-12 max(phi_1, 1)} kept (\eqn{\phi_1 \le 1}{phi_1 <= 1}, so a
+table independent up to rounding has none). Row standard
 coordinates \eqn{D_r^{-1/2} U}{Dr^-1/2 U} (\code{rows}), principal
 \eqn{D_r^{-1/2} U \Phi}{Dr^-1/2 U Phi} (\code{rowp}); columns likewise with
 \eqn{D_c} and \eqn{V} (\code{cols}, \code{colp}). Borg and Groenen's row
@@ -51,8 +53,17 @@ likewise (\code{cin}, \code{cctr}, \code{ccor}).
 
 \strong{Conventions.} The sign of each axis is arbitrary. Rows
 and columns with equal profiles get equal coordinates (distributional
-equivalence). A row or column of zeros is refused. Supplementary
+equivalence). A row or column of zeros is refused, and so is a table
+of fewer than two rows or columns or one whose rows and columns are
+exactly independent (no dimension). Supplementary
 points, multiple and joint correspondence analysis are not done.
+
+\strong{Algorithm.} One singular value decomposition of the matrix
+above.
+
+\strong{Assumptions.} The map is descriptive and assumes no model; the
+chi-square statistic tests independence only for counts of
+independent units.
 
 Reproduces Borg and Groenen (2005) Tables 24.6 and 24.7 (crime rates of
 10 U.S. states): singular values .195, .143, .123, .086, .014, .002.

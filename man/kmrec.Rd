@@ -30,7 +30,8 @@ must be the same for every time of a unit.}
 \item{end}{With \code{unit}, \code{NULL} or the end of observation: one number at
 or after every time.}
 
-\item{level}{The confidence level: one number strictly between 0 and 1.}
+\item{level}{The confidence level: one number strictly between 0 and 1.
+Default \code{0.95}.}
 
 \item{w}{\code{NULL}, or the number of durations each row stands for: whole
 numbers from 1, one per row (not with \code{unit}).}

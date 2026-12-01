@@ -8,16 +8,19 @@ spill(fit = NULL, w = NULL, rho = NULL, b = NULL, th = NULL)
 }
 \arguments{
 \item{fit}{A \code{\link[=sarml]{sarml()}} fit of a lag or combined model (\code{"lag"} or
-\code{"sac"}, with or without \code{durbin}); or \code{NULL}, with \code{w}, \code{rho}, \code{b}
-(and \code{th}) given.}
+\code{"sac"}, with or without \code{durbin}); or \code{NULL} (the default), with \code{w},
+\code{rho}, \code{b} (and \code{th}) given.}
 
 \item{w}{The weights: \code{\link[=spwt]{spwt()}}'s list, an spdep \code{listw} object, or an \verb{n x n} matrix of weights from 0 (zero diagonal).}
 
-\item{rho}{The spatial lag coefficient.}
+\item{rho}{Without \code{fit}: the spatial lag coefficient (default \code{NULL};
+required then).}
 
-\item{b}{The coefficients of the covariates (named, or \code{x1}, \code{x2}, ...).}
+\item{b}{Without \code{fit}: the coefficients of the covariates (named, or
+\code{x1}, \code{x2}, ...; default \code{NULL}, required then).}
 
-\item{th}{\code{NULL}, or the coefficients of their lags, as many as \code{b}.}
+\item{th}{\code{NULL} (the default) for no lagged covariates, or the
+coefficients of their lags, as many as \code{b}.}
 }
 \value{
 A data frame with one row per covariate: \code{term}, \code{direct},

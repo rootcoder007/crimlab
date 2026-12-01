@@ -24,17 +24,18 @@ idwint(
 
 \item{tx, ty}{The coordinates of the targets.}
 
-\item{p}{The power of the distance, from 0.}
+\item{p}{The power of the distance, from 0 (default 2).}
 
 \item{k}{The number of nearest monitors used, a whole number from 0
-(0: all within \code{rad}).}
+(0: all within \code{rad}). Default 0.}
 
-\item{rad}{The radius: a positive number or \code{Inf}.}
+\item{rad}{The radius: a positive number or \code{Inf} (default \code{Inf}).}
 
 \item{lonlat}{\code{TRUE} for longitude and latitude in degrees (distances
-in kilometres on the sphere); else planar.}
+in kilometres on the sphere); else planar (default \code{FALSE}).}
 
-\item{zone}{\code{NULL} or the zone of each target (labels).}
+\item{zone}{\code{NULL} (the default: no zonal means) or the zone of each
+target (labels).}
 }
 \value{
 Without \code{zone}, a data frame, one row per target: \code{val} and

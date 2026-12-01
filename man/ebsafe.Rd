@@ -19,9 +19,12 @@ or one per row (constant within a site).}
 \item{year}{\code{NULL} (rows in time order within a site), or the year of
 each row.}
 
-\item{after}{\code{NULL}, or \code{TRUE} for the rows of the after period.}
+\item{after}{\code{NULL}, or \code{TRUE} for the rows of the after period. With
+\code{NULL}, the default, every row is in one period and no before-after
+evaluation is made.}
 
-\item{level}{The level of the interval of \eqn{\theta}{theta}.}
+\item{level}{The level of the interval of \eqn{\theta}{theta}.
+Default \code{0.95}.}
 }
 \value{
 A list of class \code{ebsafe}: \code{tab}, a data frame with a row per
@@ -96,6 +99,16 @@ is \eqn{100(1 - \hat\theta)}{100 (1 - theta)} per cent fewer collisions
 SE 0.138, 30.5 per cent) is reproduced in the tests.
 }
 
+\section{Algorithm}{
+
+For each site, over its before rows sorted by year: the sums
+\eqn{P_i}{P_i} and \eqn{X_i}{X_i}, the weight \eqn{w_i}{w_i}, the
+estimate \eqn{N_i}{N_i} and its variance, and the final-year estimate;
+with \code{after}, the after sums, \eqn{r_i}{r_i}, \eqn{\lambda_i}{lambda_i}
+and its variance. Then the sums over the sites, \eqn{\hat\theta}{theta}
+and its variance. Closed forms.
+}
+
 \section{Assumptions}{
 
 The SPF is calibrated to sites like these (same type, region, years)
@@ -130,8 +143,7 @@ ISBN 978-0-12-816818-9 (chapter 7, section 7.4.1).
 American Association of State Highway and Transportation Officials
 (2010). \emph{Highway Safety Manual}, 1st edition, chapter 4 (network
 screening), section 4.4.2.11, and chapter 9 (safety effectiveness
-evaluation). AASHTO, Washington, DC.
-Checked against the published edition: chapter 4, equations 4-25 to
+evaluation). AASHTO, Washington, DC. Chapter 4, equations 4-25 to
 4-32; Part C introduction, equations C-8 and C-9; Part C appendix,
 equations A-4 and A-5; chapter 9, section 9.10 and appendix 9A
 (equations 9A.1-1 to 9A.1-13).

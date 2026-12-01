@@ -11,22 +11,21 @@ bbxbay(truth, call, examiner = NULL, level = 0.95, ngrid = 100, narm = FALSE)
 
 \item{call}{The conclusion of each response: labels.}
 
-\item{examiner}{The examiner of each response: labels.}
+\item{examiner}{The examiner of each response: labels (required; the
+\code{NULL} default is refused).}
 
-\item{level}{The confidence level.}
+\item{level}{The confidence level. Default \code{0.95}.}
 
 \item{ngrid}{The grid points per parameter: a whole number from 20 to
-2000.}
+2000. Default \code{100}.}
 
-\item{narm}{\code{TRUE} to drop responses with a missing value.}
+\item{narm}{\code{TRUE} to drop responses with a missing value. Default \code{FALSE}.}
 }
 \value{
 A list: \code{tab}, a data frame with one row per truth class and
 conclusion (\code{truth} \code{"mated"}/\code{"nonmated"}, \code{call} in byte order, \code{x},
 \code{n}, \code{nexam} (examiners with responses in the class), \code{raw}, \code{est},
 \code{mean}, \code{lo}, \code{hi}); \code{level}; \code{ngrid}.
-
-Errors: those of \code{\link[=bbxerr]{bbxerr()}}; no \code{examiner}; \code{ngrid} out of range.
 }
 \description{
 The rate of each conclusion (identification, exclusion, inconclusive,
@@ -36,8 +35,11 @@ beta-binomial model in which every examiner has an own rate: the
 dependence of one examiner's responses, which binomial intervals
 ignore, widens the interval. A deterministic grid posterior; it answers
 the question of Hendricks and Neumann's approximate Bayesian computation
-(Neumann et al. 2021, sec. 13.5.3, Table 13.4) for the examiner level of
+(Neumann et al. 2020, sec. 13.5.3, Table 13.4) for the examiner level of
 dependence, not for the dependence between test items.
+}
+\details{
+Errors: those of \code{\link[=bbxerr]{bbxerr()}}; no \code{examiner}; \code{ngrid} out of range.
 }
 \section{Setting and notation}{
 
@@ -81,7 +83,7 @@ their multiplicity, normalised after subtracting the maximum. The
 median is interpolated within its cell (mass uniform in the logit);
 the HPD interval is the span of the highest cells holding \code{level},
 which assumes a unimodal marginal, with a resolution of one cell
-(\eqn{28.2 / \mathrm{ngrid}}{28.2 / ngrid} on the logit scale). Mass
+(\eqn{32.2 / \mathrm{ngrid}}{32.2 / ngrid} on the logit scale). Mass
 outside the grid is ignored. \eqn{O(\mathrm{ngrid}^2 \times
 \text{pairs})}{O(ngrid^2 pairs)} per category.
 }
@@ -105,11 +107,12 @@ call <- ifelse(runif(600) < p, "id",
 bbxbay(truth, call, ex)$tab
 }
 \references{
-Neumann, C., Hendricks, J. and Ausdemore, M. (2021). Statistical
+Neumann, C., Hendricks, J. and Ausdemore, M. (2020). Statistical
 support for conclusions in fingerprint examinations. In Banks, D.,
 Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), \emph{Handbook of Forensic
 Statistics}, chapter 13, section 13.5.3, Table 13.4. Chapman and
 Hall/CRC, Boca Raton. ISBN 978-1-138-29540-7.
+\doi{10.1201/9780367527709-13}
 
 Gelman, A., Carlin, J. B., Stern, H. S., Dunson, D. B., Vehtari, A.
 and Rubin, D. B. (2013). \emph{Bayesian Data Analysis}, 3rd ed., section

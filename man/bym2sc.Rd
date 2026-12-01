@@ -11,13 +11,13 @@ bym2sc(w, tau = 1, phi = 0.5, tol = 1e-10)
 \verb{n x n} matrix of weights from 0 (its non-zero entries off the
 diagonal).}
 
-\item{tau}{The precision: one positive number.}
+\item{tau}{The precision: one positive number (default 1).}
 
 \item{phi}{The share of the variance that is structured: one number from
-0 to 1.}
+0 to 1 (default 0.5).}
 
 \item{tol}{The relative eigenvalue tolerance: one number strictly
-between 0 and 1.}
+between 0 and 1 (default 1e-10).}
 }
 \value{
 A list: \code{scale}, \code{ginv} and \code{cov}.

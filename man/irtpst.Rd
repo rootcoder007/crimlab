@@ -10,7 +10,7 @@ irtpst(chain, std = TRUE)
 \item{chain}{An array of draws by legislators by dimensions (a matrix
 for one dimension).}
 
-\item{std}{Whether to standardise each draw.}
+\item{std}{Whether to standardise each draw (default \code{TRUE}).}
 }
 \value{
 A list of class \code{irtpst}: \code{mean}, \code{sd}, \code{lo} and \code{hi}

@@ -28,40 +28,45 @@ smxcmp(
 for a missing one (weight 0).}
 
 \item{ndim}{The dimensionality \eqn{p}{p} of the solution (their
-\eqn{p}{p}).}
+\eqn{p}{p}). Default 2.}
 
-\item{p}{The Minkowski exponent (their \eqn{q}{q}; \code{Inf} allowed).}
+\item{p}{The Minkowski exponent (their \eqn{q}{q}; \code{Inf} allowed). Default 2.}
 
 \item{nstart}{The number of random starts (standard normal coordinates),
 or one number per method: method \eqn{k}{k} uses the first
-\code{nstart[k]} of the same starts (their Table 6: 10 and 100).}
+\code{nstart[k]} of the same starts (their Table 6: 10 and 100). Default 100.}
 
 \item{methods}{Any of \code{"smooth"} (distance smoothing), \code{"smacof"},
-\code{"kyst"} and \code{"tunnel"}.}
+\code{"kyst"} and \code{"tunnel"} (default \code{c("smooth", "smacof", "kyst")}).}
 
 \item{smooth}{The number of smoothing steps \eqn{r_{\max}}{r_max} (20 in
-the paper).}
+the paper). Default 20.}
 
-\item{maxit}{The most iterations of each fit (1000 in the paper).}
+\item{maxit}{The most iterations of each fit (1000 in the paper).
+Default 1000.}
 
-\item{seed}{The seed of the random starts.}
+\item{seed}{The seed of the random starts (default 42).}
 
 \item{upd, relax}{The update of \code{\link[=smacf]{smacf()}} (\code{"auto"}: their eq. 22 when
-\eqn{n > 50}{n > 50}) and the relaxed update (both used in the paper).}
+\eqn{n > 50}{n > 50}) and the relaxed update (both used in the paper).
+Defaults \code{"auto"} and \code{TRUE}.}
 
 \item{btol}{A start reaches the lowest stress when its stress-1 is
-within \code{btol} of it.}
+within \code{btol} of it (default 1e-4).}
 
-\item{w}{\code{NULL}, or a symmetric matrix of non-negative weights
-\eqn{w_{ij}}{w_ij} (0: missing).}
+\item{w}{\code{NULL} (the default) for weight 1 on every pair whose
+dissimilarity is not \code{NA}, or a symmetric matrix of non-negative
+weights \eqn{w_{ij}}{w_ij} (0: missing).}
 
 \item{init}{\code{"random"}, or \code{"classical"}: one start, the classical
-scaling of \code{D} (Torgerson 1958; Gower 1966), as their Table 4.}
+scaling of \code{D} (Torgerson 1958; Gower 1966), as their Table 4
+(default \code{"random"}).}
 
 \item{lambda, omega, ntun}{The tunnelling method (\code{\link[=smxtnl]{smxtnl()}}): pole
 strength \eqn{\lambda}{lambda} (1/3), pole width
 \eqn{\omega}{omega} (\code{NULL}: \eqn{n/4}{n/4}, both recommended by
-Groenen and Heiser 1996, section 5) and the most tunnelling steps.}
+Groenen and Heiser 1996, section 5) and the most tunnelling steps
+(default 100).}
 }
 \value{
 A list of class \code{smxcmp}: \code{methods}, \code{stress} (starts by
@@ -105,8 +110,9 @@ Minkowski exponent, stopped when \eqn{\sigma^2/\eta_\delta^2}{sigma^2 /
 eta^2} changes by less than \eqn{10^{-8}}{1e-8}. \code{"kyst"}: steepest
 descent on \eqn{\sigma^2}{sigma^2} of the line above (the step doubled
 after a success, halved until the stress falls), stopped when the ratio
-of successive values lies in \eqn{[.999999, 1]}{[.999999, 1]}; for the
-dominance metric with \eqn{q = 21}{q = 21}, as the paper ran KYST. This
+of successive values lies in \eqn{[.999999, 1]}{[.999999, 1]}. With
+\code{p = Inf} (the dominance metric) it descends with \eqn{q = 21}{q = 21},
+as the paper ran KYST, and reports the stress for \code{p = Inf}. This
 is a heuristic in the manner of KYST (Kruskal 1964; Kruskal, Young and
 Seery 1977), not that program: its numbers are not the paper's.
 

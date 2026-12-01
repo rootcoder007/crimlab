@@ -21,10 +21,10 @@ ebac(
 
 \item{weight}{The body weight, in \code{unit}.}
 
-\item{hours}{The hours since drinking began.}
+\item{hours}{The hours since drinking began. Default \code{0}.}
 
 \item{sex}{\code{"male"} or \code{"female"}, one or one per person: which default
-\code{r} applies. Not used when \code{r} is given.}
+\code{r} applies. Not used when \code{r} is given. Default \code{"male"}.}
 
 \item{height}{The height in centimetres, for the factor of Seidl,
 Jensen and Alt; \code{NULL} (the default) for the fixed factors.}
@@ -32,11 +32,11 @@ Jensen and Alt; \code{NULL} (the default) for the fixed factors.}
 \item{r}{The Widmark factor, or \code{NULL} for the factor of \code{sex} (and of
 \code{height}, when given).}
 
-\item{beta}{The elimination, in grams per 100 mL per hour.}
+\item{beta}{The elimination, in grams per 100 mL per hour. Default \code{0.015}.}
 
 \item{grams}{The grams of ethanol in one standard drink: 14 in the
 United States, 13.45 in Canada (see \code{\link[=stddrk]{stddrk()}}), 13.6 in the survey
-above.}
+above. Default \code{14}.}
 
 \item{unit}{\code{"kg"} (the default) or \code{"lb"}: the unit of \code{weight}.}
 }

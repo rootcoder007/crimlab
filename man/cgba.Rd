@@ -2,9 +2,12 @@
 % Please edit documentation in R/cgba.R
 \name{cgba}
 \alias{cgba}
+\alias{plot.cgba}
 \title{Before-after evaluation with a comparison group}
 \usage{
 cgba(trt, cmp, yrs, level = 0.95)
+
+\method{plot}{cgba}(x, ...)
 }
 \arguments{
 \item{trt}{The treated sites: a data frame with columns \code{xb}, \code{xa}
@@ -16,13 +19,22 @@ after, summed over each period).}
 \item{yrs}{The lengths of the periods in years: \code{c(tb, ta, cb, ca)},
 treated before and after, comparison before and after.}
 
-\item{level}{The level of the interval of OR.}
+\item{level}{The level of the interval of OR. Default \code{0.95}.}
+
+\item{x}{A result of \code{\link[=cgba]{cgba()}}.}
+
+\item{...}{Passed to \code{\link[graphics:plot]{graphics::plot()}}.}
 }
 \value{
 A list of class \code{cgba}: \code{tab}, one row per treated site (\code{xb},
 \code{xa}, \code{cb}, \code{ca}, \code{r}, \code{exa}, \code{or}, \code{lor}, \code{s2}, \code{w}); \code{or}, \code{lor},
 \code{eff}, \code{se}, \code{z}, \code{lo}, \code{hi} (interval of OR), \code{sw} (sum of weights),
 \code{used} (sites pooled), \code{level}.
+
+\code{plot()}: each pooled site's log odds ratio with its interval
+\eqn{R_i \pm z_{1-\alpha/2} s_i}{R_i +- z s_i} at the fit's \code{level},
+the pooled \eqn{R} dashed; invisibly, the data drawn (\code{site}, \code{lor},
+\code{lo}, \code{hi}).
 }
 \description{
 The safety effectiveness of a treatment (a camera, a campaign, a
@@ -68,6 +80,12 @@ z_{1-\alpha/2} / \sqrt{\sum w_i})}{exp(R +- z / sqrt(sum w))} (normal on
 the log scale; not in the manual).
 }
 
+\section{Algorithm}{
+
+Closed forms: for each treated site the sums over the comparison
+sites, then the pooling; of the order of \eqn{n m}{n m} operations.
+}
+
 \section{Assumptions and failure}{
 
 The comparison sites share the treated sites' trends in traffic,
@@ -75,7 +93,7 @@ weather and reporting (the comparison ratio carries them), and the
 treated sites were not chosen for high before counts (no correction for
 regression to the mean: use \code{\link[=ebsafe]{ebsafe()}} for that). Collisions are Poisson
 (the variance terms are \eqn{1/X}). A treated site with no collisions in
-either period has no log odds ratio: it is left out of the pooling with
+one of the periods has no log odds ratio: it is left out of the pooling with
 a warning and \code{NA} in its row (the manual's sample problem drops three
 such sites); every comparison sum \eqn{C_{iB}, C_{iA}} must be positive.
 

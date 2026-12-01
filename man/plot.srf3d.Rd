@@ -43,15 +43,17 @@
 
 \item{main}{Title, or \code{NULL} for the default.}
 
-\item{type}{\code{"surface"} (perspective) or \code{"contour"}.}
+\item{type}{\code{"surface"} (perspective) or \code{"contour"} (default \code{"surface"}).}
 
-\item{theta, phi, shade}{Viewing angles and shading, as for \code{\link[=srf3d]{srf3d()}}.}
+\item{theta, phi, shade}{Viewing angles and shading, as for \code{\link[=srf3d]{srf3d()}}
+(defaults \code{theta = -30} and \code{shade = FALSE} for an \code{\link[=smxsrf]{smxsrf()}} result,
+\code{theta = 40} and \code{shade = TRUE} for a \code{\link[=shpsrf]{shpsrf()}} one; \code{phi = 25}).}
 
 \item{col, pal}{Colours of the contour lines, as for the package's other
 plots.}
 
-\item{zlim}{For \code{shpsrf}: \code{NULL} or the height range drawn (their
-Figure 3a cuts the majoriser at 80).}
+\item{zlim}{For \code{shpsrf}: \code{NULL} (the default: nothing cut) or the
+height range drawn (their Figure 3a cuts the majoriser at 80).}
 }
 \value{
 Invisibly, the geometry drawn (a list of \code{\link[=srf3d]{srf3d()}} results for

@@ -20,10 +20,10 @@ difference.}
 
 \item{lo, hi}{\code{NULL} or the confidence limits of a ratio.}
 
-\item{type}{\code{"rr"}, \code{"or"}, \code{"hr"} or \code{"smd"}.}
+\item{type}{\code{"rr"}, \code{"or"}, \code{"hr"} or \code{"smd"}. Default \code{"rr"}.}
 
 \item{rare}{\code{TRUE} when the outcome is rare (an odds or hazard ratio is
-then read as a risk ratio).}
+then read as a risk ratio). Default \code{FALSE}.}
 
 \item{sd}{\code{NULL} or the standard error of a standardised difference.}
 

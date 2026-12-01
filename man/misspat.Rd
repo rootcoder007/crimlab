@@ -29,19 +29,18 @@ per pattern: \code{pattern} (character, \code{.} for present and
 pattern). Carries the column order as the \code{"columns"} attribute.
 }
 \description{
-Counts the distinct PATTERNS of missingness across rows -- which
-combination of columns is missing in each row -- rather than the
-per-column rates \code{\link{profcols}} reports. Use it before deciding how
+Counts the distinct patterns of missingness across rows (which
+combination of columns is missing in each row); \code{\link{profcols}}
+reports the per-column rates. Use it before deciding how
 to handle gaps (drop rows, impute, model separately), because the right
 choice depends on whether columns are missing together.
 }
 \details{
-The distinction decides what to do about the gaps. Two columns each 30\%
-missing at random need different handling from two columns 30\% missing in
-THE SAME rows -- the second is one structural gap (a join that failed, a
-form section nobody filled in) and often means those rows should be
-dropped or modelled separately, while the first does not. A per-column
-rate cannot tell the two apart; this can.
+Two columns each 30\% missing at random need different handling from two
+columns 30\% missing in the same rows. The second is one structural gap
+(a join that failed, a form section nobody filled in) and often means
+those rows should be dropped or modelled separately; the first does not.
+A per-column rate cannot tell the two apart.
 
 Each row is coded as a string with one character per column, \code{X}
 where \code{is.na()} is true and \code{.} otherwise, and the codes are
@@ -75,7 +74,7 @@ None; a pattern describes these rows. Whether a pattern is ignorable
 }
 
 \examples{
-# Two columns missing in the SAME rows: one structural gap.
+# Two columns missing in the same rows: one structural gap.
 structural <- data.frame(
   id = 1:10,
   a = c(rep(NA, 3), 4:10),

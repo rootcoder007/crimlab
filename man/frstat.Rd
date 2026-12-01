@@ -12,10 +12,11 @@ frstat(x, same, diff, mthd = c("emp", "gauss"), dir = c("high", "low"))
 \item{same, diff}{Calibration scores of mated and non-mated pairs: finite
 numbers, at least two each.}
 
-\item{mthd}{\code{"emp"} (empirical tails) or \code{"gauss"} (normal tails).}
+\item{mthd}{\code{"emp"} (empirical tails) or \code{"gauss"} (normal tails).
+Default \code{"emp"}.}
 
 \item{dir}{\code{"high"} (larger scores more similar) or \code{"low"} (a
-distance).}
+distance). Default \code{"high"}.}
 }
 \value{
 A data frame, one row per case score: \code{x}, \code{pex} (the rate of
@@ -32,7 +33,7 @@ score of a case, the share of same-source (mated) comparisons that score
 as low or lower (the rate of erroneous exclusion if the score were the
 threshold) over the share of different-source (non-mated) comparisons
 that score as high or higher (the rate of erroneous identification).
-Neumann et al. (2021, sec. 13.6) explain why this ratio of tail
+Neumann et al. (2020, sec. 13.6) explain why this ratio of tail
 probabilities is not a likelihood ratio, nor a score-based likelihood
 ratio: it is returned with its two rates so that it is not read as one.
 }
@@ -72,7 +73,7 @@ such a test does not check the tails that the ratio depends on. With
 
 The calibration pairs represent the case's conditions; the statistic
 addresses common-source propositions only and takes no account of the
-rarity of the features of the trace (Neumann et al. 2021, limitations 1
+rarity of the features of the trace (Neumann et al. 2020, limitations 1
 to 3). No interval is computed. Ties at \eqn{x} count in both tails.
 }
 
@@ -84,11 +85,11 @@ frstat(c(0, 1, 2), s, d)
 frstat(c(0, 1, 2), s, d, "gauss")
 }
 \references{
-Neumann, C., Hendricks, J. and Ausdemore, M. (2021). Statistical
+Neumann, C., Hendricks, J. and Ausdemore, M. (2020). Statistical
 support for conclusions in fingerprint examinations. In Banks, D.,
 Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), \emph{Handbook of Forensic
 Statistics}, chapter 13, section 13.6. Chapman and Hall/CRC, Boca
-Raton. ISBN 978-1-138-29540-7.
+Raton. ISBN 978-1-138-29540-7. \doi{10.1201/9780367527709-13}
 
 Swofford, H. J., Koertner, A. J., Zemp, F., Ausdemore, M., Liu, A. and
 Salyards, M. J. (2018). A method for the statistical interpretation of

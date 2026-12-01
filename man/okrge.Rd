@@ -23,9 +23,10 @@ package; otherwise by position. No missing or infinite values.}
 \item{at}{The prediction locations: a matrix or data frame of two
 coordinate columns, as \code{x}.}
 
-\item{vgm}{\code{NULL}, or a list with \code{model} (\code{"exponential"},
-\code{"spherical"} or \code{"gaussian"}), \code{nugget}, \code{psill} (from 0) and \code{range}
-(positive).}
+\item{vgm}{\code{NULL} (the default) for the exponential model fitted by
+weighted least squares as described above, or a list with \code{model}
+(\code{"exponential"}, \code{"spherical"} or \code{"gaussian"}), \code{nugget}, \code{psill}
+(from 0) and \code{range} (positive).}
 }
 \value{
 A data frame with one row per prediction location: \code{pred} and

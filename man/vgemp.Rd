@@ -21,7 +21,7 @@ package; otherwise by position. No missing or infinite values.}
 \item{v}{The values: finite numbers, one per point.}
 
 \item{nbins}{The number of distance bins: one whole number from 1 to
-67108864 (2^26).}
+67108864 (2^26). Default \code{15}.}
 
 \item{cutoff}{The largest distance used: \code{NULL} for a third of the
 largest distance between two points (the convention of gstat), or one
@@ -37,8 +37,9 @@ The classical estimator of Matheron (1963): half the mean squared
 difference of the values over the pairs of points whose distance falls
 in each of \code{nbins} equal bins of \verb{(0, cutoff]} (the first bin closed at
 0). Bins without pairs are left out. The semivariogram describes how
-dissimilar values become with distance, the first step of kriging:
-rates of a crime, a disease or a survey outcome measured at places.
+dissimilar values become with distance and is the first step of
+kriging, for example of the rates of a crime, a disease or a survey
+outcome measured at places.
 }
 \details{
 In symbols, with \eqn{N(h)} the pairs \eqn{(i, j)} whose distance falls

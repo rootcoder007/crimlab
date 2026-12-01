@@ -29,8 +29,8 @@ def runtst(x: Any, thr: Any = None, type: str = "ab", alt: str = "two", narm: bo
         TRUE and FALSE).
     thr
         ``NULL``, or for numbers the value that splits them into below and above
-        (``"ab"`` only); ``NULL`` takes the median, or the two values themselves when
-        ``x`` has only two.
+        (``"ab"`` only); ``NULL`` (the default) takes the median, or the two values
+        themselves when ``x`` has only two.
     type
         ``"ab"`` (runs above and below, the default) or ``"ud"`` (runs up and down;
         numbers only).
@@ -143,8 +143,9 @@ def runtst(x: Any, thr: Any = None, type: str = "ab", alt: str = "two", narm: bo
 
     Reproduces Gibbons and Chakraborti (2011) Example 3.2.1 (R = 6, n1 = 4, n2 = 6:
     exact P(R >= 6) = 0.5952, P(R = 6) = 0.2857, mean 5.8, sd 1.424, normal 0.5835) and
-    the left tail of Example 3.4.1 (13 annual counts, R = 2 runs up and down, P(R <= 4)
-    = 0.0026).
+    Example 3.4.1, p. 94 (13 annual counts, R = 2 runs up and down; the book's
+    left-tail critical value at the 0.01 level is R = 4, exact level P(R <= 4) =
+    0.0026, so R = 2 rejects).
 
     Errors: ``x`` not numbers, text, a factor or TRUE and FALSE; missing values without
     ``narm``; ``thr`` not one finite number, or given for ``"ud"`` or for labels;
@@ -164,8 +165,8 @@ def runtst(x: Any, thr: Any = None, type: str = "ab", alt: str = "two", narm: bo
 
     Levene, H. and Wolfowitz, J. (1944). The covariance matrix of runs up and down.
     *The Annals of Mathematical Statistics*, 15(1), 58-69.
-    `https://doi.org/10.1214/aoms/1177731315
-    <https://doi.org/10.1214/aoms/1177731315>`__
+    `https://doi.org/10.1214/aoms/1177731314
+    <https://doi.org/10.1214/aoms/1177731314>`__
 
     .. rdoc end
 
@@ -203,11 +204,11 @@ def evfac(p: Any = None, y: Any = None, trunc: float = 1, alpha: float = 0.05, a
         The truncation point :math:`\tau`: a number above 0 up to 1; 1 (the default) is
         Fisher's method.
     alpha
-        The level of the closed test.
+        The level of the closed test. Default ``0.05``.
     alt
         For ``y``: ``"less"`` (each later group lower, the default) or ``"greater"``.
     narm
-        ``TRUE`` to drop blocks of ``y`` with a missing value.
+        ``TRUE`` to drop blocks of ``y`` with a missing value. Default ``FALSE``.
 
     Returns
     -------
@@ -270,7 +271,7 @@ def evfac(p: Any = None, y: Any = None, trunc: float = 1, alpha: float = 0.05, a
     rejection is corroborated by each factor whose own P-value is at most
     :math:`\alpha`. For :math:`K = 2` this controls the family-wise error of the three
     statements; for :math:`K > 2` the corroboration given here is that of the marginal
-    tests and does not run the full closed procedure over subsets (it is not done).
+    tests and does not run the full closed procedure over subsets.
 
     **Partial-rank factors from ``y``**
 
@@ -372,32 +373,36 @@ def svyrat(y: Any, x: Any, tx: Any = None, w: Any = None, strata: Any = None, ps
     x
         The auxiliary variable, one per respondent.
     tx
-        The population total of ``x`` (one phase).
+        The population total of ``x``: needed with one phase, refused with ``x1``
+        (default ``NULL``).
     w
-        ``NULL`` or the sampling weights: positive numbers.
+        ``NULL`` (the default: weight 1 each) or the sampling weights: positive
+        numbers.
     strata
-        ``NULL`` or the stratum of each respondent: labels.
+        ``NULL`` (the default: one stratum) or the stratum of each respondent: labels.
     psu
         ``NULL`` (each respondent its own) or the first-stage unit of each respondent:
         labels.
     fpc
-        ``NULL`` or the number of first-stage units in the population of each
-        respondent's stratum (constant within strata).
+        ``NULL`` (the default: first-stage units drawn with replacement, :math:`f_h = 0`)
+        or the number of first-stage units in the population of each respondent's
+        stratum (constant within strata).
     type
         ``"ratio"`` (the default) or ``"reg"``.
     N
-        ``NULL``, or the population size: for the mean, for the regression estimator's
-        intercept term, and needed with ``x1``.
+        ``NULL`` (the default: the mean is ``NA`` and :math:`\hat N` takes the place of
+        :math:`N` in the regression estimator), or the population size: for the mean,
+        for the regression estimator's intercept term, and needed with ``x1``.
     x1
-        ``NULL``, or the ``x`` values of the whole first-phase sample (two-phase ratio
-        estimation).
+        ``NULL`` (the default: one phase), or the ``x`` values of the whole first-phase
+        sample (two-phase ratio estimation).
     level
-        The confidence level of the intervals.
+        The confidence level of the intervals. Default ``0.95``.
     lonely
         What a stratum with one first-stage unit does to the variance: ``"fail"``
-        (refused), ``"certainty"`` or ``"adjust"``.
+        (refused), ``"certainty"`` or ``"adjust"`` (default ``"fail"``).
     narm
-        ``TRUE`` to drop respondents with a missing value.
+        ``TRUE`` to drop respondents with a missing value (default ``FALSE``).
 
     Returns
     -------
@@ -715,14 +720,14 @@ def gform(y: Any, d: Any, x: Any, est: str = "gform", fam: str = "gauss", int: b
         ``"binom"`` (logistic).
     int
         ``TRUE`` for products of the treatment with every column of ``x`` (in the
-        outcome model, or as effect modifiers of ``"gest"``).
+        outcome model, or as effect modifiers of ``"gest"``). Default ``FALSE``.
     reps
-        The bootstrap samples: a whole number from 0.
+        The bootstrap samples: a whole number from 0. Default ``199``.
     seed
         The seed of the bootstrap: ``NULL`` to draw it from R's generator, or a whole
         number from 0.
     level
-        The confidence level of the normal interval.
+        The confidence level of the normal interval. Default ``0.95``.
 
     Returns
     -------
@@ -820,7 +825,7 @@ def gform(y: Any, d: Any, x: Any, est: str = "gform", fam: str = "gauss", int: b
     consistency. The g-formula also needs a correct outcome model, g-estimation a
     correct treatment model and a correct structural model (no effect modification
     beyond :math:`q(L)`); when the models are wrong the estimates are biased in
-    different directions, so a large gap between the two is a warning. Time-varying
+    different ways, so a large gap between the two is a warning. Time-varying
     treatments (the general g-formula by Monte Carlo simulation) are not done.
 
     Reproduces Hernan and Robins (2020) Table 2.2 and section 2.3: the standardised
@@ -886,11 +891,12 @@ def ebwt(d: Any, x: Any, mom: int = 1, q: Any = None, y: Any = None, tol: float 
         ``NULL`` (uniform), or base weights: positive numbers, one per unit (those of
         the treated are not used).
     y
-        ``NULL``, or the outcome, one per unit, for the effect on the treated.
+        ``NULL``, or the outcome, one per unit, for the effect on the treated. With
+        ``NULL``, the default, ``att`` is ``NA``.
     tol
-        The largest imbalance allowed, in standard deviations.
+        The largest imbalance allowed, in standard deviations. Default ``1e-8``.
     maxit
-        The most Newton steps, for ``ebwt()``.
+        The most Newton steps, for ``ebwt()``. Default ``200``.
 
     Returns
     -------

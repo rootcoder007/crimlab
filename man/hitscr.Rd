@@ -45,4 +45,5 @@ hitscr(c(0.9, 0.5, 0.7, 0.5, 0.1), home = 2)
 }
 \references{
 Rossmo, D. K. (2000). \emph{Geographic Profiling}. CRC Press.
+\doi{10.1201/9781420048780}
 }

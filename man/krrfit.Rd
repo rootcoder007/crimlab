@@ -27,19 +27,24 @@ values. For \code{print()} and \code{predict()}, a \code{krrfit} object.}
 
 \item{y}{The response: one number per row of \code{x}.}
 
-\item{kern}{The kernel: \code{"radial"}, \code{"anova"} or \code{"linear"}.}
+\item{kern}{The kernel: \code{"radial"}, \code{"anova"} or \code{"linear"}.
+Default \code{"radial"}.}
 
-\item{sigma}{\code{NULL} (\eqn{1/p}), or the kernel's \eqn{\sigma}{sigma}:
-one positive number.}
+\item{sigma}{\code{NULL} (the default, \eqn{1/p}), or the kernel's
+\eqn{\sigma}{sigma}: one positive number.}
 
-\item{degree}{The ANOVA kernel's \eqn{D}: one whole number from 1.}
+\item{degree}{The ANOVA kernel's \eqn{D}: one whole number from 1.
+Default \code{1}.}
 
-\item{lambda}{\code{NULL}, or the penalty: one positive number.}
+\item{lambda}{\code{NULL} (the default), or the penalty: one positive
+number. With \code{lambda} and \code{df} both \code{NULL}, \eqn{\lambda}{lambda} is
+chosen by GCV.}
 
-\item{df}{\code{NULL}, or the degrees of freedom to fit, above 1 and below
-\eqn{n} (instead of \code{lambda}).}
+\item{df}{\code{NULL} (the default), or the degrees of freedom to fit,
+above 1 and below \eqn{n} (instead of \code{lambda}).}
 
-\item{newx}{\code{NULL}, or rows at which to predict, with the columns of
+\item{newx}{\code{NULL} (the default) for no predictions, or rows at which
+to predict, with the columns of
 \code{x}.}
 
 \item{object}{A \code{krrfit} object.}

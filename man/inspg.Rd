@@ -12,9 +12,9 @@ inspg(a, x, steps = 1000, dt = 0.01)
 \item{x}{The starting shares: three numbers from 0 summing to 1.}
 
 \item{steps}{The Runge-Kutta steps: one whole number from 0, at most
-1e7.}
+1e7. Default \code{1000}.}
 
-\item{dt}{The step size: one positive number.}
+\item{dt}{The step size: one positive number. Default \code{0.01}.}
 }
 \value{
 A list: \code{traj}, the shares after each step (\code{steps + 1} rows);

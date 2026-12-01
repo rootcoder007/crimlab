@@ -9,10 +9,11 @@ sdbthr(a0, omega, eps, dif, gam, eta, z = 4, k = NULL)
 \arguments{
 \item{a0, omega, eps, dif, gam, eta, z}{The model's constants, as for
 \code{\link[=sdbsim]{sdbsim()}}: one number each, \code{eps} and \code{eta} from 0, the others
-positive.}
+positive. \code{z} has the default 1 here, 4 in \code{\link[=sdbsim]{sdbsim()}}.}
 
-\item{k}{\code{NULL} or wavenumbers-squared (numbers from 0) at which to
-tabulate the trace, the determinant and the growth rate.}
+\item{k}{\code{NULL} (the default; \code{disp} is then \code{NULL}) or
+wavenumbers-squared (numbers from 0) at which to tabulate the trace,
+the determinant and the growth rate.}
 }
 \value{
 An object of class \code{sdbthr}, a list: \code{steady} (\code{b}, \code{a},

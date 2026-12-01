@@ -21,26 +21,26 @@ anomin(
 \item{votes}{A legislator-by-vote matrix: 1 yea, 0 nay, \code{NA} absent.}
 
 \item{ndim}{The number of dimensions; \code{ndim} times the points scaled
-must be at most 67108864 (2^26).}
+must be at most 67108864 (2^26). Default 1.}
 
 \item{nsamp}{The draws kept; \code{nsamp} times the values kept per draw
-must be at most 67108864 (2^26).}
+must be at most 67108864 (2^26). Default 500.}
 
 \item{burn}{The sweeps discarded first; \code{burn} plus \code{nsamp} times
-\code{thin} must be at most 2147483647.}
+\code{thin} must be at most 2147483647 (default 100).}
 
-\item{seed}{The seed of the random draws.}
+\item{seed}{The seed of the random draws (default 42).}
 
-\item{thin}{Keep every \code{thin}-th sweep after \code{burn}.}
+\item{thin}{Keep every \code{thin}-th sweep after \code{burn} (default 1).}
 
-\item{lop}{The smallest minority share of a kept roll call.}
+\item{lop}{The smallest minority share of a kept roll call (default 0.025).}
 
-\item{minvotes}{The fewest kept roll calls of a kept legislator.}
+\item{minvotes}{The fewest kept roll calls of a kept legislator (default 20).}
 
 \item{polarity}{The row of the legislator placed on the positive side
-of each dimension (recycled).}
+of each dimension (recycled). Default 1.}
 
-\item{fixalpha}{Whether to fix \eqn{\alpha = 1}{alpha = 1}.}
+\item{fixalpha}{Whether to fix \eqn{\alpha = 1}{alpha = 1} (default \code{FALSE}).}
 }
 \value{
 A list of class \code{anomin}: \code{ideal} and \code{sd} (kept legislators

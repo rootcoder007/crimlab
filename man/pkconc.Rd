@@ -32,23 +32,28 @@ when the volume is per kilogram.}
 \item{sub}{\code{NULL} or a substance of the table: \code{"psilocin"}, \code{"lsd"},
 \code{"mdma"} or \code{"ketamine"}.}
 
-\item{route}{\code{"oral"} (first-order absorption) or \code{"iv"} (a bolus).}
+\item{route}{\code{"oral"} (first-order absorption, the default) or \code{"iv"}
+(a bolus).}
 
 \item{f}{The bioavailability: one number above 0 and at most 1; not
-used for \code{"iv"}.}
+used for \code{"iv"}. \code{NULL} takes it from the table of \code{sub}.}
 
-\item{vd}{The volume of distribution, litres per kilogram.}
+\item{vd}{The volume of distribution, litres per kilogram; \code{NULL} takes
+it (or the table's total volume) from the table of \code{sub}.}
 
-\item{tabs}{The absorption half-life, hours (\code{"oral"}).}
+\item{tabs}{The absorption half-life, hours (\code{"oral"}); \code{NULL} takes it
+from the table of \code{sub}.}
 
-\item{thalf}{The elimination half-life, hours.}
+\item{thalf}{The elimination half-life, hours; \code{NULL} takes it from the
+table of \code{sub}.}
 
-\item{tdose}{The times of the doses, hours: numbers from 0.}
+\item{tdose}{The times of the doses, hours: numbers from 0. Default 0,
+one dose at the start.}
 
 \item{thr}{\code{NULL} or a concentration (unit of \code{dose} per litre) whose
 crossing on the way down is wanted.}
 
-\item{unit}{\code{"kg"} or \code{"lb"}: the unit of \code{weight}.}
+\item{unit}{\code{"kg"} (the default) or \code{"lb"}: the unit of \code{weight}.}
 }
 \value{
 A list: \code{conc}, a data frame of \code{t} and \code{conc}; \code{tmax} and
@@ -140,9 +145,8 @@ psilocybin (Becker et al. 2022, table 2; 1.8, 1.4 and 1.8 h after
 \item \code{"lsd"}: \eqn{t_{1/2}} 2.6 h, \eqn{V/F} 46 L in all (not per kg; the
 subjects weighed 68 kg on average) and \eqn{k_a} 1.4 per hour, so
 \eqn{t_{1/2,a} = \ln 2 / 1.4}{t_(1/2,a) = ln 2 / 1.4} h: the geometric
-means of the
-one-compartment fit after 100 \eqn{\mu}{mu}g by mouth (Dolder et al.
-2017, table 1).
+means of the one-compartment fit after 100 \eqn{\mu}{mu}g by mouth
+(Dolder et al. 2017, table 1).
 \item \code{"mdma"}: \eqn{t_{1/2}} 6.9 h and \eqn{V/F} 5.5 L/kg after 1.0 mg/kg
 by mouth (Kolbrich et al. 2008, tables 2-3); \code{tabs}: not given (the
 analysis had no compartments). MDMA's kinetics are not linear: the

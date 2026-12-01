@@ -39,8 +39,8 @@ crimes: \code{IDHH}, \code{YEARQ}, \code{WGTHHCY}, \code{V2117}, \code{V2118}).}
 \item{by}{The name of the column of \code{pop} holding the area of each
 interview (the state on a restricted-use file).}
 
-\item{type}{The type of crime: one of the names above, or \code{V4529}
-codes.}
+\item{type}{The type of crime: one of the names above (\code{"violent"} by
+default), or \code{V4529} codes.}
 
 \item{est}{\code{"rate"} (the default), the rate per 1,000; \code{"total"}, the
 annual average number of victimisations; or \code{"pc"}, the percentage with
@@ -59,7 +59,7 @@ States.}
 \item{cap}{The most victimisations a series counts for: a whole number
 from 6, 10 by default (BJS since 2012).}
 
-\item{level}{The confidence level of the intervals.}
+\item{level}{The confidence level of the intervals. Default \code{0.95}.}
 
 \item{cvmax}{The relative standard error (percent) from which an
 estimate is flagged: 50 by default.}
@@ -345,12 +345,13 @@ ncvst(inc, pop, "AREA", pool = list(2017:2018, 2018:2019),
 }
 \references{
 Moore, A. and Berzofsky, M. (2023). \emph{National Crime Victimization
-Survey: State-Level Analysis User's Guide}. RTI International, for the
-Bureau of Justice Statistics, Washington, DC. March 2023.
+Survey: State-Level Analysis User's Guide}. NCJ 306142. RTI
+International, for the Bureau of Justice Statistics, Washington, DC.
+March 2023.
 
 Kena, G. and Morgan, R. E. (2023). \emph{Criminal Victimization in the 22
-Largest States, 2017-2019}. NCJ 305402. Bureau of Justice Statistics,
-Washington, DC.
+Largest U.S. States, 2017-2019}. NCJ 305402. Bureau of Justice
+Statistics, Washington, DC.
 
 Shook-Sa, B., Couzens, G. L. and Berzofsky, M. (2015). \emph{User's Guide
 to National Crime Victimization Survey (NCVS) Direct Variance
@@ -363,7 +364,8 @@ Estimates}. NCJ 305403. RTI International.
 
 Fay, R. E. (2021). \emph{Constructing and Disseminating Small Area
 Estimates from the National Crime Victimization Survey, 2007-2018}.
-NCJ 300603. Office of Justice Programs, U.S. Department of Justice.
+NCJ 300603. Westat, Rockville, MD, for the Bureau of Justice
+Statistics, Washington, DC.
 }
 \seealso{
 \code{\link[=ncvrt]{ncvrt()}}, \code{\link[=ncvpc]{ncvpc()}} and \code{\link[=ncvdf]{ncvdf()}} for national estimates and

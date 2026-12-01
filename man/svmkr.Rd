@@ -29,24 +29,26 @@ columns), no missing values.}
 
 \item{y}{The classes: a factor, text, logical or numeric values.}
 
-\item{kernel}{\code{"radial"}, \code{"linear"}, \code{"polynomial"} or \code{"sigmoid"}.}
+\item{kernel}{\code{"radial"}, \code{"linear"}, \code{"polynomial"} or \code{"sigmoid"}
+(default \code{"radial"}).}
 
-\item{cost}{The bound \eqn{C}: one positive number.}
+\item{cost}{The bound \eqn{C}: one positive number. Default \code{1}.}
 
 \item{gamma, coef0, degree}{The kernel's parameters: \code{gamma} \code{NULL} for
-\eqn{1/p}, \code{coef0} a number, \code{degree} a whole number from 1.}
+\eqn{1/p}, \code{coef0} a number, \code{degree} a whole number from 1 (default
+3).}
 
-\item{eps}{The tolerance of the optimality conditions.}
+\item{eps}{The tolerance of the optimality conditions (default 0.001).}
 
-\item{maxit}{The most iterations of each machine.}
+\item{maxit}{The most iterations of each machine (default 1e5).}
 
-\item{newx}{\code{NULL}, or rows to forecast.}
+\item{newx}{\code{NULL} (the default: no \code{pred}), or rows to forecast.}
 
 \item{object}{A \code{svmkr} object (for \code{predict()}; \code{x} of \code{print()} and
 \code{plot()} is one too).}
 
 \item{type}{For \code{predict()}: \code{"class"} or \code{"dec"} (the decision values,
-one column per pair).}
+one column per pair). Default \code{"class"}.}
 
 \item{...}{Ignored.}
 }

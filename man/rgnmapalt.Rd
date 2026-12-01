@@ -25,8 +25,7 @@ and then by unit in byte order: \code{unit}, \code{primary} (the map's region),
 \code{second} (the route's), all three character with spaces trimmed, and
 \code{known} (logical). A unit whose region in \code{map} is missing (\code{NA} or
 blank) but which the route covers is a disagreement: its row names the
-unit and the route's region, with \code{primary} \code{NA} (before 0.1.0 such a
-unit gave a row of \code{NA} that did not name it).
+unit and the route's region, with \code{primary} \code{NA}.
 \code{sum(!x$known)} unexplained disagreements is the result, zero the
 pass; \code{nrow(x)} should equal the number of documented cases, as a
 documented case that stops disagreeing means the route changed.

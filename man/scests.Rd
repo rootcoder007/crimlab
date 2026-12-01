@@ -24,7 +24,7 @@ confidence limits, or its coefficient of variation or standard error, all in
 one statistics column (\code{Statistics}, \code{Characteristics},
 \code{Statistics (3)}, ...). This puts them side by side, one row per cell of
 the table and measure, ready for \code{\link{indgap}}, \code{\link{ordcmp}},
-\code{\link{stdprev}} and the rest. Every table reads: one without a
+\code{\link{stdprev}} and the rest. Any table is accepted: one without a
 statistics column (a census count) gives each value as its own estimate, with
 no limits.
 }

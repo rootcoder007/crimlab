@@ -47,14 +47,14 @@ likely beforehand and that the others are unrelated to the matching
 person; relatives, or other evidence, change it. None of the three is
 the chance that the matching person is innocent of the offence.
 
-Sjerps (2021, ch. 14, secs. 14.2 and 14.4) derives \code{post}, whose odds are
+Sjerps (2020, ch. 14, secs. 14.2 and 14.4) derives \code{post}, whose odds are
 \eqn{1 / ((N - n) m)} under equal priors, and the expected count \eqn{n m}
 and the chance \eqn{1 - (1 - m)^n}{1 - (1 - m)^n} of at least one
 adventitious match.
 }
 \section{Prior, two pairs of hypotheses, and Dawid's factor}{
 
-Following Sjerps (2021, sec. 14.2-14.3, after Dawid 2001), the evidence
+Following Sjerps (2020, sec. 14.2-14.3, after Dawid 2001), the evidence
 \eqn{E} is that one person, Smith, of the \eqn{n} in the database
 matches and the others do not; \eqn{\pi}{pi} = \code{prior} is the prior
 probability that Smith is the donor and \eqn{\delta}{delta} = \code{delta} that
@@ -87,7 +87,7 @@ relatives and its estimation error are not allowed for.
 
 \code{pair} is the chance that a database of \eqn{n} unrelated profiles, each
 of profile probability \eqn{m}, holds at least one pair of matching
-profiles (the birthday problem; Sjerps 2021, sec. 14.4):
+profiles (the birthday problem; Sjerps 2020, sec. 14.4):
 \deqn{\mathrm{pair} = 1 - \prod_{k=1}^{n-1} (1 - k m) \approx 1 -
 e^{-n(n-1)m/2}.}{pair = 1 - prod_(k = 1)^(n - 1) (1 - k m), about 1 -
 exp(-n (n - 1) m / 2).}
@@ -132,9 +132,9 @@ evaluating DNA evidence when the suspect is found through a database
 search". \emph{Biometrics}, 57(3), 976-978.
 \doi{10.1111/j.0006-341X.2001.975_3_3.x}
 
-Sjerps, M. J. (2021). Probabilistic considerations when interpreting
-data base search and selection effects. In Banks, D., Kafadar, K.,
+Sjerps, M. J. (2020). Probabilistic considerations when interpreting
+database search and selection effects. In Banks, D., Kafadar, K.,
 Kaye, D. H. and Tackett, M. (eds.), \emph{Handbook of Forensic
 Statistics}, ch. 14. Chapman and Hall/CRC, Boca Raton.
-ISBN 978-1-138-29540-7.
+ISBN 978-1-138-29540-7. \doi{10.1201/9780367527709-14}
 }

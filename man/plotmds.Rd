@@ -109,14 +109,16 @@
 \arguments{
 \item{x}{A result of the function the method is for.}
 
-\item{which}{For MDS fits \code{"config"}, \code{"shepard"}, \code{"scree"} or \code{"spp"};
-for \code{indscl} \code{"weights"} or \code{"config"}.}
+\item{which}{For MDS fits \code{"config"} (the default), \code{"shepard"},
+\code{"scree"} or \code{"spp"}, and for \code{smacf} also \code{"smooth"}, \code{"contour"},
+\code{"surface"} or \code{"starts"}; for \code{indscl} \code{"weights"} (the default) or
+\code{"config"}.}
 
 \item{D}{The dissimilarities the fit was made from (see Details).}
 
-\item{dims}{The two dimensions drawn.}
+\item{dims}{The two dimensions drawn: \code{1:2} by default.}
 
-\item{kmax}{The largest dimensionality of the scree.}
+\item{kmax}{The largest dimensionality of the scree: 5 by default.}
 
 \item{labels}{\code{NULL} (row names, or numbers) or one label per point.}
 
@@ -127,15 +129,16 @@ for \code{indscl} \code{"weights"} or \code{"config"}.}
 \item{col, pal}{Colours, as for every plot of the package (\code{\link[=plotopt]{plotopt()}}).}
 
 \item{k, eps, ngrid}{For \code{smacf} \code{"surface"} and \code{"contour"}: the point
-moved, the
-smoothing values (one panel each) and the grid points per axis;
+moved (1 by default), the smoothing values (one panel each;
+\code{c(0, 1)} by default) and the grid points per axis (41 by default);
 \code{eps} also sets the curves of \code{"smooth"}.}
 
 \item{target}{For \code{procrs}: the target configuration.}
 
 \item{reps}{For \code{mdsbt}: \code{TRUE} to draw the aligned replicates.}
 
-\item{map}{For \code{corran}: \code{"rowprin"}, \code{"colprin"} or \code{"symmetric"}.}
+\item{map}{For \code{corran}: \code{"rowprin"} (the default), \code{"colprin"} or
+\code{"symmetric"}.}
 }
 \value{
 Invisibly, the data drawn (a data frame, or a list of them).
@@ -153,10 +156,9 @@ axes), points labelled by the row names of \code{D} or 1 to n.
 \item \code{"shepard"}: the Shepard diagram (Borg and Groenen 2005, section
 3.3): each pair \eqn{i < j} at (\eqn{\delta_{ij}}{delta_ij},
 \eqn{d_{ij}}{d_ij}), with the d-hats as the line: \eqn{\hat d =
-  \delta}{dhat
-  = delta} for metric fits, the monotone (pool-adjacent-violators)
-regression of \eqn{d} on \eqn{\delta}{delta} as a step line for
-\code{nmdsf}.
+  \delta}{dhat = delta} for metric fits, the monotone
+(pool-adjacent-violators) regression of \eqn{d} on
+\eqn{\delta}{delta} as a step line for \code{nmdsf}.
 \item \code{"scree"}: stress against the dimensionality \eqn{1, \dots,}{1, ...,}
 \code{kmax} (section 3.5), each refitted with the defaults of the same
 function; for \code{cmdsf} and \code{nmdsf} their own \code{stress}, for \code{smacf} the

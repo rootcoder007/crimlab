@@ -36,16 +36,19 @@ jntx(
 
 \item{form}{\code{"spline"} or \code{"linear"}.}
 
-\item{k1, k2}{The knots of the spline bases (3 to 7).}
+\item{k1, k2}{The knots of the spline bases (3 to 7).
+Defaults \code{k1 = 5}, \code{k2 = 4}.}
 
-\item{p1}{The two quantiles of \code{x1} compared (\code{cond}).}
+\item{p1}{The two quantiles of \code{x1} compared (\code{cond}). Default
+\code{c(0.1, 0.9)}.}
 
-\item{p2}{The quantiles of \code{x2} at which they are compared.}
+\item{p2}{The quantiles of \code{x2} at which they are compared. Default
+\code{c(0.05, 0.5, 0.95)}.}
 
 \item{ref}{\code{NULL} (the medians) or the reference point of the surface.}
 
 \item{ngrid}{The points of the surface along each exposure, at most
-8192 (\code{ngrid} times \code{ngrid} at most 2^26).}
+8192 (\code{ngrid} times \code{ngrid} at most 2^26). Default \code{15}.}
 
 \item{ctrl}{\code{NULL} or the names of other regressors.}
 
@@ -64,7 +67,7 @@ A list of class \code{jntx}: \code{cond}, the log rate ratio (and \code{rr})
 of \code{x1} at \code{p1[2]} against \code{p1[1]} at each quantile of \code{x2}, with
 \code{se}, \code{lo}, \code{hi}; \code{surf}, the grid (\code{x1}, \code{x2}, \code{est}, \code{se}, \code{rr})
 relative to \code{ref}; \code{test}, the Wald test that every interaction term
-is 0; \code{fit}.
+is 0; \code{fit}; \code{form}.
 }
 \description{
 Estimates how two exposures (heat and ozone, smoke and heat) act
@@ -181,6 +184,7 @@ Berman, J., Burkhardt, J., Bayham, J., Carter, E. and Wilson, A.
 (2019). Acute air pollution exposure, temperature, and the risk of
 violent behavior in the United States. Conference abstract,
 \emph{Environmental Epidemiology} (ISEE 2019 abstracts).
+\doi{10.1097/ede.0000000000001085}
 
 Harrell, F. E. (2015). \emph{Regression Modeling Strategies}, 2nd ed.
 Springer. \doi{10.1007/978-3-319-19425-7}

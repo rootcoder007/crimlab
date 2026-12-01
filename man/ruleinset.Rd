@@ -47,10 +47,10 @@ failure is. \code{valrules()} records it; the caller decides what follows.}
 
 \item{pat}{A regular expression.}
 
-\item{strict}{\code{TRUE} for strictly increasing.}
+\item{strict}{\code{TRUE} for strictly increasing (default \code{FALSE}).}
 
-\item{n}{\code{rulemad()}: the number of median absolute deviations allowed.
-\code{rulecolcnt()}: the number of columns.}
+\item{n}{\code{rulemad()}: the number of median absolute deviations allowed
+(default 3). \code{rulecolcnt()}: the number of columns (no default).}
 
 \item{cols}{The columns over which rows must be distinct, or \code{NULL}
 (all of them).}
@@ -87,6 +87,11 @@ A value that fails is one to check against its source, not one to
 delete. \code{rulecmpl()}: no row has a missing value.
 \code{ruledstn()}: no row repeats, over all columns or over \code{cols}.
 \code{rulecolcnt()}: the table has \code{n} columns.
+
+In the result of \code{\link[=valrules]{valrules()}} a rule on a column is named after it:
+\verb{<col>_in_set}, \verb{<col>_between}, \verb{<col>_not_null}, \verb{<col>_unique},
+\verb{<col>_regex}, \verb{<col>_increasing} and \verb{<col>_within_mads}; the rules
+on the table are \code{complete_rows}, \code{distinct_rows} and \code{col_count}.
 
 With \code{napass = TRUE}, the default, a missing value passes a rule about
 values (missingness is \code{rulenull()}'s question); with \code{FALSE} it fails.

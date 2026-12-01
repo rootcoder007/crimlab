@@ -19,24 +19,24 @@ cconc(
 or the place of each event in the order they happened (labels: text or
 a factor).}
 
-\item{w}{\code{NULL}, or a multiplicity for each count (positive numbers): a
-banded table of people by number of placements gives each band's count
-once with its number of people. Counts only.}
+\item{w}{\code{NULL} (each count once), or a multiplicity for each count
+(positive numbers): a banded table of people by number of placements
+gives each band's count once with its number of people. Counts only.}
 
-\item{by}{\code{NULL}, or a group for each unit (each event, for places):
-labels. The Gini is also given within each group.}
+\item{by}{\code{NULL} (no groups), or a group for each unit (each event, for
+places): labels. The Gini is also given within each group.}
 
-\item{fracs}{The top shares to report: shares from 0 to 1 of the units.}
+\item{fracs}{The top shares to report: shares from 0 to 1 of the units.
+Default \code{c(0.01, 0.05, 0.1, 0.25, 0.5)}.}
 
-\item{pop}{\code{NULL}, or the population of each unit (positive numbers;
-counts only): the urban-scaling exponent of the counts on the
-population is fitted, \verb{log x = log pref + beta log pop}, over the units
-with events.}
+\item{pop}{\code{NULL} (no scaling fit), or the population of each unit
+(positive numbers; counts only): the urban-scaling exponent of the
+counts on the population is fitted, \verb{log x = log pref + beta log pop},
+over the units with events.}
 
 \item{nsim}{The number of Poisson samples at the observed mean for the
 null distribution of the Gini (0 for none): a whole number, at most
-67108864 (2^26). It needs a
-whole number of units.}
+67108864 (2^26). It needs a whole number of units. Default \code{2000}.}
 
 \item{seed}{\code{NULL} (the draws follow \code{\link[=set.seed]{set.seed()}}) or a whole number
 from 0.}

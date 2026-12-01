@@ -49,6 +49,8 @@ shows, per fiscal year, the person-years and the means of \code{cx} and
 The counts describe records, not people: a high volatility or
 complexity is a feature of how placements were recorded in a year,
 not a finding about the person behind an identifier.
+Without the internet, or when the publisher does not answer, a
+message saying why and an invisible \code{NULL} (no error).
 }
 \description{
 Reduces a placement-level release of Ontario's restrictive confinement

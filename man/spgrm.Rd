@@ -18,18 +18,19 @@ rate is then used).}
 
 \item{rate}{Sampling rate in Hz (ignored for a \code{\link[=wavrd]{wavrd()}} result).}
 
-\item{wlen}{Frame length in seconds (0.02 in the chapter).}
+\item{wlen}{Frame length in seconds (0.02 in the chapter). Default 0.02.}
 
-\item{step}{Frame advance in seconds (0.01: 50\% overlap).}
+\item{step}{Frame advance in seconds (0.01: 50\% overlap). Default 0.01.}
 
-\item{pre}{Pre-emphasis coefficient \eqn{a}{a}, from 0 to below 1.}
+\item{pre}{Pre-emphasis coefficient \eqn{a}{a}, from 0 to below 1
+(default 0).}
 
 \item{nfft}{\code{NULL} for the smallest power of 2 at least the frame
 length, or a power of 2 at least that.}
 
 \item{...}{Ignored (print) or passed to \code{\link[graphics:image]{graphics::image()}} (plot).}
 
-\item{db}{Floor of the plot in decibels below the largest power.}
+\item{db}{Floor of the plot in decibels below the largest power (default 80).}
 }
 \value{
 An object of class \code{"spgrm"}: \code{P} (frames by \code{nfft / 2 + 1}
@@ -41,7 +42,7 @@ window), \code{rate}, \code{len} (\eqn{L}{L}), \code{hop} (\eqn{H}{H}), \code{nf
 Cuts a signal into overlapping frames, multiplies each by a Hamming
 window and computes its power spectrum by a fast Fourier transform:
 steps 1 and 2 of the extraction of mel-frequency cepstral coefficients
-in Morrison, Enzinger, Ramos, Gonzalez-Rodriguez and Lozano-Diez (2021,
+in Morrison, Enzinger, Ramos, Gonzalez-Rodriguez and Lozano-Diez (2020,
 sec. 20.2.1, figure 20.1). The plot method draws the spectrogram.
 }
 \section{Setting and notation}{
@@ -96,10 +97,10 @@ plot(s)
 }
 \references{
 Morrison, G. S., Enzinger, E., Ramos, D., Gonzalez-Rodriguez, J. and
-Lozano-Diez, A. (2021). Statistical models in forensic voice
+Lozano-Diez, A. (2020). Statistical models in forensic voice
 comparison. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
 (eds.), \emph{Handbook of Forensic Statistics}, 451-497. Chapman and
-Hall/CRC, Boca Raton. Section 20.2.1.
+Hall/CRC, Boca Raton. Section 20.2.1. \doi{10.1201/9780367527709-20}
 
 Harris, F. J. (1978). On the use of windows for harmonic analysis
 with the discrete Fourier transform. \emph{Proceedings of the IEEE},

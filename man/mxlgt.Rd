@@ -27,16 +27,18 @@ the reference): names of columns of \code{x} (\code{"x1"}, ... when unnamed) or
 \code{"(Intercept)"}.}
 
 \item{dist}{The distribution of each \code{rand} term: \code{"n"} (normal) or
-\code{"ln"} (lognormal), recycled.}
+\code{"ln"} (lognormal), recycled. Default \code{"n"}.}
 
-\item{ref}{The reference category: a label or a position.}
+\item{ref}{The reference category: a label or a position; \code{NULL} (the
+default) for the first level.}
 
 \item{ndraw}{The Halton draws per unit \eqn{R}: a whole number from 10
-to 10000.}
+to 10000. Default 100.}
 
-\item{level}{The level of the intervals.}
+\item{level}{The level of the intervals. Default \code{0.95}.}
 
-\item{maxit}{The most BFGS steps of each fit: a whole number from 1.}
+\item{maxit}{The most BFGS steps of each fit: a whole number from 1.
+Default 1000.}
 }
 \value{
 A list of class \code{mxlgt}: \code{coef} (\code{cat}, \code{term}, \code{type}

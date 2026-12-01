@@ -39,29 +39,34 @@ object (\code{object} for \code{coef()} and \code{predict()}).}
 \item{y}{The response: one number per row of \code{x}.}
 
 \item{gamma}{The power \eqn{\gamma}{gamma} of the adaptive weights:
-one number from 0 (0: the plain lasso on these scales).}
+one number from 0 (0: the plain lasso on these scales). Default \code{1}.}
 
 \item{init}{\code{NULL} (least squares), or initial estimates, one per
 column.}
 
-\item{pf}{\code{NULL}, or penalty factors, one per column, from 0 (used
-instead of the adaptive weights).}
+\item{pf}{\code{NULL} (the adaptive weights), or penalty factors, one per
+column, from 0 (used instead of the adaptive weights).}
 
-\item{lambda}{\code{NULL}, or a decreasing path of penalties from 0.}
+\item{lambda}{\code{NULL} (a path of \code{nlam} values from
+\eqn{\lambda_{max}}{lambda_max}, see Algorithm), or a decreasing path of
+penalties from 0.}
 
 \item{nlam, lmr}{The length of a path chosen here and the ratio of its
-last to its first value (above 0).}
+last to its first value (above 0). Defaults \code{nlam = 100}, \code{lmr = 0.001}.}
 
-\item{fold}{0, or the folds of cross-validation: from 2 to \eqn{n}.}
+\item{fold}{0, or the folds of cross-validation: from 2 to \eqn{n}.
+Default \code{10}.}
 
-\item{seed}{The seed of the folds: one whole number from 0.}
+\item{seed}{The seed of the folds: one whole number from 0. Default \code{1}.}
 
-\item{tol, maxit}{The convergence threshold and the most passes.}
+\item{tol, maxit}{The convergence threshold and the most passes.
+Defaults \code{tol = 1e-10}, \code{maxit = 1e5}.}
 
 \item{object}{An \code{adlas} object.}
 
 \item{s}{The penalty for \code{coef()} and \code{predict()}: \code{"min"} or \code{"1se"}
-(with cross-validation), or the index of a \code{lambda} of the path.}
+(with cross-validation), or the index of a \code{lambda} of the path.
+Default \code{"min"}.}
 
 \item{...}{Not used.}
 
@@ -104,6 +109,25 @@ a_0 - X \hat b}{r = y - a0 - X b}, \eqn{x_j' r / n = \lambda w_j
 \operatorname{sign}(\hat b_j)}{x_j'r / n = lambda w_j sign(b_j)} when
 \eqn{\hat b_j \ne 0}{b_j != 0} and \eqn{|x_j' r| / n \le \lambda
 w_j}{|x_j'r| / n <= lambda w_j} otherwise (tested).
+}
+
+\section{Assumptions}{
+
+Zou (2006, Section 2, p. 1419) assumes \eqn{y_i = x_i'\beta^* +
+\epsilon_i}{y_i = x_i' beta* + e_i} with iid errors of mean 0 and
+variance \eqn{\sigma^2}{sigma^2}, and \eqn{X'X/n \to C}{X'X / n -> C}
+positive definite; \eqn{\tilde b}{b~} root-\eqn{n} consistent (the
+least-squares default is) and \eqn{\gamma > 0}{gamma > 0}. His Theorem
+2 (p. 1420), in his scale \eqn{\lambda_n = 2n\lambda}{lambda_n = 2 n
+lambda}: if \eqn{\lambda_n/\sqrt n \to 0}{lambda_n / sqrt(n) -> 0} and
+\eqn{\lambda_n n^{(\gamma - 1)/2} \to \infty}{lambda_n n^((gamma -
+1)/2) -> Inf}, the set of nonzero coefficients is selected with
+probability tending to 1 and the nonzero coefficients are
+\eqn{\sqrt n}{sqrt(n)}-asymptotically normal with covariance
+\eqn{\sigma^2 C_{11}^{-1}}{sigma^2 C11^-1}, as if the true model were
+known. Both are limits as \eqn{n} grows with \eqn{p} fixed; a
+\eqn{\lambda}{lambda} chosen by cross-validation on one sample is not
+shown to satisfy them.
 }
 
 \section{Algorithm}{

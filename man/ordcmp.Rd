@@ -46,7 +46,9 @@ highest.}
 A data frame of class \code{ordcmp}: \code{group},
 \code{reference}, \code{probbet}, \code{lower}, \code{upper}, \code{delta},
 \code{neff}, \code{neffref}, \code{usewithcau}, \code{poogrp}; the
-attribute \code{shares} is the matrix of shares (groups by levels), which
+attribute \code{shares} is the matrix of shares (groups, the reference
+among them, by levels; each row sums to one, \code{NA} for a group not
+compared) and \code{conflvl} the confidence level.
 }
 \description{
 For a rated scale published as the percentage in each category with its

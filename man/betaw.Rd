@@ -14,26 +14,28 @@ betaw(cnt = NULL, dose = NULL, narm = FALSE)
 (row names name them) and one column per SNP, values 0, 1 or 2, or
 \code{NULL}. Give exactly one of \code{cnt} and \code{dose}.}
 
-\item{narm}{With \code{dose}: \code{TRUE} to drop SNPs with a missing dosage.}
+\item{narm}{With \code{dose}: \code{TRUE} to drop SNPs with a missing dosage.
+Default \code{FALSE}.}
 }
 \value{
 With \code{cnt}, a list: \code{pop}, a data frame (\code{pop}, \code{beta});
 \code{betaw}; \code{locus}, a data frame (\code{locus}, \code{mb}). With \code{dose}, a list:
 \code{beta}, the symmetric matrix of \eqn{\hat\beta_{jj'}}{beta_jj'}; \code{mb},
 the \eqn{\tilde M_{Bl}}{M_Bl} by SNP; \code{nsnp}.
-
-Errors: both or neither input; counts not whole numbers from 0; fewer
-than two populations, or two individuals; a population with fewer than
-two alleles at a locus; dosages not 0, 1 or 2.
 }
 \description{
 Estimates the coancestry \eqn{\theta}{theta} of the sampling formula
 from allele counts of several populations, as the population-specific
 \eqn{\hat\beta_i}{beta_i} and their average \eqn{\hat\beta_W}{beta_W}
-(Weir 2021, section 12.2.1; Goudet, Kay and Weir 2018), or the kinship of
+(Weir 2020, section 12.2.1; Goudet, Kay and Weir 2018), or the kinship of
 every pair of people from SNP allele dosages (section 12.2.3; Weir and
 Goudet 2017). Both measure relationship relative to the average pair of
 the reference set, so they can be negative.
+}
+\details{
+Errors: both or neither input; counts not whole numbers from 0; fewer
+than two populations, or two individuals; a population with fewer than
+two alleles at a locus; dosages not 0, 1 or 2.
 }
 \section{Setting and notation}{
 
@@ -112,10 +114,10 @@ cnt <- data.frame(pop = rep(c("P1", "P2"), each = 2), locus = "L",
 betaw(cnt)
 }
 \references{
-Weir, B. S. (2021). Kinship. In Banks, D., Kafadar, K., Kaye, D. H. and
+Weir, B. S. (2020). Kinship. In Banks, D., Kafadar, K., Kaye, D. H. and
 Tackett, M. (eds.), \emph{Handbook of Forensic Statistics}, chapter 12,
 sections 12.2.1 and 12.2.3. Chapman and Hall/CRC, Boca Raton.
-\doi{10.1201/9780367527709}
+\doi{10.1201/9780367527709-12}
 
 Weir, B. S. and Goudet, J. (2017). A unified characterization of
 population structure and relatedness. \emph{Genetics}, 206(4), 2085-2103.

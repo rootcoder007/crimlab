@@ -34,41 +34,43 @@ arm at least.}
 numeric columns, or one numeric vector, one row per unit; or \code{NULL}
 for \code{"ipw"}, \code{"sub"} and \code{"psm"} with \code{ps} or \code{w}.}
 
-\item{est}{\code{"ipw"}, \code{"gcomp"}, \code{"sub"}, \code{"psm"} or \code{"ebal"}.}
+\item{est}{\code{"ipw"}, \code{"gcomp"}, \code{"sub"}, \code{"psm"} or \code{"ebal"}. Default \code{"ipw"}.}
 
-\item{tgt}{\code{"ate"}, \code{"att"} or \code{"atc"}.}
+\item{tgt}{\code{"ate"}, \code{"att"} or \code{"atc"}. Default \code{"ate"}.}
 
-\item{ps}{\code{NULL} or the propensity of each unit, strictly between 0 and
-1.}
+\item{ps}{\code{NULL} (the logistic regression of \code{d} on \code{x}) or the
+propensity of each unit, strictly between 0 and 1.}
 
-\item{k}{The controls matched to each unit: a whole number from 1.}
+\item{k}{The controls matched to each unit: a whole number from 1.
+Default \code{1}.}
 
-\item{calip}{\code{NULL} or the caliper in standard deviations of the
-propensity.}
+\item{calip}{\code{NULL} (no caliper) or the caliper in standard deviations
+of the propensity.}
 
-\item{nsub}{The subclasses: a whole number from 2.}
+\item{nsub}{The subclasses: a whole number from 2. Default \code{5}.}
 
-\item{reps}{The bootstrap samples: a whole number from 0 (none).}
+\item{reps}{The bootstrap samples: a whole number from 0 (none).
+Default \code{499}.}
 
 \item{seed}{The seed of the bootstrap: \code{NULL} to draw it from R's
 generator, or a whole number from 0.}
 
-\item{level}{The confidence level of the normal interval.}
+\item{level}{The confidence level of the normal interval. Default \code{0.95}.}
 
 \item{norm}{\code{TRUE} for the Hajek form of \code{"ipw"}, \code{FALSE} for
-Horvitz-Thompson.}
+Horvitz-Thompson. Default \code{TRUE}.}
 
 \item{se}{\code{"boot"} or, for \code{"ipw"}, \code{"if"}: the influence-function
-standard error.}
+standard error. Default \code{"boot"}.}
 
 \item{w}{\code{NULL} or inverse probability weights of the average effect,
 each above 1, in place of \code{ps}.}
 
 \item{repl}{\code{TRUE} to match with replacement (\code{"psm"}), with the
-Abadie-Imbens standard error.}
+Abadie-Imbens standard error. Default \code{FALSE}.}
 
 \item{calsc}{\code{"ps"} or \code{"logit"}: the scale of the matching distance and
-of the caliper.}
+of the caliper. Default \code{"ps"}.}
 }
 \value{
 An object of class \code{cbatt}, a list: \code{res}, one row (\code{est}, \code{se},
@@ -77,11 +79,6 @@ An object of class \code{cbatt}, a list: \code{res}, one row (\code{est}, \code{
 \code{NULL}; with \code{repl}, the match weights); \code{match} (\code{"psm"}: the rows of
 each \code{focal} unit and its \code{match}; else \code{NULL}); \code{est}; \code{tgt}; and
 \code{level}.
-
-Errors, besides those of each argument: \code{"ebal"} with a target other
-than the ATT; \code{"psm"} for the ATE; both \code{ps} and \code{w}; \code{se = "if"}
-with an estimator other than \code{"ipw"}; no \code{x} where it is needed; \code{w}
-not above 1; fewer than two units matched.
 }
 \description{
 The battery of estimators of the effect of a 0/1 treatment \code{d} on an
@@ -140,7 +137,7 @@ Standard errors (but \code{"psm"}) are the standard deviations over \code{reps}
 bootstrap samples of the units, with the propensity fitted again in
 each; intervals are normal.
 
-Options (each off by default, so the results above are unchanged):
+Options (each off by default):
 \itemize{
 \item \code{norm = FALSE} gives the Horvitz-Thompson form of \code{"ipw"}: each arm's
 weighted sum of outcomes divided by the number of target units
@@ -190,6 +187,11 @@ advises (a caliper of 0.2 standard deviations of the logit).
 
 A \code{clpre} list from \code{\link[=clprep]{clprep()}} may be given as \code{y}: its elements fill
 the arguments by name (the \verb{otis-*-cbatt} presets).
+
+Errors, besides those of each argument: \code{"ebal"} with a target other
+than the ATT; \code{"psm"} for the ATE; both \code{ps} and \code{w}; \code{se = "if"} with
+an estimator other than \code{"ipw"}; no \code{x} where it is needed; \code{w} not
+above 1; fewer than two units matched.
 }
 \section{Setting and notation}{
 

@@ -77,7 +77,8 @@ def pnmrd(file: Any) -> Any:
     Wiesner, S., Kaplan-Damary, N., Eltzner, B. and Huckemann, S. (2020). Shoeprints:
     the path from practice to science. In Banks, D., Kafadar, K., Kaye, D. H. and
     Tackett, M. (eds.), *Handbook of Forensic Statistics*, 391-410. Chapman and
-    Hall/CRC, Boca Raton. Section 17.7.1.
+    Hall/CRC, Boca Raton. Section 17.7.1. `https://doi.org/10.1201/9780367527709-17
+    <https://doi.org/10.1201/9780367527709-17>`__
 
     .. rdoc end
 
@@ -99,23 +100,24 @@ def shprep(x: Any, inv: Any = None, mthd: Any = "local", blk: Any = 32, dmin: An
     ----------
     x
         A grey image: a numeric matrix with values in :math:`[0, 1]`, or a ``pnmrd()``
-        result.
+        result. For ``print()`` and ``plot()``, a ``shprep`` result.
     inv
         ``NA`` (decide as above), ``TRUE`` or ``FALSE``.
     mthd
-        ``"local"``, ``"global"`` or ``"none"`` (no contrast step).
+        ``"local"``, ``"global"`` or ``"none"`` (no contrast step). Default
+        ``"local"``.
     blk
-        Block size in pixels (local contrast).
+        Block size in pixels (local contrast). Default 32.
     dmin
-        Minimal contrast :math:`d_{min}`, in :math:`(0, 1]`.
+        Minimal contrast :math:`d_{min}`, in :math:`(0, 1]` (default 0.1).
     L
-        Interpolation length in pixels (default ``blk``).
+        Interpolation length in pixels; ``NULL`` (the default) takes ``blk``.
     sig
-        Standard deviation of the Gaussian filter in pixels (0: none).
+        Standard deviation of the Gaussian filter in pixels (0: none). Default 0.
     lap
-        Laplacian magnitude :math:`\lambda` (0: none).
+        Laplacian magnitude :math:`\lambda` (0: none). Default 0.
     ord
-        ``"gl"`` (Gaussian first) or ``"lg"``.
+        ``"gl"`` (Gaussian first) or ``"lg"`` (default ``"gl"``).
 
     Returns
     -------
@@ -195,7 +197,8 @@ def shprep(x: Any, inv: Any = None, mthd: Any = "local", blk: Any = 32, dmin: An
     Wiesner, S., Kaplan-Damary, N., Eltzner, B. and Huckemann, S. (2020). Shoeprints:
     the path from practice to science. In Banks, D., Kafadar, K., Kaye, D. H. and
     Tackett, M. (eds.), *Handbook of Forensic Statistics*, 391-410. Chapman and
-    Hall/CRC, Boca Raton. Section 17.7.1.
+    Hall/CRC, Boca Raton. Section 17.7.1. `https://doi.org/10.1201/9780367527709-17
+    <https://doi.org/10.1201/9780367527709-17>`__
 
     Eltzner, B., Wollnik, C., Gottschlich, C., Huckemann, S. and Rehfeldt, F. (2015).
     The filament sensor for near real-time detection of cytoskeletal fiber structures.
@@ -221,9 +224,10 @@ def thrbin(x: Any, mthd: Any = "li") -> Any:
     ----------
     x
         A grey image: a numeric matrix in :math:`[0, 1]`, or a ``pnmrd()`` or
-        ``shprep()`` result.
+        ``shprep()`` result. For ``print()`` and ``plot()``, a ``thrbin`` result.
     mthd
-        ``"li"`` (minimum cross entropy, the chapter's choice) or ``"otsu"``.
+        ``"li"`` (minimum cross entropy, the chapter's choice) or ``"otsu"`` (default
+        ``"li"``).
 
     Returns
     -------
@@ -281,7 +285,8 @@ def thrbin(x: Any, mthd: Any = "li") -> Any:
     Wiesner, S., Kaplan-Damary, N., Eltzner, B. and Huckemann, S. (2020). Shoeprints:
     the path from practice to science. In Banks, D., Kafadar, K., Kaye, D. H. and
     Tackett, M. (eds.), *Handbook of Forensic Statistics*, 391-410. Chapman and
-    Hall/CRC, Boca Raton. Section 17.7.1.
+    Hall/CRC, Boca Raton. Section 17.7.1. `https://doi.org/10.1201/9780367527709-17
+    <https://doi.org/10.1201/9780367527709-17>`__
 
     Li, C. H. and Lee, C. K. (1993). Minimum cross entropy thresholding. *Pattern
     Recognition*, 26(4), 617-625. `https://doi.org/10.1016/0031-3203(93)90115-D
@@ -363,7 +368,8 @@ def cclab(x: Any, conn: Any = 8) -> Any:
     Wiesner, S., Kaplan-Damary, N., Eltzner, B. and Huckemann, S. (2020). Shoeprints:
     the path from practice to science. In Banks, D., Kafadar, K., Kaye, D. H. and
     Tackett, M. (eds.), *Handbook of Forensic Statistics*, 391-410. Chapman and
-    Hall/CRC, Boca Raton. Section 17.7.2.
+    Hall/CRC, Boca Raton. Section 17.7.2. `https://doi.org/10.1201/9780367527709-17
+    <https://doi.org/10.1201/9780367527709-17>`__
 
     .. rdoc end
 
@@ -428,8 +434,8 @@ def rgsl(x: Any, h: Any = None) -> Any:
     Boundary pixels of each region (those with a 4-neighbour outside it), all pairwise
     distances between boundaries, Prim's algorithm on the :math:`K \times K` distances,
     union-find for the clusters: :math:`O(B^2 + K^2)` for :math:`B` boundary pixels in
-    all. note: quadratic in the boundary pixels; for large images with many regions
-    crop to the area of interest first.
+    all. The cost is quadratic in the boundary pixels; for large images with many
+    regions crop to the area of interest first.
 
     **Assumptions and limits**
 
@@ -444,7 +450,8 @@ def rgsl(x: Any, h: Any = None) -> Any:
     Wiesner, S., Kaplan-Damary, N., Eltzner, B. and Huckemann, S. (2020). Shoeprints:
     the path from practice to science. In Banks, D., Kafadar, K., Kaye, D. H. and
     Tackett, M. (eds.), *Handbook of Forensic Statistics*, 391-410. Chapman and
-    Hall/CRC, Boca Raton. Section 17.7.2.
+    Hall/CRC, Boca Raton. Section 17.7.2. `https://doi.org/10.1201/9780367527709-17
+    <https://doi.org/10.1201/9780367527709-17>`__
 
     Gower, J. C. and Ross, G. J. S. (1969). Minimum spanning trees and single linkage
     cluster analysis. *Journal of the Royal Statistical Society, Series C*, 18(1),
@@ -469,17 +476,19 @@ def shacc(x: Any, shape: Any = "hull", minpx: Any = 4, swear: Any = 0.8, minwear
     Parameters
     ----------
     x
-        A ``cclab()`` result, or a binary image (labelled with ``conn``).
+        A ``cclab()`` result, or a binary image (labelled with ``conn``). For
+        ``print()`` and ``plot()``, a ``shacc`` result.
     shape
-        ``"hull"`` or ``"ellipse"``, the element fitted to a region.
+        ``"hull"`` or ``"ellipse"``, the element fitted to a region (default
+        ``"hull"``).
     minpx
-        Least pixels of a candidate.
+        Least pixels of a candidate (default 4).
     swear
-        Solidity below which a region is a wear candidate.
+        Solidity below which a region is a wear candidate (default 0.8).
     minwear
-        Least area (pixels) of a wear candidate.
+        Least area (pixels) of a wear candidate (default 50).
     conn
-        Adjacency used to label a binary image.
+        Adjacency used to label a binary image (default 8).
 
     Returns
     -------
@@ -557,7 +566,8 @@ def shacc(x: Any, shape: Any = "hull", minpx: Any = 4, swear: Any = 0.8, minwear
     Wiesner, S., Kaplan-Damary, N., Eltzner, B. and Huckemann, S. (2020). Shoeprints:
     the path from practice to science. In Banks, D., Kafadar, K., Kaye, D. H. and
     Tackett, M. (eds.), *Handbook of Forensic Statistics*, 391-410. Chapman and
-    Hall/CRC, Boca Raton. Sections 17.5-17.7.
+    Hall/CRC, Boca Raton. Sections 17.5-17.7. `https://doi.org/10.1201/9780367527709-17
+    <https://doi.org/10.1201/9780367527709-17>`__
 
     Kaplan Damary, N., Mandel, M., Wiesner, S., Yekutieli, Y., Shor, Y. and Spiegelman,
     C. (2018). Dependence among randomly acquired characteristics on shoeprints and
@@ -567,7 +577,7 @@ def shacc(x: Any, shape: Any = "hull", minpx: Any = 4, swear: Any = 0.8, minwear
 
     Stone, R. S. (2006). Footwear examinations: mathematical probabilities of
     theoretical individual characteristics. *Journal of Forensic Identification*,
-    56(4), 577.
+    56(4), 577-599.
 
     .. rdoc end
 
@@ -592,7 +602,7 @@ def phcorr(a: Any, b: Any, mthd: Any = "poc") -> Any:
         Two grey images of the same size: numeric matrices, or ``pnmrd()``,
         ``shprep()`` or ``thrbin()`` results.
     mthd
-        ``"poc"`` (phase-only) or ``"ncc"``.
+        ``"poc"`` (phase-only, the default) or ``"ncc"``.
 
     Returns
     -------
@@ -665,7 +675,8 @@ def phcorr(a: Any, b: Any, mthd: Any = "poc") -> Any:
     Wiesner, S., Kaplan-Damary, N., Eltzner, B. and Huckemann, S. (2020). Shoeprints:
     the path from practice to science. In Banks, D., Kafadar, K., Kaye, D. H. and
     Tackett, M. (eds.), *Handbook of Forensic Statistics*, 391-410. Chapman and
-    Hall/CRC, Boca Raton.
+    Hall/CRC, Boca Raton. `https://doi.org/10.1201/9780367527709-17
+    <https://doi.org/10.1201/9780367527709-17>`__
 
     .. rdoc end
 
@@ -691,9 +702,11 @@ def fmreg(a: Any, b: Any, na: Any = 256, nr: Any = 128) -> Any:
         Two grey images (numeric matrices, or ``pnmrd()``, ``shprep()`` or ``thrbin()``
         results) of the same size.
     na
-        Numbers of angles and radii of the log-polar grid (powers of 2).
+        Numbers of angles and radii of the log-polar grid (powers of 2). Defaults
+        ``na = 256``, ``nr = 128``.
     nr
-        Numbers of angles and radii of the log-polar grid (powers of 2).
+        Numbers of angles and radii of the log-polar grid (powers of 2). Defaults
+        ``na = 256``, ``nr = 128``.
 
     Returns
     -------

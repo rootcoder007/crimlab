@@ -23,31 +23,32 @@ aorwt(
 (POSIXct) or seconds since 1970-01-01 UTC; \code{NA} allowed as above, not
 infinite values.}
 
-\item{bw}{The bin width in seconds, positive.}
+\item{bw}{The bin width in seconds, positive (default 3600).}
 
 \item{nb}{The number of bins in a period: one whole number from 1 to
-67108864 (2^26).}
+67108864 (2^26). Default 168.}
 
 \item{origin}{The local clock time at which bin 1 starts, in the same
 units (the default is Sunday 1970-01-04 00:00).}
 
 \item{off}{The offset of the local clock from UTC in seconds, before
-\code{tt[1]} (for a fixed offset, the only one).}
+\code{tt[1]} (for a fixed offset, the only one). Default 0.}
 
-\item{tt, toff}{\code{NULL}, or the instants at which the local clock's
-offset changes (strictly increasing) and the new offsets.}
+\item{tt, toff}{\code{NULL} (the default: the offset \code{off} throughout), or
+the instants at which the local clock's offset changes (strictly
+increasing) and the new offsets.}
 
 \item{lo, hi}{The lengths in seconds below which an interval counts at its
 start and from which it counts everywhere, \verb{0 <= lo < hi} (\code{lo = 0},
-\code{hi = Inf} spread every interval exactly).}
+\code{hi = Inf} spread every interval exactly). Defaults 120 and 604800.}
 
-\item{each}{\code{TRUE} to return each event's weights.}
+\item{each}{\code{TRUE} to return each event's weights (default \code{FALSE}).}
 }
 \value{
-A list: \code{tot} (the summed weights by bin), \code{w} (\code{NULL}, or a
-matrix with one row per event and one column per bin, rows summing to
-1, 0 for events left out) and \code{cnt} (events left out, without end,
-reversed, short and long).
+A list: \code{tot} (the summed weights by bin), \code{w} (\code{NULL} unless
+\code{each = TRUE}, then a matrix with one row per event and one column
+per bin, rows summing to 1, 0 for events left out) and \code{cnt} (events
+left out, without end, reversed, short and long).
 }
 \description{
 Spreads each event known only to have happened in an interval \verb{[from, to)} with uniform density over that interval and counts each instant in

@@ -17,9 +17,12 @@ hwkres(
 \item{times}{A fit from \code{\link[=hwkfit]{hwkfit()}}, or event times as there.}
 
 \item{hor, kernel, base, per}{As for \code{\link[=hwkfit]{hwkfit()}} (not read with a fit); one
-kernel and one baseline.}
+kernel and one baseline. \code{hor} has no usable default: with event
+times it must be given.
+Defaults \code{kernel = "exp"}, \code{base = "const"}, \code{per = 365.25}.}
 
-\item{par}{The parameters, as \code{par} of \code{\link[=hwkfit]{hwkfit()}} (not read with a fit).}
+\item{par}{The parameters, as \code{par} of \code{\link[=hwkfit]{hwkfit()}} (not read with a fit;
+with event times the default \code{NULL} is an error).}
 }
 \value{
 An object of class \code{hwkres}, a list: \code{tau}, the rescaled gaps;

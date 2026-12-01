@@ -37,9 +37,10 @@ of the coordinates (metres when \code{lonlat = TRUE}).}
 
 \item{tw}{The lengths of the windows: positive, in the unit of \code{t}.}
 
-\item{minc}{The fewest incidents a cluster holds: a whole number from 1.}
+\item{minc}{The fewest incidents a cluster holds: a whole number from 1.
+Default \code{2}.}
 
-\item{top}{The most clusters reported: a whole number from 1.}
+\item{top}{The most clusters reported: a whole number from 1. Default \code{1}.}
 
 \item{nsim}{The number of permutations: a whole number from 0.}
 

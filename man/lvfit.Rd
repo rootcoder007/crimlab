@@ -9,7 +9,8 @@ lvfit(y, year = NULL)
 \arguments{
 \item{y}{The yearly counts (counts below 1 count as 1), five at least.}
 
-\item{year}{\code{NULL} or the year of each count.}
+\item{year}{\code{NULL} (default; the years are numbered 1, 2, ...) or the
+year of each count.}
 }
 \value{
 A list of class \code{lvfit}: \code{alpha}, \code{beta}, \code{gamma}, \code{delta},

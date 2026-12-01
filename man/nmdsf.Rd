@@ -9,13 +9,12 @@ nmdsf(D, ndim = 2, maxit = 300, tol = 1e-06)
 \arguments{
 \item{D}{A symmetric matrix of dissimilarities.}
 
-\item{ndim}{The number of dimensions; \code{ndim} times the points scaled
-must be at most 67108864 (2^26).}
+\item{ndim}{The number of dimensions (default 2).}
 
-\item{maxit}{The most steps.}
+\item{maxit}{The most steps (default 300).}
 
 \item{tol}{The convergence tolerance on the largest change of a
-coordinate.}
+coordinate (default 1e-6).}
 }
 \value{
 A list of class \code{nmdsf}: \code{coords}, \code{stress}, \code{iter} and
@@ -60,8 +59,7 @@ The iteration stops when \eqn{\max |X^{(t+1)} - X^{(t)}| <}{max |X^(t+1) -
 X^(t)| <} \code{tol} or
 after \code{maxit} steps; the configuration returned is \eqn{X^{(t+1)}},
 one step after the one whose stress is reported. \code{conv} is \code{TRUE}
-exactly when the criterion stopped the iteration, also at step \code{maxit}
-(before 0.1.0 a stop at step \code{maxit} counted as not converged).
+exactly when the criterion stopped the iteration, also at step \code{maxit}.
 
 \strong{Ties.} Tied dissimilarities are neither free (Kruskal's
 primary approach) nor forced equal (the secondary approach): the

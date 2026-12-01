@@ -31,8 +31,8 @@ row per pair of numeric columns and the columns \code{x} and \code{y}
 }
 \description{
 Computes the correlation of every pair of numeric columns and returns it
-in long form -- one row per pair, which is easier to sort, filter and join
-than a matrix -- with the number of complete pairs each figure rests on.
+in long form (one row per pair, which is easier to sort, filter and join
+than a matrix), with the number of complete pairs each figure rests on.
 }
 \details{
 Non-numeric columns are ignored. For each pair, rows where either value is

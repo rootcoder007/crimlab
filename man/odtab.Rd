@@ -36,6 +36,8 @@ checked) and \code{columns}, a list of character vectors of the column
 names. \code{odtab()} the table as a data frame, its columns character,
 integer or double as described above, in the file's order (or in the
 order of \code{cols}).
+Without the internet, or when the publisher does not answer, a
+message saying why and an invisible \code{NULL} (no error).
 }
 \description{
 \code{odls()} lists the tables of the project's open data service and
@@ -124,8 +126,8 @@ again as R tries it.
 \section{Large files and poor connections}{
 
 Downloads made by \code{odtab()}, \code{\link[=srcget]{srcget()}}, \code{\link[=ovrget]{ovrget()}} and the other
-functions that fetch data take care of themselves. A request that
-times out, loses its connection or meets a busy server (429 or 5xx)
+functions that fetch data are retried and resumed as follows. A request
+that times out, loses its connection or meets a busy server (429 or 5xx)
 is tried again, after a pause that doubles each time, with some
 randomness, up to a minute (longer if the server asks for it with
 Retry-After); a request the server refuses outright (400, 401, 403,
@@ -183,7 +185,7 @@ if (.Platform$OS.type != "windows") {
   if (is.na(old)) Sys.unsetenv("R_USER_CACHE_DIR") else
     Sys.setenv(R_USER_CACHE_DIR = old)
 }
-\dontrun{
+\donttest{
 # the project's service: needs the internet
 tabs <- odls()
 head(tabs[, c("key", "rows")])

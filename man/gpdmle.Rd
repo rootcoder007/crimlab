@@ -9,18 +9,20 @@ gpdmle(x, u = NULL, type = c("gpd", "gev"), rp = c(10, 100), level = 0.95)
 \arguments{
 \item{x}{The series (GPD) or the block maxima (GEV).}
 
-\item{u}{The threshold (GPD).}
+\item{u}{The threshold (GPD); \code{NULL}, the default, is refused for GPD.}
 
-\item{type}{\code{"gpd"} or \code{"gev"}.}
+\item{type}{\code{"gpd"} or \code{"gev"}. Default \code{"gpd"}.}
 
-\item{rp}{Return periods: observations (GPD) or blocks (GEV).}
+\item{rp}{Return periods: observations (GPD) or blocks (GEV).
+Default \code{c(10, 100)}.}
 
-\item{level}{The level of the intervals.}
+\item{level}{The level of the intervals. Default \code{0.95}.}
 }
 \value{
 A list of class \code{gpdmle}: \code{par} (a data frame of \code{est}, \code{se},
-\code{lo}, \code{hi} by parameter), \code{cov}, \code{loglik}, \code{rl} (return levels with
-\code{se}, \code{lo}, \code{hi}), \code{n}, \code{k} (excesses), \code{zeta}, \code{u}, \code{type}, \code{conv},
+\code{lo}, \code{hi} by parameter), \code{cov}, \code{loglik}, \code{rl} (a data frame of
+\code{rp}, \code{est}, \code{se}, \code{lo}, \code{hi}), \code{n}, \code{k} (excesses), \code{zeta}, \code{u},
+\code{type}, \code{conv},
 \code{iter}, \code{y} (the excesses or maxima), \code{level}.
 }
 \description{
@@ -121,7 +123,10 @@ sigma/xi}
 when \eqn{\xi < 0}{xi < 0}. The standard errors and intervals returned are
 not valid when \eqn{\hat\xi \le -0.5}{xi_hat <= -0.5}; such fits are not
 refused.
-Fewer than 5 excesses or maxima are refused.
+Fewer than 5 excesses or maxima are refused, as are return periods
+not above the mean spacing of the excesses \eqn{n/k} (GPD) or not
+above 1 block (GEV), and a fit whose information matrix is not
+positive definite.
 }
 
 \examples{
@@ -143,7 +148,7 @@ Section 11.6 (extreme value theory of traffic conflicts).
 
 Smith, R. L. (1985). Maximum likelihood estimation in a class of
 nonregular cases. \emph{Biometrika}, 72(1), 67-90.
-doi:10.1093/biomet/72.1.67. (The regularity conditions on \eqn{\xi}{xi},
+\doi{10.1093/biomet/72.1.67}. (The regularity conditions on \eqn{\xi}{xi},
 as reported by Coles 2001, section 3.3.1.)
 }
 \seealso{

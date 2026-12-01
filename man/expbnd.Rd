@@ -18,7 +18,7 @@ a 1-d table, a list of single numbers or a one-row data frame.}
 proxy: one number, at least 1.}
 
 \item{ref}{The reference group, by name (matched exactly, case included;
-a factor by its label) or by position in \code{y} as given.}
+a factor by its label) or by position in \code{y} as given. Default 1.}
 }
 \value{
 A data frame with one row per group, in the order of \code{y}:

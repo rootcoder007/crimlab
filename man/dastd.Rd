@@ -24,10 +24,11 @@ the strata (a factor's levels, or the sorted labels).}
 by default. Only with \code{grp}.}
 
 \item{per}{The rates and differences are given per \code{per} units of \code{n}
-(1e5 for rates per 100,000, 100 for percentages): one positive number.}
+(1e5 for rates per 100,000, 100 for percentages): one positive number.
+Default 1.}
 
 \item{level}{The confidence level of the intervals: one number strictly
-between 0 and 1.}
+between 0 and 1 (default 0.95).}
 }
 \value{
 An object of class \code{dastd}, a list: \code{rates} (\code{group}, \code{x} the

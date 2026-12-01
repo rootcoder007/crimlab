@@ -12,13 +12,13 @@ hilltl(x, xmin = NULL, discrete = TRUE, approx = FALSE, mintl = 3)
 \item{xmin}{\code{NULL} (the 50th largest value, or the smallest when there
 are fewer than 50) or the threshold: one positive number.}
 
-\item{discrete}{\code{TRUE} for counts, \code{FALSE} for measurements.}
+\item{discrete}{\code{TRUE} for counts, \code{FALSE} for measurements. Default \code{TRUE}.}
 
 \item{approx}{\code{TRUE} for the closed form for counts instead of the
-maximum likelihood estimate.}
+maximum likelihood estimate. Default \code{FALSE}.}
 
 \item{mintl}{The fewest tail values to fit to: a whole number (at least
-2 are always needed).}
+2 are always needed). Default \code{3}.}
 }
 \value{
 An object of class \code{hilltl}, a list: \code{alpha} and its standard

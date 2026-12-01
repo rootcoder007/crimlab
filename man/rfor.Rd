@@ -32,21 +32,23 @@ missing values.}
 probability.}
 
 \item{newx}{The rows to predict: a numeric matrix with the columns of
-\code{x}.}
+\code{x}. Default \code{x}.}
 
-\item{ntree}{The number of trees: one whole number, at least 1.}
+\item{ntree}{The number of trees: one whole number, at least 1.
+Default \code{500}.}
 
 \item{mtry}{The columns tried at each split: \code{NULL} for \code{min(ceiling( sqrt(p) + 20), p)}, \code{p} the number of columns (the rule of 'grf'), or a
 whole number from 1 to the number of columns.}
 
 \item{minnode}{Nodes of at most this many rows are not split: one whole
-number, at least 1 (5 is the default of 'ranger' for regression, 10
-for probabilities).}
+number, at least 1. Default 5, the default of 'ranger' for regression
+(10 for probabilities).}
 
 \item{frac}{The size of each bag as a share of the rows of \code{x}: above 0,
-at most 1.}
+at most 1. Default 1.}
 
-\item{repl}{\code{TRUE} to draw bags with replacement, \code{FALSE} without.}
+\item{repl}{\code{TRUE} (the default) to draw bags with replacement, \code{FALSE}
+without.}
 
 \item{hon}{\code{TRUE} for honest trees (Wager and Athey 2018): each bag is
 shuffled, its first half places the splits and its second half sets
@@ -54,11 +56,11 @@ the leaf means (a leaf without such rows takes the mean of its deepest
 ancestor that has some). Needs bags of at least two rows.}
 
 \item{imb}{Each child of a split must hold at least this share of its
-node's rows (and one row): one number from 0 to below 0.5 ('grf' uses
-0.05).}
+node's rows (and one row): one number from 0 to below 0.5. Default 0
+('grf' uses 0.05).}
 
 \item{seed}{The seed of the draws: one number, at least 0. The same
-seed and data give the same forest.}
+seed and data give the same forest. Default 1.}
 
 \item{w}{\code{NULL} (every row 1), or the case weight of each row: positive
 finite numbers (see the section on case weights).}
@@ -182,7 +184,7 @@ drawn from those copies, so the two forests agree in distribution, not
 draw for draw (tests: the mean of a forest of unsplit trees is the
 weighted mean of \code{y} within its Monte Carlo error, and forests with
 splits agree within theirs). Without \code{w} every row weighs 1 and the
-forest is the same, draw for draw, as before weights existed. The
+forest is the unweighted one, draw for draw. The
 weights are not a sampling design: no variance is computed from them.
 }
 

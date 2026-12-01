@@ -15,13 +15,13 @@ one row per unit (no intercept column when \code{int = TRUE}).}
 \item{w}{\code{NULL} or inverse probability weights of the average effect,
 each above 1, in place of \code{ps}.}
 
-\item{model}{\code{"lag"}, \code{"error"} or \code{"sac"}.}
+\item{model}{\code{"lag"}, \code{"error"} or \code{"sac"} (default \code{"lag"}).}
 
-\item{durbin}{\code{TRUE} to add the lagged covariates.}
+\item{durbin}{\code{TRUE} to add the lagged covariates (default \code{FALSE}).}
 
-\item{method}{\code{"ml"} or \code{"2sls"} (the lag model only).}
+\item{method}{\code{"ml"} or \code{"2sls"} (the lag model only). Default \code{"ml"}.}
 
-\item{int}{\code{TRUE} to add an intercept.}
+\item{int}{\code{TRUE} to add an intercept (default \code{TRUE}).}
 }
 \value{
 A list of class \code{sarml}: \code{coef}, a data frame of \code{term} (the

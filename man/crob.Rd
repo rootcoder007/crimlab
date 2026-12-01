@@ -22,14 +22,15 @@ ctkyfnc(x, k = 1.5)
 \arguments{
 \item{x}{Numeric (or logical) vector.}
 
-\item{probs}{Probabilities, each in \eqn{[0, 1]}.}
+\item{probs}{Probabilities, each in \eqn{[0, 1]}. Default
+\code{c(0, 0.25, 0.5, 0.75, 1)}.}
 
 \item{const}{The scale factor of \code{cmad()}, one number from 0: the
 default 1.4826 is the rounded constant \code{\link[stats:mad]{stats::mad()}} uses, so the two
 agree exactly; \code{1} gives the unscaled median deviation.}
 
-\item{k}{The fence width in IQRs, one number from 0 (1.5 is Tukey's
-convention, 3 the usual far-out cut).}
+\item{k}{The fence width in IQRs, one number from 0: 1.5 by default,
+Tukey's convention (3 is the usual far-out cut).}
 }
 \value{
 \code{cqnt()}: a numeric vector the length of \code{probs}, named as

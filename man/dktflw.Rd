@@ -20,29 +20,31 @@ dktflw(
 )
 }
 \arguments{
-\item{recv, disp}{\code{NULL}, or the cases received and disposed in each
-period: numbers from 0 to 2^53.}
+\item{recv, disp}{\code{NULL} (the default: no \code{flow}, \code{mix} alone), or the
+cases received and disposed in each period: numbers from 0 to 2^53.}
 
-\item{pend}{\code{NULL}, or the cases pending at the end of each period
-(at most 2^53).}
+\item{pend}{\code{NULL} (the default: \code{cumnet} in its place), or the cases
+pending at the end of each period (at most 2^53).}
 
 \item{prd}{\code{NULL} (1, 2, ...) or the label of each period.}
 
-\item{win}{The rolling window in periods: a whole number from 1.}
+\item{win}{The rolling window in periods: a whole number from 1 (default 12).}
 
-\item{level}{The level of the intervals: one number between 0 and 1.}
+\item{level}{The level of the intervals: one number between 0 and 1
+(default 0.95).}
 
-\item{span}{\code{NULL}, or the days in each period (one number or one per
-period); needs \code{pend}.}
+\item{span}{\code{NULL} (the default: no filing rate), or the days in each
+period (one number or one per period); needs \code{pend}.}
 
-\item{mtime}{\code{NULL}, or the published mean days to disposition of each
-period; needs \code{span}.}
+\item{mtime}{\code{NULL} (the default: no \code{ratio}), or the published mean
+days to disposition of each period; needs \code{span}.}
 
-\item{shares, floors}{\code{NULL}, or the share of cases in each duration band
-(a matrix, one row per period) and each band's lower edge.}
+\item{shares, floors}{\code{NULL} (the default: no \code{floorbd}), or the share of
+cases in each duration band (a matrix, one row per period) and each
+band's lower edge.}
 
-\item{mix}{\code{NULL}, or the outcome counts: a numeric matrix of periods by
-outcomes (named by its dimnames).}
+\item{mix}{\code{NULL} (the default: no \code{mix}), or the outcome counts: a
+numeric matrix of periods by outcomes (named by its dimnames).}
 
 \item{scores}{\code{NULL} (1, 2, ...) or the period scores of the trend test.}
 }

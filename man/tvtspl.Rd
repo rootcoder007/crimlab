@@ -13,13 +13,15 @@ tvtspl(n, frac = c(0.5, 0.25, 0.25), strata = NULL, seed = 1)
 \item{n}{The number of rows: one whole number, at least 3.}
 
 \item{frac}{The shares of the training, evaluation and test sets:
-three numbers, the first positive, none negative (scaled to sum 1).}
+three numbers, the first positive, none negative (scaled to sum 1).
+Default \code{c(0.5, 0.25, 0.25)}.}
 
-\item{strata}{\code{NULL}, or one value per row (factor, text or numbers):
-each stratum is split in the shares \code{frac}. No missing values.}
+\item{strata}{\code{NULL} (default; one stratum), or one value per row (factor,
+text or numbers): each stratum is split in the shares \code{frac}. No missing
+values.}
 
 \item{seed}{The seed of the draws: one whole number from 0 to
-2147483647.}
+2147483647 (default 1).}
 
 \item{x}{A \code{tvtspl} object (for \code{print()}).}
 

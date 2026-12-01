@@ -19,7 +19,8 @@ skchmrg(a, b)
 (default 14).}
 
 \item{regstr}{Registers from a previous call (with the same \code{p}), to
-extend; \code{NULL} starts afresh. For \code{dstncnt()}, the registers.}
+extend; \code{NULL} (the default) starts afresh. For \code{dstncnt()},
+the registers (\code{NULL} or none gives 0).}
 
 \item{a, b}{Register sets to merge.}
 }

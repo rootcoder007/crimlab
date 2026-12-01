@@ -19,14 +19,15 @@ length every time.}
 
 \item{data}{The cases: a data frame or matrix, one row per case.}
 
-\item{nboot}{The number of resamples: one whole number, at least 1.}
+\item{nboot}{The number of resamples: one whole number, at least 1
+(default 200).}
 
 \item{seed}{\code{NULL} to draw from R's generator as it stands, or a seed:
 one whole number.}
 
 \item{x}{A result of \code{optbs()}.}
 
-\item{digits}{The number of significant digits printed.}
+\item{digits}{The number of significant digits printed. Default 4.}
 
 \item{...}{Not used here.}
 }
@@ -153,11 +154,13 @@ Harrell, F. E., Lee, K. L. and Mark, D. B. (1996). Multivariable
 prognostic models: issues in developing models, evaluating
 assumptions and adequacy, and measuring and reducing errors.
 \emph{Statistics in Medicine}, 15(4), 361-387.
+\doi{10.1002/(sici)1097-0258(19960229)15:4<361::aid-sim168>3.0.co;2-4}
 
 Fazel, S., Chang, Z., Fanshawe, T., Langstrom, N., Lichtenstein, P.,
 Larsson, H. and Mallett, S. (2016). Prediction of violent reoffending
 on release from prison: derivation and external validation of a
 scalable tool. \emph{The Lancet Psychiatry}, 3(6), 535-543.
+\doi{10.1016/s2215-0366(16)00103-6}
 }
 \seealso{
 \code{\link[=lrncmp]{lrncmp()}} for held-out and nested cross-validated comparison

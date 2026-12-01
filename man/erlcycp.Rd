@@ -22,7 +22,8 @@
 
 \item{...}{Passed to the frame (\code{\link[graphics:plot]{graphics::plot()}}).}
 
-\item{main}{\code{NULL} (the scenario) or a title: one string.}
+\item{main}{\code{NULL} (the default title: for \code{\link[=erlcyc]{erlcyc()}} the scenario) or
+a title: one string.}
 
 \item{pal}{\code{NULL} (the session palette) or a palette name of \code{\link[=blpal]{blpal()}}.}
 }
@@ -54,8 +55,9 @@ and the lagged one over the cycle (2007, figures 4 and 5).}
 \eqn{\lambda(t)/\mu}{lam(t) / mu}, and the probability of delay it
 achieves against the target.}
 }
-The title gives the scenario as the paper's figures print it (RA, PP,
-T the target, Lam the mean rate, Mu, Method).
+For \code{\link[=erlcyc]{erlcyc()}} the title gives the scenario as the paper's figures print
+it (RA, PP, T the target, Lam the mean rate, Mu, Method); the rate plot
+of a step rate has no title unless \code{main} gives one.
 }
 
 \examples{

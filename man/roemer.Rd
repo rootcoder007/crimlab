@@ -23,11 +23,13 @@ roemer(
 
 \item{effort}{\code{NULL}, or a measure of effort: numbers.}
 
-\item{probs}{The effort quantiles: numbers in (0, 1].}
+\item{probs}{The effort quantiles: numbers in (0, 1].
+Default \code{seq(0.1, 0.9, 0.1)}.}
 
 \item{w}{\code{NULL}, or weights: numbers from 0.}
 
-\item{nboot, seed, level, narm}{As in \code{\link[=gelbd]{gelbd()}}.}
+\item{nboot, seed, level, narm}{As in \code{\link[=gelbd]{gelbd()}}.
+Defaults \code{nboot = 0}, \code{level = 0.95}, \code{narm = FALSE}.}
 }
 \value{
 An object of class \code{roemer}, a list: \code{q}, a data frame with one
@@ -120,7 +122,7 @@ roemer(y, ty, probs = c(0.25, 0.5, 0.75, 1))
 }
 \references{
 Roemer, J. E. (1998). \emph{Equality of Opportunity}. Cambridge,
-MA: Harvard University Press.
+MA: Harvard University Press. \doi{10.4159/9780674042872}
 
 Barocas, S., Hardt, M. and Narayanan, A. (2023). \emph{Fairness and
 Machine Learning: Limitations and Opportunities}. MIT Press.

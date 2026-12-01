@@ -17,13 +17,13 @@ data frame or list of numeric columns, or one numeric vector, one row
 per stop (code a place or an hour as indicator columns).}
 
 \item{minn}{The fewest stops of an officer to test: one whole number
-from 1.}
+from 1. Default \code{20}.}
 
 \item{fdr}{The false discovery rate at which an officer is flagged: one
-number strictly between 0 and 1.}
+number strictly between 0 and 1. Default \code{0.05}.}
 
-\item{dr}{\code{TRUE} for the doubly robust benchmark, \code{FALSE} for the
-propensity weights alone.}
+\item{dr}{\code{TRUE} for the doubly robust benchmark, \code{FALSE} (the
+default) for the propensity weights alone.}
 
 \item{local}{\code{TRUE} to estimate the local false discovery rate and flag
 by it.}
@@ -41,8 +41,8 @@ number flagged and the table.
 Asks whether an officer stops more people of a group (or searches,
 arrests, uses force more often) than other officers do in the same
 circumstances. Officers work different places and hours, so each
-officer's stops are compared not with all other stops but with the
-other officers' stops weighted to look like this officer's: the
+officer's stops are compared with the other officers' stops,
+weighted to look like this officer's: the
 propensity \code{e(x)} that a stop with circumstances \code{x} (place, hour, day,
 reason) is this officer's comes from a logistic regression on \code{x}
 (over all stops), and each other officer's stop gets the weight \code{e / (1 - e)}, the weights of the effect on the treated (Ridgeway and MacDonald
@@ -116,10 +116,9 @@ fewer than \code{minn} stops, or whose propensity model does not converge
 (circumstances that separate this officer's stops from all others), is
 not tested (\code{NA}).
 
-A flag is a screen that says where to look, never a finding of bias by
-an officer: assignments, partners, calls dispatched and other
-circumstances outside \code{x} can produce it, and it should lead to a
-review of the stops, not to a conclusion.
+A flag says where to look. Assignments, partners, calls dispatched and
+other circumstances outside \code{x} can produce it, so it calls for a
+review of the stops before any conclusion about bias by the officer.
 }
 \section{Setting and notation}{
 

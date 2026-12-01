@@ -9,7 +9,8 @@
 \arguments{
 \item{x}{A \code{\link[=smxtun]{smxtun()}} result.}
 
-\item{theta, phi}{Viewing angles of \code{\link[graphics:persp]{graphics::persp()}}.}
+\item{theta, phi}{Viewing angles of \code{\link[graphics:persp]{graphics::persp()}} (defaults 40
+and 25).}
 
 \item{...}{Not used.}
 

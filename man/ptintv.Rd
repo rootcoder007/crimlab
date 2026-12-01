@@ -14,13 +14,14 @@ numbers (gives the interval).}
 
 \item{speed}{The patrol speed per hour, in the unit of \code{miles}.}
 
-\item{fu}{The share of time on uncommitted patrol: numbers in (0, 1].}
+\item{fu}{The share of time on uncommitted patrol: numbers in (0, 1].
+Default 1.}
 
 \item{pi}{\code{NULL}, or the target interval in hours (gives the units).}
 
-\item{wc}{The hours of cover a week: numbers in (0, 168].}
+\item{wc}{The hours of cover a week: numbers in (0, 168]. Default 168.}
 
-\item{slen}{The shift length in hours: numbers in (0, 24].}
+\item{slen}{The shift length in hours: numbers in (0, 24]. Default 8.}
 }
 \value{
 A data frame with a row per case: \code{miles}, \code{speed}, \code{fu}, and
@@ -74,7 +75,7 @@ ptintv(120, speed = 20, fu = 0.4, pi = 2)
 \references{
 Stenzel, W. W. (1993). \emph{Police Personnel Allocation Manual: User's
 Guide. Determination of the Number and Allocation of Personnel for
-Patrol and Traffic Services for Municipal Police Departments},
+Patrol and Traffic Services for Municipal Law Enforcement Agencies},
 version M3.0, appendix D.2. National Highway Traffic Safety
 Administration, U.S. Department of Transportation. NCJ 154019.
 }

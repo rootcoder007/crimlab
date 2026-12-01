@@ -31,11 +31,11 @@ flagged (the first in order on ties), its label, or its position from
 1.}
 
 \item{conf}{The confidence level of the intervals, strictly between 0
-and 1.}
+and 1 (default 0.95).}
 
 \item{nboot}{The bootstrap replicates for the intervals of the Gini
 coefficient and the score: a whole number from 0 (none) to 33554432
-(2^25; two values are kept for each).}
+(2^25; two values are kept for each). Default \code{0}.}
 
 \item{seed}{\code{NULL} to draw the seed of the bootstrap (or the permutations)
 from R's generator, so that \code{\link[=set.seed]{set.seed()}} fixes it, or one whole number

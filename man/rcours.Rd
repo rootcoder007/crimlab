@@ -25,9 +25,9 @@ frame (one row per person).}
 \item{w}{The score's weights: one per column of \code{x} (matched by name when
 both are named).}
 
-\item{b}{The score's constant.}
+\item{b}{The score's constant. Default 0.}
 
-\item{t}{The cut: a person is flagged when the score is above it.}
+\item{t}{The cut: a person is flagged when the score is above it. Default 0.}
 
 \item{act}{\code{NULL} (all features actionable), or the actionable features:
 names, positions or one logical per feature.}
@@ -42,7 +42,8 @@ continuous).}
 
 \item{grp}{\code{NULL}, or group labels for the summary.}
 
-\item{maxcomb}{The most step combinations enumerated for one person.}
+\item{maxcomb}{The most step combinations enumerated for one person.
+Default \code{1e6}.}
 }
 \value{
 An object of class \code{rcours}, a list: \code{tab}, one row per person:

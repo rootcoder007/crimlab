@@ -15,8 +15,9 @@ exprspplr(data, y, expo, confs, nboot = 100L, rstate = 42L, estr = NULL)
 \item{y, expo, confs}{Column names: the outcome and the exposure (single
 strings) and the confounders (one or more strings).}
 
-\item{nboot}{Number of resamples, a non-negative whole number (default
-100); at least 10 must succeed.}
+\item{nboot}{Number of resamples, a whole number up to 1,000,000
+(default 100); at least 10 must succeed, so a smaller \code{nboot} is an
+error.}
 
 \item{rstate}{Seed for the resampling (default 42), a whole number from
 -2147483647 to \eqn{2^{53} - 1}.}
@@ -36,7 +37,8 @@ full-sample estimate), \code{seana} (the estimator's standard error),
 \code{seboot} (the standard deviation of the replicates), \code{cilobs}
 and \code{ciupbs} (the 95\% percentile interval), \code{nboot} (the
 number of successful resamples) and \code{method} (the estimator's
-method with \code{" + percentile bootstrap"}).
+\code{method}, or \code{"exposure-response"} when it gives none, with
+\code{" + percentile bootstrap"}).
 }
 \description{
 Fits the partially linear exposure-response model (the effect of an

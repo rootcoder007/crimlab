@@ -11,14 +11,15 @@ shmin(dem, len = 8, start = NULL, srf = NULL)
 0: numbers from 0 (24 for a day, 168 for a week).}
 
 \item{len}{The shift length in hours: one whole number from 1 to the
-length of \code{dem}.}
+length of \code{dem} (default 8).}
 
-\item{start}{\code{NULL} (a shift may start at any hour), or the hours at
+\item{start}{\code{NULL} (the default: a shift may start at any hour), or the
+hours at
 which shifts may start (whole numbers from 0), or a logical vector, one
 value per hour.}
 
-\item{srf}{\code{NULL}, or a shift-relief factor: the officers to assign are
-then the total times \code{srf}.}
+\item{srf}{\code{NULL} (the default: no \code{ros}), or a shift-relief factor: the
+officers to assign are then the total times \code{srf}.}
 }
 \value{
 A list of class \code{shmin}: \code{x}, the shifts starting at each hour
@@ -33,8 +34,8 @@ The least number of shifts of one length, and when each starts, so that
 every hour of a daily or weekly cycle has at least the officers (or
 call-takers) it needs on duty, e.g. the numbers \code{\link[=erlstf]{erlstf()}} or
 \code{\link[=ptstaf]{ptstaf()}} give by hour. The cycle wraps: a shift that starts at 22:00
-covers the first hours of the next day. The answer is exact (an
-optimum, not a heuristic) for this class of problems.
+covers the first hours of the next day. The answer is an exact optimum
+for this class of problems.
 }
 \section{Setting and problem}{
 

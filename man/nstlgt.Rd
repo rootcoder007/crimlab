@@ -31,9 +31,10 @@ level by default.}
 \item{common}{\code{TRUE} for one \eqn{\lambda}{lambda} shared by all nests of two
 or more categories.}
 
-\item{level}{The level of the intervals.}
+\item{level}{The level of the intervals. Default \code{0.95}.}
 
-\item{maxit}{The most BFGS steps of each fit: a whole number from 1.}
+\item{maxit}{The most BFGS steps of each fit: a whole number from 1.
+Default 1000.}
 }
 \value{
 A list of class \code{nstlgt}: \code{coef} (\code{cat}, \code{term}, \code{est}, \code{se},

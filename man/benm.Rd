@@ -29,7 +29,7 @@ benm(rec, sales, cogs, ca, ppe, ta, dep, sga, debt, ni, cfo, cut = -1.78)
 
 \item{cfo}{Cash flow from operations.}
 
-\item{cut}{The score above which a year is flagged.}
+\item{cut}{The score above which a year is flagged. Default \code{-1.78}.}
 }
 \value{
 A data frame with a row per year from the second: \code{m}, the

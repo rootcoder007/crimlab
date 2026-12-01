@@ -33,13 +33,13 @@ outcome means; the tests use the counts).}
 the outcome.}
 
 \item{minn}{The fewest cases a judge needs in a group to be compared
-there: one number from 0.}
+there: one number from 0. Default \code{30}.}
 
 \item{adj}{The adjustment of the p-values: \code{"none"}, \code{"bonferroni"},
-\code{"holm"}, \code{"hochberg"}, \code{"BH"} or \code{"BY"}.}
+\code{"holm"}, \code{"hochberg"}, \code{"BH"} or \code{"BY"}. Default \code{"holm"}.}
 
 \item{alpha}{The level at which an adjusted p-value marks a reversal as
-significant.}
+significant. Default \code{0.05}.}
 }
 \value{
 An object of class \code{jmono}, a list: \code{judges} (\code{judge}, \code{n},

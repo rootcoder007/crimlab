@@ -31,24 +31,25 @@ def svmkr(x: Any, y: Any, kernel: Any = "radial", cost: Any = 1, gamma: Any = No
     y
         The classes: a factor, text, logical or numeric values.
     kernel
-        ``"radial"``, ``"linear"``, ``"polynomial"`` or ``"sigmoid"``.
+        ``"radial"``, ``"linear"``, ``"polynomial"`` or ``"sigmoid"`` (default
+        ``"radial"``).
     cost
-        The bound :math:`C`: one positive number.
+        The bound :math:`C`: one positive number. Default ``1``.
     gamma
         The kernel's parameters: ``gamma`` ``NULL`` for :math:`1/p`, ``coef0`` a
-        number, ``degree`` a whole number from 1.
+        number, ``degree`` a whole number from 1 (default 3).
     coef0
         The kernel's parameters: ``gamma`` ``NULL`` for :math:`1/p`, ``coef0`` a
-        number, ``degree`` a whole number from 1.
+        number, ``degree`` a whole number from 1 (default 3).
     degree
         The kernel's parameters: ``gamma`` ``NULL`` for :math:`1/p`, ``coef0`` a
-        number, ``degree`` a whole number from 1.
+        number, ``degree`` a whole number from 1 (default 3).
     eps
-        The tolerance of the optimality conditions.
+        The tolerance of the optimality conditions (default 0.001).
     maxit
-        The most iterations of each machine.
+        The most iterations of each machine (default 1e5).
     newx
-        ``NULL``, or rows to forecast.
+        ``NULL`` (the default: no ``pred``), or rows to forecast.
 
     Returns
     -------
@@ -162,33 +163,35 @@ def xgbst(x: Any, y: Any, fam: Any = "gaussian", ntree: Any = 100, eta: Any = 0.
         The outcome: numbers (``"gaussian"``), 0/1 (``"binomial"``), counts
         (``"poisson"``) or classes (``"multinom"``: a factor, text or values).
     fam
-        The loss: ``"gaussian"``, ``"binomial"``, ``"poisson"`` or ``"multinom"``.
+        The loss: ``"gaussian"``, ``"binomial"``, ``"poisson"`` or ``"multinom"``
+        (default ``"gaussian"``).
     ntree
-        The rounds of boosting.
+        The rounds of boosting (default 100).
     eta
-        The shrinkage of each tree: in (0, 1].
+        The shrinkage of each tree: in (0, 1] (default 0.3).
     depth
-        The largest depth of a tree: from 1 to 20.
+        The largest depth of a tree: from 1 to 20 (default 6).
     lambda_
-        The L2 and L1 penalties on the leaf values: from 0.
+        The L2 and L1 penalties on the leaf values: from 0 (defaults 1 and 0).
     alpha
-        The L2 and L1 penalties on the leaf values: from 0.
+        The L2 and L1 penalties on the leaf values: from 0 (defaults 1 and 0).
     gamma
-        The least gain of a split (the cost of a leaf): from 0.
+        The least gain of a split (the cost of a leaf): from 0 (default 0).
     minchild
-        The least sum of hessians in a child: from 0.
+        The least sum of hessians in a child: from 0 (default 1).
     subsample
         The shares of rows (drawn without replacement for each tree) and of columns
-        (for each tree): in (0, 1].
+        (for each tree): in (0, 1] (default 1 each).
     colsample
         The shares of rows (drawn without replacement for each tree) and of columns
-        (for each tree): in (0, 1].
+        (for each tree): in (0, 1] (default 1 each).
     newx
-        ``NULL``, or rows to forecast, with the columns of ``x``, for ``xgbst()``.
+        ``NULL`` (default for ``xgbst()``; no ``pred``), or rows to forecast, with the
+        columns of ``x``.
     seed
         The seed of the subsamples: the core's generator draws them as R's
         ``sample.int()`` draws after ``set.seed(seed)``, so R, the command line and
-        Python give the same trees (R's own stream is not touched).
+        Python give the same trees (R's own stream is not touched). Default 1.
 
     Returns
     -------
@@ -306,32 +309,33 @@ def dnnfit(x: Any, y: Any, size: Any = (5, 5), fam: Any = "gaussian", act: Any =
         The outcome: numbers (``"gaussian"``), two classes (``"binomial"``) or classes
         (``"multinom"``).
     size
-        The units of each hidden layer: whole numbers from 1.
+        The units of each hidden layer: whole numbers from 1 to 1000. Default
+        ``c(5, 5)``, two layers of five.
     fam
-        ``"gaussian"``, ``"binomial"`` or ``"multinom"``.
+        ``"gaussian"`` (the default), ``"binomial"`` or ``"multinom"``.
     act
-        The hidden activation: ``"logistic"`` or ``"relu"``.
+        The hidden activation: ``"logistic"`` (the default) or ``"relu"``.
     decay
-        The weight decay :math:`\lambda`: from 0.
+        The weight decay :math:`\lambda`: from 0. Default ``0``.
     w
-        ``NULL``, or case weights, none negative.
+        ``NULL`` (the default: every case weight 1), or case weights, none negative.
     wts
         ``NULL`` for starting weights drawn uniformly on :math:`[-rang, rang]` by the
         core's generator from ``seed`` (R's ``runif()`` after ``set.seed(seed)``), or
         the starting weights (layer by layer, each a matrix with the bias in the first
         row, by columns).
     rang
-        The range and seed of the starting weights.
+        The range and seed of the starting weights. Defaults ``rang = 0.7``, ``seed = 1``.
     maxit
         The iterations and relative tolerance of the BFGS of ``stats::optim()`` (the
-        core's copy of it).
+        core's copy of it). Defaults ``maxit = 200``, ``reltol = 1e-8``.
     reltol
         The iterations and relative tolerance of the BFGS of ``stats::optim()`` (the
-        core's copy of it).
+        core's copy of it). Defaults ``maxit = 200``, ``reltol = 1e-8``.
     newx
-        ``NULL``, or rows to forecast, for ``dnnfit()``.
+        ``NULL`` (the default: no ``pred``), or rows to forecast, for ``dnnfit()``.
     seed
-        The range and seed of the starting weights.
+        The range and seed of the starting weights. Defaults ``rang = 0.7``, ``seed = 1``.
 
     Returns
     -------
@@ -387,7 +391,7 @@ def dnnfit(x: Any, y: Any, size: Any = (5, 5), fam: Any = "gaussian", act: Any =
     **References**
 
     Rumelhart, D. E., Hinton, G. E. and Williams, R. J. (1986). Learning
-    representations by back-propagating errors. *Nature*, 323, 533-536.
+    representations by back-propagating errors. *Nature*, 323(6088), 533-536.
     `https://doi.org/10.1038/323533a0 <https://doi.org/10.1038/323533a0>`__
 
     Ripley, B. D. (1996). *Pattern Recognition and Neural Networks*. Cambridge
@@ -439,15 +443,15 @@ def rsfor(time: Any, event: Any, x: Any, ntree: Any = 200, mtry: Any = None, min
         The predictors: a numeric matrix (or data frame of numeric columns), one row
         per time, no missing values.
     ntree
-        The trees.
+        The trees. Default 200.
     mtry
         The columns tried at each split; ``NULL`` for :math:`\lceil \sqrt p \rceil`.
     minnode
         The fewest rows of a node that may be split is ``2 * minnode``, and each child
-        keeps at least ``minnode`` rows.
+        keeps at least ``minnode`` rows. Default 15.
     nsplit
         The cut points tried per column at a node, drawn at random among its distinct
-        values (0: every distinct value).
+        values (0: every distinct value). Default 10.
     imp
         ``TRUE`` for the permutation importance of each column.
     newx
@@ -456,7 +460,7 @@ def rsfor(time: Any, event: Any, x: Any, ntree: Any = 200, mtry: Any = None, min
         The seed of the bootstrap samples, the columns and the cuts: the core's
         generator draws them as R's ``sample.int()`` draws after ``set.seed(seed)``, so
         R, the command line and Python grow the same forest (R's own stream is not
-        touched).
+        touched). Default 1.
 
     Returns
     -------

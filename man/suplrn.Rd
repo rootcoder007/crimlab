@@ -29,14 +29,14 @@ missing values.}
 \item{y}{The outcome: one finite number per row of \code{x}; 0 or 1 for the
 binomial family.}
 
-\item{fam}{\code{"gaussian"} or \code{"binomial"}.}
+\item{fam}{\code{"gaussian"} or \code{"binomial"}. Default \code{"gaussian"}.}
 
 \item{lrns}{The learners to stack, each named once: from \code{"glm"},
 \code{"lasso"}, \code{"ridge"}, \code{"enet"}, \code{"forest"}, \code{"cart"} and \code{"boost"}, as in
-\code{\link[=dmlx]{dmlx()}}.}
+\code{\link[=dmlx]{dmlx()}} (default \code{c("glm", "lasso", "forest")}).}
 
 \item{nfold}{The number of folds when \code{fold} is \code{NULL}: one whole number
-from 2 to the rows of \code{x}.}
+from 2 to the rows of \code{x} (default 5).}
 
 \item{fold}{\code{NULL} to draw the folds from \code{seed} (a shuffle of the rows
 dealt round robin, so that fold sizes differ by at most one), or the
@@ -44,25 +44,27 @@ fold of each row: whole numbers from 1 to the number of folds, each
 used.}
 
 \item{disc}{\code{TRUE} for the discrete super learner (all the weight on the
-learner of least risk), \code{FALSE} for the non-negative weights.}
+learner of least risk), \code{FALSE} for the non-negative weights
+(default \code{FALSE}).}
 
 \item{newx}{\code{NULL} to predict the rows of \code{x}, or the rows to predict: a
 numeric matrix with the columns of \code{x}.}
 
 \item{alpha, nlam}{The mixing parameter of \code{"enet"}, from 0 to 1, and
-the number of penalties on each elastic net path, as in \code{\link[=dmlx]{dmlx()}}.}
+the number of penalties on each elastic net path, as in \code{\link[=dmlx]{dmlx()}}
+(defaults 0.5 and 100).}
 
 \item{nfin}{The number of inner folds that choose the penalty of the
-elastic net, at least 2 and at most the rows of \code{x}.}
+elastic net, at least 2 and at most the rows of \code{x} (default 5).}
 
 \item{ntree}{The number of trees of \code{"forest"} and of \code{"boost"}: a whole
-number, at least 1.}
+number, at least 1 (default 500).}
 
 \item{mtry}{The columns tried at each split of \code{"forest"}: \code{NULL} for
 the default of \code{\link[=dmlx]{dmlx()}}, or a whole number.}
 
 \item{seed}{The seed of the folds, the inner folds and the forests: one
-number, at least 0.}
+number, at least 0 (default 1).}
 
 \item{w}{\code{NULL} (every row 1), or the case weight of each row of \code{x}:
 positive finite numbers.}

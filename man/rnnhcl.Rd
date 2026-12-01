@@ -39,14 +39,16 @@ numbers from 0 with a positive sum.}
 unit of the coordinates (metres when \code{lonlat = TRUE}).}
 
 \item{p}{The one-tailed probability that a pair is as close by chance:
-one number strictly between 0 and 1.}
+one number strictly between 0 and 1 (default 0.5).}
 
-\item{minpts}{The fewest points a cluster keeps: a whole number from 2.}
+\item{minpts}{The fewest points a cluster keeps: a whole number from 2
+(default 10).}
 
-\item{k}{The divisor offset: 0, 1 or 2; the total weight must exceed it.}
+\item{k}{The divisor offset: 0, 1 or 2; the total weight must exceed it
+(default 1).}
 
 \item{c}{The multiplier of each cluster's standard deviational ellipse
-(see \code{\link[=sdell]{sdell()}}).}
+(see \code{\link[=sdell]{sdell()}}). Default 1.}
 
 \item{lonlat}{\code{FALSE} (the default) when \code{x} and \code{y} are planar
 coordinates in one length unit; \code{TRUE} when they are longitude and

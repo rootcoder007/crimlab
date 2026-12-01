@@ -29,12 +29,13 @@ positive numbers.}
 \item{mod}{\code{NULL}, or a data frame of moderators, one row per study:
 factors, character or numeric columns.}
 
-\item{ord}{With \code{mod}: 1 (main effects) or 2 (and two-way
+\item{ord}{With \code{mod}: 1 (main effects, the default) or 2 (and two-way
 interactions).}
 
-\item{method}{\code{"fixed"} or \code{"dl"} (random effects; needs \code{se}).}
+\item{method}{\code{"fixed"} (the default) or \code{"dl"} (random effects; needs
+\code{se}).}
 
-\item{level}{The level of the intervals.}
+\item{level}{The level of the intervals. Default \code{0.95}.}
 
 \item{lab}{\code{NULL}, or a label per study for the plot.}
 
@@ -63,7 +64,7 @@ Pools study estimates (log pAUC of lineup procedures, log diagnostic
 ratios, log error rates) by inverse-variance weights, fixed or random
 effects (DerSimonian-Laird), with the heterogeneity statistics, and,
 with moderators, the sequential weighted analysis of variance of
-Liu et al. (2021, sec. 21.8, Table 21.5); a forest plot.
+Liu et al. (2020, sec. 21.8, Table 21.5); a forest plot.
 }
 \section{Setting and notation}{
 
@@ -116,7 +117,7 @@ p}}{F(df_j, k - p)} (\code{test = "F"}): the weighted analysis of variance of
 \code{\link[stats:anova]{stats::anova()}} on \code{\link[stats:lm]{stats::lm()}} with \code{weights}. Sequential sums of
 squares depend on the order of the terms.
 
-Reproduces Liu et al. (2021) Table 21.5 from Table 21.4 (sums of
+Reproduces Liu et al. (2020) Table 21.5 from Table 21.4 (sums of
 squares 8.03, 2.94, 14.74, 0.60, 10.42, 34.81, residual 7.12 against the
 printed 8.04, 2.94, 14.72, 0.59, 10.41, 34.80, 7.12, and the same
 p-values to rounding: the printed inputs are rounded).
@@ -151,11 +152,12 @@ plot(r)
 par(op)
 }
 \references{
-Liu, D., Kafadar, K., Garrett, B. L. and Yaffe, J. (2021). Bringing new
+Liu, A. J., Kafadar, K., Garrett, B. L. and Yaffe, J. (2020). Bringing new
 statistical approaches to eyewitness evidence. In Banks, D., Kafadar,
 K., Kaye, D. H. and Tackett, M. (eds.), \emph{Handbook of Forensic
 Statistics}, chapter 21, section 21.8, Tables 21.4 and 21.5. Chapman
 and Hall/CRC, Boca Raton. ISBN 978-1-138-29540-7.
+\doi{10.1201/9780367527709-21}
 
 DerSimonian, R. and Laird, N. (1986). Meta-analysis in clinical
 trials. \emph{Controlled Clinical Trials}, 7(3), 177-188.

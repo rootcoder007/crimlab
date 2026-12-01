@@ -16,13 +16,15 @@ order (columns are never taken by position).}
 \item{night}{Stops by group in darkness: positive numbers, in the forms of
 \code{day}; named inputs are matched to \code{day} by name, and an error lists any
 group named in one and not the other. Unnamed inputs are matched by
-position: only names protect against a mismatch.}
+position: only names protect against a mismatch. \code{NULL}, the default,
+when \code{day} is the one table of both.}
 
 \item{ref}{The reference group, by name (matched exactly, case included;
-a factor by its label) or by position in \code{day} as given.}
+a factor by its label) or by position in \code{day} as given. Default \code{1}.}
 
 \item{shift}{\code{NULL}, or one positive number per group: daylight exposure
-over darkness exposure, in the forms of \code{day}, matched by name.}
+over darkness exposure, in the forms of \code{day}, matched by name. With
+\code{NULL}, the default, no \code{adj} is computed.}
 
 \item{level}{\code{NULL} (the default: no interval), or the confidence level
 of the intervals: one number strictly between 0 and 1.}

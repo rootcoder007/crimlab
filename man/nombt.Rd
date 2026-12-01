@@ -15,9 +15,9 @@ nombt(votes, x, normals, cuts, nboot = 100, seed = 42)
 
 \item{cuts}{Fitted cutpoints, one per vote.}
 
-\item{nboot}{The bootstrap replicates.}
+\item{nboot}{The bootstrap replicates (default 100).}
 
-\item{seed}{The seed of the random draws.}
+\item{seed}{The seed of the random draws (default 42).}
 }
 \value{
 A list of class \code{nombt}: \code{se} and \code{mean} (legislators by
