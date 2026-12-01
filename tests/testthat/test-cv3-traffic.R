@@ -1,8 +1,8 @@
 test_that("spfprd takes one CMF per site and prints its table", {
   r <- spfprd(c(2, 4), cmf = c(0.5, 2), obs = c(1, 9))
   expect_equal(r$tab$cmf, c(0.5, 2))
-  expect_equal(r$tab$npred, c(1, 8))
-  expect_equal(r$chat, 10 / 9)
+  expect_identical(r$tab$npred, c(1, 8))
+  expect_identical(r$chat, 10 / 9)
   expect_output(v <- print(r), "predicted crashes of 2 sites")
   expect_identical(v, r)
   expect_output(print(r), "calibration factor of these sites")
@@ -45,7 +45,7 @@ test_that("trfx needs a road description and gives seasonal ratios", {
   expect_equal(r$rsadt, 1.2)
   expect_equal(r$rsawdt, 1.1)
   expect_equal(r$rwadt, 0.9)
-  expect_equal(r$vkt, 100 * 2 * 365)
+  expect_identical(r$vkt, 100 * 2 * 365)
 })
 
 test_that("ttcpet checks PET lengths, prints and plots", {

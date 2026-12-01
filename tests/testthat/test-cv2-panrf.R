@@ -29,7 +29,7 @@ test_that("panatt: everyone responds at wave 2, a factor covariate", {
   expect_true(all(is.na(c2$est)))
   expect_gte(nrow(c2), 1L)
   w2 <- r$w[r$w$time == 2, ]
-  expect_equal(w2$p, rep(1, nrow(w2)))
+  expect_identical(w2$p, rep(1, nrow(w2)))
 })
 
 test_that("panatt: the class method without covariates", {
@@ -37,7 +37,7 @@ test_that("panatt: the class method without covariates", {
   r <- panatt(p, "id", "wave", y = "arrest", meth = "class")
   w3 <- r$w[r$w$time == 3, ]
   # one class: the response probability is the wave's response rate
-  expect_equal(unique(w3$p), sum(!is.na(p$arrest[p$wave == 3])) / 60)
+  expect_identical(unique(w3$p), sum(!is.na(p$arrest[p$wave == 3])) / 60)
   out <- capture.output(print(r))
   expect_match(out[1], "persons at baseline, 3 periods \\(class, monotone\\)")
 })

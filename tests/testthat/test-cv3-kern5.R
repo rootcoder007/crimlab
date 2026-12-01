@@ -17,5 +17,5 @@ test_that("kdsurf2 checks its weights and takes a square grid", {
   expect_error(kdsurf2(x, x2 = x2, h = 1, w = c(0, 0, 0)),
                "`w` must have a positive total")
   k <- kdsurf2(x, x2 = x2, h = 1, nx = 6, ny = NULL)
-  expect_identical(length(k$x), length(k$y))
+  expect_length(k$x, length(k$y))
 })

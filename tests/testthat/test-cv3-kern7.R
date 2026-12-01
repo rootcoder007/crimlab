@@ -73,6 +73,6 @@ test_that("trcprog wants whole counts; limfrom reads text with NA", {
                "`done` must be whole numbers")
   r <- limfrom(est = c("10", NA), se = 1)
   expect_identical(r$estimate, c(10, NA))
-  expect_equal(r$lower[1], 10 - stats::qnorm(0.975))
+  expect_identical(r$lower[1], 10 - stats::qnorm(0.975))
   expect_true(is.na(r$lower[2]))
 })

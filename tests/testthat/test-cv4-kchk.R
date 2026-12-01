@@ -17,8 +17,8 @@ kk <- function(...) {
 }
 
 test_that("a choice is the first when left out and a unique prefix", {
-  expect_equal(kk(kern = "lin")$fit, kk(kern = "linear")$fit)
-  expect_equal(kk()$fit, kk(kern = "radial")$fit)
+  expect_identical(kk(kern = "lin")$fit, kk(kern = "linear")$fit)
+  expect_identical(kk()$fit, kk(kern = "radial")$fit)
 })
 
 test_that("a wrong choice is named in the message, else called that", {

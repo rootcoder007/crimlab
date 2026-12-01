@@ -39,10 +39,10 @@ test_that("gmmubm() takes data frames, vectors and no seed", {
   set.seed(1)
   bg <- rbind(matrix(rnorm(400, 0), 200), matrix(rnorm(400, 3), 200))
   r <- gmmubm(as.data.frame(bg), bg[1:30, ], bg[31:50, ], g = 2, seed = 1)
-  expect_equal(r, gmmubm(bg, bg[1:30, ], bg[31:50, ], g = 2, seed = 1))
+  expect_identical(r, gmmubm(bg, bg[1:30, ], bg[31:50, ], g = 2, seed = 1))
   b1 <- bg[, 1]
   r1 <- gmmubm(matrix(b1), b1[1:30], b1[31:50], g = 2, seed = 1)
-  expect_equal(r1, gmmubm(matrix(b1), matrix(b1[1:30]), matrix(b1[31:50]),
+  expect_identical(r1, gmmubm(matrix(b1), matrix(b1[1:30]), matrix(b1[31:50]),
                           g = 2, seed = 1))
   set.seed(2)
   r2 <- gmmubm(bg, bg[1:30, ], bg[31:50, ], g = 2)
@@ -98,11 +98,11 @@ test_that("alfreq() refuses theta 1 and markers absent or empty", {
 
 test_that("marsfit() and krrfit() take data frames, refuse text", {
   d <- cv3()
-  expect_equal(marsfit(as.data.frame(d$x), d$yr)$fit,
+  expect_identical(marsfit(as.data.frame(d$x), d$yr)$fit,
                marsfit(d$x, d$yr)$fit)
   expect_error(marsfit(matrix("a", 3, 2), 1:3), "`x` must be numeric",
                fixed = TRUE)
-  expect_equal(krrfit(as.data.frame(d$x), d$yr)$fit, krrfit(d$x, d$yr)$fit)
+  expect_identical(krrfit(as.data.frame(d$x), d$yr)$fit, krrfit(d$x, d$yr)$fit)
   expect_error(krrfit(matrix("a", 3, 2), 1:3), "`x` must be numeric",
                fixed = TRUE)
 })

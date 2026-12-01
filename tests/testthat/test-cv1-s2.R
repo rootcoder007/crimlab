@@ -24,7 +24,7 @@ test_that("ldasrc() refuses empty inputs; the other disparities", {
                "`pred` must have at least one column", fixed = TRUE)
   lp <- cbind(c(1, 1, 1, 0, 1, 1, 1, 0), c(1, 1, 0, 0, 1, 1, 0, 0))
   r <- ldasrc(lp, y, g, eps = 0, disp = "di")
-  expect_equal(r$tab$disp, c(1, 1))
+  expect_identical(r$tab$disp, c(1, 1))
   r <- ldasrc(lp, y, g, eps = 0, disp = "dtpr")
   expect_equal(r$tab$disp, c(0, -0.5))
 })

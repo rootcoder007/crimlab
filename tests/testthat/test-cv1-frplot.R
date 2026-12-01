@@ -39,7 +39,7 @@ test_that("print and plot of a growth reconstruction", {
   grDevices::pdf(NULL)
   on.exit(grDevices::dev.off())
   d <- plot(r)
-  expect_equal(d$y, r$prof$crit)
+  expect_identical(d$y, r$prof$crit)
 })
 
 cvcab <- function() {

@@ -64,7 +64,7 @@ test_that("svyrat drops missing rows of the design with narm", {
               fpc = rep(10, 6), narm = TRUE)
   k <- !is.na(y)
   b <- sum(y[k]) / sum(x[k])
-  expect_equal(r$est$est[1L], b)
+  expect_identical(r$est$est[1L], b)
   expect_identical(r$n, 5L)
 })
 
@@ -98,7 +98,7 @@ test_that("format of a scaling result describes scalars and long vectors", {
 
 test_that("wrdfsh takes a data frame as its matrix", {
   m <- cbind(a = c(3, 0, 1, 2), b = c(0, 2, 2, 1), c = c(1, 1, 0, 4))
-  expect_equal(unclass(wrdfsh(as.data.frame(m))), unclass(wrdfsh(m)))
+  expect_identical(unclass(wrdfsh(as.data.frame(m))), unclass(wrdfsh(m)))
 })
 
 test_that("svyrep checks labels and `den`, prints drops and contrasts", {
@@ -118,8 +118,8 @@ test_that("svyrep takes integer and data-frame replicate weights", {
   a <- svyrep(y8, w8, R8)
   R8i <- R8
   storage.mode(R8i) <- "integer"
-  expect_equal(svyrep(y8, w8, R8i)$est, a$est)
-  expect_equal(svyrep(y8, w8, as.data.frame(R8))$est, a$est)
+  expect_identical(svyrep(y8, w8, R8i)$est, a$est)
+  expect_identical(svyrep(y8, w8, as.data.frame(R8))$est, a$est)
 })
 
 test_that("svyrep quantiles and variances without enough replicates", {

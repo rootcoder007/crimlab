@@ -35,7 +35,7 @@ test_that("ccross() takes year-month strata and refuses date-times", {
 
 test_that("the knots of six and seven are at their fixed quantiles", {
   x <- 0:1000
-  expect_equal(.axknots(x, 6), c(50, 230, 410, 590, 770, 950))
+  expect_identical(.axknots(x, 6), c(50, 230, 410, 590, 770, 950))
   expect_equal(.axknots(x, 7),
                c(25, 183.3, 341.7, 500, 658.3, 816.7, 975))
 })
@@ -45,10 +45,10 @@ test_that("smkiv() takes the median of the smoke-free days", {
                   plume = c(0, 0, 0, 1, 1, 0), pm = c(5, 6, 9, 20, 6, 6))
   m <- smkiv(d, "plume", "place", "day", pm = "pm", adj = "own",
              cf = "median")
-  expect_equal(m$bg, rep(6, 6))
-  expect_equal(m$spm[4L], 14)
+  expect_identical(m$bg, rep(6, 6))
+  expect_identical(m$spm[4L], 14)
   a <- smkiv(d, "plume", "place", "day", pm = "pm", adj = "own")
-  expect_equal(a$bg, rep(mean(c(5, 6, 9, 6)), 6))
+  expect_identical(a$bg, rep(mean(c(5, 6, 9, 6)), 6))
 })
 
 test_that("gelbd() refuses empty data and blocks; bootstraps clusters", {

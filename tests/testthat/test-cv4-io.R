@@ -41,11 +41,11 @@ test_that("pnmrd() refuses bad headers and bad ASCII samples", {
 
 test_that("shprep() widens a flat block to dmin inside [0, 1]", {
   r <- shprep(matrix(0.98, 4, 4), inv = FALSE, mthd = "local", blk = 4)
-  expect_equal(r$hi, matrix(1, 4, 4))
-  expect_equal(r$lo, matrix(0.9, 4, 4))
-  expect_equal(r$img, matrix(0.8, 4, 4))
+  expect_identical(r$hi, matrix(1, 4, 4))
+  expect_identical(r$lo, matrix(0.9, 4, 4))
+  expect_equal(r$img, matrix(0.8, 4, 4), tolerance = testthat_tolerance())
   d <- shprep(matrix(0.02, 4, 4), inv = FALSE, mthd = "local", blk = 4)
-  expect_equal(d$lo, matrix(0, 4, 4))
-  expect_equal(d$hi, matrix(0.1, 4, 4))
-  expect_equal(d$img, matrix(0.2, 4, 4))
+  expect_identical(d$lo, matrix(0, 4, 4))
+  expect_identical(d$hi, matrix(0.1, 4, 4))
+  expect_equal(d$img, matrix(0.2, 4, 4), tolerance = testthat_tolerance())
 })

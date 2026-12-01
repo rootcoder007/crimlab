@@ -22,7 +22,7 @@ test_that("lrpk refuses kept models of another format", {
 })
 
 test_that("a kept gamfit is checked and refuses points out of range", {
-  expect_equal(lrprd(gm$mdl, kx[1:3, ])$pred, predict(gm, kx[1:3, ]))
+  expect_identical(lrprd(gm$mdl, kx[1:3, ])$pred, predict(gm, kx[1:3, ]))
   expect_error(lrprd(gm$mdl, cbind(a = 2, b = 0.5)),
                "column 1 of `newx` lies outside the range of `x`")
   g <- gm$mdl

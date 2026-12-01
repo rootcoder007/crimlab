@@ -43,5 +43,5 @@ test_that("a chunk before IHDR and an unknown critical chunk are refused", {
   ins <- function(t) c(g[1:(n - 12)], wp7chunk(t, raw(0)), g[(n - 11):n])
   expect_error(rd(ins("ABCD")), "header or chunk order is not valid")
   # an unknown ancillary chunk (lower-case first letter) is skipped
-  expect_equal(rd(ins("abCD"))$img, matrix(7 / 255, 1, 1))
+  expect_identical(rd(ins("abCD"))$img, matrix(7 / 255, 1, 1))
 })

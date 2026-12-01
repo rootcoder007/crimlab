@@ -25,7 +25,7 @@ test_that("runtst prints both kinds and refuses infinite values", {
   expect_error(runtst(c(1, Inf, 2, 3)), "`x` must be finite")
   f <- factor(c("a", "b", "a", "a", "b", "b"), levels = c("a", "b", "z"))
   # unused levels are dropped: two kinds of value
-  expect_equal(runtst(f)$n1 + runtst(f)$n2, 6)
+  expect_identical(runtst(f)$n1 + runtst(f)$n2, 6L)
 })
 
 test_that("cnftab takes factors and refuses a bad base or loss", {
@@ -49,7 +49,7 @@ test_that("rsfor takes logical events and mtry, plots new rows", {
   tm <- pmin(t0, 40)
   a <- rsfor(tm, ev, x, ntree = 5, mtry = 1)
   b <- rsfor(tm, as.numeric(ev), x, ntree = 5, mtry = 1)
-  expect_equal(a$surv, b$surv)
+  expect_identical(a$surv, b$surv)
   expect_error(rsfor(tm, ev + 1, x, ntree = 5),
                "`time` and `event` \\(0 or 1\\) must have one value per row")
   n <- rsfor(tm, ev, x, ntree = 5, newx = x[1:3, ])
@@ -74,7 +74,7 @@ test_that("ppssmp prints its balance and takes a data frame", {
   expect_false(is.null(s$bal))
   expect_identical(nrow(s$draw), 10L)
   # the weights are the inverse inclusion probabilities
-  expect_equal(s$draw$w, 1 / s$draw$pik)
+  expect_identical(s$draw$w, 1 / s$draw$pik)
   c1 <- ppssmp(fr$calls, 10, "cube", x = fr[, "calls", drop = FALSE],
                seed = 3)
   expect_identical(nrow(c1$draw), 10L)

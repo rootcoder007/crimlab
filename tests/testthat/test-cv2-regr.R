@@ -51,7 +51,7 @@ test_that("mlvlgt's step and covariance guards", {
   s <- .mlvstp(A, c(1, 1))
   # the diagonal is inflated by 1e-3, 1e-2, ..., 10 times itself: at 10
   # the matrix diag(11, 9) is the first positive definite one
-  expect_equal(s, c(1 / 11, 1 / 9))
+  expect_identical(s, c(1 / 11, 1 / 9))
   v <- .mlvvc(diag(2))
   expect_true(all(is.na(v)))
   expect_identical(dim(v), c(2L, 2L))
@@ -90,7 +90,7 @@ test_that("nstlgt checks its arguments and prints its notes", {
   r <- nstlgt(y, x, nest = nst, ref = "PDO")
   # ref as a position among the sorted categories AK, B, C, PDO
   r4 <- nstlgt(y, x, nest = nst, ref = 4)
-  expect_equal(r4$loglik, r$loglik)
+  expect_identical(r4$loglik, r$loglik)
   expect_false(all(r$lambda$rum))
   out <- capture.output(print(r))
   expect_true(any(grepl("^note: lambda above 1 is not consistent", out)))

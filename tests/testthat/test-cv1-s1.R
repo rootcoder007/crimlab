@@ -15,7 +15,7 @@ test_that("mcnnm() refuses small or empty panels, takes logical trt", {
                "`unit` and `time` must not be missing", fixed = TRUE)
   set.seed(1)
   y <- rnorm(16)
-  expect_equal(mcnnm(y, p$unit, p$time, tr, lam = 0.1),
+  expect_identical(mcnnm(y, p$unit, p$time, tr, lam = 0.1),
                mcnnm(y, p$unit, p$time, tr + 0, lam = 0.1))
 })
 
@@ -28,7 +28,7 @@ test_that("jdgdm() takes imp, rmax and decision makers", {
   rel <- runif(n) < jh
   y <- ifelse(rel, rbinom(n, 1, x), NA)
   r0 <- jdgdm(y, rel, x, jh, cells = 10, bins = 5)
-  expect_equal(jdgdm(y, rel, x, jh, imp = x, cells = 10, bins = 5), r0)
+  expect_identical(jdgdm(y, rel, x, jh, imp = x, cells = 10, bins = 5), r0)
   expect_error(jdgdm(y, rel, x, jh, cells = 10, bins = 5, rmax = c(1, 1)),
                "`rmax` must give one rate per bin", fixed = TRUE)
   r2 <- jdgdm(y, rel, x, jh, cells = 10, bins = 2, rmax = c(0.5, 0.6))
@@ -69,7 +69,7 @@ test_that("the helpers of esta.R reach their rarer branches", {
   mu <- rep(mean(y), 30)
   # curvature not negative: a unit step in the direction of the gradient
   expect_gte(.esnbg(-6, y, mu)[[2L]], 0)
-  expect_equal(.esnbt(-6, y, mu), -5)
+  expect_identical(.esnbt(-6, y, mu), -5)
   # a Newton step of about -315 from t = 8 overshoots and is halved
   g <- .esnbg(8, y, mu)
   st <- .esnbt(8, y, mu) - 8

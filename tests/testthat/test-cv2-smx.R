@@ -27,7 +27,7 @@ test_that("smxtnl takes an explicit omega", {
   a <- smxtnl(dtn(), X = X1, ntun = 1, omega = 0)
   b <- smxtnl(dtn(), X = X1, ntun = 1)
   # omega = NULL means omega = 0
-  expect_equal(a$stress, b$stress)
+  expect_identical(a$stress, b$stress)
 })
 
 test_that("smxtun plots the iteration surface", {
@@ -54,7 +54,7 @@ test_that("smxcmp prints and plots its box plots; omega passes through", {
   expect_true(k$par)
   r2 <- smxcmp(D, nstart = 3, smooth = 3, methods = c("smooth", "smacof"),
                omega = 0)
-  expect_equal(r2$min, r$min)
+  expect_identical(r2$min, r$min)
 })
 
 test_that("smxsim plots one panel per method; omega passes through", {
@@ -66,7 +66,7 @@ test_that("smxsim plots one panel per method; omega passes through", {
   expect_identical(k$value, s)
   s2 <- smxsim(n = 6, p = c(1, 2), nstart = 3, smooth = 3,
                methods = c("smooth", "smacof"), omega = 0)
-  expect_equal(s2$cells, s$cells)
+  expect_identical(s2$cells, s$cells)
 })
 
 test_that("smxloc prints the minima and plots hist, minima and config", {

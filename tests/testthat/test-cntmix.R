@@ -288,7 +288,7 @@ test_that("the variance parameters: errors, intervals and boundary tests", {
   # the profile interval where the Hessian is used for the Wald one: the
   # same region by the likelihood ratio, near glmmTMB's profile limits
   expect_gt(fp$lr0$stat, qchisq(0.95, 1))
-  expect_equal(fp$lr0$p, 0.5 * pchisq(fp$lr0$stat, 1, lower.tail = FALSE))
+  expect_identical(fp$lr0$p, 0.5 * pchisq(fp$lr0$stat, 1, lower.tail = FALSE))
   # sigma near 0: the boundary inside the region, a profile interval from 0
   set.seed(5)
   y3 <- rpois(480, exp(-1 + 0.4 * d + rnorm(12, 0, 0.05)[g]))

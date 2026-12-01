@@ -43,13 +43,13 @@ test_that("phcorr reads images by path and plots the surface", {
   fb <- pngf(b)
   on.exit(unlink(c(fa, fb)), add = TRUE)
   p <- phcorr(fa, fb)
-  expect_equal(p, phcorr(a / 255, b / 255))
+  expect_identical(p, phcorr(a / 255, b / 255))
   k <- keeps(plot(p))
   expect_false(k$visible)
   expect_identical(k$value, p)
   expect_error(phcorr(a, replace(a, 1, NA)), "`b` must hold finite values")
   # a reader's result is taken for its image
-  expect_equal(phcorr(pnmrd(fa), pngrd(fb)), p)
+  expect_identical(phcorr(pnmrd(fa), pngrd(fb)), p)
 })
 
 test_that("phcorr plots a one-row surface", {
