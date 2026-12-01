@@ -63,9 +63,9 @@
 #' is the intercept's when the zeros are where the column is 0); and an
 #' estimate whose variance from the Hessian is not a positive number.
 #'
-#' `exp(beta)` is a ratio of rates with the other terms and the cluster held
-#' fixed, and the negative binomial variance exceeds the Poisson one:
-#' `proof("cntmix")`.
+#' `proof("cntmix")` checks that `exp(beta)` is a ratio of rates with the
+#' other terms and the cluster held fixed, and that the negative binomial
+#' variance exceeds the Poisson one.
 #'
 #' @section Setting and notation:
 #' Clusters \eqn{j = 1, \dots, J}{j = 1, ..., J} (`grp`), rows \eqn{i}{i}
@@ -76,8 +76,8 @@
 #' binomial size (NB2: variance \eqn{\mu + \mu^2 / \theta}{mu + mu^2 /
 #' theta}, \eqn{\alpha = 1 / \theta}{alpha = 1 / theta} in the other
 #' parameterisation). The optimisation is over \eqn{(\beta, \log\sigma,
-#' \log\theta)}{(beta, log sigma, log theta)}; standard errors of
-#' \eqn{\sigma}{sigma} and \eqn{\theta}{theta} are on the log scale.
+#' \log\theta)}{(beta, log sigma, log theta)}; \eqn{\sigma}{sigma} and
+#' \eqn{\theta}{theta} are reported without standard errors.
 #' \eqn{z}{z} is \eqn{z_{(1 + \mathrm{level})/2}}{z_((1 + level)/2)}.
 #'
 #' @section Assumptions:
@@ -86,8 +86,9 @@
 #' coefficients are conditional (cluster-specific) effects, not
 #' population-averaged ones. The Laplace approximation is accurate when
 #' clusters carry enough counts; with small counts per cluster it can bias
-#' \eqn{\sigma}{sigma} downwards. Wald intervals for \eqn{\sigma}{sigma}
-#' near 0 are poor (the boundary).
+#' \eqn{\sigma}{sigma} downwards. A \eqn{\sigma}{sigma} near 0 lies at
+#' the boundary of its range, where a Wald interval would be poor; none
+#' is given.
 #'
 #' @param y The counts: whole numbers from 0.
 #' @param x The covariates: a data frame (factors and text enter as
@@ -95,11 +96,11 @@
 #'   per count; an intercept is added.
 #' @param grp The cluster of each count: labels, at least two clusters, one
 #'   of them with two rows or more.
-#' @param fam `"nb"` or `"poisson"`.
-#' @param w `NULL` or a weight from 0 for each count.
-#' @param expo `NULL` or the exposure of each count (population,
-#'   person-days): positive finite numbers, one per count; its logarithm is
-#'   the offset.
+#' @param fam `"nb"` (the default) or `"poisson"`.
+#' @param w `NULL` (weight 1) or a weight from 0 for each count.
+#' @param expo `NULL` (every exposure 1, no offset) or the exposure of
+#'   each count (population, person-days): positive finite numbers, one
+#'   per count; its logarithm is the offset.
 #' @inheritParams cntreg
 #' @return An object of class `cntmix`, a list: `coef`, a data frame
 #'   (`term`, `est`, `se`, `z`, `p`, `irr`, `lo`, `hi`; `NA` for a term

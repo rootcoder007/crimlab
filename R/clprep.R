@@ -6,9 +6,9 @@
 #' `generic(clprep(data, preset))` gives the published analysis while the
 #' same generic runs on anyone's data given as plain vectors. A preset
 #' describes a layout and ships no data: the user supplies the table. The
-#' columns a preset reads, as `clprep()` lists them, are the layout a table
-#' needs (what a zero-row template would hold); [prechk()] checks a table
-#' against them.
+#' columns a preset reads (directly, in a filter or in a recipe) are the
+#' layout a table needs (what a zero-row template would hold); [prechk()]
+#' checks a table against them.
 #'
 #' The presets are rows of `presets.tsv` (in the installed package's `presets`
 #' folder), one per preset and argument: `preset`, `generic`, `arg`, `column`
@@ -67,8 +67,9 @@
 #' Every other recode copies, relabels or counts.
 #'
 #' Rows with a missing value in any column the preset reads are dropped,
-#' as the source analyses drop them; their number is the attribute
-#' `drop`.
+#' as the source analyses drop them, and so are the rows a `filter` leaves
+#' out and those a mapping sends to `NA`. Their number is the attribute
+#' `drop`; rows a recipe removes are not counted in it.
 #'
 #' Outside R, `clab_jrun()` (the command line, Python and the bindings)
 #' gives the same result: `args`, the generic's arguments, beside `preset`,

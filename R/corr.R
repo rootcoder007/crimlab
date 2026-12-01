@@ -5,8 +5,8 @@
 #' career the crime rate is `lam / (1 + lam q s)`: the share of offending
 #' prevented, `lam q s / (1 + lam q s)`, never reaches 1, longer or surer
 #' sentences lower the rate, and one more year of sentence prevents
-#' `lam^2 q / ((1 + lam q s) (1` `+ lam q (s + 1)))` crimes a year, less for
-#' each year added. A sentence uniform across offenders prevents a larger
+#' `lam^2 q / ((1 + lam q s) (1 + lam q (s + 1)))` crimes a year, less
+#' for each year added. A sentence uniform across offenders prevents a larger
 #' share of the offending of those with the higher rate. The model holds
 #' the rate fixed over the career and replaces nobody; see [incapr()] for
 #' both. See `proof("incap")`.
@@ -46,14 +46,15 @@
 #'   named (unnamed, by position: only names protect against a mismatch).
 #' @param s Sentence lengths in years: non-negative numbers, recycled; one
 #'   per group, in the forms of `lam`, matched by name.
-#' @param share `NULL`, or one non-negative population share per group,
-#'   summing to 1, in the forms of `lam`, matched by name.
+#' @param share `NULL` (no `all` row), or one non-negative population
+#'   share per group, summing to 1, in the forms of `lam`, matched by
+#'   name.
 #' @return A data frame with one row per group: `group`, `lam`, `q`, `s`,
 #'   `rate` (the long-run crime rate), `prev` (the share prevented) and
 #'   `marg` (the crimes a year one more year of sentence prevents). With
 #'   `share`, a last row `all` holds the weighted free rate in `lam`, the
 #'   weighted rate in `rate` and the share of all offending prevented in
-#'   `prev`.
+#'   `prev` (`q`, `s` and `marg` are `NA` there).
 #' @references Avi-Itzhak, B. and Shinnar, R. (1973). Quantitative models in
 #'   crime control. *Journal of Criminal Justice*, 1(3), 185-217.
 #'   \doi{10.1016/0047-2352(73)90061-5}

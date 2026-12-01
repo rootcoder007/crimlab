@@ -76,8 +76,9 @@
 #' @param nsim The number of relabellings: a whole number from 0. Default `99`.
 #' @inheritParams nnidx
 #' @return A list of class `crossk`: `k`, a data frame of `r`, `k`, `l` and
-#'   `theo` (`pi r^2`); `seg`, `NULL` or a named vector of `t`, `p` (`NaN`
-#'   without relabellings) and `nsim`; `i` and `j`, the types' labels.
+#'   `theo` (`pi r^2`); `seg`, `NULL` without `sigma`, or a named vector
+#'   of `t`, `p` (`NaN` without relabellings) and `nsim`; `i` and `j`,
+#'   the types' labels.
 #' @references Ripley, B. D. (1977). Modelling spatial patterns. *Journal of
 #'   the Royal Statistical Society, Series B*, 39(2), 172-192.
 #'   \doi{10.1111/j.2517-6161.1977.tb01615.x}
@@ -312,8 +313,8 @@ morsta <- function(counts, crit = 0.05) {
 #' @param x The counts: a matrix or data frame of numbers from 0, units by
 #'   groups (named columns), every group with a positive total.
 #' @param delta Atkinson's shape, above 0 and below 1. Default `0.5`.
-#' @param w `NULL`, or weights between the units (as [gmoran()] takes
-#'   them), with a positive total.
+#' @param w `NULL` (no adjusted index: `dm` is `NULL`), or weights between
+#'   the units (as [gmoran()] takes them), with a positive total.
 #' @return A list of class `dissix`: `d`, the matrix of `D`; `grp`, a data
 #'   frame of `group`, `is`, `h`, `atk` and `gini`; `dm`, `NULL` or the
 #'   matrix of Morrill's `D`; and `delta`.

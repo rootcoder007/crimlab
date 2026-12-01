@@ -39,8 +39,17 @@
 #'
 #' \strong{Conventions.} The sign of each axis is arbitrary. Rows
 #' and columns with equal profiles get equal coordinates (distributional
-#' equivalence). A row or column of zeros is refused. Supplementary
+#' equivalence). A row or column of zeros is refused, and so is a table
+#' of fewer than two rows or columns or one whose rows and columns are
+#' exactly independent (no dimension). Supplementary
 #' points, multiple and joint correspondence analysis are not done.
+#'
+#' \strong{Algorithm.} One singular value decomposition of the matrix
+#' above.
+#'
+#' \strong{Assumptions.} The map is descriptive and assumes no model; the
+#' chi-square statistic tests independence only for counts of
+#' independent units.
 #'
 #' Reproduces Borg and Groenen (2005) Tables 24.6 and 24.7 (crime rates of
 #' 10 U.S. states): singular values .195, .143, .123, .086, .014, .002.
@@ -227,8 +236,8 @@ webip <- function(X, D, mass = NULL, maxit = 1000, tol = 1e-10) {
 #' @param P A numeric matrix of preferences, objects by individuals.
 #' @param ndim The dimensions. Default `2`.
 #' @param ctr `TRUE` to centre each individual's preferences. Default `FALSE`.
-#' @param xs `NULL`, or a given object configuration (objects by
-#'   dimensions).
+#' @param xs `NULL` (internal analysis: the configuration is fitted), or
+#'   a given object configuration (objects by dimensions).
 #' @param unit `TRUE` for unit-length individual vectors (eq. 16.2).
 #'   Default `FALSE`.
 #' @param maxit,tol With `unit = TRUE`, the step limit and the relative
