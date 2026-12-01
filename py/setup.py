@@ -71,14 +71,27 @@ class Build(build_ext):
 
     def build_extensions(self):
         msvc = self.compiler.compiler_type == "msvc"
-        # -ffp-contract=off: no fused multiply-add (g++ and clang contract a
-        # product and a sum otherwise), so every processor rounds as x86-64
+        # no -ffp-contract: the kernels give the same results within the
+        # bounds of cli/tol.tsv whether or not a compiler fuses a product
+        # and a sum, as the R package does without the flag
         flags = (["/std:c++17", "/EHsc", "/bigobj", "/W3"] if msvc
-                 else ["-std=c++17", "-ffp-contract=off", "-Wall", "-Wextra", "-g0"])
+                 else ["-std=c++17", "-Wall", "-Wextra", "-g0"])
         if os.environ.get("CLAB_WERROR") == "1":
             flags.append("/WX" if msvc else "-Werror")
         for e in self.extensions:
             e.extra_compile_args = flags
+        if sys.platform == "darwin" and not msvc:
+            # Apple clang 17.0.0 (Xcode 16.4) crashes ("Segmentation fault:
+            # 11") compiling dtr.cpp for x86_64 at Python's -O3: that file
+            # alone at -O2 (a later -O wins), as the R package compiles it
+            one = self.compiler._compile
+
+            def comp(obj, src, ext, cc_args, extra_postargs, pp_opts):
+                if os.path.basename(src) == "dtr.cpp":
+                    extra_postargs = list(extra_postargs) + ["-O2"]
+                one(obj, src, ext, cc_args, extra_postargs, pp_opts)
+
+            self.compiler._compile = comp
         super().build_extensions()
 
 
