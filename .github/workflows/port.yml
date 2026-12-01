@@ -60,7 +60,8 @@ jobs:
 
   emu:
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    # under emulation ppc64le took 114 minutes, aarch64 101
+    timeout-minutes: 180
     strategy:
       fail-fast: false
       matrix:
