@@ -573,9 +573,8 @@ print.svyglr <- function(x, ...) {
   }
   mu <- ft[["mu"]]
   if (fam == "binomial" && any(mu < 1e-6 | mu > 1 - 1e-6)) {
-    .ckstop(fn, "fitted probabilities reached 0 or 1 after %d %s",
-            ft[["iter"]],
-            "iterations: a predictor separates the outcomes")
+    .ckstop(fn, "fitted probabilities reached 0 or 1: %s",
+            "a predictor separates the outcomes")
   }
   if (is.null(ft[["Ai"]])) {
     .ckstop(fn, "the columns of `x` are linearly dependent %s",

@@ -1161,8 +1161,7 @@ bool svyglr(Ctx &c, Val &out) {
     bool edge = false;
     for (double v : ft.mu) edge = edge || v < 1e-6 || v > 1 - 1e-6;
     if (fam == 1 && edge) {
-      return ckstop(c, "fitted probabilities reached 0 or 1 after %d iterations: a predictor separates the outcomes",
-                    ft.it);
+      return ckstop(c, "fitted probabilities reached 0 or 1: a predictor separates the outcomes");
     }
     if (!ft.hasAi) {
       return ckstop(c, "the columns of `x` are linearly dependent (with the intercept, given the weights)");
