@@ -707,3 +707,36 @@ test_that("radii far below or above the window end at once", {
   e <- ripenv(x, y, win = w, r = c(5e-324, 1e9), nsim = 9, seed = 1)
   expect_identical(nrow(e$env), 2L)
 })
+
+test_that("nnidx() gives Dixon's worked examples of Donnelly's correction", {
+  # Dixon (2013, p. 5): 630 trees in a 200 m by 50 m plot, edge-corrected
+  # expectation 2.034 m with standard error 0.044 m, z = -0.973 for a mean
+  # of 1.99 m; 91 cypress trees: 5.55 m and 0.33 m, z = -1.41 for 5.08 m,
+  # uncorrected 5.24 m and 0.29 m. The moments depend on n, the area and
+  # the perimeter only, so a grid of as many points stands in for the trees
+  w <- c(0, 200, 0, 50)
+  one <- function(nx, ny) {
+    g <- expand.grid(x = (seq_len(nx) - 0.5) * 200 / nx,
+                     y = (seq_len(ny) - 0.5) * 50 / ny)
+    r <- nnidx(g$x, g$y, win = w)
+    m <- r$order$mean[1]
+    list(ed = r$ce[["donnelly"]], sed = (m - r$ce[["donnelly"]]) / r$ce[["zc"]],
+         e = r$order$exp[1], se = (m - r$order$exp[1]) / r$ce[["z"]])
+  }
+  a <- one(63, 10)
+  expect_identical(round(a$ed, 3), 2.034)
+  expect_identical(round(a$sed, 3), 0.044)
+  # the mean printed as 1.99 m: z = -0.973 lies within its rounding
+  expect_lt((1.985 - a$ed) / a$sed, -0.973)
+  expect_gt((1.995 - a$ed) / a$sed, -0.973)
+  b <- one(13, 7)
+  expect_identical(round(b$ed, 2), 5.55)
+  expect_identical(round(b$sed, 2), 0.33)
+  expect_identical(round(b$e, 2), 5.24)
+  expect_identical(round(b$se, 2), 0.29)
+  expect_lt((5.075 - b$ed) / b$sed, -1.41)
+  expect_gt((5.085 - b$ed) / b$sed, -1.41)
+  # Donnelly's variance (Dixon 2006, eq. 7) in closed form
+  expect_equal(b$sed^2, 0.0703 * 1e4 / 91^2 + 0.037 * 500 * 100 / 91^2.5,
+               tolerance = 1e-12)
+})
