@@ -1135,7 +1135,8 @@ def kinidx(g1: Any, g2: Any, freq: Any, rel: Any = "parent", theta: float = 0) -
     return rec(_clab.kinidx(c[0], c[1], f, flat(rel), loci))
 
 
-def patidx(child: Any, father: Any, freq: Any, mother: Any = None, theta: float = 0) -> Record:
+def patidx(child: Any, father: Any, freq: Any, mother: Any = None, theta: float = 0,
+           mu: Any = None, mum: Any = 0, steps: Any = 0.9) -> Record:
     """Paternity index.
 
     The weight of the DNA evidence that an alleged father is the father of
@@ -1290,10 +1291,11 @@ def patidx(child: Any, father: Any, freq: Any, mother: Any = None, theta: float 
     >>> [round(x, 4) for x in r["locus"]["idx"]]
     [2.5]
     """
-    if theta != 0:
+    if theta != 0 or mu is not None or mum != 0 or steps != 0.9:
         from ._util import jcall
 
-        return jcall("patidx", child=child, father=father, freq=freq, mother=mother, theta=theta)
+        return jcall("patidx", child=child, father=father, freq=freq, mother=mother, theta=theta,
+                     mu=mu, mum=mum, steps=steps)
     if mother is None:
         # kinidx(child, father, freq, "parent"): its messages name g1, g2
         a, l1 = table("patidx", "g1", child)
