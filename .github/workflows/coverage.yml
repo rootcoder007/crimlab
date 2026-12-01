@@ -50,6 +50,9 @@ jobs:
       - name: Coverage
         shell: Rscript {0}
         run: |
+          # covr cuts the failed tests' report to warning.length (1000 bytes
+          # by default, the last failure only): the longest R allows
+          options(warning.length = 8170L)
           cov <- covr::package_coverage(quiet = FALSE)
           print(cov)
           covr::to_cobertura(cov, filename = "cobertura.xml")
