@@ -249,26 +249,48 @@ test_that("abcbf() and optbs() survive a collection at every allocation", {
   expect_identical(got, want)
 })
 
-test_that("a jump out of an R callback leaves the kernel cleanly", {
-  # a restart jumps over the kernel's frames as an interrupt does
+test_that("a condition in an R callback comes back after the kernel", {
+  # a restart outside the call cannot be reached from the user's function:
+  # R's error naming it comes back instead, and nothing jumps over the core
   rn <- function(n) rnorm(n)
   jmp <- function(n) invokeRestart("out", "jumped")
   for (k in 1:3) {
-    r <- withRestarts(abcbf(0.8, jmp, rn, n = 100, seed = 1),
-                      out = function(v) v)
-    expect_identical(r, "jumped")
+    expect_error(withRestarts(abcbf(0.8, jmp, rn, n = 100, seed = 1),
+                              out = function(v) v), "out")
   }
   d <- data.frame(y = c(1, 3, 2, 5, 4, 6), x = 1:6)
-  r <- withRestarts(
+  expect_error(withRestarts(
     optbs(function(d) invokeRestart("out", "jumped"), function(m, d) 1, d,
           nboot = 3, seed = 1),
     out = function(v) v
-  )
-  expect_identical(r, "jumped")
+  ), "out")
+  # an error keeps its classes
+  cls <- function(n) stop(structure(class = c("simerr", "error", "condition"),
+                                    list(message = "classed", call = NULL)))
+  e <- tryCatch(abcbf(0.8, cls, rn, n = 100, seed = 1), error = function(e) e)
+  expect_s3_class(e, "simerr")
+  expect_identical(conditionMessage(e), "classed")
+  # an interrupt signalled in the user's function is R's interrupt here
+  intr <- function(n) {
+    signalCondition(structure(class = c("interrupt", "condition"), list()))
+    rnorm(n)
+  }
+  r <- tryCatch(abcbf(0.8, intr, rn, n = 100, seed = 1),
+                interrupt = function(e) "interrupted")
+  expect_identical(r, "interrupted")
   # and the session goes on: a fit afterwards is the fit before
   s0 <- function(n) rnorm(n, 1)
   expect_identical(abcbf(0.8, s0, rn, n = 50, q = 0.5, seed = 2),
                    abcbf(0.8, s0, rn, n = 50, q = 0.5, seed = 2))
+  # under gctorture(): the error, then the same fit
+  bad <- function(n) stop("the simulator broke")
+  want <- abcbf(0.8, s0, rn, n = 20, q = 0.5, seed = 3)
+  gctorture(TRUE)
+  e <- tryCatch(abcbf(0.8, bad, rn, n = 20, seed = 1), error = function(e) e)
+  got <- abcbf(0.8, s0, rn, n = 20, q = 0.5, seed = 3)
+  gctorture(FALSE)
+  expect_identical(conditionMessage(e), "the simulator broke")
+  expect_identical(got, want)
 })
 
 test_that("a callback answer of the wrong type or length is refused", {

@@ -30,3 +30,12 @@
   s <- .cbrs()
   if (is.null(s)) sample.int(2147483647L, 1L) else s
 }
+
+#' One call of a user's function from the core: `f(...)`, or the condition
+#' object of an error or an interrupt in it, returned as a value. The core
+#' evaluates this inside `R_ToplevelExec()`, so no R jump crosses its C++
+#' frames; it raises the condition again once the kernel has returned.
+#' @noRd
+.cbkev <- function(f, ...) {
+  tryCatch(f(...), error = function(e) e, interrupt = function(e) e)
+}

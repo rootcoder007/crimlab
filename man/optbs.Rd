@@ -117,6 +117,11 @@ draw from between the resamples: the draws R's own \code{sample.int()} made.
 the default generator, seeded from the session's stream.) The means
 and standard deviations are computed in the core.
 
+The user's functions run apart from the calling code: a restart or a
+calling handler established outside the call cannot be reached from
+inside them; an error or an interrupt in them is passed on unchanged
+once the core has stopped.
+
 Outside R (the command line, Python, Go, Rust, Java, JavaScript) the
 same core runs, with \code{fit} and \code{perf} functions of that language,
 given the resampled rows; or, on the command line, the built-in

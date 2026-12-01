@@ -3,11 +3,12 @@
 // The R entry points of the kernels of cbk.h (cxsim(), abcbf(), optbs())
 // and of the draws of svk::rng that the tests compare with R's. Here R's
 // evaluator is called back: the R functions of abcbf() and optbs() are
-// evaluated inside R_UnwindProtect(), so that an error or an interrupt in
-// them jumps back here first; the jump becomes a C++ exception that
-// unwinds the kernel's frames, and the entry point then continues it
-// with R_ContinueUnwind() once no C++ object is alive, so the caller sees
-// the R error itself. The kernels draw from the session's own stream when
+// evaluated as .cbkev(f, ...) of R/cbk.R inside R_ToplevelExec(), so no
+// R jump ever crosses a C++ frame: an error or an interrupt in them comes
+// back as a condition object, which stops the kernel through its own
+// failure path and is raised again in R once the kernel has returned and
+// no C++ object is alive (a plain longjmp over C++ frames killed the
+// process on Windows). The kernels draw from the session's own stream when
 // R's generator is of its default kinds: the state of .Random.seed is
 // read into svk::rng (the same generator), and written back before each
 // call of an R function and read again after it, so the draws are those
@@ -16,7 +17,6 @@
 #include <R.h>
 #include <Rinternals.h>
 
-#include <csetjmp>
 #include <cstdint>
 #include <cstring>
 #include <string>
@@ -26,18 +26,37 @@
 
 namespace bcbk {
 
-struct Jmp {};
+// box, owned by guard(): list(value, held condition, the namespace). Once a
+// condition is held, no further R code is run.
+bool held(SEXP box) { return VECTOR_ELT(box, 1) != R_NilValue; }
 
-SEXP doev(void *d) { return Rf_eval(static_cast<SEXP>(d), R_GlobalEnv); }
-void undo(void *jb, Rboolean jump) {
-  if (jump) std::longjmp(*static_cast<std::jmp_buf *>(jb), 1);
+struct Cl {
+  SEXP call, box;
+};
+void ev1(void *d) {
+  const Cl *c = static_cast<const Cl *>(d);
+  SET_VECTOR_ELT(c->box, 0, Rf_eval(c->call, VECTOR_ELT(c->box, 2)));
 }
-// call evaluated; Jmp thrown when R jumps out of it
-SEXP reval(SEXP call, SEXP cont) {
-  std::jmp_buf jb;
-  if (setjmp(jb)) throw Jmp{};
-  return R_UnwindProtect(doev, call, undo, &jb, cont);
+// call, built as .cbkev(f, ...), evaluated with no jump out of it: its
+// value (kept in box), or R_NilValue with the condition held in box.
+// R_ToplevelExec() returning FALSE (something escaped .cbkev) is held as
+// an interrupt.
+SEXP reval(SEXP call, SEXP box) {
+  if (held(box)) return R_NilValue;
+  Cl c{call, box};
+  SET_VECTOR_ELT(box, 0, R_NilValue);
+  if (!R_ToplevelExec(ev1, &c)) {
+    SET_VECTOR_ELT(box, 1, Rf_ScalarLogical(TRUE));
+    return R_NilValue;
+  }
+  SEXP v = VECTOR_ELT(box, 0);
+  if (Rf_inherits(v, "condition")) {
+    SET_VECTOR_ELT(box, 1, v);
+    return R_NilValue;
+  }
+  return v;
 }
+SEXP evf(SEXP) { return Rf_install(".cbkev"); }
 
 // An R answer of the wrappers in R/: numbers, or one string (the failure)
 int rget(SEXP v, std::vector<double> &x, std::string &err) {
@@ -90,7 +109,7 @@ void seedof(svk::rng &g, SEXP s) { cbk::seed(g, Rf_asReal(s)); }
 // kinds (then the kernel draws from that seed and R's stream is not
 // touched).
 struct Rs {
-  SEXP rsf, cont;
+  SEXP rsf, box;
   int kind = 0;
   bool on = false;
   void init(svk::rng &g, SEXP st) {
@@ -112,32 +131,48 @@ struct Rs {
     INTEGER(st)[0] = kind;
     INTEGER(st)[1] = g.mti;
     for (int j = 0; j < 624; ++j) INTEGER(st)[j + 2] = static_cast<int>(g.mt[j]);
-    SEXP call = PROTECT(Rf_lang2(rsf, st));
-    reval(call, cont);
+    SEXP call = PROTECT(Rf_lang3(evf(box), rsf, st));
+    reval(call, box);
     UNPROTECT(2);
   }
   void take(svk::rng &g) {
     if (!on) return;
-    SEXP call = PROTECT(Rf_lang1(rsf));
-    SEXP st = PROTECT(reval(call, cont));
+    SEXP call = PROTECT(Rf_lang2(evf(box), rsf));
+    SEXP st = PROTECT(reval(call, box));
     if (TYPEOF(st) == INTSXP && XLENGTH(st) == 626) load(g, st);
     UNPROTECT(2);
   }
 };
 
-// a kernel run with R's jumps carried over its frames (see above)
+// the user's function: 1 when it failed (err) or a condition is held
+int rcall(SEXP call, SEXP box, std::vector<double> &x, std::string &err) {
+  SEXP v = PROTECT(reval(call, box));
+  const int rc = held(box) ? 1 : rget(v, x, err);
+  UNPROTECT(1);
+  return rc;
+}
+
+// a kernel run (see above): f(box) has returned, so its C++ objects are
+// gone, before a held condition is raised again: an error as itself
+// (message and classes kept), an interrupt as R's interrupt
 template <class F>
 SEXP guard(F f) {
-  SEXP cont = PROTECT(R_MakeUnwindCont());
-  SEXP out = R_NilValue;
-  bool jumped = false;
-  try {
-    out = f(cont);
-  } catch (const Jmp &) {
-    jumped = true;
-  }
-  if (jumped) R_ContinueUnwind(cont);
+  SEXP box = PROTECT(Rf_allocVector(VECSXP, 3));
+  // the package's namespace, where .cbkev is found (no kernel alive yet)
+  SET_VECTOR_ELT(box, 2, R_FindNamespace(PROTECT(Rf_mkString("crimlab"))));
   UNPROTECT(1);
+  SEXP out = PROTECT(f(box));
+  SEXP c = VECTOR_ELT(box, 1);
+  if (c != R_NilValue) {
+    if (TYPEOF(c) == LGLSXP || !Rf_inherits(c, "error")) {
+      UNPROTECT(2);
+      Rf_onintr();  // returns only while R holds interrupts back
+      return R_NilValue;
+    }
+    SEXP call = PROTECT(Rf_lang2(Rf_install("stop"), c));
+    Rf_eval(call, R_BaseEnv);
+  }
+  UNPROTECT(2);
   return out;
 }
 
@@ -199,10 +234,10 @@ extern "C" SEXP C_clab_r_cxdraw(SEXP st, SEXP n, SEXP beta, SEXP ncl, SEXP sdcl,
 // abcbf(): simf(h, m) gives the m x k summaries row by row (or the
 // message of a failure), distf(x, m) the distances (NULL: Euclidean)
 extern "C" SEXP C_clab_r_abcbf(SEXP obs, SEXP n, SEXP pr0, SEXP tol, SEXP q, SEXP st, SEXP simf, SEXP distf, SEXP rsf) {
-  return guard([&](SEXP cont) -> SEXP {
+  return guard([&](SEXP box) -> SEXP {
     std::vector<double> o(REAL(obs), REAL(obs) + XLENGTH(obs));
     svk::rng g(1);
-    Rs rs{rsf, cont};
+    Rs rs{rsf, box};
     rs.init(g, st);
     cbk::Sim sim = [&](int h, int m, std::vector<double> &x, std::string &err) {
       rs.give(g);
@@ -210,10 +245,9 @@ extern "C" SEXP C_clab_r_abcbf(SEXP obs, SEXP n, SEXP pr0, SEXP tol, SEXP q, SEX
       // collection between the two would free the first
       SEXP hv = PROTECT(Rf_ScalarInteger(h));
       SEXP mv = PROTECT(Rf_ScalarInteger(m));
-      SEXP call = PROTECT(Rf_lang3(simf, hv, mv));
-      SEXP v = PROTECT(reval(call, cont));
-      const int rc = rget(v, x, err);
-      UNPROTECT(4);
+      SEXP call = PROTECT(Rf_lang4(evf(box), simf, hv, mv));
+      const int rc = rcall(call, box, x, err);
+      UNPROTECT(3);
       rs.take(g);
       return rc;
     };
@@ -221,10 +255,10 @@ extern "C" SEXP C_clab_r_abcbf(SEXP obs, SEXP n, SEXP pr0, SEXP tol, SEXP q, SEX
     if (!Rf_isNull(distf)) {
       dist = [&](const std::vector<double> &x, int m, std::vector<double> &d, std::string &err) {
         SEXP xv = PROTECT(dvec(x));
-        SEXP call = PROTECT(Rf_lang3(distf, xv, Rf_ScalarInteger(m)));
+        SEXP mv = PROTECT(Rf_ScalarInteger(m));
+        SEXP call = PROTECT(Rf_lang4(evf(box), distf, xv, mv));
         rs.give(g);
-        SEXP v = PROTECT(reval(call, cont));
-        const int rc = rget(v, d, err);
+        const int rc = rcall(call, box, d, err);
         UNPROTECT(3);
         rs.take(g);
         return rc;
@@ -250,28 +284,26 @@ extern "C" SEXP C_clab_r_abcbf(SEXP obs, SEXP n, SEXP pr0, SEXP tol, SEXP q, SEX
 // the message of a failure; perff(i) the measures of that model on the
 // rows i (NULL: the data)
 extern "C" SEXP C_clab_r_optbs(SEXP n, SEXP nb, SEXP st, SEXP fitf, SEXP perff, SEXP rsf) {
-  return guard([&](SEXP cont) -> SEXP {
+  return guard([&](SEXP box) -> SEXP {
     svk::rng g(1);
-    Rs rs{rsf, cont};
+    Rs rs{rsf, box};
     rs.init(g, st);
     cbk::Fit fit = [&](const std::vector<int> *r, std::string &err) {
       SEXP i = PROTECT(rows(r));
-      SEXP call = PROTECT(Rf_lang2(fitf, i));
+      SEXP call = PROTECT(Rf_lang3(evf(box), fitf, i));
       rs.give(g);
-      SEXP v = PROTECT(reval(call, cont));
       std::vector<double> x;
-      const int rc = rget(v, x, err);
-      UNPROTECT(3);
+      const int rc = rcall(call, box, x, err);
+      UNPROTECT(2);
       rs.take(g);
       return rc;
     };
     cbk::Perf perf = [&](const std::vector<int> *r, std::vector<double> &x, std::string &err) {
       SEXP i = PROTECT(rows(r));
-      SEXP call = PROTECT(Rf_lang2(perff, i));
+      SEXP call = PROTECT(Rf_lang3(evf(box), perff, i));
       rs.give(g);
-      SEXP v = PROTECT(reval(call, cont));
-      const int rc = rget(v, x, err);
-      UNPROTECT(3);
+      const int rc = rcall(call, box, x, err);
+      UNPROTECT(2);
       rs.take(g);
       return rc;
     };
