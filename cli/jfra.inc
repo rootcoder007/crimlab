@@ -493,7 +493,10 @@ bool lrverb(Ctx &c, Val &out) {
       const double br[] = {1.0 / 6, 6, 100, 6000, 1e6};
       for (double b : br) k += x >= b;
       k -= 1;
-      if (x < 1.0 / 6) {
+      // br[0], a double: the constant 1.0 / 6 is a long double where the
+      // arithmetic carries excess precision (x87), and 1/6 itself then fell
+      // below it
+      if (x < br[0]) {
         const double bn[] = {-1.0 / 100, -1.0 / 6000, -1e-6};
         int j = 0;
         for (double b : bn) j += -x >= b;
