@@ -204,12 +204,13 @@ int min(int p, double *u, fn f, void *ctx, int maxit, double gtol, double *fv, i
   return conv;
 }
 
-int spdinv(double *a, int p) {
+int spdinv(double *a, int p, double rtol) {
   // the Cholesky factor L (lower triangle)
   for (int j = 0; j < p; ++j) {
     double s = a[ix(j, j, p)];
+    const double d0 = s;
     for (int k = 0; k < j; ++k) s -= a[ix(j, k, p)] * a[ix(j, k, p)];
-    if (!(s > 0) || !std::isfinite(s)) return 1;
+    if (!(s > 0) || !(s > rtol * d0) || !std::isfinite(s)) return 1;
     a[ix(j, j, p)] = std::sqrt(s);
     for (int i = j + 1; i < p; ++i) {
       double r = a[ix(i, j, p)];
@@ -264,7 +265,12 @@ int hcov(int p, double *th, fn gr, void *ctx, double *cov, double *work) {
       cov[ix(j, i, p)] = s;
     }
   }
-  if (ok && spdinv(cov, p) == 0) return 0;
+  // the central differences carry a relative error near h^2 = 1e-10 (and
+  // eps / h from rounding): a pivot below 1e-8 of its diagonal is within
+  // that error of 0, so the information is not taken as positive definite
+  // (an exactly collinear column then gives the same answer whether or
+  // not a compiler fuses the products and sums above)
+  if (ok && spdinv(cov, p, 1e-8) == 0) return 0;
   for (std::size_t i = 0; i < static_cast<std::size_t>(p) * static_cast<std::size_t>(p); ++i) cov[i] = kutil::nan();
   return 1;
 }
