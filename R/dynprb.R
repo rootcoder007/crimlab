@@ -108,10 +108,12 @@
 #' @section Test of no heterogeneity:
 #' \eqn{H_0: \sigma = 0}{H0: sigma = 0} against \eqn{\sigma > 0}{sigma >
 #' 0} by the likelihood-ratio statistic `lr` \eqn{= 2 (\ell -
-#' \ell_0)}{= 2 (l - l0)} (taken as 0 if negative), \eqn{\ell_0}{l0}
-#' the pooled probit's. The null value is on the boundary of the
-#' parameter space, so the asymptotic reference distribution is the
-#' equal mixture of a point mass at 0 and a chi-square on 1 degree of
+#' \ell_0)}{= 2 (l - l0)}, \eqn{\ell_0}{l0} the pooled probit's, taken
+#' as 0 when at most \eqn{10^{-10} \max(1, |\ell_0|)}{1e-10 max(1, |l0|)}
+#' (negative, or a difference at the rounding of the two log-likelihoods).
+#' The null value is on the boundary of the parameter space, so the
+#' asymptotic reference distribution is the equal mixture of a point mass
+#' at 0 and a chi-square on 1 degree of
 #' freedom (Self and Liang 1987): `plr` is \eqn{\frac12 P(\chi^2_1 >
 #' lr)}{P(chisq_1 > lr) / 2}, and 1 when `lr` is 0. A lag coefficient
 #' that falls from the pooled probit (`pool`) to this fit is the part
@@ -695,7 +697,10 @@ print.dynprb <- function(x, ...) {
            rse = sqrt(sum(ap[["grad"]] * (rv %*% ap[["grad"]]))),
            lo = ap[["est"]] - z * ase, hi = ap[["est"]] + z * ase,
            pool = .dpape(a[["Z"]], p0[["b"]], 0)[["est"]])
-  lr <- max(2 * (f[["ll"]] - p0[["ll"]]), 0)
+  # a difference at the rounding of the log-likelihoods is no difference:
+  # with sigma at its boundary the two fits agree to their last digits
+  lr <- 2 * (f[["ll"]] - p0[["ll"]])
+  if (lr <= 1e-10 * max(1, abs(p0[["ll"]]))) lr <- 0
   st <- c(
     loglik = f[["ll"]], loglik0 = p0[["ll"]], lr = lr,
     plr = if (lr > 0) stats::pchisq(lr, 1, lower.tail = FALSE) / 2 else 1,
