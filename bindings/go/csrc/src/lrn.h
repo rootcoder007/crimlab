@@ -275,7 +275,8 @@ void svmrunk(const double *x, int n, int p, const int *sv, int ns, const double 
 
 // mlpfit(): one hidden layer of h logistic units; ent 1: logistic output
 // and entropy, 0: linear output and squares; w0 the starting weights
-// (h (p + 2) + 1 of them, in the order of 'nnet').
+// (h (p + 2) + 1 of them, in the order of 'nnet'); fin 0: the weights
+// where BFGS stops (those of 'nnet'), 1: Newton steps after it.
 struct MlpIn {
   const double *x;
   int n, p, h, ent;
@@ -283,11 +284,15 @@ struct MlpIn {
   double decay;
   int maxit;
   double abstol, reltol;
+  int fin;
 };
+// fin: the finish of the weights returned (1 Newton, 0 BFGS); note, when
+// the Newton finish was asked and not applied, why (a static text)
 struct MlpOut {
   std::vector<double> wts, fit;
   double value = 0.0;
-  int iter = 0, conv = 0;
+  int iter = 0, conv = 0, fin = 0;
+  const char *note = nullptr;
 };
 int mlpfit(const MlpIn &in, MlpOut &o);
 // The BFGS of R's optim() (vmmin), used by mlpfit() and dnnfit(): fg(b, g, ctx)
