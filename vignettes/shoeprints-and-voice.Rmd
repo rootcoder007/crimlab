@@ -64,7 +64,7 @@ s <- paste0(
   '<path d="M10 50L60 10L110 50" fill="none" stroke="#2f72b8"',
   ' stroke-width="3"/>',
   '<text x="60" y="56" text-anchor="middle" font-size="10">Rate</text>',
-  '</svg>')
+  "</svg>")
 b <- svgpng(s)
 attr(b, "size")
 f <- tempfile(fileext = ".png")

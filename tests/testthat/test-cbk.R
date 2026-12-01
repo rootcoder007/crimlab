@@ -265,8 +265,10 @@ test_that("a condition in an R callback comes back after the kernel", {
     out = function(v) v
   ), "out")
   # an error keeps its classes
-  cls <- function(n) stop(structure(class = c("simerr", "error", "condition"),
-                                    list(message = "classed", call = NULL)))
+  cls <- function(n) {
+    stop(structure(class = c("simerr", "error", "condition"),
+                   list(message = "classed", call = NULL)))
+  }
   e <- tryCatch(abcbf(0.8, cls, rn, n = 100, seed = 1), error = function(e) e)
   expect_s3_class(e, "simerr")
   expect_identical(conditionMessage(e), "classed")
