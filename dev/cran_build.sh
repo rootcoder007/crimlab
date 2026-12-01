@@ -24,7 +24,7 @@ open("README.md", "w", encoding="utf-8").write("\n".join(keep))
 PY
 python3 "$src/dev/cran_merge_vignettes.py"
 cd "$out"
-NOT_CRAN=true R CMD build "$pkg" > "$out/build_$pkg.log" 2>&1 || { tail -20 "$out/build_$pkg.log" >&2; exit 1; }
+NOT_CRAN=true CRIMLAB_PNGQ="$src/dev/pngq.py" R CMD build "$pkg" > "$out/build_$pkg.log" 2>&1 || { tail -20 "$out/build_$pkg.log" >&2; exit 1; }
 if tar tzf "$out"/${pkg}_*.tar.gz | grep -E '[.](o|so|dll|gcno|gcda|gcov)$|demo[.]svg$'; then
   echo "cran_build.sh: build artifacts or the demo in the tarball (above)" >&2
   exit 1
