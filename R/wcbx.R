@@ -19,7 +19,7 @@
 #' the `b0` not rejected at `1 - level`, by bisection with the same draws;
 #' with Rademacher weights the smallest attainable p-value is `2 / 2^G`, so
 #' with four clusters nothing is rejected at 5% and the interval is the
-#' whole line: the honest answer. In symbols, with \eqn{t} the observed
+#' whole line. In symbols, with \eqn{t} the observed
 #' CR1 statistic for \eqn{b_0}, \eqn{t^*_r} that of draw \eqn{r} of
 #' \eqn{R},
 #' \deqn{p = \frac{1}{R} \sum_r 1(|t^*_r| \ge |t|) \;
@@ -83,7 +83,9 @@
 #' @param ties `"count"` or `"strict"` (default `"count"`).
 #' @param stat `"t"` or `"est"`: the statistic permuted (default `"t"`).
 #' @param ntrt The clusters treated in each power draw (default 1).
-#' @param adopt The adoption periods drawn from, periods of `time`.
+#' @param adopt The adoption periods drawn from, periods of `time` after
+#'   the first; needed for `"power"` (default `NULL`, which suits the
+#'   others; they do not use it).
 #' @param eff `NULL` (0 to two standard deviations of `y` in five steps) or
 #'   the effects tried.
 #' @param alpha The level of the power test (default 0.05).
@@ -160,8 +162,8 @@ print.wcbx <- function(x, ...) {
 #' null draw `b`, `q_bj = max_{r >= j} |t*_b(r)|`; the adjusted p-value of
 #' the `j`-th is the share of draws with `q_bj >= |t_(j)|`, made monotone:
 #' `p~_(j) = max(p~_(j-1), p_(j))` (Westfall and Young 1993, algorithm
-#' 2.8). Draws with a missing or infinite statistic are left out. In
-#' LaTeX, with \eqn{B} draws:
+#' 2.8). Draws with a missing or infinite statistic are left out. With
+#' \eqn{B} draws:
 #' \deqn{q_{bj} = \max_{r \ge j} |t^*_{b(r)}|, \quad \tilde p_{(j)} =
 #'   \max_{l \le j} \frac{1}{B} \sum_b 1(q_{bl} \ge |t_{(l)}|).}{q_bj =
 #'   max_(r >= j) |t*_b(r)|, p~_(j) = max_(l <= j) #(q_bl >= |t_(l)|) /

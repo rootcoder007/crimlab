@@ -65,6 +65,9 @@
 #' \eqn{\hat\tau}{tau} or of `ate` is given.
 #'
 #' @inheritParams dmlx
+#' @param x The covariates: a numeric matrix, one row per observation;
+#'   may be `NULL` when `pred` is given (no learner then reads it). For
+#'   `print()`, a result of `ulcate()`.
 #' @param y The outcome: one finite number per row of `x`.
 #' @param d The treatment: 0 or 1, both present.
 #' @param fold The fold of each row, whole numbers from 1 to the number of
@@ -79,8 +82,8 @@
 #'   (default `"glm"`).
 #' @param clip The smallest size of `d - e`: one number above 0 and below
 #'   0.5 (default 0.01).
-#' @param pred `NULL` to learn `m` and `e`, or their predictions: a matrix
-#'   with one row per observation and two columns, `m` then `e`.
+#' @param pred `NULL` (default) to learn `m` and `e`, or their predictions: a
+#'   matrix with one row per observation and two columns, `m` then `e`.
 #' @param oof `FALSE` to fit `tau` on all the rows and predict the same
 #'   rows; `TRUE` to predict each fold's rows from `lrnt` fitted on the
 #'   other folds (see Details). Default `FALSE`.

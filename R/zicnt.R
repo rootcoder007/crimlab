@@ -118,7 +118,8 @@
 #'   intercept is always added.
 #' @param z `NULL` (an intercept only) or the covariates of the zero part,
 #'   as `x`.
-#' @param expo `NULL` or the exposure of each count (vehicle-kilometres,
+#' @param expo `NULL` (default; exposure 1, no offset) or the exposure of
+#'   each count (vehicle-kilometres,
 #'   years): positive numbers; its logarithm is the offset of the count
 #'   part.
 #' @param dist `"poisson"` or `"negbin"` (NB2). Default `"poisson"`.

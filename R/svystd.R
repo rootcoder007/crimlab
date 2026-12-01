@@ -141,21 +141,26 @@
 #'
 #' @param y The analysis variable: numbers, one per respondent (0 and 1
 #'   for a proportion; a count of events with `den`).
-#' @param w `NULL` or the sampling weights: finite numbers from 0.
+#' @param w `NULL` (default; every weight 1) or the sampling weights:
+#'   finite numbers from 0.
 #' @param strat The standardising variable (age band) of each respondent:
-#'   labels.
+#'   labels. It must be given: the default `NULL` is refused.
 #' @param grp `NULL` (one group, `"all"`) or the group of each
 #'   respondent: labels.
 #' @param std `NULL` (the shares of the weighted sample) or the standard
 #'   population: positive numbers named by the levels of `strat`, shares
 #'   or counts.
-#' @param strata `NULL` or the design stratum of each respondent: labels.
+#' @param strata `NULL` (default; one stratum) or the design stratum of
+#'   each respondent: labels.
 #' @param psu `NULL` (each respondent its own) or the first-stage unit of
 #'   each respondent: labels.
-#' @param fpc `NULL` or the number of first-stage units in the population
-#'   of each respondent's stratum.
-#' @param rep `NULL` or the replicate weights, as in [svyrep()].
-#' @param den `NULL` or the denominator variable of the rates (exposure,
+#' @param fpc `NULL` (default; no finite population correction, \eqn{f_h =
+#'   0}) or the number of first-stage units in the population of each
+#'   respondent's stratum.
+#' @param rep `NULL` (default; linearisation, or the jackknife built here
+#'   with `type = "jkn"`) or the replicate weights, as in [svyrep()].
+#' @param den `NULL` (default; 1 for every respondent: a mean or a
+#'   proportion) or the denominator variable of the rates (exposure,
 #'   persons).
 #' @param per The multiplier of the rates (1000 for rates per 1,000): one
 #'   positive number (default 1).
@@ -167,6 +172,8 @@
 #'   the variance by linearisation: `"fail"`, `"certainty"` (no variance
 #'   from it) or `"adjust"` (its total centred at the mean of all units'
 #'   totals), as in [svyglr()] (default `"fail"`).
+#' @param df `NULL` (default; the degrees of freedom stated under
+#'   Intervals and tests) or the degrees of freedom: one number from 1.
 #' @inheritParams svyrep
 #' @param narm `TRUE` to leave out the rows with a missing `y`, `den`,
 #'   `strat` or `grp` (default `FALSE`).
