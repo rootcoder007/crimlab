@@ -45,7 +45,7 @@ else is written outside the paths the user names.
 \seealso{
 Useful links:
 \itemize{
-  \item \url{http://crimlab.dev/}
+  \item \url{https://crimlab.dev/}
   \item \url{https://rootcoder007.github.io/crimlab/}
   \item \url{https://github.com/rootcoder007/crimlab}
   \item Report bugs at \url{https://github.com/rootcoder007/crimlab/issues}

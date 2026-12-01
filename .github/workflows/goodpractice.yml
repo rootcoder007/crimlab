@@ -57,6 +57,13 @@ jobs:
           g <- goodpractice::gp(".", checks = ck)
           print(g)
           failed <- goodpractice::failed_checks(g)
+          # .cbkev (R/cbk.R) is called by name from C++ (src/bcbk.cpp), which
+          # the unused-function check cannot see: the check fails only for
+          # another function
+          un <- g$checks$complexity_unused_internal$positions
+          if (length(un) && all(vapply(un, function(p) p$line, "") == ".cbkev")) {
+            failed <- setdiff(failed, "complexity_unused_internal")
+          }
           # urlchecker gives every address 5 seconds, so a slow server reads
           # as a broken link. Each address it flagged is asked again with 60
           # seconds and three tries; one still unreachable, or answering
