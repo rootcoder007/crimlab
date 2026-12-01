@@ -1379,8 +1379,13 @@ bool odent(Ctx &c, const Val &m, const std::string &key, const std::string &base
     if (e.t == Val::OBJ && k.t == Val::STR && k.s == key) {
       for (const char *f : {"db", "table"}) {
         const Val &x = el(e, f);
+        // ASCII letters, digits, _ . - only, as R's check, whatever the
+        // locale: the two name a folder and a file under the cache folder
         bool ok = x.t == Val::STR && !x.s.empty() && x.s != "." && x.s != "..";
-        for (char ch : x.s) ok = ok && (std::isalnum(static_cast<unsigned char>(ch)) || ch == '_' || ch == '.' || ch == '-');
+        for (char ch : x.s) {
+          ok = ok && ((ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9') || ch == '_' ||
+                      ch == '.' || ch == '-');
+        }
         if (!ok) return ckstop(c, "%s lists `%s` without a usable db and table", base.c_str(), key.c_str());
       }
       d = &e;

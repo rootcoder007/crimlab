@@ -51,6 +51,20 @@ def test_refusals_in_the_words_of_r(monkeypatch):
     assert len(n) == 6 and n[0] == 0 and all(0.5 * 2 ** (i - 1) <= p <= 2 ** (i - 1) for i, p in enumerate(n[1:], 1))
 
 
+@pytest.mark.parametrize(
+    "db, table",
+    [("..", "t1"), (".", "t1"), ("db1", ".."), ("../../x", "t1"), ("/tmp", "t1"), ("db1", "../t1"), ("a/b", "t1"),
+     ("a\\b", "t1"), ("C:", "t1"), ("", "t1"), ("db\u0000x", "t1"), ("db1", "t\u00e9"), (["db1"], "t1"), (None, "t1")],
+)
+def test_odtab_keeps_tables_under_the_cache_folder_only(db, table):
+    # a manifest naming a place outside the cache folder is refused before
+    # anything is fetched or written
+    e = {"key": "k", "db": db, "table": table, "sha256": "ab" * 32}
+    m = {"url": "https://data.crimlab.dev/manifest.json", "code": 200, "body": json.dumps({"datasets": [e]})}
+    with pytest.raises(ValueError, match=r"^odtab: https://data\.crimlab\.dev lists `k` without a usable db and table\.$"):
+        _web.odtab("k", resp=[m])
+
+
 def test_srcls_and_a_key():
     t = _web.srcls()
     assert "tps-mci" in list(t["key"]) and len(t["key"]) == 41
