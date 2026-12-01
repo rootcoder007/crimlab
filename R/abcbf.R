@@ -5,7 +5,7 @@
 #' choice: draw a proposition from its prior, simulate a pseudo-observation
 #' under it, and count how often the pseudo-observations fall within a
 #' tolerance of the observed summary under each proposition (Neumann,
-#' Hendricks and Ausdemore 2021, sec. 13.4.3, eq. 13.13 and Algorithm 1).
+#' Hendricks and Ausdemore 2020, sec. 13.4.3, eq. 13.13 and Algorithm 1).
 #' \if{latex}{\out{\global\emergencystretch=8em}}
 #'
 #' Errors: simulators that are not functions or return the wrong shape or

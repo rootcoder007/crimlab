@@ -5,8 +5,8 @@
 #' given the Dirichlet posterior of the database counts, the match
 #' probability is computed for draws from it, and an upper quantile of the
 #' draws gives a lower bound on the likelihood ratio (the approach Weir
-#' 2021, section 11.2, attributes to Beecham and Weir 2011, and Dawid and
-#' Mortera 2021, section 8.7.1, describe as a Dirichlet posterior).
+#' 2020, section 11.2, attributes to Beecham and Weir 2011, and Dawid and
+#' Mortera 2020, section 8.7.1, describe as a Dirichlet posterior).
 #'
 #' Errors: `prof` with a marker twice or missing from `cnt`; counts not
 #' whole numbers from 0; a marker with no count.

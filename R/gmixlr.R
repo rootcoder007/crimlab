@@ -90,8 +90,8 @@
 #' of fitting them.
 #'
 #' The gamma model is that of Cowell et al. (2015), presented by Dawid and
-#' Mortera (2021, ch. 8, sec. 8.6.2); it is a continuous model in the sense of
-#' Weir (2021, ch. 11, sec. 11.4.2).
+#' Mortera (2020, ch. 8, sec. 8.6.2); it is a continuous model in the sense of
+#' Weir (2020, ch. 11, sec. 11.4.2).
 #'
 #' @section Setting and notation:
 #' Markers (loci) indexed by the rows of `peaks`; contributors \eqn{k = 1,

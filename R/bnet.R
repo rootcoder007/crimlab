@@ -4,7 +4,7 @@
 #' network, before or after evidence on some nodes, and the probability of
 #' that evidence, by exact enumeration of the joint distribution: the
 #' computation that software such as HUGIN or gRain performs, for networks
-#' small enough to tabulate (Dawid and Mortera 2021, sec. 8.3).
+#' small enough to tabulate (Dawid and Mortera 2020, sec. 8.3).
 #'
 #' Errors: tables that are not probabilities or do not sum to 1 over the
 #' node's states (to within 1e-9) for each parent configuration; a parent

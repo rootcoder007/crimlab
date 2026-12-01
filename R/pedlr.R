@@ -104,7 +104,7 @@
 #' one or two numbers from 0 to 1, `range` not strictly between 0 and 1,
 #' a marker too large for exact computation, nobody typed.
 #'
-#' Dawid and Mortera (2021, ch. 8, secs. 8.5.3 and 8.5.4) treat complex family
+#' Dawid and Mortera (2020, ch. 8, secs. 8.5.3 and 8.5.4) treat complex family
 #' cases and mutation with object-oriented Bayesian networks; this function
 #' computes such pedigree likelihoods by exact elimination.
 #'

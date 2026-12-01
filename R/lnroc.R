@@ -57,7 +57,7 @@
 #'   common.
 #'
 #' @section Discriminability, DPP and predictive values:
-#' Liu, Kafadar, Garrett and Yaffe (2021, ch. 21) add three summaries of
+#' Liu, Kafadar, Garrett and Yaffe (2020, ch. 21) add three summaries of
 #' each point of the curve, given here as columns of `roc`:
 #' * `dprime`, the discriminability \eqn{d' = z(\mathrm{hr}) -
 #'   z(\mathrm{far})}{d' = z(hr) - z(far)} (their eq. 21.2), \eqn{z} the
@@ -98,7 +98,7 @@
 #' Mickes, Flowe and Wixted (2012) and, on their scale, its partial areas
 #' (see the tests).
 #'
-#' Liu, Kafadar, Garrett and Yaffe (2021, ch. 21, secs. 21.3.1 to 21.3.3) review
+#' Liu, Kafadar, Garrett and Yaffe (2020, ch. 21, secs. 21.3.1 to 21.3.3) review
 #' diagnosticity ratios, ROC curves and partial areas for lineups.
 #'
 #' @section Setting and notation:
@@ -356,7 +356,7 @@ print.lnsize <- function(x, ...) {
   invisible(x)
 }
 
-#' The columns of Liu, Kafadar, Garrett and Yaffe (2021): d', DPP and, with
+#' The columns of Liu, Kafadar, Garrett and Yaffe (2020): d', DPP and, with
 #' prev, the predictive values of each ROC point; the mean DPP per
 #' procedure.
 #' @noRd

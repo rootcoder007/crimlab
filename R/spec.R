@@ -226,7 +226,7 @@ fair <- function(score, y, grp, cut = 0.5, base = 1, conf = 0.95,
 #' `tlvlr()` a covariance matrix that is not positive definite.
 #'
 #' The two-level model is the common-source model of Neumann, Hendricks and
-#' Ausdemore (2021, ch. 13, secs. 13.3.1 and 13.3.3, eq. 13.1), there
+#' Ausdemore (2020, ch. 13, secs. 13.3.1 and 13.3.3, eq. 13.1), there
 #' univariate, and close in form to the two-covariance model of Morrison et al.
 #' (2021, ch. 20, sec. 20.5.3).
 #'
@@ -1069,7 +1069,7 @@ lwss <- function(x, y, f = 2 / 3, iter = 3, delta = NULL) {
 #' used while the one flush with its start is. The asymmetry is that of
 #' the reference software and is kept.
 #'
-#' VanderPlas et al. (2021, ch. 16, sec. 16.3) list the Chumbley score among the
+#' VanderPlas et al. (2020, ch. 16, sec. 16.3) list the Chumbley score among the
 #' methods that measure the similarity of two marks from 2D and 3D images.
 #'
 #' @details

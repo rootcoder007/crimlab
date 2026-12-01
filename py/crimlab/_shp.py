@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 r"""Shoeprint image processing (Wiesner, Kaplan-Damary, Eltzner and Huckemann
-2021, Handbook of Forensic Statistics ch. 17) through clab_jrun()
+2020, Handbook of Forensic Statistics ch. 17) through clab_jrun()
 (cli/jshp.inc): the functions of R of the same names, as in ``_j``.
 Images are matrices (lists of rows), row 0 at the top. Files are read on
 this machine; nothing is sent anywhere."""
@@ -37,7 +37,7 @@ def pnmrd(file: Any) -> Any:
     -----
     Grey :math:`I = v/M`; colour :math:`I = (0.299R + 0.587G + 0.114B)/M`
     (ITU-R BT.601), :math:`M` the maxval. P2, P3, P5, P6 only; PNG and
-    other formats must be converted first. Wiesner et al. (2021), sec.
+    other formats must be converted first. Wiesner et al. (2020), sec.
     17.7.1.
 
     .. rdoc begin
@@ -74,7 +74,7 @@ def pnmrd(file: Any) -> Any:
 
     **References**
 
-    Wiesner, S., Kaplan-Damary, N., Eltzner, B. and Huckemann, S. (2021). Shoeprints:
+    Wiesner, S., Kaplan-Damary, N., Eltzner, B. and Huckemann, S. (2020). Shoeprints:
     the path from practice to science. In Banks, D., Kafadar, K., Kaye, D. H. and
     Tackett, M. (eds.), *Handbook of Forensic Statistics*, 391-410. Chapman and
     Hall/CRC, Boca Raton. Section 17.7.1.
@@ -132,7 +132,7 @@ def shprep(x: Any, inv: Any = None, mthd: Any = "local", blk: Any = 32, dmin: An
     local maps :math:`I_\pm(a,b)` the Gaussian (length :math:`L`)
     weighted means of the block values; :math:`\tilde I = (I - I_-)/(I_+
     - I_-)`; Gaussian smoothing and :math:`I - \lambda\nabla^2 I`; clipped
-    to [0, 1]. Wiesner et al. (2021), sec. 17.7.1.
+    to [0, 1]. Wiesner et al. (2020), sec. 17.7.1.
 
     .. rdoc begin
 
@@ -192,7 +192,7 @@ def shprep(x: Any, inv: Any = None, mthd: Any = "local", blk: Any = 32, dmin: An
 
     **References**
 
-    Wiesner, S., Kaplan-Damary, N., Eltzner, B. and Huckemann, S. (2021). Shoeprints:
+    Wiesner, S., Kaplan-Damary, N., Eltzner, B. and Huckemann, S. (2020). Shoeprints:
     the path from practice to science. In Banks, D., Kafadar, K., Kaye, D. H. and
     Tackett, M. (eds.), *Handbook of Forensic Statistics*, 391-410. Chapman and
     Hall/CRC, Boca Raton. Section 17.7.1.
@@ -238,7 +238,7 @@ def thrbin(x: Any, mthd: Any = "li") -> Any:
     Levels :math:`i = \lfloor 255 I\rfloor + 1`; Li-Lee minimises
     :math:`-\sum_{i<t} i h_i\log\mu_1(t) - \sum_{i\ge t} i h_i\log\mu_2(t)`;
     Otsu maximises :math:`\omega_1\omega_2(\mu_1 - \mu_2)^2`; white when
-    the level is at least :math:`t^*`. Wiesner et al. (2021), sec.
+    the level is at least :math:`t^*`. Wiesner et al. (2020), sec.
     17.7.1; Li and Lee (1993); Otsu (1979).
 
     .. rdoc begin
@@ -278,7 +278,7 @@ def thrbin(x: Any, mthd: Any = "li") -> Any:
 
     **References**
 
-    Wiesner, S., Kaplan-Damary, N., Eltzner, B. and Huckemann, S. (2021). Shoeprints:
+    Wiesner, S., Kaplan-Damary, N., Eltzner, B. and Huckemann, S. (2020). Shoeprints:
     the path from practice to science. In Banks, D., Kafadar, K., Kaye, D. H. and
     Tackett, M. (eds.), *Handbook of Forensic Statistics*, 391-410. Chapman and
     Hall/CRC, Boca Raton. Section 17.7.1.
@@ -327,7 +327,7 @@ def cclab(x: Any, conn: Any = 8) -> Any:
     Regions are maximal sets of white pixels joined through 4- or
     8-neighbours, numbered by their first pixel in column-major order;
     solidity :math:`|R|/A_H`, :math:`A_H` the area of the convex hull of
-    the region's unit squares. Wiesner et al. (2021), sec. 17.7.2.
+    the region's unit squares. Wiesner et al. (2020), sec. 17.7.2.
 
     .. rdoc begin
 
@@ -360,7 +360,7 @@ def cclab(x: Any, conn: Any = 8) -> Any:
 
     **References**
 
-    Wiesner, S., Kaplan-Damary, N., Eltzner, B. and Huckemann, S. (2021). Shoeprints:
+    Wiesner, S., Kaplan-Damary, N., Eltzner, B. and Huckemann, S. (2020). Shoeprints:
     the path from practice to science. In Banks, D., Kafadar, K., Kaye, D. H. and
     Tackett, M. (eds.), *Handbook of Forensic Statistics*, 391-410. Chapman and
     Hall/CRC, Boca Raton. Section 17.7.2.
@@ -402,7 +402,7 @@ def rgsl(x: Any, h: Any = None) -> Any:
     Region distance: the least distance between pixel centres; minimum
     spanning tree by Prim; cut :math:`h^*` at the middle of the largest
     gap between sorted tree edge lengths unless ``h`` is given. Wiesner et
-    al. (2021), sec. 17.7.2; Gower and Ross (1969).
+    al. (2020), sec. 17.7.2; Gower and Ross (1969).
 
     .. rdoc begin
 
@@ -441,7 +441,7 @@ def rgsl(x: Any, h: Any = None) -> Any:
 
     **References**
 
-    Wiesner, S., Kaplan-Damary, N., Eltzner, B. and Huckemann, S. (2021). Shoeprints:
+    Wiesner, S., Kaplan-Damary, N., Eltzner, B. and Huckemann, S. (2020). Shoeprints:
     the path from practice to science. In Banks, D., Kafadar, K., Kaye, D. H. and
     Tackett, M. (eds.), *Handbook of Forensic Statistics*, 391-410. Chapman and
     Hall/CRC, Boca Raton. Section 17.7.2.
@@ -498,7 +498,7 @@ def shacc(x: Any, shape: Any = "hull", minpx: Any = 4, swear: Any = 0.8, minwear
     "excess"; 8-connected groups of at least ``minpx`` pixels are
     candidates with orientation :math:`\tfrac12\mathrm{atan2}(2s_{xy},
     s_{xx} - s_{yy})`. Candidates only, for an examiner to confirm; no
-    rarity or likelihood ratio is computed. Wiesner et al. (2021), sec.
+    rarity or likelihood ratio is computed. Wiesner et al. (2020), sec.
     17.7.3.
 
     .. rdoc begin
@@ -554,7 +554,7 @@ def shacc(x: Any, shape: Any = "hull", minpx: Any = 4, swear: Any = 0.8, minwear
 
     **References**
 
-    Wiesner, S., Kaplan-Damary, N., Eltzner, B. and Huckemann, S. (2021). Shoeprints:
+    Wiesner, S., Kaplan-Damary, N., Eltzner, B. and Huckemann, S. (2020). Shoeprints:
     the path from practice to science. In Banks, D., Kafadar, K., Kaye, D. H. and
     Tackett, M. (eds.), *Handbook of Forensic Statistics*, 391-410. Chapman and
     Hall/CRC, Boca Raton. Sections 17.5-17.7.
@@ -608,7 +608,7 @@ def phcorr(a: Any, b: Any, mthd: Any = "poc") -> Any:
     \sigma_a\sigma_b)`; POC :math:`q(s) = (HW)^{-1}\sum_k A\bar B/|A\bar
     B|\, e^{2\pi i\langle k, s\rangle}`; circular shifts, sides padded to
     powers of 2 with each image's mean; the peak and its signed shift.
-    Not in Wiesner et al. (2021); a score for score-based likelihood
+    Not in Wiesner et al. (2020); a score for score-based likelihood
     ratios after calibration. Kuglin and Hines (1975).
 
     .. rdoc begin
@@ -662,7 +662,7 @@ def phcorr(a: Any, b: Any, mthd: Any = "poc") -> Any:
     method. In *Proceedings of the IEEE International Conference on Cybernetics and
     Society*, 163-165.
 
-    Wiesner, S., Kaplan-Damary, N., Eltzner, B. and Huckemann, S. (2021). Shoeprints:
+    Wiesner, S., Kaplan-Damary, N., Eltzner, B. and Huckemann, S. (2020). Shoeprints:
     the path from practice to science. In Banks, D., Kafadar, K., Kaye, D. H. and
     Tackett, M. (eds.), *Handbook of Forensic Statistics*, 391-410. Chapman and
     Hall/CRC, Boca Raton.

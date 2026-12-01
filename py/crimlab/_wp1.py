@@ -51,7 +51,7 @@ def frstat(x: Any, same: Any, diff: Any, mthd: Any = "emp", dir: Any = "high") -
     shares (``"emp"``) or normal tails with the class means and standard
     deviations (``"gauss"``); with ``dir = "low"`` the inequalities are
     reversed. A ratio of tail probabilities, not a likelihood ratio
-    (Neumann et al. 2021, sec. 13.6; Swofford et al. 2018).
+    (Neumann et al. 2020, sec. 13.6; Swofford et al. 2018).
 
 
     .. rdoc begin
@@ -88,12 +88,12 @@ def frstat(x: Any, same: Any, diff: Any, mthd: Any = "emp", dir: Any = "high") -
 
     The calibration pairs represent the case's conditions; the statistic addresses
     common-source propositions only and takes no account of the rarity of the features
-    of the trace (Neumann et al. 2021, limitations 1 to 3). No interval is computed.
+    of the trace (Neumann et al. 2020, limitations 1 to 3). No interval is computed.
     Ties at :math:`x` count in both tails.
 
     **References**
 
-    Neumann, C., Hendricks, J. and Ausdemore, M. (2021). Statistical support for
+    Neumann, C., Hendricks, J. and Ausdemore, M. (2020). Statistical support for
     conclusions in fingerprint examinations. In Banks, D., Kafadar, K., Kaye, D. H. and
     Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 13, section 13.6.
     Chapman and Hall/CRC, Boca Raton. ISBN 978-1-138-29540-7.
@@ -202,16 +202,16 @@ def detcrv(same: Any, diff: Any) -> Any:
 
     Comparisons independent and representative of casework; the curve measures
     discrimination only: a set of likelihood ratios with a good DET curve can be badly
-    calibrated (Ramos et al. 2021, sec. 7.4). No interval is computed.
+    calibrated (Ramos et al. 2020, sec. 7.4). No interval is computed.
 
     **References**
 
-    Ramos, D., Meuwly, D., Haraksim, R. and Berger, C. E. H. (2021). Validation of
+    Ramos, D., Meuwly, D., Haraksim, R. and Berger, C. E. H. (2020). Validation of
     forensic automatic likelihood ratio methods. In Banks, D., Kafadar, K., Kaye, D. H.
     and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 7, section 7.4,
     Figure 7.3. Chapman and Hall/CRC, Boca Raton. ISBN 978-1-138-29540-7.
 
-    VanderPlas, S., Carriquiry, A., Hofmann, H., Hamby, J. and Tai, X. H. (2021). An
+    VanderPlas, S., Carriquiry, A., Hofmann, H., Hamby, J. and Tai, X. H. (2020). An
     introduction to firearms examination for researchers in statistics. In the same
     handbook, chapter 16, section 16.4, Figure 16.8.
 
@@ -284,7 +284,7 @@ def cjpost(x: Any, n: Any, fam: Any = "binom", a: Any = 1, b: Any = 1, level: An
     :math:`\mathrm{Gamma}(\alpha + x, \beta + n)` (rate :math:`\beta`);
     equal-tailed interval; ``wt`` the prior weight in the posterior mean;
     ``ptail`` the prior predictive :math:`P(X \ge x)` (beta-binomial or
-    negative binomial). Banks and Tackett (2021), sec. 3.2.
+    negative binomial). Banks and Tackett (2020), sec. 3.2.
 
 
     .. rdoc begin
@@ -331,7 +331,7 @@ def cjpost(x: Any, n: Any, fam: Any = "binom", a: Any = 1, b: Any = 1, level: An
 
     (equation of sec. 3.2.2 at :math:`n = 1`), computed as one minus the distribution
     function at :math:`x - 1`. It asks how surprising the count is for a unit whose rate
-    is drawn from the prior; it is not a posterior quantity (Banks and Tackett 2021
+    is drawn from the prior; it is not a posterior quantity (Banks and Tackett 2020
     call it a hybrid).
 
     **Algorithm and assumptions**
@@ -343,7 +343,7 @@ def cjpost(x: Any, n: Any, fam: Any = "binom", a: Any = 1, b: Any = 1, level: An
 
     **References**
 
-    Banks, D. and Tackett, M. (2021). Bayesian methods and forensic inference. In
+    Banks, D. and Tackett, M. (2020). Bayesian methods and forensic inference. In
     Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
     Statistics*, chapter 3, sections 3.2.1 and 3.2.2, Figures 3.1 and 3.2. Chapman and
     Hall/CRC, Boca Raton. ISBN 978-1-138-29540-7.
@@ -417,7 +417,7 @@ def pwr2s(delta: Any, sd: Any, n1: Any = None, n2: Any = None, alpha: Any = 0.05
     with :math:`n_1 + n_2 - 2` degrees of freedom and noncentrality
     :math:`\Delta` (algorithm AS 243). With ``power``, the smallest
     :math:`n_1` (:math:`n_2 = \lceil r n_1 \rceil`) reaching it. Kaye
-    (2021), Table 2.7.
+    (2020), Table 2.7.
 
 
     .. rdoc begin
@@ -469,16 +469,16 @@ def pwr2s(delta: Any, sd: Any, n1: Any = None, n2: Any = None, alpha: Any = 0.05
     Lenth 1989; the command line has the same algorithm). Independent normal
     observations with one known (``"z"``) or common (``"t"``) standard deviation; power
     is a prospective quantity, and the power at the observed difference ("post hoc
-    power") is not a measure of the evidence (Kaye 2021, sec. 2.6.1.2).
+    power") is not a measure of the evidence (Kaye 2020, sec. 2.6.1.2).
 
-    Reproduces Kaye (2021) Table 2.7: power 0.17, 0.058 and 0.011 and :math:`\beta`
+    Reproduces Kaye (2020) Table 2.7: power 0.17, 0.058 and 0.011 and :math:`\beta`
     0.83, 0.94 and 0.99 at :math:`\alpha` 0.05, 0.01 and 0.001 for
     :math:`\delta = \sigma_d` (:math:`\sigma = 4 \times 10^{-5}`, 10 known and 5 questioned
     fragments).
 
     **References**
 
-    Kaye, D. H. (2021). Frequentist methods for statistical inference. In Banks, D.,
+    Kaye, D. H. (2020). Frequentist methods for statistical inference. In Banks, D.,
     Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*,
     chapter 2, sections 2.5.1 and 2.6.1, Table 2.7, Figure 2.6. Chapman and Hall/CRC,
     Boca Raton. ISBN 978-1-138-29540-7.
@@ -553,7 +553,7 @@ def pmeta(y: Any, se: Any = None, w: Any = None, mod: Any = None, ord: Any = 1,
     Weights :math:`1/(s_i^2 + \hat\tau^2)` (``"fixed"``: :math:`\hat\tau^2 =
     0`; ``"dl"``: DerSimonian-Laird) or the relative weights ``w`` (scale
     estimated, F tests); :math:`Q`, :math:`I^2`; sequential (type I) sums of
-    squares of the moderator terms. Liu et al. (2021), Table 21.5.
+    squares of the moderator terms. Liu et al. (2020), Table 21.5.
 
 
     .. rdoc begin
@@ -600,7 +600,7 @@ def pmeta(y: Any, se: Any = None, w: Any = None, mod: Any = None, ord: Any = 1,
     variance of ``stats::anova()`` on ``stats::lm()`` with ``weights``. Sequential sums
     of squares depend on the order of the terms.
 
-    Reproduces Liu et al. (2021) Table 21.5 from Table 21.4 (sums of squares 8.03,
+    Reproduces Liu et al. (2020) Table 21.5 from Table 21.4 (sums of squares 8.03,
     2.94, 14.74, 0.60, 10.42, 34.81, residual 7.12 against the printed 8.04, 2.94,
     14.72, 0.59, 10.41, 34.80, 7.12, and the same p-values to rounding: the printed
     inputs are rounded).
@@ -616,7 +616,7 @@ def pmeta(y: Any, se: Any = None, w: Any = None, mod: Any = None, ord: Any = 1,
 
     **References**
 
-    Liu, D., Kafadar, K., Garrett, B. L. and Yaffe, J. (2021). Bringing new statistical
+    Liu, D., Kafadar, K., Garrett, B. L. and Yaffe, J. (2020). Bringing new statistical
     approaches to eyewitness evidence. In Banks, D., Kafadar, K., Kaye, D. H. and
     Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 21, section 21.8,
     Tables 21.4 and 21.5. Chapman and Hall/CRC, Boca Raton. ISBN 978-1-138-29540-7.
@@ -681,7 +681,7 @@ def bbxbay(truth: Any, call: Any, examiner: Any, level: Any = 0.95, ngrid: Any =
     \mathrm{Beta}(\mu\kappa, (1 - \mu)\kappa)`, priors :math:`\mu \sim U(0,
     1)`, :math:`p(\kappa) = (1 + \kappa)^{-2}`; the posterior median, mean
     and HPD interval of :math:`\mu` on a grid in :math:`\mathrm{logit}\,\mu`
-    and :math:`\log\kappa`. Neumann et al. (2021), sec. 13.5.3.
+    and :math:`\log\kappa`. Neumann et al. (2020), sec. 13.5.3.
 
 
     .. rdoc begin
@@ -734,7 +734,7 @@ def bbxbay(truth: Any, call: Any, examiner: Any, level: Any = 0.95, ngrid: Any =
 
     **References**
 
-    Neumann, C., Hendricks, J. and Ausdemore, M. (2021). Statistical support for
+    Neumann, C., Hendricks, J. and Ausdemore, M. (2020). Statistical support for
     conclusions in fingerprint examinations. In Banks, D., Kafadar, K., Kaye, D. H. and
     Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 13, section 13.5.3,
     Table 13.4. Chapman and Hall/CRC, Boca Raton. ISBN 978-1-138-29540-7.
@@ -789,7 +789,7 @@ def snpkin(g: Any, method: Any = "wg") -> Any:
     -----
     ``"wg"``: :math:`\hat\beta_{jj'} = \sum_l (\tilde M_{jj'l} - \tilde
     M_{Bl}) / \sum_l (1 - \tilde M_{Bl})`, :math:`\tilde M_{jj'l} = \{1 +
-    (X_{jl} - 1)(X_{j'l} - 1)\}/2` (Weir 2021, sec. 12.2.3). ``"king"``: the
+    (X_{jl} - 1)(X_{j'l} - 1)\}/2` (Weir 2020, sec. 12.2.3). ``"king"``: the
     KING-robust estimator of Manichaikul et al. (2010).
 
 
@@ -817,7 +817,7 @@ def snpkin(g: Any, method: Any = "wg") -> Any:
        \hat\beta_{jj'} = \frac{\sum_l (\tilde M_{jj'l} - \tilde M_{Bl})}{\sum_l (1 - \tilde M_{Bl})},
 
     sums over the SNPs typed in both, numerator and denominator summed separately (Weir
-    2021). :math:`\hat\beta` is the kinship relative to the average pair of the sample:
+    2020). :math:`\hat\beta` is the kinship relative to the average pair of the sample:
     negative for pairs less related than that, and it changes with the sample chosen as
     reference. The diagonal is the same formula with :math:`j = j'`.
 
@@ -841,11 +841,11 @@ def snpkin(g: Any, method: Any = "wg") -> Any:
     ``"wg"`` needs a reference sample of the population the pair is to be compared
     with; ``"king"`` assumes Hardy-Weinberg proportions within each individual's
     ancestry. Neither classifies relationships beyond the second degree reliably (Weir
-    2021, sec. 12.2.4); no standard error is given.
+    2020, sec. 12.2.4); no standard error is given.
 
     **References**
 
-    Weir, B. S. (2021). Kinship. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
+    Weir, B. S. (2020). Kinship. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
     (eds.), *Handbook of Forensic Statistics*, chapter 12, section 12.2.3. Chapman and
     Hall/CRC, Boca Raton. ISBN 978-1-138-29540-7.
 
@@ -922,7 +922,7 @@ def cmcnt(a: Any, b: Any, cell: Any, ang: Any = None, maxs: Any = 10, tccf: Any 
     maximise the correlation :math:`\rho_k`; it is congruent when
     :math:`\hat\rho_k \ge T_\rho` and its registration is within
     :math:`T_\theta, T_x` of the median registration (Song 2013;
-    VanderPlas et al. 2021, sec. 16.4).
+    VanderPlas et al. 2020, sec. 16.4).
 
 
     .. rdoc begin
@@ -982,7 +982,7 @@ def cmcnt(a: Any, b: Any, cell: Any, ang: Any = None, maxs: Any = 10, tccf: Any 
 
     **References**
 
-    VanderPlas, S., Carriquiry, A., Hofmann, H., Hamby, J. and Tai, X. H. (2021). An
+    VanderPlas, S., Carriquiry, A., Hofmann, H., Hamby, J. and Tai, X. H. (2020). An
     introduction to firearms examination for researchers in statistics. In Banks, D.,
     Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*,
     chapter 16, section 16.4, Figures 16.6-16.8. Chapman and Hall/CRC, Boca Raton. ISBN

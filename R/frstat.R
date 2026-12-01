@@ -6,7 +6,7 @@
 #' as low or lower (the rate of erroneous exclusion if the score were the
 #' threshold) over the share of different-source (non-mated) comparisons
 #' that score as high or higher (the rate of erroneous identification).
-#' Neumann et al. (2021, sec. 13.6) explain why this ratio of tail
+#' Neumann et al. (2020, sec. 13.6) explain why this ratio of tail
 #' probabilities is not a likelihood ratio, nor a score-based likelihood
 #' ratio: it is returned with its two rates so that it is not read as one.
 #'
@@ -41,7 +41,7 @@
 #' @section Assumptions and what is not done:
 #' The calibration pairs represent the case's conditions; the statistic
 #' addresses common-source propositions only and takes no account of the
-#' rarity of the features of the trace (Neumann et al. 2021, limitations 1
+#' rarity of the features of the trace (Neumann et al. 2020, limitations 1
 #' to 3). No interval is computed. Ties at \eqn{x} count in both tails.
 #'
 #' @param x The case scores: finite numbers.

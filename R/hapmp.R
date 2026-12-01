@@ -12,9 +12,9 @@
 #' counted). \eqn{\pi_A}{pi_A} is the population proportion of \eqn{A} and
 #' \eqn{\theta}{theta} the chance that two haplotypes drawn from the
 #' population are identical by descent (for 20 Y-STR loci of order
-#' \eqn{10^{-5}}{1e-5}, Weir 2021).
+#' \eqn{10^{-5}}{1e-5}, Weir 2020).
 #' @section Estimator:
-#' The match probability is equation 11.4 of Weir (2021),
+#' The match probability is equation 11.4 of Weir (2020),
 #' \deqn{P(A \mid A) = \theta + (1 - \theta)\,\hat\pi_A,}{P(A | A) = theta +
 #' (1 - theta) pi_A,}
 #' and the ratio is its reciprocal. `mthd` chooses \eqn{\hat\pi_A}{pi_A}:

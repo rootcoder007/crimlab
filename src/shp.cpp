@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // libcrimlab, shoeprint images (Wiesner, Kaplan-Damary, Eltzner and
-// Huckemann 2021, Handbook of Forensic Statistics ch. 17): PGM/PPM files
+// Huckemann 2020, Handbook of Forensic Statistics ch. 17): PGM/PPM files
 // held in memory (clab_pnmrd), preprocessing with global or local
 // contrast and Gaussian and Laplacian filters (clab_shprep), thresholds by
 // minimum cross entropy and Otsu (clab_thrbin), connected regions

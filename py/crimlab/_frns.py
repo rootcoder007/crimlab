@@ -30,7 +30,7 @@ def gtmp(p: Vec, q: Vec | None = None, hom: Any = False, theta: float = 0, rel: 
     With ``rel`` (as in :func:`kinidx`) the alternative source is a
     relative with IBD probabilities :math:`k_0, k_1, k_2`, and by the
     sampling formula :math:`\\Pr(u \\mid n_u \\text{ of } n) = [n_u\\theta +
-    (1-\\theta)p_u]/[1+(n-1)\\theta]` (Weir 2021, eq. 12.3)
+    (1-\\theta)p_u]/[1+(n-1)\\theta]` (Weir 2020, eq. 12.3)
 
     .. math::
 
@@ -38,14 +38,14 @@ def gtmp(p: Vec, q: Vec | None = None, hom: Any = False, theta: float = 0, rel: 
         \\quad
         P(uv \\mid uv) = k_0 M_{uv} + k_1 \\frac{2\\theta + (1-\\theta)(p+q)}{2(1+\\theta)} + k_2,
 
-    with :math:`M` the unrelated match probabilities (Weir 2021, sec.
+    with :math:`M` the unrelated match probabilities (Weir 2020, sec.
     12.2.2.1). With ``f > 0`` (only with ``theta = 0`` and no ``rel``) the
     genotype probabilities with inbreeding, :math:`P_{uu} = p^2 + fp(1-p)`,
-    :math:`P_{uv} = 2pq(1-f)` (Weir 2021, eq. 12.1). With ``w`` the reference
+    :math:`P_{uv} = 2pq(1-f)` (Weir 2020, eq. 12.1). With ``w`` the reference
     population is a mixture of subpopulations: ``p`` and ``q`` are matrices
     (a list of rows, one column per subpopulation) and the profile
     probability is :math:`\\sum_s w_s \\prod_l P_l(s)`, one subpopulation
-    for all loci (Dawid and Mortera 2021, sec. 8.7.2); ``sub`` gives each
+    for all loci (Dawid and Mortera 2020, sec. 8.7.2); ``sub`` gives each
     subpopulation's log10 probability and posterior. The help page of R's
     ``gtmp()`` states every formula and convention.
 
@@ -76,8 +76,8 @@ def gtmp(p: Vec, q: Vec | None = None, hom: Any = False, theta: float = 0, rel: 
     not the chance that the person who matches is innocent, nor that someone else left
     the trace (see ``lrpost()``).
 
-    The two match probabilities are equations 11.3 of Weir (2021, ch. 11, sec. 11.3.3),
-    from the allelic sampling formula given there and as equation 12.3 of Weir (2021,
+    The two match probabilities are equations 11.3 of Weir (2020, ch. 11, sec. 11.3.3),
+    from the allelic sampling formula given there and as equation 12.3 of Weir (2020,
     ch. 12).
 
     **A relative as the alternative source**
@@ -88,7 +88,7 @@ def gtmp(p: Vec, q: Vec | None = None, hom: Any = False, theta: float = 0, rel: 
     parent, sibling, half, cousin). The four alleles of the two people reduce to the
     sets that are not identical by descent, and the sampling formula
     :math:`\\Pr(u \\mid n_u \\text{ of } n) = [n_u \\theta + (1 - \\theta) p_u] / [1 + (n - 1) \\theta]` (Weir
-    2021, eq. 12.3) gives each set's chance, so that
+    2020, eq. 12.3) gives each set's chance, so that
 
     .. math::
 
@@ -99,11 +99,11 @@ def gtmp(p: Vec, q: Vec | None = None, hom: Any = False, theta: float = 0, rel: 
        P(uv \\mid uv) = k_0 M_{uv} + k_1 \\frac{2\\theta + (1 - \\theta) (p + q)}{2 (1 + \\theta)} + k_2,
 
     with :math:`M_{uu}` and :math:`M_{uv}` the unrelated match probabilities above
-    (Weir 2021, sec. 12.2.2.1; checked by derivation from the sampling formula). ``mp``
+    (Weir 2020, sec. 12.2.2.1; checked by derivation from the sampling formula). ``mp``
     is then the chance that the relative has the profile, and ``log10lr`` the weight of
     the evidence for the person against the relative as the source. With
     :math:`\\theta = 0` and full siblings a homozygote gives :math:`(1 + p)^2 / 4`, the ratio
-    :math:`4 / (1 + p)^2` of Weir (2021, sec. 12.2.2). ``rel = c(1, 0, 0)`` gives the unrelated
+    :math:`4 / (1 + p)^2` of Weir (2020, sec. 12.2.2). ``rel = c(1, 0, 0)`` gives the unrelated
     values. The loci are still multiplied, which assumes that the relationship acts
     independently at each locus.
 
@@ -111,7 +111,7 @@ def gtmp(p: Vec, q: Vec | None = None, hom: Any = False, theta: float = 0, rel: 
 
     With ``f`` above 0 (and :math:`\\theta = 0`, no ``rel``), ``mp`` is the genotype
     probability within a population with inbreeding coefficient :math:`f` (also written
-    :math:`F_{IS}`), Weir (2021, eq. 12.1):
+    :math:`F_{IS}`), Weir (2020, eq. 12.1):
 
     .. math::
 
@@ -125,7 +125,7 @@ def gtmp(p: Vec, q: Vec | None = None, hom: Any = False, theta: float = 0, rel: 
 
     With ``w``, the reference population is a mixture of :math:`S` subpopulations in
     proportions :math:`w_s`, and ``p`` and ``q`` are matrices with a row per locus and
-    a column per subpopulation. As in the Bayesian networks of Dawid and Mortera (2021,
+    a column per subpopulation. As in the Bayesian networks of Dawid and Mortera (2020,
     sec. 8.7.2), the alternative source belongs to one subpopulation for all loci, and
     given it the loci are independent, so
 
@@ -177,15 +177,15 @@ def gtmp(p: Vec, q: Vec | None = None, hom: Any = False, theta: float = 0, rel: 
     National Academy Press, Washington, DC. Chapter 4. `https://doi.org/10.17226/5141
     <https://doi.org/10.17226/5141>`__
 
-    Weir, B. S. (2021). DNA frequencies and probabilities. In Banks, D., Kafadar, K.,
+    Weir, B. S. (2020). DNA frequencies and probabilities. In Banks, D., Kafadar, K.,
     Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 11.
     Chapman and Hall/CRC, Boca Raton.
 
-    Weir, B. S. (2021). Kinship. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
+    Weir, B. S. (2020). Kinship. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
     (eds.), *Handbook of Forensic Statistics*, ch. 12. Chapman and Hall/CRC, Boca
     Raton. ISBN 978-1-138-29540-7.
 
-    Dawid, A. P. and Mortera, J. (2021). Bayesian networks in forensic science. In
+    Dawid, A. P. and Mortera, J. (2020). Bayesian networks in forensic science. In
     Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
     Statistics*, ch. 8. Chapman and Hall/CRC, Boca Raton. ISBN 978-1-138-29540-7.
 
@@ -261,7 +261,7 @@ def cllr(same: Vec, diff: Vec) -> float:
     bit; a value above 1 overall means the ratios do worse than reporting 1.
     ``cllrmin()`` splits the cost into discrimination and calibration.
 
-    Ramos, Meuwly, Haraksim and Berger (2021, ch. 7, secs. 7.3.1 to 7.3.3) set out
+    Ramos, Meuwly, Haraksim and Berger (2020, ch. 7, secs. 7.3.1 to 7.3.3) set out
     :math:`C_{llr}` as the empirical cross-entropy at even prior odds, its split by the
     pool-adjacent-violators algorithm into discrimination and calibration, and its
     place in validation.
@@ -290,7 +290,7 @@ def cllr(same: Vec, diff: Vec) -> float:
     `https://doi.org/10.1016/j.csl.2005.08.001
     <https://doi.org/10.1016/j.csl.2005.08.001>`__
 
-    Ramos, D., Meuwly, D., Haraksim, R. and Berger, C. E. H. (2021). Validation of
+    Ramos, D., Meuwly, D., Haraksim, R. and Berger, C. E. H. (2020). Validation of
     forensic automatic likelihood ratio methods. In Banks, D., Kafadar, K., Kaye, D. H.
     and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 7. Chapman and
     Hall/CRC, Boca Raton.
@@ -339,9 +339,9 @@ def lrpost(lr: Vec, prior: Vec) -> list[float]:
     The prior is not a matter for the DNA: it comes from the other evidence, and a
     court may not let an expert state one.
 
-    The odds form is that of Kaye (2021, ch. 10, sec. 10.3.4). Banks and Tackett (2021,
+    The odds form is that of Kaye (2020, ch. 10, sec. 10.3.4). Banks and Tackett (2020,
     ch. 3, sec. 3.2) work the ELISA example, whose 0.1848
-    ``lrpost(0.997 / 0.015, 0.0034)`` reproduces; Sjerps (2021, ch. 14, sec. 14.5.3)
+    ``lrpost(0.997 / 0.015, 0.0034)`` reproduces; Sjerps (2020, ch. 14, sec. 14.5.3)
     discusses reporting a table of prior against posterior probabilities.
 
     **Setting and notation**
@@ -366,13 +366,13 @@ def lrpost(lr: Vec, prior: Vec) -> list[float]:
     *Law and Human Behavior*, 11(3), 167-187. `https://doi.org/10.1007/BF01044641
     <https://doi.org/10.1007/BF01044641>`__
 
-    Kaye, D. H. (2021). Forensic statistics in the courtroom. In Banks, D., Kafadar,
+    Kaye, D. H. (2020). Forensic statistics in the courtroom. In Banks, D., Kafadar,
     K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 10. Chapman and Hall/CRC, Boca Raton.
 
-    Banks, D. and Tackett, M. (2021). Bayesian methods and forensic inference. In the
+    Banks, D. and Tackett, M. (2020). Bayesian methods and forensic inference. In the
     same handbook, chapter 3.
 
-    Sjerps, M. J. (2021). Probabilistic considerations when interpreting data base
+    Sjerps, M. J. (2020). Probabilistic considerations when interpreting data base
     search and selection effects. In the same handbook, chapter 14.
 
     .. rdoc end
@@ -442,7 +442,7 @@ def mixlr(p: Mapping[Any, float] | Any, np: str | Sequence[Any], xp: int,
     multiplying their ratios. A mixture read without peak heights can be explained in
     more ways than the two accounts compared; the ratio weighs only those two.
 
-    Weir (2021, ch. 11, sec. 11.2) discusses the probability of a random man not
+    Weir (2020, ch. 11, sec. 11.2) discusses the probability of a random man not
     excluded, which is ``den`` with no alleles to explain and one unknown.
 
     **Setting and notation**
@@ -470,7 +470,7 @@ def mixlr(p: Mapping[Any, float] | Any, np: str | Sequence[Any], xp: int,
     42(2), 213-222. `https://doi.org/10.1520/JFS14100J
     <https://doi.org/10.1520/JFS14100J>`__
 
-    Weir, B. S. (2021). DNA frequencies and probabilities. In Banks, D., Kafadar, K.,
+    Weir, B. S. (2020). DNA frequencies and probabilities. In Banks, D., Kafadar, K.,
     Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 11.
     Chapman and Hall/CRC, Boca Raton.
 
@@ -513,7 +513,7 @@ def dbsrch(mp: float, n: float, pop: float | None = None, prior: float | None = 
     not), ``lrd`` (:math:`\\pi/(\\delta m)`, the donor is in the database
     against not) and ``fac`` (Dawid's factor, ``lrd / lrs``); and ``pair``,
     the chance of a matching pair within the database,
-    :math:`1 - \\prod_{k<n}(1 - km)` (Sjerps 2021, secs. 14.2-14.4). The
+    :math:`1 - \\prod_{k<n}(1 - km)` (Sjerps 2020, secs. 14.2-14.4). The
     help page of R's ``dbsrch()`` states every formula.
 
 
@@ -534,13 +534,13 @@ def dbsrch(mp: float, n: float, pop: float | None = None, prior: float | None = 
     other evidence, change it. None of the three is the chance that the matching person
     is innocent of the offence.
 
-    Sjerps (2021, ch. 14, secs. 14.2 and 14.4) derives ``post``, whose odds are
+    Sjerps (2020, ch. 14, secs. 14.2 and 14.4) derives ``post``, whose odds are
     :math:`1 / ((N - n) m)` under equal priors, and the expected count :math:`n m` and the
     chance :math:`1 - (1 - m)^n` of at least one adventitious match.
 
     **Prior, two pairs of hypotheses, and Dawid's factor**
 
-    Following Sjerps (2021, sec. 14.2-14.3, after Dawid 2001), the evidence :math:`E`
+    Following Sjerps (2020, sec. 14.2-14.3, after Dawid 2001), the evidence :math:`E`
     is that one person, Smith, of the :math:`n` in the database matches and the others
     do not; :math:`\\pi` = ``prior`` is the prior probability that Smith is the donor
     and :math:`\\delta` = ``delta`` that the donor is in the database
@@ -566,7 +566,7 @@ def dbsrch(mp: float, n: float, pop: float | None = None, prior: float | None = 
 
     ``pair`` is the chance that a database of :math:`n` unrelated profiles, each of
     profile probability :math:`m`, holds at least one pair of matching profiles (the
-    birthday problem; Sjerps 2021, sec. 14.4):
+    birthday problem; Sjerps 2020, sec. 14.4):
 
     .. math::
 
@@ -605,7 +605,7 @@ def dbsrch(mp: float, n: float, pop: float | None = None, prior: float | None = 
     976-978. `https://doi.org/10.1111/j.0006-341X.2001.975_3_3.x
     <https://doi.org/10.1111/j.0006-341X.2001.975_3_3.x>`__
 
-    Sjerps, M. J. (2021). Probabilistic considerations when interpreting data base
+    Sjerps, M. J. (2020). Probabilistic considerations when interpreting data base
     search and selection effects. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett,
     M. (eds.), *Handbook of Forensic Statistics*, ch. 14. Chapman and Hall/CRC, Boca
     Raton. ISBN 978-1-138-29540-7.
@@ -654,7 +654,7 @@ def cllrmin(same: Vec, diff: Vec) -> Vector:
     and ``min`` is the same cost of the ratios of ``lrcal()``. The values are in bits:
     0 is perfect, 1 is a system that always reports 1.
 
-    Ramos, Meuwly, Haraksim and Berger (2021, ch. 7, secs. 7.3.2 and 7.3.3) set out
+    Ramos, Meuwly, Haraksim and Berger (2020, ch. 7, secs. 7.3.2 and 7.3.3) set out
     this split into discrimination and calibration and its place in validation.
 
     **Setting and notation**
@@ -681,7 +681,7 @@ def cllrmin(same: Vec, diff: Vec) -> Vector:
     `https://doi.org/10.1016/j.csl.2005.08.001
     <https://doi.org/10.1016/j.csl.2005.08.001>`__
 
-    Ramos, D., Meuwly, D., Haraksim, R. and Berger, C. E. H. (2021). Validation of
+    Ramos, D., Meuwly, D., Haraksim, R. and Berger, C. E. H. (2020). Validation of
     forensic automatic likelihood ratio methods. In Banks, D., Kafadar, K., Kaye, D. H.
     and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 7. Chapman and
     Hall/CRC, Boca Raton.
@@ -732,7 +732,7 @@ def lrcal(same: Vec, diff: Vec) -> Record:
     ratios. The calibration is fitted to these data: on the same data it flatters a
     system, so judge it on a separate set.
 
-    Ramos, Meuwly, Haraksim and Berger (2021, ch. 7, sec. 7.3.2) give the
+    Ramos, Meuwly, Haraksim and Berger (2020, ch. 7, sec. 7.3.2) give the
     pool-adjacent-violators algorithm as the means of separating discrimination from
     calibration.
 
@@ -760,7 +760,7 @@ def lrcal(same: Vec, diff: Vec) -> Record:
     `https://doi.org/10.1214/aoms/1177728423
     <https://doi.org/10.1214/aoms/1177728423>`__
 
-    Ramos, D., Meuwly, D., Haraksim, R. and Berger, C. E. H. (2021). Validation of
+    Ramos, D., Meuwly, D., Haraksim, R. and Berger, C. E. H. (2020). Validation of
     forensic automatic likelihood ratio methods. In Banks, D., Kafadar, K., Kaye, D. H.
     and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 7. Chapman and
     Hall/CRC, Boca Raton.
@@ -811,7 +811,7 @@ def tipplt(same: Vec, diff: Vec) -> Tip:
     misleading evidence in favour of the same source; one minus the height of the
     same-source curve just above 0 is the rate in favour of different sources.
 
-    Aitken and Taroni (2021, ch. 1, sec. 1.12) describe Tippett plots and the rates of
+    Aitken and Taroni (2020, ch. 1, sec. 1.12) describe Tippett plots and the rates of
     misleading evidence read off them; they count the values greater than a point, the
     curves here those at or above it, which differs only at ties.
 
@@ -837,7 +837,7 @@ def tipplt(same: Vec, diff: Vec) -> Tip:
     International*, 276, 142-153. `https://doi.org/10.1016/j.forsciint.2016.03.048
     <https://doi.org/10.1016/j.forsciint.2016.03.048>`__
 
-    Aitken, C. and Taroni, F. (2021). The history of forensic inference and statistics:
+    Aitken, C. and Taroni, F. (2020). The history of forensic inference and statistics:
     a thematic perspective. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
     (eds.), *Handbook of Forensic Statistics*, chapter 1. Chapman and Hall/CRC, Boca
     Raton.
@@ -892,8 +892,8 @@ def eceplt(same: Vec, diff: Vec, lo: Vec = LO) -> Table:
     of 1 for every comparison. At :math:`o = 0` ``ece`` and ``min`` equal ``cllr`` and
     ``min`` of ``cllrmin()``.
 
-    The empirical cross-entropy is the formula of Aitken and Taroni (2021, ch. 1, sec.
-    1.12) and of Ramos et al. (2021, ch. 7, sec. 7.3.1).
+    The empirical cross-entropy is the formula of Aitken and Taroni (2020, ch. 1, sec.
+    1.12) and of Ramos et al. (2020, ch. 7, sec. 7.3.1).
 
     **Setting and notation**
 
@@ -917,12 +917,12 @@ def eceplt(same: Vec, diff: Vec, lo: Vec = LO) -> Table:
     156-169. `https://doi.org/10.1016/j.forsciint.2013.04.014
     <https://doi.org/10.1016/j.forsciint.2013.04.014>`__
 
-    Aitken, C. and Taroni, F. (2021). The history of forensic inference and statistics:
+    Aitken, C. and Taroni, F. (2020). The history of forensic inference and statistics:
     a thematic perspective. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
     (eds.), *Handbook of Forensic Statistics*, chapter 1. Chapman and Hall/CRC, Boca
     Raton.
 
-    Ramos, D., Meuwly, D., Haraksim, R. and Berger, C. E. H. (2021). Validation of
+    Ramos, D., Meuwly, D., Haraksim, R. and Berger, C. E. H. (2020). Validation of
     forensic automatic likelihood ratio methods. In the same handbook, chapter 7.
 
     .. rdoc end
@@ -981,7 +981,7 @@ def kinidx(g1: Any, g2: Any, freq: Any, rel: Any = "parent", theta: float = 0) -
     -----
     With ``theta`` above 0 the alleles not identical by descent follow the
     sampling formula :math:`\\Pr(y \\mid n_y \\text{ of } n) = [n_y\\theta +
-    (1-\\theta)p_y]/[1+(n-1)\\theta]` (Weir 2021, eq. 12.3): for
+    (1-\\theta)p_y]/[1+(n-1)\\theta]` (Weir 2020, eq. 12.3): for
     :math:`G_1 = ab`, :math:`G_2 = cd`,
     :math:`P_0 = m\\Pr(c \\mid ab)\\Pr(d \\mid abc)`,
     :math:`P_1 = \\sum_{(x,y)} \\tfrac{n_x(ab)}{2}\\Pr(y \\mid ab)` over the
@@ -1021,7 +1021,7 @@ def kinidx(g1: Any, g2: Any, freq: Any, rel: Any = "parent", theta: float = 0) -
     With :math:`\\theta` = ``theta`` above 0, the alleles of the two people that are not
     identical by descent are drawn by the sampling formula
     :math:`\\Pr(y \\mid n_y \\text{ of } n) = [n_y \\theta + (1 - \\theta) p_y] / [1 + (n - 1) \\theta]` (Weir
-    2021, eq. 12.3), as Weir (2021, sec. 12.2.2.1) does for related people in a
+    2020, eq. 12.3), as Weir (2020, sec. 12.2.2.1) does for related people in a
     structured population. For :math:`G_1 = ab` and :math:`G_2 = cd`, with
     :math:`\\Pr(\\cdot \\mid S)` the formula after the alleles :math:`S`,
 
@@ -1045,7 +1045,7 @@ def kinidx(g1: Any, g2: Any, freq: Any, rel: Any = "parent", theta: float = 0) -
     index of 0.
 
     The k-coefficients and the ratios of a relationship against unrelated are Tables
-    12.1 to 12.3 of Weir (2021, ch. 12); sec. 12.2.2.1 there adds population structure
+    12.1 to 12.3 of Weir (2020, ch. 12); sec. 12.2.2.1 there adds population structure
     (:math:`\\theta`).
 
     **Setting and notation**
@@ -1075,7 +1075,7 @@ def kinidx(g1: Any, g2: Any, freq: Any, rel: Any = "parent", theta: float = 0) -
     analysis: modern data and new challenges. *Nature Reviews Genetics*, 7(10),
     771-780. `https://doi.org/10.1038/nrg1960 <https://doi.org/10.1038/nrg1960>`__
 
-    Weir, B. S. (2021). Kinship. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
+    Weir, B. S. (2020). Kinship. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
     (eds.), *Handbook of Forensic Statistics*, ch. 12. Chapman and Hall/CRC, Boca
     Raton. ISBN 978-1-138-29540-7.
 
@@ -1135,7 +1135,7 @@ def patidx(child: Any, father: Any, freq: Any, mother: Any = None, theta: float 
     theta : the coancestry coefficient, from 0 up to, not including, 1: the
         paternal allele of an unrelated man drawn by the sampling formula
         after the four alleles of the mother and the alleged father (Weir
-        2021, Table 12.4); without the mother it goes to :func:`kinidx`.
+        2020, Table 12.4); without the mother it goes to :func:`kinidx`.
 
     Returns
     -------
@@ -1165,7 +1165,7 @@ def patidx(child: Any, father: Any, freq: Any, mother: Any = None, theta: float 
     paternity at prior odds of 1 is a convention, not a finding: other priors give
     other values.
 
-    With :math:`\\theta` = ``theta`` above 0 (Weir 2021, sec. 12.2.2.2, Table 12.4),
+    With :math:`\\theta` = ``theta`` above 0 (Weir 2020, sec. 12.2.2.2, Table 12.4),
     :math:`X` is unchanged and the paternal allele of an unrelated father is drawn
     after the four alleles of the mother and the alleged father, by the sampling
     formula of ``kinidx()``:
@@ -1221,8 +1221,8 @@ def patidx(child: Any, father: Any, freq: Any, mother: Any = None, theta: float 
     without the mother. The first edition of the book (2005) was not available to
     check; the citation is to the second.
 
-    Dawid and Mortera (2021, ch. 8, sec. 8.5.2) work a disputed paternity case at
-    marker D7S820 (likelihood ratio 3.01, which this function reproduces); Weir (2021,
+    Dawid and Mortera (2020, ch. 8, sec. 8.5.2) work a disputed paternity case at
+    marker D7S820 (likelihood ratio 3.01, which this function reproduces); Weir (2020,
     ch. 12, Table 12.4) gives the paternity index for structured populations, with
     :math:`\\theta`.
 
@@ -1249,11 +1249,11 @@ def patidx(child: Any, father: Any, freq: Any, mother: Any = None, theta: float 
     Evett, I. W. and Weir, B. S. (1998). *Interpreting DNA Evidence: Statistical
     Genetics for Forensic Scientists*. Sinauer Associates, Sunderland, MA. Chapter 7.
 
-    Dawid, A. P. and Mortera, J. (2021). Bayesian networks in forensic science. In
+    Dawid, A. P. and Mortera, J. (2020). Bayesian networks in forensic science. In
     Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
     Statistics*, chapter 8. Chapman and Hall/CRC, Boca Raton.
 
-    Weir, B. S. (2021). Kinship. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
+    Weir, B. S. (2020). Kinship. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
     (eds.), *Handbook of Forensic Statistics*, ch. 12. Chapman and Hall/CRC, Boca
     Raton. ISBN 978-1-138-29540-7.
 

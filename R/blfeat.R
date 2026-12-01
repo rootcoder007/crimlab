@@ -7,7 +7,7 @@
 #' and the root-mean-square height difference there; and summarises a
 #' land-by-land matrix of similarity scores between two bullets by its
 #' sequence averages and their maximum, SAM (VanderPlas, Carriquiry,
-#' Hofmann, Hamby and Tai 2021, sec. 16.5.1).
+#' Hofmann, Hamby and Tai 2020, sec. 16.5.1).
 #'
 #' Errors: non-numeric signatures; fewer than three overlapping present
 #' pairs at every shift; a signature with no variation over every overlap;

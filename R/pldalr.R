@@ -1,7 +1,7 @@
 #' Two-covariance PLDA likelihood ratio for pairs of i-vectors
 #'
 #' The probabilistic linear discriminant analysis (PLDA) of Morrison,
-#' Enzinger, Ramos, Gonzalez-Rodriguez and Lozano-Diez (2021, sec. 20.5.3,
+#' Enzinger, Ramos, Gonzalez-Rodriguez and Lozano-Diez (2020, sec. 20.5.3,
 #' eq. 20.10-20.17) in its two-covariance version: Gaussian within- and
 #' between-speaker distributions estimated from a sample of the relevant
 #' population, and for each pair of a questioned- and a known-speaker

@@ -6,7 +6,7 @@
 #' known speaker's feature vectors by maximum a posteriori (MAP) adaptation,
 #' and scores the questioned recording by the mean over its feature vectors
 #' of the log ratio of the two mixture densities (Morrison, Enzinger,
-#' Ramos, Gonzalez-Rodriguez and Lozano-Diez 2021, sec. 20.4; Reynolds,
+#' Ramos, Gonzalez-Rodriguez and Lozano-Diez 2020, sec. 20.4; Reynolds,
 #' Quatieri and Dunn 2000).
 #'
 #' @section Setting and notation:

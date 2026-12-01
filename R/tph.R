@@ -88,7 +88,7 @@ clrilr <- function(x, type = "clr", ps = 1e-6) {
 #' Errors: `x` not finite; `m1` or `m2` not finite; `s1` or `s2` not
 #' positive; a parameter neither one number nor one per measurement.
 #'
-#' The bands are the ENFSI (2015) scale as Aitken and Taroni (2021, ch. 1, sec.
+#' The bands are the ENFSI (2015) scale as Aitken and Taroni (2020, ch. 1, sec.
 #' 1.11) give it: 0 to 1, 1 to 2, 2 to 3, 3 to 4, 4 to 6 and above 6 on the
 #' base-10 logarithm.
 #'

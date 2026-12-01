@@ -7,7 +7,7 @@
 #' dependence of one examiner's responses, which binomial intervals
 #' ignore, widens the interval. A deterministic grid posterior; it answers
 #' the question of Hendricks and Neumann's approximate Bayesian computation
-#' (Neumann et al. 2021, sec. 13.5.3, Table 13.4) for the examiner level of
+#' (Neumann et al. 2020, sec. 13.5.3, Table 13.4) for the examiner level of
 #' dependence, not for the dependence between test items.
 #'
 #' Errors: those of [bbxerr()]; no `examiner`; `ngrid` out of range.

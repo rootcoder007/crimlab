@@ -1,5 +1,5 @@
 # frstat(): the ratio of erroneous-exclusion and erroneous-identification
-# rates at a score (Neumann et al. 2021, sec. 13.6).
+# rates at a score (Neumann et al. 2020, sec. 13.6).
 
 test_that("frstat empirical tails by hand", {
   s <- c(5, 6, 7, 8, 9)

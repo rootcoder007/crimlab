@@ -3,7 +3,7 @@
 #' Marks the frames of a recording whose root-mean-square (RMS) amplitude
 #' is within `thr` decibels of the loudest frame: the simple voice-activity
 #' detector of Morrison, Enzinger, Ramos, Gonzalez-Rodriguez and
-#' Lozano-Diez (2021, sec. 20.2.3), which "simply finds louder parts of
+#' Lozano-Diez (2020, sec. 20.2.3), which "simply finds louder parts of
 #' the recording". The frames are those of [spgrm()] and [mfccx()] with
 #' the same `wlen` and `step`, so `m$c[v$keep, ]` keeps the coefficients of
 #' the active frames. The plot method draws the level track and the

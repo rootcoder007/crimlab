@@ -1,5 +1,5 @@
 # cnsamp(): expected values from the handbook (Taroni, Bozza and Biedermann
-# 2021, sec. 5.3.2.3), closed forms and a finite-population posterior built
+# 2020, sec. 5.3.2.3), closed forms and a finite-population posterior built
 # independently (prior on the count of positives times the hypergeometric
 # likelihood).
 

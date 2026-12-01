@@ -6,7 +6,7 @@
 #' of every contributor is seen, nothing else is, people are unrelated and
 #' markers independent. The number of contributors is otherwise an
 #' assumption of every mixture ratio; this shows how far the alleles alone
-#' constrain it (Dawid and Mortera 2021, section 8.6.1).
+#' constrain it (Dawid and Mortera 2020, section 8.6.1).
 #'
 #' @section Setting and notation:
 #' At marker \eqn{l} the set \eqn{E_l} of alleles seen, with summed

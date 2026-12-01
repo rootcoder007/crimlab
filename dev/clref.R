@@ -4601,7 +4601,7 @@ bad("dviscr", rem = rm2, refs = rf2, freq = fd, rel = "aunt")
 # have no cases (not reached through clab_jrun()); nor have glsmch(sim = ),
 # gmmubm() from k-means and dtamet(method = "ml"), which R alone computes.
 
-# Consignment inspection (Taroni, Bozza and Biedermann 2021, sec. 5.3.2.3)
+# Consignment inspection (Taroni, Bozza and Biedermann 2020, sec. 5.3.2.3)
 ok("cnsamp", z = 0, n = 0, loss = c(1e5, 1e5))
 ok("cnsamp", z = 0, n = 0, a = 3, b = 0.3, loss = c(1e5, 1e5))
 ok("cnsamp", z = 18, n = 20, thr = 0.8, a = 2, b = 1, loss = c(3, 1))
@@ -4613,7 +4613,7 @@ bad("cnsamp", z = 1, n = 2, thr = 1)
 bad("cnsamp", z = 1, n = 2, loss = 1)
 bad("cnsamp", z = 1, n = 5, nc = 4)
 
-# Eyewitness accuracy (Liu et al. 2021, sec. 21.7)
+# Eyewitness accuracy (Liu et al. 2020, sec. 21.7)
 ok("ewacc", x = rep(c(TRUE, FALSE), 50), p1 = 0.6, p2 = 0.1, a1 = 0.7)
 ok("ewacc", x = c(1, 0, 0, 1, 0), p1 = 0.6, p2 = 0.1, a1 = 0.7, level = 0.9)
 ok("ewacc", x = c(1, 1, 1, 0), p1 = 0.6, p2 = 0.1, a1 = 0.7)
@@ -4626,7 +4626,7 @@ bad("ewacc", x = 1, p1 = 0.9, p2 = 0.2, a1 = 0.7)
 bad("ewacc", x = c(1, 0), p1 = 0.5, p2 = 0.2, a1 = 0.3)
 bad("ewacc", x = 2, p1 = 0.6, p2 = 0.1, a1 = 0.7)
 
-# Glass (Pan, Chen and Kafadar 2021, Table 18.1)
+# Glass (Pan, Chen and Kafadar 2020, Table 18.1)
 K181 <- rbind(c(30500, 2217, 4169, 206, 112, 2.994, 5.728, 2.54, 0.542, 1.086),
               c(30110, 2150, 4213, 194, 111, 3.034, 5.648, 2.81, 0.68, 1.056),
               c(30580, 2226, 4155, 208, 115, 2.954, 5.69, 2.58, 0.89, 1.13))
@@ -4645,7 +4645,7 @@ bad("glsmch", k = Kg, r = Rg[1, ], mthd = "t")
 bad("glsmch", k = Kg[1, ], r = Rg)
 bad("glsmch", k = -Kg, r = Rg, log = TRUE)
 
-# Insect age (Pigoli, Hall and Aston 2021, sec. 19.3, 19.6)
+# Insect age (Pigoli, Hall and Aston 2020, sec. 19.3, 19.6)
 ok("adhpmi", temp = rep(16, 240), ldt = 1, req = c(3600, 1800))
 ok("adhpmi", temp = c(5, 10, 20), dt = 2, ldt = 4, req = c(40, 50, 32))
 ok("adhpmi", temp = rep(30, 3), ldt = 1, udt = 25)
@@ -4663,7 +4663,7 @@ bad("adhpmi", temp = 1:3, ldt = 5, udt = 5)
 bad("adhpmi", temp = c(5, 12), method = "curve", curv = cbind(0.1 * tg20, 0.2 * tg20),
     tc = c(10, 20), tg = tg20, y = 1)
 
-# Bullets (VanderPlas et al. 2021, sec. 16.5.1)
+# Bullets (VanderPlas et al. 2020, sec. 16.5.1)
 s40 <- c(0.3, -1.2, 0.8, 2.1, -0.4, 0.9, -1.7, 0.2, 1.4, -0.6, 0.5, -0.9, 1.8, 0.1, -1.1, 0.7,
          -0.3, 1.2, -1.5, 0.4, 0.95, -0.25, 1.6, -0.8, 0.05, -1.35, 0.65, 1.1, -0.45, 0.85)
 ok("blfeat", a = s40[1:24], b = c(NA, s40[4:27], NA), maxlag = 5)
@@ -4684,7 +4684,7 @@ ok("gmmubm", bg = bg2, kn = kn2, q = q2, g = 2, init = rbind(c(0, 0), c(3, 3)), 
 bad("gmmubm", bg = bg2, kn = kn2[, 1, drop = FALSE], q = q2)
 bad("gmmubm", bg = bg2[c(1, 2, 1, 2), ], kn = kn2, q = q2, g = 3)
 
-# Meta-analysis (Liu et al. 2021, sec. 21.4.2)
+# Meta-analysis (Liu et al. 2020, sec. 21.4.2)
 ok("dtamet", tp = c(46, 23, 73, 59, 67), fn = c(16, 9, 13, 12, 9), tn = c(79, 66, 82, 85, 79),
    fp = c(32, 11, 19, 20, 27), method = "np")
 ok("dtamet", tp = c(10, 0, 5), fn = c(0, 6, 2), tn = c(20, 15, 9), fp = c(1, 0, 3), method = "np",

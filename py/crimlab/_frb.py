@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 r"""Forensic statistics from the Handbook of Forensic Statistics (Banks,
-Kafadar, Kaye and Tackett, eds., 2021) through clab_jrun() (cli/jfrb.inc):
+Kafadar, Kaye and Tackett, eds., 2020) through clab_jrun() (cli/jfrb.inc):
 the functions of R of the same names, as in ``_j``. R alone computes
 ``glsmch(sim=)``, ``gmmubm()`` started from k-means (give ``init``) and
 ``dtamet(method="ml")``; ``bnet()`` and ``abcbf()`` are R only."""
@@ -74,7 +74,7 @@ def cnsamp(z: Any, n: Any, thr: Any = 0.95, a: Any = 1, b: Any = 1, loss: Any = 
     ``evpi`` :math:`= \min_i EL(d_i)`, ``vsi`` :math:`= \min EL_0 - \min
     EL`. ``nreq``: the least :math:`m` with :math:`P(H_2)` after :math:`m`
     all-positive units at least ``prob`` (doubling, then bisection).
-    Taroni, Bozza and Biedermann (2021), sec. 5.3.2.3.
+    Taroni, Bozza and Biedermann (2020), sec. 5.3.2.3.
 
     .. rdoc begin
 
@@ -165,7 +165,7 @@ def cnsamp(z: Any, n: Any, thr: Any = 0.95, a: Any = 1, b: Any = 1, loss: Any = 
 
     **Worked example**
 
-    Taroni, Bozza and Biedermann (2021, sec. 5.3.2.3): before any inspection, uniform
+    Taroni, Bozza and Biedermann (2020, sec. 5.3.2.3): before any inspection, uniform
     prior, :math:`\theta^* = 0.95`, :math:`l_1 = l_2 = 100000`:
     :math:`\mathrm{EL}(d_1) = 5000`, :math:`\mathrm{EL}(d_2) = 95000`, :math:`d_1`; with a
     Beta(3, 0.3) prior :math:`P(H_2) = 0.595` ("approximately 0.6"), 59.5K against 40.5K
@@ -173,7 +173,7 @@ def cnsamp(z: Any, n: Any, thr: Any = 0.95, a: Any = 1, b: Any = 1, loss: Any = 
 
     **References**
 
-    Taroni, F., Bozza, S. and Biedermann, A. (2021). Decision theory. In Banks, D.,
+    Taroni, F., Bozza, S. and Biedermann, A. (2020). Decision theory. In Banks, D.,
     Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*,
     103-130. Chapman and Hall/CRC, Boca Raton. Section 5.3.2.3.
     `https://doi.org/10.1201/9780367527709 <https://doi.org/10.1201/9780367527709>`__
@@ -238,7 +238,7 @@ def ewacc(x: Any, p1: Any, p2: Any, a1: Any, level: Any = 0.95, narm: Any = Fals
     a_{1i}(1 - \hat\theta)`. ``se`` from the observed information (None at 0
     or 1); ``ci`` the likelihood-ratio interval :math:`2(\ell(\hat\theta) -
     \ell(\theta)) \le \chi^2_{1,\mathrm{level}}`. Liu, Kafadar, Garrett and
-    Yaffe (2021), sec. 21.7, eq. 21.29-21.36.
+    Yaffe (2020), sec. 21.7, eq. 21.29-21.36.
 
     .. rdoc begin
 
@@ -308,7 +308,7 @@ def ewacc(x: Any, p1: Any, p2: Any, a1: Any, level: Any = 0.95, narm: Any = Fals
 
     **References**
 
-    Liu, A. J., Kafadar, K., Garrett, B. L. and Yaffe, J. (2021). Bringing new
+    Liu, A. J., Kafadar, K., Garrett, B. L. and Yaffe, J. (2020). Bringing new
     statistical approaches to eyewitness evidence. In Banks, D., Kafadar, K., Kaye, D.
     H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, 499-539. Chapman and
     Hall/CRC, Boca Raton. Section 21.7. `https://doi.org/10.1201/9780367527709-21
@@ -375,7 +375,7 @@ def glsmch(k: Any, r: Any, nsd: Any = 4, rsd: Any = 0.03, mthd: Any = "astm",
     y_j \pm t_{m+n-2,(1+\gamma)/2} s_{pj}\sqrt{1/m + 1/n}`. ``"t2"``:
     :math:`T^2 = \frac{mn}{m+n} d^\top S_p^{-1} d`, :math:`F = \frac{m + n -
     p - 1}{(m + n - 2)p} T^2 \sim F_{p, m+n-p-1}`; match when the p-value
-    exceeds :math:`1 - \gamma`. Pan, Chen and Kafadar (2021), Table 18.1,
+    exceeds :math:`1 - \gamma`. Pan, Chen and Kafadar (2020), Table 18.1,
     sec. 18.3-18.4.
 
     .. rdoc begin
@@ -438,7 +438,7 @@ def glsmch(k: Any, r: Any, nsd: Any = 4, rsd: Any = 0.03, mthd: Any = "astm",
 
     ``sim`` gives :math:`V`, a :math:`p \times p` covariance of the log concentrations of
     one replicate. For each :math:`\delta` and each of ``nsim`` runs (Pan, Chen and
-    Kafadar 2021, sec. 18.4.1, steps 1-6): (2) when ``wdf`` is given,
+    Kafadar 2020, sec. 18.4.1, steps 1-6): (2) when ``wdf`` is given,
     :math:`\hat V_1, \hat V_2` are drawn independently as :math:`W / \nu`,
     :math:`W \sim \mathrm{Wishart}_p(\nu, V)`, :math:`\nu` = ``wdf``, so that their mean
     is :math:`V`; otherwise both are :math:`V`; (3) ``nrep`` known replicates from
@@ -481,7 +481,7 @@ def glsmch(k: Any, r: Any, nsd: Any = 4, rsd: Any = 0.03, mthd: Any = "astm",
 
     **References**
 
-    Pan, K., Chen, J. and Kafadar, K. (2021). Forensic glass evidence. In Banks, D.,
+    Pan, K., Chen, J. and Kafadar, K. (2020). Forensic glass evidence. In Banks, D.,
     Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*,
     411-442. Chapman and Hall/CRC, Boca Raton. Table 18.1 and sections 18.3-18.4.
 
@@ -571,7 +571,7 @@ def adhpmi(temp: Any, dt: Any = 1, ldt: Any = None, udt: Any = None, req: Any = 
     Euler steps of eq. 19.1, :math:`\ell_{i+1} = \ell_i + \Delta
     \mathcal{L}'_{T_i}(\mathcal{L}_{T_i}^{-1}(\ell_i))`; the start minimises
     :math:`\sum (\ell - Y_i)^2` (eq. 19.3). No interval. Pigoli, Hall and
-    Aston (2021), sec. 19.3, 19.6.
+    Aston (2020), sec. 19.3, 19.6.
 
     .. rdoc begin
 
@@ -687,7 +687,7 @@ def adhpmi(temp: Any, dt: Any = 1, ldt: Any = None, udt: Any = None, req: Any = 
 
     **References**
 
-    Pigoli, D., Hall, M. J. R. and Aston, J. A. D. (2021). Estimation of insect age for
+    Pigoli, D., Hall, M. J. R. and Aston, J. A. D. (2020). Estimation of insect age for
     assessing minimum post-mortem interval in forensic entomology casework. In Banks,
     D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
     Statistics*, chapter 19. Chapman and Hall/CRC, Boca Raton. Sections 19.3 and 19.6.
@@ -747,7 +747,7 @@ def blfeat(a: Any = None, b: Any = None, scr: Any = None, maxlag: Any = None) ->
     ``ccf`` the largest Pearson correlation over :math:`|\ell| \le L` (at
     least 3 pairs), ``d`` :math:`= (m_\ell^{-1}\sum (a_i - b_{i-\ell})^2)^{1/2}`
     there. :math:`\mathrm{SA}(A, k) = p^{-1}\sum_i a_{i,((i-1+k) \bmod p)+1}`,
-    ``sam`` its maximum. VanderPlas et al. (2021), sec. 16.5.1.
+    ``sam`` its maximum. VanderPlas et al. (2020), sec. 16.5.1.
 
     .. rdoc begin
 
@@ -829,7 +829,7 @@ def blfeat(a: Any = None, b: Any = None, scr: Any = None, maxlag: Any = None) ->
 
     **References**
 
-    VanderPlas, S., Carriquiry, A., Hofmann, H., Hamby, J. and Tai, X. H. (2021). An
+    VanderPlas, S., Carriquiry, A., Hofmann, H., Hamby, J. and Tai, X. H. (2020). An
     introduction to firearms examination for researchers in statistics. In Banks, D.,
     Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*,
     365-390. Chapman and Hall/CRC, Boca Raton. Section 16.5.1.
@@ -981,7 +981,7 @@ def gmmubm(bg: Any, kn: Any, q: Any, g: Any = 8, tau: Any = 16, init: Any = None
     **References**
 
     Morrison, G. S., Enzinger, E., Ramos, D., Gonzalez-Rodriguez, J. and Lozano-Diez,
-    A. (2021). Statistical models in forensic voice comparison. In Banks, D., Kafadar,
+    A. (2020). Statistical models in forensic voice comparison. In Banks, D., Kafadar,
     K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, 451-497.
     Chapman and Hall/CRC, Boca Raton. Section 20.4.
 
@@ -1053,7 +1053,7 @@ def dtamet(tp: Any, fn: Any, tn: Any, fp: Any, method: Any = "np", level: Any = 
     :math:`\hat V = \frac{m^2}{m-1}\sum_i (Y_i - S_i)(Y_i - S_i)^\top`,
     :math:`Y_i = (TP_i/n_1, TN_i/n_0)`, :math:`S_i = (n_{1i}TP/n_1^2,
     n_{0i}TN/n_0^2)`; standard errors :math:`\sqrt{\hat V_{jj}/m}`, Wald
-    intervals cut to [0, 1]. Zapf et al. (2015); Liu et al. (2021), eq.
+    intervals cut to [0, 1]. Zapf et al. (2015); Liu et al. (2020), eq.
     21.12-21.15.
 
     .. rdoc begin
@@ -1120,7 +1120,7 @@ def dtamet(tp: Any, fn: Any, tn: Any, fp: Any, method: Any = "np", level: Any = 
 
     **References**
 
-    Liu, A. J., Kafadar, K., Garrett, B. L. and Yaffe, J. (2021). Bringing new
+    Liu, A. J., Kafadar, K., Garrett, B. L. and Yaffe, J. (2020). Bringing new
     statistical approaches to eyewitness evidence. In Banks, D., Kafadar, K., Kaye, D.
     H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, 499-539. Chapman and
     Hall/CRC, Boca Raton. Section 21.4.

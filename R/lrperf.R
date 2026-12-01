@@ -2,7 +2,7 @@
 #'
 #' The performance of a likelihood-ratio system on a validation set of
 #' same-source and different-source comparisons, in the metrics of Ramos et
-#' al. (2021): the log-likelihood-ratio cost and its split into
+#' al. (2020): the log-likelihood-ratio cost and its split into
 #' discrimination and calibration, the quadratic (Brier) score, the rates of
 #' misleading evidence with exact intervals, the area under the ROC curve
 #' with its DeLong interval, the equal error rate of the ROC convex hull,
@@ -20,7 +20,7 @@
 #'
 #' @section Metrics:
 #' `cllr`, `min`, `cal`: as [cllrmin()] (bits). `brier`: the quadratic rule
-#' of equation 7.2 of Ramos et al. (2021), averaged within each class and
+#' of equation 7.2 of Ramos et al. (2020), averaged within each class and
 #' weighted by the prior,
 #' \deqn{B = \frac{\pi_0}{N_s} \sum_i (1 - P_i)^2 + \frac{1 - \pi_0}{N_d}
 #' \sum_j P_j^2.}{B = (p0 / Ns) sum_i (1 - P_i)^2 + ((1 - p0) / Nd) sum_j
@@ -41,7 +41,7 @@
 #' \eqn{k}, the observed \eqn{\#\{\mathrm{LR}_j \ge k\}/N_d}{#(LR_j >= k) /
 #' Nd} and \eqn{\#\{\mathrm{LR}_i \le 1/k\}/N_s}{#(LR_i <= 1/k) / Ns} beside
 #' \eqn{1/k}, which bounds both for ratios that are calibrated (Royall's
-#' bound, as Kaye 2021 gives it). `cal`: each ratio and its value after
+#' bound, as Kaye 2020 gives it). `cal`: each ratio and its value after
 #' [lrcal()].
 #'
 #' @section Variance and intervals:

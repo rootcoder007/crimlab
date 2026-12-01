@@ -3,7 +3,7 @@
 #' Segments the white (pattern) pixels of a binary image into contiguous
 #' regions, the "contiguous (arbitrarily shaped) white regions" of the
 #' element detection of Wiesner, Kaplan-Damary, Eltzner and Huckemann
-#' (2021, sec. 17.7.2), with each region's size, position, extent and
+#' (2020, sec. 17.7.2), with each region's size, position, extent and
 #' convexity. The plot colours the regions and numbers them.
 #'
 #' @section Setting and notation:

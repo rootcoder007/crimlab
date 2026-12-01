@@ -3,7 +3,7 @@
 #' Reads a portable greymap or pixmap (PGM, PPM; ASCII or binary, 8 or 16
 #' bits) into a grey-level matrix in \eqn{[0, 1]}{[0, 1]}, the input of the
 #' shoeprint preprocessing of Wiesner, Kaplan-Damary, Eltzner and
-#' Huckemann (2021, sec. 17.7.1), which starts by converting the image to
+#' Huckemann (2020, sec. 17.7.1), which starts by converting the image to
 #' grey scale. The file is read on this machine only; nothing is sent
 #' anywhere. PNG files are read by [pngrd()]; JPEG and TIFF are not
 #' decoded (crimlab takes no dependency): convert them to PNG or PGM with

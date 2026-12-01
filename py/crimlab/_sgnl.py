@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 r"""Forensic voice comparison signal processing (Morrison, Enzinger, Ramos,
-Gonzalez-Rodriguez and Lozano-Diez 2021, Handbook of Forensic Statistics
+Gonzalez-Rodriguez and Lozano-Diez 2020, Handbook of Forensic Statistics
 ch. 20) through clab_jrun() (cli/jsgnl.inc): the functions of R of the
 same names, as in ``_j``. Files are read on this machine; nothing is
 sent anywhere."""
@@ -86,7 +86,7 @@ def wavrd(file: Any) -> Any:
     **References**
 
     Morrison, G. S., Enzinger, E., Ramos, D., Gonzalez-Rodriguez, J. and Lozano-Diez,
-    A. (2021). Statistical models in forensic voice comparison. In Banks, D., Kafadar,
+    A. (2020). Statistical models in forensic voice comparison. In Banks, D., Kafadar,
     K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, 451-497.
     Chapman and Hall/CRC, Boca Raton. Section 20.2.
 
@@ -184,7 +184,7 @@ def spgrm(x: Any, rate: Any = None, wlen: Any = 0.02, step: Any = 0.01, pre: Any
     **References**
 
     Morrison, G. S., Enzinger, E., Ramos, D., Gonzalez-Rodriguez, J. and Lozano-Diez,
-    A. (2021). Statistical models in forensic voice comparison. In Banks, D., Kafadar,
+    A. (2020). Statistical models in forensic voice comparison. In Banks, D., Kafadar,
     K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, 451-497.
     Chapman and Hall/CRC, Boca Raton. Section 20.2.1.
 
@@ -303,7 +303,7 @@ def mfccx(x: Any, rate: Any = None, nfilt: Any = 26, band: Any = None, ncep: Any
     **References**
 
     Morrison, G. S., Enzinger, E., Ramos, D., Gonzalez-Rodriguez, J. and Lozano-Diez,
-    A. (2021). Statistical models in forensic voice comparison. In Banks, D., Kafadar,
+    A. (2020). Statistical models in forensic voice comparison. In Banks, D., Kafadar,
     K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, 451-497.
     Chapman and Hall/CRC, Boca Raton. Sections 20.2.1-20.2.2.
 
@@ -392,7 +392,7 @@ def vadrm(x: Any, rate: Any = None, thr: Any = -30, wlen: Any = 0.02, step: Any 
     **References**
 
     Morrison, G. S., Enzinger, E., Ramos, D., Gonzalez-Rodriguez, J. and Lozano-Diez,
-    A. (2021). Statistical models in forensic voice comparison. In Banks, D., Kafadar,
+    A. (2020). Statistical models in forensic voice comparison. In Banks, D., Kafadar,
     K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, 451-497.
     Chapman and Hall/CRC, Boca Raton. Section 20.2.3.
 
@@ -484,7 +484,7 @@ def cepnm(x: Any, mthd: Any = "cms", win: Any = None) -> Any:
     **References**
 
     Morrison, G. S., Enzinger, E., Ramos, D., Gonzalez-Rodriguez, J. and Lozano-Diez,
-    A. (2021). Statistical models in forensic voice comparison. In Banks, D., Kafadar,
+    A. (2020). Statistical models in forensic voice comparison. In Banks, D., Kafadar,
     K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, 451-497.
     Chapman and Hall/CRC, Boca Raton. Section 20.3.
 
@@ -612,7 +612,7 @@ def ivtrn(ubm: Any, trn: Any, r: Any = 10, maxit: Any = 10, md: Any = True, new:
     **References**
 
     Morrison, G. S., Enzinger, E., Ramos, D., Gonzalez-Rodriguez, J. and Lozano-Diez,
-    A. (2021). Statistical models in forensic voice comparison. In Banks, D., Kafadar,
+    A. (2020). Statistical models in forensic voice comparison. In Banks, D., Kafadar,
     K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, 451-497.
     Chapman and Hall/CRC, Boca Raton. Section 20.5.1 and appendix 20A.
 
@@ -706,7 +706,7 @@ def cldfr(x: Any, spk: Any, k: Any = None, new: Any = None) -> Any:
     **References**
 
     Morrison, G. S., Enzinger, E., Ramos, D., Gonzalez-Rodriguez, J. and Lozano-Diez,
-    A. (2021). Statistical models in forensic voice comparison. In Banks, D., Kafadar,
+    A. (2020). Statistical models in forensic voice comparison. In Banks, D., Kafadar,
     K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, 451-497.
     Chapman and Hall/CRC, Boca Raton. Section 20.5.2.
 
@@ -810,7 +810,7 @@ def pldalr(vq: Any, vk: Any, x: Any = None, spk: Any = None, par: Any = None) ->
     **References**
 
     Morrison, G. S., Enzinger, E., Ramos, D., Gonzalez-Rodriguez, J. and Lozano-Diez,
-    A. (2021). Statistical models in forensic voice comparison. In Banks, D., Kafadar,
+    A. (2020). Statistical models in forensic voice comparison. In Banks, D., Kafadar,
     K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, 451-497.
     Chapman and Hall/CRC, Boca Raton. Section 20.5.3. Reproduces the example of eq.
     20.16.

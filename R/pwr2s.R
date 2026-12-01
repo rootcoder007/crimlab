@@ -5,7 +5,7 @@
 #' z test (known standard deviation) or a two-sample t test (pooled
 #' standard deviation); or, given the power wanted, the smallest sample
 #' sizes that reach it. The test of the equality of the refractive indices
-#' of known and questioned glass of Kaye (2021, sec. 2.6.1) is the z case.
+#' of known and questioned glass of Kaye (2020, sec. 2.6.1) is the z case.
 #'
 #' @section Setting and notation:
 #' Two independent samples of sizes \eqn{n_1}{n1} and \eqn{n_2}{n2} from
@@ -55,9 +55,9 @@
 #' Independent normal observations with one known (`"z"`) or common
 #' (`"t"`) standard deviation; power is a prospective quantity, and the
 #' power at the observed difference ("post hoc power") is not a measure of
-#' the evidence (Kaye 2021, sec. 2.6.1.2).
+#' the evidence (Kaye 2020, sec. 2.6.1.2).
 #'
-#' Reproduces Kaye (2021) Table 2.7: power 0.17, 0.058 and 0.011 and
+#' Reproduces Kaye (2020) Table 2.7: power 0.17, 0.058 and 0.011 and
 #' \eqn{\beta}{beta} 0.83, 0.94 and 0.99 at \eqn{\alpha}{alpha} 0.05,
 #' 0.01 and 0.001 for \eqn{\delta = \sigma_d}{delta = sigma_d}
 #' (\eqn{\sigma = 4 \times 10^{-5}}{sigma = 4e-5}, 10 known and 5

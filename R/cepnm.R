@@ -1,7 +1,7 @@
 #' Cepstral mean and variance normalisation and feature warping
 #'
 #' Mismatch compensation in the feature domain (Morrison, Enzinger, Ramos,
-#' Gonzalez-Rodriguez and Lozano-Diez 2021, sec. 20.3): cepstral mean
+#' Gonzalez-Rodriguez and Lozano-Diez 2020, sec. 20.3): cepstral mean
 #' subtraction (CMS; Furui 1981), cepstral mean and variance normalisation
 #' (CMVN; Viikki and Laurila 1998) and feature warping to a standard
 #' normal distribution (Pelecanos and Sridharan 2001), globally or over a

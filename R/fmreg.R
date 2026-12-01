@@ -8,7 +8,7 @@
 #' the translation found by a cross-correlation on the common support. An
 #' aid for comparing
 #' shoeprints beyond the methods of Wiesner, Kaplan-Damary, Eltzner and
-#' Huckemann (2021, ch. 17). The plot shows `a`, `b` and `b` brought back.
+#' Huckemann (2020, ch. 17). The plot shows `a`, `b` and `b` brought back.
 #'
 #' @section Setting and notation:
 #' Images on an \eqn{n \times n}{n x n} grid (padded, below), centre
