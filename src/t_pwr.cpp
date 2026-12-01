@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // Tests of src/pwr.cpp and src/pwrd.cpp on constructed snapshots and
 // recorded text: no file, program or device is read.

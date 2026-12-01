@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // Policy evaluation and heterogeneous effects (R/polval.R, R/blproj.R,
 // R/cateq.R, R/catcal.R, R/ratetc.R, R/poltr.R, R/cstcrv.R, R/cfrst.R,

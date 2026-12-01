@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 
 test_that("mgq reproduces Shortle et al. (2018) Example 6.2", {
   a <- mgq(lam = 10 / 60, mu = 1 / 5.5, cs2 = (4 / 5.5)^2)

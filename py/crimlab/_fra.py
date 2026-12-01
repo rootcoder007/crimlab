@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 """Forensic statistics of 0.1.0 through clab_jrun() (cli/jfra.inc): the
 functions of R of the same names, as in ``_j``. Each takes the arguments of
 the R function with the same defaults (None for an argument left out); the

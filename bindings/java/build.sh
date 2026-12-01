@@ -1,5 +1,6 @@
 #!/bin/sh
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 # Builds the Java binding with no build tool and no download: the shared
 # library (cli/Makefile) and crimlab.jar (javac and jar, JDK 22 or later)
 # under build/. With "test", runs the tests with the library given as

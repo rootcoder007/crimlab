@@ -23,8 +23,10 @@
 ^install\.ps1$
 ^Dockerfile$
 ^\.dockerignore$
-^LICENSE$
+^COPYING$
 ^SECURITY\.md$
 ^fuzz$
 (^|/)Rplots\.pdf$
 ^\.git$
+^LICENSES$
+^REUSE\.toml$

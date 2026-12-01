@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // Regression discontinuity (src/rdd.cpp) for clab_jrun(): rdloc() and
 // rddens() of R/rdloc.R, with their checks in their order and words. The

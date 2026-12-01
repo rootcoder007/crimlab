@@ -1,5 +1,6 @@
 #!/bin/sh
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 # Builds the Debian packages (crimlab, libcrimlab0, libcrimlab-dev) from
 # this checkout's HEAD: the source as git archive gives it, with
 # packaging/debian as debian/, then dpkg-buildpackage. Needs git,

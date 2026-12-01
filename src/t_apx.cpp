@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // Tests of src/apx.cpp and of clab_ppmlfe and clab_fesep (cnt.cpp): closed
 // forms on tiny panels (the exponential GMM just identified by a binary

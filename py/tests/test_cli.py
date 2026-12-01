@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 """Parity with R through clab_jrun(): every case of cli/test.tsv (the
 values of the R package, dev/clref.R) gives R's result in Python, or stops
 with R's message. Outside the repository (an sdist) there is no table."""

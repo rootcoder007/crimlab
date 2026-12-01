@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // cxsim() (R/cxsim.R), abcbf() (R/abcbf.R) and optbs() (R/rskopt.R) for
 // clab_jrun() and clab_jrunf(), with the checks of R in its words. The

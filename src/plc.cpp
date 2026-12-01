@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // plncar(): Poisson-lognormal regression with an intrinsic CAR area effect
 // by MCMC (Levine 2015, CrimeStat IV ch. 17-19; Lord, Qin and Geedipally

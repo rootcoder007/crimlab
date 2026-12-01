@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // The person-year tables of the OTIS segregation data for clab_jrun():
 // plcvol() and alrtcx() (R/plcvol.R), otpyr() (R/otpyr.R) and cxyoy()

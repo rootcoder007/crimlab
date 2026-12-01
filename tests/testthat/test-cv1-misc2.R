@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 
 # bayord(), gaopt() and gasel(), fmreg() and clgt(): prints, plots and
 # the checks not reached elsewhere; the neighbour pairs of R/lan.R

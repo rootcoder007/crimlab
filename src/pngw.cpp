@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // libcrimlab: the PNG writer of rast.h (PNG specification, ISO/IEC
 // 15948:2004 / W3C PNG Third Edition). Chunks IHDR (8 bits a channel,

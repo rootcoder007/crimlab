@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // grfsim(): conditional simulation of a Gaussian random field by kriging
 // (Schabenberger and Gotway 2005, sec. 7.1-7.2.2, pp. 406-409): an

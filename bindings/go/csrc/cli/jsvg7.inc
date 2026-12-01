@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // crimlab CLI plots of the tunnelling family (Groenen and Heiser 1996,
 // Psychometrika 61, 529-550): smxtnl (Figures 1 and 2), smxtun (Figure 3

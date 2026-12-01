@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // Small helpers shared by the spatial kernels of spc4.cpp, kd2.cpp,
 // clgt.cpp, grv.cpp, lnn.cpp, plc.cpp, mgw.cpp and grf.cpp (svk.h

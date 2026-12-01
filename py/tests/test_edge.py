@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 """The edge cases of the R test suite (tests/testthat) that are not plain
 calls with a reference value: identities, exact values, limits and the
 checks behind the messages."""

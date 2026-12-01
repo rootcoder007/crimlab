@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // Tests of src/ibn.cpp: the benchmark, z and false discovery rate by hand
 // (no circumstances: the weights are equal), and a weighted case whose

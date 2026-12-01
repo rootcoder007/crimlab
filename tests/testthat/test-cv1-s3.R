@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 
 # mlpfit(), knnsm(), gmmubm(), fluidq(), ewacc(), cmcnt(), alfreq(),
 # marsfit(), svmfit(), the kernel models of lrprd(), ldafit(), krrfit()

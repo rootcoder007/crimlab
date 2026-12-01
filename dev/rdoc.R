@@ -415,7 +415,10 @@ argd <- function(n) {
 }
 
 files <- function() {
-  sp <- "// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception"
+  # REUSE-IgnoreStart
+  sp <- c("// SPDX-License-Identifier: GPL-3.0-or-later",
+          "// Copyright 2026 Vansh Singh Ruhela (rootcoder007)")
+  # REUSE-IgnoreEnd
   made <- "Made by dev/rdoc.R from man/*.Rd and cli/jrun.cpp; do not edit."
   # Rust and Go: read by build.rs and tools/vendor.sh
   wr("bindings/rust/fdoc.md", c(paste("<!--", made, "-->"), fdoc(rust)))
@@ -438,8 +441,10 @@ files <- function() {
                      "// the entry of FN.",
                      "struct Fdoc {", "  const char *n, *d;", "};",
                      "static const Fdoc fdoc[] = {", ent, "};"))
+  # REUSE-IgnoreStart
   wr("cli/crimlab-fn.7", c(
-    ".\\\" SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception",
+    ".\\\" SPDX-License-Identifier: GPL-3.0-or-later",
+    ".\\\" Copyright 2026 Vansh Singh Ruhela (rootcoder007)",
     paste(".\\\"", made),
     ".TH CRIMLAB-FN 7 2026-11-29 crimlab \"Miscellaneous\"",
     ".SH NAME",
@@ -454,6 +459,7 @@ files <- function() {
     ".IR fn .",
     ".SH FUNCTIONS", man,
     ".SH SEE ALSO", ".BR crimlab (1)"))
+  # REUSE-IgnoreEnd
   # Java
   jv <- character()
   for (n in names(tbl)) {

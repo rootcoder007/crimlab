@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 
 # hwfc(): the print, the check of `trend`, an odd period, and the
 # Nelder-Mead search when it shrinks and when it runs out of evaluations

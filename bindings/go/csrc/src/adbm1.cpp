@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // libcrimlab, learning: adbm1(), discrete AdaBoost.M1 (Freund and
 // Schapire 1997; Berk 2016, sec. 6.2; Hastie, Tibshirani and Friedman

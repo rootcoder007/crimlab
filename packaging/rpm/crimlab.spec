@@ -1,11 +1,12 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 # Fedora and EPEL RPM (COPR builds it from the repository through
 # .copr/Makefile, which sets Version from DESCRIPTION).
 Name:           crimlab
 Version:        0.1.0
 Release:        1%{?dist}
 Summary:        Statistical Toolkit for Criminology and Sociolegal Research: library and command
-License:        Apache-2.0 WITH LLVM-exception
+License:        GPL-3.0-or-later
 URL:            https://github.com/rootcoder007/crimlab
 Source0:        %{url}/archive/refs/tags/v%{version}/%{name}-%{version}.tar.gz
 
@@ -47,7 +48,7 @@ call-by-name interface with JSON in and out (jrun.h).
 make -C cli check WERROR=
 
 %files
-%license LICENSE NOTICE
+%license COPYING NOTICE
 %doc README.md
 %{_bindir}/crimlab
 %{_libdir}/libcrimlab.so.0

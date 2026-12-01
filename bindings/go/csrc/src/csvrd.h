@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 // The CSV reader of the R package (bod.cpp) and of the network clients
 // (cli/jweb.inc): one copy.
 #ifndef CLAB_CSVRD_H

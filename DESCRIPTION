@@ -45,7 +45,7 @@ Description: Statistical methods for courts, corrections, policing,
     and open data portals); none does so unless called. Where an
     identity or bound has a machine-checked proof ('Lean'), the package
     names the theorem.
-License: Apache License (== 2.0)
+License: GPL (>= 3)
 Copyright: Vansh Singh Ruhela; the bundled public data: see file
     inst/COPYRIGHTS
 X-schema.org-keywords: criminology, sociolegal research, forensic science,

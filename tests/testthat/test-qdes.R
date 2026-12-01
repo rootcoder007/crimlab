@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 # qdes(), qdesv(), erlcyc(eval = "sim"), erlisa(eval = "sim"): checks
 # against exact values computed here from their definitions. Intervals
 # at level 0.99; CRIMLAB_SLOW=true runs the same checks 10 times longer.

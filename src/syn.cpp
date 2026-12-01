@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // Weights on the simplex for synthetic controls (synthc()) and synthetic
 // difference in differences (sdidx()). Each weight problem, min (1/m) ||A w

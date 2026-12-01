@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // Events in time (src/btm.cpp): the Hawkes fit and its marked,
 // multivariate and spatio-temporal kin, trends in counts, CUSUM

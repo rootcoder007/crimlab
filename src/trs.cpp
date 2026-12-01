@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // Transporting a trial's average effect (crimlab.h, trnsp()): from the
 // trial's rows (s = 1) to a target, the rows outside it (transport) or

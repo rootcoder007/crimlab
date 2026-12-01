@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 
 # Green, Kolesar and Soares (2001), section 2.1 and figures 1 to 3: lbar 256,
 # mu 16, RA 1, PP 1, target 0.2. They print the staff-hours exactly (496

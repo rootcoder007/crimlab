@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 """The build of crimlab for Python.
 
 In the repository the kernels are compiled from ../src: every .cpp and .h
@@ -58,7 +59,7 @@ def sync():
     lean.mkdir()
     for f in sorted((top / "inst" / "lean").glob("*.lean")):
         shutil.copy2(f, lean / f.name)
-    for f in ("LICENSE", "NOTICE"):
+    for f in ("COPYING", "NOTICE"):
         shutil.copy2(top / f, here / f)
 
 

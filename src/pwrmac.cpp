@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // The macOS readers of hwpwr() (src/pwr.h). On Apple silicon the energy
 // counters of the IOReport group "Energy Model" (CPU, GPU, neural engine,

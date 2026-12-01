@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // ncvplt() (R/ncv.R) for clab_jrun(): the rows R's plot draws (what it
 // returns invisibly), with the checks of R in its words, and their

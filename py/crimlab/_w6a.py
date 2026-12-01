@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 r"""Queues and forecasts from the operations books through clab_jrun()
 (cli/jw6a.inc): the functions of R of the same names, as in ``_j``. Each
 docstring carries the formulas of the R help page in short; the R page has

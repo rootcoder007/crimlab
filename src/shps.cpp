@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // libcrimlab, scaling: the numerical studies of Van Deun and Groenen (2005,
 // section 3) for the circle (p = 2) fit of shpfit(): a plain Newton-Raphson

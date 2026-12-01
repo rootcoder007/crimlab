@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 r"""Simulation of the time-varying many-server queue G_t/GI/s_t + GI through
 the core kernels qdes and qdesv (src/qdes.h, src/erlsim.h). The R help
 pages ``qdes``, ``qdesv`` and ``qdesp`` give every formula at length;

@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 """Writes py/tipplt.svg, the picture in py/README.md, from the README's own
 example: the tipplt() call in its Plots section, read from the README and
 run with the installed package. From the repository root:

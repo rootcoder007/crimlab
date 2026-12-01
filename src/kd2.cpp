@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // kdsurf2(): dual kernel density (Levine 2015, CrimeStat IV ch. 10,
 // pp. 10.22-10.33): two kernel intensity surfaces of the same bandwidth on

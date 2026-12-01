@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 """The unity build of the R package (src/Makevars).
 
 R compiles src/u_g*.cpp (the R glue) and src/u_k*.cpp (the kernels and
@@ -25,7 +26,8 @@ import sys
 top = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 src = os.path.join(top, "src")
 pat = re.compile(r'#\s*include\s*[<"](R\.h|Rinternals\.h|Rmath\.h|R_ext/|rchk\.h)')
-head = """// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+head = """// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // One translation unit of the R package's build (src/Makevars): %s
 // below, compiled together so that the headers are read once for the

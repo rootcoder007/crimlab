@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 
 test_that("erlmap staffs by SIPP and evaluates with erltr", {
   m <- erlmap(lbar = 6, ra = c(0, 0.6), mu = 1, tgt = 0.2, np = 6,

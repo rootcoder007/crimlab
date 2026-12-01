@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 
 test_that("qmlfit reproduces Shortle et al. (2018) Example 7.7", {
   q <- qmlfit(na = 60, nc = 60, t = 400, tb = 300)

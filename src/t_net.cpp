@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // Self-test of the network kernels: closed forms on paths, stars, cycles,
 // complete graphs and two cliques joined by one edge; published values on

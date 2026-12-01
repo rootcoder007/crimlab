@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // Standalone tests for the downwind exposure kernel (dwn.cpp): bearings
 // that are whole angles or arctangents of simple ratios, a wedge met only

@@ -1,5 +1,6 @@
 #!/usr/bin/make -f
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 # The library and the command are built by cli/Makefile; the R package at
 # the top of the source is not built here.
 export DEB_BUILD_MAINT_OPTIONS = hardening=+all

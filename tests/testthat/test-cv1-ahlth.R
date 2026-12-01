@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 
 # air pollution and health: the prints of attrfrac() and polbrdarea(),
 # unknown pollutants in each form, PM2.5 by area, the checks of column

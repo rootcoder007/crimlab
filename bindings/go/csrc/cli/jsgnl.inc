@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // The voice signal family (src/sgnl.cpp, src/ivec.cpp; R/wavrd.R,
 // R/spgrm.R, R/mfccx.R, R/vadrm.R, R/cepnm.R, R/ivtrn.R, R/cldfr.R,

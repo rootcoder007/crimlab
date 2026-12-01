@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // Spatial functions (src/bsp.cpp): geography, centrography, distance
 // analysis, hot spots, space-time tests and the journey to crime.

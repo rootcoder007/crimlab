@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 #
 # The command-line program crimlab and the library libcrimlab: the
 # kernels of ../src (every .cpp there that does not include R's headers,

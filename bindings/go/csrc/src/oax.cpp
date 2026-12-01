@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // libcrimlab, the Oaxaca-Blinder decomposition of a gap in mean outcomes
 // between two groups (clab_oaxbd): least squares in each group by

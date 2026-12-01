@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 
 #' The learners whose kept model ("crimlab model") the core's `lrpk`
 #' kernel reads: their objects keep it in `port`.

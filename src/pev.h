@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // The linear algebra of the policy-evaluation families (did.cpp, stg.cpp,
 // syn.cpp, wcb.cpp): the within transformation of a panel by alternating

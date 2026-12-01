@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // Standalone tests for the Mandela-Rules kernels (src/mnd.cpp) against
 // classes and counts worked by hand. Part of the self-test (selftest.cpp).

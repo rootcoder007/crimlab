@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 
 # gpdmle(): the checks of a GEV fit, the print of both types and the
 # quantile plot on both sides of the xi = 0 limit

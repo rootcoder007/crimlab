@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // The scaling, ideal-point and count-dynamics kernels (svt.cpp, svb.cpp,
 // tsd.cpp) take their arguments and give their results as one small tree

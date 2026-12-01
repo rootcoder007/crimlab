@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // plotsvg(): plot() of the results of erlcyc, erlinf and erlisa as their R
 // methods draw them (R/erlcycp.R): the figures of Green, Kolesar and Soares

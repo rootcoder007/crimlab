@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 #
 # The command-line program and the library on FreeBSD, OpenBSD and NetBSD,
 # each in a virtual machine on the runner: built with the system's own

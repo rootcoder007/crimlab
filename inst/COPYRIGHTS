@@ -1,8 +1,8 @@
 crimlab: copyright holders
 
 The code and documentation of crimlab are Copyright 2026 Vansh Singh
-Ruhela, under the Apache License, Version 2.0, with the LLVM Exceptions
-(see LICENSE.note).
+Ruhela (rootcoder007), under the GNU General Public License, version 3 or later
+(GPL-3.0-or-later).
 
 Two bundled data files come from public bodies:
 
@@ -12,6 +12,7 @@ Open Government Licence - Ontario
 (https://www.ontario.ca/page/open-government-licence-ontario), from the
 Ontario Data Catalogue.
 
-inst/presets/gvf.tsv: the generalized variance function parameters of
-the National Crime Victimization Survey, from the U.S. Bureau of Justice
-Statistics, a work of the United States Government.
+inst/presets/gvf.tsv and inst/presets/gvfrho.tsv: the generalized
+variance function parameters of the National Crime Victimization Survey
+and their correlations, from the U.S. Bureau of Justice Statistics, a
+work of the United States Government.

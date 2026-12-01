@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // libcrimlab, the generalised ordered logit (crimlab.h, gologt()): Peterson
 // and Harrell (1990), Williams (2006). Category y in 0..M-1; for each

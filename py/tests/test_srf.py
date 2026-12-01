@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 """The surfaces, comparisons and simulations of Groenen, Heiser and Meulman
 (1999), Van Deun and Groenen (2005) and Rabinowitz (1976) from Python:
 the same kernels as R and the command line, and their SVG drawings."""

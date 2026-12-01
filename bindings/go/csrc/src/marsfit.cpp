@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // libcrimlab, learning: marsfit(), multivariate adaptive regression
 // splines (Friedman 1991; Berk 2016, sec. 3.14). Forward pass: from the

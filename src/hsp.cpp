@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // libcrimlab, hot spots of points: the fuzzy mode, K-means partitioning,
 // nearest-neighbour hierarchical clustering and search-circle hot-spot

@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 """Baseline learners of crimlab 0.1.0 on the portable core (work package 2).
 
 Each wrapper calls the kernel R's function calls, so the numbers agree in

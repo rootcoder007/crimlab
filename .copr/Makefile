@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 # Fedora COPR, build method "make_srpm": the source RPM from this
 # checkout, its version from DESCRIPTION.
 #   make -f .copr/Makefile srpm outdir=DIR

@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 
 # cepnm(): coefficients taken from an mfccx() result, the checks of `x`
 # and `win`, the print of a window and of the whole recording, the plot

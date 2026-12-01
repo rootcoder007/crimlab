@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 """The release notes of one version: its section of NEWS.md with each
 paragraph and each list item on one line. NEWS.md is wrapped at 80 columns
 for R; GitHub shows a release body as written, so a wrapped one reads as

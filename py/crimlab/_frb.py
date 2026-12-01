@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 r"""Forensic statistics from the Handbook of Forensic Statistics (Banks,
 Kafadar, Kaye and Tackett, eds., 2020) through clab_jrun() (cli/jfrb.inc):
 the functions of R of the same names, as in ``_j``. R alone computes

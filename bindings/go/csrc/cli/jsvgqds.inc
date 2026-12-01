@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // plotsvg(): plot() of the results of qdes and qdesv as their R methods
 // draw them (R/qdesp.R). Included by jsvg.inc inside namespace sv, after

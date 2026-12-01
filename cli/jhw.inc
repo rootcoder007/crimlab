@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // hwpwr() of R/hwpwr.R for clab_jrun(), on the readers of src/pwr.h, with
 // the checks of R in their order and words. The result is an object: the

@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // One field of a composite key, written as .clkey() of R/ckx.R writes it:
 // backslashes doubled, a carriage return as \r and a missing value as \N,

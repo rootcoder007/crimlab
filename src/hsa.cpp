@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // libcrimlab, the accuracy of a hot-spot map: the hit rate and predictive
 // accuracy index of Chainey, Tompson and Uhlig (2008), the predictive

@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 
 # itsreg(): the print of each method, the checks of a control series, a
 # lag with no autocovariance, and the limits of Prais-Winsten

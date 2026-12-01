@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 """What the wrappers do before the compiled call: names and labels.
 
 Numbers are read and checked in the compiled module (ext/clab.cpp). Here a

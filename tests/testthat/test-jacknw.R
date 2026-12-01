@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 
 rt52 <- rbind(c(0, 0.55, 0.45), c(0, 0, 0.02), c(0, 0.01, 0))
 

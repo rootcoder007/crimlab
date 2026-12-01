@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // The figures of hwpwr() over an interval (rows(), src/pwr.h): energy from
 // counters (pairwise differences, with the counter's range added back at a

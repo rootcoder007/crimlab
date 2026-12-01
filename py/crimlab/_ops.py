@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 r"""Police operations and traffic through clab_jrun() (cli/jops.inc): queues
 of call-taking and dispatch, staffing, shift arithmetic, demand profiles and
 forecasts, and the exposure and safety measures of road sections; the

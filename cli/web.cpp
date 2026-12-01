@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // The transport of the network clients for the command line and the Rust
 // crate: clab_wrun() calls a client of clab_jrun() (cli/jweb.inc), fetches

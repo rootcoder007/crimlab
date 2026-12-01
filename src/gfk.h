@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // The fits of gform() and ebwt() (gfk.cpp): the g-formula and
 // g-estimation with their least-squares and Newton-Raphson logistic fits

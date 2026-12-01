@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // The R entry points of the one-pass summaries (src/skch.cpp). The R
 // wrappers (R/skch.R) check the arguments. Nothing calls back into the R

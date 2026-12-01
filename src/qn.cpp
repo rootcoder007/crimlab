@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // The numerical helpers of qn.h: BFGS with a backtracking line search, the
 // inverse of a positive definite matrix by its Cholesky factor, the

@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // Falsification with negative-control outcomes (crimlab.h, falsctl()):
 // the coefficient of the treatment d in the regression of each outcome on

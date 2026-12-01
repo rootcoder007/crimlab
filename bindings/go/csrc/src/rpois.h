@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // rpois() of R's nmath (Ahrens and Dieter 1982, doi:10.1145/355993.355997)
 // on any generator rg with R's unif(), norm() and expo(): table lookup

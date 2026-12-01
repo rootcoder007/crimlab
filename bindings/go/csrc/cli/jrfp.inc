@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // rfprd(): forecasts from a kept forest, the model that rfor(keep = TRUE)
 // and rfcls(keep = TRUE) write, in R (frmdl()) or here, as one JSON object

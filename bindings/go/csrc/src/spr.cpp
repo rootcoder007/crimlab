@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // The specification curve (crimlab.h, specrv()) of Simonsohn, Simmons and
 // Nelson (2020): the coefficient of the treatment d in the least squares

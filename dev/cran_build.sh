@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 # Builds the CRAN tarball of crimlab: a copy of the tracked tree without the
 # animated README demo (CRAN takes no such file), with the guides of
 # vignettes/ combined into five (dev/cran_merge_vignettes.py), built with

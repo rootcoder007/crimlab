@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // libcrimlab, learning: ssinf(), inference after model selection by
 // sample splitting (Berk 2016, sec. 2.8; Berk, Brown, Buja, Zhang and

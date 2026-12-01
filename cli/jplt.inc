@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // The plots of R/plotx.R and the palettes of R/plot.R for clab_jrun():
 // outside R nothing is drawn, and each plot function returns what the R
