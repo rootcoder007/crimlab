@@ -224,9 +224,14 @@ bool bnet(Ctx &c, Val &out) {
     keep[i] = kp;
     for (std::size_t v = 0; v < nn && ++at[v] == st[v].size(); ++v) at[v] = 0;
   }
+  bool anyev = false;
+  for (std::size_t v = 0; v < nn; ++v) anyev = anyev || ev[v] != -1;
   for (std::size_t i = 0; i < nc; ++i) {
     if (keep[i]) pe += pcell[i];
   }
+  // without evidence P(E) is 1 by definition, as in R/bnet.R (the sum is 1
+  // only up to rounding)
+  if (!anyev) pe = 1;
   if (!(pe > 0)) return ckstop(c, "the evidence has probability 0");
   Val marg;
   marg.t = Val::OBJ;
