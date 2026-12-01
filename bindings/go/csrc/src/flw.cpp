@@ -168,16 +168,18 @@ int clab_lostay(const double *x, const double *w, int n, const double *br, int n
     // the logs taken about the log of the smallest stay: equal stays give
     // deviations of exactly 0, so the variance of the lognormal and the
     // Pareto's sum below are exactly 0 for them, whatever the last bit of
-    // log() (sum log x / n - log x differed from 0 by rounding)
+    // log() (sum log x / n - log x differed from 0 by rounding); a stay
+    // equal to the smallest gives 0 itself, as under x87 a fresh log()
+    // can keep 80 bits against the stored lxm
     const double lxm = std::log(xm);
     kutil::ksum pd;
     for (int i = 0; i < n; ++i) {
-      if (x[i] > 0) pd.add((w ? w[i] : 1.0) * (std::log(x[i]) - lxm));
+      if (x[i] > 0) pd.add((w ? w[i] : 1.0) * (x[i] == xm ? 0.0 : std::log(x[i]) - lxm));
     }
     const double md = pd.val() / np, mu = lxm + md;
     for (int i = 0; i < n; ++i) {
       if (!(x[i] > 0)) continue;
-      const double e = std::log(x[i]) - lxm - md;
+      const double e = (x[i] == xm ? 0.0 : std::log(x[i]) - lxm) - md;
       pl2.add((w ? w[i] : 1.0) * e * e);
     }
     const double s2 = pl2.val() / np;
