@@ -37,8 +37,9 @@
 #' @param cs The cost of one server per unit time: one number from 0.
 #' @param cw The cost of one customer per unit time: one number from 0.
 #' @param on `"l"` (default: customers present) or `"lq"` (waiting).
-#' @param cmax The largest number of servers tried: one whole number
-#'   (default 20 above the smallest stable).
+#' @param cmax The largest number of servers tried: `NULL` (the default:
+#'   20 above the smallest stable number) or one whole number from the
+#'   smallest stable number.
 #' @return A list of class `erlcost`: `tab` (`c`, `l`, `lq`, `cost`),
 #'   `cstar` the optimal servers, `cost` its expected cost rate, and the
 #'   arguments.

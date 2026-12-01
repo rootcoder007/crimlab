@@ -89,13 +89,14 @@
 #' @param reps The replicates: a whole number from 1 to 10000000. Default `200`.
 #' @param n The person-years of each table: a whole number from 50 to
 #'   10000000. Default `2000`.
-#' @param beta The log rate ratio of `cx`, from -20 to 20.
+#' @param beta The log rate ratio of `cx`, from -20 to 20. Default
+#'   `log(1.3)`.
 #' @param ncl,sdcl The clusters (a whole number from 2 to `n / 10`) and the
 #'   standard deviation of their intercepts (from 0 to 10).
 #'   Defaults `ncl = 24`, `sdcl = 1`.
 #' @param theta The negative binomial dispersion (the size): above 0; a
 #'   larger value is closer to Poisson. Default `2`.
-#' @param b0 The intercept of the log mean, from -20 to 20.
+#' @param b0 The intercept of the log mean, from -20 to 20. Default `-2.5`.
 #' @param conf 0, or the effect of the unobserved trait, from -20 to 20.
 #'   Default `0`.
 #' @param seed The seed of the whole run, set once before the first table is

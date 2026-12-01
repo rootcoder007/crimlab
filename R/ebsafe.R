@@ -63,6 +63,14 @@
 #' 0.695},
 #' SE 0.138, 30.5 per cent) is reproduced in the tests.
 #'
+#' @section Algorithm:
+#' For each site, over its before rows sorted by year: the sums
+#' \eqn{P_i}{P_i} and \eqn{X_i}{X_i}, the weight \eqn{w_i}{w_i}, the
+#' estimate \eqn{N_i}{N_i} and its variance, and the final-year estimate;
+#' with `after`, the after sums, \eqn{r_i}{r_i}, \eqn{\lambda_i}{lambda_i}
+#' and its variance. Then the sums over the sites, \eqn{\hat\theta}{theta}
+#' and its variance. Closed forms.
+#'
 #' @section Assumptions:
 #' The SPF is calibrated to sites like these (same type, region, years)
 #' and its \eqn{k} is right; the predictions carry the effect of traffic
@@ -85,7 +93,9 @@
 #' @param site `NULL` (each row a site), or the site of each row: labels.
 #' @param year `NULL` (rows in time order within a site), or the year of
 #'   each row.
-#' @param after `NULL`, or `TRUE` for the rows of the after period.
+#' @param after `NULL`, or `TRUE` for the rows of the after period. With
+#'   `NULL`, the default, every row is in one period and no before-after
+#'   evaluation is made.
 #' @param level The level of the interval of \eqn{\theta}{theta}.
 #'   Default `0.95`.
 #' @return A list of class `ebsafe`: `tab`, a data frame with a row per

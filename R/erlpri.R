@@ -24,6 +24,10 @@
 #' first-come first-served mean wait \eqn{C/(c\mu - \lambda)}{C / (c mu -
 #' lam)} (the conservation of work, which the tests check).
 #'
+#' @section Algorithm:
+#' Erlang C at the total load, the cumulative loads \eqn{\sigma_k}{s_k},
+#' then \eqn{W_k}{W_k} for each class. Closed form.
+#'
 #' @section Assumptions:
 #' Those of Erlang C, with one service rate for every class; with
 #' different service times by class there is no such closed form for
