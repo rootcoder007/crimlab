@@ -68,11 +68,13 @@
 #'   for the methods, a `cjpost` result.
 #' @param n The trials (`"binom"`, a whole number from 0) or the exposure
 #'   (`"pois"`, a number from 0).
-#' @param fam `"binom"` (beta prior) or `"pois"` (gamma prior).
+#' @param fam `"binom"` (beta prior, the default) or `"pois"` (gamma
+#'   prior).
 #' @param a,b The prior parameters \eqn{\alpha, \beta}{alpha, beta}:
 #'   positive numbers (for `"pois"` `b` is the rate). Defaults `a = 1`, `b = 1`.
 #' @param level The level of the credible interval. Default `0.95`.
-#' @param thr `NULL`, or thresholds \eqn{\theta_0}{theta0} for `pthr`.
+#' @param thr `NULL` (no `thr` table), or thresholds
+#'   \eqn{\theta_0}{theta0} for `pthr`.
 #' @return A list of class `cjpost`: `fam`; `prior` and `post`, named
 #'   parameters `a`, `b`; `tab`, a data frame of one row: `mean`, `var`,
 #'   `sd`, `median`, `lo`, `hi`, `wt`, `ptail`; `thr`, a data frame `thr`,

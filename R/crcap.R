@@ -53,8 +53,8 @@
 #'   `"111"`. Counts from 0.
 #' @param kappa The largest factor by which being on one list changes the
 #'   odds of being on the other: one number from 1 (two lists). Default `1`.
-#' @param int `NULL`, or three-way log interactions at which to give the
-#'   missing cell (three lists).
+#' @param int `NULL` (no `sens`), or three-way log interactions at which
+#'   to give the missing cell (three lists).
 #' @return An object of class `crcap`, a list: `type` (`"two"` or
 #'   `"three"`); `est`, a named vector (two lists: `petersen`, `lower`,
 #'   `upper`, `chapman`, `se`, `floor`; three: `observed`, `missing`,
@@ -94,9 +94,9 @@ crcap <- function(x, kappa = 1, int = NULL) {
 #'
 #' * With a survey rate `v` and a recorded rate `r`, and survey false
 #'   positives at most `amax` and false negatives at most `bmax`, the true
-#'   rate lies in `[max(r, (v - amax) / (1 -` `amax)), min(1, v / (1 -`
-#'   `bmax))]` and the dark figure (true minus recorded) in that interval
-#'   shifted by `r`. Given `thr`, `brk` is the largest `bmax` under which
+#'   rate lies in `[max(r, (v - amax) / (1 - amax)), min(1, v / (1 - bmax))]`
+#'   and the dark figure (true minus recorded) in that interval shifted by
+#'   `r`. Given `thr`, `brk` is the largest `bmax` under which
 #'   the conclusion "the true rate is below `thr`" survives: `1 - v / thr`.
 #' * When the survey covers only some offences (type A, `va` of them, `ra`
 #'   recorded) and the recorded count of the rest is `rb`, recorded at no
@@ -173,20 +173,21 @@ crcap <- function(x, kappa = 1, int = NULL) {
 #' - bmax)} and reported as `NaN` with a warning. No iteration, no
 #' sampling.
 #'
-#' @param v `NULL`, or survey (true) victimisation rates: numbers from 0 to
-#'   1.
-#' @param r The recorded rates: one number or one per `v`, from 0 to 1.
+#' @param v `NULL` (no `bnd`), or the survey's victimisation rates:
+#'   numbers from 0 to 1.
+#' @param r The recorded rates, needed with `v`: one number or one per
+#'   `v`, from 0 to 1.
 #' @param amax,bmax The largest false-positive and false-negative rates of
 #'   the survey: numbers from 0, with a sum below 1.
 #'   Defaults `amax = 0`, `bmax = 0`.
-#' @param thr `NULL`, or a threshold above every `v`.
-#' @param va,ra,rb `NULL`, or the survey's offences of the covered type,
-#'   the recorded ones of that type (both above 0, `ra` at most `va`) and
-#'   the recorded offences of the uncovered type (from 0).
+#' @param thr `NULL` (no `brk`), or a threshold above every `v`.
+#' @param va,ra,rb `NULL` (no `cmp`), or the survey's offences of the
+#'   covered type, the recorded ones of that type (both above 0, `ra` at
+#'   most `va`) and the recorded offences of the uncovered type (from 0).
 #' @param lam The least ratio of the uncovered type's recording rate to the
 #'   covered type's: above 0, at most 1. Default `1`.
-#' @param k `NULL`, or the number of offences in each incident: whole
-#'   numbers from 1.
+#' @param k `NULL` (no `hier`), or the number of offences in each
+#'   incident: whole numbers from 1.
 #' @return An object of class `dkfig`, a list: `bnd` (with `v`: `v`, `r`,
 #'   `lo`, `hi`, `dlo`, `dhi` the dark figure's bounds, `ratio` the upper
 #'   bound over the recorded rate, and with `thr` `brk`), `cmp` (with `va`:

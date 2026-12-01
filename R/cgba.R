@@ -43,13 +43,17 @@
 #' z_{1-\alpha/2} / \sqrt{\sum w_i})}{exp(R +- z / sqrt(sum w))} (normal on
 #' the log scale; not in the manual).
 #'
+#' @section Algorithm:
+#' Closed forms: for each treated site the sums over the comparison
+#' sites, then the pooling; of the order of \eqn{n m}{n m} operations.
+#'
 #' @section Assumptions and failure:
 #' The comparison sites share the treated sites' trends in traffic,
 #' weather and reporting (the comparison ratio carries them), and the
 #' treated sites were not chosen for high before counts (no correction for
 #' regression to the mean: use [ebsafe()] for that). Collisions are Poisson
 #' (the variance terms are \eqn{1/X}). A treated site with no collisions in
-#' either period has no log odds ratio: it is left out of the pooling with
+#' one of the periods has no log odds ratio: it is left out of the pooling with
 #' a warning and `NA` in its row (the manual's sample problem drops three
 #' such sites); every comparison sum \eqn{C_{iB}, C_{iA}} must be positive.
 #'

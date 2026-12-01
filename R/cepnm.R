@@ -47,8 +47,8 @@
 #' Compute deltas ([mfccx()]) before normalising, as the chapter says.
 #'
 #' @param x A numeric matrix of frames by dimensions, or an [mfccx()]
-#'   result (its `c`).
-#' @param mthd `"cms"`, `"cmvn"` or `"warp"`.
+#'   result (its `c`). For `print()` and `plot()`, a `cepnm` result.
+#' @param mthd `"cms"` (the default), `"cmvn"` or `"warp"`.
 #' @param win `NULL` (the whole recording for CMS and CMVN, 301 frames for
 #'   warping, as in the chapter), 0 (the whole recording) or an odd
 #'   number of frames.

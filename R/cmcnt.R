@@ -49,7 +49,9 @@
 #' angles (2 maxs + 1)^2 c^2)}: meant for modest images and search ranges
 #' (an FFT search is the tool for large ones). A cell with less than
 #' `minv` of its pixels valid in \eqn{A}, or a position with less than
-#' `minv` of the cell valid in both, is skipped; a cell with no admissible
+#' `minv` of the cell valid in both, is skipped, as is a shift that moves
+#' the cell off the grid or a position where either cell is constant; a
+#' cell with no admissible
 #' position has `NA` results and is not a CMC. Ties keep the first
 #' maximum in the order angle, then \eqn{\Delta y}{dy}, then \eqn{\Delta
 #' x}{dx}.
@@ -63,7 +65,8 @@
 #' @param a,b The reference and compared surfaces: numeric matrices of
 #'   one grid, with `NA` for missing pixels.
 #' @param cell The cell side in pixels: a whole number from 3.
-#' @param ang The rotation angles of `b` to try, in degrees.
+#' @param ang The rotation angles of `b` to try, in degrees. Default
+#'   `seq(-30, 30, by = 3)`.
 #' @param maxs The largest shift in pixels: a whole number from 0. Default `10`.
 #' @param tccf,tang,ttr The thresholds \eqn{T_\rho, T_\theta, T_x}{T_rho,
 #'   T_theta, T_x}: correlation, degrees, pixels.

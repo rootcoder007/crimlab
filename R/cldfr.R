@@ -45,11 +45,13 @@
 #' speakers and conditions need not suit another.
 #'
 #' @param x Training vectors: a numeric matrix, one row per recording.
+#'   For `print()` and `plot()`, a `cldfr` result.
 #' @param spk Speaker of each row (any atomic vector; at least two
 #'   speakers).
 #' @param k Number of functions kept (default \eqn{\min(p, S - 1)}{min(p,
 #'   S - 1)}).
-#' @param new `NULL` or a matrix of further vectors to project.
+#' @param new `NULL` (`new` of the result is `NULL`) or a matrix of
+#'   further vectors to project.
 #' @return An object of class `"cldfr"`: `W` (\eqn{p \times k}{p x k}),
 #'   `ev` (the \eqn{\lambda_r}{lambda_r}), `ctr` (\eqn{\bar x}{xbar}), `z`
 #'   (projected training vectors), `new` (projected `new` or `NULL`),
@@ -92,8 +94,8 @@ cldfr <- function(x, spk, k = NULL, new = NULL) {
 }
 
 #' @rdname cldfr
-#' @param ... Ignored (print) or passed to [graphics::plot()] (plot), for
-#'   `print.cldfr()`.
+#' @param ... Ignored by `print()`; passed to [graphics::plot()] by
+#'   `plot()`.
 #' @export
 print.cldfr <- function(x, ...) {
   cat(sprintf("Canonical discriminant functions: %d of %d dimensions\n",
