@@ -104,12 +104,10 @@ inline bool cknum(Ctx &c, const Val &o, const char *w, Nv &d, bool scalar = true
 
 inline bool cknumd(Ctx &c, const char *nm, double def, Nv &d, double mn = -HUGE_VAL, double mx = HUGE_VAL,
                    bool positive = false, bool whole = false) {
-  if (!c.has(nm)) {
-    d = Nv();
-    d.v.push_back(def);
-    return true;
-  }
-  return cknum(c, c[nm], nm, d, true, mn, mx, positive, whole);
+  // the default is checked as R's .cknum() checks it: a bound that
+  // depends on the data (shmin()'s len at most the hours given) may
+  // leave it out of range
+  return cknum(c, c.has(nm) ? c[nm] : vnum(def), nm, d, true, mn, mx, positive, whole);
 }
 
 // deparse() of a short value, for the refusal of .ckarg().

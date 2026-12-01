@@ -76,6 +76,8 @@ test_that("zero demand, whole-cycle shifts and the relief factor", {
 test_that("refusals in words", {
   expect_error(shmin(c(1, -1)), "`dem` must be at least 0")
   expect_error(shmin(1:6, len = 7), "`len` must be between 1 and 6")
+  # the default len, 8, is longer than the two hours given
+  expect_error(shmin(c(1, -0)), "`len` must be between 1 and 2")
   expect_error(shmin(c(0, 1, 0, 0), len = 1, start = 0),
                "hour 1 has demand but no allowed start covers it")
   expect_error(shmin(1:4, 2, start = c(TRUE, FALSE)), "one value per hour, 4")
