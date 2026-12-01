@@ -154,10 +154,13 @@
 #'   `"use"` (the share flagged); or `"opp"` (equal opportunity) or
 #'   `"odds"` (equalised odds) at least cost, where `target` is not used
 #'   (default `"fpr"`).
-#' @param target `NULL`, one rate in \[0, 1\] for all groups, or one per
-#'   group (in the order of the groups, or named by them).
+#' @param grp The group of each case: labels, no missing values. Required:
+#'   the default `NULL` is refused.
+#' @param target `NULL` (the default) for the pooled rate of the common
+#'   rule at `cut`, one rate in \[0, 1\] for all groups, or one per group
+#'   (in the order of the groups, or named by them).
 #' @param cut The common cut whose pooled rate is the default target and
-#'   whose table is `tab0`.
+#'   whose table is `tab0` (default 0.5).
 #' @param ratio The cost of a false negative relative to a false positive,
 #'   \eqn{\lambda}{l}: a positive number (default 1).
 #' @return A list of class `"eqthr"`:

@@ -104,8 +104,8 @@
 #' @param same,diff Calibration scores of same-source and different-source
 #'   pairs: finite numbers, at least two each.
 #' @param mthd `"logit"`, `"gauss"` or `"kde"` (default `"logit"`).
-#' @param bw For `"kde"`: `NULL`, or one or two positive bandwidths (same,
-#'   different).
+#' @param bw For `"kde"`: `NULL` (the default) for [stats::bw.nrd0()] of
+#'   each class, or one or two positive bandwidths (same, different).
 #' @inheritParams ncvgvf
 #' @return A list: `tab`, a data frame with one row per case score: `x`,
 #'   `llr` (natural log ratio), `log10lr`, `lr`, `lo`, `hi` and `extrap`;

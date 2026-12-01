@@ -104,7 +104,8 @@
 #' @param x The sequence in time order: numbers, or labels of two kinds
 #'   (text, a factor, TRUE and FALSE).
 #' @param thr `NULL`, or for numbers the value that splits them into below
-#'   and above (`"ab"` only); `NULL` takes the median, or the two values
+#'   and above (`"ab"` only); `NULL` (the default) takes the median, or the
+#'   two values
 #'   themselves when `x` has only two.
 #' @param type `"ab"` (runs above and below, the default) or `"ud"` (runs
 #'   up and down; numbers only).

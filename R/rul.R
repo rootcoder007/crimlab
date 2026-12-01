@@ -239,6 +239,11 @@ print.valrules <- function(x, ...) {
 #' `ruledstn()`: no row repeats, over all columns or over `cols`.
 #' `rulecolcnt()`: the table has `n` columns.
 #'
+#' In the result of [valrules()] a rule on a column is named after it:
+#' `<col>_in_set`, `<col>_between`, `<col>_not_null`, `<col>_unique`,
+#' `<col>_regex`, `<col>_increasing` and `<col>_within_mads`; the rules
+#' on the table are `complete_rows`, `distinct_rows` and `col_count`.
+#'
 #' With `napass = TRUE`, the default, a missing value passes a rule about
 #' values (missingness is `rulenull()`'s question); with `FALSE` it fails.
 #' `rulebtw()`, `ruleincr()` and `rulemad()` read numbers (or dates, or
@@ -262,8 +267,8 @@ print.valrules <- function(x, ...) {
 #' @param lo,hi The bounds, both included.
 #' @param pat A regular expression.
 #' @param strict `TRUE` for strictly increasing (default `FALSE`).
-#' @param n `rulemad()`: the number of median absolute deviations allowed.
-#'   `rulecolcnt()`: the number of columns (default 3).
+#' @param n `rulemad()`: the number of median absolute deviations allowed
+#'   (default 3). `rulecolcnt()`: the number of columns (no default).
 #' @param cols The columns over which rows must be distinct, or `NULL`
 #'   (all of them).
 #' @param napass `TRUE` (the default) lets a missing value pass.
