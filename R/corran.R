@@ -19,7 +19,9 @@
 #' \strong{Estimator.} The SVD \deqn{D_r^{-1/2} (P - r c^\top) D_c^{-1/2} =
 #' U \Phi V^\top}{Dr^-1/2 (P - r c') Dc^-1/2 = U Phi V'} (eq. 24.5), with
 #' the \eqn{K \le \min(I, J) - 1}{K <= min(I, J) - 1} dimensions of
-#' positive singular value \eqn{\phi_k}{phi_k} kept. Row standard
+#' singular value \eqn{\phi_k > 10^{-12} \max(\phi_1, 1)}{phi_k >
+#' 1e-12 max(phi_1, 1)} kept (\eqn{\phi_1 \le 1}{phi_1 <= 1}, so a
+#' table independent up to rounding has none). Row standard
 #' coordinates \eqn{D_r^{-1/2} U}{Dr^-1/2 U} (`rows`), principal
 #' \eqn{D_r^{-1/2} U \Phi}{Dr^-1/2 U Phi} (`rowp`); columns likewise with
 #' \eqn{D_c} and \eqn{V} (`cols`, `colp`). Borg and Groenen's row
