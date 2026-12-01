@@ -851,6 +851,13 @@ splfit <- function(
     .eblev(level, fn)
     return(.splss(y, x, lambda, df, newx, level, fn))
   }
+  .splpn(y, x, type, k, nseg, lambda, newx, level, fn)
+}
+
+#' splfit() of type "ns" or "ps": the basis, the penalty chosen by GCV
+#' ("ps" without lambda), the fit and the intervals.
+#' @noRd
+.splpn <- function(y, x, type, k, nseg, lambda, newx, level, fn) {
   b <- .ebbas(x, type, k, nseg, fn)
   if (!is.null(lambda)) {
     lambda <- .cknum(lambda, "lambda", fn, min = 0)

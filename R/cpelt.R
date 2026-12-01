@@ -82,13 +82,7 @@ cpelt <- function(y, pen = NULL, s2 = NULL, minseg = 1) {
   n <- length(y)
   if (n < 2L) .ckstop(fn, "`y` must have at least two values")
   pen <- if (is.null(pen)) 2 * log(n) else .cknum(pen, "pen", fn, min = 0)
-  if (is.null(s2)) {
-    s2 <- (stats::mad(diff(y)) / sqrt(2))^2
-    if (is.na(s2) || s2 <= 0) s2 <- stats::var(y)
-    if (is.na(s2) || s2 <= 0) s2 <- 1
-  } else {
-    s2 <- .cknum(s2, "s2", fn, positive = TRUE)
-  }
+  s2 <- .pelts2(y, s2, fn)
   minseg <- .cknum(minseg, "minseg", fn, min = 1, max = n, whole = TRUE)
   yc <- y - mean(y)
   s1 <- c(0, cumsum(yc))
@@ -112,6 +106,17 @@ cpelt <- function(y, pen = NULL, s2 = NULL, minseg = 1) {
   }
   cp <- integer(0)
   .pelt2(y, pen, s2, minseg, n, f, last, i, cp)
+}
+
+#' The noise variance: given, or from the differences of y (MAD), else the
+#' variance of y, else 1.
+#' @noRd
+.pelts2 <- function(y, s2, fn) {
+  if (!is.null(s2)) return(.cknum(s2, "s2", fn, positive = TRUE))
+  s2 <- (stats::mad(diff(y)) / sqrt(2))^2
+  if (is.na(s2) || s2 <= 0) s2 <- stats::var(y)
+  if (is.na(s2) || s2 <= 0) s2 <- 1
+  s2
 }
 
 #' @export
