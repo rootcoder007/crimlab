@@ -15,6 +15,10 @@
       −d (mink_dual, equality mink_touch).
     * mink_quad: for 1 ≤ p < 2 and z with no zero coordinate,
       ‖x‖_p² ≤ ‖z‖_p^(2−p) ∑ |z_s|^(p−2) x_s² (eq. 10, Hölder with 2/p, 2/(2 − p)).
+
+  Source for lse_convex: S. Boyd and L. Vandenberghe, Convex Optimization,
+  Cambridge University Press, 2004, section 3.1.5, p. 72 (log-sum-exp is
+  convex on ℝⁿ; Hessian proof p. 74).
 -/
 import Mathlib
 import Base

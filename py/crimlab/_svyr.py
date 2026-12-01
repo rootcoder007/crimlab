@@ -395,7 +395,7 @@ def svyrep(y: Any, w: Any, rep: Any = None, stat: Any = "mean", den: Any = None,
 
     Yeo, D., Mantel, H. and Liu, T.-P. (1999). Bootstrap variance estimation for the
     National Population Health Survey. *Proceedings of the Survey Research Methods
-    Section*, American Statistical Association.
+    Section*, American Statistical Association, 778-783.
 
     Judkins, D. R. (1990). Fay's method for variance estimation. *Journal of Official
     Statistics*, 6(3), 223-239.
@@ -417,7 +417,7 @@ def svyrep(y: Any, w: Any, rep: Any = None, stat: Any = "mean", den: Any = None,
 
     Yeo, D., Mantel, H. and Liu, T.-P. (1999). Bootstrap variance estimation
     for the National Population Health Survey. Proceedings of the Survey
-    Research Methods Section, American Statistical Association.
+    Research Methods Section, American Statistical Association, 778-783.
 
     Judkins, D. R. (1990). Fay's method for variance estimation. Journal of
     Official Statistics, 6(3), 223-239.

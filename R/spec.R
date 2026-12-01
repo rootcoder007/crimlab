@@ -1066,8 +1066,10 @@ lwss <- function(x, y, f = 2 / 3, iter = 3, delta = NULL) {
 #' \eqn{n_r}{nr} by their start, a step backward is taken while the next
 #' start is at least 1, a step forward while it is below
 #' \eqn{n_r}{nr}, so the window flush with the end of a profile is never
-#' used while the one flush with its start is. The asymmetry is that of
-#' the reference software and is kept.
+#' used while the one flush with its start is. Hadler and Morris (2018,
+#' p. 851) fix only steps of `wval` from the best pair with no pixel
+#' shared between windows; which boundary windows are used is not stated
+#' there. The asymmetry is that of the reference software and is kept.
 #'
 #' VanderPlas et al. (2020, ch. 16, sec. 16.3) list the Chumbley score among the
 #' methods that measure the similarity of two marks from 2D and 3D images.

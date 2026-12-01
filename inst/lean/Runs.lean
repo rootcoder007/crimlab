@@ -17,6 +17,12 @@
       composition count comp n m (m positive parts of n: C(n−1, m−1)).
     * mean and second moment of ch over all arrangements, hence the
       code's mean and variance.
+
+  Source: A. Wald and J. Wolfowitz, On a test whether two samples are from
+  the same population, The Annals of Mathematical Statistics 11(2) (1940),
+  147-162, doi:10.1214/aoms/1177731909: the counts (7) and (8) on p. 150
+  (runs_even, runs_odd; (8) is stated there for 2k - 1 runs), the mean (12)
+  and the variance (13) on p. 151 (runs_mean, runs_var).
 -/
 import Mathlib
 
@@ -172,7 +178,8 @@ theorem cnt_runs (a b r : ℕ) : ((seqs (a + 1) (b + 1)).filter (fun l => ch l +
   rw [card_filter, sum_ss, e1, e2, cnt, cnt]
 
 /-- runtst(): with n1, n2 ≥ 1 there are 2 C(n1−1, k−1) C(n2−1, k−1)
-arrangements with 2k runs (the code's even case). -/
+arrangements with 2k runs (the code's even case; Wald and Wolfowitz 1940,
+(7), p. 150). -/
 theorem runs_even {n1 n2 k : ℕ} (h1 : 1 ≤ n1) (h2 : 1 ≤ n2) (hk : 1 ≤ k) :
     ((seqs n1 n2).filter (fun l => ch l + 1 = 2 * k)).card =
       2 * (n1 - 1).choose (k - 1) * (n2 - 1).choose (k - 1) := by
@@ -184,7 +191,8 @@ theorem runs_even {n1 n2 k : ℕ} (h1 : 1 ≤ n1) (h2 : 1 ≤ n2) (hk : 1 ≤ k)
   simp only [comp, Nat.add_sub_cancel]; ring
 
 /-- runtst(): with n1, n2, k ≥ 1 there are C(n1−1, k) C(n2−1, k−1) +
-C(n1−1, k−1) C(n2−1, k) arrangements with 2k + 1 runs (the odd case). -/
+C(n1−1, k−1) C(n2−1, k) arrangements with 2k + 1 runs (the odd case; Wald
+and Wolfowitz 1940, (8), p. 150, with k + 1 for their k). -/
 theorem runs_odd {n1 n2 k : ℕ} (h1 : 1 ≤ n1) (h2 : 1 ≤ n2) (hk : 1 ≤ k) :
     ((seqs n1 n2).filter (fun l => ch l + 1 = 2 * k + 1)).card =
       (n1 - 1).choose k * (n2 - 1).choose (k - 1) + (n1 - 1).choose (k - 1) * (n2 - 1).choose k := by
@@ -287,7 +295,8 @@ lemma n_eq (a b : ℕ) : (((a + 1 + (b + 1)).choose (a + 1) : ℕ) : ℝ) =
   exact_mod_cast choose_rel a b
 
 /-- runtst(type = "ab"): the null mean of the number of runs r = ch + 1 over
-the C(n, n1) equally likely arrangements is 1 + 2 n1 n2 / n (the code's mu). -/
+the C(n, n1) equally likely arrangements is 1 + 2 n1 n2 / n (the code's mu;
+Wald and Wolfowitz 1940, (12), p. 151). -/
 theorem runs_mean {n1 n2 : ℕ} (h1 : 1 ≤ n1) (h2 : 1 ≤ n2) :
     (∑ l ∈ seqs n1 n2, ((ch l : ℝ) + 1)) / ((n1 + n2).choose n1 : ℕ) =
       1 + 2 * n1 * n2 / (n1 + n2) := by
@@ -302,7 +311,8 @@ theorem runs_mean {n1 n2 : ℕ} (h1 : 1 ≤ n1) (h2 : 1 ≤ n2) :
   ring
 
 /-- runtst(type = "ab"): the null variance of the number of runs is
-2 n1 n2 (2 n1 n2 − n) / (n² (n − 1)) (the code's v). -/
+2 n1 n2 (2 n1 n2 − n) / (n² (n − 1)) (the code's v; Wald and Wolfowitz 1940,
+(13), p. 151). -/
 theorem runs_var {n1 n2 : ℕ} (h1 : 1 ≤ n1) (h2 : 1 ≤ n2) :
     (∑ l ∈ seqs n1 n2, ((ch l : ℝ) + 1 - (1 + 2 * (n1 : ℝ) * n2 / (n1 + n2))) ^ 2) /
       ((n1 + n2).choose n1 : ℕ) =

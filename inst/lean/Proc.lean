@@ -11,6 +11,13 @@
     * diag_tr: tr(diag(φ) O) ≤ ∑ φ for φ ≥ 0 and O orthogonal (the form of
       von Neumann's trace inequality needed here).
     * frob_rot: ‖Y Q − X‖² = ‖Y‖² + ‖X‖² − 2 tr(Xᵀ Y Q) for Q Qᵀ = 1.
+
+  Source: P. H. Schönemann, A generalized solution of the orthogonal
+  Procrustes problem, Psychometrika 31(1) (1966), 1-10,
+  doi:10.1007/BF02289451: the problem (1.1)-(1.3), p. 1, with A = Y, B = X,
+  T = Q; S = A'B (1.9), p. 2; the solution T = WV' (1.17), p. 3; its
+  sufficiency, section 2, pp. 3-4 ((2.1)-(2.5): maximise tr(T'S)). With
+  S = Yᵀ X = C diag(φ) Aᵀ, W = C and V = A, so T = C Aᵀ (proc_opt).
 -/
 import Mathlib
 
@@ -62,7 +69,8 @@ lemma frob_sum (Z : Matrix (Fin n) (Fin m) ℝ) : trace (Zᵀ * Z) = ∑ i, ∑ 
   exact sum_comm
 
 /-- mdsbt(): with Xᵀ Y = A diag(φ) Cᵀ (A, C orthogonal, φ ≥ 0, the code's
-SVD), T = C Aᵀ minimises ‖Y Q − X‖_F² over all orthogonal Q. -/
+SVD), T = C Aᵀ minimises ‖Y Q − X‖_F² over all orthogonal Q (Schönemann
+1966, (1.17), p. 3, and section 2, pp. 3-4). -/
 theorem proc_opt (X Y : Matrix (Fin n) (Fin m) ℝ) (A C : Matrix (Fin m) (Fin m) ℝ) (φ : Fin m → ℝ)
     (hA : Aᵀ * A = 1) (hC : Cᵀ * C = 1) (hC' : C * Cᵀ = 1) (hφ : ∀ i, 0 ≤ φ i)
     (hM : Xᵀ * Y = A * diagonal φ * Cᵀ) (Q : Matrix (Fin m) (Fin m) ℝ) (hQ : Qᵀ * Q = 1)

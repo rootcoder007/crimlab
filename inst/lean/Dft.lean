@@ -13,6 +13,12 @@
 
   Not proved here: the shift theorem itself (B_k = A_k ω^(−dk) is a
   hypothesis), the NCC peak of phcorr(), the FFT's agreement with the sum.
+
+  Source for poc_delta: C. D. Kuglin and D. C. Hines, The phase
+  correlation image alignment method, Proceedings of the IEEE 1975
+  International Conference on Cybernetics and Society, New York, 163-165:
+  p. 163, the phase correlation function (1) and, for a cyclic shift, the
+  shift theorem (2) and the delta function at the point of registration.
 -/
 import Mathlib
 import Base

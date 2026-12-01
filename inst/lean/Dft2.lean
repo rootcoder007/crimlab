@@ -16,6 +16,12 @@
 
   The code zeroes R(k) where |A conj B| < 1e-12 max |A conj B|; the theorems
   take every A(k) ≠ 0 and assume the threshold keeps every frequency.
+
+  Source: C. D. Kuglin and D. C. Hines, The phase correlation image
+  alignment method, Proceedings of the IEEE 1975 International Conference
+  on Cybernetics and Society, New York, 163-165: p. 163, the shift theorem
+  (2) (shift), the phase difference (phase) and the delta function of the
+  inverse transform (1) (delta).
 -/
 import Mathlib
 import Dft

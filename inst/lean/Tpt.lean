@@ -16,6 +16,19 @@
     * desc: the code's majoriser ‖z + h‖_p² ≤ ‖z‖_p² + ∇‖z‖_p²·h + (p − 1)‖h‖₂²
       for z ≠ 0, globally; pair_maj: with −d ≤ −L (Hld.mink_dual) it bounds
       w(δ − d)², and Ref2.maj_step gives the monotone stress.
+
+  Sources for the two-point inequality (tp_two): A. Bonami, Étude des
+  coefficients de Fourier des fonctions de L^p(G), Annales de l'Institut
+  Fourier 20(2) (1970), 335-402, doi:10.5802/aif.357, Théorème 3,
+  inequality (1), p. 376 (with p = 2 and r² = 1/(q − 1) there);
+  L. Gross, Logarithmic Sobolev inequalities, American Journal of
+  Mathematics 97(4) (1975), 1061-1083, doi:10.2307/2373688, Theorem 3,
+  (2.12), p. 1068 (the "if" part with q = 2); K. Ball, E. A. Carlen and
+  E. H. Lieb, Sharp uniform convexity and smoothness inequalities for
+  trace norms, Inventiones Mathematicae 115(1) (1994), 463-482,
+  doi:10.1007/BF01231769, Theorem 1, (1.7), p. 465, reversed for p ≥ 2,
+  which for functions in L_p implies `smooth`, and p. 466 (Gross's
+  two-point inequality).
 -/
 import Mathlib
 
@@ -147,7 +160,8 @@ theorem tp_ord (p α β : ℝ) (hp : 2 ≤ p) (hb : 0 ≤ β) (hab : β ≤ α) 
 theorem abs_rpow_sq (p x : ℝ) : |x| ^ p = (x ^ 2) ^ (p / 2) := by
   rw [← sq_abs, ← Real.rpow_natCast, ← Real.rpow_mul (abs_nonneg x)]; congr 1; push_cast; ring
 
-/-- The two-point inequality (Bonami, Gross): for real p ≥ 2 and all a, b,
+/-- The two-point inequality (Bonami 1970, Théorème 3, (1), p. 376; Gross
+1975, Theorem 3, (2.12), p. 1068): for real p ≥ 2 and all a, b,
 (|a + b|^p + |a − b|^p)/2 ≤ (a² + (p − 1) b²)^(p/2). -/
 theorem tp_two (p a b : ℝ) (hp : 2 ≤ p) :
     (|a + b| ^ p + |a - b| ^ p) / 2 ≤ (a ^ 2 + (p - 1) * b ^ 2) ^ (p / 2) := by
@@ -218,7 +232,8 @@ theorem mink_w {m : ℕ} (p : ℝ) (hp : 2 ≤ p) (x h : Fin m → ℝ) :
   exact L
 
 /-- Two-sided bound (2-uniform smoothness with the ℓ₂ norm on h): for p ≥ 2,
-‖x + h‖_p² + ‖x − h‖_p² ≤ 2‖x‖_p² + 2(p − 1)‖h‖₂². -/
+‖x + h‖_p² + ‖x − h‖_p² ≤ 2‖x‖_p² + 2(p − 1)‖h‖₂²; a consequence of Ball,
+Carlen and Lieb (1994), Theorem 1, (1.7), p. 465, reversed for p ≥ 2. -/
 theorem smooth {m : ℕ} (p : ℝ) (hp : 2 ≤ p) (x h : Fin m → ℝ) :
     (∑ s, |x s + h s| ^ p) ^ (2 / p) + (∑ s, |x s - h s| ^ p) ^ (2 / p) ≤
       2 * (∑ s, |x s| ^ p) ^ (2 / p) + 2 * (p - 1) * ∑ s, h s ^ 2 := by

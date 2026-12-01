@@ -37,7 +37,12 @@
 #' \mathrm{tr}(\tilde Y_p^\top \tilde Y_p)}{s = tr(X~'Y~_p T) / tr(Y~_p'Y~_p)}
 #' and the translation onto the centroid of \eqn{X} give \eqn{Y^*_p = s
 #' \tilde Y_p T + 1 \bar x^\top}{Y*_p = s Y~_p T + 1 xbar'} (Schonemann and
-#' Carroll 1970; Jacoby and Armstrong 2014, p. 270).
+#' Carroll 1970; Jacoby and Armstrong 2014, p. 270). The rotation is the
+#' least-squares orthogonal Procrustes solution of Schonemann (1966): his
+#' problem (1.1)-(1.3), p. 1, with \eqn{A = \tilde Y_p}{A = Y~_p} and
+#' \eqn{B = \tilde X}{B = X~}, has the solution \eqn{T = W V^\top}{T = W V'}
+#' (1.17), p. 3, here \eqn{C A^\top}{C A'}; sufficiency in his section 2,
+#' pp. 3-4.
 #'
 #' \strong{Regions.} For stimulus \eqn{i}, \eqn{S_i} the \eqn{m \times
 #' m}{m by m} covariance of its \eqn{q} aligned replicates (divisor \eqn{q
@@ -80,6 +85,10 @@
 #'   confidence regions for multidimensional scaling solutions. *American
 #'   Journal of Political Science*, 58(1), 264-278.
 #'   \doi{10.1111/ajps.12056}
+#'
+#'   \enc{Schönemann}{Schonemann}, P. H. (1966). A generalized solution of
+#'   the orthogonal Procrustes problem. *Psychometrika*, 31(1), 1-10.
+#'   \doi{10.1007/BF02289451}
 #'
 #'   \enc{Schönemann}{Schonemann}, P. H. and Carroll, R. M. (1970).
 #'   Fitting one matrix to another under choice of a central dilation and

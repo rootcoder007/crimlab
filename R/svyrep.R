@@ -280,7 +280,7 @@
 #'   Yeo, D., Mantel, H. and Liu, T.-P. (1999). Bootstrap variance
 #'   estimation for the National Population Health Survey. *Proceedings of
 #'   the Survey Research Methods Section*, American Statistical
-#'   Association.
+#'   Association, 778-783.
 #'
 #'   Judkins, D. R. (1990). Fay's method for variance estimation. *Journal
 #'   of Official Statistics*, 6(3), 223-239.
