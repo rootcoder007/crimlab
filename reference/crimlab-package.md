@@ -101,7 +101,7 @@ nothing else is written outside the paths the user names.
 
 Useful links:
 
-- <http://crimlab.dev/>
+- <https://crimlab.dev/>
 
 - <https://rootcoder007.github.io/crimlab/>
 
