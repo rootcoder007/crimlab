@@ -50,7 +50,13 @@ ck() { # name, got, want, function, arguments
         # a number inside a text result (JSON written by the function) has
         # blanks around it
         gsub(/^[ \t]+|[ \t]+$/, "", x[i]); gsub(/^[ \t]+|[ \t]+$/, "", y[i])
-        if (x[i] !~ /^-?[0-9.]+(e[-+]?[0-9]+)?$/ || y[i] !~ /^-?[0-9.]+(e[-+]?[0-9]+)?$/) exit 1
+        # and, after a key there, the same text before it
+        if (x[i] !~ /^-?[0-9.]+(e[-+]?[0-9]+)?$/ || y[i] !~ /^-?[0-9.]+(e[-+]?[0-9]+)?$/) {
+          px = x[i]; py = y[i]; sub(/[^ \t]+$/, "", px); sub(/[^ \t]+$/, "", py)
+          if (px == "" || px != py) exit 1
+          x[i] = substr(x[i], length(px) + 1); y[i] = substr(y[i], length(py) + 1)
+          if (x[i] !~ /^-?[0-9.]+(e[-+]?[0-9]+)?$/ || y[i] !~ /^-?[0-9.]+(e[-+]?[0-9]+)?$/) exit 1
+        }
         r = k in kr ? kr[k] : rel; s = k in kr ? ka[k] : abs
         d = x[i] - y[i]; if (d < 0) d = -d
         p = x[i] < 0 ? -x[i] : x[i]; q = y[i] < 0 ? -y[i] : y[i]
