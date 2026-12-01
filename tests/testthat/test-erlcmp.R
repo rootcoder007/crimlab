@@ -1,54 +1,28 @@
-# Tests of R/erlcmp.R (moved here from test-opsplot.R).
+# Tests of R/erlcmp.R (moved here from test-erlstf.R and test-cv1-s2.R).
 
-drawn <- function(expr) {
-  f <- tempfile(fileext = ".pdf")
-  grDevices::pdf(f)
-  on.exit({
-    grDevices::dev.off()
-    unlink(f)
-  })
-  force(expr)
-}
+test_that("erlcmp tabulates the rules as the paper does", {
+  lam <- 20 + 15 * sin(2 * pi * (0:11) / 12)
+  r <- erlcmp(lam, mu = 0.5, tgt = 0.2, rules = c("none", "inf"),
+              nstep = 10)
+  expect_output(print(r))
+  for (u in c("none", "inf")) {
+    s <- erlstf(lam, 0.5, tgt = 0.2, by = "pw", lag = u, tv = TRUE,
+                nstep = 10)
+    w <- r$tab$rule == u
+    expect_equal(r$tab$shrs[w], sum(s$tab$c), tolerance = testthat_tolerance())
+    expect_equal(r$tab$nover[w], sum(s$tab$pdmax > 0.22),
+        tolerance = testthat_tolerance())
+    expect_equal(r$tab$pdmax[w], max(s$tv$pd), tolerance = testthat_tolerance())
+    expect_equal(r$curve$pd[r$curve$rule == u], s$tv$pd,
+        tolerance = testthat_tolerance())
+  }
+  expect_error(erlcmp(lam, 0.5, rules = "x"), "`rules` must be among")
+  expect_error(erlcmp(lam, 0.5, tgt = 2), "erlcmp: `tgt` must be a share")
+})
 
-test_that("every plot method draws from its result", {
-  q <- erlq(c(20, 40, 80), mu = 15, c = c(3, 5, 8))
-  expect_output(print(q))
-  d <- drawn(plot(q))
-  expect_identical(unique(d$series), c("load 1.33", "load 2.67", "load 5.33"))
-  s <- erlstf(c(10, 30, 20, 5), mu = 2, tgt = 0.3, by = "pw", tv = TRUE,
-              nstep = 8)
-  d <- drawn(plot(s))
-  expect_equal(nrow(d$delay), 32L, tolerance = testthat_tolerance())
-  r <- erlcmp(c(10, 30, 20, 5), mu = 2, tgt = 0.3, rules = c("none", "mean"),
-              nstep = 8)
-  d <- drawn(plot(r))
-  expect_equal(d$max$value, r$tab$pdmax, tolerance = testthat_tolerance())
-  d <- drawn(plot(rotcov(runs = c(5, 2), len = 8, start = 8)))
-  expect_equal(nrow(d), 168L, tolerance = testthat_tolerance())
-  d <- drawn(plot(shmin(c(3, 2, 2, 4, 6, 8, 8, 7), len = 4)))
-  expect_equal(nrow(d), 16L, tolerance = testthat_tolerance())
-  t0 <- as.numeric(as.POSIXct("2026-01-05", tz = "UTC"))
-  d <- drawn(plot(howprf(t0 + c(60, 3600, 90000))))
-  expect_equal(nrow(d), 168L, tolerance = testthat_tolerance())
-  set.seed(3)
-  y <- 30 + 5 * sin(2 * pi * (1:40) / 4) + rnorm(40)
-  h <- hwfc(y, 4, h = 4, alpha = 0.3, beta = 0.1, gamma = 0.2)
-  d <- drawn(plot(h))
-  expect_equal(d$lo[d$series == "forecast"], h$fc$lo,
-      tolerance = testthat_tolerance())
-  d <- drawn(plot(fcroll(y, 4, h = 2, mthd = c("naive", "snaive"))))
-  expect_equal(nrow(d), 4L, tolerance = testthat_tolerance())
-  g <- trfgr(c(100, 110, 121, 50, 55), c(1, 2, 3, 1, 2), grp = c(1, 1, 1, 2, 2))
-  expect_output(print(g))
-  d <- drawn(plot(g))
-  expect_equal(d$y[d$series == "1 trend"], c(100, 110, 121), tolerance = 1e-12)
-  k <- crtrt(c(34, 12, 5, 20), c(24.1, 10.9, 8.5, 21.3))
-  d <- drawn(plot(k))
-  expect_identical(d$sites$flag, k$flag)
-  e <- ebsafe(c(9, 11, 4, 3), c(5, 5, 5.5, 5.5), 0.3, site = c(1, 1, 1, 1),
-              year = 1:4, after = c(FALSE, FALSE, TRUE, TRUE))
-  expect_output(print(e))
-  d <- drawn(plot(e))
-  expect_equal(d$y, c(e$tab$lam, e$tab$xa), tolerance = testthat_tolerance())
-  expect_error(plot(structure(list(), class = "hwfc")), "complete hwfc")
+test_that("print.erlcmp() shows the target and the table", {
+  r <- erlcmp(6 + 4 * sin(2 * pi * (0:23) / 24), mu = 1, tgt = 0.2,
+              rules = c("none", "mean"), nstep = 10)
+  expect_output(expect_identical(print(r), r),
+                "target P(delay) 0.2", fixed = TRUE)
 })

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
-# lrperf(), ldasrc(), knnfit(), jdgbal(), gologt(), erlcmp(), cntrct(),
-# cmpreg() and cfair(): checks, branches and print arms not reached
+# lrperf(), ldasrc(), knnfit(), jdgbal(), gologt(), cntrct(), cmpreg()
+# and cfair(): checks, branches and print arms not reached
 # elsewhere
 
 test_that("lrperf() checks level; AUC and EER helpers at the edges", {
@@ -63,13 +63,6 @@ test_that("gologt() prints both families and a fit not converged", {
   expect_error(gologt(d, "y", "x", lev = c(1, NA, 3)),
                "`lev` must be distinct levels with no missing values",
                fixed = TRUE)
-})
-
-test_that("print.erlcmp() shows the target and the table", {
-  r <- erlcmp(6 + 4 * sin(2 * pi * (0:23) / 24), mu = 1, tgt = 0.2,
-              rules = c("none", "mean"), nstep = 10)
-  expect_output(expect_identical(print(r), r),
-                "target P(delay) 0.2", fixed = TRUE)
 })
 
 kn2 <- function() {
