@@ -56,14 +56,16 @@
 #' differ through the random permutations.
 #'
 #' @param x The series: finite numbers in time order, or a matrix with a
-#'   row per time.
-#' @param sig The significance level of each split: one number in (0, 1).
+#'   row per time. For `plot()`, an `ediv` result.
+#' @param sig The significance level of each split: one number in (0, 1\].
 #'   Default `0.05`.
 #' @param nperm The permutations of each test: one whole number from 1.
 #'   Default `199`.
 #' @param minseg The shortest segment: one whole number from 2. Default `30`.
 #' @param alpha The distance index: one number in (0, 2]. Default `1`.
-#' @param seed `NULL` (drawn) or the seed of the permutations.
+#' @param seed `NULL` (the default: drawn from R's generator, so
+#'   [set.seed()] fixes it) or the seed of the permutations: a whole
+#'   number from 0 to 2147483647.
 #' @return A list of class `ediv`: `cpts` the last time of every segment
 #'   but the final one, in time order; `seg`, a data frame (`start`,
 #'   `end`, `n`); `found`, a data frame of the splits in the order found

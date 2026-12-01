@@ -7,8 +7,9 @@
 #' \eqn{B} = `ben`, \eqn{S} = `sanc` increasing in \eqn{x}, \eqn{p} the
 #' certainty (Becker 1968). For any shape of the benefit (no concavity, no
 #' smoothness) the chosen level never rises with the certainty `p`, and
-#' never rises when the sanction schedule grows faster: convexity buys a
-#' unique and smooth response, not its direction. Gives the chosen level at
+#' never rises when the sanction schedule grows faster. Convexity makes the
+#' response unique and smooth; it does not set its direction. Gives the
+#' chosen level at
 #' each certainty; of tied optima (within `1e-12`), the largest.
 #'
 #' @section Setting and notation:
@@ -85,11 +86,13 @@ detrsp <- function(x, ben, sanc, p) {
 #' @param p,s,c The certainty, severity and delay of each regime: finite
 #'   numbers, one per regime (`p` and `s` positive with `log = TRUE`).
 #' @param y `NULL`, or the response of each regime: finite numbers (the
-#'   design must then have full rank).
+#'   design must then have full rank). With `NULL`, the default, no
+#'   coefficients are fitted (`coef` and `disc` are `NULL`).
 #' @param log `TRUE` for the log design, `FALSE` for the plain one.
 #'   Default `FALSE`.
 #' @param rho `NULL`, or a discount rate at which to give the expected cost
-#'   of each regime: one finite number.
+#'   of each regime: one finite number. With `NULL`, the default, `cost` is
+#'   `NULL`.
 #' @return A list: `rank`; `ident` and `const`, for `certainty`,
 #'   `severity` and `celerity`, whether the effect is identified and
 #'   whether the dimension is constant; `coef`, `NULL` or the least-squares
@@ -268,14 +271,16 @@ inspg <- function(a, x, steps = 1000, dt = 0.01) {
 #' structure. A simulation, not an estimate.
 #'
 #' @param temp,cost The temptations and inspection costs of the grid:
-#'   finite numbers.
-#' @param steps The replicator steps at each point: one whole number from
-#'   0. Default `600`.
-#' @param rate The step size: one positive number. Default `0.05`.
+#'   finite numbers. Defaults 20 equally spaced values from 0.05 to 1.8
+#'   (`temp`) and from 0.05 to 1.2 (`cost`).
+#' @param steps The replicator steps (for `"perc"`, the lattice steps) at
+#'   each point: one whole number from 0. Default `600`.
+#' @param rate For `"mixed"`: the step size, one positive number. Default
+#'   `0.05`.
 #' @param x0 The starting shares of C, P and O: three numbers from 0 with a
-#'   positive sum.
-#' @param model `"mixed"` (the replicator steps) or `"perc"` (the lattice
-#'   of Perc, Donnay and Helbing 2013).
+#'   positive sum. Default `c(0.34, 0.33, 0.33)`.
+#' @param model `"mixed"` (the default: the replicator steps) or `"perc"`
+#'   (the lattice of Perc, Donnay and Helbing 2013).
 #' @param rew For `"perc"`: the inspection incentive, the reward for a
 #'   criminal met relative to the fine: one number from 0. Default `0.5`.
 #' @param noise For `"perc"`: the noise \eqn{K} of the Fermi rule: one
@@ -285,7 +290,8 @@ inspg <- function(a, x, steps = 1000, dt = 0.01) {
 #'   1e8 values each). Default `200`.
 #' @param seed For `"perc"`: `NULL` (drawn from R's generator, so
 #'   [set.seed()] fixes it) or a whole number from 0 to 2147483647.
-#' @param pay For `"perc"`: `"each"`, the inspection cost paid at each of
+#' @param pay For `"perc"`: `"each"` (the default), the inspection cost
+#'   paid at each of
 #'   the four encounters (\eqn{\gamma N_C - 4 \alpha}{gamma N_C - 4 alpha}), or
 #' `"once"`, the
 #'   paper's equation 3 as printed (\eqn{\gamma N_C - \alpha}{gamma N_C -
@@ -334,7 +340,7 @@ insphs <- function(temp = seq(0.05, 1.8, length.out = 20),
 #' (1 - a) e}{c01 ~ (1 - a) e} and \eqn{c_{00} \propto (1 - a)(1 - e)
 #' \, b_g}{c00 ~ (1 - a)(1 - e) bg}, their odds ratio
 #' \eqn{c_{11} c_{00} / (c_{10} c_{01})}{c11 c00 / (c10 c01)} is exactly
-#' \eqn{b_g}, below 1, and the
+#' \eqn{b_g}, below 1 whenever \eqn{b_g < 1}{bg < 1}, and the
 #' negative association grows as arrests for other reasons become rare.
 #' Studying arrestees alone manufactures it (Hernan and Robins, Fine Point
 #' 8.2).

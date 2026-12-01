@@ -12,11 +12,14 @@
 #'   not scale-invariant. For the methods, a `dnnfit` object.
 #' @param y The outcome: numbers (`"gaussian"`), two classes
 #'   (`"binomial"`) or classes (`"multinom"`).
-#' @param size The units of each hidden layer: whole numbers from 1.
-#' @param fam `"gaussian"`, `"binomial"` or `"multinom"`.
-#' @param act The hidden activation: `"logistic"` or `"relu"`.
+#' @param size The units of each hidden layer: whole numbers from 1 to
+#'   1000. Default `c(5, 5)`, two layers of five.
+#' @param fam `"gaussian"` (the default), `"binomial"` or `"multinom"`.
+#' @param act The hidden activation: `"logistic"` (the default) or
+#'   `"relu"`.
 #' @param decay The weight decay \eqn{\lambda}{lambda}: from 0. Default `0`.
-#' @param w `NULL`, or case weights, none negative.
+#' @param w `NULL` (the default: every case weight 1), or case weights,
+#'   none negative.
 #' @param wts `NULL` for starting weights drawn uniformly on
 #'   \eqn{[-rang, rang]}{[-rang, rang]} by the core's generator from
 #'   `seed` (R's `runif()` after `set.seed(seed)`), or the starting weights
@@ -27,7 +30,8 @@
 #' @param maxit,reltol The iterations and relative tolerance of the BFGS
 #'   of [stats::optim()] (the core's copy of it).
 #'   Defaults `maxit = 200`, `reltol = 1e-8`.
-#' @param newx `NULL`, or rows to forecast, for `dnnfit()`.
+#' @param newx `NULL` (the default: no `pred`), or rows to forecast, for
+#'   `dnnfit()`.
 #' @param object A `dnnfit` object (for `predict()`).
 #' @inheritParams cnfprd
 #' @inheritParams adlas

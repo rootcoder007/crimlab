@@ -95,15 +95,18 @@
 #' @inheritParams drftpsi
 #' @param seed The seed of the Monte Carlo p-value [drfthomog()] uses for
 #'   small expected counts, and in `drftcal()` of the random splits too
-#'   (there a whole number from 0: [cunif()] draws a seed for each split
+#'   (there a whole number from 0, below \eqn{2^{53}}{2^53}: [cunif()]
+#'   draws a seed for each split
 #'   from it, and a split takes the rows of the smaller half of the
 #'   uniforms drawn at its seed, so a seed gives the same splits in every
 #'   language of the package). Default `1`.
 #' @return `drfttab()` an object of class `drfttab`, a data frame with a
-#'   row per shared column: `column`, `type` (`"numeric"` or `"label"`),
-#'   `test`, `statistic`, `p`, `psi` (`NA` for a label column), `nref`,
-#'   `ncur`, `flag` and `note`; the attributes `only` (the columns in one
-#'   table alone), `alpha`, `psithr` and `psiminn`. `drftcal()` an object
+#'   row per shared column: `column`, `type` (`"numeric"`, `"label"` or
+#'   `"other"`), `test` (`"ks"`, `"homogeneity"` or `"none"`),
+#'   `statistic`, `p`, `psi` (`NA` for a label column), `nref`, `ncur`,
+#'   `flag` and `note`; the attributes `only` (the columns in one table
+#'   alone: a list of `ref` and `cur`), `alpha`, `psithr` and `psiminn`.
+#'   `drftcal()` an object
 #'   of class `drftcal`, a list: `columns`, a data frame of `column` and
 #'   `far` (the share of splits on which it was flagged); `anyflag`, the
 #'   share of splits with at least one flag; `alpha`; `n`; and `alphafam`,
