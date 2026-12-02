@@ -353,7 +353,7 @@ odls <- function(
       substr(if (is.na(want)) "none" else want, 1L, 12L)
     )
   }
-  if (!file.rename(tmp, path)) {
+  if (!suppressWarnings(file.rename(tmp, path))) {
     .ckstop(fn, "the download could not be kept in %s", dir)
   }
   invisible(path)
@@ -666,7 +666,7 @@ odls <- function(
       dirname(dest), format(got), format(n), basename(p$pre)
     )
   }
-  if (!file.rename(tmp, dest)) {
+  if (!suppressWarnings(file.rename(tmp, dest))) {
     .ckstop(fn, "the download could not be put in place as %s", dest)
   }
   unlink(c(p$part, p$side))

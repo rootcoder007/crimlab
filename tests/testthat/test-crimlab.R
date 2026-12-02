@@ -11097,7 +11097,9 @@ test_that("every exported function answers one valid call in its shape", {
   fns <- vapply(calls, function(x) as.character(x[[1L]][[1L]]), "")
   expect_setequal(unique(fns), setdiff(getNamespaceExports("crimlab"), spx))
   for (k in seq_along(calls)) {
-    expect_named(eval(calls[[k]][[1L]]), calls[[k]][[2L]], info = fns[k])
+    # the smallest valid calls may stop short of convergence (warned)
+    expect_named(suppressWarnings(eval(calls[[k]][[1L]])), calls[[k]][[2L]],
+                 info = fns[k])
   }
   # the preset the opsreg() call registered leaves the session as it came
   opsdel("our223")

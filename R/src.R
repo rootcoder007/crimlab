@@ -331,7 +331,7 @@ srcget <- function(url, dest, over = FALSE, wait = 600) {
     .srdest(dest, wait, over, fn)
     tmp <- paste0(dest, ".part")
     .odget(url, tmp, wait, "the file", fn, size = NA)
-    if (!file.rename(tmp, dest)) {
+    if (!suppressWarnings(file.rename(tmp, dest))) {
       unlink(tmp)
       .ckstop(fn, "%s could not be written", dest)
     }
@@ -511,7 +511,8 @@ indtabs <- function(
     fn <- "indtabs"
     if (!is.null(pat)) {
       pat <- .rlstr(pat, "pat", fn)
-      if (inherits(try(grepl(pat, ""), silent = TRUE), "try-error")) {
+      if (inherits(try(suppressWarnings(grepl(pat, "")), silent = TRUE),
+                   "try-error")) {
         .ckstop(fn, "`pat` is not a valid regular expression")
       }
     }

@@ -51,7 +51,8 @@ test_that("gmmubm() adaptation and score from the returned UBM", {
   bg <- matrix(rnorm(600), 300, 2)
   kn <- matrix(rnorm(80, 0.5), 40, 2)
   q <- matrix(rnorm(40, 0.5), 20, 2)
-  r <- gmmubm(bg, kn, q, g = 2, seed = 3)
+  # 200 EM steps on this small sample stop short of the tolerance (warned)
+  r <- suppressWarnings(gmmubm(bg, kn, q, g = 2, seed = 3))
   u <- r$ubm
   dens <- function(x, mu) {
     vapply(1:2, function(g) {
@@ -84,8 +85,11 @@ test_that("gologt() maximises the stated cumulative likelihood", {
     p <- cbind(1 - plogis(e1), plogis(e1) - plogis(e2), plogis(e2))
     -sum(log(p[cbind(seq_len(n), d$risk)]))
   }
-  o <- stats::optim(c(0.5, -1, 0.5, 0, 0), nll, method = "BFGS",
-                    control = list(reltol = 1e-14, maxit = 1000))
+  # the reference search steps through cut points out of order (NaN logs)
+  o <- suppressWarnings(stats::optim(c(0.5, -1, 0.5, 0, 0), nll,
+                                     method = "BFGS",
+                                     control = list(reltol = 1e-14,
+                                                    maxit = 1000)))
   expect_equal(g$fit[["loglik"]], -o$value, tolerance = 1e-6)
   est <- g$coef$est
   expect_equal(est, o$par, tolerance = 1e-3)
