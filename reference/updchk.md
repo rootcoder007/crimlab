@@ -20,9 +20,9 @@ reached) and `newer` (logical, `TRUE` when `latest` is above `current`;
 
 ## Details
 
-The package never asks on its own: no request is made when it is
-attached unless a notice has been turned on (see the section "Notice of
-a newer release" of
+Attaching the package in an interactive session asks too, at most once a
+day, unless the notice has been turned off (see the section "Notice of a
+newer release" of
 [crimlab-package](https://rootcoder007.github.io/crimlab/reference/crimlab-package.md)).
 
 The request is one HTTP HEAD of

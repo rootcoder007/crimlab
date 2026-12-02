@@ -2,6 +2,12 @@
 
 ## crimlab 0.1.0
 
+- The notice of a newer release is on in an interactive session, as pip
+  does: attaching (R) or importing (Python) says in one line when a
+  newer release exists, asking the release page at most once a day.
+  Scripts, checks and tests never ask. `options(crimlab.update = FALSE)`
+  or `CRIMLAB_NO_UPDATE_CHECK=1` turns it off.
+
 - crimlab is now licensed under GPL version 3 or later
   (GPL-3.0-or-later); releases up to 0.0.4 remain under Apache-2.0 WITH
   LLVM-exception.
@@ -1082,13 +1088,7 @@
   No address of a file is written in the package: each is read from the
   portal at the call.
 
-- The notice of a newer release is off unless asked for. The package
-  makes no request when it is attached or imported.
-  [`updchk()`](https://rootcoder007.github.io/crimlab/reference/updchk.md)
-  asks once, when called. `options(crimlab.update = TRUE)` in R, or the
-  environment variable `CRIMLAB_UPDATE_CHECK=1` in R and Python, turns
-  the notice on; `options(crimlab.update = FALSE)`, or unsetting the
-  variable, turns it off again. The command-line program asks only with
+- The command-line program asks for a newer release only with
   `crimlab --update`, as before.
 
 - The installers `install.sh` and `install.ps1` check the release key by

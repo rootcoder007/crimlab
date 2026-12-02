@@ -24,17 +24,17 @@ estimates from the National Crime Victimization Survey with design-based
 and generalised-variance standard errors, screens of financial records,
 year-over-year change, survey estimates and audits of risk scores.
 Police operations and traffic: staffing from the workload of calls for
-service, Erlang queueing models of dispatch, shift coverage under
+service, Erlang queuing models of dispatch, shift coverage under
 time-varying demand (Green, Kolesar and Whitt (2007)
 [doi:10.1111/j.1937-5956.2007.tb00164.x](https://doi.org/10.1111/j.1937-5956.2007.tb00164.x)
-), demand forecasts checked on held-out past periods (backtests), and
-road-safety network screening with the empirical Bayes before-after
-method of the Highway Safety Manual of the American Association of State
-Highway and Transportation Officials ('AASHTO') (2010,
-ISBN:978-1-56051-477-0), as Lord, Qin and Geedipally (2021,
-ISBN:978-0-12-816818-9) set it out. Alcohol and drug screening scores,
-the blood alcohol concentration estimated by Widmark's formula with the
-factor of Seidl, Jensen and Alt (2000)
+), demand forecasts checked on held-out past periods, and road-safety
+network screening with the empirical Bayes before-after method of the
+Highway Safety Manual of the American Association of State Highway and
+Transportation Officials ('AASHTO') (2010, ISBN:978-1-56051-477-0), as
+Lord, Qin and Geedipally (2021, ISBN:978-0-12-816818-9) set it out.
+Alcohol and drug screening scores, the blood alcohol concentration
+estimated by Widmark's formula with the factor of Seidl, Jensen and Alt
+(2000)
 [doi:10.1007/s004140000154](https://doi.org/10.1007/s004140000154) , and
 statistical learning for risk forecasts (random forests, boosting and
 Bayesian additive regression trees). Some functions download public data
@@ -45,20 +45,18 @@ package names the theorem.
 
 ## Notice of a newer release
 
-The package makes no request on its own.
-[`updchk()`](https://rootcoder007.github.io/crimlab/reference/updchk.md)
-asks the release page once, when called. A notice at attach is off
-unless turned on with `options(crimlab.update = TRUE)` before the
-package is attached (in `.Rprofile`, say), or with the environment
-variable `CRIMLAB_UPDATE_CHECK` set to `1`, `true`, `yes` or `on`. An
-interactive session then says in one line when a newer release exists.
-The page of the latest release is asked for at most once a day, with a
-limit of two seconds, and the answer is kept in
+Attaching the package in an interactive session says in one line when a
+newer release exists, with the address to get it from. The page of the
+latest release is asked for at most once a day, with a limit of two
+seconds, and the answer is kept in
 `tools::R_user_dir("crimlab", "cache")`; nothing is sent but that
-request, and a failure is silent. A session that is not interactive (a
-script, a check, a test) never asks. `options(crimlab.update = FALSE)`,
-unsetting the variable, or setting `CRIMLAB_NO_UPDATE_CHECK` turns the
-notice off again.
+request, nothing about the user or the session is collected, and a
+failure is silent. A session that is not interactive (a script, a check,
+a test) never asks.
+[`updchk()`](https://rootcoder007.github.io/crimlab/reference/updchk.md)
+asks once, when called. `options(crimlab.update = FALSE)` (in
+`.Rprofile`, say), or the environment variable `CRIMLAB_NO_UPDATE_CHECK`
+set to anything, turns the notice off.
 
 ## Data and the network
 

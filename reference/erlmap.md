@@ -132,15 +132,13 @@ system. *Production and Operations Management* 16(1), 13-39.
 ## Examples
 
 ``` r
-m <- erlmap(lbar = 10, ra = c(0.1, 0.5, 0.9), mu = c(0.5, 2), tgt = 0.2)
+m <- erlmap(lbar = 10, ra = c(0.1, 0.9), mu = c(0.5, 2), tgt = 0.2, np = 8)
 m
 #> erlmap: reliability of stationary staffing, mean rate 10, target P(delay) <= 0.2
-#>   ra  mu    rel  pdmax  pdavg need
-#>  0.1 0.5 0.6250 0.2468 0.1718  614
-#>  0.5 0.5 0.4583 0.6321 0.2282  612
-#>  0.9 0.5 0.3750 0.9783 0.2607  606
-#>  0.1 2.0 1.0000 0.1897 0.1342  200
-#>  0.5 2.0 0.8750 0.2258 0.1478  196
-#>  0.9 2.0 0.8333 0.2466 0.1344  198
+#>   ra  mu   rel  pdmax  pdavg need
+#>  0.1 0.5 0.625 0.2460 0.1683  206
+#>  0.9 0.5 0.375 0.9997 0.3004  202
+#>  0.1 2.0 1.000 0.1980 0.1429   66
+#>  0.9 2.0 0.500 0.5259 0.1700   64
 plot(m)
 ```

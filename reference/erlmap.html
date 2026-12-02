@@ -214,16 +214,14 @@ system. <em>Production and Operations Management</em> 16(1), 13-39.
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu">erlmap</span><span class="op">(</span>lbar <span class="op">=</span> <span class="fl">10</span>, ra <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">0.5</span>, <span class="fl">0.9</span><span class="op">)</span>, mu <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">2</span><span class="op">)</span>, tgt <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu">erlmap</span><span class="op">(</span>lbar <span class="op">=</span> <span class="fl">10</span>, ra <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">0.9</span><span class="op">)</span>, mu <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">2</span><span class="op">)</span>, tgt <span class="op">=</span> <span class="fl">0.2</span>, np <span class="op">=</span> <span class="fl">8</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">m</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> erlmap: reliability of stationary staffing, mean rate 10, target P(delay) &lt;= 0.2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   ra  mu    rel  pdmax  pdavg need</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.1 0.5 0.6250 0.2468 0.1718  614</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.5 0.5 0.4583 0.6321 0.2282  612</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.9 0.5 0.3750 0.9783 0.2607  606</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.1 2.0 1.0000 0.1897 0.1342  200</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.5 2.0 0.8750 0.2258 0.1478  196</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.9 2.0 0.8333 0.2466 0.1344  198</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ra  mu   rel  pdmax  pdavg need</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.1 0.5 0.625 0.2460 0.1683  206</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.9 0.5 0.375 0.9997 0.3004  202</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.1 2.0 1.000 0.1980 0.1429   66</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.9 2.0 0.500 0.5259 0.1700   64</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="erlmap-1.png" alt="" width="700" height="433"></span>
 </code></pre></div>
