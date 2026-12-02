@@ -905,7 +905,7 @@ r
 #> -0.04512  0.40631 
 #>         rows   when  brier logloss       cint cslope
 #>  calibration before 0.2442  0.7137 -4.512e-02 0.4063
-#>  calibration  after 0.2222  0.6342 -6.802e-18 1.0000
+#>  calibration  after 0.2222  0.6342 -7.482e-17 1.0000
 #>          new before 0.2299  0.6909  1.683e-01 0.4422
 #>          new  after 0.2176  0.6246  2.174e-01 1.0883
 predict(r, c(0.05, 0.5, 0.95))

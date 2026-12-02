@@ -417,9 +417,9 @@ figure that was assumed rather than measured.
 
 fp <- co2fp(sum(sqrt(seq_len(2e5))), loc = "CA-ON")
 fp$enekwh$total
-#> [1] 4.026174e-08
+#> [1] 4.026204e-08
 fp$co2eg
-#> [1] 3.662611e-06
+#> [1] 3.662638e-06
 fp$co2int$year
 #> [1] 2024
 fp$assumptions
@@ -427,7 +427,7 @@ fp$assumptions
 #> [2] "memory charged: the machine's total 15.6 GB"
 print(fp)
 #> Computation footprint (modelled)
-#>   Time: 0.003 s wall, 0.003 s CPU; utilisation 0.25 (process) on 4 cores
+#>   Time: 0.003 s wall, 0.005 s CPU; utilisation 0.42 (process) on 4 cores
 #>   Energy: 4.03e-08 kWh (cpu 3.54e-08, memory 4.85e-09)
 #>   CO2e: 3.66e-06 g at 90.97 gCO2e/kWh (Canada, Ontario, 2024)
 #>   Assumed: CPU power unknown: 85 W x 50% (codecarbon fallback); memory charged: the machine's total 15.6 GB
@@ -457,17 +457,17 @@ fp2 <- co2fp(
 )
 fp2$enekwh
 #> $cpu
-#> [1] 6.784375e-07
+#> [1] 5.276736e-07
 #> 
 #> $memory
-#> [1] 1.24415e-07
+#> [1] 9.676722e-08
 #> 
 #> $total
-#> [1] 8.028525e-07
+#> [1] 6.244408e-07
 fpeqv(fp2$co2eg)
 #> Footprint in everyday terms
-#>   Car travel: 1.376e-07 km
-#>   Tree uptake: 2.627e-08 tree-months
+#>   Car travel: 1.07e-07 km
+#>   Tree uptake: 2.043e-08 tree-months
 # a graphics card measured at 120 W on average (a simulated reading) and
 # a CPU row, which is not counted twice
 dev <- data.frame(
@@ -478,9 +478,9 @@ dev <- data.frame(
 fp3 <- co2fp(sum(sqrt(seq_len(2e5))), loc = "CA-ON", cpupwrw = 65,
              memgb = 16, mthd = "model", devices = dev)
 fp3$devices
-#>   kind  vendor      name               how   kwh counted
-#> 1  gpu example    card 0 simulated reading 1e-07    TRUE
-#> 2  cpu example package 0 simulated reading   NaN   FALSE
+#>   kind  vendor      name               how          kwh counted
+#> 1  gpu example    card 0 simulated reading 6.666667e-08    TRUE
+#> 2  cpu example package 0 simulated reading          NaN   FALSE
 #>                                      note
 #> 1              average power over the run
 #> 2 already counted as CPU or memory energy
@@ -637,7 +637,7 @@ fp <- co2fp(sum(sqrt(seq_len(2e5))), loc = "CA-ON", cpupwrw = 45,
             memgb = 8)
 unlist(fpeqv(fp$co2eg)[c("carkm", "treemon")])
 #>        carkm      treemon 
-#> 5.733998e-09 1.094274e-09
+#> 4.109534e-09 7.842621e-10
 
 # a vector is refused: convert one total at a time
 try(fpeqv(c(10, 20)))
