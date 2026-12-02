@@ -2,6 +2,13 @@
 
 ## crimlab 0.1.0
 
+- A model kept as JSON
+  ([`lrmdl()`](https://rootcoder007.github.io/crimlab/reference/lrprd.md),
+  [`frmdl()`](https://rootcoder007.github.io/crimlab/reference/rfprd.md))
+  and the numbers of an option preset read back to the last bit on every
+  platform, Windows on arm64 included, where the C library and R could
+  read a 17-digit number one bit off.
+
 - The notice of a newer release is on in an interactive session, as pip
   does: attaching (R) or importing (Python) says in one line when a
   newer release exists, asking the release page at most once a day.
