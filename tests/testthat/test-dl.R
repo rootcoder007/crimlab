@@ -349,7 +349,8 @@ test_that("one stream is tried again on a timeout, not on a 404", {
   expect_error(
     .odone("https://x.test/f", file.path(d, "c"), c("User-Agent" = "t"),
            "the file", "srcget", list(tries = 2, wait = 0), function(s) NULL),
-    "within 60 seconds; try again later; stopped after 2 attempts\\.$"
+    paste0("within ", getOption("timeout"),
+           " seconds; try again later; stopped after 2 attempts\\.$")
   )
   # a local file is not tried again
   expect_false(.odagain("cannot open", "file:///x"))

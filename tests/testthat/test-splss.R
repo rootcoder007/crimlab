@@ -49,7 +49,7 @@ test_that("df and GCV against smooth.spline(all.knots = TRUE)", {
   g <- splfit(y, x, "ss")
   expect_s3_class(g$gcv, "data.frame")
   r <- stats::smooth.spline(x, y, all.knots = TRUE, cv = FALSE)
-  expect_equal(g$edf, r$df, tolerance = 0.01, scale = 1)
+  expect_lt(abs(g$edf - r$df), 0.01)
   gc <- function(f) 30 * sum((y - f$fit$fit)^2) / (30 - f$edf)^2
   expect_lte(gc(g), gc(splfit(y, x, "ss", df = r$df)) + 1e-10)
 })

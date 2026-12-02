@@ -35,8 +35,9 @@ test_that("hetfx and dosebin: the Wald statistics (R b)'(R V R')^-1 (R b)", {
   d$pm <- rnorm(nrow(d), 20, 5)
   d$g <- ifelse(d$area <= 5, "lo", "hi")
   d$crimes <- rpois(nrow(d), exp(0.5 + 0.03 * d$pm))
-  h <- hetfx(d, "pm", "g", y = "crimes", x = "pm", fe = c("area", "day"),
-             how = "split")
+  # fewer than ten clusters here: the warning about that is expected
+  h <- suppressWarnings(hetfx(d, "pm", "g", y = "crimes", x = "pm",
+                              fe = c("area", "day"), how = "split"))
   b <- h$tab$est
   v <- diag(h$tab$se^2)
   R <- matrix(c(1, -1), 1)
@@ -74,7 +75,9 @@ test_that("typefx: the adjusted p-values are p.adjust's", {
   d <- expand.grid(day = 1:20, area = 1:8)
   d$pm <- rnorm(nrow(d), 20, 5)
   for (k in 1:3) d[[paste0("c", k)]] <- rpois(nrow(d), 2)
-  r <- typefx(d, paste0("c", 1:3), "pm", x = "pm", fe = c("area", "day"))
+  # fewer than ten clusters here: the warning about that is expected
+  r <- suppressWarnings(typefx(d, paste0("c", 1:3), "pm", x = "pm",
+                               fe = c("area", "day")))
   expect_equal(r$tab$padj, p.adjust(r$tab$p, "holm"),
       tolerance = testthat_tolerance())
 })

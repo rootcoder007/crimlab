@@ -58,8 +58,10 @@ test_that("ppmlcf: the first-stage residual added to the Poisson fit", {
   g <- glm(y ~ e + w + v + factor(area) + factor(day) + offset(log(pop)),
            family = poisson(), data = cbind(d, v = v),
            control = glm.control(epsilon = 1e-12, maxit = 100))
-  f <- ppmlcf(d, "y", endo = "e", inst = "z", x = "w",
-              fe = c("area", "day"), expo = "pop", se = "naive")
+  # fewer than ten clusters here: the warning about that is expected
+  f <- suppressWarnings(ppmlcf(d, "y", endo = "e", inst = "z", x = "w",
+                               fe = c("area", "day"), expo = "pop",
+                               se = "naive"))
   expect_equal(f$coef$est[1:2], unname(coef(g)[c("e", "w")]),
                tolerance = 1e-7)
 })
@@ -115,11 +117,12 @@ test_that("plcday: the exposure of day t + s, unmatched rows dropped", {
   d <- expand.grid(day = 1:30, area = 1:5)
   d$pm <- rnorm(nrow(d), 20, 5)
   d$crimes <- rpois(nrow(d), exp(0.5 + 0.03 * d$pm))
-  p <- plcday(d, "pm", "area", "day", shifts = 3, y = "crimes",
-              x = "pm", fe = c("area", "day"))
+  # fewer than ten clusters here: the warning about that is expected
+  p <- suppressWarnings(plcday(d, "pm", "area", "day", shifts = 3,
+                               y = "crimes", x = "pm", fe = c("area", "day")))
   e <- d[d$day <= 27, ]
   e$pm <- d$pm[match(paste(e$area, e$day + 3), paste(d$area, d$day))]
-  f <- ppmlfe(e, "crimes", "pm", fe = c("area", "day"))
+  f <- suppressWarnings(ppmlfe(e, "crimes", "pm", fe = c("area", "day")))
   expect_equal(p$tab$est[p$tab$shift == 3], f$coef$est, tolerance = 1e-10)
   expect_equal(p$tab$n[p$tab$shift == 3], nrow(e),
       tolerance = testthat_tolerance())

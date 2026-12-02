@@ -58,7 +58,8 @@ test_that("vrfpol() demo report runs and vodprp() classes every stop", {
   d <- as.Date("2024-03-01") + 0:59
   tm <- rep(c(17.5, 18.5, 19.5, 20.5), 15)
   g <- rep(c("a", "b", "a"), 20)
-  v <- vodprp(d, tm, g, lat = 43.65, lon = -79.38, tz = -5)
+  # four clock times are too few for the knots: warned, no adjusted ratio
+  v <- suppressWarnings(vodprp(d, tm, g, lat = 43.65, lon = -79.38, tz = -5))
   expect_output(print(v))
   w <- v$win
   expect_equal(unname(w[["n"]]), 60, tolerance = testthat_tolerance())

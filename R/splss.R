@@ -10,8 +10,9 @@
   r <- .sv("splss", list(x = x, y = y, lambda = lambda, df = df,
                          newx = newx))
   n <- length(y)
-  s2 <- r$rss / (n - r$df)
-  tq <- stats::qt(1 - (1 - level) / 2, n - r$df)
+  rdf <- n - r$df
+  s2 <- if (rdf > 1e-8) r$rss / rdf else NA_real_
+  tq <- if (rdf > 1e-8) stats::qt(1 - (1 - level) / 2, rdf) else NA_real_
   se <- sqrt(s2 * r$lev)
   fit <- data.frame(x = x, y = y, fit = r$fit, se = se, lo = r$fit - tq * se,
                     hi = r$fit + tq * se)
