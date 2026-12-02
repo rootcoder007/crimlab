@@ -211,7 +211,26 @@ class Parser {
       if (p_ < e_ && (*p_ == '+' || *p_ == '-')) ++p_;
       if (!digits()) return false;
     }
-    d = std::strtod(std::string(b, p_).c_str(), nullptr);
+    const std::string t(b, p_);
+    d = std::strtod(t.c_str(), nullptr);
+    // a number written with 17 significant digits ("%.17g", as the models
+    // of lrmdl() and frmdl() are) reads back as the double it was written
+    // from, even where the C library's strtod() rounds such text to a
+    // neighbour (Windows on arm64): of the result and its two neighbours,
+    // the one that prints as the text read
+    if (std::isfinite(d) && d != 0) {
+      char w[40];
+      std::snprintf(w, sizeof w, "%.17g", d);
+      if (t != w) {
+        for (double c : {std::nextafter(d, -HUGE_VAL), std::nextafter(d, HUGE_VAL)}) {
+          std::snprintf(w, sizeof w, "%.17g", c);
+          if (t == w) {
+            d = c;
+            break;
+          }
+        }
+      }
+    }
     return true;
   }
   template <class B>
