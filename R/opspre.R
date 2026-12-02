@@ -265,7 +265,7 @@ opswr <- function(file) {
             v[2L], v[3L])
   }
   if (!a[[v[3L]]]) {
-    x <- suppressWarnings(as.numeric(strsplit(v[4L], ",", fixed = TRUE)[[1L]]))
+    x <- .num17(v[4L])
     if (!length(x) || anyNA(x)) {
       .ckstop(fn, "%s: the value of `%s` must be numbers", where, v[3L])
     }
@@ -369,7 +369,7 @@ opswr <- function(file) {
   ag <- .opsargs()[[fn]]
   v <- lapply(seq_len(nrow(d)), function(i) {
     if (ag[[d$arg[i]]]) d$value[i] else
-      as.numeric(strsplit(d$value[i], ",", fixed = TRUE)[[1L]])
+      .num17(d$value[i])
   })
   stats::setNames(v, d$arg)
 }
@@ -405,4 +405,19 @@ opswr <- function(file) {
   one(note, "note")
   one(source, "source")
   invisible(NULL)
+}
+
+#' Numbers written with 17 significant digits, comma-separated, read back
+#' as the doubles they were written from: through the package's JSON
+#' reader, which keeps the last bit where R's own reading of such text
+#' (Windows on arm64) can miss it; NA where an element is not a number.
+#' @noRd
+.num17 <- function(s) {
+  v <- strsplit(s, ",", fixed = TRUE)[[1L]]
+  r <- tryCatch(unlist(.odjson(paste0("[", paste(v, collapse = ","), "]"))),
+                error = function(e) NULL)
+  if (is.numeric(r) && length(r) == length(v)) {
+    return(as.numeric(r))
+  }
+  suppressWarnings(as.numeric(v))
 }
