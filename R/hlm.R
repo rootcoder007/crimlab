@@ -71,34 +71,35 @@ hlmfit <- function(formula, data, REML = TRUE) {
 
 #' @noRd
 cl_lmmparts <- function(formula) {
-  found <- NULL
-  fixed <- list()
+  # a walker that returns what it found rather than assigning into the frame
+  # around it: assignment_linter refuses <<-, and the returns make the shape of
+  # the formula visible in the code
   walk <- function(e) {
     if (is.call(e) && identical(e[[1L]], as.name("+"))) {
-      walk(e[[2L]])
-      walk(e[[3L]])
-      return(invisible(NULL))
+      a <- walk(e[[2L]])
+      b <- walk(e[[3L]])
+      found <- if (is.null(a$found)) b$found else a$found
+      return(list(fixed = c(a$fixed, b$fixed), found = found))
     }
     inner <- e
     if (is.call(e) && identical(e[[1L]], as.name("("))) {
       inner <- e[[2L]]
     }
     if (is.call(inner) && identical(inner[[1L]], as.name("|"))) {
-      found <<- inner[[3L]]
-      return(invisible(NULL))
+      return(list(fixed = list(), found = inner[[3L]]))
     }
-    fixed[[length(fixed) + 1L]] <<- e
+    list(fixed = list(e), found = NULL)
   }
-  walk(formula[[3L]])
-  if (is.null(found)) {
+  r <- walk(formula[[3L]])
+  if (is.null(r$found)) {
     stop("the formula needs one random intercept, as in (1 | group)",
          call. = FALSE)
   }
-  rhs <- paste(vapply(fixed, function(x) paste(deparse(x), collapse = ""),
+  rhs <- paste(vapply(r$fixed, function(x) paste(deparse(x), collapse = ""),
                       character(1)), collapse = " + ")
   list(
     fixed = stats::reformulate(rhs, response = formula[[2L]]),
-    random = stats::reformulate(paste(deparse(found), collapse = ""))
+    random = stats::reformulate(paste(deparse(r$found), collapse = ""))
   )
 }
 
