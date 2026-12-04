@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 pts <- data.frame(lon = c(-0.13, -0.12, -0.11),
                   lat = c(51.50, 51.51, 51.52))

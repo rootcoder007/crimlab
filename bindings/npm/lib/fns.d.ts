@@ -46464,6 +46464,37 @@ export interface Fns {
    */
   wdqx(args?: Record<string, unknown> | string): Json;
   /**
+   * `ptwkt()` of the R package (arguments: lon lat; ? marks an optional one).
+   *
+   * Points from longitude and latitude.
+   *
+   * Description:
+   *
+   * Turns coordinate columns into WKT point geometry. Vectorised, so it
+   * goes straight into a data frame:
+   *
+   * Arguments:
+   *
+   *      lon: Longitude, numeric.
+   *
+   *      lat: Latitude, numeric, the same length as 'lon'.
+   *
+   * Details:
+   *
+   * d$geometry <- ptwkt(d$longitude, d$latitude)
+   *
+   * A row with a missing coordinate gives 'NA' rather than a point at
+   * an origin that does not exist. The numbers are written without
+   * scientific notation and without trailing zeros, which is what WKT
+   * readers expect.
+   *
+   * Value:
+   *
+   * A character vector of WKT 'POINT' strings, 'NA' where a coordinate
+   * is missing.
+   */
+  ptwkt(args?: Record<string, unknown> | string): Json;
+  /**
    * `bayout()` of the R package (arguments: x freq? b? w? acty? alpha? at?; ? marks an optional one).
    *
    * Bayes outbreak detection.

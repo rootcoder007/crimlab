@@ -892,7 +892,10 @@ SEXP C_clab_r_intrt(SEXP on) {
   return R_NilValue;
 }
 
+SEXP C_clab_r_ptwkt(SEXP, SEXP);
+
 static const R_CallMethodDef calls[] = {
+    {"C_clab_r_ptwkt", fn<&C_clab_r_ptwkt>(), 2},
     {"C_clab_vod", fn<&C_clab_vod>(), 4},
     {"C_clab_orrisk", fn<&C_clab_orrisk>(), 3},
     {"C_clab_outtst", fn<&C_clab_outtst>(), 3},

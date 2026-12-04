@@ -9,6 +9,7 @@
 #include <R_ext/Visibility.h>
 
 #include "wdq.cpp"
+#include "ptwkt.cpp"
 #include "xpl.cpp"
 #include "xw.cpp"
 #include "apx.cpp"

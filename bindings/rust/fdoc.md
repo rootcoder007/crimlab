@@ -27851,6 +27851,26 @@ Criminology*, 19(3), 275-301. <https://doi.org/10.1023/A:1024909009240>
 Guerette, R. T. (2009). *Analyzing Crime Displacement and Diffusion*. Problem-Oriented
 Guides for Police, Problem-Solving Tools Series No. 10. Office of Community Oriented
 Policing Services, U.S. Department of Justice, Washington, DC. ISBN 1-932582-93-2.
+@@ ptwkt
+Points from longitude and latitude.
+
+Turns coordinate columns into WKT point geometry. Vectorised, so it goes straight into a
+data frame:
+
+### Arguments
+
+- `lon`: Longitude, numeric.
+- `lat`: Latitude, numeric, the same length as `lon`.
+
+### Value
+
+A character vector of WKT `POINT` strings, `NA` where a coordinate is missing.
+
+`d$geometry <- ptwkt(d$longitude, d$latitude) `
+
+A row with a missing coordinate gives `NA` rather than a point at an origin that does not
+exist. The numbers are written without scientific notation and without trailing zeros,
+which is what WKT readers expect.
 @@ bayout
 Bayes outbreak detection.
 

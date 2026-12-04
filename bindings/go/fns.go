@@ -38961,6 +38961,31 @@ func Rptvic(args string) (string, error) { return Jrun("rptvic", args) }
 func Wdqx(args string) (string, error) { return Jrun("wdqx", args) }
 
 // Ptwkt runs ptwkt() of the R package (arguments: lon lat; ? marks an optional one).
+//
+// Description:
+//
+// Turns coordinate columns into WKT point geometry. Vectorised, so it
+// goes straight into a data frame:
+//
+// Arguments:
+//
+//	lon: Longitude, numeric.
+//
+//	lat: Latitude, numeric, the same length as 'lon'.
+//
+// Details:
+//
+// d$geometry <- ptwkt(d$longitude, d$latitude)
+//
+// A row with a missing coordinate gives 'NA' rather than a point at
+// an origin that does not exist. The numbers are written without
+// scientific notation and without trailing zeros, which is what WKT
+// readers expect.
+//
+// Value:
+//
+// A character vector of WKT 'POINT' strings, 'NA' where a coordinate
+// is missing.
 func Ptwkt(args string) (string, error) { return Jrun("ptwkt", args) }
 
 // Bayout runs bayout() of the R package (arguments: x freq? b? w? acty? alpha? at?; ? marks an optional one).

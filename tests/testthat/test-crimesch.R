@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 # The eleven columns an open incident table carries, as its default return
 # gives them: one row per offence, the counts and the two coordinates.

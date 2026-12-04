@@ -1,14 +1,17 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: GPL-3.0-or-later
 #
 # Point geometry from coordinates.
 #
-# The open-data clients and data.crimlab.dev hand back tables with longitude
-# and latitude columns, and so does crimedata. Those two numbers are all that
-# stands between a table and geometry: this turns them into WKT, which is what
-# cl_geojson_write() and a spatial analysis both take, and which sf reads with
-# st_as_sf(wkt = "geometry").
+# The data clients and data.crimlab.dev return tables with longitude and
+# latitude columns, and so does crimedata. Those two numbers are all that stands
+# between a table and geometry: this turns them into WKT, which is what svgmap()
+# draws and what sf reads with st_as_sf(wkt = "geometry"), so no spatial package
+# is imported, suggested or named.
 #
-# Nothing here imports, suggests or names a spatial package.
+# The formatting is in the core (src/ptwkt.cpp) because every binding needs the
+# same string for the same coordinate: a Go user and an R user comparing a point
+# should not be comparing two spellings of it. This file checks the arguments
+# and records the crs.
 
 #' Points from longitude and latitude
 #'
@@ -18,8 +21,10 @@
 #'     d$geometry <- ptwkt(d$longitude, d$latitude)
 #'
 #' A row with a missing coordinate gives `NA` rather than a point at an origin
-#' that does not exist. The numbers are written without scientific notation and
-#' without trailing zeros, which is what WKT readers expect.
+#' that does not exist. The numbers are written in plain decimal, never in
+#' exponent form, at the shortest precision that reads back as the same number,
+#' and each coordinate is written on its own, so a latitude of 40.8 stays 40.8
+#' beside a 40.81 rather than being padded to a common width.
 #'
 #' @param lon Longitude, numeric.
 #' @param lat Latitude, numeric, the same length as `lon`.
@@ -38,21 +43,7 @@ ptwkt <- function(lon, lat, crs = NULL) {
     stop("`lon` and `lat` differ in length: ", length(lon), " and ",
          length(lat), call. = FALSE)
   }
-  if (!length(lon)) {
-    out <- character(0)
-  } else {
-    out <- paste0("POINT (", cl_num(lon), " ", cl_num(lat), ")")
-    out[is.na(lon) | is.na(lat)] <- NA_character_
-  }
+  out <- .Call(C_clab_r_ptwkt, as.double(lon), as.double(lat))
   if (!is.null(crs)) attr(out, "crs") <- crs
   out
-}
-
-#' @noRd
-cl_num <- function(x) {
-  # element by element: format() pads a vector to a common number of
-  # decimals, which would give a latitude of 40.8 as "40.80" and a trailing
-  # zero that the page promises is not there
-  unname(vapply(as.numeric(x), format, character(1), scientific = FALSE,
-                trim = TRUE, digits = 15))
 }

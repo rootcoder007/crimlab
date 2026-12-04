@@ -39746,6 +39746,37 @@ Services, U.S. Department of Justice, Washington, DC. ISBN
 1-932582-93-2.
 .fi
 .SS
+ptwkt
+.nf
+ptwkt: Points from longitude and latitude
+(arguments: lon lat; ? marks an optional one)
+
+Description:
+
+Turns coordinate columns into WKT point geometry. Vectorised, so it
+goes straight into a data frame:
+
+Arguments:
+
+     lon: Longitude, numeric.
+
+     lat: Latitude, numeric, the same length as 'lon'.
+
+Details:
+
+d$geometry <- ptwkt(d$longitude, d$latitude)
+
+A row with a missing coordinate gives 'NA' rather than a point at
+an origin that does not exist. The numbers are written without
+scientific notation and without trailing zeros, which is what WKT
+readers expect.
+
+Value:
+
+A character vector of WKT 'POINT' strings, 'NA' where a coordinate
+is missing.
+.fi
+.SS
 bayout
 .nf
 bayout: Bayes outbreak detection

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 test_that("points come out as WKT", {
   expect_equal(ptwkt(c(1, 2), c(3, 4)),
