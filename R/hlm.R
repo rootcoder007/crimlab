@@ -52,11 +52,11 @@ hlmfit <- function(formula, data, REML = TRUE) {
   y <- stats::model.response(mf)
   X <- stats::model.matrix(parts$fixed, mf)
   g <- factor(mf[[gvar]])
-  Z <- matrix(0, length(y), nlevels(g))
-  Z[cbind(seq_along(y), as.integer(g))] <- 1
-  fit <- cl_lmmprofile(y, X, Z, REML)
+  # the numbers are the kernel's (src/hlm.cpp), which is what the command line
+  # and the other bindings call; the formula and the design matrix are R's
+  fit <- .Call(C_clab_r_hlmfit, as.double(y), X, g, isTRUE(REML))
   out <- list(
-    coefficients = fit$beta,
+    coefficients = fit$coefficients,
     se = fit$se,
     sigma_b = sqrt(fit$lambda * fit$sigma2),
     sigma_e = sqrt(fit$sigma2),
@@ -100,55 +100,6 @@ cl_lmmparts <- function(formula) {
     fixed = stats::reformulate(rhs, response = formula[[2L]]),
     random = stats::reformulate(paste(deparse(found), collapse = ""))
   )
-}
-
-#' @noRd
-cl_lmmprofile <- function(y, X, Z, REML) {
-  n <- length(y)
-  p <- ncol(X)
-  k <- ncol(Z)
-  yy <- sum(y^2)
-  zz <- crossprod(Z)
-  xy <- crossprod(X, y)
-  xz <- crossprod(Z, X)
-  nll <- function(log_lambda) {
-    lambda <- exp(log_lambda)
-    # V = I + lambda Z Z'; V^-1 = I - Z (I/lambda + Z'Z)^-1 Z'
-    inner <- diag(1 / lambda, k) + zz
-    A <- solve(inner)
-    ViX <- X - Z %*% (A %*% xz)
-    Viy <- y - Z %*% (A %*% crossprod(Z, y))
-    XtViX <- crossprod(X, ViX)
-    beta <- solve(XtViX, crossprod(X, Viy))
-    r <- y - X %*% beta
-    rVir <- sum(r^2) - sum(crossprod(Z, r) * (A %*% crossprod(Z, r)))
-    df <- if (REML) n - p else n
-    sigma2 <- as.numeric(rVir) / df
-    logdetV <- k * log(lambda) + as.numeric(determinant(inner, TRUE)$modulus)
-    ll <- -0.5 * (df * log(2 * pi * sigma2) + logdetV +
-                    as.numeric(determinant(XtViX, TRUE)$modulus) + df)
-    if (!REML) {
-      ll <- -0.5 * (n * log(2 * pi * sigma2) + logdetV + as.numeric(rVir))
-    }
-    if (!is.finite(ll)) return(1e10)
-    -ll
-  }
-  opt <- stats::optimize(nll, interval = c(log(1e-8), log(1e8)),
-                          tol = .Machine$double.eps^0.5)
-  lambda <- exp(opt$minimum)
-  inner <- diag(1 / lambda, k) + zz
-  A <- solve(inner)
-  ViX <- X - Z %*% (A %*% xz)
-  Viy <- y - Z %*% (A %*% crossprod(Z, y))
-  XtViX <- crossprod(X, ViX)
-  beta <- solve(XtViX, crossprod(X, Viy))
-  r <- y - X %*% beta
-  rVir <- sum(r^2) - sum(crossprod(Z, r) * (A %*% crossprod(Z, r)))
-  df <- if (REML) n - p else n
-  sigma2 <- as.numeric(rVir) / df
-  se <- sqrt(diag(solve(XtViX)) * sigma2)
-  list(beta = as.numeric(beta), se = se, lambda = lambda, sigma2 = sigma2,
-       logLik = -opt$objective)
 }
 
 #' @export
