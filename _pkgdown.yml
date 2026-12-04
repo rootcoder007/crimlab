@@ -346,6 +346,12 @@ reference:
       - cramerv
       - smlci
       - nbreg
+  - title: Mixed models
+    desc: A random intercept by restricted maximum likelihood, with the
+      variance components profiled onto a single ratio so the likelihood is
+      maximised exactly rather than iterated towards.
+    contents:
+      - hlmfit
   - title: Police-reported crime
     desc: Severity-weighted crime indices and composite indices of standardised
       counts; Benford screens of reported figures and agencies that report

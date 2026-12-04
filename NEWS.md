@@ -1,5 +1,11 @@
 # crimlab 0.1.0
 
+* `hlmfit()` fits a random intercept by restricted or maximum
+  likelihood. Crime counts cluster in forces, in neighbourhoods and in
+  respondents, and ignoring that understates the error of a group-level
+  effect. The variance components are profiled onto one ratio, so the
+  likelihood is maximised directly; it reproduces `lme4` on the sleep
+  study to 1e-7.
 * A model kept as JSON (`lrmdl()`, `frmdl()`) and the numbers of an
   option preset read back to the last bit on every platform, Windows on
   arm64 included, where the C library and R could read a 17-digit number
