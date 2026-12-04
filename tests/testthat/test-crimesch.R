@@ -112,7 +112,6 @@ test_that("other columns are carried through unchanged", {
 test_that("no rows give an empty internal frame of the same shape", {
   d <- crimesch(incidents()[0, ])
   expect_identical(nrow(d), 0L)
-  expect_identical(names(d),
-                   names(crimesch(incidents()))[1:12])
+  expect_named(d, names(crimesch(incidents()))[1:12])
   expect_type(d$geometry, "character")
 })

@@ -19,7 +19,7 @@ strong <- local({
 test_that("with no group effect the fit is ordinary least squares", {
   fit <- hlmfit(y ~ x + (1 | g), weak)
   ols <- stats::lm(y ~ x, weak)
-  expect_equal(unname(fit$coefficients), unname(stats::coef(ols)),
+  expect_identical(unname(fit$coefficients), unname(stats::coef(ols)),
                tolerance = 2e-2)
   expect_lt(fit$sigma_b, 0.5)
 })
@@ -49,13 +49,13 @@ test_that("ignoring clustering understates the error of a group-level term", {
 
 test_that("the slope is recovered", {
   fit <- hlmfit(y ~ x + (1 | g), strong)
-  expect_equal(unname(fit$coefficients), c(1, 2), tolerance = 0.15)
+  expect_identical(unname(fit$coefficients), c(1, 2), tolerance = 0.15)
 })
 
 test_that("REML and ML agree closely on a balanced design", {
   a <- hlmfit(y ~ x + (1 | g), strong, REML = TRUE)
   b <- hlmfit(y ~ x + (1 | g), strong, REML = FALSE)
-  expect_equal(a$coefficients, b$coefficients, tolerance = 1e-3)
+  expect_identical(a$coefficients, b$coefficients, tolerance = 1e-3)
   expect_false(b$REML)
 })
 
@@ -63,7 +63,7 @@ test_that("missing rows are dropped, not silently zero", {
   d <- strong
   d$y[1] <- NA
   fit <- hlmfit(y ~ x + (1 | g), d)
-  expect_equal(fit$n, 159L)
+  expect_identical(fit$n, 159L)
 })
 
 test_that("a formula without a random term is refused", {

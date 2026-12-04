@@ -7,9 +7,11 @@
 hlmfit(formula, data, REML = TRUE)
 }
 \arguments{
-\item{formula}{A formula with one \code{(1 | group)} term.}
+\item{formula}{The fixed part of the model and one \code{(1 | group)} term, as
+in \code{y ~ x + (1 | g)}.}
 
-\item{data}{A data frame.}
+\item{data}{A data frame, one row per observation, carrying the columns the
+formula names.}
 
 \item{REML}{Use restricted maximum likelihood. \code{TRUE} is what \code{lme4} reports
 by default and is the better choice with few groups.}

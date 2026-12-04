@@ -11084,6 +11084,35 @@ test_that("every exported function answers one valid call in its shape", {
       c("tab", "win", "main", "two", "cyc")
     ),
     list(
+      quote(ptwkt(c(1, 2), c(3, 4))),
+      NULL
+    ),
+    list(
+      quote(crimesch(data.frame(
+        uid = 1:2, year = 2020L, month = 1L, day = 1L,
+        date_single = as.Date("2020-01-01") + 0:1,
+        offence_against = c("person", "property"),
+        offence_group = c("a", "b"), offence_code = c("x", "y"),
+        location_type = c("street", "home"),
+        longitude = c(-73.9, -73.8), latitude = c(40.7, 40.8)))),
+      c("uid", "date", "year", "month", "day", "offence_against",
+        "offence_group", "offence_code", "location_type", "longitude",
+        "latitude", "geometry")
+    ),
+    list(
+      quote(hlmfit(y ~ x + (1 | g), data.frame(
+        g = rep(1:6, each = 3), x = rep(c(0, 1, 2), 6),
+        y = rep(c(1, 2, 3), 6) + rep(c(0.1, 0.2, 0.3, 0.4, 0.5, 0.6),
+                                     each = 3)))),
+      c("coefficients", "se", "sigma_b", "sigma_e", "logLik", "n",
+        "ngroups", "REML")
+    ),
+    list(
+      quote(svgmap(lfspec(spobj(data.frame(
+        lon = c(-0.13, -0.12), lat = c(51.50, 51.51)))))),
+      NULL
+    ),
+    list(
       quote(svgpng(paste0(
         "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"120\" ",
         "height=\"60\"><rect width=\"100%\" height=\"100%\" fill=",

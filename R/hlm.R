@@ -26,8 +26,10 @@
 #' the residual variance has a closed form, so the likelihood is a function of
 #' one variable and is maximised directly.
 #'
-#' @param formula A formula with one `(1 | group)` term.
-#' @param data A data frame.
+#' @param formula The fixed part of the model and one `(1 | group)` term, as
+#'   in `y ~ x + (1 | g)`.
+#' @param data A data frame, one row per observation, carrying the columns the
+#'   formula names.
 #' @param REML Use restricted maximum likelihood. `TRUE` is what `lme4` reports
 #'   by default and is the better choice with few groups.
 #' @return A list of class `hlmfit` with `coefficients`, `se`, `sigma_b`,
@@ -69,6 +71,16 @@ hlmfit <- function(formula, data, REML = TRUE) {
   out
 }
 
+#' @export
+print.hlmfit <- function(x, ...) {
+  cat("Linear mixed model with a random intercept",
+      if (x$REML) "(REML)" else "(maximum likelihood)", "\n")
+  cat(sprintf("groups %d, n %d, logLik %.3f\n", x$ngroups, x$n, x$logLik))
+  cat(sprintf("sd(group) %.4f, residual %.4f\n", x$sigma_b, x$sigma_e))
+  print(round(cbind(estimate = x$coefficients, se = x$se), 6))
+  invisible(x)
+}
+
 #' @noRd
 cl_lmmparts <- function(formula) {
   # a walker that returns what it found rather than assigning into the frame
@@ -95,20 +107,10 @@ cl_lmmparts <- function(formula) {
     stop("the formula needs one random intercept, as in (1 | group)",
          call. = FALSE)
   }
-  rhs <- paste(vapply(r$fixed, function(x) paste(deparse(x), collapse = ""),
+  rhs <- paste(vapply(r$fixed, function(x) paste0(deparse(x), collapse = ""),
                       character(1)), collapse = " + ")
   list(
     fixed = stats::reformulate(rhs, response = formula[[2L]]),
-    random = stats::reformulate(paste(deparse(r$found), collapse = ""))
+    random = stats::reformulate(paste0(deparse(r$found), collapse = ""))
   )
-}
-
-#' @export
-print.hlmfit <- function(x, ...) {
-  cat("Linear mixed model with a random intercept",
-      if (x$REML) "(REML)" else "(maximum likelihood)", "\n")
-  cat(sprintf("groups %d, n %d, logLik %.3f\n", x$ngroups, x$n, x$logLik))
-  cat(sprintf("sd(group) %.4f, residual %.4f\n", x$sigma_b, x$sigma_e))
-  print(round(cbind(estimate = x$coefficients, se = x$se), 6))
-  invisible(x)
 }

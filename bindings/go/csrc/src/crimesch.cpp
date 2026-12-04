@@ -157,6 +157,14 @@ bool build(const std::vector<Col> &c, Frame &f, std::string &err) {
     k[j] = find(c, need[j]);
     n = std::max(n, k[j]->n());
   }
+  // A table longer than this is not an incident table, and saying so keeps the
+  // compiler from having to allow for a column of 2^63 rows: at -O3 it refuses
+  // that as a possible overflow, which is a fair reading of an unbounded size.
+  constexpr std::size_t kMaxRows = 100000000;
+  if (n > kMaxRows) {
+    err = "the table has more rows than the schema reader will take";
+    return false;
+  }
   // the order of the internal form: the eleven columns of the table, and the
   // geometry that ptwkt() makes of the two coordinates at their end
   static const char *const nm[12] = {"uid",    "date",          "year",          "month",
