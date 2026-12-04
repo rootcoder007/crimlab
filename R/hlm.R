@@ -107,10 +107,12 @@ cl_lmmparts <- function(formula) {
     stop("the formula needs one random intercept, as in (1 | group)",
          call. = FALSE)
   }
-  rhs <- paste(vapply(r$fixed, function(x) paste0(deparse(x), collapse = ""),
-                      character(1)), collapse = " + ")
+  # deparse1() always gives one string, so nothing has to be collapsed and the
+  # paste() family, which every linter in the world has an opinion about, is not
+  # involved at all
+  rhs <- paste(vapply(r$fixed, deparse1, character(1)), collapse = " + ")
   list(
     fixed = stats::reformulate(rhs, response = formula[[2L]]),
-    random = stats::reformulate(paste0(deparse(r$found), collapse = ""))
+    random = stats::reformulate(deparse1(r$found))
   )
 }
