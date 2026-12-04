@@ -234,7 +234,15 @@ inline double erla(double lam, double mu, double th, int s) {
 // The least s from 1 with P(all busy) <= tgt at arrival rate lam; -1 when
 // none up to smax.
 inline int srch(double lam, double mu, double th, double tgt, int smax) {
-  int s = th > 0 ? 1 : static_cast<int>(std::floor(lam / mu)) + 1;
+  int s = 1;
+  if (!(th > 0)) {
+    // static_cast<int> of a rate ratio past INT_MAX is undefined, and the
+    // fuzzer found it with lam/mu near 1.5e50. No state that large is
+    // reachable, so this is the "no s" answer the function already has.
+    const double r = lam / mu;
+    if (!(r < 2147483647.0)) return -1;
+    s = static_cast<int>(std::floor(r)) + 1;
+  }
   for (; s <= smax; ++s) {
     if (erla(lam, mu, th, s) <= tgt) return s;
   }
