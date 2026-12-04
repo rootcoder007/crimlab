@@ -14,7 +14,8 @@ test_that("a specification becomes one HTML document", {
 
 test_that("there is one circle per point and no network at all", {
   h <- svgmap(lfspec(spobj(pts)))
-  expect_identical(lengths(regmatches(h, gregexpr("<circle", h, fixed = TRUE))), 3L)
+  n <- lengths(regmatches(h, gregexpr("<circle", h, fixed = TRUE)))
+  expect_identical(n, 3L)
   expect_false(grepl("http://|https://|src=", h))
 })
 
@@ -30,7 +31,8 @@ test_that("a missing coordinate is dropped rather than drawn at zero", {
   s <- lfspec(spobj(pts))
   s$points <- rbind(s$points, c(NA, NA))
   h <- svgmap(s)
-  expect_identical(lengths(regmatches(h, gregexpr("<circle", h, fixed = TRUE))), 3L)
+  n <- lengths(regmatches(h, gregexpr("<circle", h, fixed = TRUE)))
+  expect_identical(n, 3L)
 })
 
 test_that("the file is written and returned", {
