@@ -310,6 +310,7 @@ reference:
       palettes and session look they share, and general plots of
       distributions, concentration and series over time.
     contents:
+      - svgmap
       - plotm
       - blpal
       - plotlrnz
