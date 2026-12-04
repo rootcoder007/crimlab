@@ -9,6 +9,13 @@
 # they come in by, and ptwkt() turns the coordinates into geometry on the
 # way.
 #
+# The schema, the coercion and the date arithmetic are in the core
+# (src/crimesch.cpp) because every binding has to read the same eleven
+# columns and reach the same data frame, and clab_jrun() cannot call R. This
+# file checks what only R knows - that the argument is a data frame and that
+# date_single holds dates - and gives the date to the core as the day number
+# R's Date holds.
+#
 # The coupling is to the schema, not to the code that produces it: no
 # package is imported or suggested, and only the eleven names are shared.
 
@@ -69,71 +76,18 @@ crimesch <- function(d) {
   if (!is.data.frame(d)) {
     stop("`d` must be a data frame, not ", class(d)[1L], call. = FALSE)
   }
-  need <- c("uid", "year", "month", "day", "date_single", "offence_against",
-            "offence_group", "offence_code", "location_type", "longitude",
-            "latitude")
-  miss <- need[!need %in% names(d)]
-  if (length(miss)) {
-    stop("`d` is missing ", length(miss), " of the eleven columns of an ",
-         "incident table: ", paste(miss, collapse = ", "), call. = FALSE)
+  if ("date_single" %in% names(d)) {
+    ds <- d$date_single
+    if (is.factor(ds)) ds <- as.character(ds)
+    if (!inherits(ds, "Date") && !is.character(ds)) {
+      stop("column `date_single` does not hold dates", call. = FALSE)
+    }
+    # the core counts days from 1970-01-01, which is what a Date holds:
+    # as.Date() reads the text here, so that a character date keeps R's own
+    # rules and R's own message
+    d$date_single <- as.numeric(if (inherits(ds, "Date")) ds else as.Date(ds))
   }
-  ds <- d$date_single
-  if (is.factor(ds)) ds <- as.character(ds)
-  if (!inherits(ds, "Date") && !is.character(ds)) {
-    stop("column `date_single` does not hold dates", call. = FALSE)
-  }
-  date <- if (inherits(ds, "Date")) ds else as.Date(ds)
-  year <- cl_whole(d$year, "year")
-  month <- cl_whole(d$month, "month")
-  day <- cl_whole(d$day, "day")
-  ok <- is.na(date) & !is.na(year) & !is.na(month) & !is.na(day)
-  if (any(ok)) {
-    date[ok] <- as.Date(sprintf("%04d-%02d-%02d", year[ok], month[ok],
-                                day[ok]))
-  }
-  out <- data.frame(
-    uid = as.character(d$uid),
-    date = date,
-    year = year,
-    month = month,
-    day = day,
-    offence_against = as.character(d$offence_against),
-    offence_group = as.character(d$offence_group),
-    offence_code = as.character(d$offence_code),
-    location_type = as.character(d$location_type),
-    longitude = cl_nums(d$longitude, "longitude"),
-    latitude = cl_nums(d$latitude, "latitude"),
-    stringsAsFactors = FALSE
-  )
-  out$geometry <- ptwkt(out$longitude, out$latitude)
-  extra <- setdiff(names(d), need)
-  if (length(extra)) out[extra] <- d[extra]
-  out
-}
-
-# A count of the calendar, or NA. A value that is not a whole number in
-# range is an error naming its column rather than a silent NA.
-#' @noRd
-cl_whole <- function(x, what) {
-  if (is.factor(x)) x <- as.character(x)
-  num <- suppressWarnings(as.numeric(x))
-  out <- suppressWarnings(as.integer(num))
-  bad <- (!is.na(x) & is.na(num)) | (!is.na(num) & (num != trunc(num) |
-                                                   is.na(out)))
-  if (any(bad)) {
-    stop("column `", what, "` does not hold whole numbers", call. = FALSE)
-  }
-  out
-}
-
-# A coordinate, or NA.
-#' @noRd
-cl_nums <- function(x, what) {
-  if (is.factor(x)) x <- as.character(x)
-  out <- suppressWarnings(as.numeric(x))
-  bad <- !is.na(x) & is.na(out)
-  if (any(bad)) {
-    stop("column `", what, "` does not hold numbers", call. = FALSE)
-  }
+  out <- .Call(C_clab_r_crimesch, d)
+  out$date <- structure(out$date, class = "Date")
   out
 }
