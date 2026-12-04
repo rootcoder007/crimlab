@@ -63,9 +63,9 @@
 #'   offence_code = "11", location_type = "street",
 #'   longitude = -73.95, latitude = 40.8
 #' )
-#' cdschema(d)
+#' crimesch(d)
 #' @export
-cdschema <- function(d) {
+crimesch <- function(d) {
   if (!is.data.frame(d)) {
     stop("`d` must be a data frame, not ", class(d)[1L], call. = FALSE)
   }

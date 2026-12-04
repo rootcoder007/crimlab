@@ -38960,6 +38960,9 @@ func Rptvic(args string) (string, error) { return Jrun("rptvic", args) }
 // 1-932582-93-2.
 func Wdqx(args string) (string, error) { return Jrun("wdqx", args) }
 
+// Ptwkt runs ptwkt() of the R package (arguments: lon lat; ? marks an optional one).
+func Ptwkt(args string) (string, error) { return Jrun("ptwkt", args) }
+
 // Bayout runs bayout() of the R package (arguments: x freq? b? w? acty? alpha? at?; ? marks an optional one).
 //
 // Description:

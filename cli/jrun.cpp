@@ -2000,6 +2000,7 @@ bool fwts(Ctx &c, std::size_t n, std::vector<std::size_t> &rep) {
 #include "jlnr.inc"
 #include "jrpv.inc"
 #include "jwdq.inc"
+#include "jptwkt.inc"
 #include "jkrg.inc"
 #include "jsep.inc"
 #include "jprh.inc"
@@ -2420,6 +2421,7 @@ const Ent ents[] = {
     {"lnsize", "choice k? susp? level?", lnsize},
     {"rptvic", "id t? pop? brk? w?", rptvic},
     {"wdqx", "a b c", wdqx},
+    {"ptwkt", "lon lat", ptwktj},
     {"bayout", "x freq? b? w? acty? alpha? at?", bayout},
     {"bufexp", "x y? src r w? lonlat?", bufexp},
     {"kerexp", "x y? src h w? kern?", kerexp},
