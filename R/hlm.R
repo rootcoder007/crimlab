@@ -106,7 +106,7 @@ cl_lmmparts <- function(formula) {
 #' @export
 print.hlmfit <- function(x, ...) {
   cat("Linear mixed model with a random intercept",
-      if (!x$REML) "(maximum likelihood)" else "(REML)", "\n")
+      if (x$REML) "(REML)" else "(maximum likelihood)", "\n")
   cat(sprintf("groups %d, n %d, logLik %.3f\n", x$ngroups, x$n, x$logLik))
   cat(sprintf("sd(group) %.4f, residual %.4f\n", x$sigma_b, x$sigma_e))
   print(round(cbind(estimate = x$coefficients, se = x$se), 6))
