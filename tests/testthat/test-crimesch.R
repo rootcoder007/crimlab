@@ -101,6 +101,48 @@ test_that("a column that is not what it claims is refused by name", {
   expect_error(crimesch(d), "date_single")
 })
 
+test_that("a count that is not a whole number is refused by name", {
+  d <- incidents()
+  d$year <- c(2020, 2020.5, 2021)
+  expect_error(crimesch(d), "whole numbers")
+})
+
+test_that("a date that is not a date is refused, not repaired", {
+  # a month outside 1 to 12, a day outside the month, and a string R cannot
+  # read as a date at all: whichever layer refuses it, nothing is invented
+  for (bad in c("2020-13-05", "2020-02-30", "not a date")) {
+    d <- incidents()
+    d$date_single <- c(bad, "2020-02-06", "2021-03-01")
+    expect_error(crimesch(d), info = bad)
+  }
+})
+
+test_that("a month or day that names no date stops the reader", {
+  d <- incidents()
+  d$date_single <- as.Date(c(NA, NA, NA))
+  d$month <- c(1L, 13L, 3L)
+  expect_error(crimesch(d), "name no date")
+  d <- incidents()
+  d$date_single <- as.Date(c(NA, NA, NA))
+  d$day <- c(5L, 32L, 1L)
+  expect_error(crimesch(d), "name no date")
+})
+
+test_that("a factor column is read through its labels", {
+  d <- incidents()
+  d$offence_against <- factor(d$offence_against)
+  out <- crimesch(d)
+  expect_identical(out$offence_against,
+                   c("person", "property", "society"))
+})
+
+test_that("a missing value in a text column is carried as NA", {
+  d <- incidents()
+  d$offence_code <- c("x", NA, "y")
+  out <- crimesch(d)
+  expect_identical(out$offence_code, c("x", NA, "y"))
+})
+
 test_that("other columns are carried through unchanged", {
   d <- incidents()
   d$force <- c("met", "met", "city")
