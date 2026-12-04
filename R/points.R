@@ -50,5 +50,9 @@ cl_points <- function(lon, lat, crs = NULL) {
 
 #' @noRd
 cl_num <- function(x) {
-  format(as.numeric(x), scientific = FALSE, trim = TRUE, digits = 15)
+  # element by element: format() pads a vector to a common number of
+  # decimals, which would give a latitude of 40.8 as "40.80" and a trailing
+  # zero that the page promises is not there
+  unname(vapply(as.numeric(x), format, character(1), scientific = FALSE,
+                trim = TRUE, digits = 15))
 }

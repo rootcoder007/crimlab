@@ -30,3 +30,10 @@ test_that("a crs is recorded when given", {
   p <- cl_points(1, 2, crs = 4326)
   expect_equal(attr(p, "crs"), 4326)
 })
+
+test_that("a coordinate is written alone, not padded to its neighbours", {
+  expect_equal(cl_points(rep(-73.95, 2), c(40.8, 40.81)),
+               c("POINT (-73.95 40.8)", "POINT (-73.95 40.81)"))
+  expect_equal(cl_points(c(1, 1.5), c(2, 2)),
+               c("POINT (1 2)", "POINT (1.5 2)"))
+})
