@@ -14,6 +14,7 @@
 #include "bwcb.cpp"
 #include "bwdq.cpp"
 #include "bhlm.cpp"
+#include "bsvgmap.cpp"
 #include "bcrimesch.cpp"
 #include "bptwkt.cpp"
 #include "bxpl.cpp"

@@ -84,7 +84,6 @@ bool at_lambda(double lambda, const double *y, const double *x, size_t n,
   std::vector<double> xtvx(p * p, 0.0);
   std::vector<double> xtvy(p, 0.0);
   for (size_t i = 0; i < n; ++i) {
-    const size_t j = static_cast<size_t>(group[i]);
     for (size_t c = 0; c < p; ++c) {
       const double xc = x[i + n * c];
       xtvy[c] += xc * y[i];

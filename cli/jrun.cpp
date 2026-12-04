@@ -59,6 +59,10 @@
 #include "cfr.h"
 #include "ckey.h"
 #include "crimlab.h"
+#include "crimesch.h"
+#include "hlm.h"
+#include "ptwkt.h"
+#include "svgmap.h"
 #include "cyq.h"
 #include "sgnl.h"
 #include "csvrd.h"
@@ -2002,6 +2006,8 @@ bool fwts(Ctx &c, std::size_t n, std::vector<std::size_t> &rep) {
 #include "jrpv.inc"
 #include "jwdq.inc"
 #include "jptwkt.inc"
+#include "jsvgmap.inc"
+#include "jhlm.inc"
 #include "jkrg.inc"
 #include "jsep.inc"
 #include "jprh.inc"
@@ -2423,6 +2429,8 @@ const Ent ents[] = {
     {"rptvic", "id t? pop? brk? w?", rptvic},
     {"wdqx", "a b c", wdqx},
     {"ptwkt", "lon lat", ptwktj},
+    {"svgmap", "lon lat title? radius?", svgmapj},
+    {"hlmfit", "y x grp reml?", hlmfitj},
     {"crimesch", "d", crimeschj},
     {"bayout", "x freq? b? w? acty? alpha? at?", bayout},
     {"bufexp", "x y? src r w? lonlat?", bufexp},

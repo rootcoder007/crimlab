@@ -46497,6 +46497,53 @@ export interface Fns {
    */
   ptwkt(args?: Record<string, unknown> | string): Json;
   /**
+   * `svgmap()` of the R package (arguments: lon lat title? radius?; ? marks an optional one).
+   *
+   * A map as one self-contained HTML file.
+   *
+   * Description:
+   *
+   * Renders the specification from 'lfspec()' as inline SVG with inline
+   * script. The file opens offline, fits the points to the window, pans
+   * by dragging, zooms on the wheel or with the buttons, and shows each
+   * point's coordinates on hover.
+   *
+   * Arguments:
+   *
+   *    title: The page title.
+   *
+   *   radius: Radius of each point in pixels.
+   *
+   * Value:
+   *
+   * The path written, invisibly, or the HTML when 'file' is 'NULL'.
+   */
+  svgmap(args?: Record<string, unknown> | string): Json;
+  /**
+   * `hlmfit()` of the R package (arguments: y x grp reml?; ? marks an optional one).
+   *
+   * Linear mixed model with a random intercept.
+   *
+   * Description:
+   *
+   * Fits 'y ~ x + (1 | group)' by restricted maximum likelihood, or by
+   * maximum likelihood with 'REML = FALSE'. One grouping factor and a
+   * random intercept; random slopes are not implemented.
+   *
+   * Details:
+   *
+   * The variance components are profiled: for each value of the ratio
+   * 'sigma_b^2 / sigma_e^2' the fixed effects are generalised least
+   * squares and the residual variance has a closed form, so the
+   * likelihood is a function of one variable and is maximised directly.
+   *
+   * Value:
+   *
+   * A list of class 'hlmfit' with 'coefficients', 'se', 'sigma_b',
+   * 'sigma_e', 'logLik', 'n', 'ngroups' and 'REML'.
+   */
+  hlmfit(args?: Record<string, unknown> | string): Json;
+  /**
    * `crimesch()` of the R package (arguments: d; ? marks an optional one).
    *
    * Put an incident table into crimlab's internal form.

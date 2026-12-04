@@ -27872,6 +27872,36 @@ A row with a missing coordinate gives `NA` rather than a point at an origin that
 exist. The numbers are written in plain decimal, never in exponent form, at the shortest
 precision that reads back as the same number, and each coordinate is written on its own, so
 a latitude of 40.8 stays 40.8 beside a 40.81 rather than being padded to a common width.
+@@ svgmap
+A map as one self-contained HTML file.
+
+Renders the specification from `lfspec()` as inline SVG with inline script. The file opens
+offline, fits the points to the window, pans by dragging, zooms on the wheel or with the
+buttons, and shows each point's coordinates on hover.
+
+### Arguments
+
+- `title`: The page title.
+- `radius`: Radius of each point in pixels.
+
+### Value
+
+The path written, invisibly, or the HTML when `file` is `NULL`.
+@@ hlmfit
+Linear mixed model with a random intercept.
+
+Fits `y ~ x + (1 | group)` by restricted maximum likelihood, or by maximum likelihood with
+`REML = FALSE`. One grouping factor and a random intercept; random slopes are not
+implemented.
+
+### Value
+
+A list of class `hlmfit` with `coefficients`, `se`, `sigma_b`, `sigma_e`, `logLik`, `n`,
+`ngroups` and `REML`.
+
+The variance components are profiled: for each value of the ratio `sigma_b^2 / sigma_e^2`
+the fixed effects are generalised least squares and the residual variance has a closed
+form, so the likelihood is a function of one variable and is maximised directly.
 @@ crimesch
 Put an incident table into crimlab's internal form.
 

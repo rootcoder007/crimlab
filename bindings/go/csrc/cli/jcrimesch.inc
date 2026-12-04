@@ -9,7 +9,6 @@
 // internal form writes; a row without a coordinate is null, never a point at
 // an origin that does not exist. The caller's other columns follow the twelve
 // of the internal form unchanged.
-#include "crimesch.h"
 
 bool crimeschj(Ctx &c, Val &out) {
   std::vector<Dcol> cs;

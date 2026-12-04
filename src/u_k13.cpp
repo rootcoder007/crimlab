@@ -10,6 +10,7 @@
 
 #include "wdq.cpp"
 #include "hlm.cpp"
+#include "svgmap.cpp"
 #include "crimesch.cpp"
 #include "ptwkt.cpp"
 #include "xpl.cpp"

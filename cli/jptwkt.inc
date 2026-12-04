@@ -6,7 +6,6 @@
 // ptwkt.h is named the way jrun.cpp names crimlab.h and cfr.h: the source
 // directory is on the include path of every build, each of which copies or
 // points at it, so no layout-specific relative path belongs here.
-#include "ptwkt.h"
 
 bool ptwktj(Ctx &c, Val &out) {
   Dv a, b;
