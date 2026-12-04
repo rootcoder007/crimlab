@@ -92,6 +92,8 @@ the first functions it shows.
   is moved within a year, how many alerts a record carries, and what follows
   from both (`plcvol()`, `alrtcx()`, `otpyr()`, `cntmix()`, `cxvol()` and 3
   more).
+* Mixed models: a random intercept for a continuous outcome, beside the
+  count and binary ones (`hlmfit()`, `cntmix()`, `mlvlgt()`).
 * Courts, sentencing and the life course: judge-leniency designs, sentencing
   models, the age-crime curve, cumulative risk and the justice pipeline
   (`jdgiv()`, `jmono()`, `mmshr()`, `pscred()`, `gologt()` and 21 more).
@@ -101,6 +103,9 @@ the first functions it shows.
 * Spatial geometry and centrography: distances, projections, centres,
   ellipses and the other geometry that spatial analysis of crime starts from
   (`hvdist()`, `cgstat()`, `cgmedn()`, `webpt()`, `sdell()` and 29 more).
+* Point geometry and maps: coordinates written as WKT, and the map
+  specification drawn as one self-contained HTML file that opens with no
+  network at all (`ptwkt()`, `svgmap()`, `lfspec()`).
 * Spatial crime analysis: hot spots, clusters and near repeats: hot spots,
   clustering, scan statistics, near-repeat tests and surfaces of crime
   density (`knxnr()`, `kdsurf()`, `dbscn()`, `hsper()`, `ebshr()` and 33
@@ -146,6 +151,9 @@ the first functions it shows.
   trends, change points, survival, forecasts and the other methods for
   events in time (`hwkfit()`, `hwkres()`, `hwksim()`, `trndrr()`, `stpcp()`
   and 29 more).
+* Tables from outside: the eleven columns of a crimedata table read into the
+  package's own form, with any missing column named in the error
+  (`crimesch()`, `clncolnms()`).
 * Surveys and summary statistics: survey estimates with their design, and
   the summary statistics the rest of the package is built on (`svymx()`,
   `svypci()`, `svyqual()`, `rscchi()`, `strsmp()` and 21 more).
@@ -186,9 +194,8 @@ the first functions it shows.
 
 ## Algorithms
 
-Every method is a published one, cited on its help page; none is new, and
-the package does not claim to be the first implementation of any of them in
-R. It gives one checked implementation of each: arguments are checked
+Every method here is a published one, cited on its help page. What the
+package adds is one careful implementation of each: arguments are checked
 in R and again in the compiled kernels, quantities that overflow or cancel
 in the obvious formula are computed in a stable form, and most functions
 rest on identities or bounds proved in Lean, which `proof()` names.
@@ -202,8 +209,8 @@ practice, after checking that the two give the same values;
 those packages, with the reason each candidate does or does not compute the
 same quantity, is [inst/bench/counterparts.csv](inst/bench/counterparts.csv)
 (written by `dev/cpart.R`). Where no package computes a quantity, the
-function is timed against rmorie or a base-R implementation of the formula,
-and no claim is made against the field. The
+function is timed against rmorie or a base-R implementation of the formula.
+The
 tables, with the machine, its load during each run and the spread over
 three runs, are [inst/bench/bench.md](inst/bench/bench.md) (and
 `bench.csv`) and `inst/bench/net.csv`. The lists below are written by the
@@ -543,9 +550,10 @@ A build with no error and no `sorry` is the check.
 
 ## Acknowledgements
 
-crimlab rests on other people's published work. The help page of each
-function cites what it implements; some of that work shaped the package
-more than a citation shows.
+crimlab stands on the shoulders of the researchers who mapped this ground
+long before it. The methods are theirs, every help page names the source, and
+where that work shaped the package beyond what a citation can carry, it is
+named below.
 
 * The estimators of Indigenous mental wellness follow the frameworks of
   Professor Suzanne Stewart (Yellowknives Dene First Nation) and Professor
