@@ -42222,7 +42222,7 @@ public final class Fns {
    * Tredoux, C. G. (1996). _Evaluating the Fairness of Identification
    * Parades with Measures of Facial Similarity_. PhD thesis, Department
    * of Psychology, University of Cape Town.
-   * &lt;https://hdl.handle.net/11427/21840&gt;
+   * &lt;https://open.uct.ac.za/handle/11427/21840&gt;
    *
    * Tredoux, C. G. (1998). Statistical inference on measures of lineup
    * fairness. _Law and Human Behavior_, 22(2), 217-237.
