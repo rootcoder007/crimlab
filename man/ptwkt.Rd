@@ -26,8 +26,10 @@ straight into a data frame:
 }\if{html}{\out{</div>}}
 
 A row with a missing coordinate gives \code{NA} rather than a point at an origin
-that does not exist. The numbers are written without scientific notation and
-without trailing zeros, which is what WKT readers expect.
+that does not exist. The numbers are written in plain decimal, never in
+exponent form, at the shortest precision that reads back as the same number,
+and each coordinate is written on its own, so a latitude of 40.8 stays 40.8
+beside a 40.81 rather than being padded to a common width.
 }
 \examples{
 \dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
