@@ -6,7 +6,7 @@
 # identifier, three counts of the calendar, one date, four descriptors of the
 # offence and the two coordinates. Every model in the package wants the same
 # eleven in one fixed order and one fixed type, so this is the single door
-# they come in by, and cl_points() turns the coordinates into geometry on the
+# they come in by, and ptwkt() turns the coordinates into geometry on the
 # way.
 #
 # The coupling is to the schema, not to the code that produces it: no
@@ -18,7 +18,7 @@
 #' crime data tables use and returns it in the form every model in the
 #' package reads: one row per offence, the date a `Date`, the three count
 #' columns integers, the four descriptors text, the coordinates numbers, and
-#' a WKT `POINT` from [cl_points()].
+#' a WKT `POINT` from [ptwkt()].
 #'
 #' The eleven columns are `uid`, `year`, `month`, `day`, `date_single`,
 #' `offence_against`, `offence_group`, `offence_code`, `location_type`,
@@ -50,11 +50,11 @@
 #'   * `offence_against`, `offence_group`, `offence_code`, `location_type`,
 #'     character.
 #'   * `longitude`, `latitude`, numeric, `NA` where the source has none.
-#'   * `geometry`, character: WKT `POINT` from [cl_points()], `NA` where a
+#'   * `geometry`, character: WKT `POINT` from [ptwkt()], `NA` where a
 #'     coordinate is missing.
 #'
 #'   The columns of `d` not named above follow these, unchanged.
-#' @seealso [cl_points()], which the geometry column comes from.
+#' @seealso [ptwkt()], which the geometry column comes from.
 #' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' d <- data.frame(
 #'   uid = "a1", year = 2020L, month = 1L, day = 5L,
@@ -63,9 +63,9 @@
 #'   offence_code = "11", location_type = "street",
 #'   longitude = -73.95, latitude = 40.8
 #' )
-#' cl_code_schema(d)
+#' cdschema(d)
 #' @export
-cl_code_schema <- function(d) {
+cdschema <- function(d) {
   if (!is.data.frame(d)) {
     stop("`d` must be a data frame, not ", class(d)[1L], call. = FALSE)
   }
@@ -105,7 +105,7 @@ cl_code_schema <- function(d) {
     latitude = cl_nums(d$latitude, "latitude"),
     stringsAsFactors = FALSE
   )
-  out$geometry <- cl_points(out$longitude, out$latitude)
+  out$geometry <- ptwkt(out$longitude, out$latitude)
   extra <- setdiff(names(d), need)
   if (length(extra)) out[extra] <- d[extra]
   out

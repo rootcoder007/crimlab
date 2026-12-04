@@ -15,7 +15,7 @@
 #' Turns coordinate columns into WKT point geometry. Vectorised, so it goes
 #' straight into a data frame:
 #'
-#'     d$geometry <- cl_points(d$longitude, d$latitude)
+#'     d$geometry <- ptwkt(d$longitude, d$latitude)
 #'
 #' A row with a missing coordinate gives `NA` rather than a point at an origin
 #' that does not exist. The numbers are written without scientific notation and
@@ -27,10 +27,10 @@
 #' @return A character vector of WKT `POINT` strings, `NA` where a coordinate
 #'   is missing.
 #' @examplesIf isTRUE(getOption("crimlab.examples"))
-#' cl_points(c(1, 2), c(3, 4))
-#' cl_points(c(1, NA), c(3, 4))
+#' ptwkt(c(1, 2), c(3, 4))
+#' ptwkt(c(1, NA), c(3, 4))
 #' @export
-cl_points <- function(lon, lat, crs = NULL) {
+ptwkt <- function(lon, lat, crs = NULL) {
   if (!is.numeric(lon) || !is.numeric(lat)) {
     stop("`lon` and `lat` must be numeric", call. = FALSE)
   }

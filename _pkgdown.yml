@@ -224,7 +224,7 @@ reference:
       geographic profile of a series; the Gi* statistic on a grid and
       the point pattern test of two sets of counts.
     contents:
-      - cl_points
+      - ptwkt
       - hvdist
       - eqproj
       - cgstat
