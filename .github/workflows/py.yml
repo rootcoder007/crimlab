@@ -104,6 +104,9 @@ jobs:
           CIBW_ARCHS: auto64
           CIBW_ARCHS_MACOS: arm64 x86_64
           CIBW_ENVIRONMENT: CLAB_WERROR=1
+          # every command cibuildwheel runs, so a failure on one runner can be
+          # read from its log instead of guessed at
+          CIBW_BUILD_VERBOSITY: 1
           CIBW_TEST_REQUIRES: pytest
           CIBW_TEST_COMMAND: python -m pytest -q {package}/tests
       - name: No wheel over 20 MB
