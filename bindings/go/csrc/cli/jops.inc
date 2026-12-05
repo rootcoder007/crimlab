@@ -2093,6 +2093,13 @@ bool fcroll(Ctx &c, Val &out) {
   }
   CK(cknumd(c, "step", 1, sv, 1, HUGE_VAL, false, true));
   if (n0 >= n) return ckstop(c, "`n0` must be below the length of `y`, %d", n);
+  /* The seasonal-naive forecast reads y[t + k - per * ceil(k / per) - 1], which
+   * for k = 1 is y[t - per]: with fewer than `per` observations behind the
+   * origin that index is negative, and casting it to size_t is undefined. The
+   * scale term above is guarded by `tt > m`; the forecast was not. */
+  if (want[1] && n0 < m) {
+    return ckstop(c, "`n0` must be at least `per` (%d) for \"snaive\"", m);
+  }
   std::vector<double> orig;
   for (double t = n0; t <= n - 1; t += sv[0]) orig.push_back(t);
   const std::size_t no = orig.size(), nm = mt.size(), hh = static_cast<std::size_t>(h);

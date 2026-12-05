@@ -527,7 +527,7 @@ bib <- function() {
   seen <- character()
   keys <- character()
   out <- character()
-  for (f in sort(names(db))) {
+  for (f in sort(names(db), method = "radix")) {
     for (e in sec(db[[f]], "\\references")) {
       for (r in para(mk(e, "rst"), "rst")) {
         r <- squash(gsub("\\\\([\\\\`*|_])", "\\1", r))
@@ -566,7 +566,7 @@ bib <- function() {
 
 # ---- Python: the docstrings of the functions with a help page
 py <- function() {
-  for (f in sort(Sys.glob("py/crimlab/*.py"))) {
+  for (f in sort(Sys.glob("py/crimlab/*.py"), method = "radix")) {
     l <- readLines(f, warn = FALSE, encoding = "UTF-8")
     wr(f, pydoc(l, basename(f) == "_j.py"))
   }
@@ -716,7 +716,7 @@ lst <- function() {
   cat(paste("page", "fns", "kind", "notation", "formula", "ascii",
             "variance", "algorithm", "assumptions", "refs", "doi",
             sep = "\t"), "\n", sep = "")
-  for (f in sort(names(db))) {
+  for (f in sort(names(db), method = "radix")) {
     rd <- db[[f]]
     al <- vapply(sec(rd, "\\alias"), flat, "")
     fx <- intersect(al, ex)

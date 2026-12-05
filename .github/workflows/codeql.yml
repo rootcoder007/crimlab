@@ -56,6 +56,7 @@ jobs:
           languages: ${{ matrix.language }}
           build-mode: ${{ matrix.mode }}
           queries: security-extended
+          config-file: ./.github/codeql/codeql-config.yml
       - name: build the R package and the Python extension
         if: matrix.language == 'c-cpp'
         # both compile the same kernels; the R build adds the R binding

@@ -30,3 +30,4 @@
 ^\.git$
 ^LICENSES$
 ^REUSE\.toml$
+^dev/WORK-UNITS\.md$

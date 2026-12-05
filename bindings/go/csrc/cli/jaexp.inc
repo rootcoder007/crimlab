@@ -159,7 +159,14 @@ bool exprspplr(Ctx &c, Val &out) {
                     cols[j].c_str());
     }
     num[j] = t.v;
-    if (num[j].size() == 1 && n > 1) num[j].assign(n, t.v[0]);
+    if (num[j].size() == 1 && n > 1) {
+      num[j].assign(n, t.v[0]);
+    } else if (num[j].size() != n) {
+      // n is the longest column in the table, and a column shorter than that
+      // would be read past its end when the matrix is filled. Fuzzing found it.
+      return ckstop(c, "column `%s` has %d values where the table has %d rows",
+                    cols[j].c_str(), sat<int>(num[j].size()), sat<int>(n));
+    }
   }
   if (keep.size() < 10) {
     return ckstop(c, "need at least 10 complete rows for 5 folds; have %d", sat<int>(keep.size()));
