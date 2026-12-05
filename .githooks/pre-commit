@@ -26,8 +26,10 @@ cd "$repo" || exit 0
 staged=$(git diff --cached --name-only)
 [ -z "$staged" ] && exit 0
 
-# only worth doing when something a generator reads has changed
-printf '%s\n' "$staged" | grep -qE '^(man/|R/|src/|vignettes/|inst/)' || exit 0
+# only worth doing when something a generator reads has changed. cli/ belongs
+# here: jfra.inc and the rest are read by both generators, and leaving it out
+# let a stale bindings/go copy reach CI on a commit that only touched cli/.
+printf '%s\n' "$staged" | grep -qE '^(man/|R/|src/|cli/|vignettes/|inst/)' || exit 0
 
 changed=0
 
