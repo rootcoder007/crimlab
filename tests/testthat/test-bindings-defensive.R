@@ -9,7 +9,7 @@
 # someone else's package reaches the kernel directly. These tests call the
 # entry points the way those callers do, past the wrapper.
 
-test_that("the point geometry entry point refuses vectors of different length", {
+test_that("the geometry entry point refuses vectors of different length", {
   expect_error(
     .Call(C_clab_r_ptwkt, c(1, 2, 3), c(4, 5)),
     "differ in length"

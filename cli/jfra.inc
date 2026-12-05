@@ -98,6 +98,29 @@ inline bool df(Ctx &c, const Val &o, std::initializer_list<const char *> cols, c
     ok = ok && has;
   }
   if (!ok) return ckstop(c, "`%s` must be %sa data frame with columns %s", what, null ? "NULL or " : "", andl(cs).c_str());
+  /* The columns of a data frame are the same length by definition, and a
+   * command is entitled to index one of them by another's length. A ragged
+   * object reached betaw() that way and the shorter columns were read past
+   * their end, which the fuzzer reported as a use-after-free. */
+  std::size_t nrow = 0;
+  bool seen = false;
+  for (const char *k : cols) {
+    for (std::size_t i = 0; i < o.k.size(); ++i) {
+      if (o.k[i] != k) continue;
+      const Val &colv = o.a[i];
+      if (colv.t == Val::NUL) continue;
+      const std::size_t n = colv.t == Val::ARR ? colv.a.size() : 1;
+      if (!seen) {
+        nrow = n;
+        seen = true;
+      } else if (n != nrow) {
+        return ckstop(c, "`%s` columns differ in length: %lld and %lld (`%s`)",
+                      what, static_cast<long long>(nrow),
+                      static_cast<long long>(n), k);
+      }
+      break;
+    }
+  }
   return true;
 }
 
