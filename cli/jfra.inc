@@ -484,7 +484,12 @@ bool lrverb(Ctx &c, Val &out) {
     }
     int k = 0;
     if (sc == 0) {
-      const double a = std::fabs(l10[i]);
+      // |log10| is compared with whole numbers, and an exact power of ten sits
+      // on the boundary: std::log10(1000) is 3.0 to within an ulp either way,
+      // so x87 graded 1000 as 4 where SSE grades it 3. Rounding to twelve
+      // decimals puts both on the same side without moving any real value,
+      // since the bands are a decade apart.
+      const double a = std::round(std::fabs(l10[i]) * 1e12) / 1e12;
       const double br[] = {0, 1, 2, 3, 4, 6};
       for (double b : br) k += a > b;
       if (a == 0) k = 0;
