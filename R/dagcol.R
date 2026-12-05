@@ -314,7 +314,7 @@ print.dagcol <- function(x, ...) {
     }
     for (s in cs) {
       sup <- any(vapply(found, function(t) all(t %in% s), NA))
-      if (!sup && !any(vapply(ps, function(p) !.dgblk(p, g, s), NA))) {
+      if (!sup && !any(vapply(ps, Negate(.dgblk), NA, g = g, s = s))) {
         found[[length(found) + 1L]] <- s
       }
     }
