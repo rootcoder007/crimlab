@@ -574,7 +574,7 @@ struct Rk {
   std::vector<double> pd, lq, pde, lqe;
   double big = 0;
 };
-inline void erlrk(const std::vector<double> &lam, double mu, const std::vector<double> &cs, double plen, int nstep,
+inline bool erlrk(const std::vector<double> &lam, double mu, const std::vector<double> &cs, double plen, int nstep,
                   std::size_t top, const std::vector<double> &p0, int cycles, Rk &out) {
   const std::size_t n = lam.size();
   double mc = 0, ml = 0;
@@ -582,7 +582,15 @@ inline void erlrk(const std::vector<double> &lam, double mu, const std::vector<d
     mc = std::max(mc, cs[i]);
     ml = std::max(ml, lam[i]);
   }
-  const int sub = static_cast<int>(std::max(1.0, std::ceil(2 * (ml + mc * mu) * plen / nstep)));
+  /* The substep count is a resolution: it rises with the total rate, and past a
+   * hundred thousand it changes no answer the caller can see while the running
+   * time rises without bound. It is also cast to int, so a larger double is
+   * undefined behaviour -- the fuzzer reached that with mu near 1e11 and lam in
+   * the tens, and clamping it there turned the crash into a hang. Refuse the
+   * input instead. */
+  const double subd = std::max(1.0, std::ceil(2 * (ml + mc * mu) * plen / nstep));
+  if (!(subd <= 1e5)) return false;
+  const int sub = static_cast<int>(subd);
   cyq::Rate r;
   r.kind = 1;
   r.g = lam;
@@ -594,6 +602,7 @@ inline void erlrk(const std::vector<double> &lam, double mu, const std::vector<d
   out.pde = e.pde;
   out.lqe = e.lqe;
   out.big = e.ptop;
+  return true;
 }
 
 // .erltv(): P(delay) over one cycle of the M_t/M/c_t queue in its periodic
@@ -617,9 +626,17 @@ inline bool erltv(Ctx &c, const std::vector<double> &lam, const std::vector<doub
     mc = std::max(mc, cs[i]);
     ml = std::max(ml, lam[i]);
   }
-  const std::size_t top = static_cast<std::size_t>(std::ceil(mc + ml / mu + 10 * std::sqrt(ml / mu + 1) + 20));
+  const double topd = std::ceil(mc + ml / mu + 10 * std::sqrt(ml / mu + 1) + 20);
+  /* mu small enough and the queue is unbounded: the state space runs to the
+   * memory of the machine, which is a crash that reads like a code defect. */
+  if (!(topd <= 1e6)) {
+    return ckstop(c, "`mu` is too small for these arrival rates: the queue needs %.0f states", topd);
+  }
+  const std::size_t top = static_cast<std::size_t>(topd);
   Rk r;
-  erlrk(lam, mu, cs, plen, nstep, top, {}, 0, r);
+  if (!erlrk(lam, mu, cs, plen, nstep, top, {}, 0, r)) {
+    return ckstop(c, "`mu` and `lam` ask for more substeps than can be simulated");
+  }
   for (std::size_t i = 0; i < n; ++i) {
     double mx = -HUGE_VAL, sm = 0;
     for (int j = 0; j < nstep; ++j) {
