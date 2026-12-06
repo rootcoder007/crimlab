@@ -1115,6 +1115,28 @@ bool k_prepri(const Node &a, Node &out, std::string &) {
   return true;
 }
 
+// ptintv(): the patrol interval pi of each beat (units given), or the
+// units u and the units per shift npp (pi given); the arguments recycled
+// to one length.
+bool k_ptintv(const Node &a, Node &out, std::string &) {
+  const std::vector<double> &mi = a.at("mi")->d, &sp = a.at("sp")->d, &fu = a.at("fu")->d, &v = a.at("v")->d,
+                            &wc = a.at("wc")->d, &sl = a.at("sl")->d;
+  const bool un = a.at("un")->d[0] != 0;
+  const std::size_t n = mi.size();
+  std::vector<double> x(n), y(n);
+  for (std::size_t i = 0; i < n; ++i) {
+    if (un) {
+      x[i] = mi[i] / (v[i] * sp[i] * fu[i]);
+    } else {
+      x[i] = mi[i] * wc[i] / (sp[i] * fu[i] * v[i] * 168);
+      y[i] = x[i] * 24 / sl[i];
+    }
+  }
+  out.add("x", vec(x));
+  if (!un) out.add("y", vec(y));
+  return true;
+}
+
 }  // namespace svk
 
 #endif

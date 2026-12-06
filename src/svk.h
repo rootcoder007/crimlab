@@ -196,7 +196,7 @@ bool emfit(const Mat &Y, int D, int mi, double tol, const double *xp, const doub
   X(pkpeak) X(pkbelow)                                                                                  \
   X(pvcnt) X(acnt) X(smhd) X(shball) X(phex) X(pcohrow) X(calsh) X(crcper) X(crcpop)       \
   X(gbx) X(gbout) X(pqfit) X(pqpred) X(pqaipw) X(pqsv) X(pqmn) X(pppik) X(ppdraw)  \
-  X(prepri)
+  X(prepri) X(ptintv)
 SVK_ALL(SVK_DECL)
 #undef SVK_DECL
 
