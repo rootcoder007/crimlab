@@ -1036,6 +1036,8 @@ const Fn table[] = {
     {"acnt", "f k keep?", k_acnt},
     // plot.smdbal() (rkc.h)
     {"smhd", "z wj tr br", k_smhd},
+    // plot.shpfit() (rkc.h)
+    {"shball", "p radius x w T k", k_shball},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 

@@ -119,6 +119,51 @@ bool k_smhd(const Node &a, Node &out, std::string &) {
   return true;
 }
 
+// x^y as R's ^: y == 2 is x * x, 1 for x == 1 or y == 0, else pow().
+inline double rkpow(double x, double y) {
+  if (y == 2.0) return x * x;
+  if (x == 1.0 || y == 0.0) return 1.0;
+  return std::pow(x, y);
+}
+
+// seq(from, to, length.out = n) as seq.default() makes it.
+inline std::vector<double> rkseq(double from, double to, int n) {
+  std::vector<double> o;
+  if (n == 1) return {from};
+  const double by = (to - from) / (n - 1);
+  o.push_back(from);
+  for (int i = 1; i <= n - 2; ++i) o.push_back(from + i * by);
+  if (n > 1) o.push_back(to);
+  return o;
+}
+
+// plot.shpfit(): the fitted l_p ball (.shball() of R/plotshp.R), k points
+// of the unit circle scaled to norm radius, moved to x, divided by w and
+// turned by T; a k x 2 matrix.
+bool k_shball(const Node &a, Node &out, std::string &) {
+  const double p = a.at("p")->d[0], rad = a.at("radius")->d[0];
+  const std::vector<double> &x = a.at("x")->d, &w = a.at("w")->d, &T = a.at("T")->d;
+  const int k = static_cast<int>(a.at("k")->d[0]);
+  const std::vector<double> ag = rkseq(0, 2 * M_PI, k);
+  Mat B(k, 2);
+  for (int i = 0; i < k; ++i) {
+    const double u[2] = {std::cos(ag[i]), std::sin(ag[i])};
+    double nr;
+    if (std::isinf(p)) {
+      nr = std::fmax(std::fabs(u[0]), std::fabs(u[1]));
+    } else {
+      long double s = 0;
+      for (double e : u) s += rkpow(std::fabs(e), p);
+      nr = rkpow(static_cast<double>(s), 1 / p);
+    }
+    double v[2];
+    for (int j = 0; j < 2; ++j) v[j] = (rad * u[j] / nr + x[j]) / w[j % w.size()];
+    for (int r = 0; r < 2; ++r) B(i, r) = T[r] * v[0] + T[2 + r] * v[1];
+  }
+  out = mnode(B);
+  return true;
+}
+
 }  // namespace svk
 
 #endif
