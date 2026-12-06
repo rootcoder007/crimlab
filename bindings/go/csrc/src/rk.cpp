@@ -23,6 +23,7 @@
 #include "lrc.h"
 #include "lrd.h"
 #include "lpf.h"
+#include "lrw.h"
 #include "svk.h"
 
 namespace svk {
@@ -1193,6 +1194,17 @@ bool k_lpauk(const Node &a, Node &out, std::string &) {
 // .lpeer() (src/lpf.h).
 bool k_lpeek(const Node &a, Node &out, std::string &) {
   out = num(lpf::eer(a.at("fpr")->d, a.at("fnr")->d));
+  return true;
+}
+
+// .lrwalk() (src/lrw.h): the leaf (from 1) each row of z reaches.
+bool k_lrwk(const Node &a, Node &out, std::string &) {
+  const Node *z = a.at("z");
+  const V &var = a.at("var")->d, &cut = a.at("cut")->d, &lft = a.at("lft")->d, &rgt = a.at("rgt")->d;
+  const std::size_t nt = static_cast<std::size_t>(z->dim[0]);
+  V nd(nt);
+  for (std::size_t i = 0; i < nt; ++i) nd[i] = lrw::walk(var, cut, lft, rgt, z->d.data(), nt, i) + 1;
+  out = ivec(nd);
   return true;
 }
 

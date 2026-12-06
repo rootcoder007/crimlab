@@ -410,12 +410,7 @@ inline bool rows(Ctx &c, const Mdl &d, std::vector<double> &xv, int &nt) {
 
 // The leaf each row reaches in a poltr() or ctrhon() tree.
 inline int walk(const Mdl &d, const double *x, int nt, int i) {
-  int k = 0;
-  while (d.var[sat<std::size_t>(k)] >= 0) {
-    const std::size_t q = sat<std::size_t>(k);
-    k = x[sat<std::size_t>(i) + sat<std::size_t>(nt) * sat<std::size_t>(d.var[q])] <= d.cut[q] ? d.lft[q] : d.rgt[q];
-  }
-  return k;
+  return lrw::walk(d.var, d.cut, d.lft, d.rgt, x, sat<std::size_t>(nt), sat<std::size_t>(i));
 }
 
 }  // namespace jlrp
