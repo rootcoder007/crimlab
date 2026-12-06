@@ -969,7 +969,7 @@ const Fn table[] = {
     {"splss", "x y w? lambda? df? newx?", k_splss},
     {"rspfit", "x y deg=1 k=3 knots? newx? level=0.95", k_rspfit},
     {"tpsreg", "x y lambda? df? newx?", k_tpsreg},
-    {"krrfit", "x y kern=radial sigma=1 degree=1 lambda? df? newx?", k_krrfit},
+    {"krrfit", "x y kern=radial sigma? degree=1 lambda? df? newx?", k_krrfit},
     {"ssinf", "x y frac=0.5 crit=aic maxp? level=0.95 seed=1", k_ssinf},
     {"adlas", "x y gamma=1 init? pf? lambda? nlam=100 lmr=0.001 fold=10 seed=1 tol=1e-10 maxit=100000", k_adlas},
     {"svrfit", "x y kern=radial cost=1 epsilon=0.1 gamma=1 coef0=0 degree=3 eps=0.001 maxit=1000000 newx?", k_svrfit},

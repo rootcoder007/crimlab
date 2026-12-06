@@ -40,8 +40,14 @@ bool k_krrfit(const Node &a, Node &out, std::string &err) {
   double sg = 0;
   int dg = 1;
   if (!getm(a, "x", x, err) || !getv(a, "y", y, err) || !getm(a, "newx", nx, err, false, true) ||
-      !getd(a, "sigma", sg, err, 0.0, HUGE_VAL) || !geti(a, "degree", dg, err, 1)) {
+      !geti(a, "degree", dg, err, 1)) {
     return false;
+  }
+  // sigma defaults to 1/p, as in the R function (one over the columns of x)
+  if (has(a, "sigma")) {
+    if (!getd(a, "sigma", sg, err, 0.0, HUGE_VAL)) return false;
+  } else {
+    sg = x.c > 0 ? 1.0 / x.c : 1.0;
   }
   std::string kc;
   if (!getch(a, "kern", {"radial", "anova", "linear"}, kc, err)) return false;
