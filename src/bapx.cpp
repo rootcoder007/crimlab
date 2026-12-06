@@ -19,6 +19,7 @@
 #include "svk.h"
 #include "bdqk.h"
 #include "catgk.h"
+#include "cfairk.h"
 
 namespace {
 
