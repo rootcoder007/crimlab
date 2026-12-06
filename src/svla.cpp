@@ -1022,6 +1022,8 @@ const Fn table[] = {
     // ncntst() (rkb.h)
     {"ncex", "v p lr", k_ncex},
     {"ncsim", "v p u lr", k_ncsim},
+    // ncpost() (rkb.h)
+    {"ncpll", "pu pt ok x prior", k_ncpll},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 

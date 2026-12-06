@@ -565,6 +565,62 @@ bool k_ncsim(const Node &a, Node &out, std::string &) {
   return true;
 }
 
+// .frpx() of R/frau.R: P(all of the alleles of total frequency P and none
+// besides, the alleles pu unseen) for x people, by inclusion and exclusion
+// over the subsets of pu, by size and then in the order of combn().
+double frpx(double P, const std::vector<double> &pu, double x) {
+  const int k = static_cast<int>(pu.size());
+  if (k > 2 * x) return 0;
+  double s = 0;
+  for (int m = 0; m <= k; ++m) {
+    std::vector<int> t(static_cast<std::size_t>(m));
+    for (int i = 0; i < m; ++i) t[i] = i;
+    for (;;) {
+      long double q = 0;
+      for (int i : t) q += pu[i];
+      s = s + std::pow(-1.0, m) * std::pow(P - static_cast<double>(q), 2 * x);
+      int i = m - 1;
+      while (i >= 0 && t[i] == k - m + i) --i;
+      if (i < 0) break;
+      ++t[i];
+      for (int j = i + 1; j < m; ++j) t[j] = t[j - 1] + 1;
+    }
+  }
+  return std::isnan(s) ? s : std::fmax(s, 0.0);
+}
+
+// ncpost(): the log10 likelihood of each number of contributors x, the
+// loci given by their total frequency pt and unseen frequencies pu (ok 0
+// where the known alleles are not all seen), with the prior's posterior.
+bool k_ncpll(const Node &a, Node &out, std::string &) {
+  const Node *pu = a.at("pu");
+  const std::vector<double> &pt = a.at("pt")->d, &ok = a.at("ok")->d, &x = a.at("x")->d, &pr = a.at("prior")->d;
+  std::vector<double> ll(x.size(), 0.0), lw(x.size()), w(x.size()), po(x.size());
+  for (std::size_t l = 0; l < pt.size(); ++l) {
+    for (std::size_t i = 0; i < x.size(); ++i) {
+      ll[i] = ok[l] != 0 ? ll[i] + std::log10(frpx(pt[l], pu->l[l].d, x[i])) : ll[i] - HUGE_VAL;
+    }
+  }
+  double mx = -HUGE_VAL;
+  bool na = false;
+  for (std::size_t i = 0; i < x.size(); ++i) {
+    lw[i] = ll[i] + std::log10(pr[i]);
+    na = na || std::isnan(lw[i]);
+    mx = std::fmax(mx, lw[i]);
+  }
+  if (na) mx = NAN;
+  long double sw = 0;
+  for (std::size_t i = 0; i < x.size(); ++i) {
+    w[i] = std::pow(10.0, lw[i] - mx);
+    sw += w[i];
+  }
+  for (std::size_t i = 0; i < x.size(); ++i) po[i] = w[i] / static_cast<double>(sw);
+  out.add("ll", vec(ll));
+  out.add("lw", vec(lw));
+  out.add("post", vec(po));
+  return true;
+}
+
 }  // namespace svk
 
 #endif
