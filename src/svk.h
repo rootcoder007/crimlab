@@ -266,7 +266,7 @@ bool emfit(const Mat &Y, int D, int mi, double tol, const double *xp, const doub
   X(erlcyc) X(erlinf) X(erlrel) X(erlisa)                                                                \
   X(rszi) X(rscm) X(rsnm) X(rsnl) X(rsmx) X(rsgp) X(rstf)                                                \
   X(rsgf) X(rseb)                                                                                        \
-  X(qdes) X(qdesv) X(rndtk) X(qntlp) X(qntbt) X(snnear) X(runst) X(rtpq) X(rvstat) X(rvipcw) X(rkrlx) X(rkece) X(rkauc) X(rkslm) X(rkhinv) X(rkroc) X(rkeqth) X(rkfair) X(eqbase) X(cstcut) X(rkpct) X(cnftab) X(snap) X(qmlfit) X(qntan) X(qsamp) X(pqrate) X(rciso) X(rcmap) X(rcours) X(rdplt) X(rddplt) X(rfwalk) X(rfprx) X(rfgini) X(roemer) X(rotcov) X(rvwtm) X(entcm) X(dmvr) X(sfbc)
+  X(qdes) X(qdesv) X(rndtk) X(qntlp) X(qntbt) X(snnear) X(runst) X(rtpq) X(rvstat) X(rvipcw) X(rkrlx) X(rkece) X(rkauc) X(rkslm) X(rkhinv) X(rkroc) X(rkeqth) X(rkfair) X(eqbase) X(cstcut) X(rkpct) X(cnftab) X(snap) X(qmlfit) X(qntan) X(qsamp) X(pqrate) X(rciso) X(rcmap) X(rcours) X(rdplt) X(rddplt) X(rfwalk) X(rfprx) X(rfgini) X(roemer) X(rotcov) X(rvwtm) X(entcm) X(dmvr) X(sfbc) X(scrl)
 SVK_ALL(SVK_DECL)
 #undef SVK_DECL
 

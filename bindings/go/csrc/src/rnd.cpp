@@ -8,6 +8,7 @@
 // for the whole list: a draw of an arm or of a block size, then a
 // Fisher-Yates shuffle of the block. Work: O(n).
 #include <algorithm>
+#include <cfloat>
 #include <climits>
 #include <cmath>
 #include <cstddef>
@@ -4016,6 +4017,216 @@ bool k_sfbc(const Node &a, Node &out, std::string &err) {
   out.add("ceff", vec(o.ce));
   out.add("rnpv", ivec(o.rn));
   out.add("rinc", ivec(o.ri));
+  return true;
+}
+
+// ---- scrlr() (R/scrlr.R) ----------------------------------------------
+
+namespace {
+
+// mean() of R: a long double sum, then the correction pass
+double scmean(const std::vector<double> &x) {
+  const long double n = static_cast<long double>(x.size());
+  long double s = 0;
+  for (double e : x) s += e;
+  s /= n;
+  if (std::isfinite(static_cast<double>(s))) {
+    long double t = 0;
+    for (double e : x) t += e - s;
+    s += t / n;
+  }
+  return static_cast<double>(s);
+}
+
+// dnorm(x) of R (nmath dnorm4 with mean 0, sd 1)
+double scdn(double x) {
+  const double s2pi = 0.398942280401432677939946059934;
+  x = std::fabs(x);
+  if (x >= 2 * std::sqrt(DBL_MAX)) return 0;
+  if (x < 5) return s2pi * std::exp(-0.5 * x * x);
+  if (x > std::sqrt(-2 * 0.693147180559945309417232121458 * (DBL_MIN_EXP + 1 - DBL_MANT_DIG))) return 0;
+  const double x1 = std::ldexp(std::nearbyint(std::ldexp(x, 16)), -16), x2 = x - x1;
+  return s2pi * (std::exp(-0.5 * x1 * x1) * std::exp((-0.5 * x2 - x1) * x2));
+}
+
+// solve(a, b) of R for a 2 x 2 a (column-major) and nb columns of b, as
+// LAPACK's dgesv (dgetrf2, dgetrs) and dgecon do it: 0; 3 with rc = j
+// when U[j, j] is 0; 2 with rc the reciprocal condition number (exact
+// for 2 x 2, where dgecon estimates it) when it is below the machine
+// epsilon.
+int scsolve(const double *a, double *b, int nb, double &rc) {
+  double m[4] = {a[0], a[1], a[2], a[3]};
+  const bool sw = std::fabs(m[1]) > std::fabs(m[0]);
+  if (sw) {
+    std::swap(m[0], m[1]);
+    std::swap(m[2], m[3]);
+  }
+  if (m[0] == 0) {
+    rc = 1;
+    return 3;
+  }
+  if (std::fabs(m[0]) >= DBL_MIN) m[1] *= 1 / m[0];
+  else m[1] /= m[0];
+  m[3] += -m[2] * m[1];
+  if (m[3] == 0) {
+    rc = 2;
+    return 3;
+  }
+  // the 1-norm condition, exact for 2 x 2
+  const double an = std::max(std::fabs(a[0]) + std::fabs(a[1]), std::fabs(a[2]) + std::fabs(a[3]));
+  const double det = a[0] * a[3] - a[1] * a[2];
+  const double in = std::max(std::fabs(a[3]) + std::fabs(a[1]), std::fabs(a[2]) + std::fabs(a[0])) / std::fabs(det);
+  rc = (1 / in) / an;
+  if (rc < DBL_EPSILON) return 2;
+  for (int j = 0; j < nb; ++j) {
+    double *v = b + 2 * j;
+    if (sw) std::swap(v[0], v[1]);
+    v[1] -= v[0] * m[1];
+    v[1] /= m[3];
+    v[0] -= v[1] * m[2];
+    v[0] /= m[0];
+  }
+  return 0;
+}
+
+// crossprod(cbind(1, c), cbind(1, c) * h) as the reference dgemm forms it
+void sccp(const std::vector<double> &c, const std::vector<double> &h, double *a) {
+  double a00 = 0, a01 = 0, a11 = 0;
+  for (std::size_t l = 0; l < c.size(); ++l) {
+    const double ch = c[l] * h[l];
+    a00 += h[l];
+    a01 += ch;
+    a11 += c[l] * ch;
+  }
+  a[0] = a00;
+  a[1] = a01;
+  a[2] = a01;
+  a[3] = a11;
+}
+
+// x %*% y of 2 x 2 matrices as the reference dgemm forms it
+void scmm(const double *x, const double *y, double *z) {
+  for (int j = 0; j < 2; ++j) {
+    for (int i = 0; i < 2; ++i) z[i + 2 * j] = (0 + y[2 * j] * x[i]) + y[1 + 2 * j] * x[i + 2];
+  }
+}
+
+}  // namespace
+
+// scrlr(): the log likelihood ratios l at x and their variances v from
+// the same-source s and different-source d scores, by mthd 0 (logistic),
+// 1 (two Gaussians) or 2 (kernel densities with bandwidths bw; l the log
+// density of s and l2 that of d); code 1: no spread within the classes,
+// 2 or 3: solve() refused, computationally singular (rc the reciprocal
+// condition number) or exactly (U[rc, rc] = 0).
+bool k_scrl(const Node &a, Node &out, std::string &err) {
+  double mt = 0;
+  if (!getd(a, "mthd", mt, err, 0, 2)) return false;
+  const std::vector<double> x = rvarg(a, "x"), s = rvarg(a, "s"), d = rvarg(a, "d"), bw = rvarg(a, "bw");
+  if (s.size() < 2 || d.size() < 2 || (mt == 2 && bw.size() != 2)) {
+    err = "`s` and `d` must have two scores or more, and `bw` two numbers.";
+    return false;
+  }
+  const std::size_t nx = x.size();
+  const double ns = static_cast<double>(s.size()), nd = static_cast<double>(d.size()), n = ns + nd;
+  std::vector<double> l(nx), l2, v(nx, kutil::nan()), par(2);
+  int code = 0;
+  bool conv = true;
+  double rc = 0;
+  if (mt == 1) {
+    const double ms = scmean(s), md = scmean(d);
+    long double q = 0, q2 = 0;
+    for (double e : s) q += (e - ms) * (e - ms);
+    for (double e : d) q2 += (e - md) * (e - md);
+    const double s2 = (static_cast<double>(q) + static_cast<double>(q2)) / (n - 2);
+    if (s2 == 0) {
+      code = 1;
+    } else {
+      const double b = (ms - md) / s2, a0 = -b * (ms + md) / 2;
+      for (std::size_t i = 0; i < nx; ++i) {
+        l[i] = a0 + b * x[i];
+        v[i] = (x[i] - ms) * (x[i] - ms) / (s2 * ns) + (x[i] - md) * (x[i] - md) / (s2 * nd) +
+               2 * (l[i] * l[i]) / (n - 2);
+      }
+      par = {a0, b};
+    }
+  } else if (mt == 0) {
+    std::vector<double> c(s), y(s.size(), 1.0), w(s.size(), n / (2 * ns)), h(s.size() + d.size()), r(h.size());
+    c.insert(c.end(), d.begin(), d.end());
+    y.resize(c.size(), 0.0);
+    w.resize(c.size(), n / (2 * nd));
+    const std::size_t m = c.size();
+    double b0 = 0, b1 = 0;
+    std::vector<double> p(m);
+    auto prob = [&]() {
+      for (std::size_t i = 0; i < m; ++i) p[i] = 1 / (1 + std::exp(-((0 + b0) + b1 * c[i])));
+    };
+    conv = false;
+    for (int it = 0; it < 100 && code == 0; ++it) {
+      prob();
+      double g[2] = {0, 0}, am[4];
+      for (std::size_t i = 0; i < m; ++i) {
+        h[i] = w[i] * p[i] * (1 - p[i]);
+        r[i] = w[i] * (y[i] - p[i]);
+        g[0] += r[i];
+        g[1] += c[i] * r[i];
+      }
+      sccp(c, h, am);
+      const int k = scsolve(am, g, 1, rc);
+      if (k) {
+        code = k;
+        break;
+      }
+      b0 += g[0];
+      b1 += g[1];
+      if (std::max(std::fabs(g[0]) / (1 + std::fabs(b0)), std::fabs(g[1]) / (1 + std::fabs(b1))) < 1e-10) {
+        conv = true;
+        break;
+      }
+    }
+    if (code == 0) {
+      prob();
+      double am[4], ai[4] = {1, 0, 0, 1}, bm[4], t[4], vm[4];
+      for (std::size_t i = 0; i < m; ++i) {
+        h[i] = w[i] * p[i] * (1 - p[i]);
+        r[i] = (w[i] * w[i]) * ((y[i] - p[i]) * (y[i] - p[i]));
+      }
+      sccp(c, h, am);
+      const int k = scsolve(am, ai, 2, rc);
+      if (k) {
+        code = k;
+      } else {
+        sccp(c, r, bm);
+        scmm(ai, bm, t);
+        scmm(t, ai, vm);
+        for (std::size_t i = 0; i < nx; ++i) {
+          l[i] = (0 + b0) + b1 * x[i];
+          const double u0 = (0 + vm[0]) + vm[1] * x[i], u1 = (0 + vm[2]) + vm[3] * x[i];
+          v[i] = static_cast<double>((0.0L + u0) + u1 * x[i]);
+        }
+      }
+      par = {b0, b1};
+    }
+  } else {
+    l2.resize(nx);
+    auto dk = [](double u, const std::vector<double> &e, double hh) {
+      std::vector<double> z(e.size());
+      for (std::size_t i = 0; i < e.size(); ++i) z[i] = scdn((u - e[i]) / hh);
+      return scmean(z) / hh;
+    };
+    for (std::size_t i = 0; i < nx; ++i) {
+      l[i] = std::log(dk(x[i], s, bw[0]));
+      l2[i] = std::log(dk(x[i], d, bw[1]));
+    }
+    par = bw;
+  }
+  out.add("l", vec(l));
+  if (mt == 2) out.add("l2", vec(l2));
+  out.add("v", vec(v));
+  out.add("par", vec(par));
+  out.add("code", ival(code));
+  out.add("conv", lgl(conv));
+  out.add("rc", num(rc));
   return true;
 }
 

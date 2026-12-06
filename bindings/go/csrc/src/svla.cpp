@@ -1063,6 +1063,8 @@ const Fn table[] = {
     {"dmvr", "j y lev nmin level", k_dmvr},
     // safbc() (rnd.cpp)
     {"sfbc", "ben cost i? y? red?", k_sfbc},
+    // scrlr() (rnd.cpp)
+    {"scrl", "x s d mthd bw?", k_scrl},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 

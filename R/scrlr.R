@@ -151,85 +151,54 @@ scrlr <- function(x, same, diff, mthd = c("logit", "gauss", "kde"),
     .ckstop(nm, "the calibration scores do not vary")
   }
   z <- stats::qnorm((1 + level) / 2)
-  f <- switch(mthd, logit = .sclog(x, same, diff, nm),
-              gauss = .scgau(x, same, diff, nm),
-              kde = .sckde(x, same, diff, bw, nm))
-  rg <- range(same, diff)
-  tab <- data.frame(x = x, llr = f[["l"]], log10lr = f[["l"]] / log(10),
-                    lr = exp(f[["l"]]), lo = exp(f[["l"]] - z * f[["se"]]),
-                    hi = exp(f[["l"]] + z * f[["se"]]),
-                    extrap = x < rg[1L] | x > rg[2L])
-  list(tab = tab, par = f[["par"]], mthd = mthd)
-}
-
-#' Pooled-variance two-Gaussian (LDA) log ratios and delta-method errors.
-#' @noRd
-.scgau <- function(x, s, d, fn) {
-  ns <- length(s)
-  nd <- length(d)
-  n <- ns + nd
-  ms <- mean(s)
-  md <- mean(d)
-  s2 <- (sum((s - ms)^2) + sum((d - md)^2)) / (n - 2)
-  if (s2 == 0) .ckstop(fn, "the scores do not vary within the classes")
-  b <- (ms - md) / s2
-  a <- -b * (ms + md) / 2
-  l <- a + b * x
-  v <- (x - ms)^2 / (s2 * ns) + (x - md)^2 / (s2 * nd) + 2 * l^2 / (n - 2)
-  list(l = l, se = sqrt(v), par = c(a = a, b = b))
-}
-
-#' Equal-prior weighted logistic regression, Newton-Raphson, sandwich errors.
-#' @noRd
-.sclog <- function(x, s, d, fn) {
-  if (min(s) >= max(d) || max(s) <= min(d)) {
-    .ckstop(fn, paste0("the same-source and different-source scores are ",
+  if (mthd == "logit" && (min(same) >= max(diff) || max(same) <= min(diff))) {
+    .ckstop(nm, paste0("the same-source and different-source scores are ",
                        "separated: logistic regression has no finite fit; ",
                        "use mthd = \"gauss\""))
   }
-  ns <- length(s)
-  nd <- length(d)
-  n <- ns + nd
-  zz <- cbind(1, c(s, d))
-  y <- rep(c(1, 0), c(ns, nd))
-  w <- rep(c(n / (2 * ns), n / (2 * nd)), c(ns, nd))
-  b <- c(0, 0)
-  ok <- FALSE
-  for (it in seq_len(100L)) {
-    p <- stats::plogis(drop(zz %*% b))
-    a <- crossprod(zz, zz * (w * p * (1 - p)))
-    st <- solve(a, crossprod(zz, w * (y - p)))
-    b <- b + drop(st)
-    if (max(abs(st) / (1 + abs(b))) < 1e-10) {
-      ok <- TRUE
-      break
-    }
-  }
-  if (!ok) {
-    warning(fn, ": the fit did not converge in 100 steps.", call. = FALSE)
-  }
-  p <- stats::plogis(drop(zz %*% b))
-  ai <- solve(crossprod(zz, zz * (w * p * (1 - p))))
-  bm <- crossprod(zz, zz * (w^2 * (y - p)^2))
-  v <- ai %*% bm %*% ai
-  xx <- cbind(1, x)
-  list(l = drop(xx %*% b), se = sqrt(rowSums((xx %*% v) * xx)),
-       par = c(a = b[1L], b = b[2L]))
+  if (mthd == "kde") bw <- .sckbw(bw, same, diff, nm)
+  k <- .Call(C_clab_r_svk, "scrl",
+             list(x = as.vector(x), s = as.vector(same), d = as.vector(diff),
+                  mthd = match(mthd, c("logit", "gauss", "kde")) - 1,
+                  bw = if (mthd == "kde") bw))
+  .scref(k, nm)
+  l <- if (mthd == "kde") k$l - k$l2 else k$l
+  se <- if (mthd == "kde") NA_real_ else sqrt(k$v)
+  rg <- range(same, diff)
+  tab <- data.frame(x = x, llr = l, log10lr = l / log(10),
+                    lr = exp(l), lo = exp(l - z * se),
+                    hi = exp(l + z * se),
+                    extrap = x < rg[1L] | x > rg[2L])
+  par <- stats::setNames(k$par, if (mthd == "kde") c("bws", "bwd") else
+    c("a", "b"))
+  list(tab = tab, par = par, mthd = mthd)
 }
 
-#' Ratio of Gaussian kernel density estimates.
+#' The refusals and the warning of the kernel of scrlr(), in R's words.
 #' @noRd
-.sckde <- function(x, s, d, bw, fn) {
+.scref <- function(k, nm) {
+  if (k$code == 1L) .ckstop(nm, "the scores do not vary within the classes")
+  if (k$code == 2L) {
+    stop("system is computationally singular: reciprocal condition number ",
+         "= ", sprintf("%g", k$rc), call. = FALSE)
+  }
+  if (k$code == 3L) {
+    stop(sprintf(paste0("Lapack routine dgesv: system is exactly singular: ",
+                        "U[%d,%d] = 0"), k$rc, k$rc), call. = FALSE)
+  }
+  if (!k$conv) {
+    warning(nm, ": the fit did not converge in 100 steps.", call. = FALSE)
+  }
+}
+
+#' The two bandwidths of the kernel densities: bw.nrd0() of each class, or
+#' `bw` (one or two numbers).
+#' @noRd
+.sckbw <- function(bw, s, d, fn) {
   if (is.null(bw)) {
-    bw <- c(stats::bw.nrd0(s), stats::bw.nrd0(d))
-  } else {
-    bw <- .cknum(bw, "bw", fn, scalar = FALSE, positive = TRUE)
-    if (!length(bw) %in% 1:2) .ckstop(fn, "`bw` must be one or two numbers")
-    bw <- rep_len(bw, 2L)
+    return(c(stats::bw.nrd0(s), stats::bw.nrd0(d)))
   }
-  dk <- function(v, h) {
-    vapply(x, function(u) mean(stats::dnorm((u - v) / h)) / h, 0)
-  }
-  list(l = log(dk(s, bw[1L])) - log(dk(d, bw[2L])), se = NA_real_,
-       par = c(bws = bw[1L], bwd = bw[2L]))
+  bw <- .cknum(bw, "bw", fn, scalar = FALSE, positive = TRUE)
+  if (!length(bw) %in% 1:2) .ckstop(fn, "`bw` must be one or two numbers")
+  rep_len(bw, 2L)
 }
