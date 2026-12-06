@@ -1854,6 +1854,63 @@ bool k_flgck(const Node &a, Node &out, std::string &err) {
   return true;
 }
 
+// fluidq() with .fluidq2(): tb (the m + 1 breaks), lam and mu (one per
+// piece); the path (times t, queue q, arrivals a by approx() at t), the
+// area tot, the arrivals n, the clearing time (NaN: none) and the end
+// queue.
+bool k_fluqk(const Node &a, Node &out, std::string &err) {
+  std::vector<double> tb, lam, mu;
+  if (!getv(a, "tb", tb, err) || !getv(a, "lam", lam, err) || !getv(a, "mu", mu, err)) return false;
+  const std::size_t m = tb.size() - 1;
+  std::vector<double> tt{tb[0]}, qq{0.0};
+  double q = 0, tot = 0, clr = NAN;
+  for (std::size_t j = 0; j < m; ++j) {
+    const double d = tb[j + 1] - tb[j], s = lam[j] - mu[j];
+    if (q > 0 && s < 0 && q / -s < d) {
+      const double te = q / -s;
+      tot = tot + q * te / 2;
+      tt.push_back(tb[j] + te);
+      qq.push_back(0);
+      clr = tb[j] + te;
+      q = 0;
+    } else if (q > 0 || s > 0) {
+      const double q1 = std::max(q + s * d, 0.0);
+      tot = tot + (q + q1) / 2 * d;
+      if (q1 == 0 && q > 0) clr = tb[j + 1];
+      q = q1;
+    }
+    tt.push_back(tb[j + 1]);
+    qq.push_back(q);
+  }
+  if (q > 0) clr = NAN;
+  std::vector<double> ac(m + 1, 0.0), av(tt.size());
+  long double c = 0;
+  for (std::size_t j = 0; j < m; ++j) ac[j + 1] = static_cast<double>(c += lam[j] * (tb[j + 1] - tb[j]));
+  // approx(tb, ac, tt): R's approx1()
+  for (std::size_t r = 0; r < tt.size(); ++r) {
+    const double v = tt[r];
+    std::size_t i = 0, j = m;
+    while (i < j - 1) {
+      const std::size_t ij = (i + j) / 2;
+      if (v < tb[ij]) {
+        j = ij;
+      } else {
+        i = ij;
+      }
+    }
+    av[r] = v == tb[j] ? ac[j] : v == tb[i] ? ac[i] : ac[i] + (ac[j] - ac[i]) * ((v - tb[i]) / (tb[j] - tb[i]));
+  }
+  out = list();
+  out.add("t", vec(tt));
+  out.add("q", vec(qq));
+  out.add("a", vec(av));
+  out.add("tot", num(tot));
+  out.add("n", num(ac[m]));
+  out.add("clr", num(clr));
+  out.add("qend", num(q));
+  return true;
+}
+
 }  // namespace svk
 
 #endif
