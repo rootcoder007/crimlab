@@ -1009,6 +1009,9 @@ const Fn table[] = {
     {"lvgrd", "lr sc", k_lvgrd},
     // predict.marsfit() (rkb.h)
     {"mrspr", "z term sign knot vi coef", k_mrspr},
+    // mcnnm() (rkb.h)
+    {"pqmc1", "y o lam tol maxit", k_pqmc1},
+    {"pqmccv", "y o lams fo nfold tol maxit", k_pqmccv},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 

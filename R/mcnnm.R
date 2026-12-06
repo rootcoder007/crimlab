@@ -158,7 +158,6 @@ mcnnm <- function(y, unit, time, trt, lam = NULL, nlam = 10, nfold = 5,
   p <- .pqpan(fn, y, unit, time, trt)
   tol <- .cknum(tol, "tol", fn, positive = TRUE)
   maxit <- .cknum(maxit, "maxit", fn, min = 1, whole = TRUE)
-  st0 <- list(l = 0 * p$o, fe = list(u = 0, t = rep(0, ncol(p$y))))
   cv <- NULL
   if (is.null(lam)) {
     nlam <- .cknum(nlam, "nlam", fn, min = 2, whole = TRUE)
@@ -168,17 +167,23 @@ mcnnm <- function(y, unit, time, trt, lam = NULL, nlam = 10, nfold = 5,
       .ckstop(fn, "%d untreated cells cannot make %d folds", sum(p$o),
               nfold)
     }
-    f0 <- .pqmc1(p$y, p$o, Inf, st0, tol, maxit)
+    f0 <- .pqmc1(p$y, p$o, Inf, tol, maxit)
     a <- p$y - f0$fit
     a[!p$o] <- 0
     lmx <- 2 * svd(a, 0, 0)$d[1L] / sum(p$o)
     if (lmx <= 0) .ckstop(fn, "the untreated cells leave nothing to fit")
     lams <- lmx * 10^seq(0, -2, length.out = nlam)
-    cv <- .pqmccv(p, lams, nfold, seed, tol, maxit)
+    # the folds of the untreated cells, drawn here by R's sample()
+    oc <- which(p$o)
+    fo <- .clseed(seed, sample(rep_len(seq_len(nfold), length(oc))))
+    cv <- data.frame(lam = lams, rmse = .Call(C_clab_r_svk, "pqmccv", list(
+      y = p$y, o = p$o, lams = lams, fo = as.numeric(fo), nfold = nfold,
+      tol = tol, maxit = maxit
+    )))
     lam <- lams[which.min(cv$rmse)]
   }
   lam <- .cknum(lam, "lam", fn, positive = TRUE)
-  f <- .pqmc1(p$y, p$o, lam, st0, tol, maxit)
+  f <- .pqmc1(p$y, p$o, lam, tol, maxit)
   if (!f$conv) {
     warning("mcnnm: no convergence within ", maxit, " iterations",
             call. = FALSE)
@@ -211,55 +216,12 @@ print.mcnnm <- function(x, ...) {
   invisible(x)
 }
 
-# Soft-thresholding of the singular values of a by s.
-.pqsvt <- function(a, s) {
-  v <- svd(a)
-  d <- pmax(v$d - s, 0)
-  k <- d > 0
-  list(l = v$u[, k, drop = FALSE] %*% (d[k] * t(v$v[, k, drop = FALSE])),
-       rank = sum(k))
-}
-
-# Unit and time effects of r over the observed cells o (N x T logical),
-# one sweep from the time effects dt; a unit or time with no observed
-# cell takes the mean of the others.
-.pqfe <- function(r, o, dt) {
-  fill <- function(v) {
-    v[!is.finite(v)] <- mean(v[is.finite(v)])
-    v
-  }
-  r[!o] <- NA
-  gu <- fill(rowMeans(r - rep(dt, each = nrow(r)), na.rm = TRUE))
-  dt <- fill(colMeans(r - gu, na.rm = TRUE))
-  list(u = gu, t = dt)
-}
-
-# The fit of mcnnm() at penalty lam on the observed cells o, from the
-# start st (a list of L and the effects): block descent, the effects by
-# a sweep of means, L by a soft-impute step.
-.pqmc1 <- function(y, o, lam, st, tol, maxit) {
-  l <- st$l
-  fe <- st$fe
-  s <- lam * sum(o) / 2
-  fit <- l + outer(rep_len(fe$u, nrow(l)), fe$t, "+")
-  it <- 0L
-  conv <- FALSE
-  while (it < maxit) {
-    it <- it + 1L
-    fe <- .pqfe(y - l, o, fe$t)
-    a <- y - outer(fe$u, fe$t, "+")
-    a[!o] <- l[!o]
-    sv <- .pqsvt(a, s)
-    l <- sv$l
-    nf <- l + outer(fe$u, fe$t, "+")
-    ch <- sqrt(sum((nf - fit)^2)) / max(1, sqrt(sum(nf^2)))
-    fit <- nf
-    if (ch < tol) {
-      conv <- TRUE
-      break
-    }
-  }
-  list(l = l, fe = fe, fit = fit, rank = sv$rank, iter = it, conv = conv)
+# The fit of mcnnm() at penalty lam on the observed cells o, from zero:
+# block descent, the effects by a sweep of means, L by a soft-impute step
+# (src/rkb.h).
+.pqmc1 <- function(y, o, lam, tol, maxit) {
+  .Call(C_clab_r_svk, "pqmc1", list(y = y, o = o, lam = lam, tol = tol,
+                                    maxit = maxit))
 }
 
 # The panel as an N x T matrix of outcomes and of treatment, with the
@@ -301,24 +263,4 @@ print.mcnnm <- function(x, ...) {
   }
   if (!any(dm == 1, na.rm = TRUE)) .ckstop(fn, "no row is treated")
   list(y = ym, d = dm, o = o, uu = uu, tt = tt)
-}
-
-# The cross-validated penalty: RMSE on each fold of untreated cells
-# along the path lams, warm-started.
-.pqmccv <- function(p, lams, nfold, seed, tol, maxit) {
-  oc <- which(p$o)
-  fo <- .clseed(seed, sample(rep_len(seq_len(nfold), length(oc))))
-  mse <- matrix(NA_real_, nfold, length(lams))
-  for (k in seq_len(nfold)) {
-    ok <- p$o
-    ok[oc[fo == k]] <- FALSE
-    st <- list(l = 0 * p$o, fe = list(u = 0, t = rep(0, ncol(p$y))))
-    for (j in seq_along(lams)) {
-      f <- .pqmc1(p$y, ok, lams[j], st, tol, maxit)
-      st <- f
-      h <- oc[fo == k]
-      mse[k, j] <- mean((p$y[h] - f$fit[h])^2)
-    }
-  }
-  data.frame(lam = lams, rmse = sqrt(colMeans(mse)))
 }

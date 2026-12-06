@@ -81,6 +81,198 @@ bool k_mrspr(const Node &a, Node &out, std::string &) {
   return true;
 }
 
+// mean() of R: a long double sum over n, then the correction pass.
+double rmean(const std::vector<double> &x) {
+  const std::size_t n = x.size();
+  long double s = 0;
+  for (double e : x) s += e;
+  s /= n;
+  if (std::isfinite(static_cast<double>(s))) {
+    long double t = 0;
+    for (double e : x) t += e - s;
+    s += t / n;
+  }
+  return static_cast<double>(s);
+}
+
+namespace {
+
+// One fit of mcnnm() (.pqmc1(), .pqfe() and .pqsvt() of R/mcnnm.R) on the
+// cells o of y (N x T, column-major), from L and the effects at zero.
+struct Mc {
+  std::vector<double> l, u, t, fit;
+  int rank = 0, iter = 0;
+  bool conv = false;
+};
+
+// A unit or time with no observed cell takes the mean of the others.
+void mcfill(std::vector<double> &v) {
+  std::vector<double> f;
+  for (double e : v) {
+    if (std::isfinite(e)) f.push_back(e);
+  }
+  const double m = rmean(f);
+  for (double &e : v) {
+    if (!std::isfinite(e)) e = m;
+  }
+}
+
+Mc mc1(const std::vector<double> &y, const std::vector<double> &o, int nu, int nt, double lam, double tol,
+       int maxit, const Mc *st = nullptr) {
+  const std::size_t N = static_cast<std::size_t>(nu), T = static_cast<std::size_t>(nt);
+  Mc f;
+  if (st) {
+    f.l = st->l;
+    f.u = st->u;
+    f.t = st->t;
+  } else {
+    f.l.assign(N * T, 0.0);
+    f.u.assign(N, 0.0);
+    f.t.assign(T, 0.0);
+  }
+  long double no = 0;
+  for (double e : o) no += e;
+  const double s = lam * static_cast<double>(no) / 2;
+  f.fit.assign(N * T, 0.0);
+  for (std::size_t j = 0; j < T; ++j) {
+    for (std::size_t i = 0; i < N; ++i) f.fit[j * N + i] = f.l[j * N + i] + (f.u[i] + f.t[j]);
+  }
+  std::vector<double> a(N * T), nf(N * T);
+  while (f.iter < maxit) {
+    ++f.iter;
+    // .pqfe(y - l, o, t): rowMeans() then colMeans() over the observed cells
+    std::vector<double> gu(N), dt(T);
+    for (std::size_t i = 0; i < N; ++i) {
+      long double sm = 0;
+      int c = 0;
+      for (std::size_t j = 0; j < T; ++j) {
+        const std::size_t e = j * N + i;
+        if (o[e] == 0) continue;
+        sm += (y[e] - f.l[e]) - f.t[j];
+        ++c;
+      }
+      gu[i] = static_cast<double>(sm / c);
+    }
+    mcfill(gu);
+    for (std::size_t j = 0; j < T; ++j) {
+      long double sm = 0;
+      int c = 0;
+      for (std::size_t i = 0; i < N; ++i) {
+        const std::size_t e = j * N + i;
+        if (o[e] == 0) continue;
+        sm += (y[e] - f.l[e]) - gu[i];
+        ++c;
+      }
+      dt[j] = static_cast<double>(sm / c);
+    }
+    mcfill(dt);
+    f.u = gu;
+    f.t = dt;
+    for (std::size_t j = 0; j < T; ++j) {
+      for (std::size_t i = 0; i < N; ++i) {
+        const std::size_t e = j * N + i;
+        a[e] = o[e] != 0 ? y[e] - (f.u[i] + f.t[j]) : f.l[e];
+      }
+    }
+    // .pqsvt(a, s): the singular values soft-thresholded
+    Mat m(nu, nt), uu, vv;
+    m.v = a;
+    std::vector<double> d;
+    svd(m, uu, d, vv);
+    f.l.assign(N * T, 0.0);
+    f.rank = 0;
+    for (std::size_t k = 0; k < d.size(); ++k) {
+      const double e = std::fmax(d[k] - s, 0.0);
+      if (!(e > 0)) continue;
+      ++f.rank;
+      for (int j = 0; j < nt; ++j) {
+        for (int i = 0; i < nu; ++i) f.l[j * N + i] += uu(i, static_cast<int>(k)) * (e * vv(j, static_cast<int>(k)));
+      }
+    }
+    long double dn = 0, fn = 0;
+    for (std::size_t j = 0; j < T; ++j) {
+      for (std::size_t i = 0; i < N; ++i) {
+        const std::size_t e = j * N + i;
+        nf[e] = f.l[e] + (f.u[i] + f.t[j]);
+        dn += (nf[e] - f.fit[e]) * (nf[e] - f.fit[e]);
+        fn += nf[e] * nf[e];
+      }
+    }
+    f.fit = nf;
+    if (std::sqrt(static_cast<double>(dn)) / std::fmax(1.0, std::sqrt(static_cast<double>(fn))) < tol) {
+      f.conv = true;
+      break;
+    }
+  }
+  return f;
+}
+
+Node mcnode(const Mc &f, int nu, int nt) {
+  Node o = list(), fe = list(), l = vec(f.l), fit = vec(f.fit);
+  l.dim = fit.dim = {nu, nt};
+  fe.add("u", vec(f.u));
+  fe.add("t", vec(f.t));
+  o.add("l", l);
+  o.add("fe", fe);
+  o.add("fit", fit);
+  o.add("rank", ivec({static_cast<double>(f.rank)}));
+  o.add("iter", ivec({static_cast<double>(f.iter)}));
+  o.add("conv", lgl(f.conv));
+  return o;
+}
+
+}  // namespace
+
+// mcnnm(): the fit at lam (.pqmc1()); y and o N x T.
+bool k_pqmc1(const Node &a, Node &out, std::string &) {
+  const Node *yn = a.at("y");
+  const int nu = yn->dim[0], nt = yn->dim[1];
+  out = mcnode(mc1(yn->d, a.at("o")->d, nu, nt, a.at("lam")->d[0], a.at("tol")->d[0],
+                   static_cast<int>(a.at("maxit")->d[0])),
+               nu, nt);
+  return true;
+}
+
+// mcnnm(): the RMSE of each penalty lams over the folds fo of the observed
+// cells (which(o) order), the path warm-started (.pqmccv()).
+bool k_pqmccv(const Node &a, Node &out, std::string &) {
+  const Node *yn = a.at("y");
+  const int nu = yn->dim[0], nt = yn->dim[1];
+  const std::vector<double> &y = yn->d, &o = a.at("o")->d, &lams = a.at("lams")->d, &fo = a.at("fo")->d;
+  const int nfold = static_cast<int>(a.at("nfold")->d[0]), maxit = static_cast<int>(a.at("maxit")->d[0]);
+  const double tol = a.at("tol")->d[0];
+  std::vector<std::size_t> oc;
+  for (std::size_t e = 0; e < o.size(); ++e) {
+    if (o[e] != 0) oc.push_back(e);
+  }
+  const std::size_t L = lams.size();
+  std::vector<double> mse(static_cast<std::size_t>(nfold) * L);
+  for (int k = 1; k <= nfold; ++k) {
+    std::vector<double> ok = o;
+    for (std::size_t i = 0; i < oc.size(); ++i) {
+      if (fo[i] == k) ok[oc[i]] = 0;
+    }
+    // each fit starts where the one before stopped
+    Mc st;
+    for (std::size_t j = 0; j < L; ++j) {
+      st = mc1(y, ok, nu, nt, lams[j], tol, maxit, j ? &st : nullptr);
+      std::vector<double> r;
+      for (std::size_t i = 0; i < oc.size(); ++i) {
+        if (fo[i] == k) r.push_back((y[oc[i]] - st.fit[oc[i]]) * (y[oc[i]] - st.fit[oc[i]]));
+      }
+      mse[j * static_cast<std::size_t>(nfold) + static_cast<std::size_t>(k - 1)] = rmean(r);
+    }
+  }
+  std::vector<double> rm(L);
+  for (std::size_t j = 0; j < L; ++j) {
+    long double s = 0;
+    for (int k = 0; k < nfold; ++k) s += mse[j * static_cast<std::size_t>(nfold) + static_cast<std::size_t>(k)];
+    rm[j] = std::sqrt(static_cast<double>(s / nfold));
+  }
+  out = vec(rm);
+  return true;
+}
+
 }  // namespace svk
 
 #endif
