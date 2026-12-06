@@ -74124,10 +74124,8 @@ func Eqthr(args string) (string, error) { return Jrun("eqthr", args) }
 // Algorithm:
 //
 // For V distinct scores in all, the search evaluates O(V) windows,
-// each in O(V) time: O(V^2) per value of d: about a second in R for a
-// few hundred distinct scores and eleven gaps, growing with the
-// square (the command line and Python run the same search compiled);
-// round the scores to coarsen it.
+// each in O(V) time: O(V^2) per value of d, run compiled in R, the
+// command line and Python alike; round the scores to coarsen it.
 //
 // Assumptions and what the curve means:
 //
