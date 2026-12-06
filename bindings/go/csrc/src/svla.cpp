@@ -1063,6 +1063,13 @@ const Fn table[] = {
     {"ptintv", "mi sp fu v wc sl un", k_ptintv},
     // ptstaf() (rkc.h)
     {"ptstaf", "cfs tpc bkup plen days share srf on?", k_ptstaf},
+    // mnlogt() (rkc.h)
+    {"mnlp", "x b", k_mnlp},
+    {"mnlinf", "x p w", k_mnlinf},
+    {"mnlfit", "x yc w k maxit", k_mnlfit},
+    {"mnlhalf", "x b s yc w ll", k_mnlhalf},
+    {"mnlame", "x b wn fac asg v", k_mnlame},
+    {"mnlprb", "xa b v", k_mnlprb},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 

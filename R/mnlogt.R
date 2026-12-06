@@ -466,10 +466,7 @@ print.mnlogt <- function(x, ...) {
 #' x (K - 1)) and the log of each, by the log-sum-exp.
 #' @noRd
 .mnlp <- function(X, B) {
-  e <- cbind(0, X %*% B)
-  m <- do.call(pmax, as.data.frame(e))
-  lp <- e - m - log(rowSums(exp(e - m)))
-  list(p = exp(lp), lp = lp)
+  .Call(C_clab_r_svk, "mnlp", list(x = X, b = B))
 }
 
 #' The weighted log-likelihood at B.
@@ -481,19 +478,7 @@ print.mnlogt <- function(x, ...) {
 #' The information matrix at the probabilities P, category-major.
 #' @noRd
 .mnlinf <- function(X, P, w) {
-  p <- ncol(X)
-  J <- ncol(P) - 1L
-  A <- matrix(0, p * J, p * J)
-  for (a in seq_len(J)) {
-    for (b in seq_len(a)) {
-      h <- crossprod(X * (w * P[, a + 1L] * ((a == b) - P[, b + 1L])), X)
-      ia <- (a - 1L) * p + seq_len(p)
-      ib <- (b - 1L) * p + seq_len(p)
-      A[ia, ib] <- h
-      A[ib, ia] <- t(h)
-    }
-  }
-  A
+  .Call(C_clab_r_svk, "mnlinf", list(x = X, p = P, w = w))
 }
 
 #' The residuals y - p of the categories but the reference (n x (K - 1)).
@@ -509,65 +494,17 @@ print.mnlogt <- function(x, ...) {
 #' rising: separation), sing (the information was not positive definite).
 #' @noRd
 .mnlfit <- function(X, yc, w, K, maxit) {
-  p <- ncol(X)
-  J <- K - 1L
-  B <- matrix(0, p, J)
-  ll <- .mnlll(X, B, yc, w)
-  st <- list(conv = 0, sep = integer(0), sing = FALSE, flat = 0L)
-  it <- 0L
-  while (it < maxit && st$conv == 0 && !st$sing && !length(st$sep)) {
-    it <- it + 1L
-    P <- .mnlp(X, B)$p
-    g <- as.vector(crossprod(X, w * .mnlres(P, yc)))
-    L <- tryCatch(chol(.mnlinf(X, P, w)), error = function(e) NULL)
-    if (is.null(L)) {
-      st$sing <- TRUE
-      break
-    }
-    s <- backsolve(L, backsolve(L, g, transpose = TRUE))
-    h <- .mnlhalf(X, B, s, yc, w, ll)
-    mv <- abs(h$B - B) / (1 + abs(B))
-    st <- .mnlstop(st, mv, h$ll - ll, ll)
-    B <- h$B
-    ll <- h$ll
-  }
-  list(b = as.vector(B), B = B, ll = ll, iter = it, conv = st$conv,
-       sep = st$sep, sing = st$sing)
+  k <- .Call(C_clab_r_svk, "mnlfit",
+             list(x = X, yc = yc, w = w, k = K, maxit = maxit))
+  list(b = k$b, B = matrix(k$b, ncol(X), K - 1L), ll = k$ll, iter = k$iter,
+       conv = k$conv, sep = k$sep, sing = k$sing)
 }
 
 #' The step s from B, halved while it lowers the log-likelihood.
 #' @noRd
 .mnlhalf <- function(X, B, s, yc, w, ll) {
-  t <- 1
-  for (k in 0:30) {
-    B1 <- B + t * s
-    l1 <- .mnlll(X, B1, yc, w)
-    if (is.finite(l1) && l1 >= ll - 1e-12 * (1 + abs(ll))) break
-    t <- t / 2
-  }
-  if (!is.finite(l1) || l1 < ll - 1e-12 * (1 + abs(ll))) {
-    return(list(B = B, ll = ll))
-  }
-  list(B = B1, ll = l1)
-}
-
-#' The state after a step that moved the coefficients by mv (relative) and
-#' the log-likelihood by dl: converged when nothing moves; separated when,
-#' twice running, the log-likelihood has stopped rising while a
-#' coefficient still moves by more than 1e-3 (1 + |b|).
-#' @noRd
-.mnlstop <- function(st, mv, dl, ll) {
-  if (max(mv) <= 1e-10) {
-    st$conv <- 1
-    return(st)
-  }
-  if (dl <= 1e-10 * (1 + abs(ll)) && max(mv) > 1e-3) {
-    st$flat <- st$flat + 1L
-    if (st$flat >= 2L) st$sep <- which(as.vector(mv) > 1e-3)
-  } else {
-    st$flat <- 0L
-  }
-  st
+  .Call(C_clab_r_svk, "mnlhalf",
+        list(x = X, b = B, s = s, yc = yc, w = w, ll = ll))
 }
 
 #' The covariance: the inverse information, or the cluster sandwich; NA
@@ -652,72 +589,19 @@ print.mnlogt <- function(x, ...) {
   )
 }
 
-#' The gradient in the coefficients (category-major) of sum_i wt_i P_ik at
-#' the design X: for category l, X'(wt p_k (d_kl - p_l)).
-#' @noRd
-.mnlgr <- function(X, P, k, wt) {
-  J <- ncol(P) - 1L
-  unlist(lapply(seq_len(J), function(l) {
-    colSums(X * (wt * P[, k] * ((k == l + 1L) - P[, l + 1L])))
-  }))
-}
-
-#' The average effect of column j on each category and its gradients (K
-#' rows): the difference of the probabilities at 1 and at 0 for a 0/1
-#' column or a factor's level (its other levels at 0), else the average
-#' derivative.
-#' @noRd
-.mnlam1 <- function(j, d, B, wn) {
-  X <- d$X
-  K <- ncol(B) + 1L
-  p <- ncol(X)
-  v <- X[, j]
-  if (d$ds$fac[[j]] || all(v %in% c(0, 1))) {
-    X0 <- X
-    if (d$ds$fac[[j]]) X0[, d$ds$asg == d$ds$asg[[j]]] <- 0
-    X1 <- X0
-    X0[, j] <- 0
-    X1[, j] <- 1
-    P0 <- .mnlp(X0, B)$p
-    P1 <- .mnlp(X1, B)$p
-    return(list(
-      est = colSums(wn * (P1 - P0)),
-      g = t(vapply(seq_len(K), function(k) {
-        .mnlgr(X1, P1, k, wn) - .mnlgr(X0, P0, k, wn)
-      }, numeric(p * (K - 1L))))
-    ))
-  }
-  P <- .mnlp(X, B)$p
-  bj <- c(0, B[j, ])
-  dv <- matrix(bj, nrow(X), K, byrow = TRUE) - drop(P %*% bj)
-  g <- t(vapply(seq_len(K), function(k) {
-    unlist(lapply(seq_len(K - 1L), function(l) {
-      a <- wn * P[, k] * (((k == l + 1L) - P[, l + 1L]) * dv[, k] -
-                            P[, l + 1L] * dv[, l + 1L])
-      e <- colSums(X * a)
-      e[[j]] <- e[[j]] + sum(wn * P[, k] * ((k == l + 1L) - P[, l + 1L]))
-      e
-    }))
-  }, numeric(p * (K - 1L))))
-  list(est = colSums(wn * P * dv), g = g)
-}
-
 #' The table of average marginal effects.
 #' @noRd
 .mnlame <- function(d, k, v, z) {
-  wn <- d$w / sum(d$w)
   js <- seq_len(ncol(d$X))[-1L]
-  r <- lapply(js, function(j) {
-    a <- .mnlam1(j, d, k$B, wn)
-    cbind(a$est, sqrt(pmax(rowSums((a$g %*% v) * a$g), 0)))
-  })
-  r <- do.call(rbind, r)
+  r <- .Call(C_clab_r_svk, "mnlame",
+             list(x = d$X, b = k$B, wn = d$w / sum(d$w), fac = d$ds$fac,
+                  asg = d$ds$asg, v = v))
   K <- length(d$lev)
   data.frame(
     term = rep(colnames(d$X)[js], each = K), lev = rep(d$lev, length(js)),
-    est = r[, 1L], se = r[, 2L], z = r[, 1L] / r[, 2L],
-    p = 2 * stats::pnorm(-abs(r[, 1L] / r[, 2L])),
-    lo = r[, 1L] - z * r[, 2L], hi = r[, 1L] + z * r[, 2L]
+    est = r$est, se = r$se, z = r$est / r$se,
+    p = 2 * stats::pnorm(-abs(r$est / r$se)),
+    lo = r$est - z * r$se, hi = r$est + z * r$se
   )
 }
 
@@ -725,18 +609,11 @@ print.mnlogt <- function(x, ...) {
 #' at 0 and 1.
 #' @noRd
 .mnlprb <- function(xa, k, v, lev, z) {
-  P <- .mnlp(xa, k$B)$p
+  r <- .Call(C_clab_r_svk, "mnlprb", list(xa = xa, b = k$B, v = v))
   K <- length(lev)
   np <- nrow(xa)
-  se <- matrix(0, np, K)
-  for (i in seq_len(np)) {
-    for (m in seq_len(K)) {
-      g <- .mnlgr(xa[i, , drop = FALSE], P[i, , drop = FALSE], m, 1)
-      se[i, m] <- sqrt(max(sum(g * (v %*% g)), 0))
-    }
-  }
-  est <- as.vector(t(P))
-  se <- as.vector(t(se))
+  est <- as.vector(t(r$p))
+  se <- as.vector(t(r$se))
   data.frame(prof = rep(seq_len(np), each = K), lev = rep(lev, np),
              p = est, se = se, lo = pmax(0, est - z * se),
              hi = pmin(1, est + z * se))

@@ -15,6 +15,7 @@
 
 #include "crimlab.h"
 #include "gbt.h"
+#include "mnlv.h"
 #include "svk.h"
 
 namespace svk {
@@ -1165,6 +1166,132 @@ bool k_ptstaf(const Node &a, Node &out, std::string &) {
   out.add("nint", vec(ni));
   if (on) out.add("si", vec(si));
   out.add("tot", num(static_cast<double>(tot)));
+  return true;
+}
+
+// mnlogt(): the numbers of a matrix argument and its extents.
+static const std::vector<double> &mnm(const Node &a, const char *nm, std::size_t &r, std::size_t &c) {
+  const Node *x = a.at(nm);
+  r = x->dim.size() == 2 ? static_cast<std::size_t>(x->dim[0]) : x->d.size();
+  c = x->dim.size() == 2 ? static_cast<std::size_t>(x->dim[1]) : 1;
+  return x->d;
+}
+static Node mnmat(const std::vector<double> &v, std::size_t r, std::size_t c) {
+  Mat m(static_cast<int>(r), static_cast<int>(c));
+  m.v = v;
+  return mnode(m);
+}
+static std::vector<int> mnint(const std::vector<double> &v) {
+  std::vector<int> o(v.size());
+  for (std::size_t i = 0; i < v.size(); ++i) o[i] = static_cast<int>(v[i]);
+  return o;
+}
+
+// .mnlp(): the probabilities and their logs at the coefficients b (p x J).
+bool k_mnlp(const Node &a, Node &out, std::string &) {
+  std::size_t n, p, pb, J;
+  const std::vector<double> &X = mnm(a, "x", n, p), &b = mnm(a, "b", pb, J);
+  const mnv::Pr r = mnv::mprob(X, n, p, b, J);
+  out.add("p", mnmat(r.p, n, J + 1));
+  out.add("lp", mnmat(r.lp, n, J + 1));
+  return true;
+}
+
+// .mnlinf(): the information at the probabilities p (n x K).
+bool k_mnlinf(const Node &a, Node &out, std::string &) {
+  std::size_t n, p, np, K;
+  const std::vector<double> &X = mnm(a, "x", n, p), &P = mnm(a, "p", np, K);
+  out = mnmat(mnv::minf(X, n, p, P, K - 1, a.at("w")->d), p * (K - 1), p * (K - 1));
+  return true;
+}
+
+// .mnlfit(): Newton-Raphson; sep 1-based.
+bool k_mnlfit(const Node &a, Node &out, std::string &) {
+  std::size_t n, p;
+  const std::vector<double> &X = mnm(a, "x", n, p);
+  const mnv::Mf k = mnv::mfit(X, n, p, mnint(a.at("yc")->d), a.at("w")->d,
+                              static_cast<std::size_t>(a.at("k")->d[0]), static_cast<int>(a.at("maxit")->d[0]));
+  std::vector<double> sep;
+  for (std::size_t u : k.sep) sep.push_back(static_cast<double>(u + 1));
+  out.add("b", vec(k.b));
+  out.add("ll", num(k.ll));
+  out.add("iter", ival(k.iter));
+  out.add("conv", num(k.conv));
+  out.add("sep", ivec(sep));
+  out.add("sing", lgl(k.sing));
+  return true;
+}
+
+// .mnlhalf(): the step s from b, halved while it lowers the
+// log-likelihood ll.
+bool k_mnlhalf(const Node &a, Node &out, std::string &) {
+  std::size_t n, p, pb, J;
+  const std::vector<double> &X = mnm(a, "x", n, p);
+  std::vector<double> b = mnm(a, "b", pb, J);
+  double ll = a.at("ll")->d[0];
+  mnv::mhalf(X, n, p, J, mnint(a.at("yc")->d), a.at("w")->d, a.at("s")->d, b, ll);
+  out.add("B", mnmat(b, pb, J));
+  out.add("ll", num(ll));
+  return true;
+}
+
+// .mnlame(): the average effects of the columns but the first on each
+// category and their delta-method errors (column-major by column).
+bool k_mnlame(const Node &a, Node &out, std::string &) {
+  std::size_t n, p, pb, J, nv, cv;
+  const std::vector<double> &X = mnm(a, "x", n, p), &b = mnm(a, "b", pb, J), &v = mnm(a, "v", nv, cv);
+  const std::vector<double> &fd = a.at("fac")->d;
+  std::vector<char> fac(fd.size());
+  for (std::size_t m = 0; m < fd.size(); ++m) fac[m] = fd[m] != 0;
+  const std::vector<int> asg = mnint(a.at("asg")->d);
+  const std::size_t K = J + 1, q = p * J;
+  std::vector<double> est, se, e, gv(q);
+  std::vector<std::vector<double>> g;
+  for (std::size_t j = 1; j < p; ++j) {
+    mnv::mame1(j, X, n, p, fac, asg, b, J, a.at("wn")->d, e, g);
+    for (std::size_t k = 0; k < K; ++k) {
+      // rowSums((g %*% v) * g)
+      std::fill(gv.begin(), gv.end(), 0.0);
+      for (std::size_t c = 0; c < q; ++c) {
+        for (std::size_t r = 0; r < q; ++r) gv[c] += v[c * q + r] * g[k][r];
+      }
+      long double s = 0;
+      for (std::size_t c = 0; c < q; ++c) s += gv[c] * g[k][c];
+      est.push_back(e[k]);
+      se.push_back(std::sqrt(mnv::max0(static_cast<double>(s))));
+    }
+  }
+  out.add("est", vec(est));
+  out.add("se", vec(se));
+  return true;
+}
+
+// .mnlprb(): the probabilities at the profiles xa and their
+// delta-method errors (np x K each).
+bool k_mnlprb(const Node &a, Node &out, std::string &) {
+  std::size_t np, p, pb, J, nv, cv;
+  const std::vector<double> &xa = mnm(a, "xa", np, p), &b = mnm(a, "b", pb, J), &v = mnm(a, "v", nv, cv);
+  const std::size_t K = J + 1, q = p * J;
+  const mnv::Pr P = mnv::mprob(xa, np, p, b, J);
+  std::vector<double> se(np * K), xi(p), pi(K), vg(q);
+  const std::vector<double> one(1, 1.0);
+  for (std::size_t i = 0; i < np; ++i) {
+    for (std::size_t m = 0; m < p; ++m) xi[m] = xa[m * np + i];
+    for (std::size_t k = 0; k < K; ++k) pi[k] = P.p[k * np + i];
+    for (std::size_t k = 0; k < K; ++k) {
+      const std::vector<double> g = mnv::mgr(xi, 1, p, pi, J, k, one);
+      // sum(g * (v %*% g))
+      std::fill(vg.begin(), vg.end(), 0.0);
+      for (std::size_t c = 0; c < q; ++c) {
+        for (std::size_t r = 0; r < q; ++r) vg[r] += g[c] * v[c * q + r];
+      }
+      long double s = 0;
+      for (std::size_t r = 0; r < q; ++r) s += g[r] * vg[r];
+      se[k * np + i] = std::sqrt(mnv::max0(static_cast<double>(s)));
+    }
+  }
+  out.add("p", mnmat(P.p, np, K));
+  out.add("se", mnmat(se, np, K));
   return true;
 }
 
