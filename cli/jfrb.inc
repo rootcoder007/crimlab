@@ -81,35 +81,18 @@ inline double ldbinom(double k, double n, double p) {
 
 // Consignment inspection.
 
-// P(theta > thr | z of n positive); nc < 0 for a large consignment.
-inline double cnh2(double z, double n, double thr, double a, double b, double nc) {
-  if (nc < 0) return clab_pbeta(thr, a + z, b + n - z, 0);
-  double t = thr * nc;
-  if (std::fabs(t - std::nearbyint(t)) < 1e-9 * std::max(1.0, t)) t = std::nearbyint(t);
-  const double m = nc - n;
-  double num = 0, den = 0;
-  for (double y = 0; y <= m; y += 1) {
-    const double p = std::exp(lchoose(m, y) + lbeta(a + z + y, b + n - z + m - y) - lbeta(a + z, b + n - z));
-    den += p;
-    if (z + y > t) num += p;
-  }
-  return std::min(1.0, num / den);
+// .cnh2() and .cnreq() (src/frak.h), with clab's distribution functions
+inline const frak::Cnf &cnf() {
+  static const frak::Cnf f = {[](double x, double a, double b) { return clab_pbeta(x, a, b, 0); },
+                              [](double n, double k) { return lchoose(n, k); },
+                              [](double a, double b) { return lbeta(a, b); }};
+  return f;
 }
-
+inline double cnh2(double z, double n, double thr, double a, double b, double nc) {
+  return frak::cnh2(z, n, thr, a, b, nc, cnf());
+}
 inline double cnreq(double thr, double a, double b, double nc, double prob) {
-  auto f = [&](double m) { return cnh2(m, m, thr, a, b, nc) >= prob; };
-  if (f(0)) return 0;
-  const double top = nc < 0 ? 2147483647.0 : nc;
-  double hi = 1;
-  while (hi < top && !f(hi)) hi = std::min(top, 2 * hi);
-  if (!f(hi)) return NA;
-  double lo = std::floor(hi / 2);
-  while (hi - lo > 1) {
-    const double md = std::floor((lo + hi) / 2);
-    if (f(md)) hi = md;
-    else lo = md;
-  }
-  return hi;
+  return frak::cnreq(thr, a, b, nc, prob, cnf());
 }
 
 bool cnsamp(Ctx &c, Val &out) {

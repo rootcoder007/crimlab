@@ -568,4 +568,21 @@ SEXP C_clab_r_bnet(SEXP ns, SEXP tab, SEXP dims, SEXP es, SEXP hasev) {
   return r;
 }
 
+// cnsamp() after the checks of R/cnsamp.R: z, n, thr, a, b, nc (-1 for
+// NULL) and prob: c(p0, p1, nreq), the prior and posterior P(theta > thr)
+// and the required sample of frak::cnh2() and frak::cnreq(), with R's
+// pbeta(), lchoose() and lbeta().
+SEXP C_clab_r_cnsamp(SEXP z, SEXP n, SEXP thr, SEXP a, SEXP b, SEXP nc, SEXP prob) {
+  static const frak::Cnf F = {[](double x, double p, double q) { return Rf_pbeta(x, p, q, 0, 0); },
+                              [](double m, double k) { return Rf_lchoose(m, k); },
+                              [](double p, double q) { return Rf_lbeta(p, q); }};
+  const double t = Rf_asReal(thr), al = Rf_asReal(a), be = Rf_asReal(b), c = Rf_asReal(nc);
+  SEXP r = PROTECT(Rf_allocVector(REALSXP, 3));
+  REAL(r)[0] = frak::cnh2(0, 0, t, al, be, c, F);
+  REAL(r)[1] = frak::cnh2(Rf_asReal(z), Rf_asReal(n), t, al, be, c, F);
+  REAL(r)[2] = frak::cnreq(t, al, be, c, Rf_asReal(prob), F);
+  UNPROTECT(1);
+  return r;
+}
+
 }  // extern "C"

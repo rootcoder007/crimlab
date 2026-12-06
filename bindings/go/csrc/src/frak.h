@@ -3,7 +3,8 @@
 //
 // The arithmetic of forensic functions of R (alfreq() in R/alfreq.R,
 // bbxbay() in R/bbxbay.R,
-// bbxerr() in R/bbxerr.R, blfeat() in R/blfeat.R), shared by the R package (src/bfrx.cpp) and
+// bbxerr() in R/bbxerr.R, blfeat() in R/blfeat.R, cnsamp() in
+// R/cnsamp.R), shared by the R package (src/bfrx.cpp) and
 // clab_jrun() (cli/jfra.inc, cli/jfrb.inc, cli/jwp1.inc), which check the arguments in
 // R's words first. sum(),
 // prod(), mean() and colMeans() of R work in long double, and so do these.
@@ -305,6 +306,51 @@ inline std::vector<double> blsam(const std::vector<double> &s, std::size_t p) {
     sa[k] = rmean(v);
   }
   return sa;
+}
+
+// The distribution functions cnsamp() takes from its host: R's in the R
+// package, clab's in clab_jrun().
+struct Cnf {
+  double (*pbu)(double x, double a, double b);  // pbeta(x, a, b, lower.tail = FALSE)
+  double (*lch)(double n, double k);            // lchoose()
+  double (*lb)(double a, double b);             // lbeta()
+};
+
+// .cnh2() of cnsamp(): P(theta > thr | z of n positive) under a beta(a, b)
+// prior; nc < 0 for a large consignment, otherwise the consignment size.
+inline double cnh2(double z, double n, double thr, double a, double b, double nc, const Cnf &F) {
+  if (nc < 0) return F.pbu(thr, a + z, b + n - z);
+  double t = thr * nc;
+  if (std::fabs(t - std::nearbyint(t)) < 1e-9 * std::max(1.0, t)) t = std::nearbyint(t);
+  const double m = nc - n, l0 = F.lb(a + z, b + n - z);
+  long double num = 0, den = 0;
+  for (double y = 0; y <= m; y += 1) {
+    const double p = std::exp(F.lch(m, y) + F.lb(a + z + y, b + n - z + m - y) - l0);
+    den += p;
+    if (z + y > t) num += p;
+  }
+  return std::min(1.0, static_cast<double>(num) / static_cast<double>(den));
+}
+
+// .cnreq() of cnsamp(): the smallest all-negative sample that gives
+// P(theta > thr) at least prob, by doubling then bisection; NA when none.
+inline double cnreq(double thr, double a, double b, double nc, double prob, const Cnf &F) {
+  auto f = [&](double m) { return cnh2(m, m, thr, a, b, nc, F) >= prob; };
+  if (f(0)) return 0;
+  const double top = nc < 0 ? 2147483647.0 : nc;
+  double hi = 1;
+  while (hi < top && !f(hi)) hi = std::min(top, 2 * hi);
+  if (!f(hi)) return clabj::NA;
+  double lo = std::floor(hi / 2);
+  while (hi - lo > 1) {
+    const double md = std::floor((lo + hi) / 2);
+    if (f(md)) {
+      hi = md;
+    } else {
+      lo = md;
+    }
+  }
+  return hi;
 }
 
 }  // namespace frak
