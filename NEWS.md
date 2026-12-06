@@ -1,5 +1,15 @@
 # crimlab 0.1.0
 
+* `svgmap()` draws the map that `lfspec()` describes as one self-contained
+  HTML file: inline SVG, inline script, no tile request and no library. It
+  fits the points to the window, pans, zooms and shows coordinates on hover,
+  and opens on a machine with no network at all.
+* `hlmfit()` fits a random intercept by restricted or maximum
+  likelihood. Crime counts cluster in forces, in neighbourhoods and in
+  respondents, and ignoring that understates the error of a group-level
+  effect. The variance components are profiled onto one ratio, so the
+  likelihood is maximised directly; it reproduces `lme4` on the sleep
+  study to 1e-7.
 * A model kept as JSON (`lrmdl()`, `frmdl()`) and the numbers of an
   option preset read back to the last bit on every platform, Windows on
   arm64 included, where the C library and R could read a 17-digit number

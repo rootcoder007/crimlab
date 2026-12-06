@@ -42222,7 +42222,7 @@ public final class Fns {
    * Tredoux, C. G. (1996). _Evaluating the Fairness of Identification
    * Parades with Measures of Facial Similarity_. PhD thesis, Department
    * of Psychology, University of Cape Town.
-   * &lt;https://hdl.handle.net/11427/21840&gt;
+   * &lt;https://open.uct.ac.za/handle/11427/21840&gt;
    *
    * Tredoux, C. G. (1998). Statistical inference on measures of lineup
    * fairness. _Law and Human Behavior_, 22(2), 217-237.
@@ -42466,6 +42466,187 @@ public final class Fns {
    */
   public static String wdqx(String args) {
     return Crimlab.jrun("wdqx", args);
+  }
+
+  /**
+   * {@code ptwkt()} of the R package (arguments: lon lat; ? marks an optional one).
+   *
+   * Points from longitude and latitude.
+   *
+   * <pre>
+   * Description:
+   *
+   * Turns coordinate columns into WKT point geometry. Vectorised, so it
+   * goes straight into a data frame:
+   *
+   * Arguments:
+   *
+   *      lon: Longitude, numeric.
+   *
+   *      lat: Latitude, numeric, the same length as 'lon'.
+   *
+   * Details:
+   *
+   * d$geometry &lt;- ptwkt(d$longitude, d$latitude)
+   *
+   * A row with a missing coordinate gives 'NA' rather than a point at
+   * an origin that does not exist. The numbers are written in plain
+   * decimal, never in exponent form, at the shortest precision that
+   * reads back as the same number, and each coordinate is written on
+   * its own, so a latitude of 40.8 stays 40.8 beside a 40.81 rather
+   * than being padded to a common width.
+   *
+   * Value:
+   *
+   * A character vector of WKT 'POINT' strings, 'NA' where a coordinate
+   * is missing.
+   * </pre>
+   *
+   * @param args the named arguments, a JSON object
+   * @return the result as JSON
+   */
+  public static String ptwkt(String args) {
+    return Crimlab.jrun("ptwkt", args);
+  }
+
+  /**
+   * {@code svgmap()} of the R package (arguments: lon lat title? radius?; ? marks an optional one).
+   *
+   * A map as one self-contained HTML file.
+   *
+   * <pre>
+   * Description:
+   *
+   * Renders the specification from 'lfspec()' as inline SVG with inline
+   * script. The file opens offline, fits the points to the window, pans
+   * by dragging, zooms on the wheel or with the buttons, and shows each
+   * point's coordinates on hover.
+   *
+   * Arguments:
+   *
+   *    title: The page title.
+   *
+   *   radius: Radius of each point in pixels.
+   *
+   * Value:
+   *
+   * The path written, invisibly, or the HTML when 'file' is 'NULL'.
+   * </pre>
+   *
+   * @param args the named arguments, a JSON object
+   * @return the result as JSON
+   */
+  public static String svgmap(String args) {
+    return Crimlab.jrun("svgmap", args);
+  }
+
+  /**
+   * {@code hlmfit()} of the R package (arguments: y x grp reml?; ? marks an optional one).
+   *
+   * Linear mixed model with a random intercept.
+   *
+   * <pre>
+   * Description:
+   *
+   * Fits 'y ~ x + (1 | group)' by restricted maximum likelihood, or by
+   * maximum likelihood with 'REML = FALSE'. One grouping factor and a
+   * random intercept; random slopes are not implemented.
+   *
+   * Details:
+   *
+   * The variance components are profiled: for each value of the ratio
+   * 'sigma_b^2 / sigma_e^2' the fixed effects are generalised least
+   * squares and the residual variance has a closed form, so the
+   * likelihood is a function of one variable and is maximised directly.
+   *
+   * Value:
+   *
+   * A list of class 'hlmfit' with 'coefficients', 'se', 'sigma_b',
+   * 'sigma_e', 'logLik', 'n', 'ngroups' and 'REML'.
+   * </pre>
+   *
+   * @param args the named arguments, a JSON object
+   * @return the result as JSON
+   */
+  public static String hlmfit(String args) {
+    return Crimlab.jrun("hlmfit", args);
+  }
+
+  /**
+   * {@code crimesch()} of the R package (arguments: d; ? marks an optional one).
+   *
+   * Put an incident table into crimlab's internal form.
+   *
+   * <pre>
+   * Description:
+   *
+   * Takes a table of recorded offences carrying the eleven columns that
+   * open crime data tables use and returns it in the form every model
+   * in the package reads: one row per offence, the date a 'Date', the
+   * three count columns integers, the four descriptors text, the
+   * coordinates numbers, and a WKT 'POINT' from 'ptwkt()'.
+   *
+   * Arguments:
+   *
+   *        d: A data frame with the eleven columns above. Further
+   *           columns are allowed and are carried through unchanged.
+   *
+   * Details:
+   *
+   * The eleven columns are 'uid', 'year', 'month', 'day',
+   * 'date_single', 'offence_against', 'offence_group', 'offence_code',
+   * 'location_type', 'longitude' and 'latitude', in that order. They
+   * are Matt Ashby's, from the 'crimedata' package (MIT licensed);
+   * crimlab takes the names and gives him the credit, and nothing else:
+   * it neither imports nor suggests that package, and no code here
+   * calls it.
+   *
+   * A column of the eleven that is absent is an error naming it, and
+   * every absent column is named at once, before anything is converted:
+   * a table of eight, or of eleven other columns under familiar names,
+   * is refused rather than filled in with a guess. So is a column that
+   * does not hold what its name says, such as a longitude of '"north"'.
+   *
+   * The date is 'date_single' wherever that column gives one, and
+   * otherwise the date the 'year', 'month' and 'day' columns name
+   * together; a row with neither gives 'NA', not a guess at the year's
+   * first of January. Both forms are in the source because a table
+   * merged from several publishers has both: one agency records a
+   * single date, another only the three parts.
+   *
+   * Value:
+   *
+   * A data frame with one row per offence and these columns, in this
+   * order:
+   *
+   *         * 'uid', character: the source's identifier of the offence.
+   *
+   *         * 'date', 'Date': 'date_single', or the date 'year',
+   *           'month' and 'day' name, or 'NA'.
+   *
+   *         * 'year', 'month', 'day', integer.
+   *
+   *         * 'offence_against', 'offence_group', 'offence_code',
+   *           'location_type', character.
+   *
+   *         * 'longitude', 'latitude', numeric, 'NA' where the source
+   *           has none.
+   *
+   *         * 'geometry', character: WKT 'POINT' from 'ptwkt()', 'NA'
+   *           where a coordinate is missing.
+   *
+   * The columns of 'd' not named above follow these, unchanged.
+   *
+   * See Also:
+   *
+   * 'ptwkt()', which the geometry column comes from.
+   * </pre>
+   *
+   * @param args the named arguments, a JSON object
+   * @return the result as JSON
+   */
+  public static String crimesch(String args) {
+    return Crimlab.jrun("crimesch", args);
   }
 
   /**

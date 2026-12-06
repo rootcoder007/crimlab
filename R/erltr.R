@@ -106,7 +106,7 @@ erltr <- function(lam, mu, c, plen = 1, tgt = NULL, days = 2,
   nmax <- if (is.null(nmax)) {
     max(c) + ceiling(10 * sqrt(max(lam) / mu)) + 60
   } else {
-    .cknum(nmax, "nmax", fn, min = max(c), whole = TRUE)
+    .cknum(nmax, "nmax", fn, min = max(c), whole = TRUE, max = 1e7)
   }
   # m steps a period, each one RK4 step of .erlrk() (sub is 1 here)
   m <- max(1, ceiling(4 * plen * (max(lam) + max(c) * mu)))

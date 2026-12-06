@@ -13,3 +13,26 @@ OBJECTS = u_g01.o u_g02.o u_g03.o u_g04.o u_g05.o u_g06.o u_g07.o u_g08.o \
   u_k23.o u_k24.o u_k25.o u_k26.o u_k27.o u_k28.o u_k29.o u_k30.o u_k31.o \
   u_k32.o u_k33.o u_k34.o u_k35.o u_k36.o u_k37.o u_k38.o u_k39.o u_k40.o \
   u_k41.o u_k42.o u_k43.o
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# The debug information R asks for, removed where it is read last.
+#
+# R's ALL_CXXFLAGS is $(PKG_CXXFLAGS) $(CXXPICFLAGS) $(SHLIB_CXXFLAGS)
+# $(CXXFLAGS) $(CXX_DEFS), and its CXXFLAGS end in -g. Anything written to
+# PKG_CXXFLAGS therefore comes before the -g and loses: measured, the object
+# stayed 34.6 MB. This file is read before the make rules of the R build, so a
+# pattern rule here is the one make uses, and -g0 appended in that recipe is the
+# last word.
+#
+# What it saves, measured on 400-odd sources of C++: the shared object falls
+# from 75.7 MB to 8.8 MB, both sizes stripping to exactly 7,955,968 bytes, so
+# the machine code is identical and the whole difference is DWARF; and the
+# install falls from 294.71 s to 203.58 s. The objects are not shipped and the
+# package installs them for the user to run, not to debug, so nothing a user
+# sees is lost. It also stops the LTO link thrashing swap on a small machine.
+#
+# A user who wants to debug the package can install with
+#   CXXFLAGS="-g" R CMD INSTALL crimlab
+# and the last -g in the line wins again.
+%.o: %.cpp
+	$(CXX) $(ALL_CPPFLAGS) $(ALL_CXXFLAGS) -g0 -c $< -o $@

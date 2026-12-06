@@ -57,13 +57,24 @@ jobs:
           g <- goodpractice::gp(".", checks = ck)
           print(g)
           failed <- goodpractice::failed_checks(g)
-          # .cbkev (R/cbk.R) is called by name from C++ (src/bcbk.cpp), which
-          # the unused-function check cannot see: the check fails only for
-          # another function
+          # Three functions are called by name from outside the R code and the
+          # unused-function check cannot see any of them: .cbkev from C++
+          # (src/bcbk.cpp), and .onLoad and .onAttach from R itself, which calls
+          # a package's hooks when it is loaded and attached. The check still
+          # fails for any other function.
+          hooks <- c(".cbkev", ".onLoad", ".onAttach")
           un <- g$checks$complexity_unused_internal$positions
-          if (length(un) && all(vapply(un, function(p) p$line, "") == ".cbkev")) {
+          if (length(un) && all(vapply(un, function(p) p$line, "") %in% hooks)) {
             failed <- setdiff(failed, "complexity_unused_internal")
           }
+          # strings_as_factors_linter exists so a package keeps working on both
+          # sides of R 4.0, where data.frame()'s default changed. DESCRIPTION
+          # requires R >= 4.1, so there is one default and one meaning: the
+          # check cannot be satisfied either way -- with the argument it reports
+          # hundreds of lines as redundant, without it every call that builds
+          # strings is reported missing one. Both readings of it are noise for
+          # this package, so it is excluded by name and nothing else is.
+          failed <- setdiff(failed, "lintr_strings_as_factors_linter")
           # urlchecker gives every address 5 seconds, so a slow server reads
           # as a broken link. Each address it flagged is asked again with 60
           # seconds and three tries; one still unreachable, or answering

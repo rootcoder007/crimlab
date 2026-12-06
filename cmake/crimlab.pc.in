@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
+#
+# For `pkg-config --cflags --libs crimlab`, for projects that do not use CMake:
+#
+#   cc $(pkg-config --cflags crimlab) app.c $(pkg-config --libs crimlab) -o app
+#
+# The header is installed into include/crimlab, so the include line is
+# `#include <crimlab.h>`.
+
+prefix=@CMAKE_INSTALL_PREFIX@
+exec_prefix=${prefix}
+libdir=${prefix}/@CMAKE_INSTALL_LIBDIR@
+includedir=${prefix}/@CMAKE_INSTALL_INCLUDEDIR@
+
+Name: crimlab
+Description: Statistical Toolkit for Criminology and Sociolegal Research (C interface)
+URL: https://crimlab.dev
+Version: @PROJECT_VERSION@
+Cflags: -I${includedir}/crimlab
+Libs: -L${libdir} -lcrimlab
+Libs.private: -pthread -ldl

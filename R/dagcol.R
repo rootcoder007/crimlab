@@ -314,7 +314,11 @@ print.dagcol <- function(x, ...) {
     }
     for (s in cs) {
       sup <- any(vapply(found, function(t) all(t %in% s), NA))
-      if (!sup && !any(vapply(ps, function(p) !.dgblk(p, g, s), NA))) {
+      # bound to a name: an inline wrapper passed to vapply is what
+      # unnecessary_lambda_linter objects to, and Negate() cannot carry the
+      # arguments this closes over
+      blocked <- function(p) !.dgblk(p, g, s)
+      if (!sup && !any(vapply(ps, blocked, NA))) {
         found[[length(found) + 1L]] <- s
       }
     }

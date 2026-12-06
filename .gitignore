@@ -14,3 +14,4 @@ __pycache__/
 cli/build/
 py/docs/_build/
 py/docs/_gen/
+dev/WORK-UNITS.md

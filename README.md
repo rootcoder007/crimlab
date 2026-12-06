@@ -92,6 +92,8 @@ the first functions it shows.
   is moved within a year, how many alerts a record carries, and what follows
   from both (`plcvol()`, `alrtcx()`, `otpyr()`, `cntmix()`, `cxvol()` and 3
   more).
+* Mixed models: a random intercept for a continuous outcome, beside the
+  count and binary ones (`hlmfit()`, `cntmix()`, `mlvlgt()`).
 * Courts, sentencing and the life course: judge-leniency designs, sentencing
   models, the age-crime curve, cumulative risk and the justice pipeline
   (`jdgiv()`, `jmono()`, `mmshr()`, `pscred()`, `gologt()` and 21 more).
@@ -101,6 +103,9 @@ the first functions it shows.
 * Spatial geometry and centrography: distances, projections, centres,
   ellipses and the other geometry that spatial analysis of crime starts from
   (`hvdist()`, `cgstat()`, `cgmedn()`, `webpt()`, `sdell()` and 29 more).
+* Point geometry and maps: coordinates written as WKT, and the map
+  specification drawn as one self-contained HTML file that opens with no
+  network at all (`ptwkt()`, `svgmap()`, `lfspec()`).
 * Spatial crime analysis: hot spots, clusters and near repeats: hot spots,
   clustering, scan statistics, near-repeat tests and surfaces of crime
   density (`knxnr()`, `kdsurf()`, `dbscn()`, `hsper()`, `ebshr()` and 33
@@ -146,6 +151,9 @@ the first functions it shows.
   trends, change points, survival, forecasts and the other methods for
   events in time (`hwkfit()`, `hwkres()`, `hwksim()`, `trndrr()`, `stpcp()`
   and 29 more).
+* Tables from outside: the eleven columns of a crimedata table read into the
+  package's own form, with any missing column named in the error
+  (`crimesch()`, `clncolnms()`).
 * Surveys and summary statistics: survey estimates with their design, and
   the summary statistics the rest of the package is built on (`svymx()`,
   `svypci()`, `svyqual()`, `rscchi()`, `strsmp()` and 21 more).
@@ -186,9 +194,8 @@ the first functions it shows.
 
 ## Algorithms
 
-Every method is a published one, cited on its help page; none is new, and
-the package does not claim to be the first implementation of any of them in
-R. It gives one checked implementation of each: arguments are checked
+Every method here is a published one, cited on its help page. What the
+package adds is one careful implementation of each: arguments are checked
 in R and again in the compiled kernels, quantities that overflow or cancel
 in the obvious formula are computed in a stable form, and most functions
 rest on identities or bounds proved in Lean, which `proof()` names.
@@ -202,8 +209,8 @@ practice, after checking that the two give the same values;
 those packages, with the reason each candidate does or does not compute the
 same quantity, is [inst/bench/counterparts.csv](inst/bench/counterparts.csv)
 (written by `dev/cpart.R`). Where no package computes a quantity, the
-function is timed against rmorie or a base-R implementation of the formula,
-and no claim is made against the field. The
+function is timed against rmorie or a base-R implementation of the formula.
+The
 tables, with the machine, its load during each run and the spread over
 three runs, are [inst/bench/bench.md](inst/bench/bench.md) (and
 `bench.csv`) and `inst/bench/net.csv`. The lists below are written by the
@@ -253,6 +260,78 @@ Java (Maven Central): `io.github.rootcoder007:crimlab`. Debian, Ubuntu and openS
 
 The R package needs a C++17 compiler and no R package beyond those that ship
 with R.
+
+C and C++ programs link the same kernels directly — see
+[Using it from C and C++](#using-it-from-c-and-c) below.
+
+## Using it from C and C++
+
+R is one front end to the kernels, not a requirement for them. Every statistic
+is a plain C function in `src/crimlab.h` — no exceptions cross the boundary, no
+memory is allocated on your behalf, and nothing in it knows about R. The
+command-line program and the R package both call the same functions.
+
+Two ways to consume it:
+
+```bash
+# CMake
+find_package(crimlab REQUIRED)
+target_link_libraries(app PRIVATE crimlab::crimlab)
+```
+
+```sh
+# pkg-config
+cc $(pkg-config --cflags crimlab) app.c $(pkg-config --libs crimlab) -o app
+```
+
+Either needs the library built and installed once:
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j
+sudo cmake --install build            # lib, header, .pc and CMake config
+```
+
+`make -C cli install` does the same job without CMake and is what the
+distribution packages use. Both install `crimlab.h` under `include/crimlab/`,
+so the include line is `#include <crimlab.h>`.
+
+A complete program, checked against the installed library:
+
+```c
+#include <stdio.h>
+#include <crimlab.h>
+
+int main(void) {
+  double a = 0, b = 0;
+  /* odds ratio 2, overall rate 0.3, exposed share 0.4: the risks among the
+     exposed and the unexposed, written into memory the caller owns */
+  int rc = clab_orrisk(2.0, 0.3, 0.4, &a, &b);
+  if (rc != CLAB_OK) {
+    fprintf(stderr, "clab_orrisk: %s\n", clab_strerror(rc));
+    return 1;
+  }
+  printf("exposed %.6f, unexposed %.6f\n", a, b);
+  return 0;
+}
+```
+
+Three properties of the interface, all of which the header states and the test
+in `tests/` exercises:
+
+- **Return codes, not exceptions.** `CLAB_OK` and `CLAB_EARG`, `CLAB_EDOM`,
+  `CLAB_EINTR`, `CLAB_ENOMEM`; `clab_strerror(code)` gives the words. A bad
+  argument is a value you check, never a longjmp or a throw.
+- **The caller owns every array.** Inputs are pointers you pass, outputs are
+  pointers you allocate. The library allocates nothing you have to free.
+- **Interrupts are yours.** `clab_onintr(f, ev)` takes a predicate that long
+  loops poll, which is how R's Ctrl-C reaches a resampling kernel. A C or C++
+  host passes its own, or NULL to never stop.
+
+`clab_jrun(name, json)` is the other entry point: the whole command-line surface
+as one call, declared in `jrun.h` beside it, returning a JSON answer. Use it
+when you want `crimlab`'s argument handling and its presets; use the `clab_*`
+functions when you want the numbers.
 
 ## Examples
 
@@ -543,9 +622,10 @@ A build with no error and no `sorry` is the check.
 
 ## Acknowledgements
 
-crimlab rests on other people's published work. The help page of each
-function cites what it implements; some of that work shaped the package
-more than a citation shows.
+crimlab stands on the shoulders of the researchers who mapped this ground
+long before it. The methods are theirs, every help page names the source, and
+where that work shaped the package beyond what a citation can carry, it is
+named below.
 
 * The estimators of Indigenous mental wellness follow the frameworks of
   Professor Suzanne Stewart (Yellowknives Dene First Nation) and Professor

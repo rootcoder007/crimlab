@@ -878,6 +878,11 @@ inline void trout(Ctx &c, const std::vector<double> &lam, double mu, const std::
   put(out, "tgt", hast ? vnum(tgt) : Val());
 }
 
+// The largest truncation erltr() accepts: the state is nmax + 1 numbers per
+// period and per period there are `days` copies, so a larger one is an
+// allocation nobody meant to ask for.
+constexpr double kNmaxMax = 1e7;
+
 bool erltr(Ctx &c, Val &out) {
   Nv lv, cv;
   double mu, plen, tgt = NAN, days, nmax;
@@ -900,6 +905,11 @@ bool erltr(Ctx &c, Val &out) {
     CK(one(c, "nmax", 0, true, nmax, mc, false, true));
   } else {
     nmax = mc + std::ceil(10 * std::sqrt(ml / mu)) + 60;
+  }
+  // the state holds nmax + 1 numbers for each of `days` periods, and a
+  // truncation of 4e12 asks the allocator for terabytes. Fuzzing found it.
+  if (!(nmax <= kNmaxMax)) {
+    return c.fail("`nmax` must be at most %.0f, not %.0f.", kNmaxMax, nmax);
   }
   std::vector<double> pd, lq, pt, pp, pl;
   double big;

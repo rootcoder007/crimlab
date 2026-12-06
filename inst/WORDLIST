@@ -227,6 +227,7 @@ CMF
 CMFs
 CMPS
 CMVN
+CMake
 COM
 COPR
 CR
@@ -1748,6 +1749,7 @@ count's
 counterfactually
 covariate's
 cpp
+crimedata
 crimlab's
 crosscut
 crosswalk
@@ -1939,6 +1941,7 @@ locfdr
 loess
 logratio
 logsum
+longjmp
 lrprd
 lsd
 luma

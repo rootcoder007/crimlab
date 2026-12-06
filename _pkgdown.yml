@@ -224,6 +224,7 @@ reference:
       geographic profile of a series; the Gi* statistic on a grid and
       the point pattern test of two sets of counts.
     contents:
+      - ptwkt
       - hvdist
       - eqproj
       - cgstat
@@ -309,6 +310,7 @@ reference:
       palettes and session look they share, and general plots of
       distributions, concentration and series over time.
     contents:
+      - svgmap
       - plotm
       - blpal
       - plotlrnz
@@ -345,6 +347,12 @@ reference:
       - cramerv
       - smlci
       - nbreg
+  - title: Mixed models
+    desc: A random intercept by restricted maximum likelihood, with the
+      variance components profiled onto a single ratio so the likelihood is
+      maximised exactly rather than iterated towards.
+    contents:
+      - hlmfit
   - title: Police-reported crime
     desc: Severity-weighted crime indices and composite indices of standardised
       counts; Benford screens of reported figures and agencies that report
@@ -953,6 +961,7 @@ reference:
       - topcors
       - drp
       - clncolnms
+      - crimesch
       - mahaoutl
       - missruns
       - missgrid

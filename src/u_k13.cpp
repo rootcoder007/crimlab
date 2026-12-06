@@ -9,6 +9,10 @@
 #include <R_ext/Visibility.h>
 
 #include "wdq.cpp"
+#include "hlm.cpp"
+#include "svgmap.cpp"
+#include "crimesch.cpp"
+#include "ptwkt.cpp"
 #include "xpl.cpp"
 #include "xw.cpp"
 #include "apx.cpp"

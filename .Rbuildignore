@@ -16,6 +16,8 @@
 ^py$
 ^\.ruff_cache$
 ^cli$
+^CMakeLists\.txt$
+^cmake$
 ^packaging$
 ^\.copr$
 ^bindings$
@@ -30,3 +32,4 @@
 ^\.git$
 ^LICENSES$
 ^REUSE\.toml$
+^dev/WORK-UNITS\.md$
