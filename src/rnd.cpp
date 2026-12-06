@@ -1005,4 +1005,303 @@ bool k_rkpct(const Node &a, Node &out, std::string &err) {
   return true;
 }
 
+namespace rkc {
+
+// .rkpath(): the counts left above each cut c(-Inf, u) of the m distinct
+// scores (j the 1-based place of each case's score among them) with the
+// weights w (1 each when empty); can: a cut that some case sits on.
+struct Path {
+  std::vector<double> tp, fp, tn, fn;
+  std::vector<bool> can;
+};
+Path path(const std::vector<std::size_t> &j, std::size_t m, const std::vector<double> &y, const std::vector<double> &w) {
+  std::vector<double> pos(m, 0.0), neg(m, 0.0);
+  for (std::size_t i = 0; i < j.size(); ++i) {
+    const double wi = w.empty() ? 1.0 : w[i];
+    (y[i] == 1 ? pos : neg)[j[i] - 1] += wi;
+  }
+  double sp = 0, sn = 0;
+  for (std::size_t q = 0; q < m; ++q) {
+    sp += pos[q];
+    sn += neg[q];
+  }
+  Path p;
+  double cp = 0, cn = 0;
+  for (std::size_t q = 0; q <= m; ++q) {
+    if (q > 0) {
+      cp += pos[q - 1];
+      cn += neg[q - 1];
+    }
+    p.tp.push_back(sp - cp);
+    p.fp.push_back(sn - cn);
+    p.fn.push_back(sp - p.tp.back());
+    p.tn.push_back(sn - p.fp.back());
+    p.can.push_back(q == 0 || pos[q - 1] + neg[q - 1] > 0);
+  }
+  return p;
+}
+
+// .rkpick(): the cut (1-based, 0 for none) by the method md (0 cap, 1
+// ratio, 2 cost, 3 bayes) and whether the cap moved it.
+void pick(const Path &p, const std::vector<double> &u, int md, double ratio, bool hcap, double cap, double &i,
+          double &capd) {
+  const std::size_t K = p.tp.size();
+  const double n = p.tp[0] + p.fp[0];
+  std::vector<double> use(K);
+  std::vector<bool> ok(K);
+  for (std::size_t q = 0; q < K; ++q) {
+    use[q] = (p.tp[q] + p.fp[q]) / n;
+    ok[q] = p.can[q] && (!hcap || use[q] <= cap);
+  }
+  i = 0;
+  capd = 0;
+  if (md == 0) {
+    for (std::size_t q = 0; q < K; ++q) {
+      if (ok[q]) {
+        i = static_cast<double>(q + 1);
+        break;
+      }
+    }
+    return;
+  }
+  if (md == 3) {
+    std::size_t k = 1;
+    for (double v : u) k += v <= 1 / (1 + ratio);
+    if (!hcap || use[k - 1] <= cap) {
+      i = static_cast<double>(k);
+      return;
+    }
+    capd = 1;
+    for (std::size_t q = k; q < K; ++q) {
+      if (ok[q]) {
+        i = static_cast<double>(q + 1);
+        break;
+      }
+    }
+    return;
+  }
+  std::vector<double> cr(K);
+  for (std::size_t q = 0; q < K; ++q) {
+    cr[q] = md == 1 ? std::fabs(std::log(p.fp[q] / p.fn[q]) - std::log(ratio)) : p.fp[q] + ratio * p.fn[q];
+  }
+  auto last = [&](const std::vector<bool> &set) {
+    double best = 0, at = 0;
+    for (std::size_t q = 0; q < K; ++q) {
+      if (!set[q] || !std::isfinite(cr[q])) continue;
+      if (at == 0 || cr[q] <= best) {
+        best = cr[q];
+        at = static_cast<double>(q + 1);
+      }
+    }
+    return at;
+  };
+  i = last(ok);
+  capd = i != 0 && i != last(p.can) ? 1 : 0;
+}
+
+// .rkcnt(): tp, fp, tn, fn above the cut, of all cases (row 0) and of
+// each of the G groups g (1-based) when G > 1, row-major by 4.
+std::vector<double> cnt(const std::vector<double> &s, const std::vector<double> &y, const std::vector<double> &g,
+                        std::size_t G, double cut, const std::vector<double> &w) {
+  const std::size_t R = G > 1 ? G + 1 : 1;
+  std::vector<long double> c(4 * R, 0.0L);
+  for (std::size_t i = 0; i < s.size(); ++i) {
+    const bool f = s[i] > cut;
+    const std::size_t col = f ? (y[i] == 1 ? 0 : 1) : (y[i] == 0 ? 2 : 3);
+    const double wi = w.empty() ? 1.0 : w[i];
+    c[col] += wi;
+    if (G > 1) c[4 * static_cast<std::size_t>(g[i]) + col] += wi;
+  }
+  return std::vector<double>(c.begin(), c.end());
+}
+
+// .rkrule(): use, tpr, fpr, ppv, npv, fpfn, fpt and loss of one row.
+void rule(const double *c, double r, double *v) {
+  const double tp = c[0], fp = c[1], tn = c[2], fn = c[3], n = tp + fp + tn + fn;
+  v[0] = (tp + fp) / n;
+  v[1] = tp / (tp + fn);
+  v[2] = fp / (fp + tn);
+  v[3] = tp / (tp + fp);
+  v[4] = tn / (tn + fn);
+  v[5] = fp / (fp + fn);
+  v[6] = fp / (fp + tp);
+  v[7] = (fp + r * fn) / n;
+}
+
+const char *const rn[] = {"use", "tpr", "fpr", "ppv", "npv", "fpfn", "fpt", "loss"};
+
+// The rows R x 8 of rules m (column-major) as a table with the groups gl,
+// fpfn and fpt as odds.
+Node rtab(const std::vector<std::string> &gl, const std::vector<double> &m, const std::vector<double> *cn) {
+  const std::size_t R = gl.size();
+  Node t = list();
+  t.add("group", strs(gl));
+  if (cn) {
+    std::vector<double> n(R), c[4];
+    for (std::size_t q = 0; q < R; ++q) {
+      long double s = 0;
+      for (std::size_t k = 0; k < 4; ++k) {
+        c[k].push_back((*cn)[4 * q + k]);
+        s += (*cn)[4 * q + k];
+      }
+      n[q] = static_cast<double>(s);
+    }
+    t.add("n", vec(n));
+    const char *const cc[] = {"tp", "fp", "tn", "fn"};
+    for (std::size_t k = 0; k < 4; ++k) t.add(cc[k], vec(c[k]));
+  }
+  for (std::size_t k = 0; k < 8; ++k) {
+    std::vector<double> v(m.begin() + static_cast<std::ptrdiff_t>(k * R),
+                          m.begin() + static_cast<std::ptrdiff_t>((k + 1) * R));
+    if (k == 5 || k == 6) {
+      for (double &x : v) x = x / (1 - x);
+    }
+    t.add(rn[k], vec(v));
+  }
+  t.df = true;
+  return t;
+}
+
+}  // namespace rkc
+
+// cstcut(): the cut of the scores s for the outcomes y (0 or 1) in the
+// groups g (1..G, labels gl) by the method md (0 cap, 1 ratio, 2 cost,
+// 3 bayes) under the ratio r and the cap; with nboot case-resampling
+// draws from R's stream st (or the seed), percentile limits of the rules
+// and type-1 quantile limits of the cut. none: no cut can be chosen.
+bool k_cstcut(const Node &a, Node &out, std::string &err) {
+  std::vector<double> s, y, g, st;
+  double md = 0, r = 0, cap = 0, z = 0, nb = 0, seed = 0;
+  const bool hr = has(a, "r"), hc = has(a, "cap");
+  if (!getv(a, "s", s, err) || !getv(a, "y", y, err) || !getv(a, "g", g, err) || !getd(a, "md", md, err, 0, 3) ||
+      (hr && !getd(a, "r", r, err, 0, std::numeric_limits<double>::infinity())) ||
+      (hc && !getd(a, "cap", cap, err, 0, 1)) || !getd(a, "z", z, err, 0, std::numeric_limits<double>::infinity()) ||
+      !getd(a, "nboot", nb, err, 0, 1e6) || !getv(a, "st", st, err, false, true) ||
+      (st.empty() && has(a, "seed") && !getd(a, "seed", seed, err, -2147483647.0, 9007199254740991.0))) {
+    return false;
+  }
+  const Node *ngl = a.at("gl");
+  const std::size_t n = s.size();
+  if (!ngl || ngl->k != Node::STR || ngl->s.empty() || y.size() != n || g.size() != n) {
+    err = "the scores, outcomes and groups must agree in size.";
+    return false;
+  }
+  const std::size_t G = ngl->s.size(), B = static_cast<std::size_t>(nb);
+  std::vector<std::string> gl{"all"};
+  if (G > 1) gl.insert(gl.end(), ngl->s.begin(), ngl->s.end());
+  const std::size_t R = gl.size();
+  const int m = static_cast<int>(md);
+  std::vector<double> u(s);
+  std::sort(u.begin(), u.end());
+  u.erase(std::unique(u.begin(), u.end()), u.end());
+  std::vector<std::size_t> j(n);
+  for (std::size_t i = 0; i < n; ++i) {
+    j[i] = static_cast<std::size_t>(std::lower_bound(u.begin(), u.end(), s[i]) - u.begin()) + 1;
+  }
+  const double r1 = hr ? r : 1, cb = hr ? 1 / (1 + r) : kutil::nan();
+  auto val = [&](double i, double c) { return m == 3 && c == 0 ? cb : i == 1 ? -std::numeric_limits<double>::infinity() : u[static_cast<std::size_t>(i) - 2]; };
+  const std::vector<double> none;
+  const rkc::Path p = rkc::path(j, u.size(), y, none);
+  double i0 = 0, c0 = 0;
+  rkc::pick(p, u, m, r, hc, cap, i0, c0);
+  if (i0 == 0) {
+    out.add("none", lgl(true));
+    return true;
+  }
+  const double cut = val(i0, c0);
+  const std::vector<double> cn = rkc::cnt(s, y, g, G, cut, none);
+  std::vector<double> mr(R * 8), v(8);
+  for (std::size_t q = 0; q < R; ++q) {
+    rkc::rule(&cn[4 * q], r1, v.data());
+    for (std::size_t k = 0; k < 8; ++k) mr[q + R * k] = v[k];
+  }
+  // the cut moves over the scores (and -Inf): its limits are type-1
+  // quantiles (order statistics) of the replicates
+  double cl[2] = {kutil::nan(), kutil::nan()};
+  if (B > 0) {
+    rng rg = st.size() == 626 ? rng(0) : rng::big(seed);
+    if (st.size() == 626) {
+      rg.mti = static_cast<int>(st[1]);
+      for (int q = 0; q < 624; ++q) {
+        rg.mt[q] = static_cast<std::uint32_t>(static_cast<std::int32_t>(st[static_cast<std::size_t>(q) + 2]));
+      }
+    }
+    const std::size_t L = 8 * R;
+    std::vector<double> bt(L * B), cv, w(n);
+    for (std::size_t b = 0; b < B; ++b) {
+      if (kutil::stop(static_cast<double>(n))) {
+        err.clear();
+        return false;
+      }
+      std::fill(w.begin(), w.end(), 0.0);
+      for (std::size_t q = 0; q < n; ++q) w[static_cast<std::size_t>(rg.index(static_cast<double>(n)))] += 1;
+      double ib = 0, cbb = 0;
+      rkc::pick(rkc::path(j, u.size(), y, w), u, m, r, hc, cap, ib, cbb);
+      if (ib == 0) {
+        std::fill(bt.begin() + static_cast<std::ptrdiff_t>(b * L), bt.begin() + static_cast<std::ptrdiff_t>((b + 1) * L),
+                  kutil::nan());
+        continue;
+      }
+      const double cb1 = val(ib, cbb);
+      cv.push_back(cb1);
+      const std::vector<double> c1 = rkc::cnt(s, y, g, G, cb1, w);
+      for (std::size_t q = 0; q < R; ++q) {
+        rkc::rule(&c1[4 * q], r1, v.data());
+        for (std::size_t k = 0; k < 8; ++k) bt[b * L + q + R * k] = v[k];
+      }
+    }
+    const double al = pnorm(-z);
+    std::vector<double> lo(L), hi(L);
+    for (std::size_t q = 0; q < L; ++q) rkc::pct(bt.data(), L, B, q, al, lo[q], hi[q]);
+    out.add("lo", rkc::rtab(gl, lo, nullptr));
+    out.add("hi", rkc::rtab(gl, hi, nullptr));
+    if (!cv.empty()) {
+      std::sort(cv.begin(), cv.end());
+      const double fz = 4 * std::numeric_limits<double>::epsilon(), nc = static_cast<double>(cv.size());
+      const double pr[2] = {al, 1 - al};
+      for (int k = 0; k < 2; ++k) {
+        const double np = nc * pr[k], jj = std::floor(np + fz);
+        const double q = np > jj ? std::min(jj + 1, nc) : std::max(jj, 1.0);
+        cl[k] = cv[static_cast<std::size_t>(q) - 1];
+      }
+    }
+    if (st.size() == 626) {
+      st[1] = rg.mti;
+      for (int q = 0; q < 624; ++q) st[static_cast<std::size_t>(q) + 2] = static_cast<std::int32_t>(rg.mt[q]);
+      out.add("st", ivec(st));
+    }
+  }
+  out.add("cut", num(cut));
+  out.add("cutlo", num(cl[0]));
+  out.add("cuthi", num(cl[1]));
+  out.add("capped", lgl(c0 == 1));
+  out.add("bayes", num(cb));
+  out.add("tab", rkc::rtab(gl, mr, &cn));
+  // the path of all cuts
+  const std::size_t K = p.tp.size();
+  std::vector<double> cuts(K), use(K), fpfn(K), loss(K);
+  Node okn;
+  okn.k = Node::LGL;
+  for (std::size_t q = 0; q < K; ++q) {
+    cuts[q] = q == 0 ? -std::numeric_limits<double>::infinity() : u[q - 1];
+    use[q] = (p.tp[q] + p.fp[q]) / static_cast<double>(n);
+    fpfn[q] = p.fp[q] / p.fn[q];
+    loss[q] = (p.fp[q] + r1 * p.fn[q]) / static_cast<double>(n);
+    okn.d.push_back(hc ? (use[q] <= cap ? 1 : 0) : 1);
+  }
+  Node pt = list();
+  pt.add("cut", vec(cuts));
+  pt.add("tp", ivec(p.tp));
+  pt.add("fp", ivec(p.fp));
+  pt.add("tn", ivec(p.tn));
+  pt.add("fn", ivec(p.fn));
+  pt.add("use", vec(use));
+  pt.add("fpfn", vec(fpfn));
+  pt.add("loss", vec(loss));
+  pt.add("ok", okn);
+  pt.df = true;
+  out.add("path", pt);
+  return true;
+}
+
 }  // namespace svk
