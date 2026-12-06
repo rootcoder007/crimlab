@@ -1082,6 +1082,39 @@ bool k_ppdraw(const Node &a, Node &out, std::string &err) {
   return true;
 }
 
+// prepri(): the M/G/1 queue with r preemptive-resume priority classes
+// (rates lam, service rates mu, squared coefficients of variation cs2):
+// rho, sig (cumsum(), long double), l, w and wq of each class, and the
+// totals L (sum()) and W.
+bool k_prepri(const Node &a, Node &out, std::string &) {
+  const std::vector<double> &lam = a.at("lam")->d, &mu = a.at("mu")->d, &cs2 = a.at("cs2")->d;
+  const std::size_t r = lam.size();
+  std::vector<double> rho(r), sig(r), l(r), w(r), wq(r);
+  long double c = 0, c2 = 0, sl = 0, sm = 0;
+  for (std::size_t i = 0; i < r; ++i) {
+    rho[i] = lam[i] / mu[i];
+    c += rho[i];
+    sig[i] = static_cast<double>(c);
+  }
+  for (std::size_t i = 0; i < r; ++i) {
+    const double s0 = i ? sig[i - 1] : 0, es2 = (1 + cs2[i]) / (mu[i] * mu[i]);
+    c2 += lam[i] * es2;
+    l[i] = rho[i] / (1 - s0) + lam[i] * static_cast<double>(c2) / (2 * (1 - s0) * (1 - sig[i]));
+    w[i] = lam[i] > 0 ? l[i] / lam[i] : NAN;
+    wq[i] = w[i] - 1 / mu[i];
+    sl += l[i];
+    sm += lam[i];
+  }
+  out.add("rho", vec(rho));
+  out.add("sig", vec(sig));
+  out.add("l", vec(l));
+  out.add("w", vec(w));
+  out.add("wq", vec(wq));
+  out.add("L", num(static_cast<double>(sl)));
+  out.add("W", num(static_cast<double>(sl) / static_cast<double>(sm)));
+  return true;
+}
+
 }  // namespace svk
 
 #endif

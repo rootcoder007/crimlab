@@ -82,20 +82,15 @@ prepri <- function(lam, mu, cs2 = 1) {
   if (sum(lam) <= 0) .ckstop(fn, "`lam` must not be all 0")
   mu <- rep_len(.cknum(mu, "mu", fn, scalar = FALSE, positive = TRUE), r)
   cs2 <- rep_len(.cknum(cs2, "cs2", fn, scalar = FALSE, min = 0), r)
-  rho <- lam / mu
-  sig <- cumsum(rho)
+  q <- .Call(C_clab_r_svk, "prepri", list(lam = lam, mu = mu, cs2 = cs2))
+  sig <- q$sig
   if (sig[r] >= 1) {
     .ckstop(fn, "the total load `sum(lam / mu)` = %s is not below 1",
             format(sig[r], digits = 15))
   }
-  s0 <- c(0, sig[-r])
-  es2 <- (1 + cs2) / mu^2
-  l <- rho / (1 - s0) +
-    lam * cumsum(lam * es2) / (2 * (1 - s0) * (1 - sig))
-  w <- ifelse(lam > 0, l / lam, NA_real_)
   tab <- data.frame(cls = seq_len(r), lam = lam, mu = mu, cs2 = cs2,
-                    rho = rho, sig = sig, l = l, w = w, wq = w - 1 / mu)
-  structure(list(tab = tab, l = sum(l), w = sum(l) / sum(lam)),
+                    rho = q$rho, sig = sig, l = q$l, w = q$w, wq = q$wq)
+  structure(list(tab = tab, l = q$L, w = q$W),
             class = "prepri")
 }
 
