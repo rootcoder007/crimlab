@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "crimlab.h"
+#include "hwf.h"
 #include "svk.h"
 
 namespace svk {
@@ -668,6 +669,50 @@ bool k_hwex(const Node &a, Node &out, std::string &) {
 // .hwlp() for its test.
 bool k_hwlp(const Node &a, Node &out, std::string &) {
   out.add("lp", num(hwlp(a.at("x")->d, a.at("y")->d)));
+  return true;
+}
+
+// hwfc(): Holt-Winters fit and forecasts (src/hwf.h); p the parameters,
+// NaN where estimated; st the stream after set.seed(seed), for the
+// multiplicative form's simulated limits.
+bool k_hwfc(const Node &a, Node &out, std::string &) {
+  const V &y = a.at("y")->d, &pv = a.at("p")->d;
+  const int f = static_cast<int>(a.at("per")->d[0]), h = static_cast<int>(a.at("h")->d[0]);
+  const bool mult = a.at("mult")->d[0] != 0, trend = a.at("trend")->d[0] != 0;
+  const Node *sn = a.at("st");
+  double p[3] = {0.3, 0.1, 0.1};
+  bool fr[3];
+  for (int i = 0; i < 3; ++i) {
+    fr[i] = std::isnan(pv[static_cast<std::size_t>(i)]);
+    if (!fr[i]) p[i] = pv[static_cast<std::size_t>(i)];
+  }
+  rng g = sn ? rsin(sn->d) : rng(0);
+  const hwf::Fit o = hwf::run(y, f, p, fr, mult, trend, h, a.at("level")->d[0], static_cast<int>(a.at("nsim")->d[0]), g);
+  Node fc = list();
+  fc.add("h", ivec(o.hh));
+  fc.add("fit", vec(o.fit));
+  fc.add("lo", vec(o.lo));
+  fc.add("hi", vec(o.hi));
+  fc.df = true;
+  out.add("fc", fc);
+  out.add("fit", vec(o.r.fit));
+  out.add("res", vec(o.r.res));
+  out.add("a", num(o.r.a));
+  out.add("b", num(o.r.b));
+  out.add("s", vec(o.r.s));
+  out.add("par", vec({o.p[0], o.p[1], o.p[2]}));
+  out.add("sse", num(o.r.sse));
+  out.add("sigma2", num(o.s2));
+  out.add("conv", lgl(o.conv));
+  return true;
+}
+
+// .hwstart() of R/hwfc.R, for etsfit().
+bool k_hwst(const Node &a, Node &out, std::string &) {
+  const hwf::Hws st = hwf::hwstart(a.at("y")->d, static_cast<int>(a.at("f")->d[0]), a.at("mult")->d[0] != 0);
+  out.add("l", num(st.l));
+  out.add("b", num(st.b));
+  out.add("s", vec(st.s));
   return true;
 }
 

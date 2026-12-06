@@ -62,6 +62,7 @@
 #include "crimesch.h"
 #include "hlm.h"
 #include "gbt.h"
+#include "hwf.h"
 #include "lan.h"
 #include "ptwkt.h"
 #include "svgmap.h"

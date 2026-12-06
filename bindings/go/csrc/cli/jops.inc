@@ -1591,11 +1591,6 @@ bool rtpct(Ctx &c, Val &out) {
 
 // ---------------------------------------------------------------- hwfc
 
-struct Hws {
-  double l = 0, b = 0;
-  std::vector<double> s;
-};
-
 // R's mean(): the sum divided by n, then the mean of the deviations added.
 inline double rmean(const std::vector<double> &x) {
   double s = 0;
@@ -1606,174 +1601,13 @@ inline double rmean(const std::vector<double> &x) {
   return s + t / static_cast<double>(x.size());
 }
 
-// .hwstart()
-inline Hws hwstart(const std::vector<double> &y, int f, bool mult) {
-  const int l = 2 * f;
-  std::vector<double> w;
-  if (f % 2 == 0) {
-    w.push_back(0.5 / f);
-    for (int i = 0; i < f - 1; ++i) w.push_back(1.0 / f);
-    w.push_back(0.5 / f);
-  } else {
-    for (int i = 0; i < f; ++i) w.push_back(1.0 / f);
-  }
-  const int nf = static_cast<int>(w.size()), o = nf / 2;
-  std::vector<double> tr(static_cast<std::size_t>(l), NA);
-  std::vector<char> ok(static_cast<std::size_t>(l), 0);
-  for (int i = 0; i < l; ++i) {
-    bool in = true;
-    for (int j = 0; j < nf; ++j) {
-      const int k = i + o - j;
-      in = in && k >= 0 && k < l;
-    }
-    if (!in) continue;
-    double z = 0;
-    for (int j = 0; j < nf; ++j) z += w[static_cast<std::size_t>(j)] * y[static_cast<std::size_t>(i + o - j)];
-    tr[static_cast<std::size_t>(i)] = z;
-    ok[static_cast<std::size_t>(i)] = 1;
-  }
-  Hws h;
-  std::vector<double> fig(static_cast<std::size_t>(f));
-  for (int i = 0; i < f; ++i) {
-    std::vector<double> v;
-    for (int k : {i, i + f}) {
-      if (ok[static_cast<std::size_t>(k)]) {
-        const double t = tr[static_cast<std::size_t>(k)], x = y[static_cast<std::size_t>(k)];
-        v.push_back(mult ? x / t : x - t);
-      }
-    }
-    fig[static_cast<std::size_t>(i)] = rmean(v);
-  }
-  const double mf = rmean(fig);
-  for (double &v : fig) v = mult ? v / mf : v - mf;
-  std::vector<double> d, k;
-  for (int i = 0; i < l; ++i) {
-    if (ok[static_cast<std::size_t>(i)]) {
-      d.push_back(tr[static_cast<std::size_t>(i)]);
-      k.push_back(static_cast<double>(d.size()));
-    }
-  }
-  const double mk = rmean(k), md = rmean(d);
-  double sxy = 0, sxx = 0;
-  for (std::size_t i = 0; i < d.size(); ++i) {
-    sxy += (k[i] - mk) * (d[i] - md);
-    sxx += (k[i] - mk) * (k[i] - mk);
-  }
-  h.b = sxy / sxx;
-  h.l = md - h.b * mk;
-  h.s = fig;
-  return h;
-}
-
-struct Hwr {
-  std::vector<double> fit, res, s;
-  double sse = 0, a = 0, b = 0;
-};
-
-// .hwrun()
-inline Hwr hwrun(const std::vector<double> &y, int f, const double *p, const Hws &st, bool mult, bool trend) {
-  const int n = static_cast<int>(y.size());
-  const double a = p[0], bt = p[1], g = p[2];
-  double lv = st.l, b = trend ? st.b : 0;
-  std::vector<double> s(static_cast<std::size_t>(n), 0.0);
-  for (int i = 0; i < f; ++i) s[static_cast<std::size_t>(i)] = st.s[static_cast<std::size_t>(i)];
-  Hwr r;
-  for (int t = f; t < n; ++t) {
-    const double sm = s[static_cast<std::size_t>(t - f)], yt = y[static_cast<std::size_t>(t)];
-    const double xh = mult ? (lv + b) * sm : lv + b + sm;
-    r.fit.push_back(xh);
-    const double l1 = mult ? a * (yt / sm) + (1 - a) * (lv + b) : a * (yt - sm) + (1 - a) * (lv + b);
-    if (trend) b = bt * (l1 - lv) + (1 - bt) * b;
-    s[static_cast<std::size_t>(t)] = mult ? g * (yt / l1) + (1 - g) * sm : g * (yt - l1) + (1 - g) * sm;
-    lv = l1;
-  }
-  for (int t = f; t < n; ++t) {
-    const double e = y[static_cast<std::size_t>(t)] - r.fit[static_cast<std::size_t>(t - f)];
-    r.res.push_back(e);
-  }
-  for (double e : r.res) r.sse += e * e;
-  r.a = lv;
-  r.b = b;
-  r.s.assign(s.end() - f, s.end());
-  return r;
-}
-
-// R's var(): two-pass, denominator n - 1.
-inline double rvar(const std::vector<double> &x) {
-  const double m = rmean(x);
-  double s = 0;
-  for (double v : x) s += (v - m) * (v - m);
-  return s / static_cast<double>(x.size() - 1);
-}
-
-struct Nm {
-  std::vector<double> par;
-  double val = 0;
-  bool conv = true;
-};
-
-// .nmin(): Nelder-Mead as in R/hwfc.R.
-template <class F> Nm nmin(F f, std::vector<double> z0, double tol = 1e-10, int maxf = 2000) {
-  const std::size_t k = z0.size();
-  std::vector<std::vector<double>> sx(k + 1, z0);
-  for (std::size_t i = 0; i < k; ++i) sx[i + 1][i] += 1;
-  std::vector<double> fv(k + 1);
-  for (std::size_t i = 0; i <= k; ++i) fv[i] = f(sx[i]);
-  int ne = static_cast<int>(k) + 1;
-  for (;;) {
-    std::vector<std::size_t> o(k + 1);
-    for (std::size_t i = 0; i <= k; ++i) o[i] = i;
-    std::stable_sort(o.begin(), o.end(), [&](std::size_t a, std::size_t b) { return fv[a] < fv[b]; });
-    std::vector<std::vector<double>> s2(k + 1);
-    std::vector<double> f2(k + 1);
-    for (std::size_t i = 0; i <= k; ++i) {
-      s2[i] = sx[o[i]];
-      f2[i] = fv[o[i]];
-    }
-    sx = s2;
-    fv = f2;
-    if (std::fabs(fv[k] - fv[0]) <= tol * (std::fabs(fv[0]) + tol)) return {sx[0], fv[0], true};
-    if (ne >= maxf) return {sx[0], fv[0], false};
-    std::vector<double> cen(k, 0.0), xr(k), xe(k), xc(k);
-    for (std::size_t j = 0; j < k; ++j) {
-      double sm = 0;
-      for (std::size_t i = 0; i < k; ++i) sm += sx[i][j];
-      cen[j] = sm / static_cast<double>(k);
-      xr[j] = cen[j] + (cen[j] - sx[k][j]);
-    }
-    const double fr = f(xr);
-    ++ne;
-    if (fr < fv[0]) {
-      for (std::size_t j = 0; j < k; ++j) xe[j] = cen[j] + 2 * (cen[j] - sx[k][j]);
-      const double fe = f(xe);
-      ++ne;
-      if (fe < fr) {
-        sx[k] = xe;
-        fv[k] = fe;
-      } else {
-        sx[k] = xr;
-        fv[k] = fr;
-      }
-    } else if (fr < fv[k - 1]) {
-      sx[k] = xr;
-      fv[k] = fr;
-    } else {
-      for (std::size_t j = 0; j < k; ++j) xc[j] = fr < fv[k] ? cen[j] + 0.5 * (xr[j] - cen[j]) : cen[j] + 0.5 * (sx[k][j] - cen[j]);
-      const double fc = f(xc);
-      ++ne;
-      if (fc < std::min(fr, fv[k])) {
-        sx[k] = xc;
-        fv[k] = fc;
-      } else {
-        for (std::size_t i = 1; i <= k; ++i) {
-          for (std::size_t j = 0; j < k; ++j) sx[i][j] = sx[0][j] + 0.5 * (sx[i][j] - sx[0][j]);
-          fv[i] = f(sx[i]);
-        }
-        ne += static_cast<int>(k);
-      }
-    }
-  }
-}
+// hwstart(), hwrun() and nmin(): src/hwf.h, shared with the R package.
+using hwf::Hwr;
+using hwf::Hws;
+using hwf::Nm;
+using hwf::hwrun;
+using hwf::hwstart;
+using hwf::nmin;
 
 bool hwfc(Ctx &c, Val &out) {
   Nv yv, pv, hv;
@@ -1824,84 +1658,13 @@ bool hwfc(Ctx &c, Val &out) {
       if (v == 0) return ckstop(c, "`y` must have no 0 for the multiplicative form");
     }
   }
-  const Hws st = hwstart(y, f, mult);
-  if (!trend) {
-    fr[1] = false;
-    p[1] = 0;
-  }
-  bool conv = true;
-  std::vector<double> z0;
-  for (int i = 0; i < 3; ++i) {
-    if (fr[i]) z0.push_back(std::log(p[i] / (1 - p[i])));
-  }
-  if (!z0.empty()) {
-    auto obj = [&](const std::vector<double> &z) {
-      double q[3] = {p[0], p[1], p[2]};
-      std::size_t k = 0;
-      for (int i = 0; i < 3; ++i) {
-        if (fr[i]) q[i] = 1 / (1 + std::exp(-z[k++]));
-      }
-      return hwrun(y, f, q, st, mult, trend).sse;
-    };
-    const Nm o = nmin(obj, z0);
-    std::size_t k = 0;
-    for (int i = 0; i < 3; ++i) {
-      if (fr[i]) p[i] = 1 / (1 + std::exp(-o.par[k++]));
-    }
-    conv = o.conv;
-  }
-  const Hwr r = hwrun(y, f, p, st, mult, trend);
-  const double s2 = rvar(r.res), z = clab_qnorm((1 + lv) / 2);
-  std::vector<double> qlo, qhi;
-  if (mult) {
-    // .hwsim(): paths of the recursion with normal errors, path by path
-    const std::size_t ni = static_cast<std::size_t>(ns[0]), hk = static_cast<std::size_t>(h);
-    svk::rng g(seed);
-    std::vector<double> zz(ni * hk);
-    for (double &x : zz) x = g.norm();
-    std::vector<std::vector<double>> ys(hk, std::vector<double>(ni));
-    const double sg = std::sqrt(s2);
-    for (std::size_t j = 0; j < ni; ++j) {
-      double l0 = r.a, b0 = r.b;
-      std::vector<double> sv = r.s;
-      for (std::size_t k = 0; k < hk; ++k) {
-        const std::size_t i = k % static_cast<std::size_t>(f);
-        const double sm = sv[i];
-        const double yy = (l0 + b0) * sm + sg * zz[j * hk + k];
-        ys[k][j] = yy;
-        const double l1 = p[0] * (yy / sm) + (1 - p[0]) * (l0 + b0);
-        if (trend) b0 = p[1] * (l1 - l0) + (1 - p[1]) * b0;
-        sv[i] = p[2] * (yy / l1) + (1 - p[2]) * sm;
-        l0 = l1;
-      }
-    }
-    const double aq = (1 - lv) / 2;
-    for (std::size_t k = 0; k < hk; ++k) {
-      std::sort(ys[k].begin(), ys[k].end());
-      qlo.push_back(rquant(ys[k], aq, 7));
-      qhi.push_back(rquant(ys[k], 1 - aq, 7));
-    }
-  }
-  std::vector<double> hh(static_cast<std::size_t>(h)), fit(hh.size()), lo(hh.size()), hi(hh.size());
-  for (int k = 1; k <= h; ++k) {
-    const double sv = r.s[static_cast<std::size_t>((k - 1) % f)];
-    double ft = r.a + (trend ? k * r.b : 0);
-    ft = mult ? ft * sv : ft + sv;
-    double v = NA;
-    if (!mult) {
-      double sm = 0;
-      for (int j = 1; j <= k - 1; ++j) {
-        const double ps = p[0] * (1 + j * p[1]) + (j % f == 0 ? 1 : 0) * p[2] * (1 - p[0]);
-        sm += ps * ps;
-      }
-      v = s2 * (1 + (k > 1 ? sm : 0));
-    }
-    const std::size_t i = static_cast<std::size_t>(k - 1);
-    hh[i] = k;
-    fit[i] = ft;
-    lo[i] = mult ? qlo[i] : ft - z * std::sqrt(v);
-    hi[i] = mult ? qhi[i] : ft + z * std::sqrt(v);
-  }
+  svk::rng g(seed);
+  const hwf::Fit o = hwf::run(y, f, p, fr, mult, trend, h, lv, static_cast<int>(ns[0]), g);
+  const Hwr &r = o.r;
+  const double s2 = o.s2;
+  const bool conv = o.conv;
+  for (int i = 0; i < 3; ++i) p[i] = o.p[i];
+  const std::vector<double> &hh = o.hh, &fit = o.fit, &lo = o.lo, &hi = o.hi;
   Val fc;
   put(fc, "h", col(hh));
   put(fc, "fit", col(fit));

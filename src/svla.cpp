@@ -1012,6 +1012,8 @@ const Fn table[] = {
     {"howtb", "", k_howtb},
     {"hwex", "", k_hwex},
     {"hwlp", "", k_hwlp},
+    {"hwfc", "", k_hwfc},
+    {"hwst", "", k_hwst},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 
