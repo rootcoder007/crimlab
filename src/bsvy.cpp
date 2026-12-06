@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "bcol.h"
+#include "ebk.h"
 #include "estk.h"
 #include "pev.h"
 #include "pevr.h"
@@ -399,6 +400,39 @@ SEXP C_clab_r_jdcmh(SEXP jc, SEXP sc, SEXP d, SEXP nj, SEXP ns, SEXP nperm, SEXP
   SEXP r = clab::nlist(out, nm);
   UNPROTECT(1);
   return r;
+}
+
+// ebsafe()'s estimates after the checks of R/ebsafe.R (ebk::ebsafe()):
+// the site codes (from 1) of nl sites, year, after, obs, pred, k (one per
+// row) and ba; list(col, err, at, bef, lam, vlam, pi, theta, sd), col
+// the 8 or 12 columns of the table, at the site (from 1) of a refusal.
+SEXP C_clab_r_ebsafe(SEXP sc, SEXP nl, SEXP yr, SEXP af, SEXP obs, SEXP pred, SEXP k, SEXP ba) {
+  const R_xlen_t m = XLENGTH(sc);
+  std::vector<int> s(INTEGER(sc), INTEGER(sc) + m);
+  for (int &e : s) --e;
+  std::vector<char> a(static_cast<std::size_t>(m));
+  for (R_xlen_t i = 0; i < m; ++i) a[static_cast<std::size_t>(i)] = LOGICAL(af)[i] == TRUE;
+  const auto dv = [](SEXP x) { return std::vector<double>(REAL(x), REAL(x) + XLENGTH(x)); };
+  const bool b = Rf_asLogical(ba) == TRUE;
+  const ebk::Ebs r = ebk::ebsafe(s, Rf_asInteger(nl), dv(yr), a, dv(obs), dv(pred), dv(k), b);
+  const int nc = b ? 12 : 8;
+  SEXP cl = PROTECT(Rf_allocVector(VECSXP, nc));
+  for (int j = 0; j < nc; ++j) {
+    SEXP x = Rf_allocVector(REALSXP, static_cast<R_xlen_t>(r.col[j].size()));
+    SET_VECTOR_ELT(cl, j, x);
+    std::copy(r.col[j].begin(), r.col[j].end(), REAL(x));
+  }
+  static const char *const nm[] = {"col", "err", "at", "bef", "lam", "vlam", "pi", "theta", "sd"};
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, 9));
+  SET_VECTOR_ELT(out, 0, cl);
+  SET_VECTOR_ELT(out, 1, Rf_ScalarInteger(r.err));
+  SET_VECTOR_ELT(out, 2, Rf_ScalarInteger(r.at + 1));
+  SET_VECTOR_ELT(out, 3, Rf_ScalarLogical(r.bef));
+  const double d[] = {r.lam, r.v, r.pi, r.th, r.sd};
+  for (int j = 0; j < 5; ++j) SET_VECTOR_ELT(out, 4 + j, Rf_ScalarReal(d[j]));
+  SEXP res = clab::nlist(out, nm);
+  UNPROTECT(2);
+  return res;
 }
 
 }  // extern "C"

@@ -790,6 +790,7 @@ SEXP C_clab_r_dfhill(SEXP, SEXP, SEXP);
 SEXP C_clab_r_svymx(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_kalfl(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_jdcmh(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_ebsafe(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_ebalc(SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_ebdraw(SEXP, SEXP, SEXP);
 SEXP C_clab_r_splfit(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
@@ -1287,6 +1288,7 @@ static const R_CallMethodDef calls[] = {
     {"C_clab_r_svymx", fn<&C_clab_r_svymx>(), 11},
     {"C_clab_r_kalfl", fn<&C_clab_r_kalfl>(), 6},
     {"C_clab_r_jdcmh", fn<&C_clab_r_jdcmh>(), 7},
+    {"C_clab_r_ebsafe", fn<&C_clab_r_ebsafe>(), 8},
     {"C_clab_r_ebalc", fn<&C_clab_r_ebalc>(), 4},
     {"C_clab_r_ebdraw", fn<&C_clab_r_ebdraw>(), 3},
     {"C_clab_r_splfit", fn<&C_clab_r_splfit>(), 8},

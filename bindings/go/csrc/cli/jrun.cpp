@@ -67,6 +67,7 @@
 #include "sgnl.h"
 #include "csvrd.h"
 #include "dgk.h"
+#include "ebk.h"
 #include "dpnd.h"
 #include "dscd.h"
 #include "estk.h"

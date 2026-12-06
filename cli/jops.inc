@@ -2439,67 +2439,20 @@ bool ebsafe(Ctx &c, Val &out) {
   }
   const std::vector<std::string> lev = levs(s);
   const char *nm[] = {"pred", "obs", "w", "eb", "var", "last", "vlast", "excess", "pa", "xa", "lam", "vlam"};
-  std::vector<std::vector<double>> cl(12);
-  for (const std::string &u : lev) {
-    std::vector<std::size_t> b, a;
-    for (std::size_t i = 0; i < m; ++i) {
-      if (s[i] != u) continue;
-      (af[i] ? a : b).push_back(i);
-    }
-    std::vector<std::size_t> all = b;
-    all.insert(all.end(), a.begin(), a.end());
-    for (std::size_t i : all) {
-      if (k[i] != k[all[0]]) return ckstop(c, "`k` must be the same on every row of site %s", u.c_str());
-    }
-    if (b.empty() || (ba && a.empty())) return ckstop(c, "site %s needs rows %s", u.c_str(), b.empty() ? "before" : "after");
-    std::stable_sort(b.begin(), b.end(), [&](std::size_t x, std::size_t y) { return yr[x] < yr[y]; });
-    for (const auto *v : {&b, &a}) {
-      for (std::size_t i = 0; i < v->size(); ++i) {
-        for (std::size_t j = 0; j < i; ++j) {
-          if (yr[(*v)[i]] == yr[(*v)[j]]) return ckstop(c, "site %s has a year twice in one period", u.c_str());
-        }
-      }
-    }
-    const double kq = k[all[0]];
-    double p = 0, x = 0, sc = 0;
-    for (std::size_t i : b) {
-      p += pr[i];
-      x += ob[i];
-      sc += pr[i] / pr[b[0]];
-    }
-    const double w = 1 / (1 + kq * p), eb = w * p + (1 - w) * x;
-    const double cy = pr[b.back()] / pr[b[0]];
-    const double last = (w * pr[b[0]] + (1 - w) * x / sc) * cy;
-    double row[12] = {p, x, w, eb, (1 - w) * eb, last, last * (1 - w) * cy / sc, eb - p, 0, 0, 0, 0};
-    if (ba) {
-      double pa = 0, xa = 0;
-      for (std::size_t i : a) {
-        pa += pr[i];
-        xa += ob[i];
-      }
-      const double rr = pa / p;
-      row[8] = pa;
-      row[9] = xa;
-      row[10] = rr * eb;
-      row[11] = rr * eb * rr * (1 - w);
-    }
-    for (int j = 0; j < (ba ? 12 : 8); ++j) cl[static_cast<std::size_t>(j)].push_back(row[j]);
-  }
+  std::vector<int> sc(m);
+  for (std::size_t i = 0; i < m; ++i) sc[i] = static_cast<int>(std::find(lev.begin(), lev.end(), s[i]) - lev.begin());
+  const ebk::Ebs r = ebk::ebsafe(sc, static_cast<int>(lev.size()), yr, af, ob.v, pr.v, k, ba);
+  const char *u = r.at >= 0 ? lev[static_cast<std::size_t>(r.at)].c_str() : "";
+  if (r.err == 1) return ckstop(c, "`k` must be the same on every row of site %s", u);
+  if (r.err == 2) return ckstop(c, "site %s needs rows %s", u, r.bef ? "before" : "after");
+  if (r.err == 3) return ckstop(c, "site %s has a year twice in one period", u);
   Val tab;
   put(tab, "site", vstrs(lev));
-  for (int j = 0; j < (ba ? 12 : 8); ++j) put(tab, nm[j], col(cl[static_cast<std::size_t>(j)]));
+  for (int j = 0; j < (ba ? 12 : 8); ++j) put(tab, nm[j], col(r.col[j]));
   put(out, "tab", tab);
   if (ba) {
-    double lam = 0, v = 0, pi = 0;
-    for (std::size_t i = 0; i < lev.size(); ++i) {
-      lam += cl[10][i];
-      v += cl[11][i];
-      pi += cl[9][i];
-    }
-    if (pi == 0) return ckstop(c, "no collisions were observed after: no index");
-    const double q = 1 + v / (lam * lam), th = (pi / lam) / q;
-    const double o1 = pi / lam;
-    const double sd = std::sqrt(o1 * o1 * (1 / pi + v / (lam * lam))) / q;
+    if (r.err == 4) return ckstop(c, "no collisions were observed after: no index");
+    const double th = r.th, sd = r.sd, lam = r.lam, v = r.v, pi = r.pi;
     const double z = clab_qnorm(1 - (1 - lv) / 2);
     put(out, "theta", vnum(th));
     put(out, "sd", vnum(sd));

@@ -158,12 +158,34 @@ ebsafe <- function(obs, pred, k, site = NULL, year = NULL, after = NULL,
     .ckstop(fn, "`after` must be TRUE or FALSE for each row, %d", m)
   }
   lev <- sort(unique(s), method = "radix")
-  rows <- lapply(lev, function(u) {
-    .ebs1(u, s, yr, af, obs, pred, k, fn, !is.null(after))
-  })
-  tab <- do.call(rbind, rows)
+  ba <- !is.null(after)
+  e <- .Call(C_clab_r_ebsafe, match(s, lev), length(lev), as.double(yr), af,
+             as.double(obs), as.double(pred), as.double(k), ba)
+  u <- lev[e$at]
+  switch(e$err + 1L, NULL,
+         .ckstop(fn, "`k` must be the same on every row of site %s", u),
+         .ckstop(fn, "site %s needs rows %s", u,
+                 if (e$bef) "before" else "after"),
+         .ckstop(fn, "site %s has a year twice in one period", u),
+         NULL)
+  nm <- c("pred", "obs", "w", "eb", "var", "last", "vlast", "excess",
+          if (ba) c("pa", "xa", "lam", "vlam"))
+  tab <- data.frame(site = lev, stats::setNames(e$col, nm),
+                    stringsAsFactors = FALSE)
   r <- list(tab = tab)
-  .ebsafe2(after, level, fn, tab, r)
+  if (ba) {
+    if (e$err == 4L) {
+      .ckstop(fn, "no collisions were observed after: no index")
+    }
+    th <- e$theta
+    sd <- e$sd
+    z <- stats::qnorm(1 - (1 - level) / 2)
+    r <- c(r, list(theta = th, sd = sd, lo = th - z * sd, hi = th + z * sd,
+                   chg = 100 * (1 - th), lam = e$lam, vlam = e$vlam,
+                   pi = e$pi))
+  }
+  r$level <- level
+  structure(r, class = "ebsafe")
 }
 
 #' @export
@@ -176,63 +198,4 @@ print.ebsafe <- function(x, ...) {
         format(x$chg, digits = 3), "% change\n", sep = "")
   }
   invisible(x)
-}
-
-#' One site's row.
-#' @noRd
-.ebs1 <- function(u, s, yr, af, obs, pred, k, fn, ba) {
-  i <- which(s == u)
-  if (length(unique(k[i])) != 1L) {
-    .ckstop(fn, "`k` must be the same on every row of site %s", u)
-  }
-  b <- i[!af[i]]
-  a <- i[af[i]]
-  if (!length(b) || (ba && !length(a))) {
-    .ckstop(fn, "site %s needs rows %s", u,
-            if (length(b)) "after" else "before")
-  }
-  b <- b[order(yr[b])]
-  if (anyDuplicated(yr[b]) || anyDuplicated(yr[a])) {
-    .ckstop(fn, "site %s has a year twice in one period", u)
-  }
-  kk <- k[i[1L]]
-  p <- sum(pred[b])
-  x <- sum(obs[b])
-  w <- 1 / (1 + kk * p)
-  eb <- w * p + (1 - w) * x
-  cc <- pred[b] / pred[b[1L]]
-  cy <- cc[length(cc)]
-  last <- (w * pred[b[1L]] + (1 - w) * x / sum(cc)) * cy
-  d <- data.frame(site = u, pred = p, obs = x, w = w, eb = eb,
-                  var = (1 - w) * eb, last = last,
-                  vlast = last * (1 - w) * cy / sum(cc), excess = eb - p,
-                  stringsAsFactors = FALSE)
-  if (ba) {
-    pa <- sum(pred[a])
-    rr <- pa / p
-    d$pa <- pa
-    d$xa <- sum(obs[a])
-    d$lam <- rr * eb
-    d$vlam <- rr * eb * rr * (1 - w)
-  }
-  d
-}
-
-#' ebsafe() from here on, split off to keep it short.
-#' @noRd
-.ebsafe2 <- function(after, level, fn, tab, r) {
-  if (!is.null(after)) {
-    lam <- sum(tab$lam)
-    v <- sum(tab$vlam)
-    p <- sum(tab$xa)
-    if (p == 0) .ckstop(fn, "no collisions were observed after: no index")
-    q <- 1 + v / lam^2
-    th <- (p / lam) / q
-    sd <- sqrt((p / lam)^2 * (1 / p + v / lam^2)) / q
-    z <- stats::qnorm(1 - (1 - level) / 2)
-    r <- c(r, list(theta = th, sd = sd, lo = th - z * sd, hi = th + z * sd,
-                   chg = 100 * (1 - th), lam = lam, vlam = v, pi = p))
-  }
-  r$level <- level
-  structure(r, class = "ebsafe")
 }
