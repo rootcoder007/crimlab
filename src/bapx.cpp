@@ -27,6 +27,7 @@
 #include "cnfk.h"
 #include "cntmk.h"
 #include "cntrk.h"
+#include "cxk.h"
 
 namespace {
 
