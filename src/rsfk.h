@@ -114,6 +114,21 @@ double gvnl(const std::vector<double> &y, double mu, double s, double xi);
 // differences; st 4 when the maxima are constant.
 void gpfit(const std::vector<double> &y, int ty, Fit &f);
 
+// spfprd() (R/spfprd.R): the empirical Bayes estimates of the HSM from
+// the predictions np = nspf * cmf * cal, the base predictions times their
+// factors nb = nspf * cmf, the observed crashes x and the overdispersion
+// k (one, or one per site, recycled). Site level (pj false): the weights
+// w, the expected crashes e and their variances v, and chat, sum(x) over
+// sum(nb). Project level (pj true, x one number): k per site, the terms
+// a = k np^2 and b = sqrt(k np), their sums s0 and s1, the sum sp of np,
+// the weights w0 and w1, the estimates e0 and e1, and chat, x / sum(nb).
+struct Spf {
+  std::vector<double> w, e, v, k, a, b;
+  double chat = 0, s0 = 0, s1 = 0, sp = 0, w0 = 0, w1 = 0, e0 = 0, e1 = 0;
+};
+Spf spfeb(const std::vector<double> &np, const std::vector<double> &nb, const std::vector<double> &x,
+          const std::vector<double> &k, bool pj);
+
 }  // namespace rsk
 
 #endif

@@ -1006,6 +1006,8 @@ const Fn table[] = {
     {"sdout", "y tr se per start mult", k_sdout},
     // snpkin() (svla.cpp)
     {"snpk", "g king", k_snpk},
+    // spfprd() (rsfk.cpp)
+    {"spfeb", "np nb x k? pj", k_spfeb},
     // snapln() (lnn.cpp)
     {"snnear", "px py ax ay bx by ln", k_snnear},
 };

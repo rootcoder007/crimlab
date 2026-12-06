@@ -1124,3 +1124,78 @@ bool k_rsgp(const Node &a, Node &out, std::string &err) {
 }
 
 }  // namespace svk
+
+// spfprd() (R/spfprd.R): the empirical Bayes estimates of HSM Part C,
+// A.2.4 and A.2.5 (rsfk.h); shared with the command-line program
+// (cli/jrsf.inc).
+namespace rsk {
+
+Spf spfeb(const std::vector<double> &np, const std::vector<double> &nb, const std::vector<double> &x,
+          const std::vector<double> &k, bool pj) {
+  Spf o;
+  const std::size_t m = np.size(), nk = k.size();
+  double sb = 0;
+  for (std::size_t i = 0; i < m; ++i) sb += nb[i];
+  if (pj) {
+    o.k.resize(m);
+    o.a.resize(m);
+    o.b.resize(m);
+    for (std::size_t i = 0; i < m; ++i) {
+      o.k[i] = k[i % nk];
+      o.a[i] = o.k[i] * (np[i] * np[i]);
+      o.b[i] = std::sqrt(o.k[i] * np[i]);
+      o.s0 += o.a[i];
+      o.s1 += o.b[i];
+      o.sp += np[i];
+    }
+    o.w0 = 1 / (1 + o.s0 / o.sp);
+    o.w1 = 1 / (1 + o.s1 / o.sp);
+    o.e0 = o.w0 * o.sp + (1 - o.w0) * x[0];
+    o.e1 = o.w1 * o.sp + (1 - o.w1) * x[0];
+    o.chat = x[0] / sb;
+    return o;
+  }
+  double sx = 0;
+  for (double v : x) sx += v;
+  o.chat = sx / sb;
+  if (nk == 0) return o;
+  o.w.resize(m);
+  o.e.resize(m);
+  o.v.resize(m);
+  for (std::size_t i = 0; i < m; ++i) {
+    o.w[i] = 1 / (1 + k[i % nk] * np[i]);
+    o.e[i] = o.w[i] * np[i] + (1 - o.w[i]) * x[i];
+    o.v[i] = (1 - o.w[i]) * o.e[i];
+  }
+  return o;
+}
+
+}  // namespace rsk
+
+namespace svk {
+
+// np, nb, x, k (NULL: none) and pj: spfeb() as a list.
+bool k_spfeb(const Node &a, Node &out, std::string &err) {
+  std::vector<double> np, nb, x, k;
+  bool pj = false;
+  if (!getv(a, "np", np, err) || !getv(a, "nb", nb, err) || !getv(a, "x", x, err) ||
+      !getv(a, "k", k, err, false, true) || !getb(a, "pj", pj, err)) {
+    return false;
+  }
+  const rsk::Spf o = rsk::spfeb(np, nb, x, k, pj);
+  out = list();
+  out.add("chat", num(o.chat));
+  if (pj) {
+    out.add("k", vec(o.k));
+    out.add("nw0", vec(o.a));
+    out.add("nw1", vec(o.b));
+    out.add("proj", vec({o.sp, x[0], o.s0, o.s1, o.w0, o.e0, o.w1, o.e1, (o.e0 + o.e1) / 2}));
+  } else if (!k.empty()) {
+    out.add("w", vec(o.w));
+    out.add("nexp", vec(o.e));
+    out.add("var", vec(o.v));
+  }
+  return true;
+}
+
+}  // namespace svk
