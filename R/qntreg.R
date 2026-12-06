@@ -470,62 +470,17 @@ plot.qntreg <- function(x, ..., term = NULL, main = NULL, col = NULL,
   k
 }
 
-#' The bandwidth of Hall and Sheather (1988) at tau for n rows, halved
-#' until tau +- h is inside (0, 1).
-#' @noRd
-.qntbw <- function(tau, n) {
-  x0 <- stats::qnorm(tau)
-  h <- n^(-1 / 3) * stats::qnorm(0.975)^(2 / 3) *
-    (1.5 * stats::dnorm(x0)^2 / (2 * x0^2 + 1))^(1 / 3)
-  while (tau - h <= 0 || tau + h >= 1) h <- h / 2
-  h
-}
-
-#' The matrix H^-1 of the sandwich at tau: s(tau) (X'X)^-1 with the
-#' sparsity from the residuals r ("iid"), or (X'FX)^-1 with the densities
-#' from the fits at tau +- h ("nid"); NULL when it cannot be found.
-#' @noRd
-.qnthi <- function(d, tau, r, xxi, se) {
-  n <- length(r)
-  h <- .qntbw(tau, n)
-  if (se == "iid") {
-    e <- r[abs(r) >= sqrt(.Machine$double.eps)]
-    if (length(e) < 2L) return(NULL)
-    q <- stats::quantile(e, c(tau - h, tau + h), names = FALSE, type = 7)
-    return((q[[2L]] - q[[1L]]) / (2 * h) * xxi)
-  }
-  k <- .Call(C_clab_r_svk, "qntlp", list(X = d$Xs, y = d$ys,
-                                          tau = c(tau + h, tau - h),
-                                          chain = FALSE))
-  if (k$bad > 0) return(NULL)
-  dy <- drop(d$Xs %*% (k$B[, 1L] - k$B[, 2L]))
-  fi <- pmax(0, 2 * h / (dy - sqrt(.Machine$double.eps)))
-  L <- tryCatch(chol(crossprod(sqrt(fi) * d$Xs)), error = function(e) NULL)
-  if (is.null(L)) NULL else chol2inv(L)
-}
-
 #' The joint covariance of the coefficients at every tau by the "iid" or
 #' "nid" formula: block (i, j) is (min(tau_i, tau_j) - tau_i tau_j) Hi^-1
-#' X'X Hj^-1; NA where an H^-1 cannot be found, with a note.
+#' X'X Hj^-1 (the kernel qntan, src/qrfor.cpp, with the bandwidth of Hall
+#' and Sheather 1988); NA where an H^-1 cannot be found, with a note.
 #' @noRd
 .qntan <- function(d, tau, ft, se) {
-  m <- length(tau)
-  p <- ncol(d$X)
-  J <- crossprod(d$Xs)
-  xxi <- chol2inv(chol(J))
-  hi <- lapply(seq_len(m), function(i) {
-    .qnthi(d, tau[[i]], ft$R[, i], xxi, se)
-  })
-  v <- matrix(NA_real_, m * p, m * p)
-  for (i in seq_len(m)) {
-    for (j in seq_len(m)) {
-      if (is.null(hi[[i]]) || is.null(hi[[j]])) next
-      om <- min(tau[[i]], tau[[j]]) - tau[[i]] * tau[[j]]
-      v[(i - 1L) * p + seq_len(p), (j - 1L) * p + seq_len(p)] <-
-        om * hi[[i]] %*% J %*% hi[[j]]
-    }
-  }
-  bad <- vapply(hi, is.null, NA)
+  k <- .Call(C_clab_r_svk, "qntan", list(X = d$Xs, y = d$ys, R = ft$R,
+                                          tau = tau, se = se))
+  v <- k$v
+  v[is.nan(v)] <- NA_real_
+  bad <- k$bad
   list(v = v, notes = if (any(bad)) sprintf(paste0(
     "tau %s: no standard errors (the density at the quantile cannot be ",
     "estimated from these rows); try `se = \"boot\"`"

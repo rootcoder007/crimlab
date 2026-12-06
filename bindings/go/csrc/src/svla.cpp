@@ -1001,6 +1001,7 @@ const Fn table[] = {
     // qntreg() (qrfor.cpp)
     {"qntlp", "X y w? tau chain=TRUE", k_qntlp},
     {"qntbt", "X y tau g? nboot seed", k_qntbt},
+    {"qntan", "X y R tau se", k_qntan},
     // snapln() (lnn.cpp)
     {"snnear", "px py ax ay bx by ln", k_snnear},
     // qmlfit() (erlcyc.cpp)

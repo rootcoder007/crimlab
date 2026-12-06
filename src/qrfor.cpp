@@ -16,6 +16,7 @@
 #include <climits>
 #include <cmath>
 #include <cstdint>
+#include <limits>
 #include <numeric>
 #include <string>
 #include <vector>
@@ -478,6 +479,95 @@ bool k_qntlp(const Node &a, Node &out, std::string &err) {
   out.add("iter", vec(it));
   out.add("uniq", u);
   out.add("bad", num(0));
+  return true;
+}
+
+// chol2inv(r): (r'r)^-1 from the upper Cholesky factor r.
+Mat c2inv(const Mat &r) {
+  const int p = r.r;
+  Mat ri(p, p);
+  for (int j = p - 1; j >= 0; --j) {
+    ri(j, j) = 1 / r(j, j);
+    for (int i = j - 1; i >= 0; --i) {
+      double s = 0;
+      for (int k = i + 1; k <= j; ++k) s += r(i, k) * ri(k, j);
+      ri(i, j) = -s / r(i, i);
+    }
+  }
+  return mult(ri, ri);
+}
+
+// The asymptotic covariance of the fits at each tau (qntreg(), se "iid"
+// or "nid"): the bandwidth of Hall and Sheather, the sparsity from the
+// quantiles of the residuals R (iid) or the fits at tau +- h (nid), and
+// the blocks om_ij H_i J H_j; NaN blocks and bad[i] where the density
+// at tau_i cannot be estimated.
+bool k_qntan(const Node &a, Node &out, std::string &err) {
+  Mat X, R;
+  std::vector<double> y, tau;
+  std::string se;
+  if (!getm(a, "X", X, err) || !getv(a, "y", y, err) || !getm(a, "R", R, err) || !getv(a, "tau", tau, err) ||
+      !getch(a, "se", {"iid", "nid"}, se, err)) {
+    return false;
+  }
+  const int n = X.r, p = X.c, m = static_cast<int>(tau.size());
+  const double eps = std::sqrt(std::numeric_limits<double>::epsilon());
+  const Mat J = tmul(X, X);
+  Mat L;
+  chol(J, L);
+  const Mat xxi = c2inv(L);
+  std::vector<Mat> hi(static_cast<std::size_t>(m));
+  std::vector<double> bad(static_cast<std::size_t>(m), 1);
+  for (int i = 0; i < m; ++i) {
+    const double t = tau[static_cast<std::size_t>(i)], x0 = qnorm(t);
+    double h = std::pow(n, -1.0 / 3) * std::pow(qnorm(0.975), 2.0 / 3) *
+               std::pow(1.5 * std::pow(dnorm(x0), 2) / (2 * x0 * x0 + 1), 1.0 / 3);
+    while (t - h <= 0 || t + h >= 1) h = h / 2;
+    if (se == "iid") {
+      std::vector<double> e;
+      for (int k = 0; k < n; ++k) {
+        if (std::fabs(R(k, i)) >= eps) e.push_back(R(k, i));
+      }
+      if (e.size() < 2) continue;
+      const double s = (quant(e, t + h) - quant(e, t - h)) / (2 * h);
+      Mat H = xxi;
+      for (double &v : H.v) v = s * v;
+      hi[static_cast<std::size_t>(i)] = H;
+    } else {
+      const std::size_t un = static_cast<std::size_t>(n), up = static_cast<std::size_t>(p);
+      const Qlp k1 = qlp(X.v, un, up, y, t + h, std::vector<std::size_t>());
+      if (!k1.ok) continue;
+      const Qlp k2 = qlp(X.v, un, up, y, t - h, std::vector<std::size_t>());
+      if (!k2.ok) continue;
+      Mat F(n, p);
+      for (int k = 0; k < n; ++k) {
+        double dy = 0;
+        for (int j = 0; j < p; ++j) dy += X(k, j) * (k1.b[static_cast<std::size_t>(j)] - k2.b[static_cast<std::size_t>(j)]);
+        const double fi = std::fmax(0, 2 * h / (dy - eps)), r = std::sqrt(fi);
+        for (int j = 0; j < p; ++j) F(k, j) = r * X(k, j);
+      }
+      Mat C;
+      if (!chol(tmul(F, F), C)) continue;
+      hi[static_cast<std::size_t>(i)] = c2inv(C);
+    }
+    bad[static_cast<std::size_t>(i)] = 0;
+  }
+  Mat v(m * p, m * p, std::numeric_limits<double>::quiet_NaN());
+  for (int i = 0; i < m; ++i) {
+    for (int j = 0; j < m; ++j) {
+      if (bad[static_cast<std::size_t>(i)] != 0 || bad[static_cast<std::size_t>(j)] != 0) continue;
+      const double ti = tau[static_cast<std::size_t>(i)], tj = tau[static_cast<std::size_t>(j)];
+      const double om = std::fmin(ti, tj) - ti * tj;
+      const Mat b = mul(mul(hi[static_cast<std::size_t>(i)], J), hi[static_cast<std::size_t>(j)]);
+      for (int c = 0; c < p; ++c) {
+        for (int r = 0; r < p; ++r) v(i * p + r, j * p + c) = om * b(r, c);
+      }
+    }
+  }
+  Node bn = vec(bad);
+  bn.k = Node::LGL;
+  out.add("v", mnode(v));
+  out.add("bad", bn);
   return true;
 }
 
