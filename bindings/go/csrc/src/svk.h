@@ -182,6 +182,14 @@ bool ssld(const std::vector<double> &x, const std::vector<double> &m, std::vecto
 double lfq(const std::vector<double> &lo, const std::vector<double> &hi, const std::vector<double> &q,
            std::vector<double> &s, std::vector<double> &h);
 
+// svypci() (svla.cpp): the interval of each proportion est with standard
+// error se from n cases and df degrees of freedom (all of one length, NaN
+// missing) by method m (0 beta, 1 Wilson, 2 logit, 3 Wald) at level, with
+// the effective sample size ne (at most n when trunc); NaN where missing.
+void svpci(int m, bool trunc, double level, const std::vector<double> &est, const std::vector<double> &se,
+           const std::vector<double> &n, const std::vector<double> &df, std::vector<double> &lo,
+           std::vector<double> &hi, std::vector<double> &ne);
+
 // The kernel table: R name, arguments in R's order (space separated:
 // "name" required, "name?" NULL by default, "name=v" with the default v,
 // a number, TRUE, FALSE, numbers separated by commas, or a string) and
@@ -249,7 +257,7 @@ bool emfit(const Mat &Y, int D, int mi, double tol, const double *xp, const doub
   X(erlcyc) X(erlinf) X(erlrel) X(erlisa)                                                                \
   X(rszi) X(rscm) X(rsnm) X(rsnl) X(rsmx) X(rsgp) X(rstf)                                                \
   X(rsgf) X(rseb)                                                                                        \
-  X(qdes) X(qdesv) X(rndtk) X(qntlp) X(qntbt) X(sdcls) X(sdout) X(snpk) X(spfeb) X(srfk) X(ssld) X(lfq) X(snnear)
+  X(qdes) X(qdesv) X(rndtk) X(qntlp) X(qntbt) X(sdcls) X(sdout) X(snpk) X(spfeb) X(srfk) X(ssld) X(lfq) X(svpci) X(snnear)
 SVK_ALL(SVK_DECL)
 #undef SVK_DECL
 

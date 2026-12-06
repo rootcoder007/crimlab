@@ -1274,38 +1274,20 @@ bool svypci(Ctx &c, Val &out) {
   for (std::size_t q : {est.size(), se.size(), n.size(), df.size()}) {
     if (q != 1 && q != k) return ckstop(c, "the arguments must have one length, or length 1");
   }
-  const double a = 1 - level, z = clab_qnorm(1 - a / 2);
-  std::vector<double> lo(k, NA), hi(k, NA), ne(k, NA), ev(k, NA);
+  // svk::svpci() of the R package (src/svla.cpp)
+  std::vector<double> ev(k), sv(k), nv(k), dv(k), lo, hi, ne;
   for (std::size_t i = 0; i < k; ++i) {
-    const double p = adat(est, i), s = adat(se, i), nn = adat(n, i), d = adat(df, i);
-    ev[i] = std::isnan(p) ? NA : p;
-    if (std::isnan(p) || std::isnan(s) || std::isnan(nn) || std::isnan(d)) continue;
-    const double tq = clab_qt(1 - a / 2, d, 1);
-    double e = nn;
-    if (p > 0 && p < 1 && s > 0) {
-      const double r = clab_qt(1 - a / 2, nn - 1, 1) / tq;
-      e = p * (1 - p) / (s * s) * r * r;
-      if (trunc) e = std::fmin(nn, e);
-    }
-    ne[i] = e;
-    const double x = p * e;
-    if (m == 0) {
-      lo[i] = x > 0 ? clab_qbeta(a / 2, x, e - x + 1, 1) : 0;
-      hi[i] = x < e ? clab_qbeta(1 - a / 2, x + 1, e - x, 1) : 1;
-    } else if (m == 1) {
-      const double mid = p + z * z / (2 * e), half = z * std::sqrt(p * (1 - p) / e + z * z / (4 * e * e));
-      lo[i] = (mid - half) / (1 + z * z / e);
-      hi[i] = (mid + half) / (1 + z * z / e);
-    } else if (m == 2) {
-      if (p > 0 && p < 1) {
-        const double l = std::log(p / (1 - p)), h = tq * s / (p * (1 - p));
-        lo[i] = 1 / (1 + std::exp(-(l - h)));
-        hi[i] = 1 / (1 + std::exp(-(l + h)));
-      }
-    } else {
-      lo[i] = p - tq * s;
-      hi[i] = p + tq * s;
-    }
+    ev[i] = adat(est, i);
+    sv[i] = adat(se, i);
+    nv[i] = adat(n, i);
+    dv[i] = adat(df, i);
+  }
+  svk::svpci(m, trunc, level, ev, sv, nv, dv, lo, hi, ne);
+  for (std::size_t i = 0; i < k; ++i) {
+    if (std::isnan(ev[i])) ev[i] = NA;
+    if (std::isnan(lo[i])) lo[i] = NA;
+    if (std::isnan(hi[i])) hi[i] = NA;
+    if (std::isnan(ne[i])) ne[i] = NA;
   }
   Frame f;
   f.num("est", ev);

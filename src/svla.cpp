@@ -1013,6 +1013,8 @@ const Fn table[] = {
     {"ssld", "x m v", k_ssld},
     // lftab() (tsd.cpp)
     {"lfq", "lo hi q", k_lfq},
+    // svypci() (svla.cpp)
+    {"svpci", "est se n df method level trunc", k_svpci},
     // snapln() (lnn.cpp)
     {"snnear", "px py ax ay bx by ln", k_snnear},
 };
@@ -1175,6 +1177,77 @@ bool k_ssld(const Node &a, Node &out, std::string &err) {
   out = list();
   out.add("ld", num(ok ? ld : kutil::nan()));
   out.add("bad", num(ok ? 0 : 1));
+  return true;
+}
+
+}  // namespace svk
+
+// svypci() (R/svyci.R): the intervals of survey proportions (svk.h);
+// shared with the command-line program (cli/jval.inc).
+namespace svk {
+
+void svpci(int m, bool trunc, double level, const std::vector<double> &est, const std::vector<double> &se,
+           const std::vector<double> &n, const std::vector<double> &df, std::vector<double> &lo,
+           std::vector<double> &hi, std::vector<double> &ne) {
+  const std::size_t k = est.size();
+  const double a = 1 - level, z = clab_qnorm(1 - a / 2), na = kutil::nan();
+  lo.assign(k, na);
+  hi.assign(k, na);
+  ne.assign(k, na);
+  for (std::size_t i = 0; i < k; ++i) {
+    const double p = est[i], s = se[i], nn = n[i], d = df[i];
+    if (std::isnan(p) || std::isnan(s) || std::isnan(nn) || std::isnan(d)) continue;
+    const double tq = clab_qt(1 - a / 2, d, 1);
+    double e = nn;
+    if (p > 0 && p < 1 && s > 0) {
+      const double r = clab_qt(1 - a / 2, nn - 1, 1) / tq;
+      e = p * (1 - p) / (s * s) * (r * r);
+      if (trunc) e = std::fmin(nn, e);
+    }
+    ne[i] = e;
+    const double x = p * e;
+    if (m == 0) {
+      lo[i] = x > 0 ? clab_qbeta(a / 2, x, e - x + 1, 1) : 0;
+      hi[i] = x < e ? clab_qbeta(1 - a / 2, x + 1, e - x, 1) : 1;
+    } else if (m == 1) {
+      const double mid = p + z * z / (2 * e), half = z * std::sqrt(p * (1 - p) / e + z * z / (4 * (e * e)));
+      lo[i] = (mid - half) / (1 + z * z / e);
+      hi[i] = (mid + half) / (1 + z * z / e);
+    } else if (m == 2) {
+      if (p > 0 && p < 1) {
+        const double l = std::log(p / (1 - p)), h = tq * s / (p * (1 - p));
+        lo[i] = 1 / (1 + std::exp(-(l - h)));
+        hi[i] = 1 / (1 + std::exp(-(l + h)));
+      }
+    } else {
+      lo[i] = p - tq * s;
+      hi[i] = p + tq * s;
+    }
+  }
+}
+
+// est, se, n and df (of one length, NA allowed), method, level and trunc:
+// the bounds lo and hi and the effective sizes neff.
+bool k_svpci(const Node &a, Node &out, std::string &err) {
+  std::vector<double> est, se, n, df, lo, hi, ne;
+  std::string m;
+  double level = 0;
+  bool trunc = true;
+  if (!getv(a, "est", est, err, true) || !getv(a, "se", se, err, true) || !getv(a, "n", n, err, true) ||
+      !getv(a, "df", df, err, true) || !getch(a, "method", {"beta", "wilson", "logit", "wald"}, m, err) ||
+      !getd(a, "level", level, err, 0, 1) || !getb(a, "trunc", trunc, err)) {
+    return false;
+  }
+  if (se.size() != est.size() || n.size() != est.size() || df.size() != est.size()) {
+    err = "`se`, `n` and `df` must have one value per value of `est`.";
+    return false;
+  }
+  const int mi = m == "beta" ? 0 : m == "wilson" ? 1 : m == "logit" ? 2 : 3;
+  svpci(mi, trunc, level, est, se, n, df, lo, hi, ne);
+  out = list();
+  out.add("lo", vec(lo));
+  out.add("hi", vec(hi));
+  out.add("neff", vec(ne));
   return true;
 }
 
