@@ -88,10 +88,11 @@ ttcpet <- function(gap = NULL, vf = NULL, vl = NULL, dt = 0.1, thr = 1.5,
     }
     .cknum(dt, "dt", fn, positive = TRUE)
     .cknum(thr, "thr", fn, positive = TRUE)
-    tt <- ifelse(f > l, d / (f - l), Inf)
-    b <- tt <= thr
-    r <- list(ttc = tt, min = min(tt), tet = sum(b) * dt,
-              tit = sum((thr - tt)[b]) * dt, thr = thr, dt = dt)
+    # the TTC, its minimum, TET and TIT: the kernel ttcpk (src/sk4.h)
+    r <- .Call(C_clab_r_svk, "ttcpk", list(d = d, vf = f, vl = l, dt = dt,
+                                           thr = thr))
+    r$thr <- thr
+    r$dt <- dt
   }
   if (!is.null(tout) || !is.null(tin)) {
     a <- as.vector(.cknum(tout, "tout", fn, scalar = FALSE))

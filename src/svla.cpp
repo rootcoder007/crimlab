@@ -1044,6 +1044,7 @@ const Fn table[] = {
     {"trljm", "x", k_trljm},
     {"trlbng", "r a", k_trlbng},
     {"trlchi", "a", k_trlchi},
+    {"ttcpk", "d vf vl dt thr", k_ttcpk},
     // snapln() (lnn.cpp)
     {"snnear", "px py ax ay bx by ln", k_snnear},
 };
@@ -1683,3 +1684,6 @@ bool k_ssrep(const Node &a, Node &out, std::string &err) {
 
 // The kernels of sk3.h.
 #include "sk3.h"
+
+// The kernels of sk4.h.
+#include "sk4.h"
