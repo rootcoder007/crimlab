@@ -1029,6 +1029,8 @@ const Fn table[] = {
     {"evtpk", "pm tau", k_evtpk},
     {"evrkk", "y", k_evrkk},
     {"ewfk", "x p1 p2 a1 q", k_ewfk},
+    {"altzk", "m x", k_altzk},
+    {"benmk", "x cut", k_benmk},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 

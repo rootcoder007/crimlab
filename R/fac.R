@@ -111,23 +111,10 @@ altz <- function(
   a <- list(wc = wc, re = re, ebit = ebit, eq = eq, ta = ta, tl = tl)
   a[["sales"]] <- if (model != "nonmfg") sales
   a <- .facnum(a, fn)
-  ta <- a[["ta"]]
-  ta[!is.na(ta) & ta <= 0] <- NA_real_
-  tl <- a[["tl"]]
-  tl[!is.na(tl) & tl <= 0] <- NA_real_
-  w <- switch(
-    model,
-    public = c(1.2, 1.4, 3.3, 0.6, 1.0, 1.81, 2.99),
-    private = c(0.717, 0.847, 3.107, 0.420, 0.998, 1.23, 2.90),
-    c(6.56, 3.26, 6.72, 1.05, 0, 1.10, 2.60)
-  )
-  z <- w[[1L]] * a[["wc"]] / ta + w[[2L]] * a[["re"]] / ta +
-    w[[3L]] * a[["ebit"]] / ta + w[[4L]] * a[["eq"]] / tl
-  if (model != "nonmfg") {
-    z <- z + w[[5L]] * a[["sales"]] / ta
-  }
-  zone <- c("distress", "grey", "safe")[1L + (z >= w[[6L]]) + (z > w[[7L]])]
-  data.frame(z = z, zone = zone)
+  r <- .Call(C_clab_r_svk, "altzk",
+             list(m = match(model, c("public", "private", "nonmfg")) - 1,
+                  x = do.call(cbind, unname(a))))
+  data.frame(z = r$z, zone = c("distress", "grey", "safe")[r$zone + 1])
 }
 
 #' Beneish M-score of earnings manipulation
@@ -246,36 +233,14 @@ benm <- function(
   if (!is.numeric(cut) || length(cut) != 1L || is.na(cut)) {
     .ckstop(fn, "`cut` must be one number")
   }
-  s <- a[["sales"]]
-  i <- list(
-    dsri = .facyoy(a[["rec"]] / s),
-    gmi = .facyoy((s - a[["cogs"]]) / s, inv = TRUE),
-    aqi = .facyoy(1 - (a[["ca"]] + a[["ppe"]]) / a[["ta"]]),
-    sgi = .facyoy(s),
-    depi = .facyoy(a[["dep"]] / (a[["dep"]] + a[["ppe"]]), inv = TRUE),
-    sgai = .facyoy(a[["sga"]] / s),
-    tata = ((a[["ni"]] - a[["cfo"]]) / a[["ta"]])[-1L],
-    lvgi = .facyoy(a[["debt"]] / a[["ta"]])
-  )
-  i[["tata"]][!is.finite(i[["tata"]])] <- NA_real_
-  w <- c(0.920, 0.528, 0.404, 0.892, 0.115, -0.172, 4.679, -0.327)
-  m <- 0
-  for (j in seq_along(w)) {
-    m <- m + w[[j]] * i[[j]]
-  }
-  m <- -4.84 + m
-  data.frame(m = m, flag = m > cut, i)
+  r <- .Call(C_clab_r_svk, "benmk",
+             list(x = do.call(cbind, unname(a)), cut = cut))
+  i <- r[c("dsri", "gmi", "aqi", "sgi", "depi", "sgai", "tata", "lvgi")]
+  data.frame(m = r$m, flag = r$flag == 1, i)
 }
 
 # Ratio of each year to the year before (inv: of the year before to it);
 # NA where it does not exist.
-.facyoy <- function(v, inv = FALSE) {
-  n <- length(v)
-  v[!is.finite(v)] <- NA_real_
-  r <- if (inv) v[-n] / v[-1L] else v[-1L] / v[-n]
-  r[!is.finite(r)] <- NA_real_
-  r
-}
 
 # The numeric arguments of a score, recycled from length 1 to one length
 # (same: no recycling, every series has the same number of years).

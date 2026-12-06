@@ -1164,6 +1164,68 @@ bool k_ewfk(const Node &a, Node &out, std::string &err) {
   return true;
 }
 
+// The columns of the n x k matrix nm (any doubles: R checked them).
+inline std::vector<std::vector<double>> escols(const Node &a, const char *nm) {
+  const Node *x = a.at(nm);
+  const std::size_t n = x->dim.empty() ? x->d.size() : static_cast<std::size_t>(x->dim[0]);
+  const std::size_t k = n ? x->d.size() / n : 0;
+  std::vector<std::vector<double>> c(k);
+  for (std::size_t j = 0; j < k; ++j) {
+    const auto b = x->d.begin() + static_cast<std::ptrdiff_t>(j * n);
+    c[j].assign(b, b + static_cast<std::ptrdiff_t>(n));
+  }
+  return c;
+}
+
+// altz() (esak::altz()): m (0 public, 1 private, 2 nonmfg) and x, the
+// columns wc re ebit eq ta tl (sales); z and zone (0, 1, 2; NA).
+bool k_altzk(const Node &a, Node &out, std::string &err) {
+  double m = 0;
+  if (!getd(a, "m", m, err, 0, 2) || !a.at("x")) {
+    if (err.empty()) err = msg("`x` must be given.");
+    return false;
+  }
+  const std::vector<std::vector<double>> c = escols(a, "x");
+  if (c.size() < (m == 2 ? 6u : 7u)) {
+    err = msg("`x` must have %d columns.", m == 2 ? 6 : 7);
+    return false;
+  }
+  std::vector<double> z, zd;
+  std::vector<int> zone;
+  esak::altz(static_cast<int>(m), c, z, zone);
+  for (int v : zone) zd.push_back(v < 0 ? NAN : v);
+  out = list();
+  out.add("z", vec(z));
+  out.add("zone", vec(zd));
+  return true;
+}
+
+// benm() (esak::benm()): x, the eleven columns, and cut; m, flag (1, 0,
+// NA) and the eight indices.
+bool k_benmk(const Node &a, Node &out, std::string &err) {
+  double cut = 0;
+  if (!getd(a, "cut", cut, err, -HUGE_VAL, HUGE_VAL) || !a.at("x")) {
+    if (err.empty()) err = msg("`x` must be given.");
+    return false;
+  }
+  const std::vector<std::vector<double>> c = escols(a, "x");
+  if (c.size() != 11 || c[0].size() < 2) {
+    err = msg("`x` must have eleven columns and two rows.");
+    return false;
+  }
+  std::vector<std::vector<double>> ix;
+  std::vector<double> ms, fd;
+  std::vector<int> fl;
+  esak::benm(c, cut, ix, ms, fl);
+  for (int v : fl) fd.push_back(v < 0 ? NAN : v);
+  static const char *const in[8] = {"dsri", "gmi", "aqi", "sgi", "depi", "sgai", "tata", "lvgi"};
+  out = list();
+  out.add("m", vec(ms));
+  out.add("flag", vec(fd));
+  for (int j = 0; j < 8; ++j) out.add(in[j], vec(ix[static_cast<std::size_t>(j)]));
+  return true;
+}
+
 }  // namespace svk
 
 #endif

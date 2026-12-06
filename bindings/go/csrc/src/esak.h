@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
-// The arithmetic of smlci(), mnarsn(), hjkipw(), aipwx(), psmtch() and
-// nbreg() (R/esta.R), shared by the R package (the kernels of eszk.h) and
-// clab_jrun() (cli/jesta.inc), which check the arguments in R's words
+// The arithmetic of smlci() (R/esta.R), altz() and benm() (R/fac.R),
+// shared by the R package (the kernels of eszk.h) and clab_jrun()
+// (cli/jesta.inc, cli/jval.inc), which check the arguments in R's words
 // first. The operations run in the order R ran them. Header only.
 #ifndef CLAB_ESAK_H
 #define CLAB_ESAK_H
@@ -95,7 +95,74 @@ inline void smlci(int m, const std::vector<double> &x, const std::vector<double>
   }
 }
 
-//@@MORE@@
+// altz() (R/fac.R): model m (0 public, 1 private, 2 nonmfg) on the
+// columns a = wc, re, ebit, eq, ta, tl (and sales but for m 2), of one
+// length; z (NA where it is missing) and the zone (0 distress, 1 grey,
+// 2 safe, -1 where z is missing). ta and tl from 0 down count as missing.
+inline void altz(int m, const std::vector<std::vector<double>> &a, std::vector<double> &z, std::vector<int> &zone) {
+  static const double w[3][7] = {{1.2, 1.4, 3.3, 0.6, 1.0, 1.81, 2.99},
+                                 {0.717, 0.847, 3.107, 0.420, 0.998, 1.23, 2.90},
+                                 {6.56, 3.26, 6.72, 1.05, 0, 1.10, 2.60}};
+  const std::size_t k = a[0].size();
+  z.assign(k, NA);
+  zone.assign(k, -1);
+  for (std::size_t i = 0; i < k; ++i) {
+    const double ta = a[4][i] <= 0 ? NA : a[4][i], tl = a[5][i] <= 0 ? NA : a[5][i];
+    double v = w[m][0] * a[0][i] / ta + w[m][1] * a[1][i] / ta + w[m][2] * a[2][i] / ta + w[m][3] * a[3][i] / tl;
+    if (m != 2) v = v + w[m][4] * a[6][i] / ta;
+    if (std::isnan(v)) continue;
+    z[i] = v;
+    zone[i] = v > w[m][6] ? 2 : (v >= w[m][5] ? 1 : 0);
+  }
+}
+
+// .facyoy(): the ratio of each year to the year before (inv: of the year
+// before to it); NA where it does not exist.
+inline std::vector<double> facyoy(const std::vector<double> &v, bool inv) {
+  std::vector<double> r(v.size() - 1, NA);
+  for (std::size_t t = 1; t < v.size(); ++t) {
+    if (!std::isfinite(v[t]) || !std::isfinite(v[t - 1])) continue;
+    const double q = inv ? v[t - 1] / v[t] : v[t] / v[t - 1];
+    if (std::isfinite(q)) r[t - 1] = q;
+  }
+  return r;
+}
+
+// benm() (R/fac.R): the columns a = rec, sales, cogs, ca, ppe, ta, dep,
+// sga, debt, ni, cfo of n >= 2 years; the eight indices ix (dsri gmi aqi
+// sgi depi sgai tata lvgi), the M-score ms and the flag fl (-1 missing).
+inline void benm(const std::vector<std::vector<double>> &a, double cut, std::vector<std::vector<double>> &ix,
+                 std::vector<double> &ms, std::vector<int> &fl) {
+  const std::size_t n = a[0].size();
+  std::vector<std::vector<double>> s(7, std::vector<double>(n, NA));
+  std::vector<double> tata(n - 1, NA);
+  for (std::size_t t = 0; t < n; ++t) {
+    const double sl = a[1][t];
+    s[0][t] = a[0][t] / sl;
+    s[1][t] = (sl - a[2][t]) / sl;
+    s[2][t] = 1 - (a[3][t] + a[4][t]) / a[5][t];
+    s[3][t] = sl;
+    s[4][t] = a[6][t] / (a[6][t] + a[4][t]);
+    s[5][t] = a[7][t] / sl;
+    s[6][t] = a[8][t] / a[5][t];
+    const double q = (a[9][t] - a[10][t]) / a[5][t];
+    if (t > 0 && std::isfinite(q)) tata[t - 1] = q;
+  }
+  ix = {facyoy(s[0], false), facyoy(s[1], true),  facyoy(s[2], false), facyoy(s[3], false),
+        facyoy(s[4], true),  facyoy(s[5], false), tata,                facyoy(s[6], false)};
+  static const double w[8] = {0.920, 0.528, 0.404, 0.892, 0.115, -0.172, 4.679, -0.327};
+  ms.assign(n - 1, NA);
+  fl.assign(n - 1, -1);
+  for (std::size_t t = 0; t + 1 < n; ++t) {
+    double v = 0;
+    for (int j = 0; j < 8; ++j) v = v + w[j] * ix[j][t];
+    v = -4.84 + v;
+    if (std::isnan(v)) continue;
+    ms[t] = v;
+    fl[t] = v > cut;
+  }
+}
+
 }  // namespace esak
 
 #endif
