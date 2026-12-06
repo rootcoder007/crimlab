@@ -252,40 +252,42 @@ itsreg <- function(y, t = NULL, at = NULL, expo = NULL, seas = NULL, harm = 0,
   mthd <- .ckmarg("mthd", fn)
   .eblev(level, fn)
   d <- .itdat(y, t, at, expo, ctl, cexpo, mthd, fn)
-  x <- .itx(d, seas, harm, per, fn)
+  s <- .itseas(d[["t"]], d[["at"]], seas, harm, per, fn)
   n <- length(d[["t"]])
   if (!is.null(lag)) lag <- .cknum(lag, "lag", fn, min = 0, max = n - 1,
                                    whole = TRUE)
   k <- if (is.null(k)) NULL else .cknum(k, "k", fn, scalar = FALSE, min = 0)
-  f <- switch(mthd, ols = .itols(x, d, lag), pw = .itpw(x, d, fn),
-              .itpois(x, d, lag, mthd == "quasi", fn))
-  cnt <- mthd %in% c("poisson", "quasi")
-  q <- if (mthd == "poisson") {
-    stats::qnorm(1 - (1 - level) / 2)
-  } else {
-    stats::qt(1 - (1 - level) / 2, f[["df"]])
+  o <- .Call(C_clab_r_svk, "itsreg", c(
+    list(y = d[["y"]], t = d[["t"]], at = d[["at"]], ctl = d[["ctl"]],
+         off = d[["off"]]), s,
+    list(mthd = match(mthd, c("ols", "pw", "poisson", "quasi")) - 1L,
+         lag = lag, k = k, level = level)
+  ))
+  if (o[["bad"]] >= 0) {
+    .ckstop(fn, "the term `%s` is a linear combination of the others",
+            o[["nm"]][o[["bad"]] + 1L])
   }
-  pv <- function(z) {
-    if (mthd == "poisson") {
-      2 * stats::pnorm(-abs(z))
+  if (isTRUE(o[["rho1"]])) {
+    .ckstop(fn, paste("the autocorrelation of the residuals reached 1:",
+                      "\"pw\" does not fit this series"))
+  }
+  if (!o[["conv"]]) {
+    warning(fn, if (mthd == "pw") {
+      ": the Prais-Winsten iterations did not converge."
     } else {
-      2 * stats::pt(-abs(z), f[["df"]])
-    }
+      ": the Poisson fit did not converge."
+    }, call. = FALSE)
   }
-  b <- f[["b"]]
-  se <- sqrt(pmax(diag(f[["v"]]), 0))
-  st <- ifelse(se > 0, b / se, NA_real_)
-  co <- data.frame(term = colnames(x[["x"]]), est = b, se = se, stat = st,
-                   p = pv(st), lo = b - q * se, hi = b + q * se,
-                   stringsAsFactors = FALSE)
-  dimnames(f[["v"]]) <- list(co[["term"]], co[["term"]])
-  ck <- .itchk(f[["r"]][seq_len(n)])
+  co <- data.frame(term = o[["nm"]], est = o[["b"]], se = o[["se"]],
+                   stat = o[["st"]], p = o[["p"]], lo = o[["lo"]],
+                   hi = o[["hi"]], stringsAsFactors = FALSE)
+  v <- o[["v"]]
+  dimnames(v) <- list(co[["term"]], co[["term"]])
   structure(
-    list(coef = co, eff = .iteff(x, d, f, k, q, pv, cnt),
-         fit = .itfit(x, d, f, q, cnt), vcov = f[["v"]], chk = ck[["chk"]],
-         acf = ck[["acf"]], lag = f[["lag"]], rho = f[["rho"]],
-         disp = f[["disp"]], conv = f[["conv"]], n = n, df = f[["df"]],
-         at = d[["at"]], mthd = mthd, level = level),
+    list(coef = co, eff = o[["eff"]], fit = o[["fit"]], vcov = v,
+         chk = o[["chk"]], acf = o[["acf"]], lag = o[["lag"]],
+         rho = o[["rho"]], disp = o[["disp"]], conv = o[["conv"]], n = n,
+         df = o[["df"]], at = d[["at"]], mthd = mthd, level = level),
     class = "itsreg"
   )
 }
@@ -391,47 +393,13 @@ plot.itsreg <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
                             })))
 }
 
-#' The design matrix: constant, trend, a level and a slope term for each
-#' interruption, seasonal terms, and with a control series the group and
-#' its products with the first terms (the rows of the series, then those
-#' of the control). `lev` and `slp` hold the columns of the effects.
-#' @noRd
-.itx <- function(d, seas, harm, per, fn) {
-  t <- d[["t"]]
-  n <- length(t)
-  m <- length(d[["at"]])
-  sfx <- if (m > 1L) seq_len(m) else ""
-  x <- cbind(1, t)
-  for (a in d[["at"]]) x <- cbind(x, t > a, (t - a) * (t > a))
-  colnames(x) <- c("(const)", "trend",
-                   as.vector(rbind(paste0("level", sfx),
-                                   paste0("slope", sfx))))
-  s <- .itseas(t, d[["at"]], seas, harm, per, fn)
-  lev <- 1L + 2L * seq_len(m)
-  if (!is.null(d[["ctl"]])) {
-    g <- rep(c(1, 0), each = n)
-    x0 <- rbind(x, x)
-    xg <- x0 * g
-    colnames(xg) <- c("grp", paste0("grp:", colnames(x)[-1L]))
-    x <- cbind(x0, xg)
-    s <- rbind(s, s)
-    lev <- lev + ncol(x0)
-  }
-  x <- cbind(x, s)
-  qx <- qr(x)
-  if (qx[["rank"]] < ncol(x)) {
-    .ckstop(fn, "the term `%s` is a linear combination of the others",
-            colnames(x)[qx[["pivot"]][qx[["rank"]] + 1L]])
-  }
-  list(x = x, lev = lev, slp = lev + 1L, nb = 2L + 2L * m)
-}
-
-#' The seasonal columns: indicators of the labels of `seas` but the
-#' first, and `harm` pairs of sines and cosines of period `per`.
+#' The seasons and harmonics, checked: the 0-based codes and the labels of
+#' `seas` (with a warning where an interruption changes the seasons seen),
+#' and the number `harm` of sine and cosine pairs of period `per`.
 #' @noRd
 .itseas <- function(t, at, seas, harm, per, fn) {
   n <- length(t)
-  s <- matrix(0, n, 0L)
+  o <- list(harm = 0, per = 1)
   if (!is.null(seas)) {
     l <- .eblab(seas, "seas", fn, n)
     for (a in at) {
@@ -440,225 +408,21 @@ plot.itsreg <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
                 " differ.", call. = FALSE)
       }
     }
-    z <- outer(l[["code"]], seq_along(l[["lev"]])[-1L], `==`) + 0
-    colnames(z) <- paste0("seas:", l[["lev"]][-1L])
-    s <- cbind(s, z)
+    o[["code"]] <- as.integer(l[["code"]]) - 1L
+    o[["lev"]] <- as.character(l[["lev"]])
   }
   harm <- .cknum(harm, "harm", fn, min = 0, max = 50, whole = TRUE)
   if (harm > 0) {
     if (is.null(per)) .ckstop(fn, "`harm` needs the cycle length `per`")
-    per <- .cknum(per, "per", fn, positive = TRUE)
-    for (h in seq_len(harm)) {
-      z <- cbind(sin(2 * pi * h * t / per), cos(2 * pi * h * t / per))
-      colnames(z) <- paste0(c("sin", "cos"), h)
-      s <- cbind(s, z)
-    }
+    o[["per"]] <- .cknum(per, "per", fn, positive = TRUE)
   }
-  s
+  o[["harm"]] <- harm
+  o
 }
 
-#' Least squares of z on the rows x scaled by sw (the root weights): the
-#' coefficients, Q of the QR decomposition and the inverse of R.
-#' @noRd
-.itls <- function(x, z, sw = 1) {
-  qx <- qr(x * sw)
-  q <- qr.Q(qx)
-  ri <- backsolve(qr.R(qx), diag(ncol(x)))
-  list(b = as.vector(ri %*% crossprod(q, z * sw)), q = q, ri = ri)
-}
-
-#' The automatic lag of Newey and West (1994) for the Bartlett kernel,
-#' from the summed scores h of the periods.
+#' The automatic lag of the Newey-West variance, for its test: the
+#' computation is in src/its.h.
 #' @noRd
 .itlag <- function(h) {
-  n <- length(h)
-  q <- floor(4 * (n / 100)^(2 / 9))
-  sg <- vapply(0:q, function(j) sum(h[seq_len(n - j)] * h[(j + 1):n]) / n, 0)
-  j <- seq_len(q)
-  s0 <- sg[1L] + 2 * sum(sg[-1L])
-  s1 <- 2 * sum(j * sg[-1L])
-  l <- floor(1.1447 * ((s1 / s0)^2)^(1 / 3) * n^(1 / 3))
-  if (is.finite(l)) min(l, n - 1) else 0
-}
-
-#' The Newey-West variance from the fit f (Q, inverse R) and the scaled
-#' residuals e (one per row): the scores Q e, added over the two series
-#' of a period when there is a control, Bartlett weights to `lag`.
-#' @noRd
-.itnw <- function(f, x, e, u, lag, n) {
-  s <- f[["q"]] * e
-  hx <- rowSums(x[, colnames(x) != "(const)", drop = FALSE]) * u
-  if (nrow(x) > n) {
-    s <- s[seq_len(n), , drop = FALSE] + s[n + seq_len(n), , drop = FALSE]
-    hx <- hx[seq_len(n)] + hx[n + seq_len(n)]
-  }
-  if (is.null(lag)) lag <- .itlag(hx)
-  m <- crossprod(s)
-  for (l in seq_len(lag)) {
-    g <- crossprod(s[(l + 1):n, , drop = FALSE],
-                   s[seq_len(n - l), , drop = FALSE])
-    m <- m + (1 - l / (lag + 1)) * (g + t(g))
-  }
-  k <- ncol(x)
-  v <- f[["ri"]] %*% m %*% t(f[["ri"]]) * (nrow(x) / (nrow(x) - k))
-  list(v = v, lag = lag)
-}
-
-#' Least squares with the Newey-West variance.
-#' @noRd
-.itols <- function(x, d, lag) {
-  xx <- x[["x"]]
-  yy <- c(d[["y"]], d[["ctl"]])
-  f <- .itls(xx, yy)
-  r <- yy - as.vector(xx %*% f[["b"]])
-  # an exact fit leaves rounding error only: no variance to estimate
-  if (sum(r^2) <= 1e-20 * sum(yy^2)) r[] <- 0
-  w <- .itnw(f, xx, r, r, lag, length(d[["t"]]))
-  df <- nrow(xx) - ncol(xx)
-  list(b = f[["b"]], v = w[["v"]], r = r, lag = w[["lag"]], rho = NA_real_,
-       disp = sum(r^2) / df, conv = TRUE, df = df)
-}
-
-#' Prais-Winsten regression, iterated.
-#' @noRd
-.itpw <- function(x, d, fn) {
-  xx <- x[["x"]]
-  y <- d[["y"]]
-  n <- length(y)
-  b <- .itls(xx, y)[["b"]]
-  rho <- 0
-  conv <- FALSE
-  for (it in 1:200) {
-    u <- y - as.vector(xx %*% b)
-    # an exact fit (as in .itols()): rounding residuals have no
-    # autocorrelation to estimate
-    if (sum(u^2) <= 1e-20 * sum(y^2)) u[] <- 0
-    den <- sum(u[-n]^2)
-    new <- if (den > 0) sum(u[-1L] * u[-n]) / den else 0
-    if (abs(new) >= 1) {
-      .ckstop(fn, paste("the autocorrelation of the residuals reached 1:",
-                        "\"pw\" does not fit this series"))
-    }
-    conv <- abs(new - rho) < 1e-10
-    rho <- new
-    c1 <- sqrt(1 - rho * rho)
-    xs <- rbind(c1 * xx[1L, ], xx[-1L, , drop = FALSE] -
-                  rho * xx[-n, , drop = FALSE])
-    ys <- c(c1 * y[1L], y[-1L] - rho * y[-n])
-    f <- .itls(xs, ys)
-    b <- f[["b"]]
-    if (conv) break
-  }
-  if (!conv) {
-    warning(fn, ": the Prais-Winsten iterations did not converge.",
-            call. = FALSE)
-  }
-  r <- ys - as.vector(xs %*% b)
-  df <- n - ncol(xx)
-  s2 <- sum(r^2) / df
-  list(b = b, v = s2 * tcrossprod(f[["ri"]]), r = r, lag = NA_real_,
-       rho = rho, disp = s2, conv = conv, df = df)
-}
-
-#' The log-linear Poisson model by iteratively reweighted least squares,
-#' with the Newey-West or the quasi-Poisson variance.
-#' @noRd
-.itpois <- function(x, d, lag, quasi, fn) {
-  xx <- x[["x"]]
-  y <- c(d[["y"]], d[["ctl"]])
-  off <- d[["off"]]
-  mu <- y + 0.1
-  dev <- Inf
-  conv <- FALSE
-  for (it in 1:100) {
-    eta <- log(mu)
-    f <- .itls(xx, eta - off + (y - mu) / mu, sqrt(mu))
-    mu <- exp(off + as.vector(xx %*% f[["b"]]))
-    new <- 2 * sum(ifelse(y > 0, y * log(y / mu), 0) - (y - mu))
-    # or a change below the rounding of a deviance summed from counts as
-    # large as y: near 0 the relative rule cannot be met
-    conv <- abs(new - dev) / (abs(new) + 0.1) < 1e-10 ||
-      abs(new - dev) <= 8 * .Machine$double.eps * sum(y)
-    dev <- new
-    if (conv) break
-  }
-  if (!conv) {
-    warning(fn, ": the Poisson fit did not converge.", call. = FALSE)
-  }
-  f <- .itls(xx, 0 * y, sqrt(mu))
-  f[["b"]] <- NULL
-  b <- as.vector(f[["ri"]] %*% crossprod(f[["q"]], sqrt(mu) *
-                                           (log(mu) - off)))
-  pr <- (y - mu) / sqrt(mu)
-  df <- nrow(xx) - ncol(xx)
-  phi <- sum(pr^2) / df
-  if (quasi) {
-    return(list(b = b, v = phi * tcrossprod(f[["ri"]]), r = pr,
-                lag = NA_real_, rho = NA_real_, disp = phi, conv = conv,
-                df = df))
-  }
-  w <- .itnw(f, xx, pr, y - mu, lag, length(d[["t"]]))
-  list(b = b, v = w[["v"]], r = pr, lag = w[["lag"]], rho = NA_real_,
-       disp = phi, conv = conv, df = df)
-}
-
-#' The effect of each interruption at the horizons k: the level change
-#' plus k times the slope change (a rate ratio for counts).
-#' @noRd
-.iteff <- function(x, d, f, k, q, pv, cnt) {
-  tn <- d[["t"]][length(d[["t"]])]
-  r <- lapply(seq_along(d[["at"]]), function(j) {
-    kk <- if (is.null(k)) unique(c(1, tn - d[["at"]][j])) else k
-    il <- x[["lev"]][j]
-    is <- x[["slp"]][j]
-    v <- f[["v"]]
-    est <- f[["b"]][il] + kk * f[["b"]][is]
-    se <- sqrt(pmax(v[il, il] + 2 * kk * v[il, is] + kk^2 * v[is, is], 0))
-    data.frame(at = d[["at"]][j], k = kk, est = est, se = se,
-               lo = est - q * se, hi = est + q * se,
-               p = pv(ifelse(se > 0, est / se, NA_real_)))
-  })
-  r <- do.call(rbind, r)
-  if (cnt) r[c("est", "lo", "hi")] <- lapply(r[c("est", "lo", "hi")], exp)
-  r
-}
-
-#' The fitted series and its counterfactual, with intervals.
-#' @noRd
-.itfit <- function(x, d, f, q, cnt) {
-  n <- length(d[["t"]])
-  xx <- x[["x"]][seq_len(n), , drop = FALSE]
-  x0 <- xx
-  # without the interruptions: the series' own terms with a control
-  x0[, c(x[["lev"]], x[["slp"]])] <- 0
-  one <- function(m) {
-    e <- as.vector(m %*% f[["b"]])
-    se <- sqrt(pmax(rowSums((m %*% f[["v"]]) * m), 0))
-    r <- cbind(e, e - q * se, e + q * se)
-    if (cnt) exp(r + d[["off"]][seq_len(n)]) else r
-  }
-  a <- one(xx)
-  b <- one(x0)
-  data.frame(t = d[["t"]], y = d[["y"]], fit = a[, 1L], lo = a[, 2L],
-             hi = a[, 3L], cf = b[, 1L], cflo = b[, 2L], cfhi = b[, 3L])
-}
-
-#' Durbin-Watson, the autocorrelations and Ljung-Box of the residuals.
-#' @noRd
-.itchk <- function(r) {
-  n <- length(r)
-  h <- max(1, min(10, n %/% 5))
-  ss <- sum(r^2)
-  if (ss <= 0) {
-    return(list(chk = c(dw = NA_real_, lb = NA_real_, df = h, p = NA_real_),
-                acf = rep(NA_real_, h)))
-  }
-  e <- r - mean(r)
-  ac <- vapply(seq_len(h), function(l) {
-    sum(e[(l + 1):n] * e[seq_len(n - l)]) / sum(e^2)
-  }, 0)
-  lb <- n * (n + 2) * sum(ac^2 / (n - seq_len(h)))
-  list(chk = c(dw = sum(diff(r)^2) / ss, lb = lb, df = h,
-               p = stats::pchisq(lb, h, lower.tail = FALSE)),
-       acf = ac)
+  .Call(C_clab_r_svk, "itlag", list(h = as.numeric(h)))[["l"]]
 }

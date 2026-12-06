@@ -15,6 +15,7 @@
 
 #include "crimlab.h"
 #include "hwf.h"
+#include "its.h"
 #include "svk.h"
 
 namespace svk {
@@ -713,6 +714,86 @@ bool k_hwst(const Node &a, Node &out, std::string &) {
   out.add("l", num(st.l));
   out.add("b", num(st.b));
   out.add("s", vec(st.s));
+  return true;
+}
+
+// itsreg(): the design, the fit and its summaries (src/its.h); mthd 0 to
+// 3, code the 0-based seasons of lev, lag and k NULL for the defaults.
+// bad the first aliased column (0-based), or -1; rho1 TRUE when the
+// autocorrelation of "pw" reached 1.
+bool k_itsreg(const Node &a, Node &out, std::string &) {
+  its::Its d;
+  d.y = a.at("y")->d;
+  d.t = a.at("t")->d;
+  d.at = a.at("at")->d;
+  if (const Node *c = a.at("ctl")) {
+    d.ctl = c->d;
+    d.hasctl = true;
+  }
+  if (const Node *o = a.at("off")) d.off = o->d;
+  std::vector<int> code;
+  std::vector<std::string> lev;
+  if (const Node *c = a.at("code")) {
+    for (double e : c->d) code.push_back(static_cast<int>(e));
+    lev = a.at("lev")->s;
+  }
+  std::vector<std::vector<double>> sc;
+  std::vector<std::string> sn;
+  its::seas(d.t, code, lev, static_cast<int>(a.at("harm")->d[0]), a.at("per")->d[0], sc, sn);
+  its::Itx X;
+  const int bad = its::itx(d, sc, sn, X);
+  out.add("nm", strs(X.nm));
+  out.add("bad", num(bad));
+  if (bad >= 0) return true;
+  const int mthd = static_cast<int>(a.at("mthd")->d[0]);
+  const Node *lg = a.at("lag"), *kn = a.at("k");
+  const double lag = lg ? lg->d[0] : NAN;
+  its::Fit F;
+  if (mthd == 0) {
+    F = its::itols(X, d, lag);
+  } else if (mthd == 1) {
+    if (!its::itpw(X, d, F)) {
+      out.add("rho1", lgl(true));
+      return true;
+    }
+  } else {
+    F = its::itpois(X, d, lag, mthd == 3);
+  }
+  const its::Res r = its::post(d, X, F, mthd, a.at("level")->d[0], kn ? &kn->d : nullptr);
+  out.add("b", vec(F.b));
+  out.add("se", vec(r.se));
+  out.add("st", vec(r.st));
+  out.add("p", vec(r.p));
+  out.add("lo", vec(r.lo));
+  out.add("hi", vec(r.hi));
+  Node v = vec(F.v);
+  v.dim = {X.k, X.k};
+  out.add("v", v);
+  Node ef = list();
+  const char *en[7] = {"at", "k", "est", "se", "lo", "hi", "p"};
+  for (int m = 0; m < 7; ++m) ef.add(en[m], vec(r.ef[m]));
+  ef.df = true;
+  out.add("eff", ef);
+  Node ft = list();
+  ft.add("t", vec(d.t));
+  ft.add("y", vec(d.y));
+  const char *fn6[6] = {"fit", "lo", "hi", "cf", "cflo", "cfhi"};
+  for (int m = 0; m < 6; ++m) ft.add(fn6[m], vec(r.fv[m]));
+  ft.df = true;
+  out.add("fit", ft);
+  out.add("chk", nvec({r.ck[0], r.ck[1], r.ck[2], r.ck[3]}, {"dw", "lb", "df", "p"}));
+  out.add("acf", vec(r.ac));
+  out.add("lag", num(F.lag));
+  out.add("rho", num(F.rho));
+  out.add("disp", num(F.disp));
+  out.add("conv", lgl(F.conv));
+  out.add("df", num(F.df));
+  return true;
+}
+
+// .itlag() of R/itsreg.R, for its test.
+bool k_itlag(const Node &a, Node &out, std::string &) {
+  out.add("l", num(its::itlag(a.at("h")->d)));
   return true;
 }
 
