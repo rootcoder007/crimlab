@@ -1041,6 +1041,7 @@ const Fn table[] = {
     {"flgck", "sc y o w top g ng st ea?", k_flgck},
     {"fluqk", "tb lam mu", k_fluqk},
     {"fmpck", "rep level", k_fmpck},
+    {"frpxk", "P pu? x", k_frpxk},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 

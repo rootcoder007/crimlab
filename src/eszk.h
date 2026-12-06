@@ -1940,6 +1940,43 @@ bool k_fmpck(const Node &a, Node &out, std::string &err) {
   return true;
 }
 
+// .frpx(): P (the summed frequency of the mixture's alleles), pu and x;
+// P_x(U) by inclusion and exclusion over the subsets of U, taken as
+// utils::combn() lists them.
+bool k_frpxk(const Node &a, Node &out, std::string &err) {
+  std::vector<double> pu;
+  double P = 0, x = 0;
+  if (!getd(a, "P", P, err, -HUGE_VAL, HUGE_VAL) || !getv(a, "pu", pu, err, false, true) ||
+      !getd(a, "x", x, err, 0, HUGE_VAL)) {
+    return false;
+  }
+  const std::size_t k = pu.size();
+  double s = 0;
+  if (static_cast<double>(k) <= 2 * x) {
+    const double e = 2 * x;
+    const auto rp = [&](double b) { return e == 2 ? b * b : std::pow(b, e); };
+    for (std::size_t m = 0; m <= k; ++m) {
+      std::vector<std::size_t> t(m);
+      for (std::size_t i = 0; i < m; ++i) t[i] = i;
+      const double sg = m % 2 ? -1.0 : 1.0;
+      while (true) {
+        long double u = 0;
+        for (std::size_t i : t) u += pu[i];
+        s = s + sg * rp(P - static_cast<double>(u));
+        // the next subset in lexicographic order
+        std::size_t i = m;
+        while (i > 0 && t[i - 1] == k - m + i - 1) --i;
+        if (i == 0) break;
+        ++t[i - 1];
+        for (std::size_t j = i; j < m; ++j) t[j] = t[j - 1] + 1;
+      }
+    }
+    s = std::max(s, 0.0);
+  }
+  out = num(s);
+  return true;
+}
+
 }  // namespace svk
 
 #endif
