@@ -496,20 +496,20 @@ rather than measured.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/co2fp.html">co2fp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fl">2e5</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, loc <span class="op">=</span> <span class="st">"CA-ON"</span><span class="op">)</span></span>
 <span><span class="va">fp</span><span class="op">$</span><span class="va">enekwh</span><span class="op">$</span><span class="va">total</span></span>
-<span><span class="co">#&gt; [1] 4.026204e-08</span></span>
+<span><span class="co">#&gt; [1] 4.017646e-08</span></span>
 <span><span class="va">fp</span><span class="op">$</span><span class="va">co2eg</span></span>
-<span><span class="co">#&gt; [1] 3.662638e-06</span></span>
+<span><span class="co">#&gt; [1] 3.654852e-06</span></span>
 <span><span class="va">fp</span><span class="op">$</span><span class="va">co2int</span><span class="op">$</span><span class="va">year</span></span>
 <span><span class="co">#&gt; [1] 2024</span></span>
 <span><span class="va">fp</span><span class="op">$</span><span class="va">assumptions</span></span>
 <span><span class="co">#&gt; [1] "CPU power unknown: 85 W x 50% (codecarbon fallback)"</span></span>
-<span><span class="co">#&gt; [2] "memory charged: the machine's total 15.6 GB"</span></span>
+<span><span class="co">#&gt; [2] "memory charged: the machine's total 15.3 GB"</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">fp</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Computation footprint (modelled)</span></span>
-<span><span class="co">#&gt;   Time: 0.003 s wall, 0.002 s CPU; utilisation 0.17 (process) on 4 cores</span></span>
-<span><span class="co">#&gt;   Energy: 4.03e-08 kWh (cpu 3.54e-08, memory 4.85e-09)</span></span>
-<span><span class="co">#&gt;   CO2e: 3.66e-06 g at 90.97 gCO2e/kWh (Canada, Ontario, 2024)</span></span>
-<span><span class="co">#&gt;   Assumed: CPU power unknown: 85 W x 50% (codecarbon fallback); memory charged: the machine's total 15.6 GB</span></span>
+<span><span class="co">#&gt;   Time: 0.003 s wall, 0.003 s CPU; utilisation 0.25 (process) on 4 cores</span></span>
+<span><span class="co">#&gt;   Energy: 4.02e-08 kWh (cpu 3.54e-08, memory 4.76e-09)</span></span>
+<span><span class="co">#&gt;   CO2e: 3.65e-06 g at 90.97 gCO2e/kWh (Canada, Ontario, 2024)</span></span>
+<span><span class="co">#&gt;   Assumed: CPU power unknown: 85 W x 50% (codecarbon fallback); memory charged: the machine's total 15.3 GB</span></span>
 <span><span class="co"># wherever you are, offline: the location is detected and recorded</span></span>
 <span><span class="fu"><a href="../reference/co2fp.html">co2fp</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="fl">1</span>, cpupwrw <span class="op">=</span> <span class="fl">45</span>, memgb <span class="op">=</span> <span class="fl">8</span><span class="op">)</span><span class="op">$</span><span class="va">assumptions</span></span>
 <span><span class="co">#&gt; [1] "location WORLD via fallback, no location found in environment, time zone or locale"</span></span>
@@ -536,17 +536,17 @@ rather than measured.</p>
 <span><span class="op">)</span></span>
 <span><span class="va">fp2</span><span class="op">$</span><span class="va">enekwh</span></span>
 <span><span class="co">#&gt; $cpu</span></span>
-<span><span class="co">#&gt; [1] 5.879792e-07</span></span>
+<span><span class="co">#&gt; [1] 7.688958e-07</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $memory</span></span>
-<span><span class="co">#&gt; [1] 1.078263e-07</span></span>
+<span><span class="co">#&gt; [1] 1.410037e-07</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $total</span></span>
-<span><span class="co">#&gt; [1] 6.958055e-07</span></span>
+<span><span class="co">#&gt; [1] 9.098995e-07</span></span>
 <span><span class="fu"><a href="../reference/fpeqv.html">fpeqv</a></span><span class="op">(</span><span class="va">fp2</span><span class="op">$</span><span class="va">co2eg</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Footprint in everyday terms</span></span>
-<span><span class="co">#&gt;   Car travel: 1.193e-07 km</span></span>
-<span><span class="co">#&gt;   Tree uptake: 2.276e-08 tree-months</span></span>
+<span><span class="co">#&gt;   Car travel: 1.56e-07 km</span></span>
+<span><span class="co">#&gt;   Tree uptake: 2.977e-08 tree-months</span></span>
 <span><span class="co"># a graphics card measured at 120 W on average (a simulated reading) and</span></span>
 <span><span class="co"># a CPU row, which is not counted twice</span></span>
 <span><span class="va">dev</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
@@ -705,7 +705,7 @@ prints, with their sources. Use it to make the <code>co2eg</code> of
 <span>            memgb <span class="op">=</span> <span class="fl">8</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="fu"><a href="../reference/fpeqv.html">fpeqv</a></span><span class="op">(</span><span class="va">fp</span><span class="op">$</span><span class="va">co2eg</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"carkm"</span>, <span class="st">"treemon"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="co">#&gt;        carkm      treemon </span></span>
-<span><span class="co">#&gt; 5.733998e-09 1.094274e-09</span></span>
+<span><span class="co">#&gt; 4.109534e-09 7.842621e-10</span></span>
 <span></span>
 <span><span class="co"># a vector is refused: convert one total at a time</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu"><a href="../reference/fpeqv.html">fpeqv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">20</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
