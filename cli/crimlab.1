@@ -15,7 +15,7 @@ crimlab \- statistical toolkit for criminology and sociolegal research
 .IR value " ...]"
 .br
 .B crimlab
-.BR \-l " | " \-h " | " \-V " | " \-\-update
+.BR \-l " | " \-h " | " \-V " | " \-\-update " | " update
 .br
 .B crimlab help
 .I fn
@@ -117,6 +117,29 @@ is linked for it: on Windows the request is made by the system (WinHTTP);
 elsewhere by the libcurl of the system when there is one, else by
 .BR curl (1).
 The program never asks unless told to.
+.TP
+.B update
+install the newest release in place of this copy. A copy that Homebrew
+owns is upgraded with
+.BR "brew upgrade crimlab" ;
+one that a system package, Nix, Snap, winget or Scoop owns is left to that
+manager, which is named. A copy that
+.B install.sh
+or
+.B install.ps1
+put in
+.I PREFIX/bin
+is replaced by the newest release's own installer, from GitHub or, when
+GitHub cannot be reached, from the copy kept at
+.BR https://crimlab.dev/rel .
+The installer is run only once it matches the release's
+.BR SHA256SUMS ,
+and on Unix only once
+.B SHA256SUMS
+matches its SSH signature
+.RB ( ssh-keygen (1);
+.B CRIMLAB_VERIFY=0
+skips that check); it then checks the archive the same way.
 .SH PLOTS AND THE SELF-TEST
 .B plotsvg
 runs the function named by

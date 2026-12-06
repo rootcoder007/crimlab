@@ -41,6 +41,16 @@
 #elif !defined(CLAB_NODL)
 #include <dlfcn.h>
 #endif
+#ifdef _WIN32
+#include <process.h>
+#else
+#include <climits>
+#include <cstdint>
+#include <unistd.h>
+#ifdef __APPLE__
+#include <mach-o/dyld.h>
+#endif
+#endif
 #endif
 
 #ifndef CLAB_VER
@@ -60,7 +70,7 @@ namespace {
 
 const char *const usage =
     "usage: crimlab FN [-j] [-f FILE] [-r FILE ...] [--ARG VALUE ...]\n"
-    "       crimlab -l | -h | -V | --update | help FN\n"
+    "       crimlab -l | -h | -V | --update | update | help FN\n"
     "\n"
     "Runs the crimlab function FN (the name of the R function, such as\n"
     "orrisk) and prints its result as a table, or as JSON with -j.\n"
@@ -84,6 +94,8 @@ const char *const usage =
     "  help FN  what FN computes: its arguments, result, formulas and\n"
     "           references (crimlab-fn(7) holds them all)\n"
     "  --update  ask whether a newer release exists\n"
+    "  update    install the newest release in place of this one (or say\n"
+    "            which package manager owns this copy)\n"
     "\n"
     "example: crimlab orrisk --or 2 --rate 0.1 --share 0.3\n"
     "         echo '{\"done\": [30, 45, 60], \"open\": [100, 150]}' | crimlab losbnd\n";
@@ -539,6 +551,143 @@ std::string latest(int secs) {
   return s;
 }
 
+// `crimlab update`: the newest release, put where this copy is and the way
+// this copy came. A copy that a package manager owns (Homebrew, a system
+// package, winget, Scoop) is left to that manager: brew is run, the others
+// are named. A copy that install.sh or install.ps1 put in PREFIX/bin is
+// replaced by that release's own installer, taken from GitHub or, when
+// GitHub cannot be reached, from the copy kept at crimlab.dev/rel.
+// The installer runs only once it matches the release's SHA256SUMS, and on
+// Unix once SHA256SUMS matches its SSH signature; the installer then checks
+// the archive the same way before it copies anything.
+#define CLAB_SIGNER "crimlab ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDCgdm/W6LtsPET14oTqb1lOFga52VG4HSJTtQHfLTFc"
+#define CLAB_MIRROR "https://crimlab.dev/rel"
+
+// The path of this program, or "".
+std::string selfpath() {
+#ifdef _WIN32
+  char b[4096];
+  const DWORD n = GetModuleFileNameA(NULL, b, sizeof b);
+  return n > 0 && n < sizeof b ? std::string(b, n) : "";
+#elif defined(__APPLE__)
+  char b[4096], r[4096];
+  uint32_t n = sizeof b;
+  if (_NSGetExecutablePath(b, &n) != 0 || realpath(b, r) == NULL) return "";
+  return r;
+#else
+  char b[4096];
+  const ssize_t n = readlink("/proc/self/exe", b, sizeof b - 1);
+  return n > 0 ? std::string(b, static_cast<std::size_t>(n)) : "";
+#endif
+}
+
+bool has(const std::string &s, const char *t) { return s.find(t) != std::string::npos; }
+
+#ifdef _WIN32
+// PowerShell's -EncodedCommand: base64 of the script in UTF-16LE.
+std::string b64u16(const std::string &s) {
+  static const char *a = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+  std::string u, o;
+  for (unsigned char c : s) {
+    u += static_cast<char>(c);
+    u += '\0';
+  }
+  for (std::size_t i = 0; i < u.size(); i += 3) {
+    const unsigned v = (static_cast<unsigned char>(u[i]) << 16) |
+                       (i + 1 < u.size() ? static_cast<unsigned char>(u[i + 1]) << 8 : 0) |
+                       (i + 2 < u.size() ? static_cast<unsigned char>(u[i + 2]) : 0);
+    o += a[(v >> 18) & 63];
+    o += a[(v >> 12) & 63];
+    o += i + 1 < u.size() ? a[(v >> 6) & 63] : '=';
+    o += i + 2 < u.size() ? a[v & 63] : '=';
+  }
+  return o;
+}
+#endif
+
+int selfupd() {
+  const std::string v = latest(10);
+  if (!v.empty() && !later(v, CLAB_VER)) {
+    std::printf("crimlab %s is up to date.\n", CLAB_VER);
+    return 0;
+  }
+  const std::string exe = selfpath();
+  if (exe.empty()) return fail("cannot tell where this program is, so it cannot be replaced.", 1);
+  if (has(exe, "/Cellar/") || has(exe, "/homebrew/") || has(exe, "/linuxbrew/")) {
+    std::fprintf(stderr, "crimlab: installed by Homebrew; running brew upgrade crimlab\n");
+#ifndef _WIN32
+    execlp("brew", "brew", "upgrade", "crimlab", static_cast<char *>(NULL));
+#endif
+    return fail("brew could not be run; run brew upgrade crimlab yourself.", 1);
+  }
+  if (exe.compare(0, 5, "/usr/") == 0 && exe.compare(0, 11, "/usr/local/") != 0)
+    return fail("this copy (" + exe + ") belongs to the system's package manager; update it with that (apt, dnf, zypper, pacman, apk, ...).", 1);
+  if (exe.compare(0, 5, "/nix/") == 0 || exe.compare(0, 6, "/snap/") == 0)
+    return fail("this copy (" + exe + ") belongs to Nix or Snap; update it with that.", 1);
+  if (has(exe, "\\WinGet\\")) return fail("installed by winget; run winget upgrade crimlab.", 1);
+  if (has(exe, "\\scoop\\")) return fail("installed by Scoop; run scoop update crimlab.", 1);
+  // PREFIX/bin/crimlab, as the installers lay it out
+  const std::size_t e = exe.find_last_of("/\\");
+  const std::string bin = e == std::string::npos ? "" : exe.substr(0, e);
+  const std::size_t f = bin.find_last_of("/\\");
+  if (f == std::string::npos || bin.substr(f + 1) != "bin")
+    return fail("this copy (" + exe + ") is not in a PREFIX/bin that an installer made; update it the way it was installed.", 1);
+  const std::string prefix = bin.substr(0, f);
+  if (!v.empty()) std::fprintf(stderr, "crimlab: %s -> %s\n", CLAB_VER, v.c_str());
+#ifdef _WIN32
+  // A running program cannot be overwritten but can be renamed: the old one
+  // steps aside for the installer and goes back if the installer fails.
+  const std::string old = exe + ".old";
+  DeleteFileA(old.c_str());
+  if (!MoveFileExA(exe.c_str(), old.c_str(), MOVEFILE_REPLACE_EXISTING))
+    return fail("cannot move " + exe + " aside to replace it.", 1);
+  const std::string ps =
+      "$ErrorActionPreference='Stop';$t=Join-Path $env:TEMP ('crimlab-upd-'+[guid]::NewGuid());"
+      "New-Item -ItemType Directory $t|Out-Null;$base=$null;"
+      "foreach($b in 'https://github.com/rootcoder007/crimlab/releases','" CLAB_MIRROR "'){"
+      "try{Invoke-WebRequest -UseBasicParsing \"$b/latest/download/SHA256SUMS\" -OutFile \"$t\\S\";"
+      "Invoke-WebRequest -UseBasicParsing \"$b/latest/download/install.ps1\" -OutFile \"$t\\i.ps1\";$base=$b;break}"
+      "catch{Write-Host \"crimlab: $b did not answer; trying the next source\"}};"
+      "if(-not $base){throw 'neither GitHub nor crimlab.dev could be reached'};"
+      "$w=Get-Content \"$t\\S\"|ForEach-Object{$p=$_ -split '\\s+';if($p[1] -eq 'install.ps1' -or $p[1] -eq '*install.ps1'){$p[0]}}|Select-Object -First 1;"
+      "if($w -ne (Get-FileHash \"$t\\i.ps1\" -Algorithm SHA256).Hash.ToLower()){throw 'install.ps1 does not match SHA256SUMS; nothing was changed'};"
+      "$env:CRIMLAB_BASE=$base;& powershell -NoProfile -ExecutionPolicy Bypass -File \"$t\\i.ps1\";exit $LASTEXITCODE";
+  _putenv_s("CRIMLAB_PREFIX", prefix.c_str());
+  const std::string enc = b64u16(ps);
+  const intptr_t rc = _spawnlp(_P_WAIT, "powershell.exe", "powershell.exe", "-NoProfile", "-ExecutionPolicy",
+                               "Bypass", "-EncodedCommand", enc.c_str(), static_cast<char *>(NULL));
+  if (rc != 0) {
+    MoveFileExA(old.c_str(), exe.c_str(), MOVEFILE_REPLACE_EXISTING);
+    return fail("the update did not finish; this copy was put back.", 1);
+  }
+  return 0;
+#else
+  static const char *const sh =
+      "set -eu\n"
+      "t=$(mktemp -d); trap 'rm -rf \"$t\"' EXIT\n"
+      "base=\n"
+      "for b in https://github.com/rootcoder007/crimlab/releases " CLAB_MIRROR "; do\n"
+      "  if curl -fsSL --connect-timeout 15 -o \"$t/S\" \"$b/latest/download/SHA256SUMS\" &&\n"
+      "     curl -fsSL --connect-timeout 15 -o \"$t/S.sig\" \"$b/latest/download/SHA256SUMS.sig\" &&\n"
+      "     curl -fsSL --connect-timeout 15 -o \"$t/i.sh\" \"$b/latest/download/install.sh\"; then base=$b; break; fi\n"
+      "  echo \"crimlab: $b did not answer; trying the next source\" >&2\n"
+      "done\n"
+      "[ -n \"$base\" ] || { echo 'crimlab: neither GitHub nor crimlab.dev could be reached' >&2; exit 1; }\n"
+      "if [ \"${CRIMLAB_VERIFY:-1}\" != 0 ]; then\n"
+      "  command -v ssh-keygen >/dev/null 2>&1 || { echo 'crimlab: ssh-keygen (OpenSSH) is needed to check who signed the release; install it, or set CRIMLAB_VERIFY=0' >&2; exit 1; }\n"
+      "  printf '%s\\n' \"${CRIMLAB_SIGNER:-$2}\" > \"$t/a\"\n"
+      "  ssh-keygen -Y verify -f \"$t/a\" -I crimlab -n file -s \"$t/S.sig\" < \"$t/S\" >/dev/null 2>&1 ||\n"
+      "    { echo 'crimlab: the signature of SHA256SUMS does not verify; nothing was changed' >&2; exit 1; }\n"
+      "fi\n"
+      "w=$(awk '$2==\"install.sh\"||$2==\"*install.sh\"{print $1}' \"$t/S\")\n"
+      "g=$( (sha256sum \"$t/i.sh\" 2>/dev/null || shasum -a 256 \"$t/i.sh\") | cut -d' ' -f1)\n"
+      "[ -n \"$w\" ] && [ \"$w\" = \"$g\" ] || { echo 'crimlab: install.sh does not match SHA256SUMS; nothing was changed' >&2; exit 1; }\n"
+      "CRIMLAB_BASE=$base sh \"$t/i.sh\" --prefix \"$1\"\n";
+  execl("/bin/sh", "sh", "-c", sh, "sh", prefix.c_str(), CLAB_SIGNER, static_cast<char *>(NULL));
+  return fail("/bin/sh could not be run.", 1);
+#endif
+}
+
 #endif
 
 }  // namespace
@@ -573,6 +722,13 @@ static int mainb(int argc, char **argv) {
     const std::string tr = clab_wtrans();
     std::printf("https: %s\n", tr.empty() ? "none (built without noqtis, and no libcurl found)" : tr.c_str());
     return 0;
+  }
+  if (fn == "update") {
+#ifdef CLAB_UPD
+    return selfupd();
+#else
+    return fail("this build cannot update itself.", 1);
+#endif
   }
   if (fn == "--update") {
 #ifdef CLAB_UPD
