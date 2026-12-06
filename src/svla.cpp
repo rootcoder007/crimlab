@@ -1010,6 +1010,8 @@ const Fn table[] = {
     {"gpdrl", "", k_gpdrl},
     {"hapmp", "", k_hapmp},
     {"howtb", "", k_howtb},
+    {"hwex", "", k_hwex},
+    {"hwlp", "", k_hwlp},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 

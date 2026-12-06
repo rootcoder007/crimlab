@@ -7,7 +7,9 @@
 // matrix product or factorisation in the reference BLAS and LAPACK order).
 #include <cfloat>
 #include <cmath>
+#include <algorithm>
 #include <cstdint>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -143,6 +145,84 @@ double rmod(double x, double y) {
 int howidx(double s, double off) {
   const double k = std::floor((s + off) / 3600), dd = std::floor(k / 24);
   return static_cast<int>(rmod(dd + 3, 7) * 24 + rmod(k, 24));
+}
+
+// .hwlp() of hwex(): the log of Levene's probability of the genotypes
+// (x[i], y[i]), less its constant: H log 2 - sum log n_uv!, the counts
+// n_uv of the unordered pairs taken in sorted order.
+double hwlp(const V &x, const V &y) {
+  std::map<std::pair<double, double>, double> k;
+  double h = 0;
+  for (std::size_t i = 0; i < x.size(); ++i) {
+    h += x[i] != y[i];
+    k[{std::fmin(x[i], y[i]), std::fmax(x[i], y[i])}] += 1;
+  }
+  long double s = 0;
+  for (const auto &e : k) s += std::lgamma(e.second + 1);
+  return h * std::log(2.0) - static_cast<double>(s);
+}
+
+// .hwex1() of hwex(): one marker, alleles coded x and y (codes in the
+// alleles' sorted order): n, alleles, heterozygotes, expected, p, se and
+// the method (1 one allele, 2 exact, 3 permutations from seed).
+V hwex1(const V &x, const V &y, double nsim, double seed) {
+  const double n = static_cast<double>(x.size());
+  std::map<double, double> cm;
+  double het = 0;
+  for (std::size_t i = 0; i < x.size(); ++i) {
+    cm[x[i]] += 1;
+    cm[y[i]] += 1;
+    het += x[i] != y[i];
+  }
+  V cnt;
+  long double q = 0;
+  for (const auto &e : cm) {
+    cnt.push_back(e.second);
+    const double f = e.second / (2 * n);
+    q += f * f;
+  }
+  const double eh = n * (1 - static_cast<double>(q));
+  const double na = static_cast<double>(cnt.size());
+  if (cnt.size() == 1) return {n, 1, 0, 0, 1, 0, 1};
+  if (cnt.size() == 2) {
+    const double m = std::fmin(cnt[0], cnt[1]);
+    const double c = std::lgamma(n + 1) + (std::lgamma(cnt[0] + 1) + std::lgamma(cnt[1] + 1)) - std::lgamma(2 * n + 1);
+    V pr;
+    double po = 0;
+    for (double h = rmod(m, 2); h <= m; h += 2) {
+      const double lp = c + h * std::log(2.0) - std::lgamma((m - h) / 2 + 1) - std::lgamma(h + 1) -
+                        std::lgamma(n - h - (m - h) / 2 + 1);
+      pr.push_back(std::exp(lp));
+      if (h == het) po = pr.back();
+    }
+    long double t = 0;
+    for (double e : pr) {
+      if (e <= po * (1 + 1e-7)) t += e;
+    }
+    return {n, 2, het, eh, std::fmin(1, static_cast<double>(t)), 0, 2};
+  }
+  const double ob = hwlp(x, y);
+  V v(x);
+  v.insert(v.end(), y.begin(), y.end());
+  const int m = static_cast<int>(v.size()), ns = static_cast<int>(nsim);
+  V each(static_cast<std::size_t>(ns)), u(static_cast<std::size_t>(m)), a, b;
+  clab_unif(seed, ns, each.data());
+  std::vector<int> o(static_cast<std::size_t>(m));
+  double hit = 0;
+  for (int s = 0; s < ns; ++s) {
+    clab_unif(std::floor(each[static_cast<std::size_t>(s)] * 4503599627370496.0), m, u.data());
+    for (int i = 0; i < m; ++i) o[static_cast<std::size_t>(i)] = i;
+    std::stable_sort(o.begin(), o.end(), [&](int i, int j) { return u[static_cast<std::size_t>(i)] < u[static_cast<std::size_t>(j)]; });
+    a.clear();
+    b.clear();
+    for (int i = 0; i + 1 < m; i += 2) {
+      a.push_back(v[static_cast<std::size_t>(o[static_cast<std::size_t>(i)])]);
+      b.push_back(v[static_cast<std::size_t>(o[static_cast<std::size_t>(i) + 1])]);
+    }
+    if (hwlp(a, b) <= ob + 1e-7) hit += 1;
+  }
+  const double p = hit / nsim;
+  return {n, na, het, eh, p, std::sqrt(p * (1 - p) / nsim), 3};
 }
 
 }  // namespace
@@ -557,6 +637,37 @@ bool k_howtb(const Node &a, Node &out, std::string &) {
   out.add("ratio", vec(rt));
   out.add("tot", num(tot));
   out.add("weeks", num(se / 168));
+  return true;
+}
+
+// hwex(): exact or permutation tests of Hardy-Weinberg equilibrium per
+// locus (lc, codes in order of first appearance), the j-th locus from
+// seed + j - 1 (R/hwex.R); one row of hwex1() per locus, by columns.
+bool k_hwex(const Node &a, Node &out, std::string &) {
+  const V &lc = a.at("lc")->d, &x = a.at("x")->d, &y = a.at("y")->d;
+  const double nsim = a.at("nsim")->d[0], seed = a.at("seed")->d[0];
+  double nl = 0;
+  for (double e : lc) nl = std::fmax(nl, e);
+  std::vector<V> col(7);
+  for (double j = 1; j <= nl; ++j) {
+    V xi, yi;
+    for (std::size_t i = 0; i < lc.size(); ++i) {
+      if (lc[i] == j) {
+        xi.push_back(x[i]);
+        yi.push_back(y[i]);
+      }
+    }
+    const V r = hwex1(xi, yi, nsim, seed + j - 1);
+    for (std::size_t c = 0; c < 7; ++c) col[c].push_back(r[c]);
+  }
+  const char *nm[7] = {"n", "nall", "het", "ehet", "p", "se", "mthd"};
+  for (std::size_t c = 0; c < 7; ++c) out.add(nm[c], vec(col[c]));
+  return true;
+}
+
+// .hwlp() for its test.
+bool k_hwlp(const Node &a, Node &out, std::string &) {
+  out.add("lp", num(hwlp(a.at("x")->d, a.at("y")->d)));
   return true;
 }
 
