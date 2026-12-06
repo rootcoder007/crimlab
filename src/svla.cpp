@@ -998,6 +998,9 @@ const Fn table[] = {
     {"qdesv", "lam? interp=step lbar? ra? mu s cv2=0,0.5,1,2,4 law=gamma pat? patd? rel=exh room? tau=0 cyc=24 ph=0 plen=1 nrec=288 nrep=20 ncyc=3 nwarm=1 level=0.95 seed=42", k_qdesv},
     // rndtst() (rnd.cpp)
     {"rndtk", "y tr cd stat alt level nperm seed? exact", k_rndtk},
+    // qntreg() (qrfor.cpp)
+    {"qntlp", "X y w? tau chain=TRUE", k_qntlp},
+    {"qntbt", "X y tau g? nboot seed", k_qntbt},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 

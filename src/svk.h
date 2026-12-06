@@ -119,6 +119,20 @@ double qnorm(double p);
 double dnorm(double x, bool lg = false);
 double pgamma(double x, double shape, double rate);
 double qgamma(double p, double shape, double rate);
+// The linear quantile regression of qntreg() (qrfor.cpp): the exact
+// minimiser b of sum_i rho_tau(y_i - x_i'b) over the n x p X (column-major)
+// by the simplex method of its help, from the basis h0 (rows from 0) or,
+// empty, the first p independent rows; ok false when X is not of full
+// column rank or the steps do not end. qrho(): sum_i rho_tau(r_i).
+struct Qlp {
+  std::vector<double> b, r;
+  std::vector<std::size_t> h;
+  int iter = 0;
+  bool uniq = true, ok = false;
+};
+Qlp qlp(const std::vector<double> &X, std::size_t n, std::size_t p, const std::vector<double> &y, double tau,
+        const std::vector<std::size_t> &h0);
+double qrho(const std::vector<double> &r, double tau);
 // stats::quantile(type = 7) and the sample standard deviation.
 double quant(std::vector<double> x, double p);
 double sdv(const double *x, int n, int step = 1);
@@ -190,7 +204,7 @@ bool emfit(const Mat &Y, int D, int mi, double tol, const double *xp, const doub
   X(erlcyc) X(erlinf) X(erlrel) X(erlisa)                                                                \
   X(rszi) X(rscm) X(rsnm) X(rsnl) X(rsmx) X(rsgp) X(rstf)                                                \
   X(rsgf) X(rseb)                                                                                        \
-  X(qdes) X(qdesv) X(rndtk)
+  X(qdes) X(qdesv) X(rndtk) X(qntlp) X(qntbt)
 SVK_ALL(SVK_DECL)
 #undef SVK_DECL
 
