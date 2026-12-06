@@ -2442,15 +2442,6 @@ summary.expjn <- function(object, ...) {
   x[sort(q$pivot[-seq_len(q$rank)])]
 }
 
-#' Whether each level of f falls in one level of c (the effect is nested
-#' in the clusters).
-#' @noRd
-.axnest <- function(f, c) {
-  u <- unique(data.frame(a = as.character(f), b = as.character(c),
-                         stringsAsFactors = FALSE))
-  !anyDuplicated(u$a)
-}
-
 #' A time column as numbers (numbers or dates).
 #' @noRd
 .axtime <- function(d, time, fn, se = "nw") {
@@ -2477,28 +2468,15 @@ summary.expjn <- function(object, ...) {
     # the model-based (X~'WX~)^-1 times the Pearson dispersion
     k <- .axvark(character(), p, fe, d)
     psi <- r$st[7L] / (n - k)
-    v <- r$brd * psi
-    return(list(v = v, g = n, lag = NA_integer_, k = k, psi = psi))
+    return(list(v = r$brd * psi, g = n, lag = NA_integer_, k = k, psi = psi))
   }
   cl <- .axvarcl(r, d, se, clus, time, lag, fe, fn, p)
-  g <- cl$g
-  k <- cl$k
-  gm <- min(g)
-  fac <- switch(
-    ssc,
-    G = gm / (gm - 1),
-    nk = gm / (gm - 1) * (n - 1) / (n - k),
-    none = 1
-  )
-  v <- .axvarvc(r, se, twc, ssc, cl, fac, n, k)
-  if (se == "twoway" && psd == "eig") {
-    # the eigenvalues below 0 set to 0 (Cameron, Gelbach and Miller 2011,
-    # p. 241-242, after Politis 2007)
-    e <- eigen(v, symmetric = TRUE)
-    v <- e$vectors %*% (pmax(e$values, 0) * t(e$vectors))
-  }
-  list(v = v, g = g, lag = if (se %in% c("nw", "dk")) cl$lg else NA_integer_,
-       k = k)
+  v <- .Call(C_clab_r_axvc, r$sco, r$brd, cl$kind,
+             match(ssc, c("G", "nk", "none")) - 1L, twc == "each",
+             psd == "eig", cl$c1, cl$n1, cl$c2, cl$n2,
+             cl$tv, as.integer(cl$lg), cl$k, min(cl$g))
+  list(v = v, g = cl$g, lag = if (se %in% c("nw", "dk")) cl$lg else NA_integer_,
+       k = cl$k)
 }
 
 #' The Newey-West (1994) bandwidth for the Bartlett kernel, without
@@ -3331,17 +3309,10 @@ summary.expjn <- function(object, ...) {
     edges = edges
   )
   lev <- if (is.null(area)) NULL else sort(unique(area))
-  m <- rowsum(ifelse(is.na(full), 0, full), gk$c, reorder = TRUE) /
-    as.numeric(tabulate(gk$c[ok] + 1L, gk$n))
-  if (!is.null(lev)) {
-    ai <- match(area, lev)
-    mm <- matrix(0, nrow(m), ncol(m) * length(lev))
-    for (r in seq_len(nrow(m))) {
-      mm[r, (ai[r] - 1L) * ncol(m) + seq_len(ncol(m))] <- m[r, ]
-    }
-    colnames(mm) <- paste0(rep(colnames(full), length(lev)), ":",
-                           rep(lev, each = ncol(m)))
-    m <- mm
+  m <- .Call(C_clab_r_axwdshr, as.double(full), nrow(full), gk$c, ok, gk$n,
+             if (is.null(lev)) NULL else match(area, lev), length(lev))
+  colnames(m) <- if (is.null(lev)) colnames(full) else {
+    paste0(rep(colnames(full), length(lev)), ":", rep(lev, each = ncol(full)))
   }
   rownames(m) <- gl
   attr(m, "dir") <- vdir
@@ -3755,13 +3726,9 @@ summary.expjn <- function(object, ...) {
 #' nested in a cluster column of cls.
 #' @noRd
 .axvark <- function(cls, p, fe, d) {
-  k <- p + 1
-  for (f in fe) {
-    if (!any(vapply(cls, function(cc) .axnest(d[[f]], d[[cc]]), NA))) {
-      k <- k + length(unique(d[[f]])) - 1
-    }
-  }
-  k
+  cd <- function(v) .axcode(as.character(d[[v]]))$c
+  .Call(C_clab_r_axvark, p, lapply(fe, cd),
+        vapply(fe, function(v) length(unique(d[[v]])), 1L), lapply(cls, cd))
 }
 
 #' The clusters of .axvar(): their codes for se = "cluster" or "twoway",
@@ -3804,41 +3771,6 @@ summary.expjn <- function(object, ...) {
        tv = tv, lg = lg)
 }
 
-#' The sandwich of .axvar() with the clusters cl: each two-way component
-#' with its own factor (twc = "each"), or all with fac.
-#' @noRd
-.axvarvc <- function(r, se, twc, ssc, cl, fac, n, k) {
-  if (se == "twoway" && twc == "each") {
-    # Cameron, Gelbach and Miller (2011, p. 241): each of the three
-    # components with its own factor, G, H and I (the intersections)
-    c12 <- .axcode(paste(cl$c1, cl$c2))
-    f1 <- function(gg) {
-      switch(ssc, G = gg / (gg - 1),
-             nk = gg / (gg - 1) * (n - 1) / (n - k), none = 1)
-    }
-    one <- function(cc, nc) {
-      .Call(C_clab_r_vcx, r$sco, r$brd, 0L, cc, nc, NULL, 0L, NULL, 0L,
-            f1(nc))
-    }
-    v <- one(cl$c1, cl$n1) + one(cl$c2, cl$n2) - one(c12$c, c12$n)
-  } else {
-    v <- .Call(
-      C_clab_r_vcx,
-      r$sco,
-      r$brd,
-      cl$kind,
-      cl$c1,
-      cl$n1,
-      cl$c2,
-      cl$n2,
-      cl$tv,
-      as.integer(cl$lg),
-      fac
-    )
-  }
-  v
-}
-
 #' The check of invsn()'s temperatures.
 #' @noRd
 .axinck <- function(tlow, tup, f) {
@@ -3870,24 +3802,12 @@ summary.expjn <- function(object, ...) {
   }
   if (!is.null(brk)) .axinbrk(brk, f)
   g <- sort(unique(by))
-  k <- match(by, g)
-  ok <- is.finite(up)
-  s <- vapply(seq_along(g), function(j) {
-    u <- up[k == j & ok]
-    if (!length(u)) return(c(NA_real_, NA_real_))
-    c(mean(u), switch(rule, all = all(u > 0), any = any(u > 0),
-                      mean = mean(u) > 0))
-  }, numeric(2))
-  r <- data.frame(by = g, n = tabulate(k[ok], length(g)),
-                  diff = if (sign == "upper") s[1L, ] else -s[1L, ],
-                  inv = as.integer(s[2L, ]))
+  s <- .Call(C_clab_r_axinby, match(by, g), as.double(up), length(g),
+             match(sign, c("upper", "ground")) - 1L,
+             match(rule, c("all", "any", "mean")) - 1L)
+  r <- data.frame(by = g, n = s$n, diff = s$diff, inv = s$inv)
   if (!is.null(brk)) r$bin <- .axcut(r$diff, brk)
-  h <- r$n > 0
-  attr(r, "diag") <- data.frame(
-    n = sum(h), zero = if (any(h)) mean(r$inv[h] == 0L) else NA_real_,
-    min = if (any(h)) min(r$diff[h]) else NA_real_,
-    max = if (any(h)) max(r$diff[h]) else NA_real_
-  )
+  attr(r, "diag") <- data.frame(s$dg)
   r
 }
 
@@ -3895,12 +3815,7 @@ summary.expjn <- function(object, ...) {
 #' share of them without an inversion and the support of the difference dv.
 #' @noRd
 .axindg <- function(up, dv) {
-  ok <- is.finite(up)
-  data.frame(
-    n = sum(ok), zero = if (any(ok)) mean(up[ok] <= 0) else NA_real_,
-    min = if (any(ok)) min(dv[ok]) else NA_real_,
-    max = if (any(ok)) max(dv[ok]) else NA_real_
-  )
+  data.frame(.Call(C_clab_r_axindg, as.double(up), as.double(dv)))
 }
 
 #' The checks of plcday()'s columns, estimator, shifts and days, in their

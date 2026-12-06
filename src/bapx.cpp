@@ -110,6 +110,122 @@ SEXP C_clab_r_axdraw(SEXP g, SEXP b, SEXP st) {
   return out;
 }
 
+// .axvark(): axk::vark() of the effects' codes fc (a list), their levels
+// nl and the clusters' codes cc (a list).
+SEXP C_clab_r_axvark(SEXP p, SEXP fc, SEXP nl, SEXP cc) {
+  const auto iv = [](SEXP l) {
+    std::vector<std::vector<int>> r;
+    for (R_xlen_t j = 0; j < XLENGTH(l); ++j) {
+      SEXP e = VECTOR_ELT(l, j);
+      r.emplace_back(INTEGER(e), INTEGER(e) + XLENGTH(e));
+    }
+    return r;
+  };
+  SEXP l = PROTECT(Rf_coerceVector(nl, REALSXP));
+  const std::vector<double> nv(REAL(l), REAL(l) + XLENGTH(l));
+  UNPROTECT(1);
+  return Rf_ScalarReal(axk::vark(Rf_asInteger(p), iv(fc), nv, iv(cc)));
+}
+
+// .axvar() but quasi: axk::vc() of the scores sco and bread brd.
+SEXP C_clab_r_axvc(SEXP sco, SEXP brd, SEXP kind, SEXP ssc, SEXP each, SEXP eig, SEXP c1, SEXP n1, SEXP c2,
+                   SEXP n2, SEXP tv, SEXP lag, SEXP k, SEXP gm) {
+  clab::who = "vcx";
+  const int n = Rf_nrows(sco), p = Rf_ncols(sco);
+  std::vector<double> v;
+  const int rc = axk::vc(REAL(sco), n, p, REAL(brd), Rf_asInteger(kind), Rf_asInteger(ssc),
+                         Rf_asLogical(each) == 1, Rf_asLogical(eig) == 1, icodes(c1),
+                         Rf_isNull(c1) ? 0 : Rf_asInteger(n1), icodes(c2), Rf_isNull(c2) ? 0 : Rf_asInteger(n2),
+                         dnul(tv), Rf_asInteger(lag), Rf_asReal(k), Rf_asReal(gm), v);
+  clab::ichk(rc);
+  if (rc == CLAB_EDOM) clab::fail("the time column has a value that is not finite.");
+  if (rc != CLAB_OK) clab::fail("%s", clab_strerror(rc));
+  SEXP r = PROTECT(Rf_allocMatrix(REALSXP, p, p));
+  std::copy(v.begin(), v.end(), REAL(r));
+  UNPROTECT(1);
+  return r;
+}
+
+namespace {
+SEXP dgl(const axk::Dg &g) {
+  SEXP r = PROTECT(Rf_allocVector(VECSXP, 4));
+  SET_VECTOR_ELT(r, 0, Rf_ScalarInteger(g.n));
+  SET_VECTOR_ELT(r, 1, Rf_ScalarReal(g.n ? g.zero : NA_REAL));
+  SET_VECTOR_ELT(r, 2, Rf_ScalarReal(g.n ? g.min : NA_REAL));
+  SET_VECTOR_ELT(r, 3, Rf_ScalarReal(g.n ? g.max : NA_REAL));
+  static const char *const nm[] = {"n", "zero", "min", "max"};
+  named(r, nm, 4);
+  UNPROTECT(1);
+  return r;
+}
+}  // namespace
+
+// .axindg(): axk::indg() of the finite readings up, those at or below 0
+// and the differences dv: list(n, zero, min, max).
+SEXP C_clab_r_axindg(SEXP up, SEXP dv) {
+  const R_xlen_t n = XLENGTH(up);
+  std::vector<int> ok(static_cast<std::size_t>(n)), z(static_cast<std::size_t>(n));
+  for (R_xlen_t i = 0; i < n; ++i) {
+    ok[i] = std::isfinite(REAL(up)[i]);
+    z[i] = REAL(up)[i] <= 0;
+  }
+  return dgl(axk::indg(ok, z, std::vector<double>(REAL(dv), REAL(dv) + XLENGTH(dv))));
+}
+
+// .axinby(): axk::inby() of the groups k (codes from 1, ng of them) of up:
+// list(n, diff, inv, dg the "diag" over the groups with a reading).
+SEXP C_clab_r_axinby(SEXP k, SEXP up, SEXP ng, SEXP sg, SEXP rule) {
+  std::vector<int> kc(INTEGER(k), INTEGER(k) + XLENGTH(k)), nn, inv;
+  for (int &v : kc) --v;
+  std::vector<double> df;
+  const int g = Rf_asInteger(ng);
+  axk::inby(kc, std::vector<double>(REAL(up), REAL(up) + XLENGTH(up)), g, Rf_asInteger(sg), Rf_asInteger(rule), nn,
+            df, inv);
+  std::vector<int> h(nn.size()), z(nn.size());
+  SEXP r = PROTECT(Rf_allocVector(VECSXP, 4));
+  SEXP a = SET_VECTOR_ELT(r, 0, Rf_allocVector(INTSXP, g));
+  SEXP b = SET_VECTOR_ELT(r, 1, Rf_allocVector(REALSXP, g));
+  SEXP c = SET_VECTOR_ELT(r, 2, Rf_allocVector(INTSXP, g));
+  for (std::size_t j = 0; j < nn.size(); ++j) {
+    INTEGER(a)[j] = nn[j];
+    REAL(b)[j] = std::isnan(df[j]) ? NA_REAL : df[j];
+    INTEGER(c)[j] = inv[j] < 0 ? NA_INTEGER : inv[j];
+    h[j] = nn[j] > 0;
+    z[j] = inv[j] == 0;
+  }
+  SET_VECTOR_ELT(r, 3, dgl(axk::indg(h, z, df)));
+  static const char *const nm[] = {"n", "diff", "inv", "dg"};
+  named(r, nm, 4);
+  UNPROTECT(1);
+  return r;
+}
+
+// .axwdshr(): the shares of each group's hours (codes gc from 0, ng of
+// them; ok the rows counted) in the sectors of the n x nb indicators full
+// (NA as 0; rowsum() adds in double, in row order), each group's row in
+// the block of its area ai (codes from 1 of na areas; NULL for none).
+SEXP C_clab_r_axwdshr(SEXP full, SEXP n, SEXP gc, SEXP ok, SEXP ng, SEXP ai, SEXP na) {
+  const R_xlen_t nr = Rf_asInteger(n), g = Rf_asInteger(ng);
+  const R_xlen_t nb = nr ? XLENGTH(full) / nr : 0, nl = Rf_isNull(ai) ? 1 : Rf_asInteger(na);
+  std::vector<double> s(static_cast<std::size_t>(g * nb), 0.0), t(static_cast<std::size_t>(g), 0.0);
+  for (R_xlen_t i = 0; i < nr; ++i) {
+    const R_xlen_t q = INTEGER(gc)[i];
+    if (LOGICAL(ok)[i] == 1) ++t[q];
+    for (R_xlen_t j = 0; j < nb; ++j) {
+      const double x = REAL(full)[j * nr + i];
+      s[j * g + q] += ISNAN(x) ? 0 : x;
+    }
+  }
+  SEXP r = PROTECT(Rf_allocMatrix(REALSXP, g, nb * nl));
+  std::fill(REAL(r), REAL(r) + g * nb * nl, 0.0);
+  for (R_xlen_t q = 0; q < g; ++q) {
+    const R_xlen_t o = Rf_isNull(ai) ? 0 : (INTEGER(ai)[q] - 1) * nb;
+    for (R_xlen_t j = 0; j < nb; ++j) REAL(r)[(o + j) * g + q] = s[j * g + q] / t[q];
+  }
+  UNPROTECT(1);
+  return r;
+}
+
 // .axrcs() with 3 knots or more: the n x (k - 1) basis of axk::rcs().
 SEXP C_clab_r_axrcs(SEXP x, SEXP t) {
   int nc = 0;
