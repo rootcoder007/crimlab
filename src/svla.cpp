@@ -1019,6 +1019,8 @@ const Fn table[] = {
     {"qntan", "X y R tau se", k_qntan},
     // snapln() (lnn.cpp)
     {"snnear", "px py ax ay bx by ln", k_snnear},
+    {"rkhinv", "fp tp up t", k_rkhinv},
+    {"rkroc", "fp tp", k_rkroc},
     {"rkeqth", "s y? g gl tg? crit cut ratio", k_rkeqth},
     {"rkfair", "s y g gl crit ratio grid?", k_rkfair},
     {"eqbase", "y g gl w pred? pred2? target? ref?", k_eqbase},

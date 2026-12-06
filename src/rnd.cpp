@@ -2191,4 +2191,54 @@ bool k_rkeqth(const Node &a, Node &out, std::string &err) {
   return true;
 }
 
+// .rkroc(): the upper and lower hull chains (1-based, left to right) of
+// the ROC points fp, tp by the monotone chain.
+bool k_rkroc(const Node &a, Node &out, std::string &err) {
+  rkc::Gp p;
+  if (!getv(a, "fp", p.fp, err) || !getv(a, "tp", p.tp, err)) return false;
+  if (p.fp.empty() || p.tp.size() != p.fp.size()) {
+    err = "the false and true positive counts must agree in size.";
+    return false;
+  }
+  p.u.assign(p.fp.size() - 1, 0.0);
+  const rkc::Roc r = rkc::mkroc(p);
+  std::vector<double> up, lo;
+  for (std::size_t k : r.up) up.push_back(static_cast<double>(k + 1));
+  for (std::size_t k : r.lo) lo.push_back(static_cast<double>(k + 1));
+  out.add("up", ivec(up));
+  out.add("lo", ivec(lo));
+  return true;
+}
+
+// .rkhinv(): the least false positive count on the upper hull up
+// (1-based) of the ROC points fp, tp at true positive count t: the points
+// used (1-based), their weights and the count.
+bool k_rkhinv(const Node &a, Node &out, std::string &err) {
+  rkc::Roc r;
+  std::vector<double> up;
+  double t = 0;
+  if (!getv(a, "fp", r.fp, err) || !getv(a, "tp", r.tp, err) || !getv(a, "up", up, err) ||
+      !getd(a, "t", t, err, -std::numeric_limits<double>::infinity(), std::numeric_limits<double>::infinity())) {
+    return false;
+  }
+  for (double k : up) {
+    if (!(k >= 1 && k <= static_cast<double>(r.fp.size())) || r.tp.size() != r.fp.size()) {
+      err = "the hull must index the ROC points.";
+      return false;
+    }
+    r.up.push_back(static_cast<std::size_t>(k) - 1);
+  }
+  if (r.up.empty()) {
+    err = "the hull must index the ROC points.";
+    return false;
+  }
+  const rkc::Mx m = rkc::hinv(r, t);
+  std::vector<double> i;
+  for (std::size_t k : m.i) i.push_back(static_cast<double>(k + 1));
+  out.add("i", ivec(i));
+  out.add("w", vec(m.w));
+  out.add("f", num(m.v));
+  return true;
+}
+
 }  // namespace svk
