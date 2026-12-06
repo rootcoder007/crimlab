@@ -2812,7 +2812,7 @@ summary.expjn <- function(object, ...) {
         f
       )$beta
     }, f)
-    v <- stats::cov(b$draws, use = "complete.obs")
+    v <- .axvcov(list(draws = b$draws))
     sev <- b$se
     g <- b$g
     lg <- NA_integer_
@@ -2884,7 +2884,7 @@ summary.expjn <- function(object, ...) {
       .axivfit(d[rows, , drop = FALSE], y, endo, inst, x, fe, as.numeric(w),
                list(c1 = NULL, n1 = 0L, c2 = NULL, n2 = 0L), tol, f)$beta
     }, f)
-    v <- stats::cov(b$draws, use = "complete.obs")
+    v <- .axvcov(list(draws = b$draws))
     sev <- b$se
     g <- b$g
     lg <- NA_integer_

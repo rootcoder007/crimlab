@@ -607,21 +607,19 @@ bool ccross(Ctx &c, Val &out) {
     keep(lagv);
   }
   if (!ma.empty() && k > 1) {
-    const std::vector<int> uc = acode(*fc(d, yud[1])).c;
-    const std::vector<double> tv = colv(*fc(d, yud[2]));
-    std::vector<std::vector<double>> s;
-    for (const std::string &v : ma) s.push_back(colv(*fc(d, v)));
-    for (double j = 1; j <= k - 1; ++j) {
-      std::vector<int> ix;
-      CK(ashift(c, uc, tv, -j, ix));
-      for (std::size_t m = 0; m < ma.size(); ++m) {
-        const std::vector<double> mv = colv(*fc(d, ma[m]));
-        for (std::size_t i = 0; i < ix.size(); ++i) s[m][i] += ix[i] < 0 ? NA : mv[zz(ix[i])];
-      }
+    // .axccma() (src/axk.h)
+    std::vector<double> x;
+    for (const std::string &v : ma) {
+      const std::vector<double> cv = colv(*fc(d, v));
+      x.insert(x.end(), cv.begin(), cv.end());
     }
+    const int rc = axk::ccma(acode(*fc(d, yud[1])).c, colv(*fc(d, yud[2])), x, ma.size(), sat<int>(k));
+    if (rc == CLAB_EDOM) return ckstop(c, "a unit has two rows on one day: give one row per unit and day");
+    if (rc != CLAB_OK) return c.fail("%s", clab_strerror(rc));
+    const std::size_t nn = nr(d);
     for (std::size_t m = 0; m < ma.size(); ++m) {
-      for (double &v : s[m]) v /= k;
-      setc(d, ma[m], vnums(s[m]));
+      setc(d, ma[m], vnums(std::vector<double>(x.begin() + static_cast<std::ptrdiff_t>(m * nn),
+                                               x.begin() + static_cast<std::ptrdiff_t>((m + 1) * nn))));
     }
     keep(ma);
   }

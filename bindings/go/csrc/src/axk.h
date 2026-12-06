@@ -9,6 +9,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <climits>
 #include <cstddef>
 #include <map>
 #include <utility>
@@ -259,6 +260,140 @@ inline void inby(const std::vector<int> &k, const std::vector<double> &up, int n
     df[g] = sg == 0 ? m : -m;
     inv[g] = rule == 0 ? all : (rule == 1 ? any : m > 0);
   }
+}
+
+// cov() of R (cov.c) of the n x p x (column-major) over the rows with ok:
+// the means in long double with the mean of the remainders added, the
+// products summed in long double over nobs - 1.
+inline std::vector<double> rcov(const std::vector<double> &x, std::size_t n, int p, const std::vector<char> &ok) {
+  const std::size_t sp = static_cast<std::size_t>(p);
+  long double nobs = 0;
+  for (char k : ok) nobs += k ? 1 : 0;
+  std::vector<double> xm(sp), v(sp * sp);
+  for (std::size_t i = 0; i < sp; ++i) {
+    const double *xx = &x[i * n];
+    long double sum = 0.0;
+    for (std::size_t k = 0; k < n; ++k) {
+      if (ok[k]) sum += xx[k];
+    }
+    long double tmp = sum / nobs;
+    if (std::isfinite(static_cast<double>(tmp))) {
+      sum = 0.0;
+      for (std::size_t k = 0; k < n; ++k) {
+        if (ok[k]) sum += xx[k] - tmp;
+      }
+      tmp = tmp + sum / nobs;
+    }
+    xm[i] = static_cast<double>(tmp);
+  }
+  for (std::size_t i = 0; i < sp; ++i) {
+    for (std::size_t j = 0; j <= i; ++j) {
+      const double *xx = &x[i * n], *yy = &x[j * n];
+      long double sum = 0.0;
+      for (std::size_t k = 0; k < n; ++k) {
+        if (ok[k]) sum += static_cast<long double>(xx[k] - xm[i]) * (yy[k] - xm[j]);
+      }
+      v[i + j * sp] = v[j + i * sp] = static_cast<double>(sum / (nobs - 1));
+    }
+  }
+  return v;
+}
+
+// .axccma(): each of the nm columns x (n x nm, column-major) averaged
+// over the k days to the day of each row (codes u of the places, days t),
+// NaN where a day is missing; clab_dshift()'s code.
+inline int ccma(const std::vector<int> &u, const std::vector<double> &t, std::vector<double> &x, std::size_t nm,
+                int k) {
+  const std::size_t n = t.size();
+  std::vector<double> s(x);
+  std::vector<int> ix(n), ord(n);
+  for (int j = 1; j <= k - 1; ++j) {
+    const int rc = clab_dshift(u.data(), t.data(), static_cast<int>(n), -j, ix.data(), ord.data());
+    if (rc != CLAB_OK) return rc;
+    for (std::size_t m = 0; m < nm; ++m) {
+      for (std::size_t i = 0; i < n; ++i) s[m * n + i] += ix[i] < 0 ? NAN : x[m * n + static_cast<std::size_t>(ix[i])];
+    }
+  }
+  for (std::size_t i = 0; i < s.size(); ++i) x[i] = s[i] / k;
+  return CLAB_OK;
+}
+
+// median() of R: the middle value, or the mean() of the two middle ones;
+// NaN with a missing value.
+inline double rmed(std::vector<double> v) {
+  for (double e : v) {
+    if (std::isnan(e)) return NAN;
+  }
+  std::sort(v.begin(), v.end());
+  const std::size_t h = (v.size() + 1) / 2;
+  return v.size() % 2 ? v[h - 1] : lmean({v[h - 1], v[h]});
+}
+
+// The backgrounds of smkiv() (.axsmpm()): per place and season (codes g
+// from 0, ng of them) the days without a plume (pl 0) of pv; their count
+// nc, and per row the mean mu, the median md and whether the row has a
+// plume and pv above mu + z sd (hi; -1 for NA).
+inline void smst(const std::vector<int> &g, int ng, const std::vector<double> &pv, const std::vector<double> &pl,
+                 double z, std::vector<int> &nc, std::vector<double> &mu, std::vector<double> &md,
+                 std::vector<int> &hi) {
+  const std::size_t n = pv.size();
+  std::vector<std::vector<double>> v(static_cast<std::size_t>(ng));
+  for (std::size_t i = 0; i < n; ++i) {
+    if (pl[i] == 0) v[static_cast<std::size_t>(g[i])].push_back(pv[i]);
+  }
+  std::vector<double> gm(v.size()), gs(v.size()), gd(v.size());
+  nc.assign(v.size(), 0);
+  for (std::size_t j = 0; j < v.size(); ++j) {
+    nc[j] = static_cast<int>(v[j].size());
+    if (v[j].empty()) continue;
+    gm[j] = lmean(v[j]);
+    gs[j] = std::sqrt(rcov(v[j], v[j].size(), 1, std::vector<char>(v[j].size(), 1))[0]);
+    gd[j] = rmed(v[j]);
+  }
+  mu.resize(n);
+  md.resize(n);
+  hi.resize(n);
+  for (std::size_t i = 0; i < n; ++i) {
+    const std::size_t j = static_cast<std::size_t>(g[i]);
+    mu[i] = gm[j];
+    md[i] = gd[j];
+    const double th = gm[j] + z * gs[j];
+    // NA as -1, as R's & gives it
+    hi[i] = pl[i] != 1 ? 0 : std::isnan(pv[i]) || std::isnan(th) ? -1 : pv[i] > th;
+  }
+}
+
+// The background of Childs et al. (2022, equation 2) (.axchilds()): per
+// place and month (codes g from 0, ng of them) and year yr (INT_MIN for a
+// missing one), the median of pv over the days of the years yr - 1 to yr
+// + 1 without a plume (pl 0); NaN without one.
+inline std::vector<double> childs(const std::vector<int> &g, int ng, const std::vector<int> &yr,
+                                  const std::vector<double> &pv, const std::vector<double> &pl) {
+  const std::size_t n = pv.size();
+  std::vector<std::vector<std::size_t>> rw(static_cast<std::size_t>(ng));
+  for (std::size_t i = 0; i < n; ++i) rw[static_cast<std::size_t>(g[i])].push_back(i);
+  std::vector<double> bg(n, NAN);
+  for (const auto &r : rw) {
+    // a day without a plume and without a year makes every median NA
+    bool nay = false;
+    for (std::size_t i : r) nay = nay || (yr[i] == INT_MIN && pl[i] == 0);
+    std::map<int, double> by;
+    for (std::size_t i : r) {
+      if (yr[i] == INT_MIN) continue;
+      const auto it = by.find(yr[i]);
+      if (it != by.end()) {
+        bg[i] = it->second;
+        continue;
+      }
+      std::vector<double> w;
+      for (std::size_t l : r) {
+        if (yr[l] != INT_MIN && std::abs(yr[l] - yr[i]) <= 1 && pl[l] == 0) w.push_back(pv[l]);
+      }
+      if (nay) w.push_back(NAN);
+      bg[i] = by[yr[i]] = w.empty() ? NAN : rmed(w);
+    }
+  }
+  return bg;
 }
 
 }  // namespace axk

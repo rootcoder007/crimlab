@@ -1212,7 +1212,11 @@ print.typefx <- function(x, ...) {
 #' @noRd
 .axvcov <- function(r) {
   if (!is.null(r[["vcov"]])) return(r[["vcov"]])
-  stats::cov(r[["draws"]], use = "complete.obs")
+  x <- as.matrix(r[["draws"]])
+  storage.mode(x) <- "double"
+  v <- .Call(C_clab_r_axcov, x)
+  dimnames(v) <- list(colnames(x), colnames(x))
+  v
 }
 
 #' The row of term in a fit's coefficients, or an error.
@@ -1270,14 +1274,9 @@ print.typefx <- function(x, ...) {
     .ckstop(fn, "`cf = \"childs\"` needs `day` as dates")
   }
   yr <- as.integer(format(d[[day]], "%Y"))
-  um <- .clkey(d[[unit]], format(d[[day]], "%m"))
-  bg <- rep(NA_real_, length(pv))
-  for (g in split(seq_along(pv), um)) {
-    for (y in unique(yr[g])) {
-      w <- g[abs(yr[g] - y) <= 1L & pl[g] == 0]
-      if (length(w)) bg[g[yr[g] == y]] <- stats::median(pv[w])
-    }
-  }
+  um <- .axcode(.clkey(d[[unit]], format(d[[day]], "%m")))
+  bg <- .Call(C_clab_r_axchilds, um$c, um$n, yr, as.double(pv),
+              as.double(pl))
   if (anyNA(bg)) {
     warning(fn, ": ", sum(is.na(bg)), " row(s) have no smoke-free days ",
             "in their place, month and three years; their background is NA.",
@@ -1314,8 +1313,9 @@ print.typefx <- function(x, ...) {
 #' @noRd
 .axsmpm <- function(d, out, pl, key, pm, adj, nbr, z, cf, unit, day, f) {
   pv <- .axmat(d, pm, f)[, 1L]
-  cl <- pl == 0
-  if (any(tapply(cl, key, sum) < 2L)) {
+  kc <- .axcode(key)
+  s <- .Call(C_clab_r_axsmst, kc$c, kc$n, as.double(pv), as.double(pl), z)
+  if (any(s$nc < 2L)) {
     .ckstop(
       f,
       paste0(
@@ -1324,12 +1324,7 @@ print.typefx <- function(x, ...) {
       )
     )
   }
-  mu <- tapply(pv[cl], key[cl], mean)
-  sdv <- tapply(pv[cl], key[cl], stats::sd)
-  md <- tapply(pv[cl], key[cl], stats::median)
-  bmu <- as.numeric(mu[key])
-  bsd <- as.numeric(sdv[key])
-  hi <- pl == 1 & pv > bmu + z * bsd
+  hi <- s$hi
   if (adj == "own") out$smoke <- as.numeric(hi)
   if (adj == "nbr") {
     if (is.null(nbr)) {
@@ -1346,7 +1341,7 @@ print.typefx <- function(x, ...) {
     out$bg <- .axchilds(d, unit, day, pv, pl, f)
     out$spm <- ifelse(pl == 1, pmax(pv - out$bg, 0), 0)
   } else {
-    out$bg <- if (cf == "mean") bmu else as.numeric(md[key])
+    out$bg <- if (cf == "mean") s$mu else s$md
     out$spm <- ifelse(!is.na(out$smoke) & out$smoke == 1,
                       pmax(pv - out$bg, 0), 0)
   }
@@ -1360,14 +1355,9 @@ print.typefx <- function(x, ...) {
   g <- .axcode(d[[by]])
   a <- data.frame(by = unique(as.character(d[[by]])))
   names(a) <- by
-  for (k in names(out)) {
-    v <- out[[k]]
-    a[[k]] <- if (k %in% c("bg", "spm")) {
-      as.numeric(tapply(v, g$c, mean))
-    } else {
-      as.numeric(tapply(v, g$c, sum))
-    }
-  }
+  x <- do.call(cbind, lapply(out, as.double))
+  m <- .Call(C_clab_r_axsmby, g$c, g$n, x, names(out) %in% c("bg", "spm"))
+  for (j in seq_along(out)) a[[names(out)[j]]] <- m[, j]
   a
 }
 
@@ -1444,14 +1434,9 @@ print.typefx <- function(x, ...) {
     d <- d[stats::complete.cases(d[lagv]), , drop = FALSE]
   }
   if (length(ma) && k > 1) {
-    uc <- .axcode(d[[unit]])$c
-    tv <- as.numeric(d[[day]])
-    s <- lapply(ma, function(v) d[[v]])
-    for (j in seq_len(k - 1)) {
-      ix <- .Call(C_clab_r_dshift, uc, tv, -j)
-      for (m in seq_along(ma)) s[[m]] <- s[[m]] + d[[ma[m]]][ix]
-    }
-    for (m in seq_along(ma)) d[[ma[m]]] <- s[[m]] / k
+    x <- .Call(C_clab_r_axccma, .axcode(d[[unit]])$c, as.numeric(d[[day]]),
+               do.call(cbind, lapply(ma, function(v) as.double(d[[v]]))), k)
+    for (m in seq_along(ma)) d[[ma[m]]] <- x[, m]
     d <- d[stats::complete.cases(d[ma]), , drop = FALSE]
   }
   d

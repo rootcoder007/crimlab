@@ -148,39 +148,7 @@ inline double lsum(const std::vector<double> &x) {
 // cov() of the columns of x (nr x p, column-major) over the rows ok, as
 // R's stats computes it (cov.c): long double means with the second pass,
 // long double sums of the products, divided by the rows less one.
-inline std::vector<double> rcov(const std::vector<double> &x, std::size_t n, int p, const std::vector<char> &ok) {
-  const std::size_t sp = zz(p);
-  long double nobs = 0;
-  for (char k : ok) nobs += k ? 1 : 0;
-  std::vector<double> xm(sp), v(sp * sp);
-  for (std::size_t i = 0; i < sp; ++i) {
-    const double *xx = &x[i * n];
-    long double sum = 0.0;
-    for (std::size_t k = 0; k < n; ++k) {
-      if (ok[k]) sum += xx[k];
-    }
-    long double tmp = sum / nobs;
-    if (std::isfinite(static_cast<double>(tmp))) {
-      sum = 0.0;
-      for (std::size_t k = 0; k < n; ++k) {
-        if (ok[k]) sum += xx[k] - tmp;
-      }
-      tmp = tmp + sum / nobs;
-    }
-    xm[i] = static_cast<double>(tmp);
-  }
-  for (std::size_t i = 0; i < sp; ++i) {
-    for (std::size_t j = 0; j <= i; ++j) {
-      const double *xx = &x[i * n], *yy = &x[j * n];
-      long double sum = 0.0;
-      for (std::size_t k = 0; k < n; ++k) {
-        if (ok[k]) sum += static_cast<long double>(xx[k] - xm[i]) * (yy[k] - xm[j]);
-      }
-      v[i + j * sp] = v[j + i * sp] = static_cast<double>(sum / (nobs - 1));
-    }
-  }
-  return v;
-}
+using axk::rcov;
 // The warning R gives, prefixed with the function.
 inline void wrn(Ctx &c, const std::string &m) { c.warn.push_back(std::string(c.fn) + ": " + m); }
 
@@ -2217,36 +2185,18 @@ bool smkiv(Ctx &c, Val &out) {
   if (!pm.empty()) {
     std::vector<double> pv;
     CK(amat(c, d, pm, pv));
-    std::unordered_map<std::string, std::vector<double>> bg;
-    std::unordered_map<std::string, int> nk;
-    for (std::size_t i = 0; i < n; ++i) {
-      int &m = nk[key[i]];
-      if (pl[i] == 0) {
-        ++m;
-        bg[key[i]].push_back(pv[i]);
-      }
-    }
-    for (const auto &kv : nk) {
-      if (kv.second < 2) {
-        return ckstop(c, "a place and season has fewer than two days without a plume for its background");
-      }
-    }
-    std::unordered_map<std::string, std::array<double, 3>> st;
-    for (auto &kv : bg) {
-      std::vector<double> &v = kv.second;
-      std::vector<char> ok(v.size(), 1);
-      const double mu = lmean(v), sd = std::sqrt(rcov(v, v.size(), 1, ok)[0]);
-      std::vector<double> s = v;
-      std::sort(s.begin(), s.end());
-      const std::size_t h = (s.size() + 1) / 2;
-      const double md = s.size() % 2 ? s[h - 1] : lmean({s[h - 1], s[h]});
-      st[kv.first] = {mu, sd, md};
+    // .axsmpm() (src/axk.h) on the keys coded in order of appearance
+    std::unordered_map<std::string, int> kc;
+    std::vector<int> g(n);
+    for (std::size_t i = 0; i < n; ++i) g[i] = kc.emplace(key[i], sat<int>(kc.size())).first->second;
+    std::vector<int> nk, hv;
+    std::vector<double> mu, md;
+    axk::smst(g, sat<int>(kc.size()), pv, pl, z, nk, mu, md, hv);
+    for (int m : nk) {
+      if (m < 2) return ckstop(c, "a place and season has fewer than two days without a plume for its background");
     }
     std::vector<double> hi(n), sm(n), bgv(n), spm(n);
-    for (std::size_t i = 0; i < n; ++i) {
-      const auto &s = st[key[i]];
-      hi[i] = pl[i] == 1 && pv[i] > s[0] + z * s[1] ? 1 : 0;
-    }
+    for (std::size_t i = 0; i < n; ++i) hi[i] = hv[i] < 0 ? NA : hv[i];
     sm = pl;
     if (adj == 1) sm = hi;
     if (adj == 2) {
@@ -2262,8 +2212,7 @@ bool smkiv(Ctx &c, Val &out) {
       }
     }
     for (std::size_t i = 0; i < n; ++i) {
-      const auto &s = st[key[i]];
-      bgv[i] = cf == 0 ? s[0] : s[2];
+      bgv[i] = cf == 0 ? mu[i] : md[i];
       const double v = pv[i] - bgv[i];
       spm[i] = sm[i] == 1 ? (0 > v ? 0.0 : v) : 0.0;
     }
