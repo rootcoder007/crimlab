@@ -39113,7 +39113,7 @@ static const Fdoc fdoc[] = {
   },
   {"hlmfit",
     "hlmfit: Linear mixed model with a random intercept\n"
-    "(arguments: y x grp reml?; ? marks an optional one)\n"
+    "(arguments: y x grp reml? xn?; ? marks an optional one)\n"
     "\n"
     "Description:\n"
     "\n"

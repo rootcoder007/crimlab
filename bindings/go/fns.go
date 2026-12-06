@@ -39010,7 +39010,7 @@ func Ptwkt(args string) (string, error) { return Jrun("ptwkt", args) }
 // The path written, invisibly, or the HTML when 'file' is 'NULL'.
 func Svgmap(args string) (string, error) { return Jrun("svgmap", args) }
 
-// Hlmfit runs hlmfit() of the R package (arguments: y x grp reml?; ? marks an optional one).
+// Hlmfit runs hlmfit() of the R package (arguments: y x grp reml? xn?; ? marks an optional one).
 //
 // Description:
 //

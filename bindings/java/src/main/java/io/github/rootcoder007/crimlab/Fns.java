@@ -42541,7 +42541,7 @@ public final class Fns {
   }
 
   /**
-   * {@code hlmfit()} of the R package (arguments: y x grp reml?; ? marks an optional one).
+   * {@code hlmfit()} of the R package (arguments: y x grp reml? xn?; ? marks an optional one).
    *
    * Linear mixed model with a random intercept.
    *

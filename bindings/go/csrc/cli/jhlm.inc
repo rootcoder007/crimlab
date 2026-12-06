@@ -57,13 +57,28 @@ bool hlmfitj(Ctx &c, Val &out) {
         "the design is singular, or no variance ratio could be estimated.");
   }
   Val o = varr();
-  put(o, "coefficients", vnums(f.beta));
-  put(o, "se", vnums(f.se));
+  // named by the columns of x when xn gives their names, as R names them by the formula
+  std::vector<std::string> nm;
+  if (c.has("xn")) {
+    const Val &v = c["xn"];
+    if (v.t == Val::STR) nm.push_back(v.s);
+    else if (v.t == Val::ARR) for (const Val &e : v.a) nm.push_back(e.t == Val::STR ? e.s : std::string());
+    if (nm.size() != p) return c.fail("`xn` must name each of the %lld columns of `x`.", sat<long long>(p));
+  }
+  auto named = [&](const std::vector<double> &b) {
+    if (nm.empty()) return vnums(b);
+    Val v = vobj();
+    for (std::size_t j = 0; j < p; ++j) put(v, nm[j].c_str(), vnum(b[j]));
+    return v;
+  };
+  put(o, "coefficients", named(f.beta));
+  put(o, "se", named(f.se));
   put(o, "sigma_b", vnum(std::sqrt(f.lambda * f.sigma2)));
   put(o, "sigma_e", vnum(std::sqrt(f.sigma2)));
   put(o, "logLik", vnum(f.loglik));
   put(o, "n", vnum(static_cast<double>(n)));
   put(o, "ngroups", vnum(static_cast<double>(lv.size())));
+  put(o, "REML", vbool(reml));
   out = o;
   return true;
 }

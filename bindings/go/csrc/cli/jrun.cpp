@@ -2430,7 +2430,7 @@ const Ent ents[] = {
     {"wdqx", "a b c", wdqx},
     {"ptwkt", "lon lat", ptwktj},
     {"svgmap", "lon lat title? radius?", svgmapj},
-    {"hlmfit", "y x grp reml?", hlmfitj},
+    {"hlmfit", "y x grp reml? xn?", hlmfitj},
     {"crimesch", "d", crimeschj},
     {"bayout", "x freq? b? w? acty? alpha? at?", bayout},
     {"bufexp", "x y? src r w? lonlat?", bufexp},
