@@ -64,15 +64,8 @@ enfal <- function(w, total, min = 0) {
   }
   f <- rep_len(f, length(w))
   if (sum(f) > total) .ckstop(fn, "the floors sum to more than `total`")
-  h <- total - sum(f)
-  q <- h * w / sum(w)
-  b <- floor(q + 1e-9)
-  left <- h - sum(b)
-  rem <- q - b
-  o <- order(-rem, seq_along(rem))
-  add <- numeric(length(w))
-  if (left > 0) add[o[seq_len(left)]] <- 1
+  r <- .Call(C_clab_r_svk, "enfal", list(w = w, total = total, f = f))
   data.frame(site = if (!is.null(nm)) nm else as.character(seq_along(w)),
-             w = w, share = w / sum(w), exact = f + q, int = f + b + add,
+             w = w, share = r$share, exact = r$exact, int = r$int,
              stringsAsFactors = FALSE)
 }

@@ -16,6 +16,7 @@
 #include "kutil.h"
 #include "qn.h"
 #include "rsfk.h"
+#include "ezk.h"
 #include "svk.h"
 
 namespace rsk {
