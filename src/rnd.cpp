@@ -4378,4 +4378,110 @@ bool k_shfp(const Node &a, Node &out, std::string &err) {
   return true;
 }
 
+// ---- shmin() (R/shmin.R) ----------------------------------------------
+
+namespace {
+
+// .shfeas(): a feasible y (y_{-1} = 0 first) for the total s, by
+// Bellman-Ford on the difference constraints, or false.
+bool shfs(const std::vector<double> &d, int len, const std::vector<char> &ok, double s, std::vector<double> &y) {
+  const int tt = static_cast<int>(d.size()), nv = tt + 1;
+  struct E {
+    int a, b;
+    double w;
+  };
+  std::vector<E> e;
+  for (int h = 0; h < tt; ++h) {
+    const bool lo = h >= len - 1;
+    const double dh = d[static_cast<std::size_t>(h)];
+    e.push_back({h + 1, lo ? h - len + 1 : h - len + tt + 1, -(lo ? dh : dh - s)});
+  }
+  for (int i = 1; i <= tt; ++i) e.push_back({i, i - 1, 0});
+  for (int j = 0; j < tt; ++j) {
+    if (!ok[static_cast<std::size_t>(j)]) e.push_back({j, j + 1, 0});
+  }
+  e.push_back({tt, 0, -s});
+  e.push_back({0, tt, s});
+  std::vector<double> dist(static_cast<std::size_t>(nv), 0.0);
+  for (int k = 0; k <= nv; ++k) {
+    bool ch = false;
+    for (const E &x : e) {
+      const double v = dist[static_cast<std::size_t>(x.a)] + x.w;
+      if (v < dist[static_cast<std::size_t>(x.b)]) {
+        dist[static_cast<std::size_t>(x.b)] = v;
+        ch = true;
+      }
+    }
+    if (!ch) {
+      y.assign(dist.size(), 0.0);
+      for (std::size_t i = 0; i < dist.size(); ++i) y[i] = dist[i] - dist[0];
+      return true;
+    }
+  }
+  return false;
+}
+
+}  // namespace
+
+Shm shmn(const std::vector<double> &d, int len, const std::vector<char> &ok) {
+  Shm o;
+  const int tt = static_cast<int>(d.size());
+  for (int h = 0; h < tt && o.bad < 0; ++h) {
+    bool cv = false;
+    for (int k = 0; k < len; ++k) cv = cv || ok[static_cast<std::size_t>(((h - k) % tt + tt) % tt)];
+    if (d[static_cast<std::size_t>(h)] > 0 && !cv) o.bad = h;
+  }
+  if (o.bad >= 0) return o;
+  double sd = 0, md = 0;
+  for (double x : d) {
+    sd += x;
+    md = std::max(md, x);
+  }
+  o.lb = std::max(md, std::ceil(sd / len));
+  double lo = o.lb, hi = sd;
+  std::vector<double> y, ym;
+  shfs(d, len, ok, hi, y);
+  while (lo < hi) {
+    const double m = std::floor((lo + hi) / 2);
+    if (!shfs(d, len, ok, m, ym)) {
+      lo = m + 1;
+    } else {
+      hi = m;
+      y = ym;
+    }
+  }
+  o.x.assign(static_cast<std::size_t>(tt), kutil::nan());
+  o.cov.assign(static_cast<std::size_t>(tt), 0.0);
+  if (y.size() != static_cast<std::size_t>(tt) + 1) return o;
+  for (int j = 0; j < tt; ++j) {
+    o.x[static_cast<std::size_t>(j)] = y[static_cast<std::size_t>(j + 1)] - y[static_cast<std::size_t>(j)];
+    o.tot += o.x[static_cast<std::size_t>(j)];
+  }
+  for (int h = 0; h < tt; ++h) {
+    for (int k = 0; k < len; ++k) o.cov[static_cast<std::size_t>(h)] += o.x[static_cast<std::size_t>(((h - k) % tt + tt) % tt)];
+  }
+  return o;
+}
+
+// shmin(): the fewest shifts of len hours that cover the demand d at the
+// allowed starts ok (bad: the first hour no allowed start covers, or -1).
+bool k_shmn(const Node &a, Node &out, std::string &err) {
+  double len = 1;
+  const std::vector<double> d = rvarg(a, "d"), okv = rvarg(a, "ok");
+  if (!getd(a, "len", len, err, 1, static_cast<double>(d.size()))) return false;
+  if (okv.size() != d.size()) {
+    err = "`d` and `ok` must agree in size.";
+    return false;
+  }
+  std::vector<char> ok(okv.size());
+  for (std::size_t i = 0; i < ok.size(); ++i) ok[i] = okv[i] != 0;
+  const Shm o = shmn(d, static_cast<int>(len), ok);
+  out.add("bad", num(static_cast<double>(o.bad)));
+  out.add("x", vec(o.x));
+  out.add("cov", vec(o.cov));
+  out.add("tot", num(o.tot));
+  out.add("lb", num(o.lb));
+  return true;
+}
+
 }  // namespace svk

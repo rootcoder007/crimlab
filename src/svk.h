@@ -204,6 +204,16 @@ Sfb sfbc(const std::vector<double> &b, const std::vector<double> &k, bool hi, do
 // unknown contributors, dd the drop-out, pc the drop-in, th theta.
 double semk(const std::vector<double> &p, const std::vector<double> &cnt, const std::vector<double> &m0, int u,
             double dd, double pc, double th);
+// shmin(): the fewest shifts of len hours that cover the demand d with
+// starts at the hours ok allows: bad the first hour with demand that no
+// allowed start covers (-1: none, and then the rest), x the shifts at
+// each start, cov the staff at each hour, tot the shifts, lb the bound.
+struct Shm {
+  long bad = -1;
+  std::vector<double> x, cov;
+  double lb = 0, tot = 0;
+};
+Shm shmn(const std::vector<double> &d, int len, const std::vector<char> &ok);
 
 // The kernel table: R name, arguments in R's order (space separated:
 // "name" required, "name?" NULL by default, "name=v" with the default v,
@@ -272,7 +282,7 @@ bool emfit(const Mat &Y, int D, int mi, double tol, const double *xp, const doub
   X(erlcyc) X(erlinf) X(erlrel) X(erlisa)                                                                \
   X(rszi) X(rscm) X(rsnm) X(rsnl) X(rsmx) X(rsgp) X(rstf)                                                \
   X(rsgf) X(rseb)                                                                                        \
-  X(qdes) X(qdesv) X(rndtk) X(qntlp) X(qntbt) X(snnear) X(runst) X(rtpq) X(rvstat) X(rvipcw) X(rkrlx) X(rkece) X(rkauc) X(rkslm) X(rkhinv) X(rkroc) X(rkeqth) X(rkfair) X(eqbase) X(cstcut) X(rkpct) X(cnftab) X(snap) X(qmlfit) X(qntan) X(qsamp) X(pqrate) X(rciso) X(rcmap) X(rcours) X(rdplt) X(rddplt) X(rfwalk) X(rfprx) X(rfgini) X(roemer) X(rotcov) X(rvwtm) X(entcm) X(dmvr) X(sfbc) X(scrl) X(semk) X(shfp)
+  X(qdes) X(qdesv) X(rndtk) X(qntlp) X(qntbt) X(snnear) X(runst) X(rtpq) X(rvstat) X(rvipcw) X(rkrlx) X(rkece) X(rkauc) X(rkslm) X(rkhinv) X(rkroc) X(rkeqth) X(rkfair) X(eqbase) X(cstcut) X(rkpct) X(cnftab) X(snap) X(qmlfit) X(qntan) X(qsamp) X(pqrate) X(rciso) X(rcmap) X(rcours) X(rdplt) X(rddplt) X(rfwalk) X(rfprx) X(rfgini) X(roemer) X(rotcov) X(rvwtm) X(entcm) X(dmvr) X(sfbc) X(scrl) X(semk) X(shfp) X(shmn)
 SVK_ALL(SVK_DECL)
 #undef SVK_DECL
 

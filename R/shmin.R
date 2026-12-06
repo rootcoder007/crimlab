@@ -99,32 +99,14 @@ shmin <- function(dem, len = 8, start = NULL, srf = NULL) {
   len <- .cknum(len, "len", fn, min = 1, max = tt, whole = TRUE)
   ok <- .shstart(start, tt, fn)
   if (!is.null(srf)) srf <- .cknum(srf, "srf", fn, positive = TRUE)
-  # an hour h is covered by the starts h - len + 1 .. h (mod T)
-  cv <- vapply(0:(tt - 1L), function(h) any(ok[(h - 0:(len - 1L)) %% tt + 1L]),
-               NA)
-  bad <- which(d > 0 & !cv)
-  if (length(bad)) {
-    .ckstop(fn, "hour %d has demand but no allowed start covers it",
-            bad[1L] - 1L)
+  k <- .Call(C_clab_r_svk, "shmn", list(d = d, len = len, ok = ok))
+  if (k$bad >= 0) {
+    .ckstop(fn, "hour %d has demand but no allowed start covers it", k$bad)
   }
-  lb <- max(max(d), ceiling(sum(d) / len))
-  lo <- lb
-  hi <- sum(d)
-  y <- .shfeas(d, len, ok, hi)
-  while (lo < hi) {
-    m <- floor((lo + hi) / 2)
-    ym <- .shfeas(d, len, ok, m)
-    if (is.null(ym)) {
-      lo <- m + 1
-    } else {
-      hi <- m
-      y <- ym
-    }
-  }
-  x <- diff(y)
+  x <- k$x
   names(x) <- 0:(tt - 1L)
-  cov <- vapply(0:(tt - 1L), function(h) sum(x[(h - 0:(len - 1L)) %% tt + 1L]),
-                0)
+  cov <- k$cov
+  lb <- k$lb
   r <- list(x = x, cov = cov, dem = d, surp = cov - d, tot = sum(x),
             lb = lb, len = len)
   if (!is.null(srf)) r$ros <- r$tot * srf
@@ -162,41 +144,4 @@ print.shmin <- function(x, ...) {
   ok <- rep(FALSE, tt)
   ok[s + 1] <- TRUE
   ok
-}
-
-#' The edges (from, to, weight) of the constraint graph for total S:
-#' nodes 1..T+1 stand for y_{-1}..y_{T-1}; a constraint y_a - y_b >= w is
-#' the edge a -> b of weight -w (y_b <= y_a - w).
-#' @noRd
-.shedges <- function(d, len, ok, s) {
-  tt <- length(d)
-  h <- 0:(tt - 1L)
-  a <- h + 2L
-  b <- ifelse(h >= len - 1L, h - len + 2L, h - len + tt + 2L)
-  w <- ifelse(h >= len - 1L, d, d - s)
-  # monotone partial sums, and no shift at a start that is not allowed
-  e1 <- cbind(seq_len(tt) + 1L, seq_len(tt), 0)
-  j <- which(!ok)
-  e2 <- cbind(j, j + 1L, rep(0, length(j)))
-  # y_{T-1} - y_{-1} = S
-  e3 <- rbind(c(tt + 1L, 1L, -s), c(1L, tt + 1L, s))
-  rbind(cbind(a, b, -w), e1, e2, e3)
-}
-
-#' A feasible y (y_{-1} = 0 first) for total S, or NULL: Bellman-Ford from
-#' a source joined to all nodes by 0, rounds of simultaneous relaxation.
-#' @noRd
-.shfeas <- function(d, len, ok, s) {
-  e <- .shedges(d, len, ok, s)
-  nv <- length(d) + 1L
-  dist <- rep(0, nv)
-  for (k in seq_len(nv + 1L)) {
-    cand <- dist[e[, 1L]] + e[, 3L]
-    m <- vapply(split(cand, factor(e[, 2L], levels = seq_len(nv))),
-                function(v) if (length(v)) min(v) else Inf, 0)
-    nd <- pmin(dist, m)
-    if (all(nd == dist)) return(dist - dist[1L])
-    dist <- nd
-  }
-  NULL
 }
