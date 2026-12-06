@@ -232,39 +232,6 @@ print.zicnt <- function(x, ...) {
   c("(Intercept)", cn)
 }
 
-#' Count-part pieces: log f(y), log f(0) and their derivatives in eta =
-#' log mu and log theta.
-#' @noRd
-.zicp <- function(y, eta, th) {
-  mu <- exp(eta)
-  if (is.null(th)) {
-    return(list(lf = y * eta - mu - lgamma(y + 1), lf0 = -mu, d = y - mu,
-                d0 = -mu, dt = 0, dt0 = 0, mu = mu))
-  }
-  # note: lgamma(y + th) - lgamma(th) and digamma(y + th) - digamma(th)
-  # lose all precision for a huge theta; above 1e3 max(y, 1) they are
-  # (unit by unit)
-  # taken from sum_{j < y} log(th + j) and 1 / (th + j) expanded in j / th
-  # (terms to 1 / th^3; error below y (y / th)^4)
-  lr <- -log1p(mu / th)
-  s1 <- y * (y - 1) / 2
-  s2 <- (y - 1) * y * (2 * y - 1) / 6
-  s3 <- s1^2
-  big <- th > 1e3 * pmax(y, 1)
-  sl <- y * log(th) + s1 / th - s2 / (2 * th^2) + s3 / (3 * th^3)
-  si <- y / th - s1 / th^2 + s2 / th^3 - s3 / th^4
-  sm <- !big
-  if (any(sm)) {
-    sl[sm] <- lgamma(y[sm] + th) - lgamma(th)
-    si[sm] <- digamma(y[sm] + th) - digamma(th)
-  }
-  list(lf = sl - lgamma(y + 1) + th * lr + y * (eta - log(th + mu)),
-       lf0 = th * lr, d = th * (y - mu) / (th + mu),
-       d0 = -th * mu / (th + mu),
-       dt = th * (si + lr + (mu - y) / (th + mu)),
-       dt0 = th * (lr + mu / (th + mu)), mu = mu)
-}
-
 #' The result list of zicnt().
 #' @noRd
 .ziout <- function(o, v, y, xm, zm, off, nb, type, lv, x, z, dist) {
@@ -284,17 +251,13 @@ print.zicnt <- function(x, ...) {
     hi = est[seq_len(k)] + zq * se[seq_len(k)]
   )
   th <- if (nb) exp(est[k + 1L]) else NA_real_
-  eta <- off + drop(xm %*% est[seq_len(px)])
-  pi <- stats::plogis(drop(zm %*% est[px + seq_len(pz)]))
-  cp <- .zicp(y, eta, if (nb) th)
-  f0 <- exp(cp$lf0)
-  if (type == "zi") {
-    p0 <- pi + (1 - pi) * f0
-    mu <- (1 - pi) * cp$mu
-  } else {
-    p0 <- 1 - pi
-    mu <- pi * cp$mu / -expm1(cp$lf0)
-  }
+  # the zeros and means at the fit: the kernel rszip (src/rsfk.cpp)
+  pm <- .Call(C_clab_r_svk, "rszip", list(
+    y = y, x = xm, z = zm, off = off, b = as.double(est), nb = nb,
+    hu = type == "hurdle"
+  ))
+  p0 <- pm$p0
+  mu <- pm$mu
   ll <- -o$value
   q <- length(est)
   structure(list(

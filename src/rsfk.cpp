@@ -987,6 +987,44 @@ bool k_rszi(const Node &a, Node &out, std::string &err) {
   return true;
 }
 
+// zicnt() at its fit (.ziout(), with .zicp()): y x z off b nb hu; the
+// probability of a zero p0 and the mean mu of each unit.
+bool k_rszip(const Node &a, Node &out, std::string &err) {
+  std::vector<double> y, off, b;
+  Mat x, z;
+  bool nb = false, hu = false;
+  if (!getv(a, "y", y, err) || !getm(a, "x", x, err) || !getm(a, "z", z, err) || !getv(a, "off", off, err) ||
+      !getv(a, "b", b, err, true) || !getb(a, "nb", nb, err) || !getb(a, "hu", hu, err)) {
+    return false;
+  }
+  if (!dims(y.size(), {x.r, z.r}, {off.size()}, err)) return false;
+  const std::size_t n = y.size(), px = static_cast<std::size_t>(x.c), pz = static_cast<std::size_t>(z.c);
+  if (b.size() != px + pz + (nb ? 1 : 0)) {
+    err = "`b` must have one value per parameter.";
+    return false;
+  }
+  const double th = nb ? std::exp(b[px + pz]) : 0;
+  std::vector<double> p0(n), mu(n);
+  for (std::size_t i = 0; i < n; ++i) {
+    double s = 0, ze = 0;
+    for (std::size_t j = 0; j < px; ++j) s += x.v[j * n + i] * b[j];
+    for (std::size_t j = 0; j < pz; ++j) ze += z.v[j * n + i] * b[px + j];
+    const rsk::Zcp cp = rsk::zicp(y[i], off[i] + s, th);
+    const double pi = 1 / (1 + std::exp(-ze)), f0 = std::exp(cp.lf0);
+    if (!hu) {
+      p0[i] = pi + (1 - pi) * f0;
+      mu[i] = (1 - pi) * cp.mu;
+    } else {
+      p0[i] = 1 - pi;
+      mu[i] = pi * cp.mu / -std::expm1(cp.lf0);
+    }
+  }
+  out = list();
+  out.add("p0", vec(p0));
+  out.add("mu", vec(mu));
+  return true;
+}
+
 // cmpreg(): y x z off maxit; with nu, mean and var at the fit.
 bool k_rscm(const Node &a, Node &out, std::string &err) {
   std::vector<double> y, off;

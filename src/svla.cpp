@@ -985,6 +985,7 @@ const Fn table[] = {
     {"erlrel", "mu rho ra=1 plen=1 tgt=0.2 rules? lag=emw mx=grid cyc=24 nrec=288 nint=48", k_erlrel},
     // the fits of the road-safety models (rsfk.h)
     {"rszi", "y x z off nb hu maxit", k_rszi},
+    {"rszip", "y x z off b nb hu", k_rszip},
     {"rscm", "y x z off maxit", k_rscm},
     {"rsnm", "y x off ex k nstart seed maxit", k_rsnm},
     {"rsnl", "yi x r id m fr? lid? maxit", k_rsnl},
