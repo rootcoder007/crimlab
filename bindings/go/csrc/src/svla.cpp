@@ -1009,6 +1009,7 @@ const Fn table[] = {
     {"gmubm", "", k_gmubm},
     {"gpdrl", "", k_gpdrl},
     {"hapmp", "", k_hapmp},
+    {"howtb", "", k_howtb},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 

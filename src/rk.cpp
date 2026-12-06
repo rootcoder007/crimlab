@@ -133,6 +133,18 @@ void gumom(const Mat &lr, const Mat &x, double fl, Mat &ga, V &ng, Mat &m1) {
   }
 }
 
+// x %% y of R for whole numbers and y > 0.
+double rmod(double x, double y) {
+  const double r = std::fmod(x, y);
+  return r < 0 ? r + y : r;
+}
+// .howidx() of howprf(): hour of week (Monday 00:00 = 0) of s seconds UTC
+// at local offset off seconds.
+int howidx(double s, double off) {
+  const double k = std::floor((s + off) / 3600), dd = std::floor(k / 24);
+  return static_cast<int>(rmod(dd + 3, 7) * 24 + rmod(k, 24));
+}
+
 }  // namespace
 
 // glsmch(): the decision for k (m x p replicates of the known) and r
@@ -507,6 +519,44 @@ bool k_hapmp(const Node &a, Node &out, std::string &) {
   out.add("lr", vec(lr));
   out.add("log10lr", vec(lg));
   out.df = true;
+  return true;
+}
+
+// howprf(): events w at s by hour of week, the clock hours of the window
+// [f, e) by hour of week, rates with exact Poisson intervals at level,
+// shares and ratios to the mean rate (R/howprf.R).
+bool k_howtb(const Node &a, Node &out, std::string &) {
+  const V &s = a.at("s")->d, &w = a.at("w")->d;
+  const double off = a.at("off")->d[0], f = a.at("f")->d[0], e = a.at("e")->d[0], al = 1 - a.at("level")->d[0];
+  std::vector<long double> xs(168, 0.0L);
+  for (std::size_t i = 0; i < s.size(); ++i) xs[static_cast<std::size_t>(howidx(s[i], off))] += w[i];
+  V x(168), ex(168, 0.0), m(168), lo(168), hi(168), sh(168), rt(168);
+  for (int h = 0; h < 168; ++h) x[static_cast<std::size_t>(h)] = static_cast<double>(xs[static_cast<std::size_t>(h)]);
+  const double k0 = std::floor((f + off) / 3600), k1 = std::ceil((e + off) / 3600) - 1;
+  for (double hk = k0; hk <= k1; ++hk) ex[static_cast<std::size_t>(howidx(hk * 3600 - off, off))] += 1;
+  long double ts = 0;
+  double se = 0;
+  for (int h = 0; h < 168; ++h) {
+    ts += x[static_cast<std::size_t>(h)];
+    se += ex[static_cast<std::size_t>(h)];
+  }
+  const double tot = static_cast<double>(ts), mr = tot / se;
+  for (std::size_t h = 0; h < 168; ++h) {
+    m[h] = x[h] / ex[h];
+    lo[h] = x[h] > 0 ? clab_qgamma(al / 2, x[h], 1) / ex[h] : 0;
+    hi[h] = clab_qgamma(1 - al / 2, x[h] + 1, 1) / ex[h];
+    sh[h] = x[h] / tot;
+    rt[h] = m[h] / mr;
+  }
+  out.add("n", vec(x));
+  out.add("expo", ivec(ex));
+  out.add("mean", vec(m));
+  out.add("lo", vec(lo));
+  out.add("hi", vec(hi));
+  out.add("share", vec(sh));
+  out.add("ratio", vec(rt));
+  out.add("tot", num(tot));
+  out.add("weeks", num(se / 168));
   return true;
 }
 
