@@ -70,6 +70,7 @@
 #include "dscd.h"
 #include "adhk.h"
 #include "estk.h"
+#include "frak.h"
 #include "frx.h"
 #include "igh.h"
 #include "igk.h"

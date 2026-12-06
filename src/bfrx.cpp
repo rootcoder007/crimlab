@@ -10,12 +10,14 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <Rmath.h>
 #include <initializer_list>
 #include <string>
 #include <vector>
 
 #include "crimlab.h"
 #include "adhk.h"
+#include "frak.h"
 #include "frx.h"
 #include "rchk.h"
 
@@ -424,6 +426,33 @@ SEXP C_clab_r_adcrv(SEXP tp, SEXP dt, SEXP cv, SEXP tc, SEXP tg, SEXP y, SEXP po
   SET_VECTOR_ELT(out, 4, Rf_ScalarReal(r.st));
   SET_VECTOR_ELT(out, 5, Rf_ScalarReal(r.ln));
   SEXP x = clab::nlist(out, nms);
+  UNPROTECT(1);
+  return x;
+}
+
+// alfreq() after the checks of R/alfreq.R: by marker the Dirichlet
+// parameters al, the frequencies p and hom; the uniforms of cunif(), nsim,
+// theta and q: list(pt, lm, lu, mp, mean, up) of frak::alfreq(), with R's
+// qgamma().
+SEXP C_clab_r_alfreq(SEXP al, SEXP p, SEXP hom, SEXP u, SEXP nsim, SEXP th, SEXP q) {
+  std::vector<frak::Afc> cats(static_cast<std::size_t>(XLENGTH(al)));
+  for (R_xlen_t j = 0; j < XLENGTH(al); ++j) {
+    frak::Afc &z = cats[static_cast<std::size_t>(j)];
+    z.al = dv(VECTOR_ELT(al, j));
+    z.p = dv(VECTOR_ELT(p, j));
+    z.hom = LOGICAL(hom)[j] == 1;
+  }
+  const frak::Afr r = frak::alfreq(cats, dv(u), static_cast<std::size_t>(Rf_asInteger(nsim)), Rf_asReal(th),
+                                   Rf_asReal(q), [](double x, double a) { return Rf_qgamma(x, a, 1, 1, 0); });
+  static const char *const nm[] = {"pt", "lm", "lu", "mp", "mean", "up"};
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, 6));
+  SET_VECTOR_ELT(out, 0, reals(r.pt));
+  SET_VECTOR_ELT(out, 1, reals(r.lm));
+  SET_VECTOR_ELT(out, 2, reals(r.lu));
+  SET_VECTOR_ELT(out, 3, Rf_ScalarReal(r.mp));
+  SET_VECTOR_ELT(out, 4, Rf_ScalarReal(r.mean));
+  SET_VECTOR_ELT(out, 5, Rf_ScalarReal(r.up));
+  SEXP x = clab::nlist(out, nm);
   UNPROTECT(1);
   return x;
 }

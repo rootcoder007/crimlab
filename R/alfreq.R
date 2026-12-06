@@ -100,25 +100,14 @@ alfreq <- function(prof, cnt, theta = 0, a = 0.5, q = 0.99, nsim = 10000,
     .afcat(pl[j], g1[j], g2[j], cl, ca, n, a, nm)
   })
   nc <- vapply(cats, function(z) length(z[["al"]]), 0L)
-  u <- matrix(cunif(nsim * sum(nc), seed), sum(nc))
-  off <- c(0L, cumsum(nc))
-  mpl <- matrix(NA_real_, nsim, length(pl))
-  for (j in seq_along(pl)) {
-    z <- cats[[j]]
-    gv <- stats::qgamma(u[off[j] + seq_len(nc[j]), , drop = FALSE], z[["al"]])
-    pr <- t(gv) / colSums(gv)
-    mpl[, j] <- .afmp(pr[, 1L], if (z[["hom"]]) NULL else pr[, 2L], theta)
-  }
-  pt <- vapply(cats, function(z) {
-    .afmp(z[["p"]][1L], if (z[["hom"]]) NULL else z[["p"]][2L], theta)
-  }, 0)
-  tot <- apply(mpl, 1L, prod)
-  qq <- function(v) stats::quantile(v, q, names = FALSE, type = 7)
-  up <- qq(tot)
-  list(mp = prod(pt), mean = mean(tot), up = up, log10lr = -log10(prod(pt)),
-       log10lo = -log10(up),
-       locus = data.frame(locus = pl, a1 = g1, a2 = g2, mp = pt,
-                          mean = colMeans(mpl), up = apply(mpl, 2L, qq)),
+  # the draws and their summaries: frak::alfreq() (src/frak.h)
+  r <- .Call(C_clab_r_alfreq, lapply(cats, `[[`, "al"), lapply(cats, `[[`, "p"),
+             vapply(cats, `[[`, NA, "hom"), cunif(nsim * sum(nc), seed),
+             as.integer(nsim), as.double(theta), as.double(q))
+  list(mp = r$mp, mean = r$mean, up = r$up, log10lr = -log10(r$mp),
+       log10lo = -log10(r$up),
+       locus = data.frame(locus = pl, a1 = g1, a2 = g2, mp = r$pt,
+                          mean = r$lm, up = r$lu),
        nsim = nsim, seed = seed)
 }
 
@@ -170,14 +159,4 @@ alfreq <- function(prof, cnt, theta = 0, a = 0.5, q = 0.99, nsim = 10000,
   rest <- setdiff(seq_along(al), k)
   alp <- c(nn[k] + a, if (length(rest)) sum(nn[rest] + a))
   list(al = alp, p = nn[k] / sum(nn), hom = x == y)
-}
-
-#' The Balding-Nichols match probability (q NULL: homozygote).
-#' @noRd
-.afmp <- function(p, q, theta) {
-  d <- (1 + theta) * (1 + 2 * theta)
-  if (is.null(q)) {
-    return((2 * theta + (1 - theta) * p) * (3 * theta + (1 - theta) * p) / d)
-  }
-  2 * (theta + (1 - theta) * p) * (theta + (1 - theta) * q) / d
 }
