@@ -4,20 +4,13 @@
 // strsmp(), clssmp(), kalfl(), splfit() and jdgdsp() (R/estb.R) for
 // clab_jrun(), with the checks of R/estb.R and R/ckx.R in their order and
 // words and the arithmetic in the order R does it: a sum() of R adds in
-// long double, as lsum() does here; the draws come from clab_unif(), the
+// long double, as estk::lsum() does; the draws come from clab_unif(), the
 // generator of cunif(). In R a seed left out is drawn from R's generator;
 // outside R there is none, so a function that draws needs `seed`.
 
 namespace vr {
 
 using namespace estk;
-
-// sum() of R: the doubles added in long double.
-inline double lsum(const std::vector<double> &x) {
-  long double s = 0;
-  for (double e : x) s += e;
-  return static_cast<double>(s);
-}
 
 // .eslab(): labels as codes from 0 by their sorted distinct values; n:
 // the length they must have (0: any, at least one).
@@ -85,85 +78,6 @@ inline std::vector<double> estab(const std::vector<int> &code, std::size_t g) {
   std::vector<double> n(g, 0.0);
   for (int k : code) n[sat<std::size_t>(k)] += 1;
   return n;
-}
-
-// .esdraw(): in each group, the k[g] units with the smallest uniform u,
-// as rows from 0 in frame order.
-inline std::vector<std::size_t> esdraw(const std::vector<int> &code, const std::vector<double> &k, const double *u) {
-  const std::size_t n = code.size();
-  std::vector<std::size_t> o(n), out;
-  for (std::size_t i = 0; i < n; ++i) o[i] = i;
-  std::stable_sort(o.begin(), o.end(), [&](std::size_t a, std::size_t b) {
-    return code[a] < code[b] || (code[a] == code[b] && u[a] < u[b]);
-  });
-  double pos = 0;
-  for (std::size_t q = 0; q < n; ++q) {
-    pos = q > 0 && code[o[q]] == code[o[q - 1]] ? pos + 1 : 1;
-    if (pos <= k[sat<std::size_t>(code[o[q]])]) out.push_back(o[q]);
-  }
-  std::sort(out.begin(), out.end());
-  return out;
-}
-
-// .esalc(): the real allocation of n in proportion to a, between lb and big.
-inline std::vector<double> esalc(const std::vector<double> &a, const std::vector<double> &big,
-                                 const std::vector<double> &lb, double n) {
-  const std::size_t g = a.size();
-  std::vector<double> x(g, 0.0);
-  std::vector<char> fix(g, 0);
-  for (;;) {
-    std::vector<double> wf, xf;
-    for (std::size_t h = 0; h < g; ++h) {
-      if (fix[h]) xf.push_back(x[h]);
-      else wf.push_back(a[h]);
-    }
-    bool bg = !(lsum(wf) > 0);
-    if (bg) {
-      wf.clear();
-      for (std::size_t h = 0; h < g; ++h) {
-        if (!fix[h]) wf.push_back(big[h]);
-      }
-    }
-    const double rem = n - lsum(xf), sw = lsum(wf);
-    for (std::size_t h = 0; h < g; ++h) {
-      if (!fix[h]) x[h] = rem * (bg ? big[h] : a[h]) / sw;
-    }
-    bool any = false;
-    for (std::size_t h = 0; h < g; ++h) {
-      if (!fix[h] && x[h] > big[h]) {
-        x[h] = big[h];
-        fix[h] = 1;
-        any = true;
-      }
-    }
-    if (any) continue;
-    for (std::size_t h = 0; h < g; ++h) {
-      if (!fix[h] && x[h] < lb[h]) {
-        x[h] = lb[h];
-        fix[h] = 1;
-        any = true;
-      }
-    }
-    if (!any) return x;
-  }
-}
-
-// .esrnd(): the integer parts, the rest to the largest fractional parts.
-inline std::vector<double> esrnd(const std::vector<double> &x, const std::vector<double> &big, double n) {
-  const std::size_t g = x.size();
-  std::vector<double> k(g), fr(g);
-  for (std::size_t h = 0; h < g; ++h) k[h] = std::floor(x[h]);
-  const double r = n - lsum(k);
-  if (r > 0) {
-    std::vector<std::size_t> o(g);
-    for (std::size_t h = 0; h < g; ++h) {
-      fr[h] = k[h] >= big[h] ? -1 : x[h] - k[h];
-      o[h] = h;
-    }
-    std::stable_sort(o.begin(), o.end(), [&](std::size_t a, std::size_t b) { return -fr[a] < -fr[b]; });
-    for (std::size_t q = 0; q < g && static_cast<double>(q) < r; ++q) k[o[q]] = k[o[q]] + 1;
-  }
-  return k;
 }
 
 bool strsmp(Ctx &c, Val &out) {

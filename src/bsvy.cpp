@@ -333,4 +333,42 @@ SEXP C_clab_r_splfit(SEXP y, SEXP x, SEXP newx, SEXP nsx, SEXP nsnx, SEXP ps, SE
   return r;
 }
 
+// strsmp()'s allocation after the checks of R/estb.R: the weights a, the
+// stratum sizes big, the least sizes lb and n: list(x, k), the real
+// allocation (estk::esalc()) and the whole one (estk::esrnd()).
+SEXP C_clab_r_ebalc(SEXP a, SEXP big, SEXP lb, SEXP n) {
+  clab::who = "strsmp";
+  auto vec = [](SEXP v) {
+    std::vector<double> r(static_cast<std::size_t>(XLENGTH(v)));
+    for (R_xlen_t i = 0; i < XLENGTH(v); ++i) r[static_cast<std::size_t>(i)] = TYPEOF(v) == INTSXP ? INTEGER(v)[i] : REAL(v)[i];
+    return r;
+  };
+  const std::vector<double> bg = vec(big), x = estk::esalc(vec(a), bg, vec(lb), Rf_asReal(n));
+  const std::vector<double> k = estk::esrnd(x, bg, Rf_asReal(n));
+  static const char *const nm[] = {"x", "k"};
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, 2));
+  SET_VECTOR_ELT(out, 0, Rf_allocVector(REALSXP, static_cast<R_xlen_t>(x.size())));
+  SET_VECTOR_ELT(out, 1, Rf_allocVector(REALSXP, static_cast<R_xlen_t>(k.size())));
+  std::copy(x.begin(), x.end(), REAL(VECTOR_ELT(out, 0)));
+  std::copy(k.begin(), k.end(), REAL(VECTOR_ELT(out, 1)));
+  SEXP r = clab::nlist(out, nm);
+  UNPROTECT(1);
+  return r;
+}
+
+// The rows (from 1, in frame order) that strsmp() and clssmp() draw: in
+// each stratum of code (from 1) the k[h] units of least uniform u
+// (estk::esdraw()).
+SEXP C_clab_r_ebdraw(SEXP code, SEXP k, SEXP u) {
+  clab::who = "strsmp";
+  std::vector<int> c(INTEGER(code), INTEGER(code) + XLENGTH(code));
+  for (int &e : c) --e;
+  std::vector<double> kv(static_cast<std::size_t>(XLENGTH(k)));
+  for (R_xlen_t i = 0; i < XLENGTH(k); ++i) kv[static_cast<std::size_t>(i)] = TYPEOF(k) == INTSXP ? INTEGER(k)[i] : REAL(k)[i];
+  const std::vector<std::size_t> o = estk::esdraw(c, kv, REAL(u));
+  SEXP r = Rf_allocVector(INTSXP, static_cast<R_xlen_t>(o.size()));
+  for (std::size_t i = 0; i < o.size(); ++i) INTEGER(r)[i] = static_cast<int>(o[i]) + 1;
+  return r;
+}
+
 }  // extern "C"

@@ -143,9 +143,11 @@ strsmp <- function(
   }
   a <- .ebaw(alloc, big, sd, cost, s[["lev"]], fn)
   seed <- .xpseed(seed, fn)
-  x <- .ebalc(a, big, lb, n)
-  k <- .ebrnd(x, big, n)
-  row <- .ebdraw(s[["code"]], k, cunif(tot, seed))
+  # the allocation, real and whole, and the draw: src/estk.h
+  r <- .Call(C_clab_r_ebalc, a, big, lb, n)
+  x <- r[["x"]]
+  k <- r[["k"]]
+  row <- .Call(C_clab_r_ebdraw, s[["code"]], k, cunif(tot, seed))
   h <- s[["code"]][row]
   list(
     alloc = data.frame(
@@ -325,7 +327,7 @@ clssmp <- function(
   mi <- .ebmi(st, big[sel])
   k <- integer(ng)
   k[sel] <- mi
-  row <- .ebdraw(s[["code"]], k, u[-seq_len(ng)])
+  row <- .Call(C_clab_r_ebdraw, s[["code"]], k, u[-seq_len(ng)])
   h <- s[["code"]][row]
   pi1 <- numeric(ng)
   pi1[sel] <- p[["pi1"]]
@@ -1253,57 +1255,6 @@ jdgdsp <- function(
     return(big * sd)
   }
   big * sd / sqrt(.ebper(cost, "cost", lev, fn, pos = TRUE))
-}
-
-#' The real allocation of n in proportion to a, between lb and big.
-#' @noRd
-.ebalc <- function(a, big, lb, n) {
-  x <- numeric(length(a))
-  fix <- logical(length(a))
-  repeat {
-    fr <- !fix
-    w <- a
-    if (sum(w[fr]) <= 0) {
-      w <- as.numeric(big)
-    }
-    x[fr] <- (n - sum(x[fix])) * w[fr] / sum(w[fr])
-    hi <- fr & x > big
-    lo <- fr & x < lb
-    if (any(hi)) {
-      x[hi] <- big[hi]
-      fix <- fix | hi
-    } else if (any(lo)) {
-      x[lo] <- lb[lo]
-      fix <- fix | lo
-    } else {
-      return(x)
-    }
-  }
-}
-
-#' Whole numbers from the real allocation x: the integer parts, the rest
-#' to the largest fractional parts (the first on a tie), never past big.
-#' @noRd
-.ebrnd <- function(x, big, n) {
-  k <- floor(x)
-  r <- n - sum(k)
-  if (r > 0) {
-    fr <- x - k
-    fr[k >= big] <- -1
-    o <- order(-fr)[seq_len(r)]
-    k[o] <- k[o] + 1
-  }
-  k
-}
-
-#' The rows drawn: in each group h (codes), the `k[h]` with the smallest
-#' uniform u, in frame order.
-#' @noRd
-.ebdraw <- function(code, k, u) {
-  o <- order(code, u)
-  start <- cumsum(c(0L, tabulate(code, length(k))))
-  pos <- seq_along(o) - start[code[o]]
-  sort(o[pos <= k[code[o]]])
 }
 
 #' The second stage: list(m) or list(frac) or list() for all units.

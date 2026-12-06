@@ -21,6 +21,92 @@ namespace estk {
 
 using clabj::NA;
 
+// sum() of R: the doubles added in long double.
+inline double lsum(const std::vector<double> &x) {
+  long double s = 0;
+  for (double e : x) s += e;
+  return static_cast<double>(s);
+}
+
+// .esdraw(): in each group, the k[g] units with the smallest uniform u,
+// as rows from 0 in frame order.
+inline std::vector<std::size_t> esdraw(const std::vector<int> &code, const std::vector<double> &k, const double *u) {
+  const std::size_t n = code.size();
+  std::vector<std::size_t> o(n), out;
+  for (std::size_t i = 0; i < n; ++i) o[i] = i;
+  std::stable_sort(o.begin(), o.end(), [&](std::size_t a, std::size_t b) {
+    return code[a] < code[b] || (code[a] == code[b] && u[a] < u[b]);
+  });
+  double pos = 0;
+  for (std::size_t q = 0; q < n; ++q) {
+    pos = q > 0 && code[o[q]] == code[o[q - 1]] ? pos + 1 : 1;
+    if (pos <= k[static_cast<std::size_t>(code[o[q]])]) out.push_back(o[q]);
+  }
+  std::sort(out.begin(), out.end());
+  return out;
+}
+
+// .esalc(): the real allocation of n in proportion to a, between lb and big.
+inline std::vector<double> esalc(const std::vector<double> &a, const std::vector<double> &big,
+                                 const std::vector<double> &lb, double n) {
+  const std::size_t g = a.size();
+  std::vector<double> x(g, 0.0);
+  std::vector<char> fix(g, 0);
+  for (;;) {
+    std::vector<double> wf, xf;
+    for (std::size_t h = 0; h < g; ++h) {
+      if (fix[h]) xf.push_back(x[h]);
+      else wf.push_back(a[h]);
+    }
+    bool bg = !(lsum(wf) > 0);
+    if (bg) {
+      wf.clear();
+      for (std::size_t h = 0; h < g; ++h) {
+        if (!fix[h]) wf.push_back(big[h]);
+      }
+    }
+    const double rem = n - lsum(xf), sw = lsum(wf);
+    for (std::size_t h = 0; h < g; ++h) {
+      if (!fix[h]) x[h] = rem * (bg ? big[h] : a[h]) / sw;
+    }
+    bool any = false;
+    for (std::size_t h = 0; h < g; ++h) {
+      if (!fix[h] && x[h] > big[h]) {
+        x[h] = big[h];
+        fix[h] = 1;
+        any = true;
+      }
+    }
+    if (any) continue;
+    for (std::size_t h = 0; h < g; ++h) {
+      if (!fix[h] && x[h] < lb[h]) {
+        x[h] = lb[h];
+        fix[h] = 1;
+        any = true;
+      }
+    }
+    if (!any) return x;
+  }
+}
+
+// .esrnd(): the integer parts, the rest to the largest fractional parts.
+inline std::vector<double> esrnd(const std::vector<double> &x, const std::vector<double> &big, double n) {
+  const std::size_t g = x.size();
+  std::vector<double> k(g), fr(g);
+  for (std::size_t h = 0; h < g; ++h) k[h] = std::floor(x[h]);
+  const double r = n - lsum(k);
+  if (r > 0) {
+    std::vector<std::size_t> o(g);
+    for (std::size_t h = 0; h < g; ++h) {
+      fr[h] = k[h] >= big[h] ? -1 : x[h] - k[h];
+      o[h] = h;
+    }
+    std::stable_sort(o.begin(), o.end(), [&](std::size_t a, std::size_t b) { return -fr[a] < -fr[b]; });
+    for (std::size_t q = 0; q < g && static_cast<double>(q) < r; ++q) k[o[q]] = k[o[q]] + 1;
+  }
+  return k;
+}
+
 
 // The filter of kalfl(): a, the predicted states (a1, a2, p11, p12, p22)
 // of times 1 to n + 1; fl, per time (v, f, f1, f2, q11, q12, q22); the
