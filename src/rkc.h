@@ -384,6 +384,315 @@ bool k_gbout(const Node &a, Node &out, std::string &) {
   return true;
 }
 
+// poltr() (R/poltr.R): the policy tree. The arithmetic of R's: colSums(),
+// rowSums() and cumsum() in long double, rowsum() and the running sums of
+// .pqrcs() in double, max.col(ties.method = "first") and which.max() the
+// first largest.
+struct Pqb {
+  std::vector<int> b;  // the bin of each row, from 1
+  std::vector<double> cut;
+  bool exact = true;
+};
+struct Pqn {
+  double v = 0;
+  bool leaf = true;
+  int a = 0, j = 0, k = 0, n = 0;
+  double cut = 0;
+  std::vector<Pqn> ch;  // lo, hi
+};
+struct Pq {
+  const Mat *g;
+  std::vector<Pqb> bn;
+  int mn = 1;
+};
+
+// .pqbin(): every distinct value, or the type 1 quantiles at 1/bins, ...,
+// 1 (findInterval(left.open = TRUE) + 1 the bin).
+inline Pqb pqbin(const double *x, int n, double bins) {
+  Pqb r;
+  std::vector<double> s(x, x + n);
+  std::sort(s.begin(), s.end());
+  std::vector<double> u(s);
+  u.erase(std::unique(u.begin(), u.end()), u.end());
+  r.exact = static_cast<double>(u.size()) <= bins;
+  if (!r.exact) {
+    const int nb = static_cast<int>(bins);
+    const double fz = 4 * 2.220446049250313e-16;
+    std::vector<double> q;
+    auto at = [&](double j) { return j <= 0 ? s[0] : j >= n + 1 ? s[static_cast<std::size_t>(n) - 1] : s[static_cast<std::size_t>(j) - 1]; };
+    for (int i = 1; i <= nb; ++i) {
+      const double nppm = n * (static_cast<double>(i) / nb), j = std::floor(nppm + fz);
+      const double v = nppm > j ? at(j + 1) : at(j);
+      if (q.empty() || q.back() != v) q.push_back(v);
+    }
+    u = q;
+  }
+  r.cut = u;
+  for (int i = 0; i < n; ++i) {
+    r.b.push_back(static_cast<int>(std::lower_bound(u.begin(), u.end(), x[i]) - u.begin()) + 1);
+  }
+  return r;
+}
+
+// .pqspl() on K rows: tb (one K x B matrix per action, column-major), cn
+// the counts; v and k (from 1) of each row.
+inline void pqspl(const std::vector<std::vector<double>> &tb, const std::vector<double> &cn, int K, int B, int mn,
+                  std::vector<double> &v, std::vector<int> &k) {
+  auto rcs = [&](std::vector<double> m) {
+    for (int c = 1; c < B; ++c) {
+      for (int r = 0; r < K; ++r) m[c * K + r] = m[(c - 1) * K + r] + m[c * K + r];
+    }
+    return m;
+  };
+  const std::vector<double> cc = rcs(cn);
+  std::vector<double> l(static_cast<std::size_t>(K) * B, -INFINITY), rr(l);
+  for (const std::vector<double> &m : tb) {
+    const std::vector<double> ca = rcs(m);
+    for (int c = 0; c < B; ++c) {
+      for (int r = 0; r < K; ++r) {
+        const std::size_t e = static_cast<std::size_t>(c) * K + r;
+        l[e] = std::fmax(l[e], ca[e]);
+        rr[e] = std::fmax(rr[e], ca[static_cast<std::size_t>(B - 1) * K + r] - ca[e]);
+      }
+    }
+  }
+  v.assign(K, 0);
+  k.assign(K, 1);
+  for (int r = 0; r < K; ++r) {
+    double best = 0;
+    for (int c = 0; c < B; ++c) {
+      const std::size_t e = static_cast<std::size_t>(c) * K + r;
+      double z = l[e] + rr[e];
+      if (cc[e] < mn || cc[static_cast<std::size_t>(B - 1) * K + r] - cc[e] < mn || c == B - 1) z = -INFINITY;
+      if (c == 0 || best < z) {
+        best = z;
+        k[r] = c + 1;
+      }
+    }
+    v[r] = best;
+  }
+}
+
+// .pqtab(): the nj x nh tables of score sums (one per action) and counts
+// of the rows i of gi (rows in the order of i), bins bj and bh.
+inline void pqtab(const Pq &q, const std::vector<int> &i, const std::vector<int> &bj, const std::vector<int> &bh, int nj,
+                  int nh, std::vector<std::vector<double>> &tb, std::vector<double> &cn) {
+  const int A = q.g->c;
+  const std::size_t sz = static_cast<std::size_t>(nj) * nh;
+  tb.assign(A, std::vector<double>(sz, 0.0));
+  cn.assign(sz, 0.0);
+  for (std::size_t r = 0; r < i.size(); ++r) {
+    const std::size_t key = static_cast<std::size_t>(bj[r] - 1 + nj * (bh[r] - 1));
+    cn[key] += 1;
+    for (int a = 0; a < A; ++a) tb[a][key] += (*q.g)(i[r], a);
+  }
+}
+
+// cm() of .pqside(): column cumsums (long double), from the top (or the
+// rest below, up), rows 1..nj-1.
+inline std::vector<double> pqcm(const std::vector<double> &m, int nj, int nh, bool up) {
+  std::vector<double> a(m.size()), o;
+  for (int c = 0; c < nh; ++c) {
+    long double s = 0;
+    for (int r = 0; r < nj; ++r) {
+      s += m[static_cast<std::size_t>(c) * nj + r];
+      a[static_cast<std::size_t>(c) * nj + r] = static_cast<double>(s);
+    }
+  }
+  for (int c = 0; c < nh; ++c) {
+    for (int r = 0; r < nj - 1; ++r) {
+      const std::size_t e = static_cast<std::size_t>(c) * nj + r;
+      o.push_back(up ? a[static_cast<std::size_t>(c) * nj + nj - 1] - a[e] : a[e]);
+    }
+  }
+  return o;
+}
+
+struct Pqs {
+  std::vector<double> v, n, leaf;
+};
+inline Pqs pqside(const Pq &q, bool up, const std::vector<int> &bj, const std::vector<int> &i,
+                  const std::vector<int> &nb, int j) {
+  const int K = nb[j] - 1;
+  Pqs bs;
+  bs.v.assign(K, -INFINITY);
+  for (std::size_t h = 0; h < q.bn.size(); ++h) {
+    std::vector<int> bh;
+    for (int r : i) bh.push_back(q.bn[h].b[r]);
+    std::vector<std::vector<double>> tb;
+    std::vector<double> cn;
+    pqtab(q, i, bj, bh, nb[j], nb[h], tb, cn);
+    const std::vector<double> c2 = pqcm(cn, nb[j], nb[h], up);
+    for (std::vector<double> &m : tb) m = pqcm(m, nb[j], nb[h], up);
+    auto rsum = [&](const std::vector<double> &m) {
+      std::vector<double> o(K);
+      for (int r = 0; r < K; ++r) {
+        long double s = 0;
+        for (int c = 0; c < nb[h]; ++c) s += m[static_cast<std::size_t>(c) * K + r];
+        o[r] = static_cast<double>(s);
+      }
+      return o;
+    };
+    if (h == 0) {
+      bs.n = rsum(c2);
+      for (std::size_t a = 0; a < tb.size(); ++a) {
+        const std::vector<double> s = rsum(tb[a]);
+        if (a == 0) bs.leaf = s;
+        else
+          for (int r = 0; r < K; ++r) bs.leaf[r] = std::fmax(bs.leaf[r], s[r]);
+      }
+    }
+    std::vector<double> v;
+    std::vector<int> k;
+    pqspl(tb, c2, K, nb[h], q.mn, v, k);
+    for (int r = 0; r < K; ++r) {
+      if (v[r] > bs.v[r]) bs.v[r] = v[r];
+    }
+  }
+  return bs;
+}
+
+// .pqgrow(): the best tree of depth dep on the rows i (from 0).
+inline Pqn pqgrow(const Pq &q, const std::vector<int> &i, int dep) {
+  const Mat &g = *q.g;
+  Pqn best;
+  best.n = static_cast<int>(i.size());
+  for (int a = 0; a < g.c; ++a) {
+    long double s = 0;
+    for (int r : i) s += g(r, a);
+    const double t = static_cast<double>(s);
+    if (a == 0 || t > best.v) {
+      best.v = t;
+      best.a = a + 1;
+    }
+  }
+  if (dep < 1 || static_cast<int>(i.size()) < 2 * q.mn) return best;
+  const int p = static_cast<int>(q.bn.size());
+  std::vector<int> nb;
+  for (const Pqb &z : q.bn) nb.push_back(static_cast<int>(z.cut.size()));
+  double tv = -INFINITY;
+  int tj = 0, tk = 0;
+  for (int j = 0; j < p; ++j) {
+    std::vector<int> bj;
+    for (int r : i) bj.push_back(q.bn[j].b[r]);
+    if (dep == 1) {
+      std::vector<std::vector<double>> tb;
+      std::vector<double> cn, v;
+      std::vector<int> k;
+      pqtab(q, i, std::vector<int>(i.size(), 1), bj, 1, nb[j], tb, cn);
+      pqspl(tb, cn, 1, nb[j], q.mn, v, k);
+      if (v[0] > tv) {
+        tv = v[0];
+        tj = j;
+        tk = k[0];
+      }
+      continue;
+    }
+    if (nb[j] < 2) continue;
+    const Pqs lo = pqside(q, false, bj, i, nb, j), hi = pqside(q, true, bj, i, nb, j);
+    std::size_t k = 0;
+    double bv = 0;
+    for (std::size_t r = 0; r < lo.v.size(); ++r) {
+      double z = std::fmax(lo.v[r], lo.leaf[r]) + std::fmax(hi.v[r], hi.leaf[r]);
+      if (lo.n[r] < q.mn || hi.n[r] < q.mn) z = -INFINITY;
+      if (r == 0 || z > bv) {
+        bv = z;
+        k = r;
+      }
+    }
+    if (bv > tv) {
+      tv = bv;
+      tj = j;
+      tk = static_cast<int>(k) + 1;
+    }
+  }
+  if (!std::isfinite(tv) || tv <= best.v) return best;
+  std::vector<int> il, ih;
+  for (int r : i) (q.bn[tj].b[r] <= tk ? il : ih).push_back(r);
+  Pqn a = pqgrow(q, il, dep - 1), b = pqgrow(q, ih, dep - 1);
+  if (a.leaf && b.leaf && a.a == b.a) return best;
+  Pqn o;
+  o.v = a.v + b.v;
+  o.leaf = false;
+  o.j = tj + 1;
+  o.k = tk;
+  o.cut = q.bn[tj].cut[static_cast<std::size_t>(tk) - 1];
+  o.n = static_cast<int>(i.size());
+  o.ch.push_back(a);
+  o.ch.push_back(b);
+  return o;
+}
+
+// .pqflat(): the nodes, children after their parent.
+inline int pqflat(const Pqn &t, std::vector<std::vector<double>> &c) {
+  const int id = static_cast<int>(c[0].size()) + 1;
+  const double na = NAN;
+  const double row[8] = {static_cast<double>(id), t.leaf ? na : t.j, t.leaf ? na : t.cut, na, na,
+                         t.leaf ? static_cast<double>(t.a) : na, static_cast<double>(t.n), t.v};
+  for (int e = 0; e < 8; ++e) c[e].push_back(row[e]);
+  if (!t.leaf) {
+    const std::size_t at = static_cast<std::size_t>(id) - 1;
+    c[3][at] = pqflat(t.ch[0], c);
+    c[4][at] = pqflat(t.ch[1], c);
+  }
+  return id;
+}
+
+// poltr(): g (n x A, the scores less the costs), x (n x p), bins, depth,
+// minnode: the node table, the total, base (the best single action's
+// total) and whether every column was cut at every value.
+bool k_pqfit(const Node &a, Node &out, std::string &err) {
+  Mat g, x;
+  if (!getm(a, "g", g, err) || !getm(a, "x", x, err)) return false;
+  const double bins = a.at("bins")->d[0];
+  Pq q;
+  q.g = &g;
+  q.mn = static_cast<int>(a.at("mn")->d[0]);
+  bool ex = true;
+  for (int j = 0; j < x.c; ++j) {
+    q.bn.push_back(pqbin(&x.v[static_cast<std::size_t>(j) * x.r], x.r, bins));
+    ex = ex && q.bn.back().exact;
+  }
+  std::vector<int> i(static_cast<std::size_t>(g.r));
+  for (int r = 0; r < g.r; ++r) i[static_cast<std::size_t>(r)] = r;
+  const Pqn t = pqgrow(q, i, static_cast<int>(a.at("depth")->d[0]));
+  std::vector<std::vector<double>> c(8);
+  pqflat(t, c);
+  static const char *const nm[] = {"node", "col", "cut", "left", "right", "action", "n", "total"};
+  Node tr = list();
+  for (int e = 0; e < 8; ++e) tr.add(nm[e], e == 2 || e == 7 ? vec(c[e]) : ivec(c[e]));
+  out.add("tree", tr);
+  out.add("total", num(t.v));
+  double base = 0;
+  for (int b = 0; b < g.c; ++b) {
+    long double s = 0;
+    for (int r = 0; r < g.r; ++r) s += g(r, b);
+    base = b == 0 ? static_cast<double>(s) : std::fmax(base, static_cast<double>(s));
+  }
+  out.add("base", num(base));
+  out.add("exact", lgl(ex));
+  return true;
+}
+
+// predict.poltr(): the action of each row of x, down the node table.
+bool k_pqpred(const Node &a, Node &out, std::string &err) {
+  Mat x;
+  if (!getm(a, "x", x, err)) return false;
+  const std::vector<double> &col = a.at("col")->d, &cut = a.at("cut")->d, &lf = a.at("left")->d,
+                            &rt = a.at("right")->d, &act = a.at("action")->d;
+  std::vector<double> o;
+  for (int r = 0; r < x.r; ++r) {
+    std::size_t nd = 0;
+    while (!std::isnan(col[nd])) {
+      const double v = x(r, static_cast<int>(col[nd]) - 1);
+      nd = static_cast<std::size_t>(v <= cut[nd] ? lf[nd] : rt[nd]) - 1;
+    }
+    o.push_back(act[nd]);
+  }
+  out = ivec(o);
+  return true;
+}
+
 }  // namespace svk
 
 #endif

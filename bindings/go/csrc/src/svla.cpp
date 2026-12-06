@@ -1047,6 +1047,9 @@ const Fn table[] = {
     {"crcpop", "p t y", k_crcpop},
     {"gbx", "x deg", k_gbx},
     {"gbout", "tau sh vc? np b g? model tm center scale y t pi", k_gbout},
+    // poltr() (rkc.h)
+    {"pqfit", "g x bins depth mn", k_pqfit},
+    {"pqpred", "x col cut left right action", k_pqpred},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 

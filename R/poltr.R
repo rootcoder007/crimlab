@@ -126,12 +126,17 @@ poltr <- function(x, y = NULL, d = NULL, m1 = NULL, m0 = NULL, ps = NULL,
   n <- nrow(g)
   x <- .pqx(fn, x, n)
   g <- g - .pqcs(fn, cost, n, ncol(g))
-  bn <- .pqbin(x, bins)
-  t <- .pqgrow(g, bn, seq_len(n), as.integer(depth), mn)
-  out <- list(tree = .pqflat(t, colnames(x)), pred = NULL, total = t$v,
-              value = t$v / n, base = max(colSums(g)),
-              depth = as.integer(depth),
-              exact = all(vapply(bn, function(z) z$exact, NA)),
+  r <- .Call(C_clab_r_svk, "pqfit",
+             list(g = g, x = x, bins = as.double(bins), depth = depth,
+                  mn = mn))
+  tr <- r$tree
+  tree <- data.frame(node = tr$node, var = colnames(x)[tr$col],
+                     col = tr$col, cut = tr$cut, left = tr$left,
+                     right = tr$right, action = tr$action, n = tr$n,
+                     total = tr$total, stringsAsFactors = FALSE)
+  out <- list(tree = tree, pred = NULL, total = r$total,
+              value = r$total / n, base = r$base,
+              depth = as.integer(depth), exact = r$exact,
               names = colnames(x))
   out$mdl <- .lrpqm("poltr", out$tree, colnames(x),
                     ifelse(is.na(out$tree$col), out$tree$action, 0L))
@@ -155,15 +160,9 @@ predict.poltr <- function(object, newx, ...) {
             length(object[["names"]]))
   }
   t <- object[["tree"]]
-  nd <- rep(1L, nrow(x))
-  repeat {
-    sp <- !is.na(t$col[nd])
-    if (!any(sp)) break
-    i <- which(sp)
-    lf <- x[cbind(i, t$col[nd[i]])] <= t$cut[nd[i]]
-    nd[i] <- ifelse(lf, t$left[nd[i]], t$right[nd[i]])
-  }
-  t$action[nd]
+  .Call(C_clab_r_svk, "pqpred",
+        list(x = x, col = t$col, cut = t$cut, left = t$left,
+             right = t$right, action = t$action))
 }
 
 #' @rdname poltr
@@ -186,145 +185,4 @@ print.poltr <- function(x, ...) {
   }
   show(1L, "")
   invisible(x)
-}
-
-# Each column of x as bins: every distinct value when there are at most
-# `bins`, else cuts at quantiles that are data values. `cut` is the
-# largest value of each bin.
-.pqbin <- function(x, bins) {
-  lapply(seq_len(ncol(x)), function(j) {
-    u <- sort(unique(x[, j]))
-    ex <- length(u) <= bins
-    if (!ex) {
-      u <- unique(stats::quantile(x[, j], seq_len(bins) / bins, type = 1L,
-                                  names = FALSE))
-    }
-    list(b = findInterval(x[, j], u, left.open = TRUE) + 1L, cut = u,
-         exact = ex)
-  })
-}
-
-# Row-wise running sums of a matrix.
-.pqrcs <- function(m) {
-  for (k in seq_len(ncol(m))[-1L]) m[, k] <- m[, k - 1L] + m[, k]
-  m
-}
-
-# The best split of each of K sets of rows on one column: tb a list (one
-# per action) of K x B matrices of score sums by bin, cn the K x B
-# counts. Returns the value (-Inf where no split leaves `mn` rows on
-# both sides) and the bin of the cut.
-.pqspl <- function(tb, cn, mn) {
-  nb <- ncol(cn)
-  cc <- .pqrcs(cn)
-  l <- r <- matrix(-Inf, nrow(cn), nb)
-  for (m in tb) {
-    ca <- .pqrcs(m)
-    l <- pmax(l, ca)
-    r <- pmax(r, ca[, nb] - ca)
-  }
-  v <- l + r
-  v[cc < mn | cc[, nb] - cc < mn | col(v) == nb] <- -Inf
-  k <- max.col(v, ties.method = "first")
-  list(v = v[cbind(seq_len(nrow(v)), k)], k = k)
-}
-
-# The K x B tables of score sums of one action and of counts, K the
-# bins of column j (rows) and B those of column h.
-.pqtab <- function(bj, bh, nj, nh, g) {
-  key <- bj + nj * (bh - 1L)
-  s <- rowsum(g, key)
-  id <- as.integer(rownames(s))
-  tb <- lapply(seq_len(ncol(g)), function(a) {
-    m <- matrix(0, nj, nh)
-    m[id] <- s[, a]
-    m
-  })
-  list(tb = tb, cn = matrix(tabulate(key, nj * nh), nj, nh))
-}
-
-# The best tree of depth `dep` (1 or 2) on rows `i`: a nested list.
-.pqgrow <- function(g, bn, i, dep, mn) {
-  tot <- colSums(g[i, , drop = FALSE])
-  best <- list(v = max(tot), leaf = TRUE, a = which.max(tot),
-               n = length(i))
-  if (dep < 1L || length(i) < 2L * mn) return(best)
-  p <- length(bn)
-  nb <- vapply(bn, function(z) length(z$cut), 0L)
-  gi <- g[i, , drop = FALSE]
-  top <- list(v = -Inf)
-  for (j in seq_len(p)) {
-    bj <- bn[[j]]$b[i]
-    if (dep == 1L) {
-      t1 <- .pqtab(rep(1L, length(i)), bj, 1L, nb[j], gi)
-      s <- .pqspl(t1$tb, t1$cn, mn)
-      if (s$v > top$v) top <- list(v = s$v, j = j, k = s$k)
-      next
-    }
-    if (nb[j] < 2L) next
-    # depth 2: every cut of column j, each side split once on any column
-    kk <- seq_len(nb[j] - 1L)
-    lo <- .pqside(FALSE, bj, bn, i, gi, nb, j, kk, mn)
-    hi <- .pqside(TRUE, bj, bn, i, gi, nb, j, kk, mn)
-    v <- pmax(lo$v, lo$leaf) + pmax(hi$v, hi$leaf)
-    v[lo$n < mn | hi$n < mn] <- -Inf
-    k <- which.max(v)
-    if (v[k] > top$v) top <- list(v = v[k], j = j, k = k)
-  }
-  if (!is.finite(top$v) || top$v <= best$v) return(best)
-  lf <- bn[[top$j]]$b[i] <= top$k
-  a <- .pqgrow(g, bn, i[lf], dep - 1L, mn)
-  b <- .pqgrow(g, bn, i[!lf], dep - 1L, mn)
-  if (a$leaf && b$leaf && a$a == b$a) return(best)
-  list(v = a$v + b$v, leaf = FALSE, j = top$j, k = top$k,
-       cut = bn[[top$j]]$cut[top$k], n = length(i), lo = a, hi = b)
-}
-
-#' One side of each cut `kk` of column `j` in .pqgrow() (below the cut, or
-#' above it when `up`): its rows `n`, its best leaf value `leaf` and its
-#' best value `v` after one more split on any column.
-#' @keywords internal
-#' @noRd
-.pqside <- function(up, bj, bn, i, gi, nb, j, kk, mn) {
-  bs <- list(v = rep(-Inf, length(kk)))
-  for (h in seq_along(bn)) {
-    t2 <- .pqtab(bj, bn[[h]]$b[i], nb[j], nb[h], gi)
-    cm <- function(m) {
-      a <- apply(m, 2L, cumsum)
-      if (up) a <- rep(a[nb[j], ], each = nb[j]) - a
-      a[kk, , drop = FALSE]
-    }
-    cn <- cm(t2$cn)
-    tb <- lapply(t2$tb, cm)
-    if (h == 1L) {
-      bs$n <- rowSums(cn)
-      bs$leaf <- do.call(pmax, lapply(tb, rowSums))
-    }
-    s <- .pqspl(tb, cn, mn)
-    w <- s$v > bs$v
-    bs$v[w] <- s$v[w]
-  }
-  bs
-}
-
-# The nested tree as a table of nodes, children after their parent.
-.pqflat <- function(t, nm) {
-  e <- new.env()
-  e$rows <- list()
-  add <- function(nd) {
-    id <- length(e$rows) + 1L
-    e$rows[[id]] <- list(
-      node = id, var = if (nd$leaf) NA_character_ else nm[nd$j],
-      col = if (nd$leaf) NA_integer_ else nd$j,
-      cut = if (nd$leaf) NA_real_ else nd$cut, left = NA_integer_,
-      right = NA_integer_, action = if (nd$leaf) nd$a else NA_integer_,
-      n = nd$n, total = nd$v)
-    if (!nd$leaf) {
-      e$rows[[id]]$left <- add(nd$lo)
-      e$rows[[id]]$right <- add(nd$hi)
-    }
-    id
-  }
-  add(t)
-  do.call(rbind, lapply(e$rows, as.data.frame, stringsAsFactors = FALSE))
 }
