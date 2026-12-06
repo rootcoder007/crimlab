@@ -175,6 +175,13 @@ Srf srfk(double days, const std::vector<double> &len, const std::vector<double> 
 // p x p covariance v (column-major); false unless v is positive definite.
 bool ssld(const std::vector<double> &x, const std::vector<double> &m, std::vector<double> v, double &ld);
 
+// lftab() with q (tsd.cpp): from the conditional probabilities q of
+// ending in the bands [lo, hi) (hi infinite for an open band), the
+// survival s, the hazard h (NaN in an open band) and the median (infinite
+// when the survival stays above one half or reaches it in an open band).
+double lfq(const std::vector<double> &lo, const std::vector<double> &hi, const std::vector<double> &q,
+           std::vector<double> &s, std::vector<double> &h);
+
 // The kernel table: R name, arguments in R's order (space separated:
 // "name" required, "name?" NULL by default, "name=v" with the default v,
 // a number, TRUE, FALSE, numbers separated by commas, or a string) and
@@ -242,7 +249,7 @@ bool emfit(const Mat &Y, int D, int mi, double tol, const double *xp, const doub
   X(erlcyc) X(erlinf) X(erlrel) X(erlisa)                                                                \
   X(rszi) X(rscm) X(rsnm) X(rsnl) X(rsmx) X(rsgp) X(rstf)                                                \
   X(rsgf) X(rseb)                                                                                        \
-  X(qdes) X(qdesv) X(rndtk) X(qntlp) X(qntbt) X(sdcls) X(sdout) X(snpk) X(spfeb) X(srfk) X(ssld) X(snnear)
+  X(qdes) X(qdesv) X(rndtk) X(qntlp) X(qntbt) X(sdcls) X(sdout) X(snpk) X(spfeb) X(srfk) X(ssld) X(lfq) X(snnear)
 SVK_ALL(SVK_DECL)
 #undef SVK_DECL
 

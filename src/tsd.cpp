@@ -9,7 +9,8 @@
 // count series and the Fokker-Planck evolution of its density, the
 // Lotka-Volterra rates of a yearly series, and the correlation of counts
 // per unit between categories. At the end, the classical decomposition of
-// sndcmp() and the parts of its result (R/sndcmp.R).
+// sndcmp() and the parts of its result (R/sndcmp.R), and the life table of
+// lftab() from conditional probabilities (R/stkflw.R).
 #include <algorithm>
 #include <cmath>
 #include <complex>
@@ -1239,6 +1240,51 @@ bool k_sdout(const Node &a, Node &out, std::string &err) {
   out.add("adj", vec(o.adj));
   out.add("fig", vec(o.fig));
   out.add("strength", vec({o.st, o.ss}));
+  return true;
+}
+
+}  // namespace svk
+
+// lftab() from q (R/stkflw.R): the survival, the hazard and the median of
+// the actuarial table; shared with the command-line program (cli/jflw.inc).
+namespace svk {
+
+double lfq(const std::vector<double> &lo, const std::vector<double> &hi, const std::vector<double> &q,
+           std::vector<double> &s, std::vector<double> &h) {
+  const std::size_t k = q.size();
+  s.resize(k);
+  h.resize(k);
+  double sv = 1, s0 = 1, med = HUGE_VAL;
+  bool got = false;
+  for (std::size_t i = 0; i < k; ++i) {
+    const double w = hi[i] - lo[i];
+    s0 = sv;
+    sv *= 1 - q[i];
+    s[i] = sv;
+    h[i] = std::isfinite(hi[i]) ? q[i] / (w * (1 - q[i] / 2)) : kutil::nan();
+    if (!got && sv <= 0.5) {
+      got = true;
+      med = std::isfinite(hi[i]) ? lo[i] + w * (s0 - 0.5) / (s0 - sv) : HUGE_VAL;
+    }
+  }
+  return med;
+}
+
+// lo, hi (infinite in an open band) and q: surv, hazard and median.
+bool k_lfq(const Node &a, Node &out, std::string &err) {
+  std::vector<double> lo, q;
+  const Node *hn = a.at("hi");
+  if (!getv(a, "lo", lo, err) || !getv(a, "q", q, err)) return false;
+  if (!hn || hn->k != Node::NUM || hn->d.size() != lo.size() || q.size() != lo.size()) {
+    err = "`hi` and `q` must have one value per band.";
+    return false;
+  }
+  std::vector<double> s, h;
+  const double med = lfq(lo, hn->d, q, s, h);
+  out = list();
+  out.add("surv", vec(s));
+  out.add("hazard", vec(h));
+  out.add("median", num(med));
   return true;
 }
 

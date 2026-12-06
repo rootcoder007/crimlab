@@ -1011,6 +1011,8 @@ const Fn table[] = {
     // srfac() (erlcyc.cpp) and sslr() (svla.cpp)
     {"srfk", "days len off aww? cover posts wage? otx short", k_srfk},
     {"ssld", "x m v", k_ssld},
+    // lftab() (tsd.cpp)
+    {"lfq", "lo hi q", k_lfq},
     // snapln() (lnn.cpp)
     {"snnear", "px py ax ay bx by ln", k_snnear},
 };
