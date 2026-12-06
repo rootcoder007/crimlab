@@ -415,4 +415,71 @@ bool k_gmubm(const Node &a, Node &out, std::string &) {
   return true;
 }
 
+// gpdmle(): return levels at rp with delta-method standard errors and
+// their intervals est -/+ z se (.gprl() in R/gpdmle.R): par (mu,) sigma,
+// xi and their covariance v from the fit, zeta the share above u.
+bool k_gpdrl(const Node &a, Node &out, std::string &) {
+  const V &par = a.at("par")->d, &v = a.at("v")->d, &rp = a.at("rp")->d;
+  const bool gev = a.at("type")->d[0] != 0;
+  const double z = a.at("z")->d[0], zeta = a.at("zeta")->d[0], n = a.at("n")->d[0];
+  const double s = par[gev ? 1 : 0], xi = par[gev ? 2 : 1];
+  const bool sm = std::fabs(xi) < 1e-6;
+  const std::size_t R = rp.size();
+  V r(R), se(R), lo(R), hi(R);
+  // sqrt(t(gr) %*% w %*% gr), w 3 x 3
+  auto qf = [](const double *gr, const double *w) {
+    double t = 0;
+    for (int c = 0; c < 3; ++c) {
+      double e = 0;
+      for (int l = 0; l < 3; ++l) e += gr[l] * w[l + 3 * c];
+      t += e * gr[c];
+    }
+    return std::sqrt(t);
+  };
+  if (gev) {
+    const double mu = par[0];
+    for (std::size_t j = 0; j < R; ++j) {
+      const double yp = -std::log(1 - 1 / rp[j]), ly = std::log(yp);
+      if (sm) {
+        r[j] = mu - s * ly;
+        const double gr[3] = {1, -ly, s * (ly * ly) / 2};
+        se[j] = qf(gr, v.data());
+      } else {
+        const double pw = std::pow(yp, -xi);
+        r[j] = mu - s / xi * (1 - pw);
+        const double gr[3] = {1, -(1 - pw) / xi, s / (xi * xi) * (1 - pw) - s / xi * pw * ly};
+        se[j] = qf(gr, v.data());
+      }
+    }
+  } else {
+    const double u = a.at("u")->d[0], vz = zeta * (1 - zeta) / n;
+    const double vv[9] = {vz, 0, 0, 0, v[0], v[1], 0, v[2], v[3]};
+    for (std::size_t j = 0; j < R; ++j) {
+      const double m = rp[j] * zeta, lm = std::log(m);
+      if (sm) {
+        r[j] = u + s * lm;
+        const double gr[3] = {s / zeta, lm, s * (lm * lm) / 2};
+        se[j] = qf(gr, vv);
+      } else {
+        const double mx = std::pow(m, xi);
+        r[j] = u + s / xi * (mx - 1);
+        const double gr[3] = {s * std::pow(rp[j], xi) * std::pow(zeta, xi - 1), (mx - 1) / xi,
+                              -s / (xi * xi) * (mx - 1) + s / xi * mx * lm};
+        se[j] = qf(gr, vv);
+      }
+    }
+  }
+  for (std::size_t j = 0; j < R; ++j) {
+    lo[j] = r[j] - z * se[j];
+    hi[j] = r[j] + z * se[j];
+  }
+  out.add("rp", vec(rp));
+  out.add("est", vec(r));
+  out.add("se", vec(se));
+  out.add("lo", vec(lo));
+  out.add("hi", vec(hi));
+  out.df = true;
+  return true;
+}
+
 }  // namespace svk

@@ -206,41 +206,18 @@ plot.gpdmle <- function(x, ...) {
   se <- sqrt(diag(v))
   par <- data.frame(est = est, se = se, lo = est - z * se, hi = est + z * se)
   zeta <- k / n
-  rl <- .gprl(est, v, rp, type, u, zeta, n)
-  rl$lo <- rl$est - z * rl$se
-  rl$hi <- rl$est + z * rl$se
+  rl <- .gprl(est, v, rp, type, u, zeta, n, z)
   structure(list(par = par, cov = v, loglik = -o$value, rl = rl, n = n,
                  k = k, zeta = zeta, u = u, type = type, conv = o$conv,
                  iter = o$iter, y = y, level = level), class = "gpdmle")
 }
 
-#' Return levels with delta-method standard errors.
+#' Return levels with delta-method standard errors and the intervals
+#' est -/+ z se (src/rk.cpp).
 #' @noRd
-.gprl <- function(est, v, rp, type, u, zeta, n) {
-  xi <- est[["xi"]]
-  s <- est[["sigma"]]
-  sm <- abs(xi) < 1e-6
-  if (type == "gev") {
-    yp <- -log(1 - 1 / rp)
-    r <- if (sm) est[["mu"]] - s * log(yp) else
-      est[["mu"]] - s / xi * (1 - yp^(-xi))
-    se <- vapply(seq_along(rp), function(j) {
-      gr <- if (sm) c(1, -log(yp[j]), s * log(yp[j])^2 / 2) else
-        c(1, -(1 - yp[j]^(-xi)) / xi,
-          s / xi^2 * (1 - yp[j]^(-xi)) - s / xi * yp[j]^(-xi) * log(yp[j]))
-      sqrt(drop(t(gr) %*% v %*% gr))
-    }, 1)
-  } else {
-    m <- rp * zeta
-    r <- if (sm) u + s * log(m) else u + s / xi * (m^xi - 1)
-    vz <- zeta * (1 - zeta) / n
-    vv <- rbind(c(vz, 0, 0), cbind(0, v))
-    se <- vapply(seq_along(rp), function(j) {
-      gr <- if (sm) c(s / zeta, log(m[j]), s * log(m[j])^2 / 2) else
-        c(s * rp[j]^xi * zeta^(xi - 1), (m[j]^xi - 1) / xi,
-          -s / xi^2 * (m[j]^xi - 1) + s / xi * m[j]^xi * log(m[j]))
-      sqrt(drop(t(gr) %*% vv %*% gr))
-    }, 1)
-  }
-  data.frame(rp = rp, est = r, se = se)
+.gprl <- function(est, v, rp, type, u, zeta, n, z = 0) {
+  .Call(C_clab_r_svk, "gpdrl", list(
+    par = unname(est), v = unname(v), rp = rp,
+    type = as.integer(type == "gev"), u = u, zeta = zeta, n = n, z = z
+  ))
 }
