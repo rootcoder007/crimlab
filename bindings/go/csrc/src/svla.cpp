@@ -1035,6 +1035,14 @@ const Fn table[] = {
     {"tbtr", "x p g pv?", k_tbtr},
     // trfgr() (sk3.h)
     {"trfg1", "t a h? q", k_trfg1},
+    // R/trl.R (sk3.h, trlk.h)
+    {"trlptk", "q k nu", k_trlptk},
+    {"trlqtk", "level k nu", k_trlqtk},
+    {"trlsq", "k graeco", k_trlsq},
+    {"trlwht", "s n", k_trlwht},
+    {"trljm", "x", k_trljm},
+    {"trlbng", "r a", k_trlbng},
+    {"trlchi", "a", k_trlchi},
     // snapln() (lnn.cpp)
     {"snnear", "px py ax ay bx by ln", k_snnear},
 };

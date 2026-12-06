@@ -2,7 +2,8 @@
 // Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // Kernels of the reports and small helpers (svk.h), included once from
-// svla.cpp: tabrpt() (R/tabrpt.R) and trfgr() (R/trfgr.R). Nothing here knows about R.
+// svla.cpp: tabrpt() (R/tabrpt.R), trfgr() (R/trfgr.R) and the
+// trials of R/trl.R (trlk.h). Nothing here knows about R.
 #ifndef CLAB_SK3_H
 #define CLAB_SK3_H
 
@@ -12,6 +13,7 @@
 #include <vector>
 
 #include "svk.h"
+#include "trlk.h"
 
 namespace svk {
 
@@ -137,6 +139,104 @@ bool k_trfg1(const Node &a, Node &out, std::string &err) {
   out.add("fit", vec(fit));
   out.add("flo", vec(flo));
   out.add("fhi", vec(fhi));
+  return true;
+}
+
+// .trlptk(): the distribution function of the studentised range of k
+// means with nu degrees of freedom at each q.
+bool k_trlptk(const Node &a, Node &out, std::string &err) {
+  std::vector<double> q;
+  double k = 0, nu = 0;
+  if (!getv(a, "q", q, err, true) || !getd(a, "k", k, err, 2, HUGE_VAL) || !getd(a, "nu", nu, err, 0, HUGE_VAL)) {
+    return false;
+  }
+  for (double &v : q) v = trk::ptk(v, k, nu);
+  out = vec(q);
+  return true;
+}
+
+// .trlqtk(): its quantile at level.
+bool k_trlqtk(const Node &a, Node &out, std::string &err) {
+  double l = 0, k = 0, nu = 0;
+  if (!getd(a, "level", l, err, 0, 1) || !getd(a, "k", k, err, 2, HUGE_VAL) || !getd(a, "nu", nu, err, 0, HUGE_VAL)) {
+    return false;
+  }
+  out = num(trk::qtk(l, k, nu));
+  return true;
+}
+
+// .trlsq(): the two base squares of order k (codes from 0).
+bool k_trlsq(const Node &a, Node &out, std::string &err) {
+  int k = 0;
+  bool gr = false;
+  if (!geti(a, "k", k, err, 1) || !getb(a, "graeco", gr, err) || !cap(static_cast<double>(k) * k, 1e8, "`k`^2", err)) {
+    return false;
+  }
+  std::vector<int> l1, l2;
+  trk::sq(k, gr, l1, l2);
+  out = list();
+  out.add("l1", ivec(std::vector<double>(l1.begin(), l1.end())));
+  out.add("l2", ivec(std::vector<double>(l2.begin(), l2.end())));
+  return true;
+}
+
+// .trlwht(): the effects from the run totals s over n responses.
+bool k_trlwht(const Node &a, Node &out, std::string &err) {
+  std::vector<double> s;
+  double n = 0;
+  if (!getv(a, "s", s, err, true) || !getd(a, "n", n, err, 1, HUGE_VAL)) return false;
+  out = vec(trk::wht(s, n));
+  return true;
+}
+
+// .trljm(): James' index and its standard error from the 2 x 3 table x.
+bool k_trljm(const Node &a, Node &out, std::string &err) {
+  std::vector<double> x;
+  if (!getv(a, "x", x, err)) return false;
+  if (x.size() != 6) {
+    err = "`x` must be a 2 x 3 table.";
+    return false;
+  }
+  double je = 1, js = 0;
+  trk::jm(x, je, js);
+  out = vec({je, js});
+  return true;
+}
+
+// .trlbng(): Bang's index and its standard error for arm a (1, 2) from
+// its row r of counts.
+bool k_trlbng(const Node &a, Node &out, std::string &err) {
+  std::vector<double> r;
+  int arm = 0;
+  if (!getv(a, "r", r, err) || !geti(a, "a", arm, err, 1)) return false;
+  if (r.size() != 3 || arm > 2) {
+    err = "`r` must be a row of three counts and `a` 1 or 2.";
+    return false;
+  }
+  std::vector<double> x(6, 0.0);
+  for (int g = 0; g < 3; ++g) x[static_cast<std::size_t>(arm - 1 + 2 * g)] = r[static_cast<std::size_t>(g)];
+  double e = 0, se = 0, m = 0;
+  trk::bng(x, arm - 1, e, se, m);
+  out = vec({e, se});
+  return true;
+}
+
+// .trlchi(): the inverse g of the symmetric a by Cholesky's factor; ok
+// FALSE when a column is collinear.
+bool k_trlchi(const Node &a, Node &out, std::string &err) {
+  Mat m;
+  if (!getm(a, "a", m, err, true)) return false;
+  if (m.r != m.c) {
+    err = "`a` must be square.";
+    return false;
+  }
+  std::vector<double> g;
+  const bool ok = trk::chi(m.v, static_cast<std::size_t>(m.r), g);
+  Mat gm(m.r, m.c);
+  if (ok) gm.v = g;
+  out = list();
+  out.add("g", mnode(gm));
+  out.add("ok", lgl(ok));
   return true;
 }
 

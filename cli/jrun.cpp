@@ -80,6 +80,7 @@
 #include "srat.h"
 #include "gfk.h"
 #include "tsfk.h"
+#include "trlk.h"
 #include "learn.h"
 #include "lrn.h"
 #include "pev.h"
