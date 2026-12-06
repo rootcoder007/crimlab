@@ -140,16 +140,8 @@ inline bool srpsu(Ctx &c, std::size_t n, Srp &u, bool fail = true) {
   return true;
 }
 
-// The replicate design of .srdes(): W, the replicate weights (rows by
-// replicates, column-major), the type and its factors.
-struct Srd {
-  std::vector<double> W;
-  std::size_t n = 0, R = 0;
-  int type = 0, ctr = 0;
-  double mean = 1, fay = 0, scale = 1, dfd = 0;
-  bool hasdfd = false;
-  std::vector<double> rs;
-};
+// The replicate design of .srdes() (sgk::Srd, src/sgk.h).
+using sgk::Srd;
 
 inline const std::vector<std::string> &srtypes() {
   static const std::vector<std::string> t = {"boot", "brr", "fay", "jk1", "jkn", "other"};
@@ -336,90 +328,12 @@ inline bool srwant(Ctx &c) {
   return e->t == Val::STR && e->s == "jkn";
 }
 
-// .srq(): the weighted quantile q of the rows idx.
-inline double srq(const std::vector<std::size_t> &idx, const double *y, const double *w, double q) {
-  std::vector<std::pair<double, double>> v;
-  for (std::size_t i : idx) {
-    if (w[i] > 0) v.emplace_back(y[i], w[i]);
-  }
-  if (v.empty()) return NA;
-  std::stable_sort(v.begin(), v.end(),
-                   [](const std::pair<double, double> &a, const std::pair<double, double> &b) { return a.first < b.first; });
-  std::vector<double> cw(v.size());
-  long double s = 0;
-  for (std::size_t i = 0; i < v.size(); ++i) {
-    s += v[i].second;
-    cw[i] = static_cast<double>(s);
-  }
-  const double tot = cw.back();
-  for (std::size_t i = 0; i < v.size(); ++i) {
-    if (cw[i] >= q * tot - 1e-12 * tot) return v[i].first;
-  }
-  return v.back().first;
-}
-
-// .srth(): the statistic sk (mean, total, prop, ratio, quantile) of the
-// rows idx with the weights w; NA where it is undefined.
-inline double srth(int sk, const std::vector<std::size_t> &idx, const double *y, const double *x, const double *w,
-                   double q) {
-  if (sk == 4) return srq(idx, y, w, q);
-  double sw = 0, swy = 0, swx = 0;
-  for (std::size_t i : idx) {
-    sw += w[i];
-    swy += w[i] * y[i];
-    if (sk == 3) swx += w[i] * x[i];
-  }
-  const double t = sk == 1 ? swy : sk == 3 ? swy / swx : swy / sw;
-  return std::isfinite(t) ? t : NA;
-}
-
-// .srfac(): the factor c of the replicate variance at r replicates.
-inline double srfac(const Srd &o, double dr) {
-  switch (o.type) {
-    case 0: return o.mean / dr;
-    case 1: return 1 / dr;
-    case 2: return 1 / (dr * (1 - o.fay) * (1 - o.fay));
-    case 3: return (dr - 1) / dr;
-    case 4: return 1.0;
-    default: return o.scale;
-  }
-}
-
-// .srvar(): the replicate variance of the k estimates th0 from th
-// (replicates by estimates, row-major; rows with a missing value are left
-// out): v (k by k, NA below two replicates) and r, the replicates used.
-inline void srvar(const std::vector<double> &th, std::size_t k, const std::vector<double> &th0, const Srd &o,
-                  std::vector<double> &v, int &r) {
-  const std::size_t R = o.R;
-  std::vector<char> ok(R, 1);
-  r = 0;
-  for (std::size_t i = 0; i < R; ++i) {
-    for (std::size_t j = 0; j < k; ++j) {
-      if (std::isnan(th[i * k + j])) ok[i] = 0;
-    }
-    r += ok[i] ? 1 : 0;
-  }
-  v.assign(k * k, NA);
-  if (r < 2) return;
-  const double dr = r, c0 = srfac(o, dr);
-  std::vector<double> ce = th0;
-  if (o.ctr == 1) {
-    for (std::size_t j = 0; j < k; ++j) {
-      double s = 0;
-      for (std::size_t i = 0; i < R; ++i) s += ok[i] ? th[i * k + j] : 0.0;
-      ce[j] = s / dr;
-    }
-  }
-  for (std::size_t a = 0; a < k; ++a) {
-    for (std::size_t b = a; b < k; ++b) {
-      double s = 0;
-      for (std::size_t i = 0; i < R; ++i) {
-        if (ok[i]) s += o.rs[i] * (th[i * k + a] - ce[a]) * (th[i * k + b] - ce[b]);
-      }
-      v[a * k + b] = v[b * k + a] = c0 * s;
-    }
-  }
-}
+// .srq(), .srth(), .srfac() and .srvar() are sgk.h of the R package
+// (src/sgk.h).
+using sgk::srfac;
+using sgk::srq;
+using sgk::srth;
+using sgk::srvar;
 
 // .srref(): the position (from 0) of the reference among lev.
 inline bool srref(Ctx &c, const std::vector<std::string> &lev, const char *what, std::size_t &r0) {

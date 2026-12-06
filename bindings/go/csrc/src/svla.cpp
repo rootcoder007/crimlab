@@ -1023,6 +1023,9 @@ const Fn table[] = {
     {"sgvar", "U pi h nh fac adj", k_sgvar},
     // svyrat() (svla.cpp, srat.h)
     {"svrat", "y x w h j fpc? reg=FALSE tx=0 N? lonely=fail x1?", k_svrat},
+    // svyrep() (svla.cpp, sgk.h)
+    {"srth", "stat y x? k W q", k_srth},
+    {"srvar", "th th0 type ctr mean fay scale rs", k_srvar},
     // snapln() (lnn.cpp)
     {"snnear", "px py ax ay bx by ln", k_snnear},
 };
@@ -1423,6 +1426,82 @@ bool k_svrat(const Node &a, Node &out, std::string &err) {
   out.add("yb", num(r.yb));
   out.add("xu", num(r.xu));
   out.add("df", num(r.df));
+  return true;
+}
+
+}  // namespace svk
+
+// svyrep() (R/svyrep.R): the statistics and the replicate variance of
+// sgk.h.
+namespace svk {
+
+// .srth(): the statistic stat of the rows kept in each domain (k: the
+// domain of each row from 1, 0 for a row left out) for each column of the
+// weights W, a replicate by domain matrix, NA where undefined.
+bool k_srth(const Node &a, Node &out, std::string &err) {
+  std::string st;
+  std::vector<double> y, x, k;
+  Mat W;
+  double q = 0;
+  if (!getch(a, "stat", {"mean", "total", "prop", "ratio", "quantile"}, st, err) || !getv(a, "y", y, err, true) ||
+      !getv(a, "x", x, err, true, true) || !getv(a, "k", k, err) || !getm(a, "W", W, err, true) ||
+      !getd(a, "q", q, err, 0, 1)) {
+    return false;
+  }
+  const int sk = st == "mean" ? 0 : st == "total" ? 1 : st == "prop" ? 2 : st == "ratio" ? 3 : 4;
+  const std::size_t n = y.size();
+  if (k.size() != n || static_cast<std::size_t>(W.r) != n || (sk == 3 && x.size() != n)) {
+    err = "`k`, `x` and `W` must have one row per value of `y`.";
+    return false;
+  }
+  int ng = 0;
+  for (double v : k) ng = std::max(ng, static_cast<int>(v));
+  std::vector<std::vector<std::size_t>> idx(static_cast<std::size_t>(ng));
+  for (std::size_t i = 0; i < n; ++i) {
+    if (k[i] >= 1) idx[static_cast<std::size_t>(k[i]) - 1].push_back(i);
+  }
+  Mat th(W.c, ng);
+  for (int r = 0; r < W.c; ++r) {
+    const double *w = &W.v[static_cast<std::size_t>(r) * n];
+    for (int g = 0; g < ng; ++g) th(r, g) = sgk::srth(sk, idx[static_cast<std::size_t>(g)], y.data(), x.data(), w, q);
+  }
+  out = mnode(th);
+  return true;
+}
+
+// .srvar(): the replicate variance v of th0 from th (replicates by
+// estimates) and r, the replicates used.
+bool k_srvar(const Node &a, Node &out, std::string &err) {
+  Mat th;
+  std::vector<double> th0;
+  std::string ty, ctr;
+  sgk::Srd o;
+  if (!getm(a, "th", th, err, true) || !getv(a, "th0", th0, err, true) ||
+      !getch(a, "type", {"boot", "brr", "fay", "jk1", "jkn", "other"}, ty, err) ||
+      !getch(a, "ctr", {"est", "mean"}, ctr, err) || !getd(a, "mean", o.mean, err, -HUGE_VAL, HUGE_VAL) ||
+      !getd(a, "fay", o.fay, err, -HUGE_VAL, HUGE_VAL) || !getd(a, "scale", o.scale, err, -HUGE_VAL, HUGE_VAL) ||
+      !getv(a, "rs", o.rs, err)) {
+    return false;
+  }
+  const std::size_t k = static_cast<std::size_t>(th.c);
+  if (th0.size() != k || o.rs.size() != static_cast<std::size_t>(th.r)) {
+    err = "`th0` and `rs` must match `th`.";
+    return false;
+  }
+  static const char *const tn[] = {"boot", "brr", "fay", "jk1", "jkn", "other"};
+  for (int i = 0; i < 6; ++i) {
+    if (ty == tn[i]) o.type = i;
+  }
+  o.ctr = ctr == "est" ? 0 : 1;
+  o.R = static_cast<std::size_t>(th.r);
+  std::vector<double> v;
+  int r = 0;
+  sgk::srvar(rows(th), k, th0, o, v, r);
+  Mat vm(th.c, th.c);
+  vm.v = v;
+  out = list();
+  out.add("v", mnode(vm));
+  out.add("r", ival(r));
   return true;
 }
 
