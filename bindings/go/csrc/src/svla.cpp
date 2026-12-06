@@ -1024,6 +1024,9 @@ const Fn table[] = {
     {"ncsim", "v p u lr", k_ncsim},
     // ncpost() (rkb.h)
     {"ncpll", "pu pt ok x prior", k_ncpll},
+    // pexcs() (rkb.h)
+    {"pxpop", "x n ps?", k_pxpop},
+    {"pexcs", "x n a b pt lim", k_pexcs},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 

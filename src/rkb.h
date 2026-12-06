@@ -7,10 +7,12 @@
 #ifndef CLAB_RKB_H
 #define CLAB_RKB_H
 
+#include <algorithm>
 #include <cmath>
 #include <string>
 #include <vector>
 
+#include "crimlab.h"
 #include "svk.h"
 
 namespace svk {
@@ -618,6 +620,73 @@ bool k_ncpll(const Node &a, Node &out, std::string &) {
   out.add("ll", vec(ll));
   out.add("lw", vec(lw));
   out.add("post", vec(po));
+  return true;
+}
+
+// pexcs(): one population's beta prior by the method of moments over the
+// sites with x >= 2 (.pxpop() of R/pexcs.R); ps NULL takes sum(x) / sum(n).
+bool k_pxpop(const Node &a, Node &out, std::string &) {
+  const std::vector<double> &x = a.at("x")->d, &n = a.at("n")->d;
+  double ps;
+  if (a.at("ps")) {
+    ps = a.at("ps")->d[0];
+  } else {
+    long double sx = 0, sn = 0;
+    for (double e : x) sx += e;
+    for (double e : n) sn += e;
+    ps = static_cast<double>(sx) / static_cast<double>(sn);
+  }
+  std::vector<double> p;
+  long double s1 = 0, sp = 0;
+  for (std::size_t i = 0; i < x.size(); ++i) {
+    if (!(x[i] >= 2)) continue;
+    const double xx = x[i], nn = n[i];
+    p.push_back(xx / nn);
+    s1 += (xx * xx - xx) / (nn * nn - nn);
+    sp += p.back();
+  }
+  const double m = static_cast<double>(p.size()), spd = static_cast<double>(sp);
+  const double s2 = (static_cast<double>(s1) - spd * spd / m) / (m - 1), pb = rmean(p);
+  const double al = (pb * pb - std::pow(pb, 3.0) - s2 * pb) / s2, be = al / pb - al;
+  out.add("ps", num(ps));
+  out.add("s2", num(s2));
+  out.add("pb", num(pb));
+  out.add("a", num(al));
+  out.add("b", num(be));
+  return true;
+}
+
+// pexcs(): each site's P(true proportion > pstar) under its population's
+// beta prior, the excess where that reaches lim, and the rank by the
+// probability then the excess, ties in site order (.pexcs2()).
+bool k_pexcs(const Node &a, Node &out, std::string &) {
+  const std::vector<double> &x = a.at("x")->d, &n = a.at("n")->d, &al = a.at("a")->d, &be = a.at("b")->d,
+                            &pt = a.at("pt")->d;
+  const double lim = a.at("lim")->d[0];
+  const std::size_t m = x.size();
+  std::vector<double> pr(m), p(m), ex(m), rk(m);
+  for (std::size_t i = 0; i < m; ++i) {
+    const bool ok = x[i] >= 2;
+    pr[i] = ok ? clab_pbeta(pt[i], al[i] + x[i], be[i] + n[i] - x[i], 0) : NAN;
+    p[i] = n[i] > 0 ? x[i] / n[i] : NAN;
+    ex[i] = ok && pr[i] >= lim ? p[i] - pt[i] : NAN;
+  }
+  std::vector<std::size_t> o(m);
+  for (std::size_t i = 0; i < m; ++i) o[i] = i;
+  auto key = [](double v) { return std::isnan(v) ? HUGE_VAL : -v; };
+  std::stable_sort(o.begin(), o.end(), [&](std::size_t u, std::size_t v) {
+    const double a1 = key(pr[u]), b1 = key(pr[v]);
+    if (a1 != b1) return a1 < b1;
+    return key(ex[u]) < key(ex[v]);
+  });
+  for (std::size_t k = 0; k < m; ++k) rk[o[k]] = static_cast<double>(k + 1);
+  for (std::size_t i = 0; i < m; ++i) {
+    if (std::isnan(pr[i])) rk[i] = NAN;
+  }
+  out.add("pr", vec(pr));
+  out.add("p", vec(p));
+  out.add("ex", vec(ex));
+  out.add("rk", ivec(rk));
   return true;
 }
 
