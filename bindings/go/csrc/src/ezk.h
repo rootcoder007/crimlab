@@ -134,6 +134,34 @@ bool k_erlmap(const Node &a, Node &out, std::string &err) {
   return true;
 }
 
+// erlpri(): lam (one per class) mu c, checked in R; the non-preemptive
+// priority M/M/c queue: sig, wq per class, pw and wfcfs.
+bool k_erlpri(const Node &a, Node &out, std::string &err) {
+  std::vector<double> l;
+  double mu = 0, c = 0;
+  if (!getv(a, "lam", l, err) || !getd(a, "mu", mu, err, 0, HUGE_VAL) || !getd(a, "c", c, err, 1, HUGE_VAL)) {
+    return false;
+  }
+  const double sl = ezsum(l), pw = erk::erl1(sl, mu, c, 0, 0)[1];
+  const std::size_t n = l.size();
+  std::vector<double> sg(n), wq(n);
+  long double cs = 0;
+  for (std::size_t i = 0; i < n; ++i) {
+    cs += l[i];
+    sg[i] = static_cast<double>(cs) / (c * mu);
+  }
+  for (std::size_t i = 0; i < n; ++i) {
+    const double s0 = i ? sg[i - 1] : 0;
+    wq[i] = pw / (c * mu * (1 - s0) * (1 - sg[i]));
+  }
+  out = list();
+  out.add("sig", vec(sg));
+  out.add("wq", vec(wq));
+  out.add("pw", num(pw));
+  out.add("wfcfs", num(pw / (c * mu - sl)));
+  return true;
+}
+
 }  // namespace svk
 
 #endif

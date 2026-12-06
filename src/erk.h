@@ -9,6 +9,7 @@
 #define CLAB_ERK_H
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstddef>
 #include <vector>
@@ -213,6 +214,96 @@ inline bool erltr(const std::vector<double> &lam, double mu, const std::vector<d
   if (tgt > 0) o.rel = static_cast<double>(nok / static_cast<long double>(np));
   o.pdavg = sl > 0 ? static_cast<double>(sw) / static_cast<double>(sl) : 0;
   return true;
+}
+
+// .erlpi(): the stationary law pi_0..pi_K of the Erlang A chain,
+// normalised; K the first state past c whose log term is 40 below the
+// largest while the terms fall.
+inline std::vector<double> erlpi(double lam, double mu, double c, double th) {
+  std::vector<double> lt(1, 0.0);
+  double l = 0, mx = 0;
+  for (double k = 1;; k += 1) {
+    const double d = std::min(k, c) * mu + std::max(k - c, 0.0) * th;
+    l = l + std::log(lam) - std::log(d);
+    lt.push_back(l);
+    mx = std::max(mx, l);
+    if (k > c && d > lam && l < mx - 40) break;
+  }
+  std::vector<double> p(lt.size());
+  long double s = 0;
+  for (std::size_t i = 0; i < lt.size(); ++i) s += p[i] = std::exp(lt[i] - mx);
+  const double sd = static_cast<double>(s);
+  for (double &x : p) x = x / sd;
+  return p;
+}
+
+// .erlsla(): for j = 0..J, P(T_j <= t, T_j < tau) by one uniformisation.
+inline std::vector<double> erlsla(double c, double mu, double th, double t, std::size_t J) {
+  std::vector<double> q(J + 1), pre(J + 1);
+  long double cs = 0;
+  for (std::size_t i = 0; i <= J; ++i) {
+    const double r = c * mu + static_cast<double>(i) * th;
+    q[i] = r + th;
+    cs += std::log(r) - std::log(q[i]);
+    pre[i] = std::exp(static_cast<double>(cs));
+  }
+  if (t == 0) {
+    for (double &x : pre) x = 0 * x;
+    return pre;
+  }
+  const double lb = q[J] * t;
+  std::vector<double> v(J + 2, 0.0), f(J + 2, 0.0), mv(J + 2, 0.0), mvv(J + 2);
+  v[0] = 1;
+  for (std::size_t i = 0; i <= J; ++i) mv[i] = q[i] / q[J];
+  double tot = 0;
+  for (double n = 0;; n += 1) {
+    const double w = std::exp(-lb + n * std::log(lb) - std::lgamma(n + 1));
+    for (std::size_t i = 0; i < J + 2; ++i) f[i] = f[i] + w * v[i];
+    tot = tot + w;
+    if (tot >= 1 - 1e-15 || (n > lb && w < 1e-300)) break;
+    for (std::size_t i = 0; i < J + 2; ++i) mvv[i] = mv[i] * v[i];
+    for (std::size_t i = J + 2; i-- > 0;) v[i] = v[i] - mvv[i] + (i > 0 ? mvv[i - 1] : 0.0);
+  }
+  // P(stage >= j + 1) for j = 0..J: the cumulative sums of f from its end
+  std::vector<double> g(J + 1);
+  long double acc = 0;
+  for (std::size_t s = J + 2; s-- > 1;) {
+    acc += f[s];
+    g[s - 1] = static_cast<double>(acc);
+  }
+  for (std::size_t j = 0; j <= J; ++j) g[j] = pre[j] * std::min(g[j], 1.0);
+  return g;
+}
+
+// .erl1(): one period: Erlang B, P(wait), Wq, Lq, SL(t), P(abandon) and
+// the truncation point; th = 0 for Erlang C.
+inline std::array<double, 7> erl1(double lam, double mu, double c, double t, double th) {
+  const double a = lam / mu;
+  double b = 1;
+  for (double k = 1; k <= c; k += 1) b = a * b / (k + a * b);
+  if (lam == 0) return {b, 0, 0, 0, 1, 0, 0};
+  if (th == 0) {
+    const double pw = c * b / (c - a * (1 - b));
+    const double g = c * mu - lam;
+    const double wq = pw / g;
+    return {b, pw, wq, lam * wq, 1 - pw * std::exp(-g * t), 0, 0};
+  }
+  const std::vector<double> p = erlpi(lam, mu, c, th);
+  const std::size_t K = p.size() - 1, ci = static_cast<std::size_t>(c);
+  const std::vector<double> g = erlsla(c, mu, th, t, K - ci);
+  long double pw = 0, lq = 0, s0 = 0, s1 = 0;
+  for (std::size_t k = 0; k <= K; ++k) {
+    const double kk = static_cast<double>(k);
+    if (kk >= c) {
+      pw += p[k];
+      s1 += p[k] * g[k - ci];
+    }
+    if (kk > c) lq += (kk - c) * p[k];
+    if (kk < c) s0 += p[k];
+  }
+  const double lqd = static_cast<double>(lq);
+  return {b, static_cast<double>(pw), lqd / lam, lqd, static_cast<double>(s0) + static_cast<double>(s1),
+          th * lqd / lam, static_cast<double>(K)};
 }
 
 }  // namespace erk

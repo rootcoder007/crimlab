@@ -357,87 +357,10 @@ inline bool erlin(Ctx &c, Erl &e, bool needc) {
   return true;
 }
 
-// .erlpi(): the stationary law of the Erlang A chain.
-inline std::vector<double> erlpi(double lam, double mu, double c, double th) {
-  std::vector<double> lt(1, 0.0);
-  double l = 0, mx = 0;
-  for (double k = 1;; k += 1) {
-    const double d = std::min(k, c) * mu + std::max(k - c, 0.0) * th;
-    l = l + std::log(lam) - std::log(d);
-    lt.push_back(l);
-    mx = std::max(mx, l);
-    if (k > c && d > lam && l < mx - 40) break;
-  }
-  std::vector<double> p(lt.size());
-  double s = 0;
-  for (std::size_t i = 0; i < lt.size(); ++i) {
-    p[i] = std::exp(lt[i] - mx);
-    s += p[i];
-  }
-  for (double &x : p) x /= s;
-  return p;
-}
-
-// .erlsla(): P(T_j <= t, T_j < tau) for j = 0..J.
-inline std::vector<double> erlsla(double c, double mu, double th, double t, std::size_t J) {
-  std::vector<double> r(J + 1), q(J + 1), pre(J + 1);
-  double cs = 0;
-  for (std::size_t i = 0; i <= J; ++i) {
-    r[i] = c * mu + static_cast<double>(i) * th;
-    q[i] = r[i] + th;
-    cs += std::log(r[i]) - std::log(q[i]);
-    pre[i] = std::exp(cs);
-  }
-  if (t == 0) return std::vector<double>(J + 1, 0.0);
-  const double lb = q[J] * t;
-  std::vector<double> v(J + 2, 0.0), f(J + 2, 0.0), mv(J + 2, 0.0), mvv(J + 2);
-  v[0] = 1;
-  for (std::size_t i = 0; i <= J; ++i) mv[i] = q[i] / q[J];
-  double tot = 0;
-  for (double n = 0;; n += 1) {
-    const double w = std::exp(-lb + n * std::log(lb) - std::lgamma(n + 1));
-    for (std::size_t i = 0; i < J + 2; ++i) f[i] = f[i] + w * v[i];
-    tot = tot + w;
-    if (tot >= 1 - 1e-15 || (n > lb && w < 1e-300)) break;
-    for (std::size_t i = 0; i < J + 2; ++i) mvv[i] = mv[i] * v[i];
-    for (std::size_t i = J + 2; i-- > 0;) v[i] = v[i] - mvv[i] + (i > 0 ? mvv[i - 1] : 0.0);
-  }
-  // g_j = sum_{s >= j + 1} f_s
-  std::vector<double> g(J + 1);
-  double acc = 0;
-  for (std::size_t s = J + 2; s-- > 1;) {
-    acc += f[s];
-    g[s - 1] = acc;
-  }
-  for (std::size_t j = 0; j <= J; ++j) g[j] = pre[j] * std::min(g[j], 1.0);
-  return g;
-}
-
-// .erl1(): pb, pw, wq, lq, sl, pab, K.
-inline std::array<double, 7> erl1(double lam, double mu, double c, double t, double th) {
-  const double a = lam / mu;
-  double b = 1;
-  for (double k = 1; k <= c; k += 1) b = a * b / (k + a * b);
-  if (lam == 0) return {b, 0, 0, 0, 1, 0, 0};
-  if (th == 0) {
-    const double pw = c * b / (c - a * (1 - b));
-    const double g = c * mu - lam;
-    const double wq = pw / g;
-    return {b, pw, wq, lam * wq, 1 - pw * std::exp(-g * t), 0, 0};
-  }
-  const std::vector<double> p = erlpi(lam, mu, c, th);
-  const std::size_t K = p.size() - 1, ci = static_cast<std::size_t>(c);
-  double pw = 0, lq = 0, s0 = 0;
-  for (std::size_t k = 0; k <= K; ++k) {
-    if (k >= ci) pw += p[k];
-    if (k > ci) lq += (static_cast<double>(k) - c) * p[k];
-    if (k < ci) s0 += p[k];
-  }
-  const std::vector<double> g = erlsla(c, mu, th, t, K - ci);
-  double s1 = 0;
-  for (std::size_t j = 0; j + ci <= K; ++j) s1 += p[ci + j] * g[j];
-  return {b, pw, lq / lam, lq, s0 + s1, th * lq / lam, static_cast<double>(K)};
-}
+// .erlpi(), .erlsla() and .erl1(), shared with R (src/erk.h).
+using erk::erlpi;
+using erk::erlsla;
+using erk::erl1;
 
 inline Val erltab(const Erl &e, const std::vector<std::array<double, 7>> &r) {
   const std::size_t n = e.lam.size();
