@@ -2079,4 +2079,116 @@ bool k_rkfair(const Node &a, Node &out, std::string &err) {
   return true;
 }
 
+namespace rkc {
+
+// .rkrocdf(): the ROC points of every group with their hull flags.
+Node rocdf(const std::vector<Roc> &rs, const std::vector<std::string> &gl) {
+  std::vector<std::string> gc;
+  std::vector<double> cc, fc, tc, uc, lc;
+  for (std::size_t q = 0; q < rs.size(); ++q) {
+    const Roc &r = rs[q];
+    for (std::size_t j = 0; j < r.fp.size(); ++j) {
+      gc.push_back(gl[q]);
+      cc.push_back(r.cut[j]);
+      fc.push_back(r.fp[j] / r.nn);
+      tc.push_back(r.tp[j] / r.np);
+      uc.push_back(std::find(r.up.begin(), r.up.end(), j) != r.up.end() ? 1 : 0);
+      lc.push_back(std::find(r.lo.begin(), r.lo.end(), j) != r.lo.end() ? 1 : 0);
+    }
+  }
+  Node t = list();
+  t.add("group", strs(gc));
+  t.add("cut", vec(cc));
+  t.add("fpr", vec(fc));
+  t.add("tpr", vec(tc));
+  Node u = vec(uc), l = vec(lc);
+  u.k = l.k = Node::LGL;
+  t.add("up", u);
+  t.add("low", l);
+  t.df = true;
+  return t;
+}
+
+}  // namespace rkc
+
+// eqthr(): the rule of each group gl (g 1-based) for the scores s: the
+// cut and probability at the cut giving the target rate tg of crit (0
+// fpr, 1 tpr, 2 use), or (3 opp, 4 odds) the least-cost randomised rules
+// over the groups' ROC hulls; each case's probability p of being
+// flagged, the tables under these rules and under the common cut, and
+// (y given, 0 or 1) the ROC points and the cost per case.
+bool k_rkeqth(const Node &a, Node &out, std::string &err) {
+  std::vector<double> s, y, g, tg;
+  double crit = 0, cut = 0, ratio = 1;
+  if (!getv(a, "s", s, err) || !getv(a, "y", y, err, false, true) || !getv(a, "g", g, err) ||
+      !getv(a, "tg", tg, err, false, true) || !getd(a, "crit", crit, err, 0, 4) ||
+      !getd(a, "cut", cut, err, -std::numeric_limits<double>::infinity(),
+            std::numeric_limits<double>::infinity()) ||
+      !getd(a, "ratio", ratio, err, 0, std::numeric_limits<double>::infinity())) {
+    return false;
+  }
+  const Node *ngl = a.at("gl");
+  const std::size_t n = s.size();
+  const int cr = static_cast<int>(crit);
+  if (!ngl || ngl->k != Node::STR || (!y.empty() && y.size() != n) || g.size() != n ||
+      (cr < 3 && tg.size() != ngl->s.size()) || (cr >= 3 && y.empty())) {
+    err = "the scores, outcomes, groups and targets must agree in size.";
+    return false;
+  }
+  const std::vector<std::string> &gl = ngl->s;
+  const std::size_t G = gl.size();
+  const std::vector<std::vector<std::size_t>> ix = rkc::split(g, G);
+  std::vector<rkc::Roc> rs;
+  if (!y.empty()) {
+    for (const rkc::Gp &p : rkc::gpaths(s, y, ix, 2)) rs.push_back(rkc::mkroc(p));
+  }
+  std::vector<double> p(n, 0.0), p0(n);
+  if (cr >= 3) {
+    out.add("mix", rkc::gmix(rs, rkc::hpp(rs, cr == 4, ratio), ix, s, gl, p));
+  } else {
+    const std::vector<rkc::Gp> ps = rkc::gpaths(s, y, ix, cr);
+    std::vector<double> tc(G), tq(G);
+    for (std::size_t q = 0; q < G; ++q) {
+      const rkc::Gp &pt = ps[q];
+      double tp, fp;
+      rkc::grq(pt, rkc::gtau(pt, rkc::rkrk(tg[q] * pt.mr, pt.mr), cr == 1), tc[q], tq[q], tp, fp);
+    }
+    for (std::size_t i = 0; i < n; ++i) {
+      const std::size_t q = static_cast<std::size_t>(g[i]) - 1;
+      p[i] = (s[i] > tc[q] ? 1.0 : 0.0) + tq[q] * (s[i] == tc[q] ? 1.0 : 0.0);
+    }
+    Node r = list();
+    r.add("group", strs(gl));
+    r.add("target", vec(tg));
+    r.add("cut", vec(tc));
+    r.add("q", vec(tq));
+    r.df = true;
+    out.add("rule", r);
+  }
+  for (std::size_t i = 0; i < n; ++i) p0[i] = s[i] > cut ? 1.0 : 0.0;
+  out.add("p", vec(p));
+  out.add("tab", rkc::gtw(y, p, g, gl));
+  out.add("tab0", rkc::gtw(y, p0, g, gl));
+  if (!y.empty()) {
+    out.add("roc", rkc::rocdf(rs, gl));
+    long double u = 0;
+    for (const rkc::Roc &r : rs) {
+      double m = 0;
+      for (std::size_t j = 0; j < r.fp.size(); ++j) {
+        const double v = r.fp[j] + ratio * (r.np - r.tp[j]);
+        if (j == 0 || v < m) m = v;
+      }
+      u += m;
+    }
+    const double con = rkc::pcost(y, p, ratio), un = static_cast<double>(u) / static_cast<double>(n);
+    Node c = list();
+    c.add("con", num(con));
+    c.add("unc", num(un));
+    c.add("price", num(con - un));
+    c.df = true;
+    out.add("cost", c);
+  }
+  return true;
+}
+
 }  // namespace svk
