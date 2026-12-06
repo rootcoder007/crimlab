@@ -10,6 +10,7 @@
 
 #include "gbtk.cpp"
 #include "lank.cpp"
+#include "rk.cpp"
 #include "pngw.cpp"
 #include "rast.cpp"
 #include "sfont.cpp"
