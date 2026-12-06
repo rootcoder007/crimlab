@@ -431,6 +431,20 @@ SEXP C_clab_r_adcrv(SEXP tp, SEXP dt, SEXP cv, SEXP tc, SEXP tg, SEXP y, SEXP po
   return x;
 }
 
+// .adrate() of R/adhpmi.R: list(r, f) of adhk::rate() on curve cv, grid
+// tg, length l and phase f.
+SEXP C_clab_r_adrate(SEXP cv, SEXP tg, SEXP l, SEXP f) {
+  bool ph = Rf_asLogical(f) == 1;
+  const double r = adhk::rate(dv(cv), dv(tg), Rf_asReal(l), ph);
+  static const char *const nm[] = {"r", "f"};
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, 2));
+  SET_VECTOR_ELT(out, 0, Rf_ScalarReal(r));
+  SET_VECTOR_ELT(out, 1, Rf_ScalarLogical(ph ? 1 : 0));
+  SEXP x = clab::nlist(out, nm);
+  UNPROTECT(1);
+  return x;
+}
+
 // alfreq() after the checks of R/alfreq.R: by marker the Dirichlet
 // parameters al, the frequencies p and hom; the uniforms of cunif(), nsim,
 // theta and q: list(pt, lm, lu, mp, mean, up) of frak::alfreq(), with R's

@@ -390,6 +390,7 @@ SEXP C_clab_r_pedlr(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_gmixlr(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_adh(SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_adcrv(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_adrate(SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_alfreq(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_bbypost(SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_bbboot(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
@@ -964,6 +965,7 @@ static const R_CallMethodDef calls[] = {
     {"C_clab_r_gmixlr", fn<&C_clab_r_gmixlr>(), 13},
     {"C_clab_r_adh", fn<&C_clab_r_adh>(), 5},
     {"C_clab_r_adcrv", fn<&C_clab_r_adcrv>(), 8},
+    {"C_clab_r_adrate", fn<&C_clab_r_adrate>(), 4},
     {"C_clab_r_alfreq", fn<&C_clab_r_alfreq>(), 7},
     {"C_clab_r_bbypost", fn<&C_clab_r_bbypost>(), 4},
     {"C_clab_r_bbboot", fn<&C_clab_r_bbboot>(), 8},
