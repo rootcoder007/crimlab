@@ -706,6 +706,7 @@ SEXP C_clab_r_cgba(SEXP, SEXP, SEXP);
 SEXP C_clab_r_cjpost(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_cmrot(SEXP, SEXP);
 SEXP C_clab_r_cmcnt(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_crone(SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_fesep(SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_ppmlfe(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP,
                      SEXP, SEXP, SEXP, SEXP);
@@ -1249,6 +1250,7 @@ static const R_CallMethodDef calls[] = {
     {"C_clab_r_cjpost", fn<&C_clab_r_cjpost>(), 7},
     {"C_clab_r_cmrot", fn<&C_clab_r_cmrot>(), 2},
     {"C_clab_r_cmcnt", fn<&C_clab_r_cmcnt>(), 6},
+    {"C_clab_r_crone", fn<&C_clab_r_crone>(), 4},
     {"C_clab_r_fesep", fn<&C_clab_r_fesep>(), 5},
     {"C_clab_r_ppmlfe", fn<&C_clab_r_ppmlfe>(), 16},
     {"C_clab_r_ivfe", fn<&C_clab_r_ivfe>(), 16},

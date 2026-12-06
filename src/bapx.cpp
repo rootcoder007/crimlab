@@ -23,6 +23,7 @@
 #include "cgbak.h"
 #include "cjpk.h"
 #include "cmck.h"
+#include "cmprkk.h"
 
 namespace {
 
