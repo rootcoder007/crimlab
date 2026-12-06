@@ -404,4 +404,35 @@ SEXP C_clab_r_wystep(SEXP obs, SEXP null) {
   return out;
 }
 
+// .pqgrp() of cateq(): within each fold (codes fold), the q groups of the
+// ranks of tau (ties averaged, as rank() gives them):
+// min(q, ceiling(q * rank / n - 1e-9)) for the n rows of the fold.
+SEXP C_clab_r_pqgrp(SEXP tau, SEXP fold, SEXP q) {
+  const R_xlen_t n = XLENGTH(tau);
+  const double *t = REAL(tau), qd = Rf_asReal(q);
+  const int *f = INTEGER(fold);
+  SEXP g = PROTECT(Rf_allocVector(INTSXP, n));
+  std::vector<R_xlen_t> o(static_cast<std::size_t>(n));
+  for (R_xlen_t i = 0; i < n; ++i) o[static_cast<std::size_t>(i)] = i;
+  // by fold, then tau
+  std::stable_sort(o.begin(), o.end(), [&](R_xlen_t a, R_xlen_t b) { return f[a] < f[b] || (f[a] == f[b] && t[a] < t[b]); });
+  std::size_t a = 0;
+  while (a < o.size()) {
+    std::size_t e = a;
+    while (e < o.size() && f[o[e]] == f[o[a]]) ++e;
+    const double m = static_cast<double>(e - a);
+    for (std::size_t i = a; i < e;) {
+      std::size_t j = i;
+      while (j < e && t[o[j]] == t[o[i]]) ++j;
+      const double r = static_cast<double>(i - a + 1 + j - a) / 2;  // the average of ranks i - a + 1 to j - a
+      const double v = std::ceil(qd * r / m - 1e-9);
+      for (std::size_t h = i; h < j; ++h) INTEGER(g)[o[h]] = static_cast<int>(v < qd ? v : qd);
+      i = j;
+    }
+    a = e;
+  }
+  UNPROTECT(1);
+  return g;
+}
+
 }  // extern "C"
