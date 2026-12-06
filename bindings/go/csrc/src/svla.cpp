@@ -1001,6 +1001,8 @@ const Fn table[] = {
     // qntreg() (qrfor.cpp)
     {"qntlp", "X y w? tau chain=TRUE", k_qntlp},
     {"qntbt", "X y tau g? nboot seed", k_qntbt},
+    // snapln() (lnn.cpp)
+    {"snnear", "px py ax ay bx by ln", k_snnear},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 

@@ -590,121 +590,6 @@ inline double snd2(double px, double py, const Pcs& g, std::size_t k, double& u,
   return (px - qx) * (px - qx) + (py - qy) * (py - qy);
 }
 
-// The grid of .sngrid(): cells of side h from (x0, y0), the pieces whose
-// bounding box meets each cell.
-struct Grid {
-  double x0 = 0, y0 = 0, h = 1;
-  long long nx = 1, ny = 1;
-  std::unordered_map<long long, std::vector<int>> cell;
-};
-
-inline Grid sngrid(const Pcs& g) {
-  Grid G;
-  const std::size_t np = g.ax.size();
-  double x1 = -HUGE_VAL, y1 = -HUGE_VAL;
-  G.x0 = G.y0 = HUGE_VAL;
-  for (std::size_t k = 0; k < np; ++k) {
-    G.x0 = std::min({G.x0, g.ax[k], g.bx[k]});
-    G.y0 = std::min({G.y0, g.ay[k], g.by[k]});
-    x1 = std::max({x1, g.ax[k], g.bx[k]});
-    y1 = std::max({y1, g.ay[k], g.by[k]});
-  }
-  const double w = std::max(x1 - G.x0, y1 - G.y0);
-  G.h = w > 0 ? w / std::ceil(std::sqrt(static_cast<double>(np))) : 1;
-  std::vector<long long> i0(np), i1(np), j0(np), j1(np);
-  for (;;) {
-    double tot = 0;
-    for (std::size_t k = 0; k < np; ++k) {
-      i0[k] = static_cast<long long>(std::floor((std::min(g.ax[k], g.bx[k]) - G.x0) / G.h));
-      i1[k] = static_cast<long long>(std::floor((std::max(g.ax[k], g.bx[k]) - G.x0) / G.h));
-      j0[k] = static_cast<long long>(std::floor((std::min(g.ay[k], g.by[k]) - G.y0) / G.h));
-      j1[k] = static_cast<long long>(std::floor((std::max(g.ay[k], g.by[k]) - G.y0) / G.h));
-      tot += static_cast<double>((i1[k] - i0[k] + 1) * (j1[k] - j0[k] + 1));
-    }
-    // long pieces fill many cells: coarser cells until the index is small
-    if (tot <= 16.0 * static_cast<double>(np) + 64) break;
-    G.h *= 2;
-  }
-  G.nx = 1;
-  G.ny = 1;
-  for (std::size_t k = 0; k < np; ++k) {
-    G.nx = std::max(G.nx, i1[k] + 1);
-    G.ny = std::max(G.ny, j1[k] + 1);
-  }
-  for (std::size_t k = 0; k < np; ++k) {
-    for (long long j = j0[k]; j <= j1[k]; ++j) {
-      for (long long i = i0[k]; i <= i1[k]; ++i) G.cell[i + G.nx * j].push_back(sat<int>(k));
-    }
-  }
-  return G;
-}
-
-// The nearest piece of a point: the first by line, then piece, of those
-// within the tolerance of the least distance, and the number of lines so
-// tied. The squares of cells grow until nothing unseen can be nearer.
-inline int snnear(double px, double py, const Pcs& g, const Grid& G, int& ties) {
-  const long long ci = static_cast<long long>(std::floor((px - G.x0) / G.h));
-  const long long cj = static_cast<long long>(std::floor((py - G.y0) / G.h));
-  const long long rmax = std::max({ci, G.nx - 1 - ci, cj, G.ny - 1 - cj, -ci, -cj}) + 1;
-  std::vector<std::pair<int, double>> cand;
-  double best = HUGE_VAL, u = 0, qx = 0, qy = 0;
-  auto look = [&](long long i, long long j) {
-    if (i < 0 || j < 0 || i >= G.nx || j >= G.ny) return;
-    const auto it = G.cell.find(i + G.nx * j);
-    if (it == G.cell.end()) return;
-    for (int k : it->second) {
-      const double d2 = snd2(px, py, g, sat<std::size_t>(k), u, qx, qy);
-      cand.emplace_back(k, d2);
-      best = std::min(best, d2);
-    }
-  };
-  // rings before the grid is reached hold nothing; past 32 rings into it,
-  // every piece is compared
-  const long long r0 = std::max({0LL, -ci, ci - (G.nx - 1), -cj, cj - (G.ny - 1)});
-  bool all = true;
-  for (long long r = r0; r <= std::min(rmax, r0 + 32); ++r) {
-    if (r == 0) {
-      look(ci, cj);
-    } else {
-      for (long long d = -r; d <= r; ++d) {
-        look(ci + d, cj - r);
-        look(ci + d, cj + r);
-      }
-      for (long long d = -r + 1; d <= r - 1; ++d) {
-        look(ci - r, cj + d);
-        look(ci + r, cj + d);
-      }
-    }
-    const double lim = static_cast<double>(r) * G.h;
-    if (best < lim * lim * (1 - 1e-8) || r == rmax) {
-      all = false;
-      break;
-    }
-  }
-  if (all) {
-    cand.clear();
-    for (std::size_t k = 0; k < g.ax.size(); ++k) {
-      const double d2 = snd2(px, py, g, k, u, qx, qy);
-      cand.emplace_back(sat<int>(k), d2);
-      best = std::min(best, d2);
-    }
-  }
-  int pc = -1;
-  std::vector<int> lines;
-  for (const auto& e : cand) {
-    if (!(e.second <= best * (1 + 2e-9))) continue;
-    const int k = e.first;
-    lines.push_back(g.ln[sat<std::size_t>(k)]);
-    if (pc < 0 || g.ln[sat<std::size_t>(k)] < g.ln[sat<std::size_t>(pc)] ||
-        (g.ln[sat<std::size_t>(k)] == g.ln[sat<std::size_t>(pc)] && k < pc)) {
-      pc = k;
-    }
-  }
-  std::sort(lines.begin(), lines.end());
-  ties = sat<int>(std::unique(lines.begin(), lines.end()) - lines.begin());
-  return pc;
-}
-
 bool snapln(Ctx& c, Val& out) {
   bool ll = false;
   CK(flagj(c, "lonlat", false, ll));
@@ -771,7 +656,30 @@ bool snapln(Ctx& c, Val& out) {
     g.cum.push_back(run[l] - g.pl[k]);
     g.len[l] += g.pl[k];
   }
-  const Grid G = sngrid(g);
+  // the nearest pieces: the kernel of the R package (src/lnn.cpp)
+  svk::Node near;
+  {
+    std::vector<double> qx, qy, ln(g.ln.begin(), g.ln.end());
+    for (std::size_t i = 0; i < n; ++i) {
+      if (ok[i]) {
+        qx.push_back(px[i]);
+        qy.push_back(py[i]);
+      }
+    }
+    if (!qx.empty()) {
+      svk::Node a = svk::list();
+      a.add("px", svk::vec(qx));
+      a.add("py", svk::vec(qy));
+      a.add("ax", svk::vec(g.ax));
+      a.add("ay", svk::vec(g.ay));
+      a.add("bx", svk::vec(g.bx));
+      a.add("by", svk::vec(g.by));
+      a.add("ln", svk::vec(ln));
+      std::string err;
+      if (!svk::run("snnear", a, near, err)) return c.fail("%s", err.empty() ? "interrupted." : err.c_str());
+    }
+  }
+  std::size_t at = 0;
   std::vector<std::string> sg(n);
   std::vector<double> dist(n, NA), pos(n, NA), fx(n, NA), fy(n, NA), tie(n, NA);
   std::vector<char> segna(n, 1);
@@ -782,8 +690,8 @@ bool snapln(Ctx& c, Val& out) {
       ++nmiss;
       continue;
     }
-    int tt = 0;
-    const int pc = snnear(px[i], py[i], g, G, tt);
+    const int pc = static_cast<int>(near.at("pc")->d[at]) - 1, tt = static_cast<int>(near.at("ties")->d[at]);
+    ++at;
     double u = 0, qx = 0, qy = 0;
     const double d = std::sqrt(snd2(px[i], py[i], g, sat<std::size_t>(pc), u, qx, qy));
     dist[i] = d;
@@ -846,7 +754,11 @@ bool snapln(Ctx& c, Val& out) {
 
 // --------------------------------------------------------------- sndcmp
 
-// .sdest(): loess at xs over the window nl..nr (positions from 1) of y,
+// STL step for step as the authors' program runs it (R's .sdstl() calls
+// stats::stl(), which runs that program): their routines est, ess, ss,
+// ma, psort (the partial sort) and the robustness weights rwts.
+
+// est: loess at xs over the window nl..nr (positions from 1) of y,
 // span len, degree deg, robustness weights rw (empty: none); NaN where
 // every weight is 0.
 inline double sdest(const std::vector<double>& y, double len, int dg, double xs, long nl, long nr,
@@ -897,7 +809,7 @@ inline double sdest(const std::vector<double>& y, double len, int dg, double xs,
   return ys;
 }
 
-// .sdess(): loess at every jump-th point, straight lines between.
+// ess: loess at every jump-th point, straight lines between.
 inline std::vector<double> sdess(const std::vector<double>& y, double len, int dg, double jump,
                                  const std::vector<double>& rw) {
   const long n = sat<long>(y.size());
@@ -943,7 +855,7 @@ inline std::vector<double> sdess(const std::vector<double>& y, double len, int d
   return ys;
 }
 
-// .sdss(): the cycle-subseries smoothed, extended one period each end.
+// ss: the cycle-subseries smoothed, extended one period each end.
 inline std::vector<double> sdss(const std::vector<double>& y, long np, double ns, int dg, double jump,
                                 const std::vector<double>& rw) {
   const long n = sat<long>(y.size());
@@ -968,7 +880,7 @@ inline std::vector<double> sdss(const std::vector<double>& y, long np, double ns
   return out;
 }
 
-// .sdma(): the moving average of length len by a running sum.
+// ma: the moving average of length len by a running sum.
 inline std::vector<double> sdma(const std::vector<double>& x, long len) {
   const long m = sat<long>(x.size()) - len + 1;
   std::vector<double> out(sat<std::size_t>(std::max(m, 0L)), 0.0);
@@ -983,7 +895,7 @@ inline std::vector<double> sdma(const std::vector<double>& x, long len) {
   return out;
 }
 
-// .sdpsort(): the authors' partial sort, step for step (positions from 1).
+// psort: the authors' partial sort, step for step (positions from 1).
 inline void sdpsort(std::vector<double>& a0, const long* ind, int ni) {
   const long n = sat<long>(a0.size());
   if (n < 2) return;
@@ -1080,7 +992,7 @@ inline void sdpsort(std::vector<double>& a0, const long* ind, int ni) {
   for (long q = 0; q < n; ++q) a0[sat<std::size_t>(q)] = a[sat<std::size_t>(q + 1)];
 }
 
-// .sdrw(): the robustness weights.
+// rwts: the robustness weights.
 inline std::vector<double> sdrw(const std::vector<double>& y, const std::vector<double>& fit) {
   const long n = sat<long>(y.size());
   std::vector<double> r(y.size());
@@ -1106,7 +1018,7 @@ struct Stlp {
   double np, ns, nt, nl, ni, no, sdeg, tdeg, ldeg, sjump, tjump, ljump;
 };
 
-// .sdstl()
+// .sdstl(): the inner loop ni times within the outer loop no + 1 times.
 inline void sdstl(const std::vector<double>& y, const Stlp& p, bool periodic, std::vector<double>& tr,
                   std::vector<double>& se, std::vector<double>& rw) {
   const std::size_t n = y.size();

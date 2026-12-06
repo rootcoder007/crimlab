@@ -5,7 +5,8 @@
 // network (Levine 2015, CrimeStat IV ch. 6, pp. 6.13-6.21; Hammond and
 // McCullagh 1978): the mean nearest-neighbour distance along the network
 // (shortest paths between points snapped to the lines) or in Manhattan
-// distance, against 0.5 L / (N - 1) for L the network length.
+// distance, against 0.5 L / (N - 1) for L the network length. Below, the
+// nearest piece of each point of snapln().
 #include <algorithm>
 #include <cmath>
 #include <functional>
@@ -15,6 +16,7 @@
 #include <utility>
 
 #include "crimlab.h"
+#include "kutil.h"
 #include "sp4.h"
 
 namespace svk {
@@ -205,6 +207,173 @@ bool k_lnnidx(const Node &a, Node &out, std::string &err) {
     sg.add("id", ivec(sid));
     out.add("seg", std::move(sg));
   }
+  return true;
+}
+
+}  // namespace svk
+
+// snapln() (R/snapln.R): the nearest piece of each point, over a grid of
+// square cells that index the pieces' bounding boxes.
+namespace svk {
+
+namespace {
+
+struct Pcs {
+  std::vector<double> ax, ay, bx, by, ln;
+};
+
+// The squared distance of (px, py) to piece k, the foot at its ends
+// exactly, so that pieces meeting at a vertex tie.
+double snd2(double px, double py, const Pcs &g, std::size_t k) {
+  const double dx = g.bx[k] - g.ax[k], dy = g.by[k] - g.ay[k], l2 = dx * dx + dy * dy;
+  double u = l2 == 0 ? 0 : ((px - g.ax[k]) * dx + (py - g.ay[k]) * dy) / l2;
+  u = std::min(1.0, std::max(0.0, u));
+  const double qx = u <= 0 ? g.ax[k] : u >= 1 ? g.bx[k] : g.ax[k] + u * dx;
+  const double qy = u <= 0 ? g.ay[k] : u >= 1 ? g.by[k] : g.ay[k] + u * dy;
+  return (px - qx) * (px - qx) + (py - qy) * (py - qy);
+}
+
+// Cells of side h from (x0, y0), nx by ny: a side of the box over the
+// pieces over sqrt(np), doubled until the cells the pieces' boxes meet
+// number at most 16 np + 64.
+struct Grid {
+  double x0 = 0, y0 = 0, h = 1;
+  long long nx = 1, ny = 1;
+  std::map<long long, std::vector<int>> cell;
+};
+
+Grid sngrid(const Pcs &g) {
+  Grid G;
+  const std::size_t np = g.ax.size();
+  double x1 = -Inf, y1 = -Inf;
+  G.x0 = G.y0 = Inf;
+  for (std::size_t k = 0; k < np; ++k) {
+    G.x0 = std::min({G.x0, g.ax[k], g.bx[k]});
+    G.y0 = std::min({G.y0, g.ay[k], g.by[k]});
+    x1 = std::max({x1, g.ax[k], g.bx[k]});
+    y1 = std::max({y1, g.ay[k], g.by[k]});
+  }
+  const double w = std::max(x1 - G.x0, y1 - G.y0);
+  G.h = w > 0 ? w / std::ceil(std::sqrt(static_cast<double>(np))) : 1;
+  std::vector<long long> i0(np), i1(np), j0(np), j1(np);
+  for (;;) {
+    double tot = 0;
+    for (std::size_t k = 0; k < np; ++k) {
+      i0[k] = static_cast<long long>(std::floor((std::min(g.ax[k], g.bx[k]) - G.x0) / G.h));
+      i1[k] = static_cast<long long>(std::floor((std::max(g.ax[k], g.bx[k]) - G.x0) / G.h));
+      j0[k] = static_cast<long long>(std::floor((std::min(g.ay[k], g.by[k]) - G.y0) / G.h));
+      j1[k] = static_cast<long long>(std::floor((std::max(g.ay[k], g.by[k]) - G.y0) / G.h));
+      tot += static_cast<double>((i1[k] - i0[k] + 1) * (j1[k] - j0[k] + 1));
+    }
+    if (tot <= 16.0 * static_cast<double>(np) + 64) break;
+    G.h *= 2;
+  }
+  for (std::size_t k = 0; k < np; ++k) {
+    G.nx = std::max(G.nx, i1[k] + 1);
+    G.ny = std::max(G.ny, j1[k] + 1);
+  }
+  for (std::size_t k = 0; k < np; ++k) {
+    for (long long j = j0[k]; j <= j1[k]; ++j) {
+      for (long long i = i0[k]; i <= i1[k]; ++i) G.cell[i + G.nx * j].push_back(static_cast<int>(k));
+    }
+  }
+  return G;
+}
+
+// The nearest piece of a point: the first by line, then piece, of those
+// within 2e-9 (relative) of the least distance, and the number of lines
+// so tied. Rings of cells around the point's cell are searched until
+// nothing unseen can be nearer; past 32 rings into the grid, every piece.
+int snone(double px, double py, const Pcs &g, const Grid &G, int &ties) {
+  const long long ci = static_cast<long long>(std::floor((px - G.x0) / G.h));
+  const long long cj = static_cast<long long>(std::floor((py - G.y0) / G.h));
+  const long long rmax = std::max({ci, G.nx - 1 - ci, cj, G.ny - 1 - cj, -ci, -cj}) + 1;
+  std::vector<std::pair<int, double>> cand;
+  double best = Inf;
+  auto look = [&](long long i, long long j) {
+    if (i < 0 || j < 0 || i >= G.nx || j >= G.ny) return;
+    const auto it = G.cell.find(i + G.nx * j);
+    if (it == G.cell.end()) return;
+    for (int k : it->second) {
+      const double d2 = snd2(px, py, g, static_cast<std::size_t>(k));
+      cand.emplace_back(k, d2);
+      best = std::min(best, d2);
+    }
+  };
+  const long long r0 = std::max({0LL, -ci, ci - (G.nx - 1), -cj, cj - (G.ny - 1)});
+  bool all = true;
+  for (long long r = r0; r <= std::min(rmax, r0 + 32); ++r) {
+    if (r == 0) {
+      look(ci, cj);
+    } else {
+      for (long long d = -r; d <= r; ++d) {
+        look(ci + d, cj - r);
+        look(ci + d, cj + r);
+      }
+      for (long long d = -r + 1; d <= r - 1; ++d) {
+        look(ci - r, cj + d);
+        look(ci + r, cj + d);
+      }
+    }
+    const double lim = static_cast<double>(r) * G.h;
+    if (best < lim * lim * (1 - 1e-8) || r == rmax) {
+      all = false;
+      break;
+    }
+  }
+  if (all) {
+    cand.clear();
+    for (std::size_t k = 0; k < g.ax.size(); ++k) {
+      const double d2 = snd2(px, py, g, k);
+      cand.emplace_back(static_cast<int>(k), d2);
+      best = std::min(best, d2);
+    }
+  }
+  int pc = -1;
+  std::vector<double> lines;
+  for (const auto &e : cand) {
+    if (!(e.second <= best * (1 + 2e-9))) continue;
+    const std::size_t k = static_cast<std::size_t>(e.first);
+    lines.push_back(g.ln[k]);
+    if (pc < 0 || g.ln[k] < g.ln[static_cast<std::size_t>(pc)] ||
+        (g.ln[k] == g.ln[static_cast<std::size_t>(pc)] && e.first < pc)) {
+      pc = e.first;
+    }
+  }
+  std::sort(lines.begin(), lines.end());
+  ties = static_cast<int>(std::unique(lines.begin(), lines.end()) - lines.begin());
+  return pc;
+}
+
+}  // namespace
+
+// The nearest of the pieces (ax, ay)-(bx, by) of lines ln to each point
+// (px, py): pc the piece (from 1), ties the lines tied for it.
+bool k_snnear(const Node &a, Node &out, std::string &err) {
+  std::vector<double> px, py;
+  Pcs g;
+  if (!getv(a, "px", px, err) || !getv(a, "py", py, err) || !getv(a, "ax", g.ax, err) || !getv(a, "ay", g.ay, err) ||
+      !getv(a, "bx", g.bx, err) || !getv(a, "by", g.by, err) || !getv(a, "ln", g.ln, err)) {
+    return false;
+  }
+  const std::size_t n = px.size(), np = g.ax.size();
+  if (py.size() != n || g.ay.size() != np || g.bx.size() != np || g.by.size() != np || g.ln.size() != np) {
+    err = "the coordinates must come in pairs of one length.";
+    return false;
+  }
+  const Grid G = sngrid(g);
+  std::vector<double> pc(n), ti(n);
+  for (std::size_t i = 0; i < n; ++i) {
+    if (kutil::stop(static_cast<double>(np))) {
+      err.clear();
+      return false;
+    }
+    int t = 0;
+    pc[i] = snone(px[i], py[i], g, G, t) + 1;
+    ti[i] = t;
+  }
+  out.add("pc", ivec(pc));
+  out.add("ties", ivec(ti));
   return true;
 }
 
