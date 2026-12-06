@@ -58,5 +58,11 @@ if tar tzf "$out"/${pkg}_*.tar.gz | grep -E '[.](o|so|dll|gcno|gcda|gcov)$|demo[
   echo "cran_build.sh: build artifacts or the demo in the tarball (above)" >&2
   exit 1
 fi
+# a hidden file or folder at the top, or a CI file, is a NOTE on CRAN
+# (.githooks and codecov.yml were, until .Rbuildignore named them)
+if tar tzf "$out"/${pkg}_*.tar.gz | grep -E '^[^/]+/([.][^/]+|codecov[.]yml)(/|$)'; then
+  echo "cran_build.sh: a hidden or CI file in the tarball (above); add it to .Rbuildignore" >&2
+  exit 1
+fi
 ls -la "$out"/${pkg}_*.tar.gz | awk '{printf "%s %.2f MiB\n", $9, $5/1048576}'
 tar tzf "$out"/${pkg}_*.tar.gz | grep -c 'inst/doc/.*[.]html$' | sed 's/^/vignettes in the tarball: /'
