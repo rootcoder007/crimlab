@@ -942,27 +942,15 @@ bool srfac(Ctx &c, Val &out) {
   std::size_t n = 0;
   CK(recyc(c, v, n));
   const double d = days[0];
-  std::vector<double> need(n), av(n), srf(n), nper(n), nall(n), ot(n), st(n), fte(n);
-  for (std::size_t i = 0; i < n; ++i) {
-    need[i] = d * len.v[i];
-    av[i] = ha ? d * aww.v[i] / 7 - off.v[i] : need[i] - off.v[i];
+  // svk::srfk() of the R package (src/erlcyc.cpp)
+  const svk::Srf o = svk::srfk(d, len.v, off.v, ha ? aww.v : std::vector<double>(), cover.v, posts.v,
+                               hw ? wage.v : std::vector<double>(), otx.v, sh.v);
+  if (o.bad) {
+    return ckstop(c, "scheme %d leaves %s available hours a year: `off` is too large", static_cast<int>(o.bad),
+                  rfmt(o.av[o.bad - 1]).c_str());
   }
-  for (std::size_t i = 0; i < n; ++i) {
-    if (av[i] <= 0) {
-      return ckstop(c, "scheme %d leaves %s available hours a year: `off` is too large", static_cast<int>(i + 1),
-                    rfmt(av[i]).c_str());
-    }
-  }
-  for (std::size_t i = 0; i < n; ++i) {
-    srf[i] = need[i] / av[i];
-    nper[i] = srf[i] * cover.v[i] / len.v[i];
-    nall[i] = nper[i] * posts.v[i];
-    if (hw) {
-      ot[i] = sh.v[i] * wage.v[i] * otx.v[i];
-      st[i] = sh.v[i] * wage.v[i];
-      fte[i] = sh.v[i] / av[i];
-    }
-  }
+  const std::vector<double>&need = o.need, &av = o.av, &srf = o.srf, &nper = o.nper, &nall = o.nall, &ot = o.ot,
+                           &st = o.st, &fte = o.fte;
   Val tab;
   put(tab, "len", col(len.v));
   put(tab, "off", col(off.v));

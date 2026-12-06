@@ -118,13 +118,12 @@ sslr <- function(eu, es, mu, cb, cu, cs = cu) {
   x
 }
 
-#' The normal log density of x with mean a and covariance V.
+#' The normal log density of x with mean a and covariance V (the kernel
+#' ssld, src/svla.cpp).
 #' @noRd
 .ssld <- function(x, a, v, what, fn) {
-  r <- tryCatch(chol(v), error = function(e) NULL)
-  if (is.null(r) || any(diag(r) <= 0)) {
-    .ckstop(fn, "`%s` must be positive definite", what)
-  }
-  z <- backsolve(r, x - a, transpose = TRUE)
-  -0.5 * length(x) * log(2 * pi) - sum(log(diag(r))) - 0.5 * sum(z^2)
+  k <- .Call(C_clab_r_svk, "ssld", list(x = as.double(x), m = as.double(a),
+                                         v = v + 0))
+  if (k$bad > 0) .ckstop(fn, "`%s` must be positive definite", what)
+  k$ld
 }

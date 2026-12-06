@@ -1008,6 +1008,9 @@ const Fn table[] = {
     {"snpk", "g king", k_snpk},
     // spfprd() (rsfk.cpp)
     {"spfeb", "np nb x k? pj", k_spfeb},
+    // srfac() (erlcyc.cpp) and sslr() (svla.cpp)
+    {"srfk", "days len off aww? cover posts wage? otx short", k_srfk},
+    {"ssld", "x m v", k_ssld},
     // snapln() (lnn.cpp)
     {"snnear", "px py ax ay bx by ln", k_snnear},
 };
@@ -1118,6 +1121,57 @@ bool k_snpk(const Node &a, Node &out, std::string &err) {
   out = list();
   out.add("kin", mnode(km));
   out.add("nsnp", mnode(nm));
+  out.add("bad", num(ok ? 0 : 1));
+  return true;
+}
+
+}  // namespace svk
+
+// sslr() (R/sslr.R): the normal log density by the Cholesky factor of the
+// covariance (svk.h); shared with the command-line program (cli/jfra.inc).
+namespace svk {
+
+bool ssld(const std::vector<double> &x, const std::vector<double> &m, std::vector<double> v, double &ld) {
+  const std::size_t p = x.size();
+  auto at = [&](std::size_t i, std::size_t j) -> double & { return v[i + j * p]; };
+  for (std::size_t j = 0; j < p; ++j) {
+    double s = at(j, j);
+    for (std::size_t k = 0; k < j; ++k) s -= at(k, j) * at(k, j);
+    if (!(s > 0)) return false;
+    at(j, j) = std::sqrt(s);
+    for (std::size_t i = j + 1; i < p; ++i) {
+      double t = at(j, i);
+      for (std::size_t k = 0; k < j; ++k) t -= at(k, j) * at(k, i);
+      at(j, i) = t / at(j, j);
+    }
+  }
+  std::vector<double> z(p);
+  double q = 0, lg = 0;
+  for (std::size_t i = 0; i < p; ++i) {
+    double t = x[i] - m[i];
+    for (std::size_t k = 0; k < i; ++k) t -= at(k, i) * z[k];
+    z[i] = t / at(i, i);
+    q += z[i] * z[i];
+    lg += std::log(at(i, i));
+  }
+  ld = -0.5 * static_cast<double>(p) * std::log(2 * 3.14159265358979323846) - lg - 0.5 * q;
+  return true;
+}
+
+// x, m and v: the log density ld, or bad 1 when v is not positive
+// definite.
+bool k_ssld(const Node &a, Node &out, std::string &err) {
+  std::vector<double> x, m;
+  Mat v;
+  if (!getv(a, "x", x, err) || !getv(a, "m", m, err) || !getm(a, "v", v, err)) return false;
+  if (m.size() != x.size() || v.r != static_cast<int>(x.size()) || v.c != v.r) {
+    err = "`m` and `v` must match `x`.";
+    return false;
+  }
+  double ld = 0;
+  const bool ok = ssld(x, m, v.v, ld);
+  out = list();
+  out.add("ld", num(ok ? ld : kutil::nan()));
   out.add("bad", num(ok ? 0 : 1));
   return true;
 }

@@ -159,6 +159,22 @@ Sdo sdout(const std::vector<double> &y, const std::vector<double> &tr, const std
 bool snpk(const std::vector<double> &g, std::size_t n, std::size_t L, bool king, std::vector<double> &k,
           std::vector<double> &ns);
 
+// srfac() (erlcyc.cpp): the shift-relief factor of each scheme from the
+// lengths len, days off off, weekly hours aww (empty: Wilson and Weiss),
+// cover, posts, wage (empty: none), overtime factor otx and short hours
+// sh, all of one length; bad is the first scheme (from 1) with no
+// available hours, else 0.
+struct Srf {
+  std::vector<double> need, av, srf, nper, nall, ot, st, fte;
+  std::size_t bad = 0;
+};
+Srf srfk(double days, const std::vector<double> &len, const std::vector<double> &off, const std::vector<double> &aww,
+         const std::vector<double> &cover, const std::vector<double> &posts, const std::vector<double> &wage,
+         const std::vector<double> &otx, const std::vector<double> &sh);
+// sslr() (svla.cpp): the normal log density ld of x with mean m and the
+// p x p covariance v (column-major); false unless v is positive definite.
+bool ssld(const std::vector<double> &x, const std::vector<double> &m, std::vector<double> v, double &ld);
+
 // The kernel table: R name, arguments in R's order (space separated:
 // "name" required, "name?" NULL by default, "name=v" with the default v,
 // a number, TRUE, FALSE, numbers separated by commas, or a string) and
@@ -226,7 +242,7 @@ bool emfit(const Mat &Y, int D, int mi, double tol, const double *xp, const doub
   X(erlcyc) X(erlinf) X(erlrel) X(erlisa)                                                                \
   X(rszi) X(rscm) X(rsnm) X(rsnl) X(rsmx) X(rsgp) X(rstf)                                                \
   X(rsgf) X(rseb)                                                                                        \
-  X(qdes) X(qdesv) X(rndtk) X(qntlp) X(qntbt) X(sdcls) X(sdout) X(snpk) X(spfeb) X(snnear)
+  X(qdes) X(qdesv) X(rndtk) X(qntlp) X(qntbt) X(sdcls) X(sdout) X(snpk) X(spfeb) X(srfk) X(ssld) X(snnear)
 SVK_ALL(SVK_DECL)
 #undef SVK_DECL
 
