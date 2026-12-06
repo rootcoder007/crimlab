@@ -3703,6 +3703,8 @@ tpsreg	{"x":[[1,1],[2,2],[3,3],[4,4]],"y":[1,2,3,4]}	!tpsreg: at least 5 points 
 krrfit	{"x":[[1],[2],[3]],"y":[1,2,3],"kern":"poly"}	!krrfit: `kern` must be one of "radial", "anova", "linear", not "poly".
 ssinf	{"x":[[1],[2],[3],[4],[5]],"y":[1,2,3,4,5]}	!ssinf: `frac` leaves 3 rows for selection and 2 for inference: each needs at least 3.
 adlas	{"x":[[1,2],[2,1],[3,5],[4,3]],"y":[1,2,3,4],"fold":1}	!adlas: `fold` must be 0 (no cross-validation) or from 2 to the 4 rows.
+# adlas: w unnamed here; R names it after the columns of x (x1, x2 when it has none), which the command line does not have
+adlas	{"x":[[1,2],[2,1],[3,5],[4,3],[5,6],[6,4]],"y":[1.5,2.1000000000000001,3.8999999999999999,4.2000000000000002,6.0999999999999996,5.7999999999999998],"fold":0,"nlam":3}	{"lambda":[2.1068342911877398,0.06662395012699672,0.0021068342911877399],"a0":[3.9333333333333336,0.3658566635027608,0.16238872169771223],"beta":[[0,0.773982520992331,0.74881271842719854],[0,0.24529652753068981,0.32860002775440755]],"df":[0,2,2],"cvm":[],"cvse":[],"best":[],"w":[1.3369189396849785,3.0182133564614069],"init":[0.74798850574712661,0.33132183908045959],"conv":true}
 svrfit	{"x":[[1],[2]],"y":[1,2],"kern":"sigmoid"}	!svrfit: `kern` must be one of "radial", "linear", "polynomial", not "sigmoid".
 adbm1	{"x":[[1],[2],[3]],"y":[0,0,0]}	!adbm1: `y` must have two classes at least.
 rfijv	{"x":[[1],[2],[3]],"y":[1,2,3],"newx":[[1],[2],[3]],"ntree":5,"frac":1,"repl":false}	!rfijv: `frac` leaves too few rows in a bag (or, without replacement, all of them).
