@@ -198,6 +198,12 @@ struct Sfb {
 };
 Sfb sfbc(const std::vector<double> &b, const std::vector<double> &k, bool hi, double i, double y,
          const std::vector<double> &red);
+// semilr(): the likelihood of one marker under one account: p the
+// frequencies of the alleles seen and, last, of those not seen, cnt their
+// counts in the reference profiles, m0 in the account's profiles, u the
+// unknown contributors, dd the drop-out, pc the drop-in, th theta.
+double semk(const std::vector<double> &p, const std::vector<double> &cnt, const std::vector<double> &m0, int u,
+            double dd, double pc, double th);
 
 // The kernel table: R name, arguments in R's order (space separated:
 // "name" required, "name?" NULL by default, "name=v" with the default v,
@@ -266,7 +272,7 @@ bool emfit(const Mat &Y, int D, int mi, double tol, const double *xp, const doub
   X(erlcyc) X(erlinf) X(erlrel) X(erlisa)                                                                \
   X(rszi) X(rscm) X(rsnm) X(rsnl) X(rsmx) X(rsgp) X(rstf)                                                \
   X(rsgf) X(rseb)                                                                                        \
-  X(qdes) X(qdesv) X(rndtk) X(qntlp) X(qntbt) X(snnear) X(runst) X(rtpq) X(rvstat) X(rvipcw) X(rkrlx) X(rkece) X(rkauc) X(rkslm) X(rkhinv) X(rkroc) X(rkeqth) X(rkfair) X(eqbase) X(cstcut) X(rkpct) X(cnftab) X(snap) X(qmlfit) X(qntan) X(qsamp) X(pqrate) X(rciso) X(rcmap) X(rcours) X(rdplt) X(rddplt) X(rfwalk) X(rfprx) X(rfgini) X(roemer) X(rotcov) X(rvwtm) X(entcm) X(dmvr) X(sfbc) X(scrl)
+  X(qdes) X(qdesv) X(rndtk) X(qntlp) X(qntbt) X(snnear) X(runst) X(rtpq) X(rvstat) X(rvipcw) X(rkrlx) X(rkece) X(rkauc) X(rkslm) X(rkhinv) X(rkroc) X(rkeqth) X(rkfair) X(eqbase) X(cstcut) X(rkpct) X(cnftab) X(snap) X(qmlfit) X(qntan) X(qsamp) X(pqrate) X(rciso) X(rcmap) X(rcours) X(rdplt) X(rddplt) X(rfwalk) X(rfprx) X(rfgini) X(roemer) X(rotcov) X(rvwtm) X(entcm) X(dmvr) X(sfbc) X(scrl) X(semk)
 SVK_ALL(SVK_DECL)
 #undef SVK_DECL
 

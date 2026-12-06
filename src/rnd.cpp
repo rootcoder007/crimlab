@@ -8,6 +8,7 @@
 // for the whole list: a draw of an arm or of a block size, then a
 // Fisher-Yates shuffle of the block. Work: O(n).
 #include <algorithm>
+#include <array>
 #include <cfloat>
 #include <climits>
 #include <cmath>
@@ -4227,6 +4228,79 @@ bool k_scrl(const Node &a, Node &out, std::string &err) {
   out.add("code", ival(code));
   out.add("conv", lgl(conv));
   out.add("rc", num(rc));
+  return true;
+}
+
+// ---- semilr() (R/semilr.R) --------------------------------------------
+
+double semk(const std::vector<double> &p, const std::vector<double> &cnt, const std::vector<double> &m0, int u,
+            double dd, double pc, double th) {
+  const std::size_t na = p.size(), qi = na - 1, k = na * (na + 1) / 2;
+  std::vector<std::array<std::size_t, 2>> gs;
+  for (std::size_t i = 0; i < na; ++i) {
+    for (std::size_t j = i; j < na; ++j) gs.push_back({i, j});
+  }
+  std::size_t ncmb = 1;
+  for (int i = 0; i < u; ++i) ncmb *= k;
+  long double n0 = 0;
+  for (double v : cnt) n0 += v;
+  double tot = 0;
+  for (std::size_t rr = 0; rr < ncmb; ++rr) {
+    std::vector<double> cn(cnt), m(m0);
+    double n = static_cast<double>(n0), pg = 1, nh = 0;
+    std::size_t q = rr;
+    for (int i = 0; i < u; ++i) {
+      const auto &g = gs[q % k];
+      q /= k;
+      nh += g[0] != g[1];
+      for (std::size_t al : g) {
+        pg = pg * (cn[al] * th + (1 - th) * p[al]) / (1 + (n - 1) * th);
+        cn[al] += 1;
+        n += 1;
+        m[al] += 1;
+      }
+    }
+    pg *= std::pow(2.0, nh);
+    long double pe = 1, dv = 1;
+    bool din = false;
+    for (std::size_t j = 0; j < qi; ++j) {
+      if (m[j] > 0) {
+        pe *= 1 - std::pow(dd, m[j]);
+      } else {
+        din = true;
+        dv *= pc * p[j];
+      }
+    }
+    const double pe2 = static_cast<double>(pe) * (m[qi] > 0 ? std::pow(dd, m[qi]) : 1);
+    tot += pg * pe2 * (din ? static_cast<double>(dv) : 1 - pc);
+  }
+  return tot;
+}
+
+// semilr(): the likelihood of each marker under each account, p the
+// frequencies of its alleles seen (the last: those not seen), cnt their
+// counts in the reference profiles, m0 in the profiles of the account,
+// u the unknown contributors.
+bool k_semk(const Node &a, Node &out, std::string &err) {
+  double dd = 0, pc = 0, th = 0;
+  if (!getd(a, "d", dd, err, 0, 1) || !getd(a, "pc", pc, err, 0, 1) || !getd(a, "theta", th, err, 0, 1)) return false;
+  const Node *p = a.at("p"), *cnt = a.at("cnt"), *m0 = a.at("m0");
+  const std::vector<double> u = rvarg(a, "u");
+  const std::size_t n = u.size();
+  bool ok = p && cnt && m0 && p->l.size() == n && cnt->l.size() == n && m0->l.size() == n;
+  for (std::size_t i = 0; ok && i < n; ++i) {
+    const std::size_t na = p->l[i].d.size();
+    ok = na > 0 && cnt->l[i].d.size() == na && m0->l[i].d.size() == na && u[i] >= 0 && u[i] <= 5;
+  }
+  if (!ok) {
+    err = "`p`, `cnt`, `m0` and `u` must agree in size.";
+    return false;
+  }
+  std::vector<double> tot(n);
+  for (std::size_t i = 0; i < n; ++i) {
+    tot[i] = semk(p->l[i].d, cnt->l[i].d, m0->l[i].d, static_cast<int>(u[i]), dd, pc, th);
+  }
+  out.add("tot", vec(tot));
   return true;
 }
 
