@@ -23,6 +23,14 @@ bad=0
 # than 128 KiB (a long signal, a large matrix) is refused by Linux
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
+# a case on standard input through a here-document: a shell whose printf
+# is not a builtin (T2) gets an argument list over the system limit from
+# the long cases (a signal, a large matrix)
+feed() {
+  cat <<EOF
+$1
+EOF
+}
 ck() { # name, got, want, function, arguments
   n=$((n + 1))
   # the same text is the same result; the comparison below is for numbers
@@ -94,11 +102,11 @@ while IFS="$tab" read -r f j w; do
   case $w in
   '!'*) # a refusal: the message R gives, on standard error
     # a refusal of several lines: its line breaks are \n in the case
-    got=$(printf '%s' "$j" | "$c" "$f" -j -f - 2>&1 >/dev/null |
+    got=$(feed "$j" | "$c" "$f" -j -f - 2>&1 >/dev/null |
       awk 'NR > 1 { printf "\\n" } { printf "%s", $0 }')
     eq "$f $j" "$got" "${w#!}"
     ;;
-  *) ck "$f $j" "$(printf '%s' "$j" | "$c" "$f" -j -f -)" "$w" "$f" "$j" ;;
+  *) ck "$f $j" "$(feed "$j" | "$c" "$f" -j -f -)" "$w" "$f" "$j" ;;
   esac
 done < "$here/test.tsv"
 # testf.tsv: the cases that read the files of vp/, run in this folder as
@@ -114,7 +122,7 @@ while IFS="$tab" read -r f j w; do
   case $f in
   '#'*) continue ;;
   esac
-  ck "$f $j" "$(printf '%s' "$j" | "$cf" "$f" -j -f -)" "$w" "$f" "$j"
+  ck "$f $j" "$(feed "$j" | "$cf" "$f" -j -f -)" "$w" "$f" "$j"
 done < "$here/testf.tsv"
 # mtord: the file's text in place of its path (the WebAssembly build has no
 # file system) gives what the path gives
