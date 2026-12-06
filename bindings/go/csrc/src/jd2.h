@@ -385,6 +385,171 @@ inline Bal bal(const Dvec &x, const std::vector<int> &gc, const std::vector<int>
   return o;
 }
 
+// .j2bud(): the bins of v and the budget of each, max(0, rho_b N_b - Q_b).
+struct Bud {
+  std::vector<int> b;
+  Dvec bud;
+};
+inline Bud budget(const Dvec &w, const Dvec &rel, const Dvec &v, int nb, const Dvec &rmax, const std::vector<char> &rg) {
+  Bud B;
+  const std::size_t m = static_cast<std::size_t>(nb);
+  B.b = bins(v, w, nb);
+  Dvec n(m, 0), q(m, 0), gn(m, 0), gr(m, 0);
+  for (std::size_t i = 0; i < w.size(); ++i) {
+    const std::size_t k = static_cast<std::size_t>(B.b[i] - 1);
+    n[k] += w[i];
+    q[k] += w[i] * rel[i];
+    if (!rg.empty()) {
+      gn[k] += w[i] * rg[i];
+      gr[k] += w[i] * rel[i] * rg[i];
+    }
+  }
+  B.bud.assign(m, 0);
+  for (std::size_t k = 0; k < m; ++k) {
+    double cap = q[k];
+    if (!rmax.empty()) {
+      cap = rmax[k] * n[k];
+    } else if (!rg.empty()) {
+      const double r = gr[k] / gn[k];
+      cap = std::isfinite(r) ? r * n[k] : q[k];
+    }
+    B.bud[k] = std::fmax(0.0, cap - q[k]);
+  }
+  return B;
+}
+
+// .j2con(): the contribution of each case (0 outside e) at factor a, the
+// detained of e taking their bin's budget in ascending order of (sc, v);
+// the budget used is cumsum()'s, a long double sum per bin.
+inline Dvec contrib(const Dvec &w, const Dvec &rel, const Dvec &y, const Dvec &v, const Dvec &sc, double a, const Bud &B,
+                    const std::vector<char> &e) {
+  const std::size_t n = w.size();
+  std::vector<std::size_t> o(n);
+  for (std::size_t i = 0; i < n; ++i) o[i] = i;
+  std::stable_sort(o.begin(), o.end(), [&](std::size_t x, std::size_t z) {
+    if (sc[x] != sc[z]) return sc[x] < sc[z];
+    return v[x] < v[z];
+  });
+  std::vector<long double> used(B.bud.size(), 0);
+  Dvec con(n, 0);
+  for (std::size_t i : o) {
+    const double wd = rel[i] == 0 && e[i] ? w[i] : 0;
+    const std::size_t k = static_cast<std::size_t>(B.b[i] - 1);
+    used[k] += wd;
+    const double cw = static_cast<double>(used[k]);
+    if (!e[i]) continue;
+    if (rel[i] != 0) {
+      con[i] = w[i] * y[i];
+      continue;
+    }
+    const double tk = std::fmin(wd, std::fmax(0.0, B.bud[k] - (cw - wd)));
+    const double hi = std::isinf(a) ? 1.0 : std::fmin(1.0, a * v[i]);
+    con[i] = tk * v[i] + (wd - tk) * hi;
+  }
+  return con;
+}
+
+// .j2rcv(): the knots of the rule releasing by sc from the lowest:
+// release rate s, outcome rate cr and unseen share un.
+inline void knots(const Dvec &w, const Dvec &rel, const Dvec &sc, const Dvec &con, Dvec &s, Dvec &cr, Dvec &un) {
+  Dvec u(sc);
+  std::sort(u.begin(), u.end());
+  u.erase(std::unique(u.begin(), u.end()), u.end());
+  Dvec bw(u.size(), 0), bc(u.size(), 0), bd(u.size(), 0);
+  long double tl = 0;
+  for (std::size_t i = 0; i < w.size(); ++i) {
+    const std::size_t k = static_cast<std::size_t>(std::lower_bound(u.begin(), u.end(), sc[i]) - u.begin());
+    bw[k] += w[i];
+    bc[k] += con[i];
+    bd[k] += w[i] * (rel[i] == 0);
+    tl += w[i];
+  }
+  const double tw = static_cast<double>(tl);
+  s.assign(1, 0);
+  cr.assign(1, 0);
+  un.assign(1, 0);
+  long double a = 0, b = 0, d = 0;
+  for (std::size_t k = 0; k < u.size(); ++k) {
+    a += bw[k];
+    b += bc[k];
+    d += bd[k];
+    s.push_back(static_cast<double>(a) / tw);
+    cr.push_back(static_cast<double>(b) / tw);
+    un.push_back(static_cast<double>(d) / tw);
+  }
+}
+
+// .j2dmc(), .j2dmsh() and .j2spr(): the four outcome rates of jdgdm(),
+// the three shares of the gap, and the weighted mean and standard
+// deviation of jh in nq bins of m.
+struct Dm {
+  double c[4], sh[3], rj;
+  Dvec bin, n, risk, mean, sd;
+};
+inline Dm dm(const Dvec &w, const Dvec &rel, const Dvec &y, const Dvec &v, const Dvec &jh, const Dvec &m, int cells,
+             double alpha, int nb, const Dvec &rmax, const std::vector<char> &rg, int nq) {
+  const std::size_t n = w.size();
+  Dm o;
+  long double tw = 0, sr = 0, sc = 0;
+  for (std::size_t i = 0; i < n; ++i) {
+    tw += w[i];
+    sr += w[i] * rel[i];
+    sc += w[i] * rel[i] * y[i];
+  }
+  o.rj = static_cast<double>(sr) / static_cast<double>(tw);
+  const Bud B = budget(w, rel, v, nb, rmax, rg);
+  const std::vector<char> e(n, 1);
+  auto atr = [&](const Dvec &s) {
+    const Dvec con = contrib(w, rel, y, v, s, alpha, B, e);
+    Dvec ks, cr, un;
+    knots(w, rel, s, con, ks, cr, un);
+    return at(ks, cr, o.rj);
+  };
+  auto rs = [n](const std::vector<int> &b, int nk, auto f, Dvec &s, std::vector<char> &has) {
+    s.assign(static_cast<std::size_t>(nk) + 1, 0);
+    has.assign(s.size(), 0);
+    for (std::size_t i = 0; i < n; ++i) {
+      s[static_cast<std::size_t>(b[i])] += f(i);
+      has[static_cast<std::size_t>(b[i])] = 1;
+    }
+  };
+  Dvec nj(n), cm(n), a, b;
+  std::vector<char> h;
+  for (std::size_t i = 0; i < n; ++i) nj[i] = -jh[i];
+  const std::vector<int> ck = bins(jh, w, cells);
+  rs(ck, cells, [&](std::size_t i) { return w[i] * m[i]; }, a, h);
+  rs(ck, cells, [&](std::size_t i) { return w[i]; }, b, h);
+  for (std::size_t i = 0; i < n; ++i) cm[i] = a[static_cast<std::size_t>(ck[i])] / b[static_cast<std::size_t>(ck[i])];
+  o.c[0] = static_cast<double>(sc) / static_cast<double>(tw);
+  o.c[1] = atr(nj);
+  o.c[2] = atr(cm);
+  o.c[3] = atr(m);
+  const double gap = o.c[0] - o.c[3];
+  o.sh[0] = (o.c[0] - o.c[1]) / gap;
+  o.sh[1] = (o.c[1] - o.c[2]) / gap;
+  o.sh[2] = (o.c[2] - o.c[3]) / gap;
+  const std::vector<int> qb = bins(m, w, nq);
+  Dvec sw, sj, sm, sd;
+  rs(qb, nq, [&](std::size_t i) { return w[i]; }, sw, h);
+  rs(qb, nq, [&](std::size_t i) { return w[i] * jh[i]; }, sj, h);
+  rs(qb, nq, [&](std::size_t i) { return w[i] * m[i]; }, sm, h);
+  Dvec mj(sw.size());
+  for (std::size_t k = 0; k < sw.size(); ++k) mj[k] = sj[k] / sw[k];
+  rs(qb, nq, [&](std::size_t i) {
+    const double d = jh[i] - mj[static_cast<std::size_t>(qb[i])];
+    return w[i] * (d * d);
+  }, sd, h);
+  for (std::size_t k = 1; k < sw.size(); ++k) {
+    if (!h[k]) continue;
+    o.bin.push_back(static_cast<double>(k));
+    o.n.push_back(sw[k]);
+    o.risk.push_back(sm[k] / sw[k]);
+    o.mean.push_back(mj[k]);
+    o.sd.push_back(std::sqrt(sd[k] / sw[k]));
+  }
+  return o;
+}
+
 }  // namespace jdg
 
 #endif

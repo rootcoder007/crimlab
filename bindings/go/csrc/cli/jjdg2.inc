@@ -1096,91 +1096,11 @@ bool cntrct(Ctx &c, Val &out) {
 // ------------------------------------------------------------------
 // rernkr() and jdgdm()
 
-struct Bud {
-  std::vector<int> b;
-  Dvec bud;
-};
-// .j2bud()
-inline Bud budget(const Dvec &w, const Dvec &rel, const Dvec &v, int nb, const Dvec &rmax, const std::vector<char> &rg) {
-  Bud B;
-  B.b = bins(v, w, nb);
-  Dvec n(sat<std::size_t>(nb), 0), q(sat<std::size_t>(nb), 0), gn(sat<std::size_t>(nb), 0), gr(sat<std::size_t>(nb), 0);
-  for (std::size_t i = 0; i < w.size(); ++i) {
-    const std::size_t k = sat<std::size_t>(B.b[i] - 1);
-    n[k] += w[i];
-    q[k] += w[i] * rel[i];
-    if (!rg.empty() && rg[i]) {
-      gn[k] += w[i];
-      gr[k] += w[i] * rel[i];
-    }
-  }
-  B.bud.assign(sat<std::size_t>(nb), 0);
-  for (std::size_t k = 0; k < sat<std::size_t>(nb); ++k) {
-    double cap = q[k];
-    if (!rmax.empty()) {
-      cap = rmax[k] * n[k];
-    } else if (!rg.empty()) {
-      const double r = gr[k] / gn[k];
-      cap = std::isfinite(r) ? r * n[k] : q[k];
-    }
-    B.bud[k] = std::fmax(0.0, cap - q[k]);
-  }
-  return B;
-}
-
-// .j2con(): contributions, in the cases' order.
-inline Dvec contrib(const Dvec &w, const Dvec &rel, const Dvec &y, const Dvec &v, const Dvec &sc, double a, const Bud &B,
-                    const std::vector<char> &e) {
-  const std::size_t n = w.size();
-  std::vector<std::size_t> o(n);
-  for (std::size_t i = 0; i < n; ++i) o[i] = i;
-  std::stable_sort(o.begin(), o.end(), [&](std::size_t x, std::size_t z) {
-    if (sc[x] != sc[z]) return sc[x] < sc[z];
-    return v[x] < v[z];
-  });
-  Dvec used(B.bud.size(), 0), con(n, 0);
-  for (std::size_t i : o) {
-    if (!e[i]) continue;
-    if (rel[i] == 1) {
-      con[i] = w[i] * y[i];
-      continue;
-    }
-    const std::size_t k = sat<std::size_t>(B.b[i] - 1);
-    const double tk = std::fmin(w[i], std::fmax(0.0, B.bud[k] - used[k]));
-    used[k] += w[i];
-    const double hi = std::isinf(a) ? 1.0 : std::fmin(1.0, a * v[i]);
-    con[i] = tk * v[i] + (w[i] - tk) * hi;
-  }
-  return con;
-}
-
-// .j2rcv(): knots of the rule releasing by sc from the lowest.
-inline void knots(const Dvec &w, const Dvec &rel, const Dvec &sc, const Dvec &con, Dvec &s, Dvec &cr, Dvec &un) {
-  Dvec u(sc);
-  std::sort(u.begin(), u.end());
-  u.erase(std::unique(u.begin(), u.end()), u.end());
-  Dvec bw(u.size(), 0), bc(u.size(), 0), bd(u.size(), 0);
-  double tw = 0;
-  for (std::size_t i = 0; i < w.size(); ++i) {
-    const std::size_t k = sat<std::size_t>(std::lower_bound(u.begin(), u.end(), sc[i]) - u.begin());
-    bw[k] += w[i];
-    bc[k] += con[i];
-    bd[k] += w[i] * (1 - rel[i]);
-    tw += w[i];
-  }
-  s.assign(1, 0);
-  cr.assign(1, 0);
-  un.assign(1, 0);
-  double a = 0, b = 0, d = 0;
-  for (std::size_t k = 0; k < u.size(); ++k) {
-    a += bw[k];
-    b += bc[k];
-    d += bd[k];
-    s.push_back(a / tw);
-    cr.push_back(b / tw);
-    un.push_back(d / tw);
-  }
-}
+// Bud, budget(), contrib() and knots(): src/jd2.h.
+using ::jdg::Bud;
+using ::jdg::budget;
+using ::jdg::contrib;
+using ::jdg::knots;
 
 // One evaluation of rernkr(): rows per alpha (columns as R's).
 inline void rr1(const Dvec &w, const Dvec &rel, const Dvec &y, const Dvec &v, const Dvec &sc, const Dvec &al, int nb,
@@ -1453,62 +1373,18 @@ bool jdgdm(Ctx &c, Val &out) {
   CK(cknum1(c, "nq", 5, 1, 1e6, true, nq));
   CK(rmaxv(c, nb, rm));
   const std::vector<char> rg = refmask(c, I);
-  const Dvec &w = I.w, &rel = I.rel, &m = I.s;
   Dvec y(I.n), v(I.n), j(I.n);
-  double tw = 0, rj = 0, cj = 0;
   for (std::size_t q = 0; q < I.n; ++q) {
     y[q] = I.y.v[q];
     v[q] = imp.v[I.ix[q]];
     j[q] = jh[I.ix[q]];
-    tw += w[q];
-    rj += w[q] * rel[q];
-    cj += w[q] * rel[q] * y[q];
   }
-  rj /= tw;
-  cj /= tw;
-  const Bud B = budget(w, rel, v, sat<int>(nb), rm, rg);
-  const std::vector<char> e(I.n, 1);
-  auto atr = [&](const Dvec &sc) {
-    const Dvec con = contrib(w, rel, y, v, sc, al[0], B, e);
-    Dvec s, cr, un;
-    knots(w, rel, sc, con, s, cr, un);
-    return at(s, cr, rj);
-  };
-  Dvec nj(I.n);
-  for (std::size_t q = 0; q < I.n; ++q) nj[q] = -j[q];
-  const std::vector<int> ck = bins(j, w, sat<int>(cells));
-  std::map<int, std::pair<double, double>> cm;
-  for (std::size_t q = 0; q < I.n; ++q) {
-    cm[ck[q]].first += w[q] * m[q];
-    cm[ck[q]].second += w[q];
-  }
-  Dvec gm(I.n);
-  for (std::size_t q = 0; q < I.n; ++q) gm[q] = cm[ck[q]].first / cm[ck[q]].second;
-  const double cv[4] = {cj, atr(nj), atr(gm), atr(m)};
-  const double gap = cv[0] - cv[3];
-  const double sh[3] = {(cv[0] - cv[1]) / gap, (cv[1] - cv[2]) / gap, (cv[2] - cv[3]) / gap};
+  const ::jdg::Dm D = ::jdg::dm(I.w, I.rel, y, v, j, I.s, sat<int>(cells), al[0], sat<int>(nb), rm, rg, sat<int>(nq));
   static const char *const cn[] = {"cj", "cJ", "cG", "cd"};
   static const char *const sn[] = {"incon", "order", "struct"};
-  const std::vector<int> qb = bins(m, w, sat<int>(nq));
-  std::map<int, double> sw, sj, sm;
-  for (std::size_t q = 0; q < I.n; ++q) {
-    sw[qb[q]] += w[q];
-    sj[qb[q]] += w[q] * j[q];
-    sm[qb[q]] += w[q] * m[q];
-  }
-  std::map<int, double> sd2;
-  for (std::size_t q = 0; q < I.n; ++q) {
-    const double d = j[q] - sj[qb[q]] / sw[qb[q]];
-    sd2[qb[q]] += w[q] * d * d;
-  }
-  Dvec bb, bn, br, bm, bs;
-  for (auto &e2 : sw) {
-    bb.push_back(e2.first);
-    bn.push_back(e2.second);
-    br.push_back(sm[e2.first] / e2.second);
-    bm.push_back(sj[e2.first] / e2.second);
-    bs.push_back(std::sqrt(sd2[e2.first] / e2.second));
-  }
+  const Dvec &bb = D.bin, &bn = D.n, &br = D.risk, &bm = D.mean, &bs = D.sd;
+  const double *cv = D.c, *sh = D.sh;
+  const double rj = D.rj;
   Frame F;
   F.num("bin", bb);
   F.num("n", bn);

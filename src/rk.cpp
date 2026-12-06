@@ -837,7 +837,7 @@ bool k_jackcl(const Node &a, Node &out, std::string &) {
 
 // The helpers of R/jdg2.R (src/jd2.h), by op: "bins", "len", "at", "inv",
 // "last", "ci" (b an nr x nb matrix of draws by row), "bal" (g 0 for no
-// group), "ks", "pk" and "bw".
+// group), "dm" (rmax, rg empty for none), "ks", "pk" and "bw".
 bool k_jdgk(const Node &a, Node &out, std::string &) {
   const std::string op = a.at("op")->s[0];
   auto ints = [&](const char *nm) {
@@ -891,6 +891,22 @@ bool k_jdgk(const Node &a, Node &out, std::string &) {
     out.add("ks", vec(V(B.ks, B.ks + 3)));
     out.add("hist", ivec(V(B.hist, B.hist + 10)));
     out.add("nskip", ivec(V(1, B.nskip)));
+  } else if (op == "dm") {
+    const V &rg = dv("rg");
+    const jdg::Dm D = jdg::dm(dv("w"), dv("rel"), dv("y"), dv("v"), dv("jh"), dv("m"), static_cast<int>(dv("cells")[0]),
+                              dv("alpha")[0], static_cast<int>(dv("bins")[0]), dv("rmax"),
+                              std::vector<char>(rg.begin(), rg.end()), static_cast<int>(dv("nq")[0]));
+    out.add("c", vec(V(D.c, D.c + 4)));
+    out.add("share", vec(V(D.sh, D.sh + 3)));
+    Node t = list();
+    t.df = true;
+    t.add("bin", ivec(D.bin));
+    t.add("n", vec(D.n));
+    t.add("risk", vec(D.risk));
+    t.add("mean", vec(D.mean));
+    t.add("sd", vec(D.sd));
+    out.add("spread", t);
+    out.add("rj", num(D.rj));
   } else if (op == "ks") {
     double k[3];
     jdg::ks(dv("p"), k);
