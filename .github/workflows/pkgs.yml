@@ -128,7 +128,7 @@ jobs:
 
   t2:
     # T2 SDE publishes ISOs, not container images: the job makes an image of
-    # the root file system of a T2 ISO (the newest one, see t2mirror.yml) and builds the
+    # the root file system of a T2 ISO (the newest one, via .github/t2iso.sh) and builds the
     # package there with T2's own scripts, from the T2 tree at a fixed commit
     # (packaging/community/t2/ci.sh); arm64 runs natively on an arm runner
     strategy:
@@ -160,9 +160,10 @@ jobs:
         env:
           FLAV: ${{ matrix.flav }}
         run: |
-          # the newest image of this flavour: crimlab's daily copy (t2mirror.yml),
+          # the newest image of this flavour: the daily copy at data.crimlab.dev/t2/,
           # else dl.t2sde.org; either way checked against T2's own SHA-256
           sh .github/t2iso.sh get "$FLAV" t2.iso
+          # alpine:edge, as in the alpine job
           docker run --rm -v "$PWD:/w" alpine@sha256:020dfcbaaf4cc1078bf2d9c7ba31a8466e334061dcd2f248001d68f79e52c000 sh -c \
             "apk add -q squashfs-tools xorriso >&2 &&
             xorriso -osirrox on -indev /w/t2.iso -extract /rootfs.sqf /tmp/r.sqf 2>/dev/null &&
