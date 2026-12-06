@@ -132,7 +132,9 @@ jdgbal <- function(idx, len = NULL, strata = NULL, dm = NULL, rel = NULL,
     .j2code(st[k])
   g <- .j2grp(if (!is.null(len)) len[k], if (is.null(len)) .j2code(dm[k])$code,
               rel[k], cell$code, rep(1, length(k)), q, minj, fn)
-  r <- .j2bal(x[k], g$code, cell$code, nperm, seed)
+  r <- .j2k("bal", x = x[k], g = ifelse(is.na(g$code), 0L, g$code),
+            cell = cell$code, nperm = nperm, seed = seed)
+  names(r$ks) <- c("d", "p", "m")
   r$cells <- cbind(cell = cell$lev[r$cells$cell], r$cells[, -1L])
   structure(c(r, list(nout = sum(is.na(g$code)), ncell = g$ncell,
                       ndrop = sum(!keep), seed = seed)),
@@ -147,140 +149,13 @@ print.jdgbal <- function(x, ...) {
   invisible(x)
 }
 
-#' The F statistic of x on the groups g (codes; any order).
-#' @noRd
-.j2f <- function(x, g) {
-  n <- length(x)
-  ug <- unique(g)
-  ng <- length(ug)
-  m <- mean(x)
-  gm <- rowsum(x, g)[, 1L] / tabulate(match(g, sort(ug)))
-  nn <- tabulate(match(g, sort(ug)))
-  ssb <- sum(nn * (gm - m)^2)
-  ssw <- sum((x - gm[match(g, sort(ug))])^2)
-  (ssb / (ng - 1)) / (ssw / (n - ng))
-}
-
-#' The distinct arrangements of the labels g (multiset permutations) in
-#' lexicographic order of codes, as the rows of a matrix.
-#' @noRd
-.j2arr <- function(g) {
-  cnt <- table(g)
-  lev <- as.integer(names(cnt))
-  rec <- function(cnt) {
-    if (sum(cnt) == 0) {
-      return(matrix(integer(0), 1L, 0L))
-    }
-    do.call(rbind, lapply(which(cnt > 0), function(j) {
-      c2 <- cnt
-      c2[j] <- c2[j] - 1L
-      sub <- rec(c2)
-      cbind(lev[j], sub)
-    }))
-  }
-  rec(as.integer(cnt))
-}
-
-#' The cells' F statistics and permutation p-values.
-#' @noRd
-.j2bal <- function(x, gc, cell, nperm, seed) {
-  ok <- !is.na(gc)
-  cs <- sort(unique(cell[ok]))
-  rows <- list()
-  mc <- integer(0)
-  for (c in cs) {
-    i <- which(ok & cell == c)
-    gi <- gc[i]
-    ng <- length(unique(gi))
-    f <- if (ng >= 2L && length(i) > ng) .j2f(x[i], gi) else NaN
-    la <- lgamma(length(i) + 1) - sum(lgamma(table(gi) + 1))
-    ex <- !is.nan(f) && la <= log(nperm) + 1e-9
-    p <- NA_real_
-    na <- if (ex) round(exp(la)) else nperm
-    if (ex) {
-      a <- .j2arr(gi)
-      fs <- apply(a, 1L, function(gp) .j2f(x[i], gp))
-      p <- mean(fs >= .j2tie(f))
-    } else if (!is.nan(f)) {
-      mc <- c(mc, c)
-    }
-    rows[[length(rows) + 1L]] <- data.frame(
-      cell = c, n = length(i), groups = ng, f = f, p = p, exact = ex,
-      nperm = na
-    )
-  }
-  tab <- if (length(rows)) do.call(rbind, rows) else
-    data.frame(cell = integer(0), n = integer(0), groups = integer(0),
-               f = numeric(0), p = numeric(0), exact = logical(0),
-               nperm = numeric(0))
-  if (length(mc)) tab$p[match(mc, tab$cell)] <- .j2mcp(x, gc, cell, mc,
-                                                      tab, nperm, seed)
-  tab <- tab[!is.nan(tab$f), , drop = FALSE]
-  rownames(tab) <- NULL
-  p <- tab$p
-  list(cells = tab, ks = .j2ks(p),
-       hist = tabulate(pmax(1L, pmin(10L, ceiling(10 * p - 1e-12))), 10L),
-       nskip = length(cs) - nrow(tab))
-}
-
-#' Random-permutation p-values of the cells mc (one draw per permutation
-#' over all their cases, as jdgdsp() permutes).
-#' @noRd
-.j2mcp <- function(x, gc, cell, mc, tab, nperm, seed) {
-  i <- which(!is.na(gc) & cell %in% mc)
-  ci <- cell[i]
-  o0 <- order(ci)
-  f0 <- tab$f[match(mc, tab$cell)]
-  hit <- numeric(length(mc))
-  each <- .j2each(nperm, seed)
-  for (b in seq_len(nperm)) {
-    o <- order(ci, cunif(length(i), each[[b]]))
-    gp <- gc[i]
-    gp[o] <- gc[i][o0]
-    for (k in seq_along(mc)) {
-      j <- ci == mc[[k]]
-      fb <- .j2f(x[i][j], gp[j])
-      if (!is.nan(fb) && fb >= .j2tie(f0[[k]])) {
-        hit[[k]] <- hit[[k]] + 1
-      }
-    }
-  }
-  (1 + hit) / (1 + nperm)
-}
-
-#' The least value that ties with or exceeds f: f less 1e-9 (1 + f), or
-#' f itself when it is infinite.
-#' @noRd
-.j2tie <- function(f) {
-  if (is.finite(f)) f - 1e-9 * (1 + f) else f
-}
-
 #' One-sample Kolmogorov-Smirnov statistic of p against the uniform and
 #' its asymptotic p-value.
 #' @noRd
 .j2ks <- function(p) {
-  m <- length(p)
-  if (m == 0L) {
-    return(c(d = NaN, p = NaN, m = 0))
-  }
-  s <- sort(p)
-  k <- seq_len(m)
-  d <- max(k / m - s, s - (k - 1) / m)
-  c(d = d, p = .j2pk(sqrt(m) * d), m = m)
+  stats::setNames(.j2k("ks", p = as.double(p))$v, c("d", "p", "m"))
 }
 
-#' P(K > t) for Kolmogorov's distribution (the series of Marsaglia, Tsang
-#' and Wang 2003: theta-function form below 1, alternating above).
+#' P(K > t) for Kolmogorov's distribution.
 #' @noRd
-.j2pk <- function(t) {
-  if (t <= 0) {
-    return(1)
-  }
-  if (t < 1) {
-    k <- seq_len(100)
-    z <- -(pi^2 / 8) / t^2
-    return(1 - sqrt(2 * pi) / t * sum(exp((2 * k - 1)^2 * z)))
-  }
-  k <- seq_len(100)
-  2 * sum((-1)^(k - 1) * exp(-2 * k^2 * t^2))
-}
+.j2pk <- function(t) .j2k("pk", t = as.double(t))$v

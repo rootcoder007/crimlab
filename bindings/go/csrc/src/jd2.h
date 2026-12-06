@@ -197,6 +197,194 @@ inline std::vector<Dvec> bw(const std::vector<int> &dm, const std::vector<int> &
   return o;
 }
 
+// mean(x) as R computes it: a long double sum, then the mean of the
+// residuals added back.
+inline double rmean(const Dvec &x) {
+  const long double n = static_cast<long double>(x.size());
+  long double s = 0;
+  for (double v : x) s += v;
+  s /= n;
+  if (std::isfinite(static_cast<double>(s))) {
+    long double t = 0;
+    for (double v : x) t += v - s;
+    s += t / n;
+  }
+  return static_cast<double>(s);
+}
+
+// .j2f(): the F statistic of x on the groups g (codes; any order).
+inline double fstat(const Dvec &x, const std::vector<int> &g) {
+  const std::size_t n = x.size();
+  std::vector<int> u(g);
+  std::sort(u.begin(), u.end());
+  u.erase(std::unique(u.begin(), u.end()), u.end());
+  const std::size_t ng = u.size();
+  Dvec s(ng, 0), m(ng, 0);
+  std::vector<std::size_t> k(n);
+  for (std::size_t i = 0; i < n; ++i) {
+    k[i] = static_cast<std::size_t>(std::lower_bound(u.begin(), u.end(), g[i]) - u.begin());
+    s[k[i]] += x[i];
+    m[k[i]] += 1;
+  }
+  const double mean = rmean(x);
+  Dvec gm(ng);
+  for (std::size_t j = 0; j < ng; ++j) gm[j] = s[j] / m[j];
+  long double ssb = 0, ssw = 0;
+  for (std::size_t j = 0; j < ng; ++j) ssb += m[j] * ((gm[j] - mean) * (gm[j] - mean));
+  for (std::size_t i = 0; i < n; ++i) {
+    const double d = x[i] - gm[k[i]];
+    ssw += d * d;
+  }
+  return (static_cast<double>(ssb) / (ng - 1.0)) / (static_cast<double>(ssw) / (n - static_cast<double>(ng)));
+}
+
+// .j2tie(): the least value that ties with or exceeds f.
+inline double tie(double f) { return std::isfinite(f) ? f - 1e-9 * (1 + f) : f; }
+
+// .j2pk(): P(K > t) for Kolmogorov's distribution (Marsaglia, Tsang and
+// Wang 2003).
+inline double pkol(double t) {
+  constexpr double pi = 3.14159265358979323846;
+  if (t <= 0) return 1;
+  long double s = 0;
+  if (t < 1) {
+    const double z = -(pi * pi / 8) / (t * t);
+    for (int k = 1; k <= 100; ++k) s += std::exp((2.0 * k - 1) * (2.0 * k - 1) * z);
+    return 1 - std::sqrt(2 * pi) / t * static_cast<double>(s);
+  }
+  for (int k = 1; k <= 100; ++k) s += (k % 2 ? 1.0 : -1.0) * std::exp((-2.0 * k * k) * (t * t));
+  return 2 * static_cast<double>(s);
+}
+
+// .j2ks(): one-sample Kolmogorov-Smirnov statistic of p against the
+// uniform, its asymptotic p-value and the count.
+inline void ks(Dvec s, double o[3]) {
+  o[0] = o[1] = NAN;
+  o[2] = 0;
+  if (s.empty()) return;
+  std::sort(s.begin(), s.end());
+  const double mm = static_cast<double>(s.size());
+  double d = -INFINITY;
+  for (std::size_t j = 0; j < s.size(); ++j) d = std::fmax(d, std::fmax((j + 1) / mm - s[j], s[j] - j / mm));
+  o[0] = d;
+  o[1] = pkol(std::sqrt(mm) * d);
+  o[2] = mm;
+}
+
+// .j2bal() and .j2mcp(): the cells' F statistics and permutation
+// p-values, groups gc (0: none) and cells cell (codes from 1); rows of the
+// cells tested, in cell order.
+struct Bal {
+  std::vector<int> cell, ex;
+  Dvec n, g, f, p, np;
+  double ks[3];
+  double hist[10];
+  double nskip = 0;
+};
+inline Bal bal(const Dvec &x, const std::vector<int> &gc, const std::vector<int> &cell, double np, double sd) {
+  const std::size_t m = x.size();
+  std::vector<int> cs;
+  for (std::size_t j = 0; j < m; ++j) {
+    if (gc[j]) cs.push_back(cell[j]);
+  }
+  std::sort(cs.begin(), cs.end());
+  cs.erase(std::unique(cs.begin(), cs.end()), cs.end());
+  Bal a;
+  std::vector<int> mc;
+  for (int cc : cs) {
+    Dvec xi;
+    std::vector<int> gi;
+    for (std::size_t j = 0; j < m; ++j) {
+      if (gc[j] && cell[j] == cc) {
+        xi.push_back(x[j]);
+        gi.push_back(gc[j]);
+      }
+    }
+    std::vector<int> u(gi);
+    std::sort(u.begin(), u.end());
+    u.erase(std::unique(u.begin(), u.end()), u.end());
+    const std::size_t ng = u.size();
+    const double f = ng >= 2 && xi.size() > ng ? fstat(xi, gi) : NAN;
+    long double sl = 0;
+    for (int g : u) sl += std::lgamma(static_cast<double>(std::count(gi.begin(), gi.end(), g)) + 1.0);
+    const double la = std::lgamma(xi.size() + 1.0) - static_cast<double>(sl);
+    const bool ex = !std::isnan(f) && la <= std::log(np) + 1e-9;
+    double p = NAN;
+    if (ex) {
+      std::vector<int> b(gi);
+      std::sort(b.begin(), b.end());
+      double hit = 0, tot = 0;
+      do {
+        tot += 1;
+        if (fstat(xi, b) >= tie(f)) hit += 1;
+      } while (std::next_permutation(b.begin(), b.end()));
+      p = hit / tot;
+    } else if (!std::isnan(f)) {
+      mc.push_back(cc);
+    }
+    a.cell.push_back(cc);
+    a.n.push_back(static_cast<double>(xi.size()));
+    a.g.push_back(static_cast<double>(ng));
+    a.f.push_back(f);
+    a.p.push_back(p);
+    a.ex.push_back(ex);
+    a.np.push_back(ex ? std::nearbyint(std::exp(la)) : np);
+  }
+  auto row = [&a](int cc) {
+    return static_cast<std::size_t>(std::find(a.cell.begin(), a.cell.end(), cc) - a.cell.begin());
+  };
+  if (!mc.empty()) {
+    std::vector<std::size_t> ii;
+    for (std::size_t j = 0; j < m; ++j) {
+      if (gc[j] && std::find(mc.begin(), mc.end(), cell[j]) != mc.end()) ii.push_back(j);
+    }
+    std::vector<std::size_t> o0(ii.size());
+    for (std::size_t t = 0; t < ii.size(); ++t) o0[t] = t;
+    std::stable_sort(o0.begin(), o0.end(), [&](std::size_t p, std::size_t q) { return cell[ii[p]] < cell[ii[q]]; });
+    Dvec hit(mc.size(), 0);
+    for (double e : each(static_cast<std::size_t>(np), sd)) {
+      const Dvec u = unif(ii.size(), e);
+      std::vector<std::size_t> o(ii.size());
+      for (std::size_t t = 0; t < ii.size(); ++t) o[t] = t;
+      std::stable_sort(o.begin(), o.end(), [&](std::size_t p, std::size_t q) {
+        if (cell[ii[p]] != cell[ii[q]]) return cell[ii[p]] < cell[ii[q]];
+        return u[p] < u[q];
+      });
+      std::vector<int> gp(ii.size());
+      for (std::size_t t = 0; t < ii.size(); ++t) gp[o[t]] = gc[ii[o0[t]]];
+      for (std::size_t q = 0; q < mc.size(); ++q) {
+        Dvec xi;
+        std::vector<int> gi;
+        for (std::size_t t = 0; t < ii.size(); ++t) {
+          if (cell[ii[t]] == mc[q]) {
+            xi.push_back(x[ii[t]]);
+            gi.push_back(gp[t]);
+          }
+        }
+        const double fb = fstat(xi, gi);
+        if (!std::isnan(fb) && fb >= tie(a.f[row(mc[q])])) hit[q] += 1;
+      }
+    }
+    for (std::size_t q = 0; q < mc.size(); ++q) a.p[row(mc[q])] = (1 + hit[q]) / (1 + np);
+  }
+  Bal o;
+  for (std::size_t r = 0; r < a.cell.size(); ++r) {
+    if (std::isnan(a.f[r])) continue;
+    o.cell.push_back(a.cell[r]);
+    o.n.push_back(a.n[r]);
+    o.g.push_back(a.g[r]);
+    o.f.push_back(a.f[r]);
+    o.p.push_back(a.p[r]);
+    o.ex.push_back(a.ex[r]);
+    o.np.push_back(a.np[r]);
+  }
+  ks(o.p, o.ks);
+  for (double &h : o.hist) h = 0;
+  for (double p : o.p) o.hist[static_cast<int>(std::fmax(1.0, std::fmin(10.0, std::ceil(10 * p - 1e-12)))) - 1] += 1;
+  o.nskip = static_cast<double>(cs.size() - o.cell.size());
+  return o;
+}
+
 }  // namespace jdg
 
 #endif

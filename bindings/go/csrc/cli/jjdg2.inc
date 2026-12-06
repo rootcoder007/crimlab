@@ -632,45 +632,6 @@ bool lckbox(Ctx &c, Val &out) {
 // ------------------------------------------------------------------
 // jdgbal()
 
-inline double fstat(const Dvec &x, const std::vector<int> &g) {
-  const std::size_t n = x.size();
-  std::vector<int> u(g);
-  std::sort(u.begin(), u.end());
-  u.erase(std::unique(u.begin(), u.end()), u.end());
-  const std::size_t ng = u.size();
-  Dvec s(ng, 0), m(ng, 0);
-  double tot = 0;
-  std::vector<std::size_t> k(n);
-  for (std::size_t i = 0; i < n; ++i) {
-    k[i] = sat<std::size_t>(std::lower_bound(u.begin(), u.end(), g[i]) - u.begin());
-    s[k[i]] += x[i];
-    m[k[i]] += 1;
-    tot += x[i];
-  }
-  const double mean = tot / n;
-  double ssb = 0, ssw = 0;
-  for (std::size_t j = 0; j < ng; ++j) ssb += m[j] * (s[j] / m[j] - mean) * (s[j] / m[j] - mean);
-  for (std::size_t i = 0; i < n; ++i) {
-    const double d = x[i] - s[k[i]] / m[k[i]];
-    ssw += d * d;
-  }
-  return (ssb / (ng - 1.0)) / (ssw / (n - static_cast<double>(ng)));
-}
-constexpr double kPi = 3.14159265358979323846;
-inline double tie(double f) { return std::isfinite(f) ? f - 1e-9 * (1 + f) : f; }
-
-inline double pkol(double t) {
-  if (t <= 0) return 1;
-  double s = 0;
-  if (t < 1) {
-    const double z = -(kPi * kPi / 8) / (t * t);
-    for (int k = 1; k <= 100; ++k) s += std::exp((2.0 * k - 1) * (2.0 * k - 1) * z);
-    return 1 - std::sqrt(2 * kPi) / t * s;
-  }
-  for (int k = 1; k <= 100; ++k) s += (k % 2 ? 1.0 : -1.0) * std::exp(-2.0 * k * k * t * t);
-  return 2 * s;
-}
-
 // Groups: given (len) or formed (.j2grp()).
 struct Grp {
   std::vector<int> code;  // 0: none
@@ -732,132 +693,25 @@ bool jdgbal(Ctx &c, Val &out) {
   }
   Grp G;
   CK(grp(c, ln, ix, dmc, rk, cell, w1, G));
-  std::vector<int> cs;
-  for (std::size_t j = 0; j < m; ++j) {
-    if (G.code[j]) cs.push_back(cell[j]);
-  }
-  std::sort(cs.begin(), cs.end());
-  cs.erase(std::unique(cs.begin(), cs.end()), cs.end());
-  Dvec cf, cp, cn, cg, cnp;
-  std::vector<int> cex, ccell, mc;
-  for (int cc : cs) {
-    Dvec xi;
-    std::vector<int> gi;
-    for (std::size_t j = 0; j < m; ++j) {
-      if (G.code[j] && cell[j] == cc) {
-        xi.push_back(xk[j]);
-        gi.push_back(G.code[j]);
-      }
-    }
-    std::vector<int> u(gi);
-    std::sort(u.begin(), u.end());
-    u.erase(std::unique(u.begin(), u.end()), u.end());
-    const std::size_t ng = u.size();
-    const double f = ng >= 2 && xi.size() > ng ? fstat(xi, gi) : nan_();
-    double la = std::lgamma(xi.size() + 1.0);
-    for (int g : u) la -= std::lgamma(static_cast<double>(std::count(gi.begin(), gi.end(), g)) + 1.0);
-    const bool ex = !std::isnan(f) && la <= std::log(np) + 1e-9;
-    double p = NA;
-    if (ex) {
-      std::vector<int> a(gi);
-      std::sort(a.begin(), a.end());
-      double hit = 0, tot = 0;
-      do {
-        tot += 1;
-        if (fstat(xi, a) >= tie(f)) hit += 1;
-      } while (std::next_permutation(a.begin(), a.end()));
-      p = hit / tot;
-    } else if (!std::isnan(f)) {
-      mc.push_back(cc);
-    }
-    ccell.push_back(cc);
-    cn.push_back(static_cast<double>(xi.size()));
-    cg.push_back(static_cast<double>(ng));
-    cf.push_back(f);
-    cp.push_back(p);
-    cex.push_back(ex);
-    cnp.push_back(ex ? std::round(std::exp(la)) : np);
-  }
-  if (!mc.empty()) {
-    std::vector<std::size_t> ii;
-    for (std::size_t j = 0; j < m; ++j) {
-      if (G.code[j] && std::find(mc.begin(), mc.end(), cell[j]) != mc.end()) ii.push_back(j);
-    }
-    std::vector<std::size_t> o0(ii.size());
-    for (std::size_t t = 0; t < ii.size(); ++t) o0[t] = t;
-    std::stable_sort(o0.begin(), o0.end(), [&](std::size_t a, std::size_t b) { return cell[ii[a]] < cell[ii[b]]; });
-    const Dvec ea = each(sat<std::size_t>(np), sd);
-    Dvec hit(mc.size(), 0);
-    for (double e : ea) {
-      const Dvec u = unif(ii.size(), e);
-      std::vector<std::size_t> o(o0);
-      std::stable_sort(o.begin(), o.end(), [&](std::size_t a, std::size_t b) {
-        if (cell[ii[a]] != cell[ii[b]]) return cell[ii[a]] < cell[ii[b]];
-        return u[a] < u[b];
-      });
-      std::vector<int> gp(ii.size());
-      for (std::size_t t = 0; t < ii.size(); ++t) gp[o[t]] = G.code[ii[o0[t]]];
-      for (std::size_t q = 0; q < mc.size(); ++q) {
-        Dvec xi;
-        std::vector<int> gi;
-        for (std::size_t t = 0; t < ii.size(); ++t) {
-          if (cell[ii[t]] == mc[q]) {
-            xi.push_back(xk[ii[t]]);
-            gi.push_back(gp[t]);
-          }
-        }
-        const std::size_t r = sat<std::size_t>(std::find(ccell.begin(), ccell.end(), mc[q]) - ccell.begin());
-        const double fb = fstat(xi, gi);
-        if (!std::isnan(fb) && fb >= tie(cf[r])) hit[q] += 1;
-      }
-    }
-    for (std::size_t q = 0; q < mc.size(); ++q) {
-      const std::size_t r = sat<std::size_t>(std::find(ccell.begin(), ccell.end(), mc[q]) - ccell.begin());
-      cp[r] = (1 + hit[q]) / (1 + np);
-    }
-  }
+  const ::jdg::Bal B = ::jdg::bal(xk, G.code, cell, np, sd);
   Svec ocl;
-  Dvec on, og, of, opv, onp, pv;
-  std::vector<int> oex;
-  for (std::size_t r = 0; r < ccell.size(); ++r) {
-    if (std::isnan(cf[r])) continue;
-    ocl.push_back(clev[sat<std::size_t>(ccell[r] - 1)]);
-    on.push_back(cn[r]);
-    og.push_back(cg[r]);
-    of.push_back(cf[r]);
-    opv.push_back(cp[r]);
-    oex.push_back(cex[r]);
-    onp.push_back(cnp[r]);
-  }
+  for (int cc : B.cell) ocl.push_back(clev[sat<std::size_t>(cc - 1)]);
   Frame F;
   F.add("cell", vstrs(ocl));
-  F.num("n", on);
-  F.num("groups", og);
-  F.num("f", of);
-  F.num("p", opv);
-  F.lgl("exact", oex.data(), oex.size());
-  F.num("nperm", onp);
-  Dvec s(opv);
-  std::sort(s.begin(), s.end());
-  const double mm = static_cast<double>(s.size());
-  double ks[3] = {nan_(), nan_(), 0};
-  if (!s.empty()) {
-    double d = 0;
-    for (std::size_t j = 0; j < s.size(); ++j) d = std::fmax(d, std::fmax((j + 1) / mm - s[j], s[j] - j / mm));
-    ks[0] = d;
-    ks[1] = pkol(std::sqrt(mm) * d);
-    ks[2] = mm;
-  }
-  double hs[10] = {0};
-  for (double p : opv) hs[sat<int>(std::fmax(1.0, std::fmin(10.0, std::ceil(10 * p - 1e-12)))) - 1] += 1;
+  F.num("n", B.n);
+  F.num("groups", B.g);
+  F.num("f", B.f);
+  F.num("p", B.p);
+  F.lgl("exact", B.ex.data(), B.ex.size());
+  F.num("nperm", B.np);
   static const char *const kn[] = {"d", "p", "m"};
   double nout = 0;
   for (int g : G.code) nout += g == 0;
   out = vobj();
   put(out, "cells", F.o);
-  put(out, "ks", nvec(3, kn, ks));
-  put(out, "hist", vnums(hs, 10));
-  put(out, "nskip", vnum(static_cast<double>(ccell.size() - ocl.size())));
+  put(out, "ks", nvec(3, kn, B.ks));
+  put(out, "hist", vnums(B.hist, 10));
+  put(out, "nskip", vnum(B.nskip));
   put(out, "nout", vnum(nout));
   put(out, "ncell", vnum(G.ncell));
   put(out, "ndrop", vnum(static_cast<double>(n - m)));

@@ -836,7 +836,8 @@ bool k_jackcl(const Node &a, Node &out, std::string &) {
 }
 
 // The helpers of R/jdg2.R (src/jd2.h), by op: "bins", "len", "at", "inv",
-// "last", "ci" (b an nr x nb matrix of draws by row) and "bw".
+// "last", "ci" (b an nr x nb matrix of draws by row), "bal" (g 0 for no
+// group), "ks", "pk" and "bw".
 bool k_jdgk(const Node &a, Node &out, std::string &) {
   const std::string op = a.at("op")->s[0];
   auto ints = [&](const char *nm) {
@@ -873,6 +874,29 @@ bool k_jdgk(const Node &a, Node &out, std::string &) {
     }
     out.add("lo", vec(lo));
     out.add("hi", vec(hi));
+  } else if (op == "bal") {
+    const jdg::Bal B = jdg::bal(dv("x"), ints("g"), ints("cell"), dv("nperm")[0], dv("seed")[0]);
+    Node t = list();
+    t.df = true;
+    t.add("cell", ivec(V(B.cell.begin(), B.cell.end())));
+    t.add("n", ivec(B.n));
+    t.add("groups", ivec(B.g));
+    t.add("f", vec(B.f));
+    t.add("p", vec(B.p));
+    Node ex = vec(V(B.ex.begin(), B.ex.end()));
+    ex.k = Node::LGL;
+    t.add("exact", ex);
+    t.add("nperm", vec(B.np));
+    out.add("cells", t);
+    out.add("ks", vec(V(B.ks, B.ks + 3)));
+    out.add("hist", ivec(V(B.hist, B.hist + 10)));
+    out.add("nskip", ivec(V(1, B.nskip)));
+  } else if (op == "ks") {
+    double k[3];
+    jdg::ks(dv("p"), k);
+    out.add("v", vec(V(k, k + 3)));
+  } else if (op == "pk") {
+    out.add("v", num(jdg::pkol(dv("t")[0])));
   } else {
     const std::vector<V> w = jdg::bw(ints("dm"), ints("cell"), dv("w"), dv("nboot")[0], dv("seed")[0]);
     V f;
