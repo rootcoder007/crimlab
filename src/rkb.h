@@ -49,6 +49,38 @@ bool k_lvgrd(const Node &a, Node &out, std::string &) {
   return true;
 }
 
+// predict.marsfit(): the basis of z (n x p) from the hinge terms (term,
+// sign, knot and variable vi of each) times coef; the product summed as R's
+// %*% (in long double where a value is not finite, else in BLAS order).
+bool k_mrspr(const Node &a, Node &out, std::string &) {
+  const Node *zn = a.at("z");
+  const std::vector<double> &z = zn->d, &tm = a.at("term")->d, &sg = a.at("sign")->d, &kn = a.at("knot")->d,
+                            &vi = a.at("vi")->d, &cf = a.at("coef")->d;
+  const std::size_t n = static_cast<std::size_t>(zn->dim[0]), m = cf.size();
+  std::vector<double> b(n * m, 1.0), y(n);
+  for (std::size_t q = 0; q < tm.size(); ++q) {
+    const std::size_t k = static_cast<std::size_t>(tm[q]) - 1, v = static_cast<std::size_t>(vi[q]) - 1;
+    for (std::size_t i = 0; i < n; ++i) {
+      const double h = sg[q] * (z[v * n + i] - kn[q]);
+      b[k * n + i] *= std::isnan(h) ? NAN : std::fmax(0.0, h);
+    }
+  }
+  bool fin = true;
+  for (double e : b) fin = fin && std::isfinite(e);
+  for (double e : cf) fin = fin && std::isfinite(e);
+  for (std::size_t i = 0; i < n; ++i) {
+    long double ls = 0;
+    double s = 0;
+    for (std::size_t l = 0; l < m; ++l) {
+      if (fin) s += cf[l] * b[l * n + i];
+      else ls += static_cast<long double>(b[l * n + i]) * cf[l];
+    }
+    y[i] = fin ? s : static_cast<double>(ls);
+  }
+  out = vec(y);
+  return true;
+}
+
 }  // namespace svk
 
 #endif

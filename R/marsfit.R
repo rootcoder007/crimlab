@@ -124,12 +124,11 @@ marsfit <- function(x, y, degree = 1, nk = NULL, nknot = 50, thresh = 0.001,
 predict.marsfit <- function(object, newx, ...) {
   z <- matrix(as.numeric(as.matrix(newx)), ncol = length(object$nm))
   tm <- object$terms
-  B <- matrix(1, nrow(z), length(object$coef))
-  for (q in seq_len(nrow(tm))) {
-    k <- tm$term[q]
-    B[, k] <- B[, k] * pmax(0, tm$sign[q] * (z[, object$vi[q]] - tm$knot[q]))
-  }
-  drop(B %*% object$coef)
+  .Call(C_clab_r_svk, "mrspr", list(
+    z = z, term = as.numeric(tm$term), sign = as.numeric(tm$sign),
+    knot = as.numeric(tm$knot), vi = as.numeric(object$vi),
+    coef = as.numeric(object$coef)
+  ))
 }
 
 #' @rdname marsfit
