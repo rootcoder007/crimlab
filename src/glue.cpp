@@ -387,6 +387,7 @@ SEXP C_clab_r_eceplt(SEXP, SEXP, SEXP);
 SEXP C_clab_r_kinidx(SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_patidx(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_pedlr(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_detcrv(SEXP, SEXP);
 SEXP C_clab_r_gmixlr(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_cmpsc(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_clrsmp(SEXP, SEXP, SEXP, SEXP);
@@ -952,6 +953,7 @@ static const R_CallMethodDef calls[] = {
     {"C_clab_r_kinidx", fn<&C_clab_r_kinidx>(), 5},
     {"C_clab_r_patidx", fn<&C_clab_r_patidx>(), 8},
     {"C_clab_r_pedlr", fn<&C_clab_r_pedlr>(), 7},
+    {"C_clab_r_detcrv", fn<&C_clab_r_detcrv>(), 2},
     {"C_clab_r_gmixlr", fn<&C_clab_r_gmixlr>(), 13},
     {"C_clab_r_cmpsc", fn<&C_clab_r_cmpsc>(), 6},
     {"C_clab_r_clrsmp", fn<&C_clab_r_clrsmp>(), 4},
