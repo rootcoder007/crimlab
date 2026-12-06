@@ -1028,12 +1028,13 @@ ppmlcf <- function(
   }
   ssc <- .ckmarg("ssc", f)
   d <- .axdat(data, f)
-  a <- .axcfck(d, y, endo, inst, x, fe, expo, clus, level, tol, maxit, f)
+  a <- .axgmck(d, y, endo, inst, x, fe, expo, clus, "cluster", level, tol,
+              maxit, f, nofe = FALSE)
   clus <- a$clus
   level <- a$level
   tol <- a$tol
   maxit <- a$maxit
-  rw <- .axcfrows(d, y, fe, expo, f)
+  rw <- .axgmrows(d, y, fe, expo, f)
   d <- rw$d
   cl <- .axcl(d, clus, f)
   tm <- c(endo, x, if (how == "cf") paste0("vhat:", endo))
@@ -2990,56 +2991,6 @@ summary.expjn <- function(object, ...) {
   fstab
 }
 
-#' The checks of ppmlcf()'s columns and numbers, in their order: the
-#' cluster column (the first fixed effect by default), the level, tol and
-#' maxit, and that the instruments are enough and apart from the regressors.
-#' @noRd
-.axcfck <- function(d, y, endo, inst, x, fe, expo, clus, level, tol, maxit,
-                    f) {
-  .axcols(d, y, "y", f, n = 1L)
-  .axcols(d, endo, "endo", f)
-  .axcols(d, inst, "inst", f)
-  .axcols(d, x, "x", f, null = TRUE)
-  .axcols(d, fe, "fe", f, n = 1:2)
-  .axcols(d, expo, "expo", f, n = 1L, null = TRUE)
-  if (is.null(clus)) clus <- fe[1L]
-  .axcols(d, clus, "clus", f, n = 1L)
-  level <- .axlevel(level, f)
-  tol <- .cknum(tol, "tol", f, positive = TRUE)
-  maxit <- .cknum(maxit, "maxit", f, min = 1, max = .Machine$integer.max,
-                   whole = TRUE)
-  if (length(inst) < length(endo)) {
-    .ckstop(
-      f,
-      "`inst` must give at least as many instruments as `endo` has columns"
-    )
-  }
-  if (length(intersect(c(endo, x), inst))) {
-    .ckstop(f, "a column cannot be both a regressor and an excluded instrument")
-  }
-  list(clus = clus, level = level, tol = tol, maxit = maxit)
-}
-
-#' The rows ppmlcf() fits: the counts checked, the rows separated by the
-#' effects left out, the log exposure as the offset:
-#' list(d, k the rows kept, yv the counts kept, off).
-#' @noRd
-.axcfrows <- function(d, y, fe, expo, f) {
-  yv <- .axmat(d, y, f)[, 1L]
-  if (any(yv < 0)) .ckstop(f, "column `%s` must hold counts, at least 0", y)
-  if (!any(yv > 0)) .ckstop(f, "column `%s` is all 0", y)
-  k <- .axsep(yv, d, fe, f)
-  d <- d[k, , drop = FALSE]
-  yv <- yv[k]
-  off <- NULL
-  if (!is.null(expo)) {
-    e <- .axmat(d, expo, f)[, 1L]
-    if (any(e <= 0)) .ckstop(f, "column `%s` must be positive", expo)
-    off <- log(e)
-  }
-  list(d = d, k = k, yv = yv, off = off)
-}
-
 #' ppmlcf() with se = "naive": the first stage by .axivfit(), its
 #' residuals added (cf) or taken from the endogenous columns (plug), and
 #' the Poisson fit of ppmlfe() with its errors, which ignore the first stage.
@@ -3142,7 +3093,7 @@ summary.expjn <- function(object, ...) {
 
 #' The result of ppmlcf() with the bootstrap (.axcfboot()): the table of
 #' the full-sample fit with the draws' standard errors and the rate ratios;
-#' rw the rows of .axcfrows().
+#' rw the rows of .axgmrows().
 #' @noRd
 .axcfbres <- function(b, tm, endo, q, rw, cl, how, se, fe, clus, level) {
   sev <- apply(b$dr, 2L, stats::sd, na.rm = TRUE)
@@ -3157,18 +3108,19 @@ summary.expjn <- function(object, ...) {
   )
 }
 
-#' The checks of expgmm()'s columns and numbers, in their order: the
-#' cluster column for se = "cluster" (the first fixed effect by default),
-#' the level, tol and maxit, and that the instruments are enough and apart
-#' from the regressors.
+#' The checks of expgmm()'s and ppmlcf()'s columns and numbers, in their
+#' order: the cluster column for se = "cluster" (the first fixed effect by
+#' default), the level, tol and maxit, and that the instruments are enough
+#' and apart from the regressors. ppmlcf() passes se = "cluster" and
+#' nofe = FALSE, as its fe are required and its errors always clustered.
 #' @noRd
 .axgmck <- function(d, y, endo, inst, x, fe, expo, clus, se, level, tol,
-                    maxit, f) {
+                    maxit, f, nofe = TRUE) {
   .axcols(d, y, "y", f, n = 1L)
   .axcols(d, endo, "endo", f)
   .axcols(d, inst, "inst", f)
   .axcols(d, x, "x", f, null = TRUE)
-  .axcols(d, fe, "fe", f, n = 1:2, null = TRUE)
+  .axcols(d, fe, "fe", f, n = 1:2, null = nofe)
   .axcols(d, expo, "expo", f, n = 1L, null = TRUE)
   if (se == "cluster") {
     if (is.null(clus)) clus <- fe[1L]
@@ -3195,8 +3147,8 @@ summary.expjn <- function(object, ...) {
   list(clus = clus, level = level, tol = tol, maxit = maxit)
 }
 
-#' The rows expgmm() fits: the counts checked, with effects the rows they
-#' separate left out, the log exposure as the offset:
+#' The rows expgmm() and ppmlcf() fit: the counts checked, with effects the
+#' rows they separate left out, the log exposure as the offset:
 #' list(d, k the rows kept, yv the counts kept, off).
 #' @noRd
 .axgmrows <- function(d, y, fe, expo, f) {
