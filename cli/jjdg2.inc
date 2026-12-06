@@ -570,50 +570,19 @@ bool lckbox(Ctx &c, Val &out) {
     std::sort(lev.begin(), lev.end());
     lev.erase(std::unique(lev.begin(), lev.end()), lev.end());
   }
-  const std::size_t ng = lev.size();
-  const Dvec u = unif(ng + 2 * nn, sd);
-  std::vector<std::size_t> og(ng);
-  for (std::size_t j = 0; j < ng; ++j) og[j] = j;
-  std::stable_sort(og.begin(), og.end(), [&u](std::size_t x, std::size_t y) { return u[x] < u[y]; });
-  const std::size_t kh = sat<std::size_t>(std::floor(hcl * static_cast<double>(ng) + 0.5));
-  Svec held;
-  for (std::size_t j = 0; j < kh; ++j) held.push_back(lev[og[j]]);
-  std::sort(held.begin(), held.end());
+  std::vector<int> cc(nn, 0), pi, hi;
   for (std::size_t i = 0; i < nn; ++i) {
-    if (hc && !cl.na[i] && std::binary_search(held.begin(), held.end(), cl.s[i])) lock[i] = 1;
+    if (hc && !cl.na[i]) cc[i] = sat<int>(std::lower_bound(lev.begin(), lev.end(), cl.s[i]) - lev.begin()) + 1;
   }
-  auto order = [&](std::size_t off) {
-    std::vector<std::size_t> v;
-    for (std::size_t i = 0; i < nn; ++i) {
-      if (!lock[i]) v.push_back(i);
-    }
-    std::stable_sort(v.begin(), v.end(), [&](std::size_t x, std::size_t y) { return u[off + x] < u[off + y]; });
-    return v;
-  };
-  std::vector<std::size_t> left = order(ng);
-  const std::size_t kc = sat<std::size_t>(std::floor(hca * static_cast<double>(left.size()) + 0.5));
-  for (std::size_t j = 0; j < kc && j < left.size(); ++j) lock[left[j]] = 1;
-  std::vector<std::size_t> rest = order(ng + nn);
-  const double r = static_cast<double>(rest.size());
-  Dvec sz(ps.size());
-  double ss = 0;
-  for (std::size_t j = 0; j < ps.size(); ++j) {
-    sz[j] = std::floor(ps[j] * r + 1e-9);
-    ss += sz[j];
+  Dvec sz;
+  ::jdg::lck(cc, lev.size(), lock, hcl, hca, ps, sd, pi, hi, sz);
+  Svec part(nn, "lock"), held;
+  for (std::size_t i = 0; i < nn; ++i) {
+    if (pi[i]) part[i] = pn[sat<std::size_t>(pi[i] - 1)];
   }
-  std::vector<std::size_t> op(ps.size());
-  for (std::size_t j = 0; j < op.size(); ++j) op[j] = j;
-  std::stable_sort(op.begin(), op.end(), [&](std::size_t x, std::size_t y) {
-    return (ps[x] * r - sz[x]) > (ps[y] * r - sz[y]);
-  });
-  for (std::size_t j = 0; j < sat<std::size_t>(r - ss); ++j) sz[op[j]] += 1;
-  Svec part(nn, "lock");
-  std::size_t pos = 0;
-  for (std::size_t j = 0; j < ps.size(); ++j) {
-    for (double m = 0; m < sz[j]; ++m) part[rest[pos++]] = pn[j];
-  }
+  for (int h : hi) held.push_back(lev[sat<std::size_t>(h - 1)]);
   double nl = 0;
-  for (char x : lock) nl += x;
+  for (int x : pi) nl += x == 0;
   Frame T;
   Svec tn = {"lock"};
   tn.insert(tn.end(), pn.begin(), pn.end());

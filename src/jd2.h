@@ -550,6 +550,64 @@ inline Dm dm(const Dvec &w, const Dvec &rel, const Dvec &y, const Dvec &v, const
   return o;
 }
 
+// .j2size(): sizes by largest remainder, floor(p r), the rest one each to
+// the largest fractional parts (ties to the earlier).
+inline Dvec psize(const Dvec &p, double r) {
+  Dvec e(p.size()), s(p.size());
+  long double ss = 0;
+  for (std::size_t j = 0; j < p.size(); ++j) {
+    e[j] = p[j] * r;
+    s[j] = std::floor(e[j] + 1e-9);
+    ss += s[j];
+  }
+  const double k = r - static_cast<double>(ss);
+  if (k > 0) {
+    std::vector<std::size_t> o(p.size());
+    for (std::size_t j = 0; j < o.size(); ++j) o[j] = j;
+    std::stable_sort(o.begin(), o.end(), [&](std::size_t x, std::size_t y) { return -(e[x] - s[x]) < -(e[y] - s[y]); });
+    for (std::size_t j = 0; j < static_cast<std::size_t>(k) && j < o.size(); ++j) s[o[j]] += 1;
+  }
+  return s;
+}
+
+// lckbox(): clusters cc (1..ng in sorted order of their labels, 0 for
+// none) and cases (lock set already for those after `after`) held back at
+// shares hcl and hca, the rest split by the shares ps; part 0 for the
+// locked box, j for the j-th part; held the clusters held, ascending.
+inline void lck(const std::vector<int> &cc, std::size_t ng, std::vector<char> lock, double hcl, double hca,
+                const Dvec &ps, double seed, std::vector<int> &part, std::vector<int> &held, Dvec &sz) {
+  const std::size_t n = cc.size();
+  const Dvec u = unif(ng + 2 * n, seed);
+  std::vector<std::size_t> og(ng);
+  for (std::size_t j = 0; j < ng; ++j) og[j] = j;
+  std::stable_sort(og.begin(), og.end(), [&u](std::size_t x, std::size_t y) { return u[x] < u[y]; });
+  const std::size_t kh = static_cast<std::size_t>(std::floor(hcl * static_cast<double>(ng) + 0.5));
+  held.clear();
+  for (std::size_t j = 0; j < kh && j < ng; ++j) held.push_back(static_cast<int>(og[j]) + 1);
+  std::sort(held.begin(), held.end());
+  for (std::size_t i = 0; i < n; ++i) {
+    if (cc[i] && std::binary_search(held.begin(), held.end(), cc[i])) lock[i] = 1;
+  }
+  auto order = [&](std::size_t off) {
+    std::vector<std::size_t> v;
+    for (std::size_t i = 0; i < n; ++i) {
+      if (!lock[i]) v.push_back(i);
+    }
+    std::stable_sort(v.begin(), v.end(), [&](std::size_t x, std::size_t y) { return u[off + x] < u[off + y]; });
+    return v;
+  };
+  const std::vector<std::size_t> left = order(ng);
+  const std::size_t kc = static_cast<std::size_t>(std::floor(hca * static_cast<double>(left.size()) + 0.5));
+  for (std::size_t j = 0; j < kc && j < left.size(); ++j) lock[left[j]] = 1;
+  const std::vector<std::size_t> rest = order(ng + n);
+  sz = psize(ps, static_cast<double>(rest.size()));
+  part.assign(n, 0);
+  std::size_t pos = 0;
+  for (std::size_t j = 0; j < ps.size(); ++j) {
+    for (double m = 0; m < sz[j] && pos < rest.size(); ++m) part[rest[pos++]] = static_cast<int>(j) + 1;
+  }
+}
+
 }  // namespace jdg
 
 #endif

@@ -837,7 +837,8 @@ bool k_jackcl(const Node &a, Node &out, std::string &) {
 
 // The helpers of R/jdg2.R (src/jd2.h), by op: "bins", "len", "at", "inv",
 // "last", "ci" (b an nr x nb matrix of draws by row), "bal" (g 0 for no
-// group), "dm" (rmax, rg empty for none), "ks", "pk" and "bw".
+// group), "dm" (rmax, rg empty for none),
+// "lck" (cc 0 for no cluster), "size", "ks", "pk" and "bw".
 bool k_jdgk(const Node &a, Node &out, std::string &) {
   const std::string op = a.at("op")->s[0];
   auto ints = [&](const char *nm) {
@@ -907,6 +908,17 @@ bool k_jdgk(const Node &a, Node &out, std::string &) {
     t.add("sd", vec(D.sd));
     out.add("spread", t);
     out.add("rj", num(D.rj));
+  } else if (op == "lck") {
+    const V &lk = dv("lock");
+    std::vector<int> part, held;
+    V sz;
+    jdg::lck(ints("cc"), static_cast<std::size_t>(dv("ng")[0]), std::vector<char>(lk.begin(), lk.end()),
+             dv("hcl")[0], dv("hca")[0], dv("ps"), dv("seed")[0], part, held, sz);
+    out.add("part", ivec(V(part.begin(), part.end())));
+    out.add("held", ivec(V(held.begin(), held.end())));
+    out.add("sz", vec(sz));
+  } else if (op == "size") {
+    out.add("v", vec(jdg::psize(dv("p"), dv("r")[0])));
   } else if (op == "ks") {
     double k[3];
     jdg::ks(dv("p"), k);
