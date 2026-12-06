@@ -18,6 +18,7 @@
 #include "its.h"
 #include "jkn.h"
 #include "jd2.h"
+#include "lds.h"
 #include "svk.h"
 
 namespace svk {
@@ -931,6 +932,56 @@ bool k_jdgk(const Node &a, Node &out, std::string &) {
     for (const V &e : w) f.insert(f.end(), e.begin(), e.end());
     out.add("w", vec(f));
   }
+  return true;
+}
+
+// ldasrc() (src/lds.h): P the predictions (n0 x J), g and b from 0; with
+// st, the bootstrap of the differences between the alternative and the
+// best model, nboot rows drawn from R's stream.
+bool k_ldsk(const Node &a, Node &out, std::string &) {
+  const Node *pn = a.at("P"), *sn = a.at("st");
+  const std::size_t n0 = static_cast<std::size_t>(pn->dim[0]);
+  std::vector<int> g;
+  for (double e : a.at("g")->d) g.push_back(static_cast<int>(e));
+  const V &y = a.at("y")->d;
+  auto d1 = [&](const char *nm) { return a.at(nm)->d[0]; };
+  const int G = static_cast<int>(d1("G")), b = static_cast<int>(d1("b")), lk = static_cast<int>(d1("lk")),
+            dk = static_cast<int>(d1("dk"));
+  auto st = [&](const std::vector<std::size_t> &i) {
+    return lds::stat(pn->d, n0, y, g, G, b, i, lk, dk, d1("cut"), d1("cfp"), d1("cfn"));
+  };
+  std::vector<std::size_t> all(n0);
+  for (std::size_t r = 0; r < n0; ++r) all[r] = r;
+  const lds::St s = st(all);
+  std::vector<int> near;
+  long jb = 0, ja = -1;
+  lds::pick(s, d1("eps"), dk, near, jb, ja);
+  out.add("loss", vec(s.loss));
+  out.add("disp", vec(s.disp));
+  Node gp = vec(s.gaps);
+  gp.dim = {static_cast<int>(s.loss.size()), G - 1};
+  out.add("gaps", gp);
+  Node nr = vec(V(near.begin(), near.end()));
+  nr.k = Node::LGL;
+  out.add("near", nr);
+  out.add("jb", ival(static_cast<double>(jb + 1)));
+  out.add("ja", ival(ja < 0 ? NAN : static_cast<double>(ja + 1)));
+  if (!sn || sn->k == Node::NUL || ja < 0) return true;
+  rng r = rsin(sn->d);
+  const std::size_t nb = static_cast<std::size_t>(d1("nboot"));
+  const std::size_t A = static_cast<std::size_t>(ja), B = static_cast<std::size_t>(jb);
+  V rep(2 * nb);
+  std::vector<std::size_t> i(n0);
+  for (std::size_t k = 0; k < nb; ++k) {
+    for (std::size_t t = 0; t < n0; ++t) i[t] = static_cast<std::size_t>(r.index(static_cast<double>(n0)));
+    const lds::St q = st(i);
+    rep[k] = q.loss[A] - q.loss[B];
+    rep[k + nb] = q.disp[A] - q.disp[B];
+  }
+  Node rp = vec(rep);
+  rp.dim = {static_cast<int>(nb), 2};
+  out.add("rep", rp);
+  out.add("st", rsout(r, sn->d));
   return true;
 }
 
