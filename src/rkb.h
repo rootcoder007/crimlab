@@ -273,6 +273,25 @@ bool k_pqmccv(const Node &a, Node &out, std::string &) {
   return true;
 }
 
+// plot() of an MDS fit: the stress per point of the pairs (i, j) with
+// their d-hats and distances (.mdsspp() of R/mdsplot.R).
+bool k_mdsspp(const Node &a, Node &out, std::string &) {
+  const std::vector<double> &pi = a.at("i")->d, &pj = a.at("j")->d, &dh = a.at("dhat")->d, &ds = a.at("dist")->d;
+  const double n = a.at("n")->d[0];
+  long double q = 0;
+  for (double e : dh) q += e * e;
+  const double f = std::sqrt(n * (n - 1) / 2 / static_cast<double>(q));
+  std::vector<double> s(static_cast<std::size_t>(n), 0.0);
+  for (std::size_t k = 0; k < dh.size(); ++k) {
+    const double e = f * (dh[k] - ds[k]), e2 = e * e;
+    s[static_cast<std::size_t>(pi[k]) - 1] += e2;
+    s[static_cast<std::size_t>(pj[k]) - 1] += e2;
+  }
+  for (double &e : s) e /= n - 1;
+  out = vec(s);
+  return true;
+}
+
 }  // namespace svk
 
 #endif

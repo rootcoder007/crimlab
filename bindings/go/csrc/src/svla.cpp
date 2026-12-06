@@ -1012,6 +1012,8 @@ const Fn table[] = {
     // mcnnm() (rkb.h)
     {"pqmc1", "y o lam tol maxit", k_pqmc1},
     {"pqmccv", "y o lams fo nfold tol maxit", k_pqmccv},
+    // plot() of MDS fits (rkb.h)
+    {"mdsspp", "i j dhat dist n", k_mdsspp},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 
