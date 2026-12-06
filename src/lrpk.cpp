@@ -213,4 +213,88 @@ bool k_lrpk(const Node &a, Node &out, std::string &err) {
   return false;
 }
 
+// --- rcalib() --------------------------------------------------------------
+
+// The isotonic fit of rcalib(): the weighted means of y per distinct score
+// of positive weight (sums as R's sum()), pooled by adjacent violators;
+// the first score lo, the mean prob and the rows n of each step.
+bool k_rciso(const Node &a, Node &out, std::string &err) {
+  std::vector<double> s, y, w;
+  if (!getv(a, "s", s, err) || !getv(a, "y", y, err) || !getv(a, "w", w, err)) return false;
+  const std::size_t n = s.size();
+  if (y.size() != n || w.size() != n) {
+    err = "`y` and `w` must have one value per score.";
+    return false;
+  }
+  std::vector<double> u;
+  for (std::size_t i = 0; i < n; ++i) {
+    if (w[i] > 0) u.push_back(s[i]);
+  }
+  std::sort(u.begin(), u.end());
+  u.erase(std::unique(u.begin(), u.end()), u.end());
+  const std::size_t m = u.size();
+  std::vector<long double> lw(m, 0), ly(m, 0);
+  std::vector<double> sn(m, 0);
+  for (std::size_t i = 0; i < n; ++i) {
+    if (!(w[i] > 0)) continue;
+    const std::size_t k = static_cast<std::size_t>(std::lower_bound(u.begin(), u.end(), s[i]) - u.begin());
+    lw[k] += w[i];
+    ly[k] += w[i] * y[i];
+    sn[k] += 1;
+  }
+  std::vector<double> lo(m), bw(m), by(m), bn(m);
+  std::size_t top = 0;
+  for (std::size_t j = 0; j < m; ++j) {
+    lo[top] = u[j];
+    bw[top] = static_cast<double>(lw[j]);
+    by[top] = static_cast<double>(ly[j]);
+    bn[top] = sn[j];
+    ++top;
+    while (top > 1 && by[top - 2] / bw[top - 2] >= by[top - 1] / bw[top - 1]) {
+      bw[top - 2] = bw[top - 2] + bw[top - 1];
+      by[top - 2] = by[top - 2] + by[top - 1];
+      bn[top - 2] = bn[top - 2] + bn[top - 1];
+      --top;
+    }
+  }
+  lo.resize(top);
+  bn.resize(top);
+  std::vector<double> pr(top);
+  for (std::size_t i = 0; i < top; ++i) pr[i] = by[i] / bw[i];
+  out.add("lo", vec(lo));
+  out.add("prob", vec(pr));
+  out.add("n", vec(bn));
+  return true;
+}
+
+// The calibrated chances of the scores v: the step of the isotonic fit
+// (method 1, knots lo and prob), Platt's logistic map of v or of its
+// logit (method 0, link 0 logit, 1 identity) or the beta map (method 2),
+// with plogis() and qlogis() as R codes them.
+bool k_rcmap(const Node &a, Node &out, std::string &err) {
+  std::vector<double> v, cf, lo, pr;
+  double meth = 0, link = 0;
+  if (!getv(a, "v", v, err) || !getd(a, "method", meth, err, 0, 2) || !getd(a, "link", link, err, 0, 1) ||
+      !getv(a, "coef", cf, err, false, true) || !getv(a, "lo", lo, err, false, true) ||
+      !getv(a, "prob", pr, err, false, true)) {
+    return false;
+  }
+  auto plogis = [](double x) { return 1 / (1 + std::exp(-x)); };
+  auto qlogis = [](double p) { return std::log(p / (1. - p)); };
+  std::vector<double> p(v.size());
+  for (std::size_t i = 0; i < v.size(); ++i) {
+    const double x = v[i];
+    if (meth == 1) {
+      std::size_t k = static_cast<std::size_t>(std::upper_bound(lo.begin(), lo.end(), x) - lo.begin());
+      p[i] = std::isnan(x) || pr.empty() ? std::numeric_limits<double>::quiet_NaN() : pr[std::max<std::size_t>(k, 1) - 1];
+    } else if (meth == 0) {
+      p[i] = plogis(cf[0] + cf[1] * (link == 0 ? qlogis(x) : x));
+    } else {
+      p[i] = plogis(cf[0] + cf[1] * std::log(x) - cf[2] * std::log1p(-x));
+    }
+  }
+  out.add("p", vec(p));
+  return true;
+}
+
 }  // namespace svk

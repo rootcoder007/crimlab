@@ -1024,6 +1024,9 @@ const Fn table[] = {
     {"qsamp", "at st c=1", k_qsamp},
     // ratetc() (rnd.cpp)
     {"pqrate", "g s q nboot=0 seed=1", k_pqrate},
+    // rcalib() (lrpk.cpp)
+    {"rciso", "s y w", k_rciso},
+    {"rcmap", "v method link coef? lo? prob?", k_rcmap},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 
