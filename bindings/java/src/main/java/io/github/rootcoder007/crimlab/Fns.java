@@ -77273,16 +77273,15 @@ public final class Fns {
    * rho_t = B(|R_t| / (6 median|R|)), B(u)
    *   = (1 - u^2)^2 for u &lt; 1 and 0 otherwise,
    *
-   * and runs the inner loop again with them. The arithmetic follows the
-   * authors' program step by step (the thresholds 0.001 and 0.999 of
-   * the weights, the fits at every 'jump'-th point joined by straight
-   * lines, the running sums of the moving averages), so the components
-   * equal those of 'stats::stl()' to rounding error. As there, the
-   * defaults are n_l the least odd number from n_p, n_t the least odd
-   * number from 1.5 n_p / (1 - 1.5 / n_s), n_i = 2 and n_o = 0, or n_i
-   * = 1 and n_o = 15 with 'robust', jumps of a tenth of each span, and
-   * spans raised to 3 and to the next odd number. 'ns = "periodic"'
-   * makes the seasonal part the same in every cycle: the
+   * and runs the inner loop again with them. The fit is that of the
+   * authors' program as 'stats::stl()' runs it (the thresholds 0.001
+   * and 0.999 of the weights, the fits at every 'jump'-th point joined
+   * by straight lines, the running sums of the moving averages). As
+   * there, the defaults are n_l the least odd number from n_p, n_t the
+   * least odd number from 1.5 n_p / (1 - 1.5 / n_s), n_i = 2 and n_o =
+   * 0, or n_i = 1 and n_o = 15 with 'robust', jumps of a tenth of each
+   * span, and spans raised to 3 and to the next odd number. 'ns =
+   * "periodic"' makes the seasonal part the same in every cycle: the
    * cycle-subseries are smoothed with a span of 10 n + 1 and degree 0
    * and the seasonal values of each season replaced by their mean. With
    * 'type = "mult"' the logarithm of the series is decomposed and the
