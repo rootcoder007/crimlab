@@ -224,12 +224,18 @@ struct Pcs {
 
 // The squared distance of (px, py) to piece k, the foot at its ends
 // exactly, so that pieces meeting at a vertex tie.
-double snd2(double px, double py, const Pcs &g, std::size_t k) {
+// With f, the place u of the foot (qx, qy) along the piece goes to f[0..2].
+double snd2(double px, double py, const Pcs &g, std::size_t k, double *f = nullptr) {
   const double dx = g.bx[k] - g.ax[k], dy = g.by[k] - g.ay[k], l2 = dx * dx + dy * dy;
   double u = l2 == 0 ? 0 : ((px - g.ax[k]) * dx + (py - g.ay[k]) * dy) / l2;
   u = std::min(1.0, std::max(0.0, u));
   const double qx = u <= 0 ? g.ax[k] : u >= 1 ? g.bx[k] : g.ax[k] + u * dx;
   const double qy = u <= 0 ? g.ay[k] : u >= 1 ? g.by[k] : g.ay[k] + u * dy;
+  if (f) {
+    f[0] = u;
+    f[1] = qx;
+    f[2] = qy;
+  }
   return (px - qx) * (px - qx) + (py - qy) * (py - qy);
 }
 
@@ -374,6 +380,109 @@ bool k_snnear(const Node &a, Node &out, std::string &err) {
   }
   out.add("pc", ivec(pc));
   out.add("ties", ivec(ti));
+  return true;
+}
+
+// snapln(): the points (px, py), NA for a missing one, onto the lines
+// 1..nl of the vertices (vx, vy) sorted by their line vl: the pieces
+// between consecutive vertices of one line, the nearest by snone(), the
+// foot, the place along the line, the counts per line and their
+// concentration, in the arithmetic of the R code this replaces (cumsum()
+// in long double, rowsum() in double).
+bool k_snap(const Node &a, Node &out, std::string &err) {
+  std::vector<double> vx, vy, vl;
+  int nl = 0;
+  double maxd = 0;
+  if (!getv(a, "vx", vx, err) || !getv(a, "vy", vy, err) || !getv(a, "vl", vl, err) || !geti(a, "nl", nl, err, 1) ||
+      !getd(a, "maxd", maxd, err, 0, Inf)) {
+    return false;
+  }
+  const Node *npx = a.at("px"), *npy = a.at("py");
+  if (!npx || !npy || npx->k != Node::NUM || npy->k != Node::NUM || npx->d.size() != npy->d.size() || vy.size() != vx.size() ||
+      vl.size() != vx.size()) {
+    err = "the coordinates must come in pairs of one length.";
+    return false;
+  }
+  const std::vector<double> &px = npx->d, &py = npy->d;
+  Pcs g;
+  std::vector<double> pl, cum, len(static_cast<std::size_t>(nl), 0.0);
+  long double run = 0;
+  for (std::size_t i = 0; i + 1 < vl.size(); ++i) {
+    if (vl[i] != vl[i + 1]) continue;
+    if (g.ln.empty() || g.ln.back() != vl[i]) run = 0;
+    const double ax = vx[i], ay = vy[i], bx = vx[i + 1], by = vy[i + 1];
+    const double d = std::sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay));
+    g.ax.push_back(ax);
+    g.ay.push_back(ay);
+    g.bx.push_back(bx);
+    g.by.push_back(by);
+    g.ln.push_back(vl[i]);
+    pl.push_back(d);
+    run += d;
+    cum.push_back(static_cast<double>(run) - d);
+    len[static_cast<std::size_t>(vl[i]) - 1] += d;
+  }
+  const std::size_t n = px.size(), np = g.ax.size();
+  const double na = kutil::nan();
+  std::vector<double> ln(n, na), dist(n, na), pos(n, na), ti(n, na), fx(n, na), fy(n, na);
+  std::vector<double> k(static_cast<std::size_t>(nl), 0.0);
+  double nties = 0, nout = 0, nmiss = 0;
+  const Grid G = sngrid(g);
+  for (std::size_t i = 0; i < n; ++i) {
+    if (std::isnan(px[i]) || std::isnan(py[i])) {
+      ++nmiss;
+      continue;
+    }
+    if (kutil::stop(static_cast<double>(np))) {
+      err.clear();
+      return false;
+    }
+    int t = 0;
+    const std::size_t pc = static_cast<std::size_t>(snone(px[i], py[i], g, G, t));
+    double f[3];
+    dist[i] = std::sqrt(snd2(px[i], py[i], g, pc, f));
+    if (dist[i] > maxd) {
+      ++nout;
+      continue;
+    }
+    const std::size_t l = static_cast<std::size_t>(g.ln[pc]) - 1;
+    ln[i] = g.ln[pc];
+    pos[i] = len[l] == 0 ? 0 : (cum[pc] + f[0] * pl[pc]) / len[l];
+    ti[i] = t;
+    if (t > 1) ++nties;
+    fx[i] = f[1];
+    fy[i] = f[2];
+    k[l] += 1;
+  }
+  std::vector<double> rate(k.size()), cs(k);
+  double tot = 0, zero = 0;
+  for (std::size_t j = 0; j < k.size(); ++j) {
+    rate[j] = len[j] > 0 ? k[j] / len[j] : na;
+    tot += k[j];
+    if (k[j] == 0) ++zero;
+  }
+  std::sort(cs.begin(), cs.end(), std::greater<double>());
+  for (std::size_t j = 1; j < cs.size(); ++j) cs[j] += cs[j - 1];
+  const double m = static_cast<double>(nl);
+  auto sh = [&](double fr) {
+    if (!(tot > 0)) return na;
+    std::size_t j = 0;
+    while (cs[j] < fr * tot) ++j;
+    return static_cast<double>(j + 1) / m;
+  };
+  out.add("ln", ivec(ln));
+  out.add("dist", vec(dist));
+  out.add("pos", vec(pos));
+  out.add("ties", ivec(ti));
+  out.add("fx", vec(fx));
+  out.add("fy", vec(fy));
+  out.add("len", vec(len));
+  out.add("n", ivec(k));
+  out.add("rate", vec(rate));
+  out.add("conc", vec({m, tot, sh(0.5), sh(0.25), static_cast<double>(static_cast<long double>(zero) / m)}));
+  out.add("nties", ival(nties));
+  out.add("out", ival(nout));
+  out.add("miss", ival(nmiss));
   return true;
 }
 

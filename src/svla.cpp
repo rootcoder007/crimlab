@@ -1019,6 +1019,7 @@ const Fn table[] = {
     {"qntan", "X y R tau se", k_qntan},
     // snapln() (lnn.cpp)
     {"snnear", "px py ax ay bx by ln", k_snnear},
+    {"snap", "px py vx vy vl nl maxd", k_snap},
     // qmlfit() (erlcyc.cpp)
     {"qmlfit", "na nc t tb level=0.95", k_qmlfit},
     {"qsamp", "at st c=1", k_qsamp},

@@ -126,33 +126,19 @@ snapln <- function(x, y = NULL, seg = NULL, maxd = Inf, lonlat = FALSE) {
     p <- v$p
     s <- v$s
   }
-  g <- .snpcs(s)
-  n <- length(ok)
-  r <- .snnear(p[["x"]][ok], p[["y"]][ok], g)
-  pc <- rep(NA_integer_, n)
-  pc[ok] <- r[["pc"]]
-  tie <- rep(NA_integer_, n)
-  tie[ok] <- r[["ties"]]
-  f <- .snfoot(p[["x"]], p[["y"]], g, pc)
-  far <- !is.na(f[["d"]]) & f[["d"]] > maxd
-  ln <- g[["ln"]][pc]
-  ln[far] <- NA_integer_
-  pos <- (g[["cum"]][pc] + f[["u"]] * g[["pl"]][pc]) / g[["len"]][ln]
-  pos[!is.na(ln) & g[["len"]][ln] == 0] <- 0
-  f[["qx"]][far] <- NA_real_
-  f[["qy"]][far] <- NA_real_
-  tie[far] <- NA_integer_
-  k <- tabulate(ln, length(s[["id"]]))
-  cnt <- data.frame(id = s[["id"]], len = g[["len"]], n = k,
-                    rate = ifelse(g[["len"]] > 0, k / g[["len"]], NA_real_),
-                    stringsAsFactors = FALSE)
+  r <- .Call(C_clab_r_svk, "snap",
+             list(px = p[["x"]], py = p[["y"]], vx = s[["vx"]], vy = s[["vy"]],
+                  vl = s[["vl"]], nl = length(s[["id"]]), maxd = maxd))
   structure(
     list(
-      pts = data.frame(seg = s[["id"]][ln], dist = f[["d"]], pos = pos,
-                       ties = tie, fx = f[["qx"]], fy = f[["qy"]],
-                       stringsAsFactors = FALSE),
-      cnt = cnt, conc = .snconc(k),
-      ties = sum(tie > 1L, na.rm = TRUE), out = sum(far), miss = sum(!ok)
+      pts = data.frame(seg = s[["id"]][r[["ln"]]], dist = r[["dist"]],
+                       pos = r[["pos"]], ties = r[["ties"]], fx = r[["fx"]],
+                       fy = r[["fy"]], stringsAsFactors = FALSE),
+      cnt = data.frame(id = s[["id"]], len = r[["len"]], n = r[["n"]],
+                       rate = r[["rate"]], stringsAsFactors = FALSE),
+      conc = stats::setNames(r[["conc"]],
+                             c("segs", "n", "half", "quarter", "zero")),
+      ties = r[["nties"]], out = r[["out"]], miss = r[["miss"]]
     ),
     class = "snapln"
   )
@@ -283,72 +269,4 @@ print.snapln <- function(x, ...) {
             id[few][1L])
   }
   list(id = id, vx = as.numeric(vx), vy = as.numeric(vy), vl = vl)
-}
-
-#' The pieces of the lines: ends (ax, ay) to (bx, by), their line `ln`,
-#' length `pl` and the length `cum` of the line before them; `len`, the
-#' length of each line.
-#' @noRd
-.snpcs <- function(s) {
-  nv <- length(s[["vl"]])
-  a <- which(s[["vl"]][-nv] == s[["vl"]][-1L])
-  ax <- s[["vx"]][a]
-  ay <- s[["vy"]][a]
-  bx <- s[["vx"]][a + 1L]
-  by <- s[["vy"]][a + 1L]
-  ln <- s[["vl"]][a]
-  pl <- sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay))
-  cum <- stats::ave(pl, ln, FUN = function(v) cumsum(v) - v)
-  list(ax = ax, ay = ay, bx = bx, by = by, ln = ln, pl = pl, cum = cum,
-       len = as.vector(rowsum(pl, ln)))
-}
-
-#' The squared distance of points to pieces, pair by pair, the foot (qx,
-#' qy) and its place u along the piece.
-#' @noRd
-.snd2 <- function(px, py, ax, ay, bx, by) {
-  dx <- bx - ax
-  dy <- by - ay
-  l2 <- dx * dx + dy * dy
-  u <- ((px - ax) * dx + (py - ay) * dy) / l2
-  u[l2 == 0] <- 0
-  u <- pmin(1, pmax(0, u))
-  # the ends themselves, so that pieces meeting at a vertex tie exactly
-  qx <- ifelse(u >= 1, bx, ax + u * dx)
-  qx <- ifelse(u <= 0, ax, qx)
-  qy <- ifelse(u >= 1, by, ay + u * dy)
-  qy <- ifelse(u <= 0, ay, qy)
-  list(d2 = (px - qx) * (px - qx) + (py - qy) * (py - qy), u = u, qx = qx,
-       qy = qy)
-}
-
-#' The nearest piece of each point (no missing coordinates) and the
-#' number of lines tied for it, by the grid search of the help (src/lnn.cpp).
-#' @noRd
-.snnear <- function(px, py, g) {
-  if (!length(px)) return(list(pc = integer(0), ties = integer(0)))
-  .Call(C_clab_r_svk, "snnear",
-        list(px = px, py = py, ax = g[["ax"]], ay = g[["ay"]], bx = g[["bx"]],
-             by = g[["by"]], ln = g[["ln"]]))
-}
-
-#' The distance d, foot (qx, qy) and place u of each point on its piece
-#' `pc` (NA without one).
-#' @noRd
-.snfoot <- function(px, py, g, pc) {
-  r <- .snd2(px, py, g[["ax"]][pc], g[["ay"]][pc], g[["bx"]][pc],
-             g[["by"]][pc])
-  list(d = sqrt(r[["d2"]]), u = r[["u"]], qx = r[["qx"]], qy = r[["qy"]])
-}
-
-#' The concentration of the counts k over the lines.
-#' @noRd
-.snconc <- function(k) {
-  tot <- sum(k)
-  cs <- cumsum(sort(k, decreasing = TRUE))
-  sh <- function(f) {
-    if (tot > 0) which(cs >= f * tot)[1L] / length(k) else NA_real_
-  }
-  c(segs = length(k), n = tot, half = sh(0.5), quarter = sh(0.25),
-    zero = mean(k == 0))
 }
