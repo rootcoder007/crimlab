@@ -135,6 +135,7 @@ jdgbal <- function(idx, len = NULL, strata = NULL, dm = NULL, rel = NULL,
   r <- .j2k("bal", x = x[k], g = ifelse(is.na(g$code), 0L, g$code),
             cell = cell$code, nperm = nperm, seed = seed)
   names(r$ks) <- c("d", "p", "m")
+  r$ks[is.na(r$ks)] <- NaN
   r$cells <- cbind(cell = cell$lev[r$cells$cell], r$cells[, -1L])
   structure(c(r, list(nout = sum(is.na(g$code)), ncell = g$ncell,
                       ndrop = sum(!keep), seed = seed)),
@@ -153,7 +154,9 @@ print.jdgbal <- function(x, ...) {
 #' its asymptotic p-value.
 #' @noRd
 .j2ks <- function(p) {
-  stats::setNames(.j2k("ks", p = as.double(p))$v, c("d", "p", "m"))
+  k <- .j2k("ks", p = as.double(p))$v
+  k[is.na(k)] <- NaN
+  stats::setNames(k, c("d", "p", "m"))
 }
 
 #' P(K > t) for Kolmogorov's distribution.
