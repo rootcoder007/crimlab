@@ -11,6 +11,7 @@
 #include <climits>
 #include <cmath>
 #include <cstddef>
+#include <limits>
 #include <string>
 #include <vector>
 
@@ -323,6 +324,126 @@ bool k_rndtk(const Node &a, Node &out, std::string &err) {
   out.add("hi", num(hi));
   out.add("nassign", ivec({static_cast<double>(mt)}));
   out.add("dist", vec(d));
+  return true;
+}
+
+// ratetc(): AUTOC, Qini and the TOC at the shares q from the effect
+// scores g and the priorities s, tied priorities sharing the mean of
+// their scores; sums, cumulative sums and means as R takes them.
+std::vector<double> pqrate(const std::vector<double> &g0, const std::vector<double> &s0,
+                           const std::vector<double> &q) {
+  const std::size_t n = g0.size();
+  std::vector<std::size_t> o(n);
+  for (std::size_t i = 0; i < n; ++i) o[i] = i;
+  std::stable_sort(o.begin(), o.end(), [&](std::size_t a, std::size_t b) { return s0[a] > s0[b]; });
+  std::vector<double> g(n), s(n);
+  for (std::size_t i = 0; i < n; ++i) {
+    g[i] = g0[o[i]];
+    s[i] = s0[o[i]];
+  }
+  for (std::size_t i = 0; i < n;) {
+    std::size_t j = i;
+    double t = 0;
+    while (j < n && s[j] == s[i]) t += g[j++];
+    const double mg = t / static_cast<double>(j - i);
+    for (std::size_t k = i; k < j; ++k) g[k] = mg;
+    i = j;
+  }
+  std::vector<double> cs(n), toc(n);
+  long double run = 0;
+  for (std::size_t i = 0; i < n; ++i) {
+    run += g[i];
+    cs[i] = static_cast<double>(run);
+  }
+  const double dn = static_cast<double>(n), ate = cs[n - 1] / dn;
+  for (std::size_t i = 0; i < n; ++i) toc[i] = cs[i] / static_cast<double>(i + 1) - ate;
+  long double m = 0, w = 0;
+  for (double v : toc) m += v;
+  m /= dn;
+  if (std::isfinite(static_cast<double>(m))) {
+    long double t = 0;
+    for (double v : toc) t += v - m;
+    m += t / dn;
+  }
+  for (std::size_t i = 0; i < n; ++i) w += static_cast<double>(i + 1) / dn * toc[i];
+  std::vector<double> e{static_cast<double>(m), static_cast<double>(w) / dn};
+  for (double x : q) {
+    const double nq = x * dn, k = std::floor(nq + 1e-9);
+    const std::size_t ik = static_cast<std::size_t>(k);
+    const double num = (ik == 0 ? 0 : cs[ik - 1]) + (nq - k) * g[std::min(ik + 1, n) - 1];
+    e.push_back(num / nq - ate);
+  }
+  return e;
+}
+
+// The estimates, the standard deviations over nboot half samples drawn by
+// sample.int(n, n %/% 2) from seed (NA without), and the mean of g.
+bool k_pqrate(const Node &a, Node &out, std::string &err) {
+  std::vector<double> g, s, q;
+  double nb = 0, seed = 0;
+  if (!getv(a, "g", g, err) || !getv(a, "s", s, err) || !getv(a, "q", q, err) ||
+      !getd(a, "nboot", nb, err, 0, HUGE_VAL) || !getd(a, "seed", seed, err, -2147483647.0, 9007199254740991.0)) {
+    return false;
+  }
+  const std::size_t n = g.size();
+  if (n < 4 || s.size() != n) {
+    err = "`g` and `pri` must have one value per row, at least four.";
+    return false;
+  }
+  const std::vector<double> e = pqrate(g, s, q);
+  const std::size_t ne = e.size();
+  std::vector<double> se(ne, std::numeric_limits<double>::quiet_NaN());
+  if (nb > 1) {
+    const std::size_t B = static_cast<std::size_t>(nb), h = n / 2;
+    std::vector<double> b(ne * B), gh(h), sh(h), x(n);
+    rng r = rng::big(seed);
+    for (std::size_t k = 0; k < B; ++k) {
+      if (kutil::stop(static_cast<double>(n))) {
+        err.clear();
+        return false;
+      }
+      for (std::size_t i = 0; i < n; ++i) x[i] = static_cast<double>(i);
+      double left = static_cast<double>(n);
+      for (std::size_t i = 0; i < h; ++i) {
+        const std::size_t j = static_cast<std::size_t>(r.index(left));
+        const std::size_t u = static_cast<std::size_t>(x[j]);
+        gh[i] = g[u];
+        sh[i] = s[u];
+        left -= 1;
+        x[j] = x[static_cast<std::size_t>(left)];
+      }
+      const std::vector<double> eb = pqrate(gh, sh, q);
+      std::copy(eb.begin(), eb.end(), b.begin() + static_cast<std::ptrdiff_t>(k * ne));
+    }
+    // sd() of each row over the replicates: cov.c's two-pass mean and sum
+    // of squares in long double
+    const long double db = static_cast<long double>(B);
+    for (std::size_t i = 0; i < ne; ++i) {
+      long double m = 0;
+      for (std::size_t k = 0; k < B; ++k) m += b[k * ne + i];
+      m /= db;
+      if (std::isfinite(static_cast<double>(m))) {
+        long double t = 0;
+        for (std::size_t k = 0; k < B; ++k) t += b[k * ne + i] - m;
+        m += t / db;
+      }
+      const double xm = static_cast<double>(m);
+      long double ss = 0;
+      for (std::size_t k = 0; k < B; ++k) ss += (b[k * ne + i] - xm) * (b[k * ne + i] - xm);
+      se[i] = std::sqrt(static_cast<double>(ss / (db - 1)));
+    }
+  }
+  long double m = 0;
+  for (double v : g) m += v;
+  m /= static_cast<long double>(n);
+  if (std::isfinite(static_cast<double>(m))) {
+    long double t = 0;
+    for (double v : g) t += v - m;
+    m += t / static_cast<long double>(n);
+  }
+  out.add("est", vec(e));
+  out.add("se", vec(se));
+  out.add("ate", num(static_cast<double>(m)));
   return true;
 }
 

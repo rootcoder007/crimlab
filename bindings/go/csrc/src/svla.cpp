@@ -416,6 +416,21 @@ rng::rng(int seed) {
   mti = 624;
 }
 
+rng rng::big(double seed) {
+  if (std::fabs(seed) <= 2147483647.0) return rng(static_cast<int>(seed));
+  double r = std::fmod(seed, 2147483648.0);
+  if (r < 0) r += 2147483648.0;
+  rng lo(static_cast<int>(r));
+  const rng hi(-static_cast<int>(std::floor(seed / 2147483648.0)));
+  const std::uint32_t na = 0x80000000u;
+  for (int j = 0; j < 624; ++j) {
+    const std::uint32_t a = lo.mt[j], b = hi.mt[(j + 1) % 624], w = a ^ b;
+    lo.mt[j] = (a == na || b == na || w == na) ? 1u : w;
+  }
+  lo.mti = 624;
+  return lo;
+}
+
 double rng::unif() {
   static const std::uint32_t mag[2] = {0x0u, 0x9908b0dfu};
   std::uint32_t y;
@@ -1007,6 +1022,8 @@ const Fn table[] = {
     // qmlfit() (erlcyc.cpp)
     {"qmlfit", "na nc t tb level=0.95", k_qmlfit},
     {"qsamp", "at st c=1", k_qsamp},
+    // ratetc() (rnd.cpp)
+    {"pqrate", "g s q nboot=0 seed=1", k_pqrate},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 

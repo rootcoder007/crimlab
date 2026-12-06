@@ -92,6 +92,9 @@ struct rng {
   int mti = 624;
   double aa = 0, aaa = 0, s = 0, s2 = 0, dd = 0, q0 = 0, b = 0, si = 0, c = 0;
   explicit rng(int seed);
+  // .clseed(): a seed up to 2^53 in magnitude; past 2147483647 the state
+  // of the low 31 bits XORed with that of minus the high bits, one word on
+  static rng big(double seed);
   double unif();
   double norm();
   double expo();
@@ -204,7 +207,7 @@ bool emfit(const Mat &Y, int D, int mi, double tol, const double *xp, const doub
   X(erlcyc) X(erlinf) X(erlrel) X(erlisa)                                                                \
   X(rszi) X(rscm) X(rsnm) X(rsnl) X(rsmx) X(rsgp) X(rstf)                                                \
   X(rsgf) X(rseb)                                                                                        \
-  X(qdes) X(qdesv) X(rndtk) X(qntlp) X(qntbt) X(snnear) X(qmlfit) X(qntan) X(qsamp)
+  X(qdes) X(qdesv) X(rndtk) X(qntlp) X(qntbt) X(snnear) X(qmlfit) X(qntan) X(qsamp) X(pqrate)
 SVK_ALL(SVK_DECL)
 #undef SVK_DECL
 
