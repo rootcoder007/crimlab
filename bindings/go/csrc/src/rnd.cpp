@@ -1304,4 +1304,124 @@ bool k_cstcut(const Node &a, Node &out, std::string &err) {
   return true;
 }
 
+namespace rkc {
+
+// .rkgtab(): n, base, use, tpr, fpr, fnr, ppv, npv and fp / fn of the
+// forecasts pr against y (0 or 1) in each of the groups gl (g 1-based).
+Node gtab(const std::vector<double> &y, const std::vector<double> &pr, const std::vector<double> &g,
+          const std::vector<std::string> &gl) {
+  const std::size_t G = gl.size();
+  std::vector<double> c(4 * G, 0.0);
+  for (std::size_t i = 0; i < y.size(); ++i) {
+    const std::size_t q = static_cast<std::size_t>(g[i]) - 1;
+    c[4 * q + (pr[i] == 1 ? (y[i] == 1 ? 0 : 1) : (y[i] == 0 ? 2 : 3))] += 1;
+  }
+  std::vector<double> v[9];
+  for (std::size_t q = 0; q < G; ++q) {
+    const double tp = c[4 * q], fp = c[4 * q + 1], tn = c[4 * q + 2], fn = c[4 * q + 3], n = tp + fp + tn + fn;
+    const double r[9] = {n, (tp + fn) / n, (tp + fp) / n, tp / (tp + fn), fp / (fp + tn), fn / (tp + fn),
+                         tp / (tp + fp), tn / (tn + fn), fp / fn};
+    for (std::size_t k = 0; k < 9; ++k) v[k].push_back(r[k]);
+  }
+  const char *const nm[] = {"n", "base", "use", "tpr", "fpr", "fnr", "ppv", "npv", "fpfn"};
+  Node t = list();
+  t.add("group", strs(gl));
+  for (std::size_t k = 0; k < 9; ++k) t.add(nm[k], vec(v[k]));
+  t.df = true;
+  return t;
+}
+
+}  // namespace rkc
+
+// eqbase(): the weights w of y (0 or 1) in the groups gl (g 1-based) that
+// move every group's base rate to the target (given, the base rate of
+// group ref, or the weighted base rate of all), their factors and Kish
+// sizes, and the tables of the forecasts pred and pred2. bad: 1 the
+// target outside (0, 1), 2 group at (1-based) with a base rate of 0 or 1.
+bool k_eqbase(const Node &a, Node &out, std::string &err) {
+  std::vector<double> y, g, w, p1, p2;
+  double tg = 0, ref = 0;
+  const bool ht = has(a, "target"), hf = has(a, "ref");
+  if (!getv(a, "y", y, err) || !getv(a, "g", g, err) || !getv(a, "w", w, err) ||
+      !getv(a, "pred", p1, err, false, true) || !getv(a, "pred2", p2, err, false, true) ||
+      (ht && !getd(a, "target", tg, err, -std::numeric_limits<double>::infinity(),
+                   std::numeric_limits<double>::infinity())) ||
+      (hf && !getd(a, "ref", ref, err, 1, 1e9))) {
+    return false;
+  }
+  const Node *ngl = a.at("gl");
+  const std::size_t n = y.size();
+  if (!ngl || ngl->k != Node::STR || g.size() != n || w.size() != n || (!p1.empty() && p1.size() != n) ||
+      (!p2.empty() && p2.size() != n)) {
+    err = "the outcomes, groups and weights must agree in size.";
+    return false;
+  }
+  const std::vector<std::string> &gl = ngl->s;
+  const std::size_t G = gl.size();
+  std::vector<long double> sw(G, 0.0L), swy(G, 0.0L);
+  long double aw = 0, awy = 0;
+  std::vector<double> cn(G, 0.0);
+  for (std::size_t i = 0; i < n; ++i) {
+    const std::size_t q = static_cast<std::size_t>(g[i]) - 1;
+    sw[q] += w[i];
+    swy[q] += w[i] * y[i];
+    aw += w[i];
+    awy += w[i] * y[i];
+    cn[q] += 1;
+  }
+  std::vector<double> pg(G);
+  for (std::size_t q = 0; q < G; ++q) pg[q] = static_cast<double>(swy[q]) / static_cast<double>(sw[q]);
+  const double ps = ht ? tg : hf ? pg[static_cast<std::size_t>(ref) - 1] : static_cast<double>(awy) / static_cast<double>(aw);
+  out.add("target", num(ps));
+  if (ps <= 0 || ps >= 1) {
+    out.add("bad", num(1));
+    return true;
+  }
+  for (std::size_t q = 0; q < G; ++q) {
+    if (pg[q] <= 0 || pg[q] >= 1) {
+      out.add("bad", num(2));
+      out.add("at", num(static_cast<double>(q + 1)));
+      out.add("pg", num(pg[q]));
+      return true;
+    }
+  }
+  std::vector<double> fp(G), fq(G), ws(n);
+  for (std::size_t q = 0; q < G; ++q) {
+    fp[q] = ps / pg[q];
+    fq[q] = (1 - ps) / (1 - pg[q]);
+  }
+  std::vector<long double> s1(G, 0.0L), s2(G, 0.0L), sy(G, 0.0L), k1(G, 0.0L), k2(G, 0.0L);
+  for (std::size_t i = 0; i < n; ++i) {
+    const std::size_t q = static_cast<std::size_t>(g[i]) - 1;
+    ws[i] = w[i] * (y[i] == 1 ? fp[q] : fq[q]);
+    s1[q] += ws[i];
+    s2[q] += ws[i] * ws[i];
+    sy[q] += ws[i] * y[i];
+    k1[q] += w[i];
+    k2[q] += w[i] * w[i];
+  }
+  std::vector<double> bw(G), ess(G), essr(G);
+  for (std::size_t q = 0; q < G; ++q) {
+    const double a1 = static_cast<double>(s1[q]), b1 = static_cast<double>(k1[q]);
+    bw[q] = static_cast<double>(sy[q]) / a1;
+    ess[q] = a1 * a1 / static_cast<double>(s2[q]);
+    essr[q] = ess[q] / (b1 * b1 / static_cast<double>(k2[q]));
+  }
+  out.add("w", vec(ws));
+  Node f = list();
+  f.add("group", strs(gl));
+  f.add("n", ivec(cn));
+  f.add("base", vec(pg));
+  f.add("fpos", vec(fp));
+  f.add("fneg", vec(fq));
+  f.add("basew", vec(bw));
+  f.add("ess", vec(ess));
+  f.add("essr", vec(essr));
+  f.df = true;
+  out.add("fac", f);
+  if (!p1.empty()) out.add("tab", rkc::gtab(y, p1, g, gl));
+  if (!p2.empty()) out.add("tab2", rkc::gtab(y, p2, g, gl));
+  return true;
+}
+
 }  // namespace svk

@@ -147,31 +147,35 @@ eqbase <- function(y, grp, target = NULL, ref = NULL, w = NULL, pred = NULL,
   } else {
     .rkscr(.cknum(w, "w", fn, scalar = FALSE, positive = TRUE), "w", fn, n)
   }
-  wg <- tapply(w0, g, sum)
-  pg <- tapply(w0 * y, g, sum) / wg
-  ps <- .rkeqt(target, ref, pg, sum(w0 * y) / sum(w0), levels(g), fn)
-  bad <- which(pg <= 0 | pg >= 1)
-  if (length(bad)) {
+  if (!is.null(target) && !is.null(ref)) {
+    .ckstop(fn, "give `target` or `ref`, not both")
+  }
+  if (!is.null(target)) target <- .cknum(target, "target", fn)
+  k <- NULL
+  if (!is.null(ref)) {
+    k <- if (length(ref) == 1L) match(as.character(ref), levels(g)) else NA
+    if (is.na(k)) {
+      .ckstop(fn, "`ref` must be the label of one group")
+    }
+  }
+  p1 <- if (!is.null(pred)) .rkbin(pred, "pred", fn, n)
+  p2 <- if (!is.null(pred2)) .rkbin(pred2, "pred2", fn, n)
+  r <- .Call(C_clab_r_svk, "eqbase",
+             list(y = as.double(y), g = as.double(as.integer(g)),
+                  gl = levels(g), w = as.double(w0),
+                  pred = if (!is.null(p1)) as.double(p1),
+                  pred2 = if (!is.null(p2)) as.double(p2),
+                  target = target, ref = k))
+  if (identical(r$bad, 1)) {
+    .ckstop(fn, "the target base rate must be strictly between 0 and 1, not %s",
+            format(r$target))
+  }
+  if (identical(r$bad, 2)) {
     .ckstop(fn, "group %s has base rate %s: it cannot be moved to %s",
-            levels(g)[bad[1L]], format(pg[[bad[1L]]]), format(ps))
+            levels(g)[r$at], format(r$pg), format(r$target))
   }
-  fp <- ps / pg
-  fq <- (1 - ps) / (1 - pg)
-  gi <- as.integer(g)
-  ws <- w0 * ifelse(y == 1L, fp[gi], fq[gi])
-  kish <- function(v) tapply(v, g, sum)^2 / tapply(v^2, g, sum)
-  fac <- data.frame(
-    group = levels(g), n = as.vector(table(g)), base = as.vector(pg),
-    fpos = as.vector(fp), fneg = as.vector(fq),
-    basew = as.vector(tapply(ws * y, g, sum) / tapply(ws, g, sum)),
-    ess = as.vector(kish(ws)), essr = as.vector(kish(ws) / kish(w0)),
-    stringsAsFactors = FALSE
-  )
-  tb <- function(p, what) {
-    if (!is.null(p)) .rkgtab(y, .rkbin(p, what, fn, n), g)
-  }
-  out <- list(w = ws, fac = fac, target = ps, tab = tb(pred, "pred"),
-              tab2 = tb(pred2, "pred2"))
+  out <- list(w = r$w, fac = r$fac, target = r$target, tab = r$tab,
+              tab2 = r$tab2)
   class(out) <- "eqbase"
   out
 }
@@ -192,43 +196,4 @@ print.eqbase <- function(x, digits = 4, ...) {
     }
   }
   invisible(x)
-}
-
-#' The table of a 0/1 forecast by group for eqbase(): one row per group.
-#' @noRd
-.rkgtab <- function(y, pred, g) {
-  r <- t(vapply(levels(g), function(l) {
-    i <- g == l
-    tp <- sum(i & pred == 1L & y == 1L)
-    fp <- sum(i & pred == 1L & y == 0L)
-    tn <- sum(i & pred == 0L & y == 0L)
-    fn <- sum(i & pred == 0L & y == 1L)
-    c(n = sum(i), base = (tp + fn) / sum(i), use = (tp + fp) / sum(i),
-      tpr = tp / (tp + fn), fpr = fp / (fp + tn), fnr = fn / (tp + fn),
-      ppv = tp / (tp + fp), npv = tn / (tn + fn), fpfn = fp / fn)
-  }, numeric(9)))
-  data.frame(group = levels(g), r, stringsAsFactors = FALSE, row.names = NULL)
-}
-
-#' The target base rate of eqbase(): `target`, the rate of group `ref`,
-#' or the pooled rate ps.
-#' @noRd
-.rkeqt <- function(target, ref, pg, ps, lev, fn) {
-  if (!is.null(target) && !is.null(ref)) {
-    .ckstop(fn, "give `target` or `ref`, not both")
-  }
-  if (!is.null(target)) {
-    ps <- .cknum(target, "target", fn)
-  } else if (!is.null(ref)) {
-    k <- if (length(ref) == 1L) match(as.character(ref), lev) else NA
-    if (is.na(k)) {
-      .ckstop(fn, "`ref` must be the label of one group")
-    }
-    ps <- pg[[k]]
-  }
-  if (ps <= 0 || ps >= 1) {
-    .ckstop(fn, "the target base rate must be strictly between 0 and 1, not %s",
-            format(ps))
-  }
-  ps
 }
