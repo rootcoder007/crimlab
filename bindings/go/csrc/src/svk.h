@@ -150,6 +150,15 @@ struct Rtq {
 };
 Rtq rtq(const std::vector<double> &v, double p, int type, double a);
 void rtshr(const std::vector<double> &v, double tgt, double a, double &k, double &lo, double &hi);
+// runtst(): the exact distribution r, p of the runs (type 0: of n1 and
+// n2 symbols, n = n1 + n2; 1: up and down of n values) and, for the
+// statistic stat, mu, sd, the normal z and pz and the exact p-value pv
+// (alt 0 two-sided, 1 less, 2 greater).
+struct Rns {
+  std::vector<double> r, p;
+  double mu = 0, sd = 0, z = 0, pz = 0, pv = 0;
+};
+Rns runst(int type, double n1, double n2, double n, double stat, int alt);
 
 // The kernel table: R name, arguments in R's order (space separated:
 // "name" required, "name?" NULL by default, "name=v" with the default v,
@@ -218,7 +227,7 @@ bool emfit(const Mat &Y, int D, int mi, double tol, const double *xp, const doub
   X(erlcyc) X(erlinf) X(erlrel) X(erlisa)                                                                \
   X(rszi) X(rscm) X(rsnm) X(rsnl) X(rsmx) X(rsgp) X(rstf)                                                \
   X(rsgf) X(rseb)                                                                                        \
-  X(qdes) X(qdesv) X(rndtk) X(qntlp) X(qntbt) X(snnear) X(rtpq) X(rvstat) X(rvipcw) X(rkrlx) X(rkece) X(rkauc) X(rkslm) X(rkhinv) X(rkroc) X(rkeqth) X(rkfair) X(eqbase) X(cstcut) X(rkpct) X(cnftab) X(snap) X(qmlfit) X(qntan) X(qsamp) X(pqrate) X(rciso) X(rcmap) X(rcours) X(rdplt) X(rddplt) X(rfwalk) X(rfprx) X(rfgini) X(roemer) X(rotcov)
+  X(qdes) X(qdesv) X(rndtk) X(qntlp) X(qntbt) X(snnear) X(runst) X(rtpq) X(rvstat) X(rvipcw) X(rkrlx) X(rkece) X(rkauc) X(rkslm) X(rkhinv) X(rkroc) X(rkeqth) X(rkfair) X(eqbase) X(cstcut) X(rkpct) X(cnftab) X(snap) X(qmlfit) X(qntan) X(qsamp) X(pqrate) X(rciso) X(rcmap) X(rcours) X(rdplt) X(rddplt) X(rfwalk) X(rfprx) X(rfgini) X(roemer) X(rotcov)
 SVK_ALL(SVK_DECL)
 #undef SVK_DECL
 

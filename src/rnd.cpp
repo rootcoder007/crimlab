@@ -3480,4 +3480,95 @@ bool k_rtpq(const Node &a, Node &out, std::string &err) {
   return true;
 }
 
+namespace {
+
+// log C(a, b) from log-gamma, -Inf outside 0..b..a.
+double rnlch(double a, double b) {
+  if (b < 0 || b > a) return -std::numeric_limits<double>::infinity();
+  return std::lgamma(a + 1) - std::lgamma(b + 1) - std::lgamma(a - b + 1);
+}
+
+}  // namespace
+
+Rns runst(int type, double n1, double n2, double n, double stat, int alt) {
+  Rns o;
+  if (type == 0) {
+    const double lt = rnlch(n, n1), top = 2 * std::fmin(n1, n2) + (n1 != n2 ? 1 : 0);
+    for (double x = 2; x <= top; x += 1) {
+      const double k = std::floor(x / 2);
+      o.r.push_back(x);
+      o.p.push_back(std::fmod(x, 2) == 0
+                        ? 2 * std::exp(rnlch(n1 - 1, k - 1) + rnlch(n2 - 1, k - 1) - lt)
+                        : std::exp(rnlch(n1 - 1, k) + rnlch(n2 - 1, k - 1) - lt) +
+                              std::exp(rnlch(n1 - 1, k - 1) + rnlch(n2 - 1, k) - lt));
+    }
+    o.mu = 1 + 2 * n1 * n2 / n;
+    o.sd = std::sqrt(2 * n1 * n2 * (2 * n1 * n2 - n) / (n * n * (n - 1)));
+  } else {
+    // the runs up and down of n values, by the recursion over j values
+    std::vector<double> p(1, 1.0);
+    for (double j = 3; j <= n; j += 1) {
+      std::vector<double> q(static_cast<std::size_t>(j) - 1);
+      for (std::size_t i = 0; i < q.size(); ++i) {
+        const double rr = static_cast<double>(i + 1);
+        const double a = i < p.size() ? p[i] : 0.0;
+        const double b = i >= 1 && i - 1 < p.size() ? p[i - 1] : 0.0;
+        const double cc = i >= 2 && i - 2 < p.size() ? p[i - 2] : 0.0;
+        q[i] = (rr * a + 2 * b + (j - rr) * cc) / j;
+      }
+      p = q;
+    }
+    o.p = p;
+    for (std::size_t i = 0; i < p.size(); ++i) o.r.push_back(static_cast<double>(i + 1));
+    o.mu = (2 * n - 1) / 3;
+    o.sd = std::sqrt(n == 3 ? 2.0 / 9 : (16 * n - 29) / 90);
+  }
+  long double sl = 0, sg = 0;
+  for (std::size_t i = 0; i < o.r.size(); ++i) {
+    if (o.r[i] <= stat) sl += o.p[i];
+    if (o.r[i] >= stat) sg += o.p[i];
+  }
+  const double pl = static_cast<double>(sl), pg = static_cast<double>(sg);
+  const double zl = (stat + 0.5 - o.mu) / o.sd, zg = (stat - 0.5 - o.mu) / o.sd;
+  if (alt == 1) {
+    o.pv = pl;
+    o.z = zl;
+    o.pz = clab_pnorm(zl);
+  } else if (alt == 2) {
+    o.pv = pg;
+    o.z = zg;
+    o.pz = clab_pnorm(-zg);
+  } else {
+    o.pv = std::fmin(1, 2 * std::fmin(pl, pg));
+    o.z = stat < o.mu ? zl : zg;
+    o.pz = std::fmin(1, 2 * std::fmin(clab_pnorm(zl), clab_pnorm(-zg)));
+  }
+  o.pv = std::fmin(o.pv, 1);
+  return o;
+}
+
+// runtst(): the exact distribution of the runs (type 0: of n1 and n2
+// symbols; 1: up and down of n values), the statistic's mean and sd, the
+// normal z and p-value and the exact p-value (alt 0 two, 1 less, 2 greater).
+bool k_runst(const Node &a, Node &out, std::string &err) {
+  double type = 0, n1 = 0, n2 = 0, n = 0, stat = 0, alt = 0;
+  const double inf = std::numeric_limits<double>::infinity();
+  if (!getd(a, "type", type, err, 0, 1) || !getd(a, "n1", n1, err, 0, inf) || !getd(a, "n2", n2, err, 0, inf) ||
+      !getd(a, "n", n, err, 0, inf) || !getd(a, "stat", stat, err, 0, inf) || !getd(a, "alt", alt, err, 0, 2)) {
+    return false;
+  }
+  const Rns o = runst(static_cast<int>(type), n1, n2, n, stat, static_cast<int>(alt));
+  Node d = list();
+  d.df = true;
+  d.add("r", ivec(o.r));
+  d.add("prob", vec(o.p));
+  out.add("mean", num(o.mu));
+  out.add("sd", num(o.sd));
+  out.add("z", num(o.z));
+  out.add("pz", num(o.pz));
+  out.add("p", num(o.pv));
+  out.add("dist", d);
+  return true;
+}
+
 }  // namespace svk
