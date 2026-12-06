@@ -80,6 +80,60 @@ bool k_erlcost(const Node &a, Node &out, std::string &err) {
   return true;
 }
 
+// erlmap(): lbar ra mu tgt np plen days, checked in R; per (ra, mu),
+// ra fastest, the SIPP staffing on delay run through erltr(): rel,
+// pdmax, pdavg, need and big (the probability at nmax).
+bool k_erlmap(const Node &a, Node &out, std::string &err) {
+  double lbar = 0, tgt = 0, np = 0, plen = 0, days = 0;
+  std::vector<double> ra, mu;
+  if (!getd(a, "lbar", lbar, err, 0, HUGE_VAL) || !getv(a, "ra", ra, err) || !getv(a, "mu", mu, err) ||
+      !getd(a, "tgt", tgt, err, 0, 1) || !getd(a, "np", np, err, 2, HUGE_VAL) ||
+      !getd(a, "plen", plen, err, 0, HUGE_VAL) || !getd(a, "days", days, err, 1, HUGE_VAL)) {
+    return false;
+  }
+  const std::size_t J = static_cast<std::size_t>(np);
+  const double pi = 3.141592653589793238462643383280;
+  std::vector<double> sh(J), gra, gmu, rel, pmx, pav, need, big;
+  for (std::size_t j = 0; j < J; ++j) {
+    const double dj = static_cast<double>(j + 1);
+    sh[j] = np / (2 * pi) * (std::cos(2 * pi * (dj - 1) / np) - std::cos(2 * pi * dj / np));
+  }
+  for (double m : mu) {
+    for (double r : ra) {
+      std::vector<double> lam(J), s(J);
+      long double ns = 0;
+      for (std::size_t j = 0; j < J; ++j) {
+        lam[j] = lbar * (1 + r * sh[j]);
+        s[j] = erk::w6sipp(lam[j] / m, tgt);
+        ns += s[j];
+      }
+      const double ml = *std::max_element(lam.begin(), lam.end()), mc = *std::max_element(s.begin(), s.end());
+      const double nmax = mc + std::ceil(10 * std::sqrt(ml / m)) + 60;
+      erk::Tr o;
+      if (!erk::erltr(lam, m, s, plen, static_cast<int>(days), static_cast<std::size_t>(nmax), tgt, o)) {
+        err = msg("the rates are too large for the transient solver.");
+        return false;
+      }
+      gra.push_back(r);
+      gmu.push_back(m);
+      rel.push_back(o.rel);
+      pmx.push_back(o.pdmax);
+      pav.push_back(o.pdavg);
+      need.push_back(static_cast<double>(ns));
+      big.push_back(o.big);
+    }
+  }
+  out = list();
+  out.add("ra", vec(gra));
+  out.add("mu", vec(gmu));
+  out.add("rel", vec(rel));
+  out.add("pdmax", vec(pmx));
+  out.add("pdavg", vec(pav));
+  out.add("need", vec(need));
+  out.add("big", vec(big));
+  return true;
+}
+
 }  // namespace svk
 
 #endif

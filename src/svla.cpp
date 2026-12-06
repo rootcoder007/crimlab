@@ -1000,6 +1000,7 @@ const Fn table[] = {
     // the kernels of ezk.h
     {"enfal", "w total f", k_enfal},
     {"erlcost", "lam mu cs cw on cmax", k_erlcost},
+    {"erlmap", "lbar ra mu tgt np plen days", k_erlmap},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 

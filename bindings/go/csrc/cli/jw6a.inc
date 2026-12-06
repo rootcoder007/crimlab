@@ -780,45 +780,14 @@ bool jackcl(Ctx &c, Val &out) {
 inline void trcore(const std::vector<double> &lam, double mu, const std::vector<double> &c, double plen,
                    std::size_t days, std::size_t nmax, std::vector<double> &pd, std::vector<double> &lq,
                    double &big, std::vector<double> &pt, std::vector<double> &pp, std::vector<double> &pl) {
-  const std::size_t np = lam.size(), N = nmax + 1;
-  const double ml = *std::max_element(lam.begin(), lam.end()), mc = *std::max_element(c.begin(), c.end());
-  const std::size_t m = static_cast<std::size_t>(std::max(1.0, std::ceil(4 * plen * (ml + mc * mu))));
-  const double h = plen / static_cast<double>(m);
-  std::vector<double> p(N, 0.0), lp(N, 0.0);
-  if (lam[0] > 0) {
-    for (std::size_t n = 1; n < N; ++n) {
-      lp[n] = lp[n - 1] + (std::log(lam[0]) - std::log(std::min(static_cast<double>(n), c[0]) * mu));
-    }
-    const double mx = *std::max_element(lp.begin(), lp.end());
-    long double s = 0;
-    for (std::size_t n = 0; n < N; ++n) s += p[n] = std::exp(lp[n] - mx);
-    for (double &e : p) e = static_cast<double>(e / s);
-  } else {
-    p[0] = 1;
-  }
-  // the engine of erlstf(tv): m points a period, one RK4 step each
-  op::Rk r;
-  op::erlrk(lam, mu, c, plen, static_cast<int>(m), nmax, p, static_cast<int>(days), r);
-  pd.assign(np, 0.0);
-  lq.assign(np, 0.0);
-  pt.clear();
-  pp.clear();
-  pl.clear();
-  big = r.big;
-  for (std::size_t j = 0; j < np; ++j) {
-    // period means by the trapezoid rule over the m + 1 points
-    double aa = r.pd[j * m] / 2, ab = r.lq[j * m] / 2;
-    for (std::size_t s = 1; s <= m; ++s) {
-      const double a = s < m ? r.pd[j * m + s] : r.pde[j], b = s < m ? r.lq[j * m + s] : r.lqe[j];
-      aa += s < m ? a : a / 2;
-      ab += s < m ? b : b / 2;
-      pt.push_back(static_cast<double>(j * m + s) * h);
-      pp.push_back(a);
-      pl.push_back(b);
-    }
-    pd[j] = aa / static_cast<double>(m);
-    lq[j] = ab / static_cast<double>(m);
-  }
+  erk::Tr o;
+  erk::erltr(lam, mu, c, plen, static_cast<int>(days), nmax, 0, o);
+  pd = o.pd;
+  lq = o.lq;
+  big = o.big;
+  pt = o.pt;
+  pp = o.pp;
+  pl = o.pl;
 }
 
 // The result of erltr() (.erltrout).

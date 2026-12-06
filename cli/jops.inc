@@ -561,49 +561,9 @@ inline bool erllag(Ctx &c, Erl &e, int lg) {
 }
 
 // .erlrk(): the transient M_t/M/c_t queue of erlstf(tv), erlcmp() and
-// erltr(), computed by cyq::fwd (src/cyq.h), the one engine it shares with
-// erlcyc(): Kolmogorov forward equations on 0..top (no arrivals at top) by
-// RK4, nstep points a period, each in sub steps with h times twice the
-// largest rate at most 1. From p0 (empty: an empty system) the day is
-// repeated `cycles` times, or with cycles 0 until the start of a day
-// changes by less than 1e-10 (at most 200, then one more recorded). For
-// the recorded day: P(N >= c) and Lq at the points of each period
-// (period-major), at the end of each period, and the largest P(N = top)
-// seen.
-struct Rk {
-  std::vector<double> pd, lq, pde, lqe;
-  double big = 0;
-};
-inline bool erlrk(const std::vector<double> &lam, double mu, const std::vector<double> &cs, double plen, int nstep,
-                  std::size_t top, const std::vector<double> &p0, int cycles, Rk &out) {
-  const std::size_t n = lam.size();
-  double mc = 0, ml = 0;
-  for (std::size_t i = 0; i < n; ++i) {
-    mc = std::max(mc, cs[i]);
-    ml = std::max(ml, lam[i]);
-  }
-  /* The substep count is a resolution: it rises with the total rate, and past a
-   * hundred thousand it changes no answer the caller can see while the running
-   * time rises without bound. It is also cast to int, so a larger double is
-   * undefined behaviour -- the fuzzer reached that with mu near 1e11 and lam in
-   * the tens, and clamping it there turned the crash into a hang. Refuse the
-   * input instead. */
-  const double subd = std::max(1.0, std::ceil(2 * (ml + mc * mu) * plen / nstep));
-  if (!(subd <= 1e5)) return false;
-  const int sub = static_cast<int>(subd);
-  cyq::Rate r;
-  r.kind = 1;
-  r.g = lam;
-  r.T = plen * static_cast<double>(n);
-  const cyq::Ev e = cyq::fwd(r, mu, 0, cs, static_cast<int>(n) * nstep, static_cast<int>(top), p0, cycles, sub, false);
-  out = Rk();
-  out.pd = e.pd;
-  out.lq = e.lq;
-  out.pde = e.pde;
-  out.lqe = e.lqe;
-  out.big = e.ptop;
-  return true;
-}
+// erltr(), shared with R (src/erk.h).
+using erk::Rk;
+using erk::erlrk;
 
 // .erltv(): P(delay) over one cycle of the M_t/M/c_t queue in its periodic
 // regime (erlrk() from an empty system until the day repeats).
