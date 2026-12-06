@@ -1030,6 +1030,8 @@ const Fn table[] = {
     {"ssfit", "y x w a g sh ng stop", k_ssfit},
     {"ssu", "y x w a g sh ng r0", k_ssu},
     {"ssrep", "y x w a g sh ng stop r0 W type ctr mean fay scale rs", k_ssrep},
+    // tabrpt() (sk3.h)
+    {"tbtr", "x p g pv?", k_tbtr},
     // snapln() (lnn.cpp)
     {"snnear", "px py ax ay bx by ln", k_snnear},
 };
@@ -1666,3 +1668,6 @@ bool k_ssrep(const Node &a, Node &out, std::string &err) {
 }
 
 }  // namespace svk
+
+// The kernels of sk3.h.
+#include "sk3.h"
