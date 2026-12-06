@@ -86,25 +86,21 @@ jacknw <- function(gam, rt, mu, c = 1) {
   mu <- rep_len(.cknum(mu, "mu", fn, scalar = FALSE, positive = TRUE), k)
   c <- rep_len(.cknum(c, "c", fn, scalar = FALSE, min = 1, whole = TRUE),
                k)
-  a <- diag(k) - rt
-  if (rcond(a) < 1e-12) {
+  o <- .Call(C_clab_r_svk, "jacknw", list(gam = gam, rt = rt, mu = mu,
+                                           c = c))
+  if (o[["st"]] == -2) {
     .ckstop(fn, "`I - rt` is singular: some customers never leave")
   }
-  lam <- drop(solve(t(a), gam))
-  r <- lam / mu
-  rho <- r / c
-  bad <- which(rho >= 1)
-  if (length(bad)) {
-    .ckstop(fn, "node %d is not stable: `lam / (c mu)` = %s", bad[1],
-            format(rho[bad[1]], digits = 15))
+  if (o[["st"]] >= 0) {
+    i <- o[["st"]] + 1
+    .ckstop(fn, "node %d is not stable: `lam / (c mu)` = %s", i,
+            format(o[["rho"]][i], digits = 15))
   }
-  pw <- vapply(seq_len(k), function(i) .w6erc(r[i], c[i]), 0)
-  lq <- pw * rho / (1 - rho)
-  l <- lq + r
-  tab <- data.frame(node = seq_len(k), gam = gam, lam = lam, c = c,
-                    mu = mu, r = r, rho = rho, pw = pw, lq = lq, l = l,
-                    wq = lq / lam, w = l / lam)
-  structure(list(tab = tab, l = sum(l), w = sum(l) / sum(gam), rt = rt),
+  tab <- data.frame(node = seq_len(k), gam = gam, lam = o[["lam"]], c = c,
+                    mu = mu, r = o[["r"]], rho = o[["rho"]], pw = o[["pw"]],
+                    lq = o[["lq"]], l = o[["l"]], wq = o[["wq"]],
+                    w = o[["w"]])
+  structure(list(tab = tab, l = o[["lt"]], w = o[["wt"]], rt = rt),
             class = "jacknw")
 }
 

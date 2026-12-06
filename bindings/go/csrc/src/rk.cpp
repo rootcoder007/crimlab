@@ -16,6 +16,7 @@
 #include "crimlab.h"
 #include "hwf.h"
 #include "its.h"
+#include "jkn.h"
 #include "svk.h"
 
 namespace svk {
@@ -794,6 +795,42 @@ bool k_itsreg(const Node &a, Node &out, std::string &) {
 // .itlag() of R/itsreg.R, for its test.
 bool k_itlag(const Node &a, Node &out, std::string &) {
   out.add("l", num(its::itlag(a.at("h")->d)));
+  return true;
+}
+
+// jacknw(): the open Jackson network (src/jkn.h); st -2 when I - rt is
+// singular, the 0-based first unstable node, or -1.
+bool k_jacknw(const Node &a, Node &out, std::string &) {
+  jkn::Nw o;
+  const long st = jkn::nw(a.at("gam")->d, a.at("rt")->d, a.at("mu")->d, a.at("c")->d, o);
+  out.add("st", num(static_cast<double>(st)));
+  out.add("rho", vec(o.rho));
+  if (st != -1) return true;
+  out.add("lam", vec(o.lam));
+  out.add("r", vec(o.r));
+  out.add("pw", vec(o.pw));
+  out.add("lq", vec(o.lq));
+  out.add("l", vec(o.l));
+  out.add("wq", vec(o.wq));
+  out.add("w", vec(o.w));
+  out.add("lt", num(o.lt));
+  out.add("wt", num(o.wt));
+  return true;
+}
+
+// jackcl(): the closed Jackson network (src/jkn.h); ok FALSE when some
+// node cannot reach every other.
+bool k_jackcl(const Node &a, Node &out, std::string &) {
+  jkn::Cl o;
+  const bool ok = jkn::cl(a.at("rt")->d, a.at("mu")->d, a.at("c")->d, static_cast<std::size_t>(a.at("n")->d[0]), o);
+  out.add("ok", lgl(ok));
+  if (!ok) return true;
+  out.add("v", vec(o.v));
+  out.add("marg", vec(o.marg));
+  out.add("x", vec(o.x));
+  out.add("l", vec(o.l));
+  out.add("w", vec(o.w));
+  out.add("util", vec(o.ut));
   return true;
 }
 

@@ -93,37 +93,13 @@ jackcl <- function(rt, mu, c = 1, n) {
   c <- rep_len(.cknum(c, "c", fn, scalar = FALSE, min = 1, whole = TRUE),
                k)
   n <- .cknum(n, "n", fn, min = 1, whole = TRUE)
-  a <- t(diag(k) - rt)
-  a[1, ] <- c(1, rep(0, k - 1))
-  if (rcond(a) < 1e-12) {
-    .ckstop(fn, "`rt` must let every node reach every other")
-  }
-  v <- drop(solve(a, c(1, rep(0, k - 1))))
-  if (any(v <= 1e-12)) {
-    .ckstop(fn, "`rt` must let every node reach every other")
-  }
-  lr <- log(v / mu) - max(log(v / mu))
-  j <- 0:n
-  lf <- vapply(seq_len(k), function(i) {
-    la <- ifelse(j < c[i], lfactorial(j),
-                 (j - c[i]) * log(c[i]) + lfactorial(c[i]))
-    j * lr[i] - la
-  }, numeric(n + 1))
-  f <- exp(lf - rep(apply(lf, 2, max), each = n + 1))
-  cv <- function(g, h) {
-    vapply(j, function(m) sum(g[1:(m + 1)] * h[(m + 1):1]), 0)
-  }
-  oth <- function(i) {
-    g <- c(1, rep(0, n))
-    for (m in setdiff(seq_len(k), i)) g <- cv(g, f[, m])
-    g
-  }
-  marg <- t(vapply(seq_len(k), function(i) {
-    p <- f[, i] * rev(oth(i))
-    p / sum(p)
-  }, numeric(n + 1)))
-  dimnames(marg) <- list(seq_len(k), j)
-  .jackcl2(rt, mu, c, n, k, v, j, marg)
+  o <- .Call(C_clab_r_svk, "jackcl", list(rt = rt, mu = mu, c = c, n = n))
+  if (!o[["ok"]]) .ckstop(fn, "`rt` must let every node reach every other")
+  marg <- matrix(o[["marg"]], k, n + 1, dimnames = list(seq_len(k), 0:n))
+  tab <- data.frame(node = seq_len(k), v = o[["v"]], c = c, mu = mu,
+                    x = o[["x"]], l = o[["l"]], w = o[["w"]],
+                    util = o[["util"]])
+  structure(list(tab = tab, marg = marg, n = n, rt = rt), class = "jackcl")
 }
 
 #' @export
@@ -132,15 +108,4 @@ print.jackcl <- function(x, ...) {
       x$n, " customers\n", sep = "")
   print(format(x$tab, digits = 4), row.names = FALSE)
   invisible(x)
-}
-
-#' jackcl() from here on, split off to keep it short.
-#' @noRd
-.jackcl2 <- function(rt, mu, c, n, k, v, j, marg) {
-  x <- mu * vapply(seq_len(k), function(i) sum(pmin(j, c[i]) * marg[i, ]),
-                   0)
-  l <- drop(marg %*% j)
-  tab <- data.frame(node = seq_len(k), v = v, c = c, mu = mu, x = x, l = l,
-                    w = l / x, util = x / (mu * c))
-  structure(list(tab = tab, marg = marg, n = n, rt = rt), class = "jackcl")
 }

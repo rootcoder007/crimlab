@@ -64,6 +64,7 @@
 #include "gbt.h"
 #include "hwf.h"
 #include "its.h"
+#include "jkn.h"
 #include "lan.h"
 #include "ptwkt.h"
 #include "svgmap.h"
