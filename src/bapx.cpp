@@ -18,6 +18,7 @@
 #include "rchk.h"
 #include "svk.h"
 #include "bdqk.h"
+#include "catgk.h"
 
 namespace {
 
