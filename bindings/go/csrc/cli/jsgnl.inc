@@ -342,7 +342,11 @@ bool ivtrn(Ctx &c, Val &out) {
                     T.data(), nv.data());
     if (rc != CLAB_OK) return c.fail("the new recordings are not valid.");
     put(out, "new", vmat(nv, J2, R));
+  } else {
+    put(out, "new", Val());
   }
+  // as R: the background model as given
+  put(out, "ubm", c["ubm"]);
   put(out, "r", vnum(r));
   put(out, "maxit", vnum(mi));
   put(out, "md", vbool(md));
@@ -429,7 +433,11 @@ bool cldfr(Ctx &c, Val &out) {
     CK(nmat(c, c["new"], "new", n2, p2, y));
     if (p2 != p) return c.fail("`new` must be a finite numeric matrix of %d columns.", p);
     put(out, "new", vmat(prj(y, n2), n2, K));
+  } else {
+    put(out, "new", Val());
   }
+  // as R: the speakers as given
+  put(out, "spk", c["spk"]);
   return true;
 }
 
@@ -493,11 +501,14 @@ bool pldalr(Ctx &c, Val &out) {
   }
   for (int i = 0; i < m; ++i) lr[i] = std::exp(l[i]);
   out = vobj();
-  put(out, "llr", vnums(l));
-  put(out, "lr", vnums(lr));
-  put(out, "mu", vnums(mu));
+  // as R: one value is a number, and the result carries vq and vk (as matrices)
+  put(out, "llr", vauto(l));
+  put(out, "lr", vauto(lr));
+  put(out, "mu", vauto(mu));
   put(out, "sw", vmat(sw, p, p));
   put(out, "sb", vmat(sb, p, p));
+  put(out, "vq", vmat(vq, m, p));
+  put(out, "vk", vmat(vk, m, p));
   return true;
 }
 

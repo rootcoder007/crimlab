@@ -19,6 +19,10 @@ c=${1:-./crimlab}
 here=$(cd "$(dirname "$0")" && pwd)
 n=0
 bad=0
+# the texts of a case go to awk in files: a command-line argument longer
+# than 128 KiB (a long signal, a large matrix) is refused by Linux
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
 ck() { # name, got, want, function, arguments
   n=$((n + 1))
   # the same text is the same result; the comparison below is for numbers
@@ -28,7 +32,10 @@ ck() { # name, got, want, function, arguments
   # the bounds of tol.tsv: the function's row, and its rows function:key
   # for the numbers under a key (a row with a fifth field only for the
   # arguments that hold that text, and then before one without)
-  if ! awk -F '\t' -v a="$2" -v b="$3" -v f="${4-}" -v args="${5-}" '
+  printf '%s' "$2" > "$tmp/a"; printf '%s' "$3" > "$tmp/b"; printf '%s' "${5-}" > "$tmp/g"
+  if ! awk -F '\t' -v f="${4-}" -v t="$tmp" '
+    function slurp(p,  s, l, k) { s = ""; k = 0; while ((getline l < p) > 0) s = s (k++ ? "\n" : "") l; close(p); return s }
+    BEGIN { a = slurp(t "/a"); b = slurp(t "/b"); args = slurp(t "/g") }
     $1 == f { rel = $2; abs = $3 }
     index($1, f ":") == 1 && ($5 == "" || index(args, $5)) {
       k = substr($1, length(f) + 2)

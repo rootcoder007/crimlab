@@ -258,10 +258,13 @@ bool rcalib(Ctx &c, Val &out) {
   if (mp.meth == 0) {
     static const char *const nm[] = {"a", "b"};
     put(out, "coef", nvec(2, nm, mp.cf.data()));
+    put(out, "knots", Val());
   } else if (mp.meth == 2) {
     static const char *const nm[] = {"c", "a", "b"};
     put(out, "coef", nvec(3, nm, mp.cf.data()));
+    put(out, "knots", Val());
   } else {
+    put(out, "coef", Val());
     Val k = vobj();
     put(k, "lo", vnums(mp.lo));
     put(k, "prob", vnums(mp.pr));
@@ -269,7 +272,7 @@ bool rcalib(Ctx &c, Val &out) {
     put(out, "knots", k);
   }
   put(out, "prob", unbox(vnums(pc)));
-  if (c.has("newscore")) put(out, "pnew", unbox(vnums(pn)));
+  put(out, "pnew", c.has("newscore") ? unbox(vnums(pn)) : Val());
   Val f = vobj();
   put(f, "rows", vstrs(rows));
   put(f, "when", vstrs(when));
@@ -280,5 +283,9 @@ bool rcalib(Ctx &c, Val &out) {
     put(f, fn[k], vnums(col));
   }
   put(out, "fit", f);
+  // as R: the scores, outcomes and weights the fit used
+  put(out, "score", unbox(vnums(sd.v)));
+  put(out, "y", unbox(vnums(y)));
+  put(out, "w", unbox(vnums(w)));
   return true;
 }

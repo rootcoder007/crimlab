@@ -99,6 +99,13 @@ bool shprep(Ctx &c, Val &out) {
   put(out, "inv", vbool(iv != 0));
   put(out, "orig", vmat(I, h, w));
   put(out, "mthd", vstr(m));
+  // as R: the settings used
+  put(out, "blk", vnum(blk));
+  put(out, "dmin", vnum(dmin));
+  put(out, "L", vnum(L));
+  put(out, "sig", vnum(sig));
+  put(out, "lap", vnum(lap));
+  put(out, "ord", vstr(o));
   return true;
 }
 
@@ -153,19 +160,25 @@ inline bool bimg(Ctx &c, const char *nm, int &h, int &w, std::vector<int> &b) {
 }
 
 // The regions of a binary image as cclab() in R returns them (1-based).
-inline Val regs(const std::vector<int> &lab, int h, int w, int K) {
+// The region table of cclab() (R's data frame): one row per region, or per
+// region of keep (1-based), with nreg after id when given (rgsl()).
+inline Val regs(const std::vector<int> &lab, int h, int w, int K, const std::vector<int> *keep = nullptr,
+                const std::vector<double> *nreg = nullptr) {
   std::vector<double> st(static_cast<std::size_t>(K) * 9);
   clab_ccstat(lab.data(), h, w, K, st.data());
+  std::vector<int> ix;
+  if (keep) {
+    ix = *keep;
+  } else {
+    for (int i = 1; i <= K; ++i) ix.push_back(i);
+  }
   Val f = vobj();
   static const char *const nm[] = {"area", "row", "col", "rmin", "rmax", "cmin", "cmax", "hull", "solid"};
-  std::vector<double> id(K);
-  for (int i = 0; i < K; ++i) id[i] = i + 1;
-  put(f, "id", vnums(id));
+  put(f, "id", vnums(std::vector<double>(ix.begin(), ix.end())));
+  if (nreg) put(f, "nreg", vnums(*nreg));
   for (int j = 0; j < 9; ++j) {
-    std::vector<double> v(st.begin() + static_cast<long long>(K) * j, st.begin() + static_cast<long long>(K) * (j + 1));
-    if (j >= 1 && j <= 6) {
-      for (double &e : v) e += 1;
-    }
+    std::vector<double> v;
+    for (int i : ix) v.push_back(st[static_cast<std::size_t>(K) * j + (i - 1)] + (j >= 1 && j <= 6 ? 1 : 0));
     put(f, nm[j], vnums(v));
   }
   return f;
@@ -210,9 +223,19 @@ bool rgsl(Ctx &c, Val &out) {
   std::vector<double> md(mb.begin(), mb.end());
   out = vobj();
   put(out, "memb", vnums(md));
-  put(out, "mst", vmat(ms, K - 1, 3));
+  // as R: the tree a table of from, to and dist (the columns of ms), the
+  // clusters with their region count, and the labels
+  const std::size_t E = static_cast<std::size_t>(K - 1);
+  Val mt = vobj();
+  put(mt, "from", vnums(std::vector<double>(ms.begin(), ms.begin() + E)));
+  put(mt, "to", vnums(std::vector<double>(ms.begin() + E, ms.begin() + 2 * E)));
+  put(mt, "dist", vnums(std::vector<double>(ms.begin() + 2 * E, ms.end())));
+  put(out, "mst", mt);
   put(out, "h", vnum(hc));
-  put(out, "clus", regs(l2, h, w, nc));
+  std::vector<double> nr(nc, 0.0);
+  for (int e : mb) nr[e - 1] += 1;
+  put(out, "clus", regs(l2, h, w, nc, nullptr, &nr));
+  put(out, "lab", vmat(std::vector<double>(lab.begin(), lab.end()), h, w));
   return true;
 }
 
@@ -257,26 +280,21 @@ bool shacc(Ctx &c, Val &out) {
     }
     put(acc, nm[j], vnums(v));
   }
-  // wear: regions of solidity below swear and area at least minwear
+  // wear: the rows of the region table with solidity below swear and area
+  // at least minwear, as in R
   std::vector<double> rs(static_cast<std::size_t>(K) * 9);
   clab_ccstat(lab.data(), h, w, K, rs.data());
-  std::vector<double> wid, war, wso;
+  std::vector<int> wk;
   for (int i = 0; i < K; ++i) {
-    if (rs[i + static_cast<std::size_t>(K) * 8] < sw && rs[i] >= mw) {
-      wid.push_back(i + 1);
-      war.push_back(rs[i]);
-      wso.push_back(rs[i + static_cast<std::size_t>(K) * 8]);
-    }
+    if (rs[i + static_cast<std::size_t>(K) * 8] < sw && rs[i] >= mw) wk.push_back(i + 1);
   }
-  Val wr = vobj();
-  put(wr, "id", vnums(wid));
-  put(wr, "area", vnums(war));
-  put(wr, "solid", vnums(wso));
+  Val wr = regs(lab, h, w, K, &wk);
   std::vector<double> cdd(cd.begin(), cd.end());
   out = vobj();
   put(out, "acc", acc);
   put(out, "wear", wr);
   put(out, "cand", vmat(cdd, h, w));
+  put(out, "lab", vmat(std::vector<double>(lab.begin(), lab.end()), h, w));
   put(out, "shape", vstr(s));
   return true;
 }
@@ -365,6 +383,9 @@ bool fmreg(Ctx &c, Val &out) {
   put(out, "lpeak", vnum(e[5]));
   put(out, "res", nvec(2, rn, rv));
   put(out, "aligned", vmat(bw, n, n));
+  // as R: the two images as given
+  put(out, "a", c["a"]);
+  put(out, "b", c["b"]);
   return true;
 }
 

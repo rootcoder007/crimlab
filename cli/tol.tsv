@@ -145,3 +145,4 @@ gbtrj:z	0.1	0	as gbtrj:se	1,1,1]},"id":"id","y":"y","time":"t","k":2,"deg":1,"mo
 gbtrj:p	1e-6	0	as gbtrj:se: p of such a z is 1 to 2.4e-7	1,1,1]},"id":"id","y":"y","time":"t","k":2,"deg":1,"model":"logit"}
 poltr:cut	0	0.4	with 8 bins two cuts of x2 at the second node give the same cost: x87 rounding picks the other one (-0.37 for -0.69), the same leaves and actions	"depth":2,"bins":8,"cost":0.20000000000000001}
 ediv:p	0	0.051	one of the 19 permutations has a statistic equal to the observed one up to rounding: x87 counts it, x86-64 does not (p 1 for 0.95)	"nperm":19,"minseg":4,"seed":5}
+rcalib	1e-9	1e-15	the Platt and beta fits are IRLS to a tolerance; R iterates in R and this in C++, so the coefficients agree to about 1e-11 and what follows from them a little less
