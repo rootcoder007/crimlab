@@ -148,7 +148,3 @@ ediv:p	0	0.051	one of the 19 permutations has a statistic equal to the observed 
 rcalib	1e-9	1e-15	the Platt and beta fits are IRLS to a tolerance; R iterates in R and this in C++, so the coefficients agree to about 1e-11 and what follows from them a little less
 nbmix	1e-6	1e-9	fitted by EM to a tolerance: another libm stops it a step or two earlier or later (23 or 25 iterations on the BSDs), so the estimates agree to about 1e-8 and the log-likelihood to rounding
 nbmix:iter	1	0	the iteration count itself is where that stop falls
-nbmix	1e-6	1e-9	fitted by EM to a tolerance: another libm stops it a step or two earlier or later (23 or 25 iterations on the BSDs), so the estimates agree to about 1e-8 and the log-likelihood to rounding
-nbmix:iter	1	0	the iteration count itself is where that stop falls
-nbmix	1e-6	1e-9	fitted by EM to a tolerance: another libm stops it a step or two earlier or later (23 or 25 iterations on the BSDs), so the estimates agree to about 1e-8 and the log-likelihood to rounding
-nbmix:iter	1	0	the iteration count itself is where that stop falls
