@@ -434,83 +434,14 @@ inline double plsum(const std::vector<double> &x) {
   return static_cast<double>(s);
 }
 
-// .crc1(): the 13 measures of one person.
-inline void crc1(const std::vector<double> &t0, const std::vector<double> &v0, double k, double chr, double *m) {
-  std::vector<double> t, v, of;
-  for (std::size_t i = 0; i < t0.size(); ++i) {
-    if (std::isnan(v0[i])) continue;
-    t.push_back(t0[i]);
-    v.push_back(v0[i]);
-  }
-  for (int j = 0; j < 13; ++j) m[j] = NA;
-  const std::size_t n = t.size();
-  m[0] = static_cast<double>(n);
-  if (!n) return;
-  for (std::size_t i = 0; i < n; ++i) {
-    if (v[i] > 0) of.push_back(t[i]);
-  }
-  const double tot = plsum(v);
-  m[1] = t[0];
-  m[2] = t[n - 1];
-  m[8] = tot;
-  if (of.empty()) {
-    m[3] = 0;
-    m[7] = 0;
-    m[11] = 0;
-    m[12] = 0;
-    return;
-  }
-  const std::size_t na = of.size();
-  const double lo = of[na - 1];
-  double after = 0;
-  for (double e : t) after += e > lo;
-  m[3] = 1;
-  m[4] = of[0];
-  m[5] = lo;
-  m[6] = lo - of[0];
-  m[7] = static_cast<double>(na);
-  m[9] = tot / static_cast<double>(na);
-  if (na > 1) {
-    double g = of[1] - of[0];
-    for (std::size_t i = 2; i < na; ++i) g = std::max(g, of[i] - of[i - 1]);
-    m[10] = g;
-  }
-  m[11] = tot >= chr ? 1 : 0;
-  m[12] = after >= k ? 1 : 2;
-}
+// .crc1(): the 13 measures of one person (src/gbt.h).
+using gbt::crc1;
 
 // .crcpop(): one row per period.
 inline Val crcpop(const Pp &a) {
-  std::vector<double> t, v;
-  std::vector<int> ev;
-  int last = -1, run = 0;
-  for (std::size_t i = 0; i < a.y.size(); ++i) {
-    if (std::isnan(a.y[i])) continue;
-    if (a.p[i] != last) run = 0;
-    last = a.p[i];
-    run = std::max(run, a.y[i] > 0 ? 1 : 0);
-    t.push_back(a.t[i]);
-    v.push_back(a.y[i]);
-    ev.push_back(run);
-  }
-  std::vector<double> tm = t;
-  std::sort(tm.begin(), tm.end());
-  tm.erase(std::unique(tm.begin(), tm.end()), tm.end());
-  const std::size_t G = tm.size();
-  std::vector<double> n(G, 0), off(G, 0), sy(G, 0), cu(G, 0), prev(G), cum(G), lam(G), rate(G);
-  for (std::size_t i = 0; i < t.size(); ++i) {
-    const std::size_t g = sat<std::size_t>(std::lower_bound(tm.begin(), tm.end(), t[i]) - tm.begin());
-    n[g] += 1;
-    off[g] += v[i] > 0;
-    sy[g] += v[i];
-    cu[g] += ev[i];
-  }
-  for (std::size_t g = 0; g < G; ++g) {
-    prev[g] = off[g] / n[g];
-    cum[g] = cu[g] / n[g];
-    lam[g] = off[g] > 0 ? sy[g] / off[g] : NA;
-    rate[g] = sy[g] / n[g];
-  }
+  const gbt::Cpop c = gbt::crcpop(a.p, a.t, a.y);
+  const std::vector<double> &tm = c.tm, &n = c.n, &off = c.off, &prev = c.prev, &cum = c.cum, &lam = c.lam,
+                            &rate = c.rate;
   Frame f;
   f.num("time", tm);
   f.num("n", n);
@@ -3012,61 +2943,11 @@ inline void gbout(const Gb &m, const Gbfit &f, const Pp &a, Val &out) {
   for (std::size_t i = 0; hv && i < np; ++i) {
     if (std::isfinite(vc[i][i]) && vc[i][i] > 0) se[i] = std::sqrt(vc[i][i]);
   }
-  std::vector<int> g(n);
-  std::vector<double> cnt(k, 0.0), pp(k, NA), occ(k, NA), sse(k, NA);
-  for (std::size_t i = 0; i < n; ++i) {
-    std::size_t b = 0;
-    for (std::size_t j = 1; j < k; ++j) {
-      if (f.tau[j][i] > f.tau[b][i]) b = j;
-    }
-    g[i] = sat<int>(b) + 1;
-    cnt[b] += 1;
-  }
-  for (std::size_t j = 0; j < k; ++j) {
-    // 1 - avepp as the mean posterior of the other groups (as gbtrj()):
-    // 1 - pp near pp = 1 kept only the last digits of pp
-    std::vector<double> t, u;
-    for (std::size_t i = 0; i < n; ++i) {
-      if (g[i] != sat<int>(j) + 1) continue;
-      t.push_back(f.tau[j][i]);
-      for (std::size_t l = 0; l < k; ++l) {
-        if (l != j) u.push_back(f.tau[l][i]);
-      }
-    }
-    double qq = NA;
-    if (cnt[j] > 0) {
-      pp[j] = plsum(t) / cnt[j];
-      qq = plsum(u) / cnt[j];
-    }
-    if (k > 1) occ[j] = (pp[j] / qq) / (p.pi[j] / (1 - p.pi[j]));
-  }
-  double ent = NA;
-  if (k > 1) {
-    std::vector<double> tl;
-    for (std::size_t j = 0; j < k; ++j) {
-      for (double e : f.tau[j]) {
-        if (e > 0) tl.push_back(-e * std::log(e));
-      }
-    }
-    ent = 1 - plsum(tl) / (static_cast<double>(n) * std::log(static_cast<double>(k)));
-  }
-  // .gbsese(): the shares' standard errors by the delta method
-  for (std::size_t j = 0; j < k; ++j) {
-    if (k == 1) {
-      sse[j] = 0;
-      continue;
-    }
-    if (!hv) continue;
-    double s = 0;
-    for (std::size_t l = 0; l + 1 < k; ++l) {
-      for (std::size_t r = 0; r + 1 < k; ++r) {
-        const double jl = p.pi[j] * ((j == l + 1 ? 1.0 : 0.0) - p.pi[l + 1]);
-        const double jr = p.pi[j] * ((j == r + 1 ? 1.0 : 0.0) - p.pi[r + 1]);
-        s = s + jl * vc[np - k + 1 + l][np - k + 1 + r] * jr;
-      }
-    }
-    sse[j] = std::isfinite(s) && s > 0 ? std::sqrt(s) : NA;
-  }
+  // .gbsese() and the classification (src/gbt.h)
+  const gbt::Gsum gs = gbt::gbsum(f.tau, p.pi, hv ? &vc : nullptr, np);
+  const std::vector<int> &g = gs.g;
+  const std::vector<double> &cnt = gs.cnt, &pp = gs.pp, &occ = gs.occ, &sse = gs.sse;
+  const double ent = gs.ent;
   std::vector<double> gi(k);
   for (std::size_t j = 0; j < k; ++j) gi[j] = static_cast<double>(j + 1);
   Frame gr;
@@ -3105,28 +2986,9 @@ inline void gbout(const Gb &m, const Gbfit &f, const Pp &a, Val &out) {
   po.add("id", pnlout(ids, a.idty));
   for (std::size_t j = 0; j < k; ++j) po.num(("p" + std::to_string(j + 1)).c_str(), f.tau[j]);
   po.ints("group", g.data(), n);
-  // .gbfit()
-  std::vector<double> xg;
-  for (double t : m.tm) xg.push_back((t - m.ce) / m.sc);
-  const std::vector<std::vector<double>> Xg = gbx(xg, m.q - 1);
+  // .gbfit() (src/gbt.h)
   std::vector<double> ft, fg, fv, fo;
-  for (std::size_t j = 0; j < k; ++j) {
-    const std::vector<double> e = gbeta(Xg, p.b[j]);
-    for (std::size_t s = 0; s < m.tm.size(); ++s) {
-      double y = e[s];
-      if (m.model == 0) y = std::exp(e[s]);
-      if (m.model == 1) y = (1 - 1 / (1 + std::exp(-p.g[j]))) * std::exp(e[s]);
-      if (m.model == 2) y = 1 / (1 + std::exp(-e[s]));
-      std::vector<double> yy;
-      for (std::size_t i = 0; i < m.y.size(); ++i) {
-        if (g[sat<std::size_t>(m.pi[i])] == sat<int>(j) + 1 && m.t[i] == m.tm[s]) yy.push_back(m.y[i]);
-      }
-      ft.push_back(m.tm[s]);
-      fg.push_back(static_cast<double>(j + 1));
-      fv.push_back(y);
-      fo.push_back(yy.empty() ? NA : plsum(yy) / static_cast<double>(yy.size()));
-    }
-  }
+  gbt::gbfitc(m, p.b, p.g, g, ft, fg, fv, fo);
   Frame fi;
   fi.num("time", ft);
   fi.num("group", fg);

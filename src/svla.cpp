@@ -1042,6 +1042,11 @@ const Fn table[] = {
     {"phex", "x y bins rx ry", k_phex},
     {"pcohrow", "y f lev g win ma norm", k_pcohrow},
     {"calsh", "y", k_calsh},
+    // crcar(), gbtrj() (rkc.h, gbt.h)
+    {"crcper", "t y p np k chr", k_crcper},
+    {"crcpop", "p t y", k_crcpop},
+    {"gbx", "x deg", k_gbx},
+    {"gbout", "tau sh vc? np b g? model tm center scale y t pi", k_gbout},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 

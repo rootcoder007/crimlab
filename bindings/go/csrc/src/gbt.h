@@ -530,6 +530,212 @@ inline bool gbvcov(const Gb &m, const Gpar &p, std::vector<std::vector<double>> 
   return true;
 }
 
+// crcar() (R/pnl.R): .crc1(), the 13 measures of one person from the times
+// t0 (increasing) and offences v0 (NaN missing): nobs, first, last, ever,
+// onset, lastoff, career, active, total, lambda, gap, chronic and the
+// status (0 never, 1 desisted, 2 active; NaN with no observation).
+inline void crc1(const std::vector<double> &t0, const std::vector<double> &v0, double k, double chr, double *m) {
+  std::vector<double> t, v, of;
+  for (std::size_t i = 0; i < t0.size(); ++i) {
+    if (std::isnan(v0[i])) continue;
+    t.push_back(t0[i]);
+    v.push_back(v0[i]);
+  }
+  for (int j = 0; j < 13; ++j) m[j] = std::nan("");
+  const std::size_t n = t.size();
+  m[0] = static_cast<double>(n);
+  if (!n) return;
+  for (std::size_t i = 0; i < n; ++i) {
+    if (v[i] > 0) of.push_back(t[i]);
+  }
+  const double tot = rs(v);
+  m[1] = t[0];
+  m[2] = t[n - 1];
+  m[8] = tot;
+  if (of.empty()) {
+    m[3] = 0;
+    m[7] = 0;
+    m[11] = 0;
+    m[12] = 0;
+    return;
+  }
+  const std::size_t na = of.size();
+  const double lo = of[na - 1];
+  double after = 0;
+  for (double e : t) after += e > lo;
+  m[3] = 1;
+  m[4] = of[0];
+  m[5] = lo;
+  m[6] = lo - of[0];
+  m[7] = static_cast<double>(na);
+  m[9] = tot / static_cast<double>(na);
+  if (na > 1) {
+    double gp = of[1] - of[0];
+    for (std::size_t i = 2; i < na; ++i) gp = std::max(gp, of[i] - of[i - 1]);
+    m[10] = gp;
+  }
+  m[11] = tot >= chr ? 1 : 0;
+  m[12] = after >= k ? 1 : 2;
+}
+
+// .crcpop(): one row per period of the rows p (person), t, y (NaN
+// missing; by person, then time): time, n, off, prev, cum, lambda, rate.
+struct Cpop {
+  std::vector<double> tm, n, off, prev, cum, lam, rate;
+};
+template <class P>
+inline Cpop crcpop(const std::vector<P> &p, const std::vector<double> &t0, const std::vector<double> &y) {
+  std::vector<double> t, v;
+  std::vector<int> ev;
+  bool first = true;
+  P last = P();
+  int run = 0;
+  for (std::size_t i = 0; i < y.size(); ++i) {
+    if (std::isnan(y[i])) continue;
+    if (first || p[i] != last) run = 0;
+    first = false;
+    last = p[i];
+    run = std::max(run, y[i] > 0 ? 1 : 0);
+    t.push_back(t0[i]);
+    v.push_back(y[i]);
+    ev.push_back(run);
+  }
+  Cpop c;
+  c.tm = t;
+  std::sort(c.tm.begin(), c.tm.end());
+  c.tm.erase(std::unique(c.tm.begin(), c.tm.end()), c.tm.end());
+  const std::size_t G = c.tm.size();
+  std::vector<double> sy(G, 0), cu(G, 0);
+  c.n.assign(G, 0);
+  c.off.assign(G, 0);
+  c.prev.resize(G);
+  c.cum.resize(G);
+  c.lam.resize(G);
+  c.rate.resize(G);
+  for (std::size_t i = 0; i < t.size(); ++i) {
+    const std::size_t g = static_cast<std::size_t>(std::lower_bound(c.tm.begin(), c.tm.end(), t[i]) - c.tm.begin());
+    c.n[g] += 1;
+    c.off[g] += v[i] > 0;
+    sy[g] += v[i];
+    cu[g] += ev[i];
+  }
+  for (std::size_t g = 0; g < G; ++g) {
+    c.prev[g] = c.off[g] / c.n[g];
+    c.cum[g] = cu[g] / c.n[g];
+    c.lam[g] = c.off[g] > 0 ? sy[g] / c.off[g] : std::nan("");
+    c.rate[g] = sy[g] / c.n[g];
+  }
+  return c;
+}
+
+// .gbout() of gbtrj(): from the posteriors tau (tau[j][i]), the shares sh
+// and the covariance vc of the np parameters (null when there is none):
+// each person's group g (from 1, the first largest posterior), the counts,
+// the average posterior pp, the odds of correct classification occ (1 - pp
+// as the mean posterior of the other groups, summed in R's column order),
+// the entropy and the shares' standard errors sse (.gbsese(), delta
+// method).
+struct Gsum {
+  std::vector<int> g;
+  std::vector<double> cnt, pp, occ, sse;
+  double ent = 0;
+};
+inline Gsum gbsum(const std::vector<std::vector<double>> &tau, const std::vector<double> &sh,
+                  const std::vector<std::vector<double>> *vc, std::size_t np) {
+  const double na = std::nan("");
+  const std::size_t k = sh.size(), n = k ? tau[0].size() : 0;
+  Gsum s;
+  s.g.assign(n, 0);
+  s.cnt.assign(k, 0.0);
+  s.pp.assign(k, na);
+  s.occ.assign(k, na);
+  s.sse.assign(k, na);
+  for (std::size_t i = 0; i < n; ++i) {
+    std::size_t b = 0;
+    for (std::size_t j = 1; j < k; ++j) {
+      if (tau[j][i] > tau[b][i]) b = j;
+    }
+    s.g[i] = static_cast<int>(b) + 1;
+    s.cnt[b] += 1;
+  }
+  for (std::size_t j = 0; j < k; ++j) {
+    std::vector<double> t, u;
+    for (std::size_t i = 0; i < n; ++i) {
+      if (s.g[i] == static_cast<int>(j) + 1) t.push_back(tau[j][i]);
+    }
+    for (std::size_t l = 0; l < k; ++l) {
+      if (l == j) continue;
+      for (std::size_t i = 0; i < n; ++i) {
+        if (s.g[i] == static_cast<int>(j) + 1) u.push_back(tau[l][i]);
+      }
+    }
+    double qq = na;
+    if (s.cnt[j] > 0) {
+      s.pp[j] = rs(t) / s.cnt[j];
+      qq = rs(u) / s.cnt[j];
+    }
+    if (k > 1) s.occ[j] = (s.pp[j] / qq) / (sh[j] / (1 - sh[j]));
+  }
+  s.ent = na;
+  if (k > 1) {
+    std::vector<double> tl;
+    for (std::size_t j = 0; j < k; ++j) {
+      for (double e : tau[j]) {
+        if (e > 0) tl.push_back(-e * std::log(e));
+      }
+    }
+    s.ent = 1 - rs(tl) / (static_cast<double>(n) * std::log(static_cast<double>(k)));
+  }
+  for (std::size_t j = 0; j < k; ++j) {
+    if (k == 1) {
+      s.sse[j] = 0;
+      continue;
+    }
+    if (!vc) continue;
+    double z = 0;
+    for (std::size_t l = 0; l + 1 < k; ++l) {
+      for (std::size_t r = 0; r + 1 < k; ++r) {
+        const double jl = sh[j] * ((j == l + 1 ? 1.0 : 0.0) - sh[l + 1]);
+        const double jr = sh[j] * ((j == r + 1 ? 1.0 : 0.0) - sh[r + 1]);
+        z = z + jl * (*vc)[np - k + 1 + l][np - k + 1 + r] * jr;
+      }
+    }
+    s.sse[j] = std::isfinite(z) && z > 0 ? std::sqrt(z) : na;
+  }
+  return s;
+}
+
+// .gbfit(): the fitted curve of each group (coefficients b[j], zip's
+// gamma g[j]) at each period of m.tm, and the mean outcome of those of the
+// group (grp: the group of each person, from 1); the groups one after the
+// other.
+inline void gbfitc(const Gb &m, const std::vector<std::vector<double>> &b, const std::vector<double> &g,
+                   const std::vector<int> &grp, std::vector<double> &ft, std::vector<double> &fg,
+                   std::vector<double> &fv, std::vector<double> &fo) {
+  std::vector<double> xg;
+  for (double t : m.tm) xg.push_back((t - m.ce) / m.sc);
+  const std::vector<std::vector<double>> Xg = gbx(xg, m.q - 1);
+  for (std::size_t j = 0; j < b.size(); ++j) {
+    const std::vector<double> e = gbeta(Xg, b[j]);
+    for (std::size_t s = 0; s < m.tm.size(); ++s) {
+      double y = e[s];
+      if (m.model == 0) y = std::exp(e[s]);
+      if (m.model == 1) y = (1 - 1 / (1 + std::exp(-g[j]))) * std::exp(e[s]);
+      if (m.model == 2) y = 1 / (1 + std::exp(-e[s]));
+      std::vector<double> yy;
+      for (std::size_t i = 0; i < m.y.size(); ++i) {
+        if (grp[static_cast<std::size_t>(m.pi[i])] == static_cast<int>(j) + 1 && m.t[i] == m.tm[s]) {
+          yy.push_back(m.y[i]);
+        }
+      }
+      ft.push_back(m.tm[s]);
+      fg.push_back(static_cast<double>(j + 1));
+      fv.push_back(y);
+      fo.push_back(yy.empty() ? std::nan("") : rs(yy) / static_cast<double>(yy.size()));
+    }
+  }
+}
+
 }  // namespace gbt
 
 #endif  // CLAB_GBT_H

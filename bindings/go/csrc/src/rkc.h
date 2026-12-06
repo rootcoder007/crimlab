@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "crimlab.h"
+#include "gbt.h"
 #include "svk.h"
 
 namespace svk {
@@ -296,6 +297,90 @@ bool k_calsh(const Node &a, Node &out, std::string &) {
     o.push_back(std::isnan(s) ? NAN : 1 + std::fmin(8.0, s));
   }
   out = vec(o);
+  return true;
+}
+
+// crcar(): the 13 measures of each of np persons (gbt::crc1()), the rows
+// t, y by person p (from 1), then time; a 13 x np matrix.
+bool k_crcper(const Node &a, Node &out, std::string &) {
+  const std::vector<double> &t = a.at("t")->d, &y = a.at("y")->d, &p = a.at("p")->d;
+  const int np = static_cast<int>(a.at("np")->d[0]);
+  const double k = a.at("k")->d[0], chr = a.at("chr")->d[0];
+  std::vector<std::vector<double>> tt(static_cast<std::size_t>(np)), yy(static_cast<std::size_t>(np));
+  for (std::size_t i = 0; i < p.size(); ++i) {
+    const std::size_t j = static_cast<std::size_t>(p[i]) - 1;
+    tt[j].push_back(t[i]);
+    yy[j].push_back(y[i]);
+  }
+  Mat m(13, np);
+  for (int j = 0; j < np; ++j) gbt::crc1(tt[static_cast<std::size_t>(j)], yy[static_cast<std::size_t>(j)], k, chr, &m(0, j));
+  out = mnode(m);
+  return true;
+}
+
+// crcar(): one row per period (gbt::crcpop()).
+bool k_crcpop(const Node &a, Node &out, std::string &) {
+  const gbt::Cpop c = gbt::crcpop(a.at("p")->d, a.at("t")->d, a.at("y")->d);
+  out.add("time", vec(c.tm));
+  out.add("n", ivec(c.n));
+  out.add("off", ivec(c.off));
+  out.add("prev", vec(c.prev));
+  out.add("cum", vec(c.cum));
+  out.add("lambda", vec(c.lam));
+  out.add("rate", vec(c.rate));
+  return true;
+}
+
+// gbtrj(): the powers 0 to deg of x (.gbx()), a matrix.
+bool k_gbx(const Node &a, Node &out, std::string &) {
+  const std::vector<double> &x = a.at("x")->d;
+  const std::vector<std::vector<double>> X = gbt::gbx(x, static_cast<int>(a.at("deg")->d[0]));
+  Mat m(static_cast<int>(x.size()), static_cast<int>(X.size()));
+  for (std::size_t p = 0; p < X.size(); ++p) std::copy(X[p].begin(), X[p].end(), m.v.begin() + p * x.size());
+  out = mnode(m);
+  return true;
+}
+
+// gbtrj(): the classification, the shares' standard errors and the
+// fitted curves of the best fit (.gbout(), .gbsese(), .gbfit();
+// gbt::gbsum() and gbt::gbfitc()).
+bool k_gbout(const Node &a, Node &out, std::string &) {
+  static const char *const md[] = {"poisson", "zip", "logit", "cnorm"};
+  const Node *tn = a.at("tau"), *bn = a.at("b"), *vn = a.at("vc"), *gn = a.at("g");
+  const std::vector<double> &sh = a.at("sh")->d;
+  const std::size_t k = sh.size(), n = k ? tn->d.size() / k : 0, np = static_cast<std::size_t>(a.at("np")->d[0]);
+  std::vector<std::vector<double>> tau(k), b(k), vc;
+  for (std::size_t j = 0; j < k; ++j) tau[j].assign(tn->d.begin() + j * n, tn->d.begin() + (j + 1) * n);
+  const std::size_t q = k ? bn->d.size() / k : 0;
+  for (std::size_t j = 0; j < k; ++j) b[j].assign(bn->d.begin() + j * q, bn->d.begin() + (j + 1) * q);
+  if (vn) {
+    vc.assign(np, std::vector<double>(np));
+    for (std::size_t i = 0; i < np; ++i) {
+      for (std::size_t l = 0; l < np; ++l) vc[i][l] = vn->d[l * np + i];
+    }
+  }
+  const gbt::Gsum s = gbt::gbsum(tau, sh, vn ? &vc : nullptr, np);
+  gbt::Gb m;
+  for (int i = 0; i < 4; ++i) {
+    if (a.at("model")->s[0] == md[i]) m.model = i;
+  }
+  m.tm = a.at("tm")->d;
+  m.ce = a.at("center")->d[0];
+  m.sc = a.at("scale")->d[0];
+  m.q = static_cast<int>(q);
+  m.y = a.at("y")->d;
+  m.t = a.at("t")->d;
+  for (double e : a.at("pi")->d) m.pi.push_back(static_cast<int>(e) - 1);
+  std::vector<double> g = gn ? gn->d : std::vector<double>(), ft, fg, fv, fo;
+  gbt::gbfitc(m, b, g, s.g, ft, fg, fv, fo);
+  out.add("g", ivec(std::vector<double>(s.g.begin(), s.g.end())));
+  out.add("cnt", ivec(s.cnt));
+  out.add("pp", vec(s.pp));
+  out.add("occ", vec(s.occ));
+  out.add("ent", num(s.ent));
+  out.add("sse", vec(s.sse));
+  out.add("fit", vec(fv));
+  out.add("obs", vec(fo));
   return true;
 }
 
