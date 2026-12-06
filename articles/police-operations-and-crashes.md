@@ -103,13 +103,6 @@ plot(r)
 par(op)
 ```
 
-``` r
-
-plot(r)
-```
-
-![](police-operations-and-crashes_files/figure-html/erlcmp-plot-1.png)
-
 ### Staffing for cyclic demand: SIPP and its variants, evaluated exactly
 
 [`erlcyc()`](https://rootcoder007.github.io/crimlab/reference/erlcyc.md):
@@ -156,13 +149,6 @@ plot(e, rule = "savg")
 par(op)
 ```
 
-``` r
-
-plot(e)
-```
-
-![](police-operations-and-crashes_files/figure-html/erlcyc-plot-1.png)
-
 ### The infinite-server offered load of a periodic arrival rate
 
 [`erlinf()`](https://rootcoder007.github.io/crimlab/reference/erlinf.md):
@@ -183,13 +169,6 @@ plot(i)
 ```
 
 ![](police-operations-and-crashes_files/figure-html/erlinf-1.png)
-
-``` r
-
-plot(i)
-```
-
-![](police-operations-and-crashes_files/figure-html/erlinf-plot-1.png)
 
 ### Reliability of the staffing rules over a grid of cyclic scenarios
 
@@ -244,13 +223,6 @@ plot(s)
 ```
 
 ![](police-operations-and-crashes_files/figure-html/erlisa-1.png)
-
-``` r
-
-plot(s)
-```
-
-![](police-operations-and-crashes_files/figure-html/erlisa-plot-1.png)
 
 ### Simulation of a time-varying many-server queue
 
@@ -344,13 +316,6 @@ plot(q, tgt = 0.2)
 ```
 
 ![](police-operations-and-crashes_files/figure-html/qdesp-1.png)
-
-``` r
-
-plot(q)
-```
-
-![](police-operations-and-crashes_files/figure-html/qdesp-plot-1.png)
 
 ### Staff each period needs: period-by-period Erlang staffing
 
@@ -880,14 +845,6 @@ crtrt(n = c(34, 12, 5, 20), expo = c(24.1, 10.9, 8.5, 21.3))
 #> 4 all 20 21.3 0.9389671 1.095679 1.492214 FALSE 0.6292445 0.8569728
 ```
 
-``` r
-
-res <- crtrt(n = c(34, 12, 5, 20), expo = c(24.1, 10.9, 8.5, 21.3))
-plot(res)
-```
-
-![](police-operations-and-crashes_files/figure-html/crtrt-plot-1.png)
-
 ### Empirical Bayes safety: expected collisions and before-after effects
 
 [`ebsafe()`](https://rootcoder007.github.io/crimlab/reference/ebsafe.md):
@@ -916,15 +873,6 @@ ebsafe(d$obs, d$pred, k = 0.3, site = d$site, year = d$year,
 #> index of effectiveness 0.5822 (0.3295 to 0.835), 41.8% change
 ```
 
-``` r
-
-res <- ebsafe(d$obs, d$pred, k = 0.3, site = d$site, year = d$year,
-              after = d$year >= 2021)
-plot(res)
-```
-
-![](police-operations-and-crashes_files/figure-html/ebsafe-plot-1.png)
-
 ### Traffic growth per station, and forecasts of its volume
 
 [`trfgr()`](https://rootcoder007.github.io/crimlab/reference/trfgr.md):
@@ -941,14 +889,6 @@ trfgr(c(19800, 20200, 22100, 23000, 23900), 1988:1992, h = 1995)
 #>  grp n   y0   y1       b      se      gr      lo     hi    cagr miss
 #>  all 5 1988 1992 0.05062 0.00556 0.05192 0.03347 0.0707 0.04817    0
 ```
-
-``` r
-
-res <- trfgr(c(19800, 20200, 22100, 23000, 23900), 1988:1992, h = 1995)
-plot(res)
-```
-
-![](police-operations-and-crashes_files/figure-html/trfgr-plot-1.png)
 
 ### Patrol interval: how often a patrol passes, and the officers it takes
 
@@ -1109,27 +1049,18 @@ Green, Kolesar and Soares 2001, Sections 4-5).
 
 ``` r
 
-m <- erlmap(lbar = 10, ra = c(0.1, 0.5, 0.9), mu = c(0.5, 2), tgt = 0.2)
+m <- erlmap(lbar = 10, ra = c(0.1, 0.9), mu = c(0.5, 2), tgt = 0.2, np = 8)
 m
 #> erlmap: reliability of stationary staffing, mean rate 10, target P(delay) <= 0.2
-#>   ra  mu    rel  pdmax  pdavg need
-#>  0.1 0.5 0.6250 0.2468 0.1718  614
-#>  0.5 0.5 0.4583 0.6321 0.2282  612
-#>  0.9 0.5 0.3750 0.9783 0.2607  606
-#>  0.1 2.0 1.0000 0.1897 0.1342  200
-#>  0.5 2.0 0.8750 0.2258 0.1478  196
-#>  0.9 2.0 0.8333 0.2466 0.1344  198
+#>   ra  mu   rel  pdmax  pdavg need
+#>  0.1 0.5 0.625 0.2460 0.1683  206
+#>  0.9 0.5 0.375 0.9997 0.3004  202
+#>  0.1 2.0 1.000 0.1980 0.1429   66
+#>  0.9 2.0 0.500 0.5259 0.1700   64
 plot(m)
 ```
 
 ![](police-operations-and-crashes_files/figure-html/erlmap-1.png)
-
-``` r
-
-plot(m)
-```
-
-![](police-operations-and-crashes_files/figure-html/erlmap-plot-1.png)
 
 ### Transient M(t)/M/s(t) queue: the delay a staffing plan achieves
 
@@ -1179,13 +1110,6 @@ plot(e)
 
 ![](police-operations-and-crashes_files/figure-html/erltr-1.png)
 
-``` r
-
-plot(e)
-```
-
-![](police-operations-and-crashes_files/figure-html/erltr-plot-1.png)
-
 ### Deterministic fluid queue: cumulative arrival and departure curves
 
 [`fluidq()`](https://rootcoder007.github.io/crimlab/reference/fluidq.md):
@@ -1212,13 +1136,6 @@ plot(f)
 fluidq(tb = c(0, 5, 15), lam = 5, mu = c(0, 10))
 #> fluidq: 75 arrivals; total delay 125, mean 1.667; longest queue 25 at 5; clears at 10
 ```
-
-``` r
-
-plot(f)
-```
-
-![](police-operations-and-crashes_files/figure-html/fluidq-plot-1.png)
 
 ### Closed Jackson network: a fixed population cycling through stages
 
@@ -1349,13 +1266,6 @@ plot(q)
 ```
 
 ![](police-operations-and-crashes_files/figure-html/qsamp-1.png)
-
-``` r
-
-plot(q)
-```
-
-![](police-operations-and-crashes_files/figure-html/qsamp-plot-1.png)
 
 ## Road safety and crash models
 
@@ -1577,14 +1487,6 @@ slwin(x, 1.2, 2, win = 0.1, meth = "peak", spf = 12, k = 0.2, cv = 0.5)
 #> route represented by window 1.4-1.6: excess = 3.438
 ```
 
-``` r
-
-res <- slwin(x, 1.2, 2, win = 0.1, meth = "peak", spf = 12, k = 0.2, cv = 0.5)
-plot(res)
-```
-
-![](police-operations-and-crashes_files/figure-html/slwin-plot-1.png)
-
 ### Probability that a crash type is over-represented, and its excess
 
 [`pexcs()`](https://rootcoder007.github.io/crimlab/reference/pexcs.md):
@@ -1615,14 +1517,6 @@ pexcs(x, n, lim = 0.6)
 #>     5 all  1 17 0.0588 0.253  1.65  4.9     NA     NA   NA
 #>     7 all  0 11 0.0000 0.253  1.65  4.9     NA     NA   NA
 ```
-
-``` r
-
-res <- pexcs(x, n, lim = 0.6)
-plot(res)
-```
-
-![](police-operations-and-crashes_files/figure-html/pexcs-plot-1.png)
 
 ### Shift of proportions of a target collision type after a treatment
 
@@ -1668,14 +1562,6 @@ cgba(trt, cmp, yrs = c(5, 2, 7, 3))
 #> odds ratio 1.421 (0.7246 to 2.788); safety effectiveness -42.1% (SE 48.8, z -0.862)
 ```
 
-``` r
-
-res <- cgba(trt, cmp, yrs = c(5, 2, 7, 3))
-plot(res)
-```
-
-![](police-operations-and-crashes_files/figure-html/cgba-plot-1.png)
-
 ### Cumulative residual (CURE) plot of a crash-frequency model
 
 [`curepl()`](https://rootcoder007.github.io/crimlab/reference/curepl.md):
@@ -1695,13 +1581,6 @@ plot(r)
 ```
 
 ![](police-operations-and-crashes_files/figure-html/curepl-1.png)
-
-``` r
-
-plot(r)
-```
-
-![](police-operations-and-crashes_files/figure-html/curepl-plot-1.png)
 
 ### Economic appraisal and priority of safety projects
 
@@ -1727,14 +1606,6 @@ safbc(ben = c(20000, 50000), cost = c(1e5, 3e5), i = 0.04, y = 20)
 #> 2    2 679516.3 3e+05 379516.3 2.265054   NA    1    1
 ```
 
-``` r
-
-res <- safbc(ben = c(20000, 50000), cost = c(1e5, 3e5), i = 0.04, y = 20)
-plot(res)
-```
-
-![](police-operations-and-crashes_files/figure-html/safbc-plot-1.png)
-
 ### Time to collision and post-encroachment time (surrogate safety)
 
 [`ttcpet()`](https://rootcoder007.github.io/crimlab/reference/ttcpet.md):
@@ -1754,12 +1625,3 @@ ttcpet(g, vf = c(20, 20, 20, 20, 19, 17, 15, 14), vl = rep(14, 8),
 ttcpet(tout = c(10.2, 33.0), tin = c(11.5, 33.8))
 #> PET of 2 events: 1.3 0.8
 ```
-
-``` r
-
-res <- ttcpet(g, vf = c(20, 20, 20, 20, 19, 17, 15, 14), vl = rep(14, 8),
-              dt = 0.5, thr = 3)
-plot(res)
-```
-
-![](police-operations-and-crashes_files/figure-html/ttcpet-plot-1.png)

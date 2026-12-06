@@ -298,10 +298,9 @@ contours.</p>
 <span><span class="va">D</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">4</span>, <span class="fl">4</span><span class="op">)</span></span>
 <span><span class="va">D</span><span class="op">[</span><span class="fl">4</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">D</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="fl">4</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">3</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/smxsrf.html">smxsrf</a></span><span class="op">(</span><span class="va">X</span>, <span class="va">D</span>, k <span class="op">=</span> <span class="fl">4</span>, eps <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">5</span><span class="op">)</span>, xlim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">2</span>, <span class="fl">8</span><span class="op">)</span>,</span>
-<span>            ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">4</span>, <span class="fl">4</span><span class="op">)</span>, ngrid <span class="op">=</span> <span class="fl">21</span>, root <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">s</span><span class="op">)</span></span></code></pre></div>
-<p><img src="scaling_files/figure-html/smxsrf-plot-1.png" class="r-plt" alt="" width="648" style="display: block; margin: auto;"></p>
+<span>            ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">4</span>, <span class="fl">4</span><span class="op">)</span>, ngrid <span class="op">=</span> <span class="fl">21</span>, root <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">s</span><span class="op">)</span></span></code></pre></div>
+<p><img src="scaling_files/figure-html/smxsrf-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level2">
 <h2 id="the-smoothers-of-the-absolute-value-in-distance-smoothing">The smoothers of the absolute value in distance smoothing<a class="anchor" aria-label="anchor" href="#the-smoothers-of-the-absolute-value-in-distance-smoothing"></a>
@@ -309,7 +308,7 @@ contours.</p>
 <p><code><a href="../reference/smxcrv.html">smxcrv()</a></code>: |t|, Pliner’s smoother g_e(t) and Huber’s
 h_e(t), and h_gamma(t) with gamma = .6922 e: the curves of Groenen,
 Heiser and Meulman (1999), Figure 3 (computed in the core).</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="../reference/smxcrv.html">smxcrv</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="scaling_files/figure-html/smxcrv-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
@@ -328,7 +327,7 @@ per cell: the shape of their Tables 1 and 3 and Figures 6-8. Random
 numbers come from the package’s generator, so the paper’s own random
 data (not published) are not reproduced and the numbers differ; the
 design is theirs.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/smxsim.html">smxsim</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">6</span>, p <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>, nstart <span class="op">=</span> <span class="fl">4</span>, smooth <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span>
 <span><span class="va">s</span><span class="op">$</span><span class="va">cells</span></span>
 <span><span class="co">#&gt;   n ndim p err rep method         mean           sd          min nbest</span></span>
@@ -356,7 +355,7 @@ design is theirs.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">s4</span>, table <span class="op">=</span> <span class="st">"min"</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  p n    e q=1 smooth q=1 smacof q=1 kyst q=2 smooth q=2 smacof q=2 kyst</span></span>
 <span><span class="co">#&gt;  2 6 0.15       0.19      0.237    0.237      0.144      0.144    0.144</span></span></code></pre></div>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">s4</span><span class="op">)</span></span></code></pre></div>
 <p><img src="scaling_files/figure-html/smxsim-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
@@ -375,7 +374,7 @@ dissimilarities: <code>qtab</code>) have this shape; the tunnelling
 method of Groenen and Heiser (1996, the algorithm of
 <code><a href="../reference/smxtnl.html">smxtnl()</a></code>) is a fourth strategy. Computed in the C++
 core.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">D</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/dist.html" class="external-link">dist</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">20</span><span class="op">)</span>, <span class="fl">10</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/smxcmp.html">smxcmp</a></span><span class="op">(</span><span class="va">D</span>, nstart <span class="op">=</span> <span class="fl">5</span>, smooth <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
@@ -393,7 +392,7 @@ core.</p>
 <span>             methods <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"smacof"</span>, <span class="st">"tunnel"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">t1</span><span class="op">$</span><span class="va">min</span></span>
 <span><span class="co">#&gt; [1] 0.5962848 0.0000000</span></span></code></pre></div>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">t1</span><span class="op">)</span></span></code></pre></div>
 <p><img src="scaling_files/figure-html/smxcmp-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
@@ -407,7 +406,7 @@ looks for another configuration with the same stress as the last local
 minimum, so that the local minima found never increase. The tunnelling
 step minimises their tunnelling function by their iterative
 majorization. Computed in the C++ core.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># their Case 1: four objects, all dissimilarities 1/sqrt(6), from the</span></span>
 <span><span class="co"># four points on a line (a saddle point in two dimensions)</span></span>
 <span><span class="va">D</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fl">6</span><span class="op">)</span>, <span class="fl">4</span>, <span class="fl">4</span><span class="op">)</span></span>
@@ -422,7 +421,7 @@ majorization. Computed in the C++ core.</p>
 <span><span class="co">#&gt; [2,]    1    1     1 0.15787219 0.02859548  10  1</span></span>
 <span><span class="co">#&gt; [3,]    2  134     1 0.02859548 0.02859548   1  1</span></span>
 <span><span class="co">#&gt; [4,]    3  241     1 0.02859548 0.02859548   1  1</span></span></code></pre></div>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span></code></pre></div>
 <p><img src="scaling_files/figure-html/smxtnl-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
@@ -435,7 +434,7 @@ configuration, the elements of their Table 1, and, given a supporting
 configuration Y, the majorization of their eqs. 24-25 and the update of
 their eq. 27, exactly as <code><a href="../reference/smxtnl.html">smxtnl()</a></code> uses them. Computed in
 the C++ core.</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">D</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/dist.html" class="external-link">dist</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">12</span><span class="op">)</span>, <span class="fl">6</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">Xs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/smxtnl.html">smxtnl</a></span><span class="op">(</span><span class="va">D</span>, ntun <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">$</span><span class="va">X</span></span>
@@ -455,7 +454,7 @@ tunnelling step of <code><a href="../reference/smxtnl.html">smxtnl()</a></code> 
 start (the generator restarted from <code>seed</code> in every cell),
 and its iterations are counted (<code>tmax</code> when it fails by
 iterations). Computed in the C++ core.</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/expand.grid.html" class="external-link">expand.grid</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">D</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/dist.html" class="external-link">dist</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">3</span><span class="op">)</span></span>
@@ -465,7 +464,7 @@ iterations). Computed in the C++ core.</p>
 <span><span class="co">#&gt;      [,1] [,2]</span></span>
 <span><span class="co">#&gt; [1,]   29   26</span></span>
 <span><span class="co">#&gt; [2,]   37   36</span></span></code></pre></div>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span></code></pre></div>
 <p><img src="scaling_files/figure-html/smxtun-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
@@ -477,7 +476,7 @@ starts and groups the solutions into distinct local minima, as Groenen
 and Heiser (1996, section 6 and Case 4) do: the number of local minima,
 how many starts end in each, and the configuration of each (placed as
 their Figure 5). Computed in the C++ core.</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">4</span><span class="op">)</span></span>
 <span><span class="va">D</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/dist.html" class="external-link">dist</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">16</span><span class="op">)</span>, <span class="fl">8</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">64</span>, sd <span class="op">=</span> <span class="fl">0.3</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">D</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">D</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="va">D</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span></span>
@@ -486,7 +485,7 @@ their Figure 5). Computed in the C++ core.</p>
 <span><span class="co">#&gt; 1 local minima of 20 starts</span></span>
 <span><span class="co">#&gt;        stress starts pct</span></span>
 <span><span class="co">#&gt; 1 0.032618718     20 100</span></span></code></pre></div>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span></code></pre></div>
 <p><img src="scaling_files/figure-html/smxloc-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
@@ -499,7 +498,7 @@ and error level a gauge is generated and SMACOF is run from
 <code>nstart</code> random starts; the table reports the number of
 distinct local minima and, in parentheses, the starts that ended in the
 lowest. Computed in the C++ core.</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/smxlsm.html">smxlsm</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">6</span><span class="op">)</span>, ndim <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, err <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">50</span><span class="op">)</span>, nstart <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span>
 <span><span class="va">s</span></span>
 <span><span class="co">#&gt; Local minima (starts in the lowest), Minkowski p = 2 </span></span>
@@ -516,7 +515,7 @@ lowest. Computed in the C++ core.</p>
 example citations of journal i by journal j) into dissimilarities and
 weights for metric scaling by the gravity model of Groenen and Heiser
 (1996, eqs. 29-30, Case 4). Computed in the C++ core.</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">5</span><span class="op">)</span></span>
 <span><span class="va">N</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Poisson.html" class="external-link">rpois</a></span><span class="op">(</span><span class="fl">36</span>, <span class="fl">8</span><span class="op">)</span>, <span class="fl">6</span><span class="op">)</span></span>
 <span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/smxgrv.html">smxgrv</a></span><span class="op">(</span><span class="va">N</span><span class="op">)</span></span>
@@ -531,10 +530,6 @@ weights for metric scaling by the gravity model of Groenen and Heiser
 <span><span class="co">#&gt; 6 0.069835365      1  10</span></span>
 <span><span class="co">#&gt; 7 0.080362252      2  20</span></span>
 <span><span class="co">#&gt; 8 0.081607254      1  10</span></span></code></pre></div>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/smxloc.html">smxloc</a></span><span class="op">(</span><span class="va">g</span><span class="op">$</span><span class="va">D</span>, w <span class="op">=</span> <span class="va">g</span><span class="op">$</span><span class="va">w</span>, nstart <span class="op">=</span> <span class="fl">10</span>, anchor <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span></code></pre></div>
-<p><img src="scaling_files/figure-html/smxgrv-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level2">
 <h2 id="drawing-geometry-of-a-surface-seen-in-perspective">Drawing geometry of a surface seen in perspective<a class="anchor" aria-label="anchor" href="#drawing-geometry-of-a-surface-seen-in-perspective"></a>
@@ -546,12 +541,12 @@ the surface figures of Groenen, Heiser and Meulman (1999) and Van Deun
 and Groenen (2005) are drawn. Every binding (R, the command line,
 Python) draws these same polygons, segments and labels;
 <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> of the result draws them in R.</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="op">-</span><span class="fl">2</span>, <span class="fl">2</span>, length.out <span class="op">=</span> <span class="fl">21</span><span class="op">)</span></span>
 <span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/srf3d.html">srf3d</a></span><span class="op">(</span><span class="va">g</span>, <span class="va">g</span>, <span class="fu"><a href="https://rdrr.io/r/base/outer.html" class="external-link">outer</a></span><span class="op">(</span><span class="va">g</span>, <span class="va">g</span>, <span class="kw">function</span><span class="op">(</span><span class="va">a</span>, <span class="va">b</span><span class="op">)</span> <span class="va">a</span><span class="op">^</span><span class="fl">2</span> <span class="op">+</span> <span class="va">b</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">fs</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 400</span></span></code></pre></div>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">s</span><span class="op">)</span></span></code></pre></div>
 <p><img src="scaling_files/figure-html/srf3d-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
@@ -566,7 +561,7 @@ minimised. <code>p = 2</code> fits a circle, <code>p = 1</code> a
 diamond, <code>p = Inf</code> a square; with <code>weight = TRUE</code>
 an ellipse, rhombus or rectangle; with <code>rotate = TRUE</code>
 rotated shapes.</p>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">z</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">9</span>, <span class="op">-</span><span class="fl">11</span>, <span class="fl">2</span>, <span class="op">-</span><span class="fl">1</span>, <span class="fl">4</span>, <span class="fl">9</span>, <span class="fl">7</span>, <span class="fl">7</span>, <span class="fl">10</span><span class="op">)</span>,</span>
 <span>           <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="op">-</span><span class="fl">1</span>, <span class="fl">10</span>, <span class="op">-</span><span class="fl">10</span>, <span class="fl">9</span>, <span class="op">-</span><span class="fl">5</span>, <span class="fl">7</span>, <span class="op">-</span><span class="fl">7</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/shpfit.html">shpfit</a></span><span class="op">(</span><span class="va">z</span><span class="op">)</span></span>
@@ -586,7 +581,7 @@ grid of centres (Van Deun and Groenen 2005, Figure 2); with
 <code>x0</code>, also the quadratic majorising function at the
 supporting point <code>x0</code> (their Figure 3). Computed in the core;
 <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> draws the surfaces.</p>
-<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">z</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">9</span>, <span class="op">-</span><span class="fl">11</span>, <span class="fl">2</span>, <span class="op">-</span><span class="fl">1</span>, <span class="fl">4</span>, <span class="fl">9</span>, <span class="fl">7</span>, <span class="fl">7</span>, <span class="fl">10</span><span class="op">)</span>,</span>
 <span>           <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="op">-</span><span class="fl">1</span>, <span class="fl">10</span>, <span class="op">-</span><span class="fl">10</span>, <span class="fl">9</span>, <span class="op">-</span><span class="fl">5</span>, <span class="fl">7</span>, <span class="op">-</span><span class="fl">7</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="../reference/shpsrf.html">shpsrf</a></span><span class="op">(</span><span class="va">z</span>, xlim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">20</span>, <span class="fl">20</span><span class="op">)</span>, ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">20</span>, <span class="fl">20</span><span class="op">)</span>, ngrid <span class="op">=</span> <span class="fl">31</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -603,7 +598,7 @@ Figure 4); from <code>nstart</code> starts uniform on the disc of radius
 <code>rad</code> round the optimum, the smallest final value, the range
 of the final values and the fewest and most iterations (their Table 2,
 without computing times). Computed in the core.</p>
-<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">z</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">9</span>, <span class="op">-</span><span class="fl">11</span>, <span class="fl">2</span>, <span class="op">-</span><span class="fl">1</span>, <span class="fl">4</span>, <span class="fl">9</span>, <span class="fl">7</span>, <span class="fl">7</span>, <span class="fl">10</span><span class="op">)</span>,</span>
 <span>           <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="op">-</span><span class="fl">1</span>, <span class="fl">10</span>, <span class="op">-</span><span class="fl">10</span>, <span class="fl">9</span>, <span class="op">-</span><span class="fl">5</span>, <span class="fl">7</span>, <span class="op">-</span><span class="fl">7</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/shpnr.html">shpnr</a></span><span class="op">(</span><span class="va">z</span>, step <span class="op">=</span> <span class="fl">4</span>, nstart <span class="op">=</span> <span class="fl">50</span><span class="op">)</span></span>
@@ -622,9 +617,9 @@ without computing times). Computed in the core.</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $maxiter</span></span>
 <span><span class="co">#&gt; [1] 4 7</span></span></code></pre></div>
-<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span></code></pre></div>
-<p><img src="scaling_files/figure-html/shpnr-plot-1.png" class="r-plt" alt="" width="648" style="display: block; margin: auto;"></p>
+<p><img src="scaling_files/figure-html/shpnr-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level2">
 <h2 id="simulation-of-circle-fits-to-points-on-an-arc">Simulation of circle fits to points on an arc<a class="anchor" aria-label="anchor" href="#simulation-of-circle-fits-to-points-on-an-arc"></a>
@@ -641,7 +636,7 @@ distances with n random (their Table 3). The paper’s random data are not
 published: the numbers differ, the design is theirs. The paper does not
 say how “radius one plus e” draws the error; a normal radial error with
 standard deviation <code>err</code> is assumed.</p>
-<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/shpsim.html">shpsim</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">6</span><span class="op">)</span>, angle <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">90</span>, <span class="fl">360</span><span class="op">)</span>, nrep <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">table</span><span class="op">)</span></span>
 <span><span class="co">#&gt;      source          SS df          MS            F       effect</span></span>
@@ -654,7 +649,7 @@ standard deviation <code>err</code> is assumed.</p>
 <span><span class="co">#&gt; 7 e x a x n  13.4408599  1  13.4408599 3.061441e+00 1.865250e-02</span></span>
 <span><span class="co">#&gt; 8  Residual 140.4918317 32   4.3903697           NA           NA</span></span>
 <span><span class="co">#&gt; 9     Total 720.5930982 39          NA           NA           NA</span></span></code></pre></div>
-<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">s</span><span class="op">)</span></span></code></pre></div>
 <p><img src="scaling_files/figure-html/shpsim-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
@@ -668,7 +663,7 @@ unfolding model. The result is an ORDERING of the pairs (with ties), not
 a set of distances: it is the input of a nonmetric scaling such as
 <code><a href="../reference/nmdsf.html">nmdsf()</a></code> (<code>nmdsf(f$diss)</code>), which uses only the
 order.</p>
-<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">R</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">70</span>, <span class="fl">70</span>, <span class="fl">10</span>, <span class="fl">30</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">40</span>, <span class="fl">50</span>, <span class="fl">30</span>, <span class="fl">60</span>, <span class="fl">20</span><span class="op">)</span>,</span>
 <span>           <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">60</span>, <span class="fl">60</span>, <span class="fl">60</span>, <span class="fl">20</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/losord.html">losord</a></span><span class="op">(</span><span class="va">R</span><span class="op">)</span></span>
@@ -677,7 +672,7 @@ order.</p>
 <span><span class="co">#&gt; [1,]    0    3    2</span></span>
 <span><span class="co">#&gt; [2,]    3    0    1</span></span>
 <span><span class="co">#&gt; [3,]    2    1    0</span></span></code></pre></div>
-<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">f</span><span class="op">)</span></span></code></pre></div>
 <p><img src="scaling_files/figure-html/losord-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
@@ -691,7 +686,7 @@ pair (a, b): the line through C_a and C_b, and per individual the
 difference |r_ia - r_ib| and the sum r_ia + r_ib; and
 <code><a href="../reference/losord.html">losord()</a></code> of the ratings beside the true distances of all
 pairs. <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> draws both.</p>
-<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">4</span><span class="op">)</span></span>
 <span><span class="va">V</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">400</span>, <span class="op">-</span><span class="fl">2</span>, <span class="fl">2</span><span class="op">)</span>, <span class="fl">200</span><span class="op">)</span></span>
 <span><span class="va">C</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0.5</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">1.2</span><span class="op">)</span><span class="op">)</span></span>
@@ -700,9 +695,6 @@ pairs. <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="exter
 <span><span class="co">#&gt; [1] 2.061553 2.060800 2.061673</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span></span></code></pre></div>
 <p><img src="scaling_files/figure-html/losgeo-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span></span></code></pre></div>
-<p><img src="scaling_files/figure-html/losgeo-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level2">
 <h2 id="monte-carlo-design-of-the-line-of-sight-method">Monte Carlo design of the line-of-sight method<a class="anchor" aria-label="anchor" href="#monte-carlo-design-of-the-line-of-sight-method"></a>
@@ -714,7 +706,7 @@ distributions, scored by three ways of ordering object pairs (line of
 sight, sums of squared differences, Pearson correlations), each followed
 by nonmetric scaling: his Tables 2 and 3, and the densities of his
 Figure 5. Computed in the C++ core.</p>
-<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lossim.html">lossim</a></span><span class="op">(</span>nind <span class="op">=</span> <span class="fl">150</span>, nobj <span class="op">=</span> <span class="fl">8</span><span class="op">)</span></span>
 <span><span class="va">s</span></span>
 <span><span class="co">#&gt;                    los_rho los_det ssd_rho ssd_det cor_rho cor_det dsrho</span></span>
@@ -732,9 +724,6 @@ Figure 5. Computed in the C++ core.</p>
 <span><span class="co">#&gt; LN Stretched + E     0.838   0.704   0.776   0.644   0.788   0.586 0.400</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">s</span><span class="op">)</span></span></code></pre></div>
 <p><img src="scaling_files/figure-html/lossim-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">s</span><span class="op">)</span></span></code></pre></div>
-<p><img src="scaling_files/figure-html/lossim-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level2">
 <h2 id="joint-space-of-individuals-and-objects-from-line-of-sight-ratings">Joint space of individuals and objects from line-of-sight
@@ -748,7 +737,7 @@ of a vote with boundaries parallel to the bisectors placed for the most
 correct predictions (Figures 9-12), and the mean positions of groups
 with the correlation of their mean ratings and distances (Table 4,
 Figure 13). Computed in the C++ core.</p>
-<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">7</span><span class="op">)</span></span>
 <span><span class="va">C</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">cos</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">6</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">6</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="fl">2</span></span>
 <span><span class="va">V</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">200</span><span class="op">)</span>, <span class="fl">100</span><span class="op">)</span></span>
@@ -760,9 +749,6 @@ Figure 13). Computed in the C++ core.</p>
 <span><span class="co">#&gt; [1] 0.57</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">j</span>, which <span class="op">=</span> <span class="st">"joint"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="scaling_files/figure-html/losjnt-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">j</span><span class="op">)</span></span></code></pre></div>
-<p><img src="scaling_files/figure-html/losjnt-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level2">
 <h2 id="nonmetric-multidimensional-scaling">Nonmetric multidimensional scaling<a class="anchor" aria-label="anchor" href="#nonmetric-multidimensional-scaling"></a>
@@ -774,7 +760,7 @@ dissimilarities, and one SMACOF step (<code><a href="../reference/smacf.html">sm
 towards the fitted disparities, until no coordinate moves by
 <code>tol</code>. The stress is Kruskal’s stress-1 of the last step. The
 start is normal from seed 42, as <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> takes it.</p>
-<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">D</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/dist.html" class="external-link">dist</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">40</span><span class="op">)</span>, <span class="fl">10</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/nmdsf.html">nmdsf</a></span><span class="op">(</span><span class="va">D</span>, maxit <span class="op">=</span> <span class="fl">50</span><span class="op">)</span><span class="op">$</span><span class="va">stress</span></span>
@@ -784,7 +770,7 @@ start is normal from seed 42, as <code><a href="https://rdrr.io/r/base/Random.ht
 <h2 id="fit-of-a-scaling-by-its-eigenvalues">Fit of a scaling by its eigenvalues<a class="anchor" aria-label="anchor" href="#fit-of-a-scaling-by-its-eigenvalues"></a>
 </h2>
 <p><code><a href="../reference/mdsfit.html">mdsfit()</a></code>: Fit of a scaling by its eigenvalues</p>
-<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/mdsfit.html">mdsfit</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">2</span>, <span class="fl">1</span>, <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; mdsfit:</span></span>
 <span><span class="co">#&gt;   fit    0.53330 0.26670 0.13330 0.06667</span></span>
@@ -800,7 +786,7 @@ of each individual are decomposed by CANDECOMP (three-way alternating
 least squares) into a common stimulus space and one weight per
 individual and dimension. The loss of the alternating steps never
 increases.</p>
-<div class="sourceCode" id="cb44"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">X</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">20</span><span class="op">)</span>, <span class="fl">10</span><span class="op">)</span></span>
 <span><span class="va">D1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/dist.html" class="external-link">dist</a></span><span class="op">(</span><span class="va">X</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html" class="external-link">%*%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
@@ -814,7 +800,7 @@ increases.</p>
 <h2 id="stress-of-an-unfolding">Stress of an unfolding<a class="anchor" aria-label="anchor" href="#stress-of-an-unfolding"></a>
 </h2>
 <p><code><a href="../reference/unfstr.html">unfstr()</a></code>: Stress of an unfolding</p>
-<div class="sourceCode" id="cb45"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/unfstr.html">unfstr</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">6</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">8</span><span class="op">)</span>, <span class="fl">4</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">12</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; unfstr:</span></span>
@@ -832,7 +818,7 @@ position, so the stress (<code><a href="../reference/unfstr.html">unfstr()</a></
 cells are left out of the stress. Of <code>nstart</code> normal starts
 (seed 42, as <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> takes it) the lowest stress is
 kept.</p>
-<div class="sourceCode" id="cb46"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">D</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">120</span><span class="op">)</span>, <span class="fl">20</span>, <span class="fl">6</span><span class="op">)</span></span>
 <span><span class="va">D</span><span class="op">[</span><span class="fl">3</span>, <span class="fl">2</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span>
@@ -849,7 +835,7 @@ respondent and a stimulus whose dissimilarity is observed and 0
 otherwise (within each set and for missing cells). The stress never
 increases. The start is normal from seed 42, as <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code>
 takes it.</p>
-<div class="sourceCode" id="cb47"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/smunf.html">smunf</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">12</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span>, maxit <span class="op">=</span> <span class="fl">20</span><span class="op">)</span><span class="op">$</span><span class="va">stress</span></span>
 <span><span class="co">#&gt; [1] 0.1938131</span></span></code></pre></div>
@@ -860,7 +846,7 @@ takes it.</p>
 <p><code><a href="../reference/ipsrec.html">ipsrec()</a></code>: In an unfolding the respondents’ coordinates
 are their ideal points (Armstrong et al. 2021, section 4.5): the
 respondent coordinates as a matrix.</p>
-<div class="sourceCode" id="cb48"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">u</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/smunf.html">smunf</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">12</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span>, maxit <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/ipsrec.html">ipsrec</a></span><span class="op">(</span><span class="va">u</span><span class="op">$</span><span class="va">xr</span>, <span class="va">u</span><span class="op">$</span><span class="va">xs</span><span class="op">)</span><span class="op">$</span><span class="va">ideal</span></span>
@@ -876,7 +862,7 @@ respondent coordinates as a matrix.</p>
 reflection) that best carries the centred configuration <code>X</code>
 onto the centred <code>target</code> in least squares, the target’s
 centre added back (Gower and Dijksterhuis 2004).</p>
-<div class="sourceCode" id="cb49"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb44"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">A</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">20</span><span class="op">)</span>, <span class="fl">10</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/procrs.html">procrs</a></span><span class="op">(</span><span class="va">A</span>, <span class="va">A</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html" class="external-link">%*%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="op">-</span><span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">rotation</span></span>
@@ -891,7 +877,7 @@ centre added back (Gower and Dijksterhuis 2004).</p>
 (1985): legislator i gains U = beta exp(-(1/2) sum_k w_k^2 (x_ik -
 z_jk)^2) from the outcome z_j; the probability of a yea is the logistic
 function of the yea utility minus the nay utility.</p>
-<div class="sourceCode" id="cb50"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb45"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/nomutl.html">nomutl</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">8</span><span class="op">)</span>, <span class="fl">4</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">6</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">6</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">prob</span></span>
 <span><span class="co">#&gt;             [,1]       [,2]         [,3]</span></span>
@@ -905,7 +891,7 @@ function of the yea utility minus the nay utility.</p>
 </h2>
 <p><code><a href="../reference/nompr.html">nompr()</a></code>: The probability of a yea of
 <code><a href="../reference/nomutl.html">nomutl()</a></code> for one legislator and one vote.</p>
-<div class="sourceCode" id="cb51"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb46"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/nompr.html">nompr</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">0.3</span>, <span class="op">-</span><span class="fl">0.3</span><span class="op">)</span><span class="op">$</span><span class="va">prob</span></span>
 <span><span class="co">#&gt; [1] 0.7018734</span></span></code></pre></div>
 </div>
@@ -913,7 +899,7 @@ function of the yea utility minus the nay utility.</p>
 <h2 id="nominate-log-likelihood-and-classification">NOMINATE log-likelihood and classification<a class="anchor" aria-label="anchor" href="#nominate-log-likelihood-and-classification"></a>
 </h2>
 <p><code><a href="../reference/nomll.html">nomll()</a></code>: NOMINATE log-likelihood and classification</p>
-<div class="sourceCode" id="cb52"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb47"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">v</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">1</span>, <span class="fl">0.5</span><span class="op">)</span>, <span class="fl">4</span>, <span class="fl">5</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/nomll.html">nomll</a></span><span class="op">(</span><span class="va">v</span>, <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">4</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">5</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">5</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
@@ -935,7 +921,7 @@ plus or minus half the normal) of the sides taken, the cloud shrunk into
 the unit ball, for <code>maxit</code> sweeps. The log-likelihood and the
 share classified correctly use the probit of the Gaussian utility
 difference with beta = 15 and equal dimension weights.</p>
-<div class="sourceCode" id="cb53"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb48"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">v</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="fl">600</span>, <span class="fl">1</span>, <span class="fl">0.5</span><span class="op">)</span>, <span class="fl">20</span>, <span class="fl">30</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/dwnom.html">dwnom</a></span><span class="op">(</span><span class="va">v</span>, maxit <span class="op">=</span> <span class="fl">20</span><span class="op">)</span><span class="op">$</span><span class="va">gmp</span></span>
@@ -951,7 +937,7 @@ the cutpoint), absences kept, and each legislator re-estimated by 20
 gradient steps from the fitted point plus normal noise of standard
 deviation 0.1. Draws come from <code>seed</code>, as
 <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> takes it.</p>
-<div class="sourceCode" id="cb54"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb49"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">v</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="fl">40</span>, <span class="fl">1</span>, <span class="fl">0.5</span><span class="op">)</span>, <span class="fl">5</span>, <span class="fl">8</span><span class="op">)</span></span>
 <span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dwnom.html">dwnom</a></span><span class="op">(</span><span class="va">v</span>, maxit <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
@@ -970,7 +956,7 @@ deviation 0.1. Draws come from <code>seed</code>, as
 probit item response model of Clinton, Jackman and Rivers (2004), P(y_ij
 = 1) = Phi(beta_j’ x_i - alpha_j) (clamped to [10^{-10}, 1 - 10^{-10}]),
 with the share of votes classified correctly.</p>
-<div class="sourceCode" id="cb55"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb50"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">v</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">1</span>, <span class="fl">0.5</span><span class="op">)</span>, <span class="fl">4</span>, <span class="fl">5</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/irtlik.html">irtlik</a></span><span class="op">(</span><span class="va">v</span>, <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">4</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">5</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">5</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">loglik</span></span>
@@ -987,7 +973,7 @@ truncated-normal mean (untruncated when absent); the M-step is the pair
 of ridge regressions; the fixed point is the posterior mode. The default
 start is alpha = beta = 0 and x from 50 steps of orthogonal iteration on
 the cross-product of the column-centred +1/-1 votes.</p>
-<div class="sourceCode" id="cb56"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb51"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">20</span><span class="op">)</span></span>
 <span><span class="va">v</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="fl">600</span>, <span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">pnorm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/outer.html" class="external-link">outer</a></span><span class="op">(</span><span class="va">x</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">30</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, <span class="fl">20</span><span class="op">)</span></span>
@@ -1002,7 +988,7 @@ intervals (R’s default quantile, type 7) of a chain of ideal points,
 each draw first standardised dimension by dimension when
 <code>std</code> is <code>TRUE</code> (location and scale are not
 identified in IRT models; Jackman 2009).</p>
-<div class="sourceCode" id="cb57"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb52"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/irtpst.html">irtpst</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/array.html" class="external-link">array</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="fl">5</span> <span class="op">*</span> <span class="fl">2</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">100</span>, <span class="fl">5</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">mean</span></span>
 <span><span class="co">#&gt;             [,1]         [,2]</span></span>
@@ -1024,7 +1010,7 @@ conditional. Every draw is an inverse normal of a uniform of
 Philox4x32-10 (Salmon et al. 2011), sweep t on stream t of key
 <code>seed</code>, so a chain is the same on every platform. The default
 start is the posterior mode of <code><a href="../reference/irtem.html">irtem()</a></code>.</p>
-<div class="sourceCode" id="cb58"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb53"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">votes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span>,</span>
 <span>               <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="../reference/cjrirt.html">cjrirt</a></span><span class="op">(</span><span class="va">votes</span>, nsamp <span class="op">=</span> <span class="fl">50</span>, burn <span class="op">=</span> <span class="fl">10</span><span class="op">)</span><span class="op">$</span><span class="va">ideal</span>, <span class="fl">3</span><span class="op">)</span></span>
@@ -1049,7 +1035,7 @@ a_i and b_i from truncated normals, the precisions and g_b from
 conjugate gammas, g_a and each z^</em>_j by slice sampling (Neal 2003).
 Draws come from <code>seed</code>, as <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> takes it;
 rows with no placement are dropped.</p>
-<div class="sourceCode" id="cb59"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb54"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># 40 simulated respondents place four stimuli</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">zt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="op">-</span><span class="fl">0.3</span>, <span class="fl">0.4</span>, <span class="fl">1.2</span><span class="op">)</span></span>
@@ -1071,7 +1057,7 @@ translation, rotation and reflection, so every draw is aligned
 (translation and rotation) onto the posterior mean. Zero, negative or
 missing dissimilarities are left out. Draws come from <code>seed</code>,
 as <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> takes it.</p>
-<div class="sourceCode" id="cb60"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb55"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">D</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/dist.html" class="external-link">dist</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">16</span><span class="op">)</span>, <span class="fl">8</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bmdsf.html">bmdsf</a></span><span class="op">(</span><span class="va">D</span>, nsamp <span class="op">=</span> <span class="fl">50</span>, burn <span class="op">=</span> <span class="fl">50</span><span class="op">)</span></span>
@@ -1090,7 +1076,7 @@ the other way round, so each block is slice sampled at once, dimension
 by dimension; draws are aligned on the stimuli. The chain starts from
 the singular value decomposition of the centred matrix. Draws come from
 <code>seed</code>, as <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> takes it.</p>
-<div class="sourceCode" id="cb61"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb56"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">S</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">8</span>, <span class="op">-</span><span class="fl">0.5</span>, <span class="fl">0.5</span><span class="op">)</span>, <span class="fl">4</span><span class="op">)</span></span>
 <span><span class="va">R</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">60</span>, <span class="op">-</span><span class="fl">0.5</span>, <span class="fl">0.5</span><span class="op">)</span>, <span class="fl">30</span><span class="op">)</span></span>
@@ -1116,7 +1102,7 @@ posterior mean, the <code>polarity</code> legislator positive. Roll
 calls whose minority side is below <code>lop</code> and legislators with
 fewer than <code>minvotes</code> votes are dropped first. Draws come
 from <code>seed</code>, as <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> takes it.</p>
-<div class="sourceCode" id="cb62"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb57"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># 20 simulated legislators on a line, 30 roll calls, some votes flipped</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="fl">1</span>, length.out <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span>
@@ -1143,7 +1129,7 @@ the mean-filled responses. Each draw is reflected so the first item
 loads positively (rotated onto the first draw with several dimensions).
 Draws come from <code>seed</code>, as <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> takes
 it.</p>
-<div class="sourceCode" id="cb63"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb58"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">th</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">60</span><span class="op">)</span></span>
 <span><span class="va">Y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/outer.html" class="external-link">outer</a></span><span class="op">(</span><span class="va">th</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">6</span>, <span class="fl">0.8</span>, <span class="fl">1.5</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">360</span><span class="op">)</span>,</span>
@@ -1168,7 +1154,7 @@ reflected whenever the <code>anchor</code> member’s mean ideal point is
 negative. The chain starts from the first principal component of the
 votes. Draws come from <code>seed</code>, as <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code>
 takes it.</p>
-<div class="sourceCode" id="cb64"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb59"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># 12 simulated justices over three terms of 15 cases</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">7</span><span class="op">)</span></span>
 <span><span class="va">period</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, each <span class="op">=</span> <span class="fl">15</span><span class="op">)</span></span>
@@ -1190,7 +1176,7 @@ relative to that respondent’s own ratings of the vignettes, taken in the
 order the researcher assumes (the columns of <code>V</code>, lowest
 first). Ties and order violations among the vignette ratings make C an
 interval [Cs, Ce], as defined by Wand, King and Lau (2011).</p>
-<div class="sourceCode" id="cb65"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb60"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/anchv.html">anchv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, <span class="fl">30</span>, <span class="cn">TRUE</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, <span class="fl">90</span>, <span class="cn">TRUE</span><span class="op">)</span>, <span class="fl">30</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">a</span><span class="op">$</span><span class="va">cs</span>, <span class="va">a</span><span class="op">$</span><span class="va">ce</span><span class="op">)</span></span>
@@ -1212,7 +1198,7 @@ Space weights (<code><a href="../reference/bbscal.html">bbscal()</a></code>, fir
 of its transpose) by resampling respondents with replacement (Efron and
 Tibshirani 1993). Draws come from <code>seed</code>, as
 <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> takes it.</p>
-<div class="sourceCode" id="cb66"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb61"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">Z</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">100</span><span class="op">)</span>, <span class="fl">20</span>, <span class="fl">5</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, each <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/scboot.html">scboot</a></span><span class="op">(</span><span class="va">Z</span>, nboot <span class="op">=</span> <span class="fl">10</span><span class="op">)</span><span class="op">$</span><span class="va">se</span></span>
@@ -1226,7 +1212,7 @@ a legislator’s vote share) into an ideal-point space: the least-squares
 regression of the measure on the coordinates, its slopes scaled to unit
 length give the direction along which the measure rises, with its angle
 and the R^2 (Armstrong et al. 2021, section 2.6).</p>
-<div class="sourceCode" id="cb67"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb62"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/nrmvec.html">nrmvec</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">20</span><span class="op">)</span>, <span class="fl">10</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">10</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">degrees</span></span>
 <span><span class="co">#&gt; [1] 153.4453</span></span></code></pre></div>
@@ -1239,7 +1225,7 @@ n_2 y = c across the horizontal range <code>xlim</code> (or from -10 to
 10 vertically when the line is vertical), its midpoint and the angle of
 its normal: the lines of a Coombs mesh (Poole 2005). The plot itself is
 not drawn here.</p>
-<div class="sourceCode" id="cb68"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb63"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/cutlns.html">cutlns</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">6</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="op">-</span><span class="fl">0.2</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">ends</span></span>
 <span><span class="co">#&gt;      [,1]        [,2] [,3]       [,4]</span></span>
@@ -1258,7 +1244,7 @@ after each sweep, the word parameters adjusted to keep the linear
 predictor) and on the word parameters, from normal starts (seed 42, as
 <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> takes it), until the positions change by a
 relative <code>tol</code>. The sign of the scale is arbitrary.</p>
-<div class="sourceCode" id="cb69"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb64"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/wrdfsh.html">wrdfsh</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Poisson.html" class="external-link">rpois</a></span><span class="op">(</span><span class="fl">600</span>, <span class="fl">5</span><span class="op">)</span>, <span class="fl">20</span><span class="op">)</span>, maxit <span class="op">=</span> <span class="fl">20</span><span class="op">)</span><span class="op">$</span><span class="va">pos</span></span>
 <span><span class="co">#&gt;  [1]  1.15570659  0.25111445  0.01650556 -1.49106129  0.13088144 -1.07365520  1.05617759</span></span>
@@ -1274,7 +1260,7 @@ distances of points in at most n - 2 dimensions (Cailliez 1983; Borg and
 Groenen 2005, section 19.3); or, with <code>type = "ma"</code>, the
 statistical constant of Messick and Abelson (1956) for fallible data in
 <code>ndim</code> dimensions (Borg and Groenen 2005, section 19.4).</p>
-<div class="sourceCode" id="cb70"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb65"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Borg and Groenen (2005), Table 19.1: arcs on a unit circle</span></span>
 <span><span class="va">D</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">pi</span>, <span class="va">pi</span> <span class="op">/</span> <span class="fl">4</span>, <span class="va">pi</span> <span class="op">/</span> <span class="fl">2</span>, <span class="va">pi</span>, <span class="fl">0</span>, <span class="fl">3</span> <span class="op">*</span> <span class="va">pi</span> <span class="op">/</span> <span class="fl">4</span>, <span class="va">pi</span> <span class="op">/</span> <span class="fl">2</span>,</span>
 <span>              <span class="va">pi</span> <span class="op">/</span> <span class="fl">4</span>, <span class="fl">3</span> <span class="op">*</span> <span class="va">pi</span> <span class="op">/</span> <span class="fl">4</span>, <span class="fl">0</span>, <span class="fl">3</span> <span class="op">*</span> <span class="va">pi</span> <span class="op">/</span> <span class="fl">4</span>,</span>
@@ -1299,7 +1285,7 @@ and skew-symmetric parts and decomposes the skew-symmetric part into
 bimensions (Gower 1977); <code>"slide"</code> fits the slide-vector
 model (De Leeuw and Heiser 1982, Zielman and Heiser 1993): distances in
 one configuration plus a common shift.</p>
-<div class="sourceCode" id="cb71"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb66"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Borg and Groenen (2005), eq. 23.4: four Morse codes</span></span>
 <span><span class="va">P</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">92</span>, <span class="fl">5</span>, <span class="fl">4</span>, <span class="fl">8</span>, <span class="fl">4</span>, <span class="fl">84</span>, <span class="fl">38</span>, <span class="fl">62</span>, <span class="fl">6</span>, <span class="fl">37</span>, <span class="fl">87</span>, <span class="fl">17</span>, <span class="fl">13</span>, <span class="fl">31</span>, <span class="fl">17</span>, <span class="fl">88</span><span class="op">)</span>,</span>
 <span>            <span class="fl">4</span><span class="op">)</span></span>
@@ -1320,7 +1306,7 @@ numbers: the rows and columns as points whose distances are chi-square
 distances between profiles, with the inertia of each axis and the
 contributions of each point (Borg and Groenen 2005, section 24.2;
 Greenacre 1984). <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> draws the map.</p>
-<div class="sourceCode" id="cb72"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb67"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Borg and Groenen (2005), Table 24.3: seats by country and faction</span></span>
 <span><span class="va">tbl</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">8</span>, <span class="fl">39</span>, <span class="fl">25</span>, <span class="fl">3</span>, <span class="fl">13</span>, <span class="fl">9</span>, <span class="fl">30</span>, <span class="fl">11</span>, <span class="fl">2</span>, <span class="fl">10</span>, <span class="fl">7</span>, <span class="fl">6</span>, <span class="fl">39</span>, <span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>, <span class="fl">5</span>,</span>
 <span>              dimnames <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"BE"</span>, <span class="st">"DE"</span>, <span class="st">"IT"</span>, <span class="st">"LU"</span>, <span class="st">"NL"</span><span class="op">)</span>,</span>
@@ -1330,9 +1316,6 @@ Greenacre 1984). <code><a href="https://rdrr.io/r/graphics/plot.default.html" cl
 <span><span class="co">#&gt; [1] 0.97529295 0.02470705</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">ca</span><span class="op">)</span></span></code></pre></div>
 <p><img src="scaling_files/figure-html/corran-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb73"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">ca</span><span class="op">)</span></span></code></pre></div>
-<p><img src="scaling_files/figure-html/corran-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level2">
 <h2 id="generalised-procrustes-analysis">Generalised Procrustes analysis<a class="anchor" aria-label="anchor" href="#generalised-procrustes-analysis"></a>
@@ -1342,7 +1325,7 @@ MDS per respondent, per year, per city) to each other by rotations and
 reflections, dilations and translations, so that each is as close as
 possible to the others; the centroid is their common configuration (Borg
 and Groenen 2005, section 21.3).</p>
-<div class="sourceCode" id="cb74"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb68"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">Z</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">20</span><span class="op">)</span>, <span class="fl">10</span><span class="op">)</span></span>
 <span><span class="va">r</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">a</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">cos</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span>, <span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">cos</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span></span>
@@ -1354,9 +1337,6 @@ and Groenen 2005, section 21.3).</p>
 <span><span class="co">#&gt; [1] 2.149806 1.081520 0.720082</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span></span></code></pre></div>
 <p><img src="scaling_files/figure-html/gproc-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb75"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span></span></code></pre></div>
-<p><img src="scaling_files/figure-html/gproc-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level2">
 <h2 id="bootstrap-confidence-regions-for-an-mds-solution">Bootstrap confidence regions for an MDS solution<a class="anchor" aria-label="anchor" href="#bootstrap-confidence-regions-for-an-mds-solution"></a>
@@ -1368,7 +1348,7 @@ from each resample, the MDS is refitted, each replicate is brought onto
 the full-data configuration by a Procrustean similarity transformation,
 and each stimulus gets a confidence ellipsoid from the covariance of its
 replicates. <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> draws the ellipses.</p>
-<div class="sourceCode" id="cb76"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb69"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">V</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">300</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">3</span>, <span class="fl">4</span>, <span class="fl">6</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">60</span><span class="op">)</span><span class="op">)</span>, <span class="fl">60</span><span class="op">)</span></span>
 <span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mdsbt.html">mdsbt</a></span><span class="op">(</span><span class="va">V</span>, nboot <span class="op">=</span> <span class="fl">30</span><span class="op">)</span></span>
@@ -1381,9 +1361,6 @@ replicates. <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="
 <span><span class="co">#&gt; [5,] 0.08622679 0.1640870</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">b</span><span class="op">)</span></span></code></pre></div>
 <p><img src="scaling_files/figure-html/mdsbt-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb77"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">b</span><span class="op">)</span></span></code></pre></div>
-<p><img src="scaling_files/figure-html/mdsbt-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level2">
 <h2 id="unidimensional-scaling">Unidimensional scaling<a class="anchor" aria-label="anchor" href="#unidimensional-scaling"></a>
@@ -1395,7 +1372,7 @@ many local minima. The order is searched by local pairwise interchange
 from the order of the first classical-scaling dimension and from
 <code>nstart</code> random orders; <code>exact = TRUE</code> tries every
 order (at most 10 objects).</p>
-<div class="sourceCode" id="cb78"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb70"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">3</span>, <span class="fl">6</span>, <span class="fl">10</span><span class="op">)</span></span>
 <span><span class="va">D</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/outer.html" class="external-link">outer</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">x</span>, <span class="st">"-"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> <span class="fl">0.1</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fl">5</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/udscl.html">udscl</a></span><span class="op">(</span><span class="va">D</span><span class="op">)</span><span class="op">$</span><span class="va">coords</span></span>
@@ -1413,7 +1390,7 @@ individual’s direction reproduce that individual’s preferences (Borg and
 Groenen 2005, section 16.2). With <code>xs</code> the object
 configuration is given and only the directions are fitted (external
 analysis).</p>
-<div class="sourceCode" id="cb79"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb71"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">P</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">40</span><span class="op">)</span>, <span class="fl">8</span><span class="op">)</span></span>
 <span><span class="va">v</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/vecunf.html">vecunf</a></span><span class="op">(</span><span class="va">P</span>, ctr <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
@@ -1421,11 +1398,11 @@ analysis).</p>
 <span><span class="co">#&gt; [1] 0.6595001</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">v</span><span class="op">)</span></span></code></pre></div>
 <p><img src="scaling_files/figure-html/vecunf-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb80"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb72"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">u</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/vecunf.html">vecunf</a></span><span class="op">(</span><span class="va">P</span>, ctr <span class="op">=</span> <span class="cn">TRUE</span>, unit <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">u</span><span class="op">$</span><span class="va">rss0</span>, <span class="va">u</span><span class="op">$</span><span class="va">rss</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 21.32937 10.84277</span></span></code></pre></div>
-<div class="sourceCode" id="cb81"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb73"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">u</span><span class="op">)</span></span></code></pre></div>
 <p><img src="scaling_files/figure-html/vecunf-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
@@ -1438,7 +1415,7 @@ one weight per variable, and then draws the biplot of the weighted data
 with the decomposition of its inertia into axes, cases and variables
 (Greenacre and Groenen 2016). The weights show how much each variable
 counts in the dissimilarity chosen.</p>
-<div class="sourceCode" id="cb82"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb74"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">P</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/proportions.html" class="external-link">prop.table</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Poisson.html" class="external-link">rpois</a></span><span class="op">(</span><span class="fl">60</span>, <span class="fl">20</span><span class="op">)</span>, <span class="fl">12</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">D</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">acos</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmin</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">P</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html" class="external-link">%*%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">P</span><span class="op">)</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span>  <span class="co"># Bhattacharyya distance</span></span>
@@ -1447,9 +1424,6 @@ counts in the dissimilarity chosen.</p>
 <span><span class="co">#&gt; [1] 1.104009 1.129687 1.193149 1.172844 1.089624</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">b</span><span class="op">)</span></span></code></pre></div>
 <p><img src="scaling_files/figure-html/webip-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb83"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">b</span><span class="op">)</span></span></code></pre></div>
-<p><img src="scaling_files/figure-html/webip-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level2">
 <h2 id="plot-a-comparison-of-minimisation-methods">Plot a comparison of minimisation methods<a class="anchor" aria-label="anchor" href="#plot-a-comparison-of-minimisation-methods"></a>
@@ -1459,7 +1433,7 @@ starts, one box per method (<code>smxcmp</code>), or per Minkowski
 exponent in one panel per method for one dimensionality
 (<code>smxsim</code>; the layout of Groenen, Heiser and Meulman 1999,
 Figures 6-8), from the box statistics the core computed.</p>
-<div class="sourceCode" id="cb84"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb75"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">D</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/dist.html" class="external-link">dist</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">20</span><span class="op">)</span>, <span class="fl">10</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="../reference/smxcmp.html">smxcmp</a></span><span class="op">(</span><span class="va">D</span>, nstart <span class="op">=</span> <span class="fl">5</span>, smooth <span class="op">=</span> <span class="fl">5</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -1478,34 +1452,28 @@ step (t = 1, a zero) and beyond (towards the horizon);
 <code>which = "major"</code>, their Figure 1, the stress on that line
 with two SMACOF majorizing functions, touching at t0 and at the minimum
 t1 of the first.</p>
-<div class="sourceCode" id="cb85"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb76"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">D</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fl">6</span><span class="op">)</span>, <span class="fl">4</span>, <span class="fl">4</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="va">D</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fl">0</span></span>
 <span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/smxtnl.html">smxtnl</a></span><span class="op">(</span><span class="va">D</span>, X <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">3</span>, <span class="op">-</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">3</span><span class="op">)</span>, <span class="fl">0</span><span class="op">)</span> <span class="op">/</span> <span class="fl">6</span>, ntun <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">r</span>, which <span class="op">=</span> <span class="st">"slice"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="scaling_files/figure-html/plot-smxtnl-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb86"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb77"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">r</span>, which <span class="op">=</span> <span class="st">"major"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="scaling_files/figure-html/plot-smxtnl-2.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb87"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span></code></pre></div>
-<p><img src="scaling_files/figure-html/plot-smxtnl-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level2">
 <h2 id="plot-the-tuning-experiment-of-the-tunnelling-step">Plot the tuning experiment of the tunnelling step<a class="anchor" aria-label="anchor" href="#plot-the-tuning-experiment-of-the-tunnelling-step"></a>
 </h2>
 <p><code><a href="../reference/plot.smxtun.html">?plot.smxtun</a></code>: A perspective plot of the iterations
 against 1/lambda and omega, as Groenen and Heiser (1996), Figure 3.</p>
-<div class="sourceCode" id="cb88"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb78"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/expand.grid.html" class="external-link">expand.grid</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">3</span><span class="op">)</span></span>
 <span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/smxtun.html">smxtun</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/dist.html" class="external-link">dist</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">)</span>, X <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">18</span><span class="op">)</span>, <span class="fl">9</span><span class="op">)</span>,</span>
 <span>            lambda <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">4</span><span class="op">)</span>, omega <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>, tmax <span class="op">=</span> <span class="fl">200</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span></code></pre></div>
 <p><img src="scaling_files/figure-html/plot-smxtun-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb89"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span></code></pre></div>
-<p><img src="scaling_files/figure-html/plot-smxtun-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level2">
 <h2 id="plot-the-local-minima-of-random-starts">Plot the local minima of random starts<a class="anchor" aria-label="anchor" href="#plot-the-local-minima-of-random-starts"></a>
@@ -1516,18 +1484,15 @@ stress of the distinct local minima (Groenen and Heiser 1996, Figure 4);
 <code>"minima"</code>, the nine best configurations with their stress
 and percentage of starts (Figure 5); <code>"config"</code>, the best one
 with labels (Figure 6).</p>
-<div class="sourceCode" id="cb90"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb79"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">4</span><span class="op">)</span></span>
 <span><span class="va">D</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/dist.html" class="external-link">dist</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">16</span><span class="op">)</span>, <span class="fl">8</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">64</span>, sd <span class="op">=</span> <span class="fl">0.3</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/smxloc.html">smxloc</a></span><span class="op">(</span><span class="op">(</span><span class="va">D</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="va">D</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span>, nstart <span class="op">=</span> <span class="fl">20</span>, anchor <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">r</span>, which <span class="op">=</span> <span class="st">"hist"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="scaling_files/figure-html/plot-smxloc-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb91"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb80"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">r</span>, which <span class="op">=</span> <span class="st">"minima"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="scaling_files/figure-html/plot-smxloc-2.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb92"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span></code></pre></div>
-<p><img src="scaling_files/figure-html/plot-smxloc-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level2">
 <h2 id="print-a-simulation-of-minimisation-methods-in-the-papers-layout">Print a simulation of minimisation methods in the paper’s
@@ -1535,7 +1500,7 @@ layout<a class="anchor" aria-label="anchor" href="#print-a-simulation-of-minimis
 </h2>
 <p><code><a href="../reference/print.smxsim.html">?print.smxsim</a></code>: Print a simulation of minimisation
 methods in the paper’s layout</p>
-<div class="sourceCode" id="cb93"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb81"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="../reference/smxsim.html">smxsim</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">6</span>, p <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>, nstart <span class="op">=</span> <span class="fl">3</span>, smooth <span class="op">=</span> <span class="fl">3</span><span class="op">)</span>, table <span class="op">=</span> <span class="st">"min"</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  p n e q=1 smooth q=1 smacof q=1 kyst q=2 smooth q=2 smacof q=2 kyst</span></span>
 <span><span class="co">#&gt;  2 6 0      0.011       0.13        0          0          0        0</span></span></code></pre></div>
@@ -1545,7 +1510,7 @@ methods in the paper’s layout</p>
 </h2>
 <p><code><a href="../reference/print.smxlsm.html">?print.smxlsm</a></code>: Print the local-minimum simulation in the
 paper’s layout</p>
-<div class="sourceCode" id="cb94"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb82"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="../reference/smxlsm.html">smxlsm</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">5</span>, ndim <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, err <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">50</span><span class="op">)</span>, nstart <span class="op">=</span> <span class="fl">5</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Local minima (starts in the lowest), Minkowski p = 2 </span></span>
 <span><span class="co">#&gt;  ndim n    0%   50%</span></span>
@@ -1561,7 +1526,7 @@ and <code><a href="../reference/shpsrf.html">shpsrf()</a></code>) with base grap
 contours, ticks and labels the command line’s <code>plotsvg</code>
 draws. <code>type = "contour"</code> draws the contour lines in the
 plane instead.</p>
-<div class="sourceCode" id="cb95"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb83"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="op">-</span><span class="fl">2</span>, <span class="fl">2</span>, length.out <span class="op">=</span> <span class="fl">21</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="../reference/srf3d.html">srf3d</a></span><span class="op">(</span><span class="va">g</span>, <span class="va">g</span>, <span class="fu"><a href="https://rdrr.io/r/base/outer.html" class="external-link">outer</a></span><span class="op">(</span><span class="va">g</span>, <span class="va">g</span>, <span class="kw">function</span><span class="op">(</span><span class="va">a</span>, <span class="va">b</span><span class="op">)</span> <span class="va">a</span><span class="op">^</span><span class="fl">2</span> <span class="op">+</span> <span class="va">b</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="scaling_files/figure-html/plot-srf3d-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
@@ -1579,7 +1544,7 @@ surface with the contours on the floor and the points as stars (their
 Figure 2), and with <code>x0</code> also the quadratic majoriser at
 <code>x0</code> (their Figure 3); both through
 <code><a href="../reference/shpsrf.html">shpsrf()</a></code>.</p>
-<div class="sourceCode" id="cb96"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb84"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">z</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">9</span>, <span class="op">-</span><span class="fl">11</span>, <span class="fl">2</span>, <span class="op">-</span><span class="fl">1</span>, <span class="fl">4</span>, <span class="fl">9</span>, <span class="fl">7</span>, <span class="fl">7</span>, <span class="fl">10</span><span class="op">)</span>,</span>
 <span>           <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="op">-</span><span class="fl">1</span>, <span class="fl">10</span>, <span class="op">-</span><span class="fl">10</span>, <span class="fl">9</span>, <span class="op">-</span><span class="fl">5</span>, <span class="fl">7</span>, <span class="op">-</span><span class="fl">7</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="../reference/shpfit.html">shpfit</a></span><span class="op">(</span><span class="va">z</span><span class="op">)</span>, <span class="va">z</span><span class="op">)</span></span></code></pre></div>
@@ -1594,7 +1559,7 @@ below, the points as stars (Van Deun and Groenen 2005, Figure 4).
 <code>shpsim</code>: per coverage angle, box plots of the distance to
 the true centre by number of points on a log scale, for one error level
 (their Figures 5 and 6).</p>
-<div class="sourceCode" id="cb97"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb85"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">z</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">9</span>, <span class="op">-</span><span class="fl">11</span>, <span class="fl">2</span>, <span class="op">-</span><span class="fl">1</span>, <span class="fl">4</span>, <span class="fl">9</span>, <span class="fl">7</span>, <span class="fl">7</span>, <span class="fl">10</span><span class="op">)</span>,</span>
 <span>           <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="op">-</span><span class="fl">1</span>, <span class="fl">10</span>, <span class="op">-</span><span class="fl">10</span>, <span class="fl">9</span>, <span class="op">-</span><span class="fl">5</span>, <span class="fl">7</span>, <span class="op">-</span><span class="fl">7</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="../reference/shpnr.html">shpnr</a></span><span class="op">(</span><span class="va">z</span>, step <span class="op">=</span> <span class="fl">4</span>, nstart <span class="op">=</span> <span class="fl">50</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -1608,7 +1573,7 @@ each row of Bhat examined, the row used marked. Right: the ranks of the
 pairs by the cumulative sums against those by the cumulative differences
 at that row, whose Spearman correlation is <code>rho</code> (Rabinowitz
 1976, “Goodness of fit”). The paper has no figure of these.</p>
-<div class="sourceCode" id="cb98"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb86"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">R</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">70</span>, <span class="fl">70</span>, <span class="fl">10</span>, <span class="fl">30</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">40</span>, <span class="fl">50</span>, <span class="fl">30</span>, <span class="fl">60</span>, <span class="fl">20</span><span class="op">)</span>,</span>
 <span>           <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">60</span>, <span class="fl">60</span>, <span class="fl">60</span>, <span class="fl">20</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="../reference/losord.html">losord</a></span><span class="op">(</span><span class="va">R</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -1626,13 +1591,13 @@ smallest sum: the drawing of Rabinowitz (1976), Figures 1-3, on data
 <code><a href="../reference/losord.html">losord()</a></code>’s order of the pairs against their true distances.
 Every position comes from the core result (<code>lx</code>,
 <code>ly</code>, <code>lv</code>, <code>box</code>).</p>
-<div class="sourceCode" id="cb99"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb87"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">4</span><span class="op">)</span></span>
 <span><span class="va">V</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">400</span>, <span class="op">-</span><span class="fl">2</span>, <span class="fl">2</span><span class="op">)</span>, <span class="fl">200</span><span class="op">)</span></span>
 <span><span class="va">C</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0.5</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">1.2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="../reference/losgeo.html">losgeo</a></span><span class="op">(</span><span class="va">V</span>, <span class="va">C</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="scaling_files/figure-html/plot-losgeo-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb100"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb88"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Rabinowitz's Figure 1: X, Y on the line through A and B</span></span>
 <span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/losgeo.html">losgeo</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">3</span>, <span class="fl">3</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">2.3</span>, <span class="fl">2.6</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.2</span>, <span class="fl">0.6</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>            <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">2</span>, <span class="fl">2</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="op">-</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
@@ -1645,7 +1610,7 @@ Every position comes from the core result (<code>lx</code>,
 <p><code><a href="../reference/plot.lossim.html">?plot.lossim</a></code>: Rabinowitz (1976), Figure 5: one panel per
 distribution, the ellipses holding probability 1/2 of the objects
 (solid) and the individuals (dashed), from the core result.</p>
-<div class="sourceCode" id="cb101"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb89"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="../reference/lossim.html">lossim</a></span><span class="op">(</span>nind <span class="op">=</span> <span class="fl">50</span>, nobj <span class="op">=</span> <span class="fl">6</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="scaling_files/figure-html/plot-lossim-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
@@ -1659,7 +1624,7 @@ objects with the boundaries of the vote’s regions (Figures 8 and 12;
 <code>"groups"</code>: the mean positions of the groups (Figure 13),
 labelled by <code>glab</code>. Every position comes from the core
 result.</p>
-<div class="sourceCode" id="cb102"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb90"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">7</span><span class="op">)</span></span>
 <span><span class="va">C</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">cos</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">6</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">6</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="fl">2</span></span>
 <span><span class="va">V</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">200</span><span class="op">)</span>, <span class="fl">100</span><span class="op">)</span></span>
@@ -1668,9 +1633,6 @@ result.</p>
 <span><span class="va">j</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/losjnt.html">losjnt</a></span><span class="op">(</span><span class="va">R</span>, vote <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="va">D</span><span class="op">[</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span>, <span class="fl">1</span>, <span class="va">which.min</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">j</span>, which <span class="op">=</span> <span class="st">"config"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="scaling_files/figure-html/plot-losjnt-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb103"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">j</span><span class="op">)</span></span></code></pre></div>
-<p><img src="scaling_files/figure-html/plot-losjnt-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

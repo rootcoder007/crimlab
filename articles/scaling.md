@@ -219,14 +219,10 @@ D <- matrix(0, 4, 4)
 D[4, 1:3] <- D[1:3, 4] <- c(5, 3, 2)
 s <- smxsrf(X, D, k = 4, eps = c(2, 5), xlim = c(-2, 8),
             ylim = c(-4, 4), ngrid = 21, root = TRUE)
-```
-
-``` r
-
 plot(s)
 ```
 
-![](scaling_files/figure-html/smxsrf-plot-1.png)
+![](scaling_files/figure-html/smxsrf-1.png)
 
 ## The smoothers of the absolute value in distance smoothing
 
@@ -500,14 +496,6 @@ smxloc(g$D, w = g$w, nstart = 10, anchor = 1:3)
 #> 8 0.081607254      1  10
 ```
 
-``` r
-
-res <- smxloc(g$D, w = g$w, nstart = 10, anchor = 1:3)
-plot(res)
-```
-
-![](scaling_files/figure-html/smxgrv-plot-1.png)
-
 ## Drawing geometry of a surface seen in perspective
 
 [`srf3d()`](https://rootcoder007.github.io/crimlab/reference/srf3d.md):
@@ -715,13 +703,6 @@ plot(g)
 
 ![](scaling_files/figure-html/losgeo-1.png)
 
-``` r
-
-plot(g)
-```
-
-![](scaling_files/figure-html/losgeo-plot-1.png)
-
 ## Monte Carlo design of the line-of-sight method
 
 [`lossim()`](https://rootcoder007.github.io/crimlab/reference/lossim.md):
@@ -754,13 +735,6 @@ plot(s)
 
 ![](scaling_files/figure-html/lossim-1.png)
 
-``` r
-
-plot(s)
-```
-
-![](scaling_files/figure-html/lossim-plot-1.png)
-
 ## Joint space of individuals and objects from line-of-sight ratings
 
 [`losjnt()`](https://rootcoder007.github.io/crimlab/reference/losjnt.md):
@@ -788,13 +762,6 @@ plot(j, which = "joint")
 ```
 
 ![](scaling_files/figure-html/losjnt-1.png)
-
-``` r
-
-plot(j)
-```
-
-![](scaling_files/figure-html/losjnt-plot-1.png)
 
 ## Nonmetric multidimensional scaling
 
@@ -1458,13 +1425,6 @@ plot(ca)
 
 ![](scaling_files/figure-html/corran-1.png)
 
-``` r
-
-plot(ca)
-```
-
-![](scaling_files/figure-html/corran-plot-1.png)
-
 ## Generalised Procrustes analysis
 
 [`gproc()`](https://rootcoder007.github.io/crimlab/reference/gproc.md):
@@ -1489,13 +1449,6 @@ plot(g)
 ```
 
 ![](scaling_files/figure-html/gproc-1.png)
-
-``` r
-
-plot(g)
-```
-
-![](scaling_files/figure-html/gproc-plot-1.png)
 
 ## Bootstrap confidence regions for an MDS solution
 
@@ -1525,13 +1478,6 @@ plot(b)
 ```
 
 ![](scaling_files/figure-html/mdsbt-1.png)
-
-``` r
-
-plot(b)
-```
-
-![](scaling_files/figure-html/mdsbt-plot-1.png)
 
 ## Unidimensional scaling
 
@@ -1612,13 +1558,6 @@ plot(b)
 
 ![](scaling_files/figure-html/webip-1.png)
 
-``` r
-
-plot(b)
-```
-
-![](scaling_files/figure-html/webip-plot-1.png)
-
 ## Plot a comparison of minimisation methods
 
 [`?plot.smxcmp`](https://rootcoder007.github.io/crimlab/reference/plot.smxcmp.md):
@@ -1666,13 +1605,6 @@ plot(r, which = "major")
 
 ![](scaling_files/figure-html/plot-smxtnl-2.png)
 
-``` r
-
-plot(r)
-```
-
-![](scaling_files/figure-html/plot-smxtnl-plot-1.png)
-
 ## Plot the tuning experiment of the tunnelling step
 
 [`?plot.smxtun`](https://rootcoder007.github.io/crimlab/reference/plot.smxtun.md):
@@ -1689,13 +1621,6 @@ plot(r)
 ```
 
 ![](scaling_files/figure-html/plot-smxtun-1.png)
-
-``` r
-
-plot(r)
-```
-
-![](scaling_files/figure-html/plot-smxtun-plot-1.png)
 
 ## Plot the local minima of random starts
 
@@ -1723,13 +1648,6 @@ plot(r, which = "minima")
 ```
 
 ![](scaling_files/figure-html/plot-smxloc-2.png)
-
-``` r
-
-plot(r)
-```
-
-![](scaling_files/figure-html/plot-smxloc-plot-1.png)
 
 ## Print a simulation of minimisation methods in the paper’s layout
 
@@ -1904,10 +1822,3 @@ plot(j, which = "config")
 ```
 
 ![](scaling_files/figure-html/plot-losjnt-1.png)
-
-``` r
-
-plot(j)
-```
-
-![](scaling_files/figure-html/plot-losjnt-plot-1.png)

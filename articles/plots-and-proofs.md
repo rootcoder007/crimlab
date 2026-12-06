@@ -10,6 +10,23 @@ arguments and the value in full.
 
 ## Plots
 
+### A map as one self-contained HTML file
+
+[`svgmap()`](https://rootcoder007.github.io/crimlab/reference/svgmap.md):
+Renders the specification from
+[`lfspec()`](https://rootcoder007.github.io/crimlab/reference/lfspec.md)
+as inline SVG with inline script. The file opens offline, fits the
+points to the window, pans by dragging, zooms on the wheel or with the
+buttons, and shows each point’s coordinates on hover.
+
+``` r
+
+s <- lfspec(spobj(data.frame(lon = c(-0.13, -0.12),
+  lat = c(51.50, 51.51))))
+substr(svgmap(s), 1, 15)
+#> [1] "<!DOCTYPE html>"
+```
+
 ### Plot methods for the package’s results
 
 [`?plot.indgap`](https://rootcoder007.github.io/crimlab/reference/plotm.md):
@@ -376,13 +393,6 @@ plot(nmdsf(D, maxit = 50), "shepard", D = D)
 
 ![](plots-and-proofs_files/figure-html/plotmds-5.png)
 
-``` r
-
-plot(f)
-```
-
-![](plots-and-proofs_files/figure-html/plotmds-plot-1.png)
-
 ### Plots of cyclic staffing: the figures of Green, Kolesar and Soares
 
 [`?erlcycp`](https://rootcoder007.github.io/crimlab/reference/erlcycp.md):
@@ -415,13 +425,6 @@ plot(e)
 
 par(op)
 ```
-
-``` r
-
-plot(e)
-```
-
-![](plots-and-proofs_files/figure-html/erlcycp-plot-1.png)
 
 ### Plots of the police operations and traffic results
 
@@ -559,13 +562,14 @@ computation.
 
 r <- hwpwr(0.5)
 r[, c("kind", "name", "scope", "watts", "joules", "how")]
-#>    kind        name  scope watts joules     how
-#> 1   cpu         CPU device    NA     NA unknown
-#> 2 total all devices device    NA     NA     sum
+#>    kind           name  scope watts joules     how
+#> 1   cpu            CPU device    NA     NA unknown
+#> 2   gpu card1 (1414:6) device    NA     NA unknown
+#> 3 total    all devices device    NA     NA     sum
 a <- hwpwr(0)
 x <- sum(sqrt(seq_len(1e6)))
 b <- hwpwr(since = a)
 b[b$kind == "total", c("joules", "why")]
-#>   joules              why
-#> 2     NA not counted: CPU
+#>   joules                              why
+#> 3     NA not counted: CPU; card1 (1414:6)
 ```

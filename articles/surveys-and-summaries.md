@@ -34,14 +34,6 @@ svymx(d$victim, d$w, d$region, d$block, stat = "prop", by = d$region)$cmp
 #> 1 south 0.2234697 0.04419731 5.056184 0.0004947409
 ```
 
-``` r
-
-res <- svymx(d$victim, d$w, d$region, d$block, stat = "prop")
-plot(res)
-```
-
-![](surveys-and-summaries_files/figure-html/svymx-plot-1.png)
-
 ### Confidence interval of a survey proportion
 
 [`svypci()`](https://rootcoder007.github.io/crimlab/reference/svypci.md):
@@ -177,14 +169,6 @@ try(strsmp(fr$dist, 2000))
 #> Error : strsmp: `n` must be at most 900, the units of the frame.
 ```
 
-``` r
-
-res <- svymx(fr$victim[d$row], d$w, d$stratum, fpc = d$fpc, stat = "prop")
-plot(res)
-```
-
-![](surveys-and-summaries_files/figure-html/strsmp-plot-1.png)
-
 ### Cluster and two-stage sample, with its design effect
 
 [`clssmp()`](https://rootcoder007.github.io/crimlab/reference/clssmp.md):
@@ -226,14 +210,6 @@ svymx(fr$victim[d$row], d$w, psu = d$psu, fpc = d$fpc, stat = "prop")
 try(clssmp(fr$block, 8, m = 5, frac = 0.5))
 #> Error : clssmp: give `m` or `frac`, not both.
 ```
-
-``` r
-
-res <- svymx(fr$victim[d$row], d$w, psu = d$psu, fpc = d$fpc, stat = "prop")
-plot(res)
-```
-
-![](surveys-and-summaries_files/figure-html/clssmp-plot-1.png)
 
 ### Join the household, person and incident files of the NCVS
 
@@ -899,13 +875,6 @@ plot(r)
 par(op)
 ```
 
-``` r
-
-plot(r)
-```
-
-![](surveys-and-summaries_files/figure-html/svyrat-plot-1.png)
-
 ### Print and plot a ratio or regression estimate
 
 [`?svyratmth`](https://rootcoder007.github.io/crimlab/reference/svyratmth.md):
@@ -938,13 +907,6 @@ plot(r)
 ```
 
 ![](surveys-and-summaries_files/figure-html/svyratmth-1.png)
-
-``` r
-
-plot(r)
-```
-
-![](surveys-and-summaries_files/figure-html/svyratmth-plot-1.png)
 
 ## Summary statistics
 

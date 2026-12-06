@@ -152,14 +152,6 @@ smdbal(x, d, w = w)$tab
 #> 2 0.6845163
 ```
 
-``` r
-
-res <- smdbal(x, d)
-plot(res)
-```
-
-![](causal-estimates_files/figure-html/smdbal-plot-1.png)
-
 ### E-values: how strong an unmeasured confounder must be
 
 [`evlx()`](https://rootcoder007.github.io/crimlab/reference/evlx.md):
@@ -643,13 +635,6 @@ plot(r)
 
 ![](causal-estimates_files/figure-html/cstcrv-1.png)
 
-``` r
-
-plot(r)
-```
-
-![](causal-estimates_files/figure-html/cstcrv-plot-1.png)
-
 ### Rank-weighted average treatment effects: TOC, AUTOC and Qini
 
 [`ratetc()`](https://rootcoder007.github.io/crimlab/reference/ratetc.md):
@@ -680,13 +665,6 @@ plot(r)
 ```
 
 ![](causal-estimates_files/figure-html/ratetc-1.png)
-
-``` r
-
-plot(r)
-```
-
-![](causal-estimates_files/figure-html/ratetc-plot-1.png)
 
 ### Average treatment effects by ranked predicted effect
 
@@ -729,13 +707,6 @@ plot(r)
 ```
 
 ![](causal-estimates_files/figure-html/cateq-1.png)
-
-``` r
-
-plot(r)
-```
-
-![](causal-estimates_files/figure-html/cateq-plot-1.png)
 
 ### Calibration test of predicted treatment effects
 
@@ -1030,13 +1001,6 @@ rdloc(d, "y2", "r", trt = "t")$coef
 #> 2 conventional 0.7069529 0.04956088 14.264332 3.650694e-46 0.6098153 0.8040904
 ```
 
-``` r
-
-plot(f)
-```
-
-![](causal-estimates_files/figure-html/rdloc-plot-1.png)
-
 ### The density test of McCrary at a cutoff
 
 [`rddens()`](https://rootcoder007.github.io/crimlab/reference/rddens.md):
@@ -1064,9 +1028,25 @@ plot(r)
 
 ![](causal-estimates_files/figure-html/rddens-1.png)
 
+## Mixed models
+
+### Linear mixed model with a random intercept
+
+[`hlmfit()`](https://rootcoder007.github.io/crimlab/reference/hlmfit.md):
+Fits `y ~ x + (1 | group)` by restricted maximum likelihood, or by
+maximum likelihood with `REML = FALSE`. One grouping factor and a random
+intercept; random slopes are not implemented.
+
 ``` r
 
-plot(r)
+set.seed(1)
+d <- data.frame(g = rep(1:10, each = 5), x = rnorm(50))
+d$y <- 1 + 2 * d$x + rep(rnorm(10), each = 5) + rnorm(50, sd = 0.5)
+hlmfit(y ~ x + (1 | g), d)
+#> Linear mixed model with a random intercept (REML) 
+#> groups 10, n 50, logLik -47.880
+#> sd(group) 1.0374, residual 0.4441
+#>             estimate       se
+#> (Intercept) 1.227495 0.334113
+#> x           1.950500 0.078432
 ```
-
-![](causal-estimates_files/figure-html/rddens-plot-1.png)

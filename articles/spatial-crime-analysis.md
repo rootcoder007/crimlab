@@ -337,16 +337,6 @@ crossk(p, marks = m, i = "burglary", j = "robbery",
 #> segregation T 47.42, p 0.05 (19 relabellings)
 ```
 
-``` r
-
-res <- crossk(p, marks = m, i = "burglary", j = "robbery",
-              win = c(0, 1, 0, 1), r = c(0.05, 0.1, 0.2), sigma = 0.1,
-              nsim = 19, seed = 1)
-plot(res)
-```
-
-![](spatial-crime-analysis_files/figure-html/crossk-plot-1.png)
-
 ## Quadrat count test
 
 [`qdrtst()`](https://rootcoder007.github.io/crimlab/reference/qdrtst.md):
@@ -409,14 +399,6 @@ dissix(x, w = spwt(nb = list(2, c(1, 3), c(2, 4), c(3, 5), 4),
 #> b 0.3134779 0.0000000
 ```
 
-``` r
-
-res <- dissix(x)
-plot(res)
-```
-
-![](spatial-crime-analysis_files/figure-html/dissix-plot-1.png)
-
 ## Points in polygons, and the population the units cover
 
 [`pinpl()`](https://rootcoder007.github.io/crimlab/reference/pinpl.md):
@@ -475,17 +457,6 @@ arwt(c(a = 120, b = 40, c = 60, d = 100),
 #>   gini   top1 
 #> 0.2708 0.5000
 ```
-
-``` r
-
-res <-
-  arwt(c(a = 120, b = 40, c = 60, d = 100),
-       from = c("a", "b", "c", "d", "d"), to = c("N1", "N1", "N2", "N2", "N3"),
-       area = c(1, 1, 1, 7, 3), top = 1)
-plot(res)
-```
-
-![](spatial-crime-analysis_files/figure-html/arwt-plot-1.png)
 
 ## Crosswalk between boundary versions
 
@@ -941,13 +912,6 @@ plot(s)
 
 ![](spatial-crime-analysis_files/figure-html/tpsurf-1.png)
 
-``` r
-
-plot(s)
-```
-
-![](spatial-crime-analysis_files/figure-html/tpsurf-plot-1.png)
-
 ## Location quotient
 
 [`locqt()`](https://rootcoder007.github.io/crimlab/reference/locqt.md):
@@ -995,13 +959,6 @@ plot(q)
 
 par(op)
 ```
-
-``` r
-
-plot(q)
-```
-
-![](spatial-crime-analysis_files/figure-html/locqt-plot-1.png)
 
 ## Snap points to street segments and count them per segment
 
@@ -1085,13 +1042,6 @@ plot(g)
 
 ![](spatial-crime-analysis_files/figure-html/grvty-1.png)
 
-``` r
-
-plot(g)
-```
-
-![](spatial-crime-analysis_files/figure-html/grvty-plot-1.png)
-
 ## Dual kernel density: ratio, log ratio, difference or sum of two surfaces
 
 [`kdsurf2()`](https://rootcoder007.github.io/crimlab/reference/kdsurf2.md):
@@ -1114,13 +1064,6 @@ plot(r)
 ```
 
 ![](spatial-crime-analysis_files/figure-html/kdsurf2-1.png)
-
-``` r
-
-plot(r)
-```
-
-![](spatial-crime-analysis_files/figure-html/kdsurf2-plot-1.png)
 
 ## Linear nearest-neighbour index along a street network
 
@@ -1147,13 +1090,6 @@ plot(r)
 
 ![](spatial-crime-analysis_files/figure-html/lnnidx-1.png)
 
-``` r
-
-plot(r)
-```
-
-![](spatial-crime-analysis_files/figure-html/lnnidx-plot-1.png)
-
 ## Multiscale geographically weighted regression
 
 [`mgwreg()`](https://rootcoder007.github.io/crimlab/reference/mgwreg.md):
@@ -1178,13 +1114,6 @@ plot(m)
 ```
 
 ![](spatial-crime-analysis_files/figure-html/mgwreg-1.png)
-
-``` r
-
-plot(m)
-```
-
-![](spatial-crime-analysis_files/figure-html/mgwreg-plot-1.png)
 
 ## Moran, Geary and Getis-Ord correlograms by distance band
 
@@ -1212,10 +1141,3 @@ plot(r)
 ```
 
 ![](spatial-crime-analysis_files/figure-html/spcorr-1.png)
-
-``` r
-
-plot(r)
-```
-
-![](spatial-crime-analysis_files/figure-html/spcorr-plot-1.png)

@@ -211,14 +211,6 @@ gmixlr(peaks, freq, ref, hp = c("V", "S"), nc = 2, hd = "V")
 #>   hd  U1 0.2712476
 ```
 
-``` r
-
-res <- gmixlr(peaks, freq, ref, hp = c("V", "S"), nc = 2, hd = "V")
-plot(res)
-```
-
-![](forensics_files/figure-html/gmixlr-plot-1.png)
-
 ### Kinship index
 
 [`kinidx()`](https://rootcoder007.github.io/crimlab/reference/kinidx.md):
@@ -321,14 +313,6 @@ pedlr(trio, geno, freq, alt, mut = "equal", rate = 0.002)
 #>    vWA -5.444349 -3.141802 0.004982566
 #> log10 LR -2.002386; LR 0.009945212
 ```
-
-``` r
-
-res <- pedlr(trio, geno, freq, alt, mut = "equal", rate = 0.002)
-plot(res)
-```
-
-![](forensics_files/figure-html/pedlr-plot-1.png)
 
 ### Database search
 
@@ -536,14 +520,6 @@ cmpsc(a, b)
 cmpsc(a, cumsum(rnorm(570, sd = 0.5)))$score
 #> [1] 2
 ```
-
-``` r
-
-res <- cmpsc(a, b)
-plot(res)
-```
-
-![](forensics_files/figure-html/cmpsc-plot-1.png)
 
 ### Likelihood ratio of a reported match with a laboratory error rate
 
@@ -981,14 +957,6 @@ lrdec(lr = 1e5, prior = 1e-3, rl = 100)$tab
 #> post 1e+05 0.001 0.9901088 0.9901088 0.999 0.9900989 inc 99900 TRUE
 ```
 
-``` r
-
-res <- lrdec(lr = c(10, 1e4, 1e7), prior = 1e-3)
-plot(res)
-```
-
-![](forensics_files/figure-html/lrdec-plot-1.png)
-
 ### Bullet signatures: cross-correlation, distance and the sequence average maximum
 
 [`blfeat()`](https://rootcoder007.github.io/crimlab/reference/blfeat.md):
@@ -1078,15 +1046,6 @@ glsmch(k, c(30400, 2321, 240), log = TRUE,
 #> 2   0.1 0.616 0.021750586
 #> 3   0.2 0.006 0.003453694
 ```
-
-``` r
-
-res <- glsmch(k, c(30400, 2321, 240), log = TRUE,
-              sim = list(v = v, delta = c(0, 0.1, 0.2), nsim = 500, seed = 1))
-plot(res)
-```
-
-![](forensics_files/figure-html/glsmch-plot-1.png)
 
 ### GMM-UBM score for forensic voice comparison
 
@@ -1345,14 +1304,6 @@ bnet(list(cab = cab, witness = wit), ev = c(witness = "blue"))
 #> [1] 0.39
 ```
 
-``` r
-
-res <- bnet(list(cab = cab, witness = wit), ev = c(witness = "blue"))
-plot(res)
-```
-
-![](forensics_files/figure-html/bnet-plot-1.png)
-
 ### Bayes factor by approximate Bayesian computation
 
 [`abcbf()`](https://rootcoder007.github.io/crimlab/reference/abcbf.md):
@@ -1474,13 +1425,6 @@ plot(r)
 par(op)
 ```
 
-``` r
-
-plot(r)
-```
-
-![](forensics_files/figure-html/cmcnt-plot-1.png)
-
 ### Detection error trade-off (DET) curve and equal error rate
 
 [`detcrv()`](https://rootcoder007.github.io/crimlab/reference/detcrv.md):
@@ -1526,13 +1470,6 @@ plot(r, type = "pr")
 par(op)
 ```
 
-``` r
-
-plot(r)
-```
-
-![](forensics_files/figure-html/detcrv-plot-1.png)
-
 ### Rotation- and scale-invariant registration (Fourier-Mellin)
 
 [`fmreg()`](https://rootcoder007.github.io/crimlab/reference/fmreg.md):
@@ -1567,13 +1504,6 @@ plot(g)
 ```
 
 ![](forensics_files/figure-html/fmreg-1.png)
-
-``` r
-
-plot(g)
-```
-
-![](forensics_files/figure-html/fmreg-plot-1.png)
 
 ### FRStat: the ratio of the two error rates at an observed score
 
@@ -1630,13 +1560,6 @@ plot(p)
 
 ![](forensics_files/figure-html/phcorr-1.png)
 
-``` r
-
-plot(p)
-```
-
-![](forensics_files/figure-html/phcorr-plot-1.png)
-
 ### Inverse-variance meta-analysis and weighted analysis of variance
 
 [`pmeta()`](https://rootcoder007.github.io/crimlab/reference/pmeta.md):
@@ -1682,13 +1605,6 @@ plot(r)
 par(op)
 ```
 
-``` r
-
-plot(r)
-```
-
-![](forensics_files/figure-html/pmeta-plot-1.png)
-
 ### Power and sample size of a two-sample comparison of means
 
 [`pwr2s()`](https://rootcoder007.github.io/crimlab/reference/pwr2s.md):
@@ -1723,14 +1639,6 @@ plot(pwr2s(sdd, s, 10, 5, alpha = c(0.05, 0.01)))
 
 par(op)
 ```
-
-``` r
-
-res <- pwr2s(sdd, s, 10, 5, alpha = c(0.05, 0.01, 0.001))
-plot(res)
-```
-
-![](forensics_files/figure-html/pwr2s-plot-1.png)
 
 ### Runs test of randomness: above and below, or up and down
 

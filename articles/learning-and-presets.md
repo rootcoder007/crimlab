@@ -391,9 +391,9 @@ Fits a feed-forward neural network with one hidden layer of logistic
 units (Ripley 1996), for a numeric outcome (linear output, squared
 error) or two classes (logistic output, entropy), with weight decay and
 case weights, by the BFGS method of R’s
-[`optim()`](https://rdrr.io/r/stats/optim.html). Berk (2019, sec. 5.7)
-finds no advantage of such networks over forests for risk forecasts;
-they are here for comparison.
+[`optim()`](https://rdrr.io/r/stats/optim.html), optionally finished by
+Newton steps. Berk (2019, sec. 5.7) finds no advantage of such networks
+over forests for risk forecasts; they are here for comparison.
 [`predict()`](https://rdrr.io/r/stats/predict.html) forecasts new rows.
 
 ``` r
@@ -528,13 +528,6 @@ plot(f)
 
 ![](learning-and-presets_files/figure-html/adlas-1.png)
 
-``` r
-
-plot(f)
-```
-
-![](learning-and-presets_files/figure-html/adlas-plot-1.png)
-
 ### Conformal prediction intervals and sets for risk forecasts
 
 [`cnfprd()`](https://rootcoder007.github.io/crimlab/reference/cnfprd.md):
@@ -637,13 +630,6 @@ plot(f)
 
 ![](learning-and-presets_files/figure-html/gamfit-1.png)
 
-``` r
-
-plot(f)
-```
-
-![](learning-and-presets_files/figure-html/gamfit-plot-1.png)
-
 ### Genetic algorithm: a general maximiser and predictor selection
 
 [`gaopt()`](https://rootcoder007.github.io/crimlab/reference/gaopt.md),
@@ -720,13 +706,6 @@ plot(s)
 ```
 
 ![](learning-and-presets_files/figure-html/knnsm-1.png)
-
-``` r
-
-plot(s)
-```
-
-![](learning-and-presets_files/figure-html/knnsm-plot-1.png)
 
 ### Kernelised regression with radial and ANOVA kernels
 
@@ -905,7 +884,7 @@ r
 #> -0.04512  0.40631 
 #>         rows   when  brier logloss       cint cslope
 #>  calibration before 0.2442  0.7137 -4.512e-02 0.4063
-#>  calibration  after 0.2222  0.6342 -6.802e-18 1.0000
+#>  calibration  after 0.2222  0.6342 -7.482e-17 1.0000
 #>          new before 0.2299  0.6909  1.683e-01 0.4422
 #>          new  after 0.2176  0.6246  2.174e-01 1.0883
 predict(r, c(0.05, 0.5, 0.95))
@@ -1000,13 +979,6 @@ plot(g)
 ```
 
 ![](learning-and-presets_files/figure-html/rspfit-1.png)
-
-``` r
-
-plot(g)
-```
-
-![](learning-and-presets_files/figure-html/rspfit-plot-1.png)
 
 ### Inference after model selection by sample splitting
 
@@ -1113,13 +1085,6 @@ plot(s)
 ```
 
 ![](learning-and-presets_files/figure-html/tpsreg-1.png)
-
-``` r
-
-plot(s)
-```
-
-![](learning-and-presets_files/figure-html/tpsreg-plot-1.png)
 
 ### Training, evaluation and test sets
 
@@ -1253,14 +1218,6 @@ cntreg(clprep(e, mine))
 #>    nb    1 0.1408451 0.07265012 0.2730530 6.508133e-09 FALSE
 #> negative binomial theta 19839856; AIC Poisson 23.74163, negative binomial 25.74164
 ```
-
-``` r
-
-res <- cntreg(clprep(e, mine))
-plot(res)
-```
-
-![](learning-and-presets_files/figure-html/clprep-plot-1.png)
 
 ### Check a table against a preset before use
 

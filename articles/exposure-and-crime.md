@@ -55,13 +55,6 @@ summary(ppmlfe(d, "crimes", c("pm", "temp"), fe = c("area", "day"),
 #> 2 temp 0.01570428 0.004500216 3.489673 0.0004836117 0.006884022 0.02452455 1.015828
 ```
 
-``` r
-
-plot(f)
-```
-
-![](exposure-and-crime_files/figure-html/ppmlfe-plot-1.png)
-
 ## Two-stage least squares with absorbed fixed effects
 
 [`ivfe()`](https://rootcoder007.github.io/crimlab/reference/ivfe.md):
@@ -171,13 +164,6 @@ ivfe(b[abs(b$dist) <= 800, ], "n", x = c("inside", "dist", "dside"),
 #> 1 inside 5.968382 3.073507 1.94188 0.05215164 -0.05558163 11.99235
 ```
 
-``` r
-
-plot(f)
-```
-
-![](exposure-and-crime_files/figure-html/ivfe-plot-1.png)
-
 ## Instrumental variables for a count outcome with fixed effects
 
 [`ppmlcf()`](https://rootcoder007.github.io/crimlab/reference/ppmlcf.md):
@@ -223,13 +209,6 @@ summary(ppmlcf(d, "crimes", endo = "pm", inst = colnames(w),
 #> 1   pm 0.07803114 0.02424708 3.218167 0.001290126 0.03050775 0.1255545 1.081156
 ```
 
-``` r
-
-plot(f)
-```
-
-![](exposure-and-crime_files/figure-html/ppmlcf-plot-1.png)
-
 ## Exponential-mean GMM for a count with an endogenous exposure
 
 [`expgmm()`](https://rootcoder007.github.io/crimlab/reference/expgmm.md):
@@ -273,13 +252,6 @@ summary(expgmm(d, "crimes", endo = "pm", inst = c("z1", "z2"),
 #>   term       est         se     stat          p         lo        hi       rr
 #> 1   pm 0.1582281 0.06382036 2.479273 0.01316505 0.03314248 0.2833137 1.171433
 ```
-
-``` r
-
-plot(f)
-```
-
-![](exposure-and-crime_files/figure-html/expgmm-plot-1.png)
 
 ## The parts of a fitted regression
 
@@ -519,13 +491,6 @@ plot(p)
 
 ![](exposure-and-crime_files/figure-html/plcday-1.png)
 
-``` r
-
-plot(p)
-```
-
-![](exposure-and-crime_files/figure-html/plcday-plot-1.png)
-
 ## The upwind and downwind design around a road or a point source
 
 [`updwn()`](https://rootcoder007.github.io/crimlab/reference/updwn.md):
@@ -583,13 +548,6 @@ summary(updwn(d, "crimes", "ax", "ay", "day", "wind", road, band = 1600,
 #> 1 0.24631225 1.1197946
 #> 2 0.05257017 0.9625708
 ```
-
-``` r
-
-plot(u)
-```
-
-![](exposure-and-crime_files/figure-html/updwn-plot-1.png)
 
 ## Join an exposure table to counts by place and day
 
@@ -700,13 +658,6 @@ plot(f)
 
 ![](exposure-and-crime_files/figure-html/exprun-1.png)
 
-``` r
-
-plot(f)
-```
-
-![](exposure-and-crime_files/figure-html/exprun-plot-1.png)
-
 ## Effects by a moderator, with the joint test of equality
 
 [`hetfx()`](https://rootcoder007.github.io/crimlab/reference/hetfx.md):
@@ -733,13 +684,6 @@ plot(h)
 ```
 
 ![](exposure-and-crime_files/figure-html/hetfx-1.png)
-
-``` r
-
-plot(h)
-```
-
-![](exposure-and-crime_files/figure-html/hetfx-plot-1.png)
 
 ## The time-stratified case-crossover design
 
@@ -799,13 +743,6 @@ plot(h, terms = "no2")
 
 ![](exposure-and-crime_files/figure-html/ccross-1.png)
 
-``` r
-
-plot(h)
-```
-
-![](exposure-and-crime_files/figure-html/ccross-plot-1.png)
-
 ## Two exposures together: their interaction and the surface of effects
 
 [`jntx()`](https://rootcoder007.github.io/crimlab/reference/jntx.md):
@@ -838,13 +775,6 @@ plot(j)
 
 ![](exposure-and-crime_files/figure-html/jntx-1.png)
 
-``` r
-
-plot(j)
-```
-
-![](exposure-and-crime_files/figure-html/jntx-plot-1.png)
-
 ## Exposure in bins: dose-response and tests of non-linearity
 
 [`dosebin()`](https://rootcoder007.github.io/crimlab/reference/dosebin.md):
@@ -875,13 +805,6 @@ plot(b)
 
 ![](exposure-and-crime_files/figure-html/dosebin-1.png)
 
-``` r
-
-plot(b)
-```
-
-![](exposure-and-crime_files/figure-html/dosebin-plot-1.png)
-
 ## Effects by offence type in one call, with a multiple-testing correction
 
 [`typefx()`](https://rootcoder007.github.io/crimlab/reference/typefx.md):
@@ -907,13 +830,6 @@ plot(r)
 ```
 
 ![](exposure-and-crime_files/figure-html/typefx-1.png)
-
-``` r
-
-plot(r)
-```
-
-![](exposure-and-crime_files/figure-html/typefx-plot-1.png)
 
 ## Inverse-distance-weighted interpolation, and zonal means
 

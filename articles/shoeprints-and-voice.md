@@ -41,13 +41,6 @@ if (capabilities("png")) {
 
 ![](shoeprints-and-voice_files/figure-html/pngrd-1.png)
 
-``` r
-
-plot(p)
-```
-
-![](shoeprints-and-voice_files/figure-html/pngrd-plot-1.png)
-
 ### Draw an SVG plot as a PNG image
 
 [`svgpng()`](https://rootcoder007.github.io/crimlab/reference/svgpng.md):
@@ -115,13 +108,6 @@ plot(p)
 unlink(f)
 ```
 
-``` r
-
-plot(p)
-```
-
-![](shoeprints-and-voice_files/figure-html/pnmrd-plot-1.png)
-
 ### Preprocessing of shoeprint images: contrast and filters
 
 [`shprep()`](https://rootcoder007.github.io/crimlab/reference/shprep.md):
@@ -149,13 +135,6 @@ plot(p)
 
 ![](shoeprints-and-voice_files/figure-html/shprep-1.png)
 
-``` r
-
-plot(p)
-```
-
-![](shoeprints-and-voice_files/figure-html/shprep-plot-1.png)
-
 ### Binarisation by minimum cross entropy or Otsu thresholds
 
 [`thrbin()`](https://rootcoder007.github.io/crimlab/reference/thrbin.md):
@@ -178,13 +157,6 @@ plot(b)
 ```
 
 ![](shoeprints-and-voice_files/figure-html/thrbin-1.png)
-
-``` r
-
-plot(b)
-```
-
-![](shoeprints-and-voice_files/figure-html/thrbin-plot-1.png)
 
 ### Connected regions of a binary shoeprint image
 
@@ -211,13 +183,6 @@ plot(r)
 
 ![](shoeprints-and-voice_files/figure-html/cclab-1.png)
 
-``` r
-
-plot(r)
-```
-
-![](shoeprints-and-voice_files/figure-html/cclab-plot-1.png)
-
 ### Single-linkage clusters of image regions (“cluster elements”)
 
 [`rgsl()`](https://rootcoder007.github.io/crimlab/reference/rgsl.md):
@@ -243,13 +208,6 @@ plot(g)
 ```
 
 ![](shoeprints-and-voice_files/figure-html/rgsl-1.png)
-
-``` r
-
-plot(g)
-```
-
-![](shoeprints-and-voice_files/figure-html/rgsl-plot-1.png)
 
 ### Candidates for accidentals and wear on a shoeprint
 
@@ -282,13 +240,6 @@ plot(a)
 ```
 
 ![](shoeprints-and-voice_files/figure-html/shacc-1.png)
-
-``` r
-
-plot(a)
-```
-
-![](shoeprints-and-voice_files/figure-html/shacc-plot-1.png)
 
 ## Voice comparison
 
@@ -360,13 +311,6 @@ plot(v)
 
 ![](shoeprints-and-voice_files/figure-html/vadrm-1.png)
 
-``` r
-
-plot(v)
-```
-
-![](shoeprints-and-voice_files/figure-html/vadrm-plot-1.png)
-
 ### Framed power spectra (spectrogram) of a recording
 
 [`spgrm()`](https://rootcoder007.github.io/crimlab/reference/spgrm.md):
@@ -388,13 +332,6 @@ plot(s)
 ```
 
 ![](shoeprints-and-voice_files/figure-html/spgrm-1.png)
-
-``` r
-
-plot(s)
-```
-
-![](shoeprints-and-voice_files/figure-html/spgrm-plot-1.png)
 
 ### Mel-frequency cepstral coefficients with deltas
 
@@ -436,13 +373,6 @@ plot(m)
 
 ![](shoeprints-and-voice_files/figure-html/mfccx-1.png)
 
-``` r
-
-plot(m)
-```
-
-![](shoeprints-and-voice_files/figure-html/mfccx-plot-1.png)
-
 ### Cepstral mean and variance normalisation and feature warping
 
 [`cepnm()`](https://rootcoder007.github.io/crimlab/reference/cepnm.md):
@@ -465,13 +395,6 @@ plot(w)
 ```
 
 ![](shoeprints-and-voice_files/figure-html/cepnm-1.png)
-
-``` r
-
-plot(w)
-```
-
-![](shoeprints-and-voice_files/figure-html/cepnm-plot-1.png)
 
 ### i-vectors: total variability matrix and extraction
 
@@ -501,13 +424,6 @@ plot(iv)
 
 ![](shoeprints-and-voice_files/figure-html/ivtrn-1.png)
 
-``` r
-
-plot(iv)
-```
-
-![](shoeprints-and-voice_files/figure-html/ivtrn-plot-1.png)
-
 ### Canonical linear discriminant functions for i-vectors
 
 [`cldfr()`](https://rootcoder007.github.io/crimlab/reference/cldfr.md):
@@ -533,13 +449,6 @@ plot(f)
 ```
 
 ![](shoeprints-and-voice_files/figure-html/cldfr-1.png)
-
-``` r
-
-plot(f)
-```
-
-![](shoeprints-and-voice_files/figure-html/cldfr-plot-1.png)
 
 ### Two-covariance PLDA likelihood ratio for pairs of i-vectors
 
@@ -574,10 +483,3 @@ plot(p)
 ```
 
 ![](shoeprints-and-voice_files/figure-html/pldalr-1.png)
-
-``` r
-
-plot(p)
-```
-
-![](shoeprints-and-voice_files/figure-html/pldalr-plot-1.png)

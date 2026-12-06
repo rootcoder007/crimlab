@@ -289,10 +289,6 @@ of the two maxima reported, marker by marker and over all markers.</p>
 <span><span class="co">#&gt;   hp   S 0.2712506</span></span>
 <span><span class="co">#&gt;   hd   V 0.7287524</span></span>
 <span><span class="co">#&gt;   hd  U1 0.2712476</span></span></code></pre></div>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gmixlr.html">gmixlr</a></span><span class="op">(</span><span class="va">peaks</span>, <span class="va">freq</span>, <span class="va">ref</span>, hp <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"V"</span>, <span class="st">"S"</span><span class="op">)</span>, nc <span class="op">=</span> <span class="fl">2</span>, hd <span class="op">=</span> <span class="st">"V"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span></code></pre></div>
-<p><img src="forensics_files/figure-html/gmixlr-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level3">
 <h3 id="kinship-index">Kinship index<a class="anchor" aria-label="anchor" href="#kinship-index"></a>
@@ -301,7 +297,7 @@ of the two maxima reported, marker by marker and over all markers.</p>
 relationship against no relationship, locus by locus and overall. Loci
 are taken as independent; there is no allowance for mutation; coancestry
 enters through <code>theta</code>. See <code>proof("kinidx")</code>.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/kinidx.html">kinidx</a></span><span class="op">(</span>g1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">12</span>, <span class="fl">14</span><span class="op">)</span>, g2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">12</span>, <span class="fl">14</span><span class="op">)</span>, freq <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">0.2</span><span class="op">)</span>, rel <span class="op">=</span> <span class="st">"sibling"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; $locus</span></span>
 <span><span class="co">#&gt;   locus   idx</span></span>
@@ -328,7 +324,7 @@ the parent-child <code><a href="../reference/kinidx.html">kinidx()</a></code>. W
 no allowance for mutation, so one inconsistent locus gives an index of
 0; with <code>mu</code> such a locus gets the index of a single mutation
 (below). See <code>proof("patidx")</code>.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/patidx.html">patidx</a></span><span class="op">(</span>child <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">12</span>, <span class="fl">14</span><span class="op">)</span>, father <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">14</span>, <span class="fl">15</span><span class="op">)</span>, freq <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">0.2</span><span class="op">)</span>,</span>
 <span>       mother <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">12</span>, <span class="fl">12</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; $locus</span></span>
@@ -361,7 +357,7 @@ parents; people who are not typed (a dead parent, a missing relative)
 are summed over. The likelihood of the profiles is computed under each
 tree, marker by marker, and the ratio reported with its base-10
 logarithm, the product over independent markers.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># is AF the father of C? The mother M is typed too.</span></span>
 <span><span class="va">trio</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"AF"</span>, <span class="st">"M"</span>, <span class="st">"C"</span><span class="op">)</span>, fid <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">NA</span>, <span class="cn">NA</span>, <span class="st">"AF"</span><span class="op">)</span>,</span>
 <span>                   mid <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">NA</span>, <span class="cn">NA</span>, <span class="st">"M"</span><span class="op">)</span><span class="op">)</span></span>
@@ -387,10 +383,6 @@ logarithm, the product over independent markers.</p>
 <span><span class="co">#&gt;     D3 -2.904393 -3.204554 1.996002003</span></span>
 <span><span class="co">#&gt;    vWA -5.444349 -3.141802 0.004982566</span></span>
 <span><span class="co">#&gt; log10 LR -2.002386; LR 0.009945212</span></span></code></pre></div>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pedlr.html">pedlr</a></span><span class="op">(</span><span class="va">trio</span>, <span class="va">geno</span>, <span class="va">freq</span>, <span class="va">alt</span>, mut <span class="op">=</span> <span class="st">"equal"</span>, rate <span class="op">=</span> <span class="fl">0.002</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span></code></pre></div>
-<p><img src="forensics_files/figure-html/pedlr-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level3">
 <h3 id="database-search">Database search<a class="anchor" aria-label="anchor" href="#database-search"></a>
@@ -404,7 +396,7 @@ match among that many unrelated profiles, never above <code>np</code>.
 else in the database was excluded, so among <code>pop</code> possible
 sources with equal prior the matching person’s probability of being the
 source goes up, not down. See <code>proof("dbsrch")</code>.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/dbsrch.html">dbsrch</a></span><span class="op">(</span>mp <span class="op">=</span> <span class="fl">1e-9</span>, n <span class="op">=</span> <span class="fl">5e6</span>, pop <span class="op">=</span> <span class="fl">3e7</span><span class="op">)</span></span>
 <span><span class="co">#&gt;           np          any         post          lrs          lrd          fac </span></span>
 <span><span class="co">#&gt; 5.000000e-03 4.987521e-03 9.756098e-01 1.200000e+09 2.000000e+02 1.666667e-07 </span></span>
@@ -428,7 +420,7 @@ under H2. Its verbal band follows the usual forensic scale on |log10
 LR|: 0 none, up to 1 weak, 2 moderate, 3 moderately strong, 4 strong, 6
 very strong, above extremely strong support. The ratio measures support,
 not the probability that a hypothesis is true.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/preslr.html">preslr</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.9</span>, <span class="fl">2.3</span>, <span class="fl">2.1</span><span class="op">)</span>, m1 <span class="op">=</span> <span class="fl">2</span>, s1 <span class="op">=</span> <span class="fl">0.3</span>, m2 <span class="op">=</span> <span class="fl">1</span>, s2 <span class="op">=</span> <span class="fl">0.4</span><span class="op">)</span></span>
 <span><span class="co">#&gt; $ll1</span></span>
 <span><span class="co">#&gt; [1] 0.2439917</span></span>
@@ -463,7 +455,7 @@ of same source against different sources for two items (a control and a
 recovered fragment, say) from their mean vectors, computed in logarithms
 from Cholesky factors so that atypical or distant items give a finite
 value.</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">th</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">10</span>, <span class="fl">2</span><span class="op">)</span>, <span class="fl">10</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">x</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span>, each <span class="op">=</span> <span class="fl">3</span><span class="op">)</span>, <span class="op">]</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">60</span>, <span class="fl">0</span>, <span class="fl">0.2</span><span class="op">)</span>, <span class="fl">30</span>, <span class="fl">2</span><span class="op">)</span></span>
@@ -486,7 +478,7 @@ between-groups sum of squares when that is significant at
 <code>alpha</code>, judged against <code>nsim</code> simulated samples
 of independent normal values with the known variance (a test of exact
 size under that null).</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">1.5180</span>, <span class="fl">4e-5</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">1.5195</span>, <span class="fl">4e-5</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/skp.html">skp</a></span><span class="op">(</span><span class="va">x</span>, s2 <span class="op">=</span> <span class="fl">4e-5</span><span class="op">^</span><span class="fl">2</span>, nsim <span class="op">=</span> <span class="fl">199</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
@@ -502,7 +494,7 @@ uncertain parameters averaged over: the transfer amount and the distance
 deterministically (by quadrature), the time since the offence exactly,
 and the loss and recovery rates by <code>nsim</code> Monte Carlo draws
 (exactly when every rate is fixed).</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">par</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">80</span>, <span class="fl">50</span>, <span class="fl">0.5</span>, <span class="fl">0.05</span>, <span class="fl">0.8</span>, <span class="fl">0.9</span>, <span class="fl">0.1</span>, <span class="fl">0.2</span>, <span class="fl">0.4</span>, <span class="fl">0.6</span>, <span class="fl">0.05</span>, <span class="fl">0.1</span>,</span>
 <span>         <span class="fl">0.5</span>, <span class="fl">0.7</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">0.5</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/tfrp.html">tfrp</a></span><span class="op">(</span><span class="va">par</span>, ymax <span class="op">=</span> <span class="fl">10</span>, nsim <span class="op">=</span> <span class="fl">100</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">$</span><span class="va">prob</span></span>
@@ -526,7 +518,7 @@ and the loss and recovery rates by <code>nsim</code> Monte Carlo draws
 1979) with the conventions of the classic implementation, so that the
 fit equals that of <code><a href="https://rdrr.io/r/stats/lowess.html" class="external-link">stats::lowess()</a></code>; the fitted values come
 back in the order of the input, not sorted.</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/lwss.html">lwss</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">5</span>, <span class="fl">4</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">1</span>, <span class="fl">3</span>, <span class="fl">6</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 2 1 3 6 4</span></span></code></pre></div>
 </div>
@@ -550,7 +542,7 @@ and Morris (2018, p. 851) fix only steps of <code>wval</code> from the
 best pair with no pixel shared between windows; which boundary windows
 are used is not stated there. The asymmetry is that of the reference
 software and is kept.</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cumsum.html" class="external-link">cumsum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">700</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">a</span> <span class="op">&lt;-</span> <span class="va">m</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">600</span><span class="op">]</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">600</span>, sd <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span></span>
@@ -570,7 +562,7 @@ with its share of the segments. A high score points to the same barrel,
 a low one to different barrels; no threshold is implied, since the
 scores of same- and different-source pairs depend on the data and the
 settings (Ju and Hofmann 2022).</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cumsum.html" class="external-link">cumsum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">600</span>, sd <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fl">600</span><span class="op">)</span> <span class="op">/</span> <span class="fl">9</span><span class="op">)</span></span>
 <span><span class="va">b</span> <span class="op">&lt;-</span> <span class="va">a</span><span class="op">[</span><span class="fl">31</span><span class="op">:</span><span class="fl">600</span><span class="op">]</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">570</span>, sd <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span></span>
@@ -578,10 +570,6 @@ settings (Ju and Hofmann 2022).</p>
 <span><span class="co">#&gt; cmpsc: 11 of 12 segments congruent (0.9166667) at lag -30</span></span>
 <span><span class="fu"><a href="../reference/cmpsc.html">cmpsc</a></span><span class="op">(</span><span class="va">a</span>, <span class="fu"><a href="https://rdrr.io/r/base/cumsum.html" class="external-link">cumsum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">570</span>, sd <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">score</span></span>
 <span><span class="co">#&gt; [1] 2</span></span></code></pre></div>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cmpsc.html">cmpsc</a></span><span class="op">(</span><span class="va">a</span>, <span class="va">b</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span></code></pre></div>
-<p><img src="forensics_files/figure-html/cmpsc-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level3">
 <h3 id="likelihood-ratio-of-a-reported-match-with-a-laboratory-error-rate">Likelihood ratio of a reported match with a laboratory error
@@ -595,7 +583,7 @@ probability caps the ratio near its reciprocal, whatever the match
 probability: with a match probability of one in a billion and a false
 positive probability of one in a thousand the ratio is about 1000, not a
 billion.</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/lrfpp.html">lrfpp</a></span><span class="op">(</span>m <span class="op">=</span> <span class="fl">1e-9</span>, f <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1e-4</span>, <span class="fl">1e-3</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;       m     f fn          lr  log10lr</span></span>
 <span><span class="co">#&gt; 1 1e-09 0e+00  0 1.00000e+09 9.000000</span></span>
@@ -611,7 +599,7 @@ seen in the person of interest, from how often it appears in a database,
 with the coancestry correction of Balding and Nichols. Lineage markers
 are inherited whole, so loci are not multiplied: the haplotype is
 counted as one type.</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/hapmp.html">hapmp</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fl">0</span>, n <span class="op">=</span> <span class="fl">2e5</span>, theta <span class="op">=</span> <span class="fl">1e-5</span>, mthd <span class="op">=</span> <span class="st">"cp"</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   x     n           pi          mp       lr  log10lr</span></span>
 <span><span class="co">#&gt; 1 0 2e+05 1.497855e-05 2.49784e-05 40034.59 4.602435</span></span>
@@ -631,7 +619,7 @@ upper quantile of the draws gives a lower bound on the likelihood ratio
 (the approach Weir 2020, section 11.2, attributes to Beecham and Weir
 2011, and Dawid and Mortera 2020, section 8.7.1, describe as a Dirichlet
 posterior).</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">prof</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>locus <span class="op">=</span> <span class="st">"L"</span>, a1 <span class="op">=</span> <span class="st">"a"</span>, a2 <span class="op">=</span> <span class="st">"b"</span><span class="op">)</span></span>
 <span><span class="va">cnt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>locus <span class="op">=</span> <span class="st">"L"</span>, allele <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"c"</span><span class="op">)</span>,</span>
 <span>                  n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">40</span>, <span class="fl">140</span><span class="op">)</span><span class="op">)</span></span>
@@ -657,7 +645,7 @@ match probabilities (Weir 2020, section 11.3.1); a small p-value says
 the genotypes are not independent pairs of alleles, through population
 structure, typing error (allele drop-out, null alleles) or chance among
 many markers.</p>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>locus <span class="op">=</span> <span class="st">"A"</span>, a1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="fl">8</span><span class="op">)</span>, <span class="st">"b"</span><span class="op">)</span>,</span>
 <span>                a2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="st">"b"</span>, <span class="fl">8</span><span class="op">)</span>, <span class="st">"b"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/hwex.html">hwex</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span></span>
@@ -678,7 +666,7 @@ population-specific beta_i and their average beta_W (Weir 2020, section
 people from SNP allele dosages (section 12.2.3; Weir and Goudet 2017).
 Both measure relationship relative to the average pair of the reference
 set, so they can be negative.</p>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cnt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>pop <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"P1"</span>, <span class="st">"P2"</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>, locus <span class="op">=</span> <span class="st">"L"</span>,</span>
 <span>                  allele <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"a"</span>, <span class="st">"b"</span><span class="op">)</span>, n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">50</span>, <span class="fl">50</span>, <span class="fl">90</span>, <span class="fl">10</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/betaw.html">betaw</a></span><span class="op">(</span><span class="va">cnt</span><span class="op">)</span></span>
@@ -706,7 +694,7 @@ to drop out and foreign alleles to drop in: the semi-continuous model
 describes. Peak heights are not used (<code><a href="../reference/gmixlr.html">gmixlr()</a></code> uses them);
 with no drop-out and no drop-in the ratio is that of
 <code><a href="../reference/mixlr.html">mixlr()</a></code>.</p>
-<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># one marker: the suspect is ab, only a is seen</span></span>
 <span><span class="va">alle</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>locus <span class="op">=</span> <span class="st">"L"</span>, allele <span class="op">=</span> <span class="st">"a"</span><span class="op">)</span></span>
 <span><span class="va">freq</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>locus <span class="op">=</span> <span class="st">"L"</span>, allele <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span><span class="op">)</span>, freq <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">0.2</span><span class="op">)</span><span class="op">)</span></span>
@@ -733,7 +721,7 @@ else is, people are unrelated and markers independent. The number of
 contributors is otherwise an assumption of every mixture ratio; this
 shows how far the alleles alone constrain it (Dawid and Mortera 2020,
 section 8.6.1).</p>
-<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mix</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>locus <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"D3"</span>, <span class="st">"vWA"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>                  allele <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">14</span>, <span class="fl">15</span>, <span class="fl">16</span>, <span class="fl">17</span>, <span class="fl">16</span>, <span class="fl">17</span>, <span class="fl">18</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">freq</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>locus <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"D3"</span>, <span class="st">"vWA"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -757,7 +745,7 @@ observed one is the tail probability P(LR &gt;= LR_POI | Hd) (Gill and
 Haned 2013; Weir 2020, section 11.2; Kaye 2020, section 10.3.3). Under
 the model of <code><a href="../reference/mixlr.html">mixlr()</a></code> the distribution is computed exactly
 when it is small enough, by simulation otherwise.</p>
-<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mix</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>locus <span class="op">=</span> <span class="st">"L"</span>, allele <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"c"</span>, <span class="st">"d"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">freq</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>locus <span class="op">=</span> <span class="st">"L"</span>, allele <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"c"</span>, <span class="st">"d"</span><span class="op">)</span>,</span>
 <span>                   freq <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">0.2</span>, <span class="fl">0.05</span>, <span class="fl">0.15</span><span class="op">)</span><span class="op">)</span></span>
@@ -811,7 +799,7 @@ full or half sibling, a cousin), and the pairs are ranked by the kinship
 index of that relationship against no relationship (Weir 2020, sections
 12.2.2.3 and 12.3; Brenner and Weir 2003). Each index is that of
 <code><a href="../reference/kinidx.html">kinidx()</a></code> at the markers both profiles have.</p>
-<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">freq</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>locus <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"L"</span>, <span class="st">"M"</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">3</span><span class="op">)</span>,</span>
 <span>                   allele <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"c"</span>, <span class="st">"x"</span>, <span class="st">"y"</span>, <span class="st">"z"</span><span class="op">)</span>,</span>
 <span>                   freq <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">0.3</span>, <span class="fl">0.6</span>, <span class="fl">0.2</span>, <span class="fl">0.3</span>, <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span></span>
@@ -836,7 +824,7 @@ source of the population”, when the known source is measured by control
 replicates and sources and measurements are normal. Unlike the
 common-source ratio of <code><a href="../reference/tlvc.html">tlvlr()</a></code>, the known source is fixed,
 not a random member of the population.</p>
-<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sslr.html">sslr</a></span><span class="op">(</span>eu <span class="op">=</span> <span class="fl">9.5</span>, es <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">9.2</span>, <span class="fl">8.8</span>, <span class="fl">9.1</span><span class="op">)</span>, mu <span class="op">=</span> <span class="fl">10</span>, cb <span class="op">=</span> <span class="fl">10</span>, cu <span class="op">=</span> <span class="fl">2</span>, cs <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="co">#&gt; $lr</span></span>
 <span><span class="co">#&gt; [1] 2.187052</span></span>
@@ -864,7 +852,7 @@ two normal distributions with a common variance (linear discriminant
 analysis), or by the ratio of two kernel density estimates. A score
 alone has no evidential meaning; the calibration set gives it one, and
 only for cases like those in the set.</p>
-<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">40</span>, <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">60</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span></span>
@@ -892,7 +880,7 @@ the ROC convex hull, the DET points, the observed rates of strong
 misleading evidence beside the bound 1/k, and the calibrated ratio of
 each reported one. The metrics describe the validation set; they speak
 to a case only as far as the set resembles it.</p>
-<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lrperf.html">lrperf</a></span><span class="op">(</span>same <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">50</span>, <span class="fl">200</span>, <span class="fl">8</span>, <span class="fl">0.5</span><span class="op">)</span>, diff <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.01</span>, <span class="fl">0.2</span>, <span class="fl">1.5</span>, <span class="fl">0.001</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">r</span><span class="op">$</span><span class="va">stat</span></span>
 <span><span class="co">#&gt;      cllr       min       cal     brier       auc     auclo     auchi       eer </span></span>
@@ -914,7 +902,7 @@ likelihood ratios of a positive and of a negative conclusion (Kaye 2020,
 equation 10.1) with the intervals of Simel et al. (1991), the likelihood
 ratio of every category of conclusion, and, with examiners identified,
 intervals from resampling examiners.</p>
-<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># the latent print responses of Ulery et al. (2011), value for ID</span></span>
 <span><span class="va">truth</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">TRUE</span>, <span class="cn">FALSE</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3663</span> <span class="op">+</span> <span class="fl">1856</span> <span class="op">+</span> <span class="fl">450</span>, <span class="fl">6</span> <span class="op">+</span> <span class="fl">455</span> <span class="op">+</span> <span class="fl">3622</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">call</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"id"</span>, <span class="st">"inc"</span>, <span class="st">"excl"</span>, <span class="st">"id"</span>, <span class="st">"inc"</span>, <span class="st">"excl"</span><span class="op">)</span>,</span>
@@ -937,7 +925,7 @@ scale of Nordgaard et al. (2012) used by the Swedish National Forensic
 Centre, or the grades of Jeffreys. A verbal scale is a convention for
 reporting a number; it says nothing the number does not, and a band
 cannot be read back as a number.</p>
-<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/lrverb.html">lrverb</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.002</span>, <span class="fl">1</span>, <span class="fl">50</span>, <span class="fl">2e4</span>, <span class="fl">1e7</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;      lr  log10lr grade                     words favours</span></span>
 <span><span class="co">#&gt; 1 2e-03 -2.69897    -3 moderately strong support  second</span></span>
@@ -965,7 +953,7 @@ exceed the loss ratio” with the smallest ratio that makes identification
 the better decision. The prior and the utilities are the decision
 maker’s, not the scientist’s: the function shows what follows from
 them.</p>
-<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/lrdec.html">lrdec</a></span><span class="op">(</span>lr <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">1e4</span>, <span class="fl">1e7</span><span class="op">)</span>, prior <span class="op">=</span> <span class="fl">1e-3</span><span class="op">)</span></span>
 <span><span class="co">#&gt; $tab</span></span>
 <span><span class="co">#&gt;      lr prior        post         eu1   eu2       eu3  dec</span></span>
@@ -979,10 +967,6 @@ them.</p>
 <span><span class="fu"><a href="../reference/lrdec.html">lrdec</a></span><span class="op">(</span>lr <span class="op">=</span> <span class="fl">1e5</span>, prior <span class="op">=</span> <span class="fl">1e-3</span>, rl <span class="op">=</span> <span class="fl">100</span><span class="op">)</span><span class="op">$</span><span class="va">tab</span></span>
 <span><span class="co">#&gt;         lr prior      post       eu1   eu2       eu3 dec lrmin  act</span></span>
 <span><span class="co">#&gt; post 1e+05 0.001 0.9901088 0.9901088 0.999 0.9900989 inc 99900 TRUE</span></span></code></pre></div>
-<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lrdec.html">lrdec</a></span><span class="op">(</span>lr <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">1e4</span>, <span class="fl">1e7</span><span class="op">)</span>, prior <span class="op">=</span> <span class="fl">1e-3</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span></code></pre></div>
-<p><img src="forensics_files/figure-html/lrdec-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level3">
 <h3 id="bullet-signatures-cross-correlation-distance-and-the-sequence-average-maximum">Bullet signatures: cross-correlation, distance and the sequence
@@ -995,7 +979,7 @@ it is reached and the root-mean-square height difference there; and
 summarises a land-by-land matrix of similarity scores between two
 bullets by its sequence averages and their maximum, SAM (VanderPlas,
 Carriquiry, Hofmann, Hamby and Tai 2020, sec. 16.5.1).</p>
-<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cumsum.html" class="external-link">cumsum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">300</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">a</span> <span class="op">&lt;-</span> <span class="va">s</span><span class="op">[</span><span class="fl">21</span><span class="op">:</span><span class="fl">280</span><span class="op">]</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">260</span>, <span class="fl">0</span>, <span class="fl">0.3</span><span class="op">)</span></span>
@@ -1031,7 +1015,7 @@ two-sample T^2 test; and, from a covariance matrix of the log
 concentrations, simulates the rate at which the chosen criterion
 declares a match when the true means differ by delta on the log scale
 (Pan, Chen and Kafadar 2020, sec. 18.3-18.4; Pan and Kafadar 2018).</p>
-<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">k</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">30500</span>, <span class="fl">2217</span>, <span class="fl">206</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">30110</span>, <span class="fl">2150</span>, <span class="fl">194</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">30580</span>, <span class="fl">2226</span>, <span class="fl">208</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">k</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Mg"</span>, <span class="st">"Al"</span>, <span class="st">"Ti"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/glsmch.html">glsmch</a></span><span class="op">(</span><span class="va">k</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">30400</span>, <span class="fl">2321</span>, <span class="fl">240</span><span class="op">)</span><span class="op">)</span></span>
@@ -1069,11 +1053,6 @@ declares a match when the true means differ by delta on the log scale
 <span><span class="co">#&gt; 1   0.0 1.000 0.000000000</span></span>
 <span><span class="co">#&gt; 2   0.1 0.616 0.021750586</span></span>
 <span><span class="co">#&gt; 3   0.2 0.006 0.003453694</span></span></code></pre></div>
-<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/glsmch.html">glsmch</a></span><span class="op">(</span><span class="va">k</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">30400</span>, <span class="fl">2321</span>, <span class="fl">240</span><span class="op">)</span>, log <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>              sim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>v <span class="op">=</span> <span class="va">v</span>, delta <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.1</span>, <span class="fl">0.2</span><span class="op">)</span>, nsim <span class="op">=</span> <span class="fl">500</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span></code></pre></div>
-<p><img src="forensics_files/figure-html/glsmch-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level3">
 <h3 id="gmm-ubm-score-for-forensic-voice-comparison">GMM-UBM score for forensic voice comparison<a class="anchor" aria-label="anchor" href="#gmm-ubm-score-for-forensic-voice-comparison"></a>
@@ -1086,7 +1065,7 @@ posteriori (MAP) adaptation, and scores the questioned recording by the
 mean over its feature vectors of the log ratio of the two mixture
 densities (Morrison, Enzinger, Ramos, Gonzalez-Rodriguez and Lozano-Diez
 2020, sec. 20.4; Reynolds, Quatieri and Dunn 2000).</p>
-<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">bg</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">400</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fl">200</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">400</span>, <span class="fl">3</span><span class="op">)</span>, <span class="fl">200</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">kn</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">60</span>, <span class="fl">0.5</span><span class="op">)</span>, <span class="fl">30</span><span class="op">)</span></span>
@@ -1107,7 +1086,7 @@ constant-temperature growth curves and choosing the hatching time whose
 expected length best fits the measured larvae
 (<code>method = "curve"</code>, Pigoli, Hall and Aston 2020, sec. 19.3
 and 19.6).</p>
-<div class="sourceCode" id="cb44"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/adhpmi.html">adhpmi</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">16</span>, <span class="fl">240</span><span class="op">)</span>, ldt <span class="op">=</span> <span class="fl">1</span>, req <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1800</span>, <span class="fl">3600</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">start</span></span>
 <span><span class="co">#&gt; [1] 120 240</span></span>
 <span><span class="va">tg</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">200</span>, by <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span>
@@ -1117,7 +1096,7 @@ and 19.6).</p>
 <span>            tc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">20</span><span class="op">)</span>, tg <span class="op">=</span> <span class="va">tg</span>, y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">9</span>, <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">r</span><span class="op">$</span><span class="va">start</span></span>
 <span><span class="co">#&gt; [1] 56</span></span></code></pre></div>
-<div class="sourceCode" id="cb45"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span></code></pre></div>
 <p><img src="forensics_files/figure-html/adhpmi-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
@@ -1132,7 +1111,7 @@ posterior probabilities of the two propositions, the expected losses
 before and after the inspection, and the number of units that must be
 inspected, all of them positive, for the posterior probability of the
 exceedance to reach a stated level.</p>
-<div class="sourceCode" id="cb46"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/cnsamp.html">cnsamp</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, loss <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1e5</span>, <span class="fl">1e5</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; $prior</span></span>
 <span><span class="co">#&gt;   h1   h2 </span></span>
@@ -1236,7 +1215,7 @@ lineups held the culprit, and from it each witness’s probability of an
 accurate decision, given each witness’s classifier probabilities of
 choosing the target and of not choosing when the target is absent (Liu,
 Kafadar, Garrett and Yaffe 2020, sec. 21.7).</p>
-<div class="sourceCode" id="cb47"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ewacc.html">ewacc</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">TRUE</span>, <span class="cn">FALSE</span><span class="op">)</span>, <span class="fl">50</span><span class="op">)</span>, p1 <span class="op">=</span> <span class="fl">0.6</span>, p2 <span class="op">=</span> <span class="fl">0.1</span>, a1 <span class="op">=</span> <span class="fl">0.7</span><span class="op">)</span></span>
 <span><span class="co">#&gt; $theta</span></span>
 <span><span class="co">#&gt; [1] 0.5</span></span>
@@ -1274,7 +1253,7 @@ quadrature, or by the fixed-effect nonparametric estimator of Zapf et
 al. (2015) with its study-level sandwich covariance (Liu, Kafadar,
 Garrett and Yaffe 2020, sec. 21.4). In eyewitness research sensitivity
 is the hit rate and specificity one minus the false-alarm rate.</p>
-<div class="sourceCode" id="cb48"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">46</span>, <span class="fl">23</span>, <span class="fl">73</span>, <span class="fl">59</span>, <span class="fl">67</span>, <span class="fl">29</span>, <span class="fl">30</span>, <span class="fl">58</span><span class="op">)</span></span>
 <span><span class="va">fn</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">16</span>, <span class="fl">9</span>, <span class="fl">13</span>, <span class="fl">12</span>, <span class="fl">9</span>, <span class="fl">16</span>, <span class="fl">20</span>, <span class="fl">14</span><span class="op">)</span></span>
 <span><span class="va">tn</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">79</span>, <span class="fl">66</span>, <span class="fl">82</span>, <span class="fl">85</span>, <span class="fl">79</span>, <span class="fl">49</span>, <span class="fl">48</span>, <span class="fl">31</span><span class="op">)</span></span>
@@ -1295,7 +1274,7 @@ the probability of that evidence, by exact enumeration of the joint
 distribution: the computation that software such as HUGIN or gRain
 performs, for networks small enough to tabulate (Dawid and Mortera 2020,
 sec. 8.3).</p>
-<div class="sourceCode" id="cb49"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb44"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">st</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"white"</span>, <span class="st">"blue"</span><span class="op">)</span></span>
 <span><span class="va">cab</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>white <span class="op">=</span> <span class="fl">0.62</span>, blue <span class="op">=</span> <span class="fl">0.38</span><span class="op">)</span></span>
 <span><span class="va">wit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/array.html" class="external-link">array</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.8</span>, <span class="fl">0.2</span>, <span class="fl">0.3</span>, <span class="fl">0.7</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">2</span><span class="op">)</span>,</span>
@@ -1313,10 +1292,6 @@ sec. 8.3).</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $pev</span></span>
 <span><span class="co">#&gt; [1] 0.39</span></span></code></pre></div>
-<div class="sourceCode" id="cb50"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bnet.html">bnet</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>cab <span class="op">=</span> <span class="va">cab</span>, witness <span class="op">=</span> <span class="va">wit</span><span class="op">)</span>, ev <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>witness <span class="op">=</span> <span class="st">"blue"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span></code></pre></div>
-<p><img src="forensics_files/figure-html/bnet-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level3">
 <h3 id="bayes-factor-by-approximate-bayesian-computation">Bayes factor by approximate Bayesian computation<a class="anchor" aria-label="anchor" href="#bayes-factor-by-approximate-bayesian-computation"></a>
@@ -1328,7 +1303,7 @@ its prior, simulate a pseudo-observation under it, and count how often
 the pseudo-observations fall within a tolerance of the observed summary
 under each proposition (Neumann, Hendricks and Ausdemore 2020,
 sec. 13.4.3, eq. 13.13 and Algorithm 1).</p>
-<div class="sourceCode" id="cb51"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb45"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">s0</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">n</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">s1</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">n</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/abcbf.html">abcbf</a></span><span class="op">(</span><span class="fl">0.8</span>, <span class="va">s0</span>, <span class="va">s1</span>, n <span class="op">=</span> <span class="fl">2e4</span>, q <span class="op">=</span> <span class="fl">0.02</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
@@ -1349,7 +1324,7 @@ ignore, widens the interval. A deterministic grid posterior; it answers
 the question of Hendricks and Neumann’s approximate Bayesian computation
 (Neumann et al. 2020, sec. 13.5.3, Table 13.4) for the examiner level of
 dependence, not for the dependence between test items.</p>
-<div class="sourceCode" id="cb52"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb46"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">ex</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">30</span>, each <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span>
 <span><span class="va">truth</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">TRUE</span>, <span class="cn">FALSE</span><span class="op">)</span>, <span class="fl">300</span><span class="op">)</span></span>
@@ -1377,7 +1352,7 @@ threshold, the weight of the prior in the posterior mean, and the prior
 predictive probability of a count at least as large as the one observed
 (the computation of Banks and Tackett 2020, sec. 3.2.2, for a nurse with
 many deaths on his shifts).</p>
-<div class="sourceCode" id="cb53"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb47"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># 3 fraudulent claims in 50 audited, flat prior: P(rate &gt; 3%)?</span></span>
 <span><span class="fu"><a href="../reference/cjpost.html">cjpost</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">50</span>, thr <span class="op">=</span> <span class="fl">0.03</span><span class="op">)</span><span class="op">$</span><span class="va">thr</span></span>
 <span><span class="co">#&gt;    thr      pthr</span></span>
@@ -1389,7 +1364,7 @@ many deaths on his shifts).</p>
 <span><span class="va">op</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>no.readonly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="../reference/cjpost.html">cjpost</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">50</span>, a <span class="op">=</span> <span class="fl">0.5</span>, b <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="forensics_files/figure-html/cjpost-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb54"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb48"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span><span class="va">op</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
@@ -1404,7 +1379,7 @@ correlation is high and its registration agrees with that of the other
 cells. The count is a score: <code><a href="../reference/detcrv.html">detcrv()</a></code> gives its precision
 and recall against the cut-off over a set of comparisons of known truth
 (VanderPlas et al. 2020, sec. 16.4, Figures 16.6 and 16.8).</p>
-<div class="sourceCode" id="cb55"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb49"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">40</span> <span class="op">*</span> <span class="fl">40</span><span class="op">)</span>, <span class="fl">40</span><span class="op">)</span></span>
 <span><span class="va">b</span> <span class="op">&lt;-</span> <span class="va">a</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span><span class="op">:</span><span class="fl">40</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">)</span>, <span class="op">]</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">1600</span>, <span class="fl">0</span>, <span class="fl">0.3</span><span class="op">)</span>, <span class="fl">40</span><span class="op">)</span></span>
@@ -1417,11 +1392,8 @@ and recall against the cut-off over a set of comparisons of known truth
 <span><span class="va">op</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>no.readonly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span></code></pre></div>
 <p><img src="forensics_files/figure-html/cmcnt-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb56"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb50"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span><span class="va">op</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb57"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span></code></pre></div>
-<p><img src="forensics_files/figure-html/cmcnt-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level3">
 <h3 id="detection-error-trade-off-det-curve-and-equal-error-rate">Detection error trade-off (DET) curve and equal error rate<a class="anchor" aria-label="anchor" href="#detection-error-trade-off-det-curve-and-equal-error-rate"></a>
@@ -1434,7 +1406,7 @@ by class (the four panels of Ramos et al. 2020, Figure 7.3, without ROC
 and calibration, which <code><a href="../reference/lrperf.html">lrperf()</a></code> and <code><a href="../reference/eceplt.html">eceplt()</a></code>
 cover) and of precision and recall against the threshold (VanderPlas et
 al. 2020, Figure 16.8).</p>
-<div class="sourceCode" id="cb58"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb51"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/detcrv.html">detcrv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">200</span>, <span class="fl">2</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">300</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">r</span><span class="op">$</span><span class="va">eer</span></span>
@@ -1442,17 +1414,14 @@ al. 2020, Figure 16.8).</p>
 <span><span class="va">op</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>no.readonly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span></code></pre></div>
 <p><img src="forensics_files/figure-html/detcrv-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb59"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb52"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">r</span>, type <span class="op">=</span> <span class="st">"hist"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="forensics_files/figure-html/detcrv-2.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb60"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb53"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">r</span>, type <span class="op">=</span> <span class="st">"pr"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="forensics_files/figure-html/detcrv-3.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb61"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb54"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span><span class="va">op</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb62"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span></code></pre></div>
-<p><img src="forensics_files/figure-html/detcrv-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level3">
 <h3 id="rotation--and-scale-invariant-registration-fourier-mellin">Rotation- and scale-invariant registration (Fourier-Mellin)<a class="anchor" aria-label="anchor" href="#rotation--and-scale-invariant-registration-fourier-mellin"></a>
@@ -1467,7 +1436,7 @@ common support. An aid for comparing shoeprints beyond the methods of
 Wiesner, Kaplan-Damary, Eltzner and Huckemann (2020, ch. 17). The plot
 shows <code>a</code>, <code>b</code> and <code>b</code> brought
 back.</p>
-<div class="sourceCode" id="cb63"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb55"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">f</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="va">x</span> <span class="op">/</span> <span class="fl">2.3</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">cos</a></span><span class="op">(</span><span class="va">y</span> <span class="op">/</span> <span class="fl">3.1</span><span class="op">)</span> <span class="op">+</span> <span class="op">(</span><span class="op">(</span><span class="va">x</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html" class="external-link">%/%</a></span> <span class="fl">6</span> <span class="op">+</span> <span class="va">y</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html" class="external-link">%/%</a></span> <span class="fl">9</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html" class="external-link">%%</a></span> <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
@@ -1485,9 +1454,6 @@ back.</p>
 <span><span class="co">#&gt; quality 0.947 (log-polar peak 0.047); resolution 0.70 degrees, scale factor 1.0272 per step</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span></span></code></pre></div>
 <p><img src="forensics_files/figure-html/fmreg-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb64"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span></span></code></pre></div>
-<p><img src="forensics_files/figure-html/fmreg-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level3">
 <h3 id="frstat-the-ratio-of-the-two-error-rates-at-an-observed-score">FRStat: the ratio of the two error rates at an observed score<a class="anchor" aria-label="anchor" href="#frstat-the-ratio-of-the-two-error-rates-at-an-observed-score"></a>
@@ -1502,7 +1468,7 @@ different-source (non-mated) comparisons that score as high or higher
 explain why this ratio of tail probabilities is not a likelihood ratio,
 nor a score-based likelihood ratio: it is returned with its two rates so
 that it is not read as one.</p>
-<div class="sourceCode" id="cb65"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb56"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">200</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">500</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span></span>
@@ -1529,7 +1495,7 @@ Huckemann (2020, ch. 17), which describe no comparison score; it is
 offered for score-based likelihood ratios built from same-source and
 different-source scores (<code><a href="../reference/scrlr.html">scrlr()</a></code>). The plot draws the
 correlation surface with its peak.</p>
-<div class="sourceCode" id="cb66"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb57"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/outer.html" class="external-link">outer</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">32</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">64</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span>, <span class="va">j</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="va">i</span> <span class="op">/</span> <span class="fl">3</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">cos</a></span><span class="op">(</span><span class="va">j</span> <span class="op">/</span> <span class="fl">5</span><span class="op">)</span> <span class="op">+</span> <span class="op">(</span><span class="va">i</span> <span class="op">&gt;</span> <span class="fl">20</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">b</span> <span class="op">&lt;-</span> <span class="va">a</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5</span><span class="op">:</span><span class="fl">32</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">9</span><span class="op">:</span><span class="fl">64</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">8</span><span class="op">)</span><span class="op">]</span>  <span class="co"># a shifted by -(4, 8)</span></span>
 <span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/phcorr.html">phcorr</a></span><span class="op">(</span><span class="va">a</span>, <span class="va">b</span><span class="op">)</span></span>
@@ -1537,9 +1503,6 @@ correlation surface with its peak.</p>
 <span><span class="co">#&gt; Phase-only correlation: peak 1.0000 at a shift of 4 rows, 8 columns (64 x 32)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span></code></pre></div>
 <p><img src="forensics_files/figure-html/phcorr-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb67"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span></code></pre></div>
-<p><img src="forensics_files/figure-html/phcorr-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level3">
 <h3 id="inverse-variance-meta-analysis-and-weighted-analysis-of-variance">Inverse-variance meta-analysis and weighted analysis of
@@ -1551,7 +1514,7 @@ weights, fixed or random effects (DerSimonian-Laird), with the
 heterogeneity statistics, and, with moderators, the sequential weighted
 analysis of variance of Liu et al. (2020, sec. 21.8, Table 21.5); a
 forest plot.</p>
-<div class="sourceCode" id="cb68"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb58"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Table 21.4: 5 + log(pAUC) of 12 conditions, weights 1 / CI length</span></span>
 <span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.31112</span>, <span class="fl">1.72983</span>, <span class="fl">0.92546</span>, <span class="fl">1.87643</span>, <span class="fl">1.49344</span>, <span class="fl">1.22774</span>, <span class="fl">1.08798</span>,</span>
 <span>       <span class="fl">1.58875</span>, <span class="fl">1.70316</span>, <span class="fl">0.98262</span>, <span class="fl">0.65719</span>, <span class="fl">1.49344</span><span class="op">)</span></span>
@@ -1578,11 +1541,8 @@ forest plot.</p>
 <span><span class="va">op</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>no.readonly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span></code></pre></div>
 <p><img src="forensics_files/figure-html/pmeta-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb69"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb59"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span><span class="va">op</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb70"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span></code></pre></div>
-<p><img src="forensics_files/figure-html/pmeta-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level3">
 <h3 id="power-and-sample-size-of-a-two-sample-comparison-of-means">Power and sample size of a two-sample comparison of means<a class="anchor" aria-label="anchor" href="#power-and-sample-size-of-a-two-sample-comparison-of-means"></a>
@@ -1594,7 +1554,7 @@ two-sample t test (pooled standard deviation); or, given the power
 wanted, the smallest sample sizes that reach it. The test of the
 equality of the refractive indices of known and questioned glass of Kaye
 (2020, sec. 2.6.1) is the z case.</p>
-<div class="sourceCode" id="cb71"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb60"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Table 2.7: delta one standard error, 10 known and 5 questioned</span></span>
 <span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fl">4e-5</span></span>
 <span><span class="va">sdd</span> <span class="op">&lt;-</span> <span class="va">s</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="fl">10</span> <span class="op">+</span> <span class="fl">1</span> <span class="op">/</span> <span class="fl">5</span><span class="op">)</span></span>
@@ -1610,12 +1570,8 @@ equality of the refractive indices of known and questioned glass of Kaye
 <span><span class="va">op</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>no.readonly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="../reference/pwr2s.html">pwr2s</a></span><span class="op">(</span><span class="va">sdd</span>, <span class="va">s</span>, <span class="fl">10</span>, <span class="fl">5</span>, alpha <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.05</span>, <span class="fl">0.01</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="forensics_files/figure-html/pwr2s-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb72"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb61"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span><span class="va">op</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb73"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pwr2s.html">pwr2s</a></span><span class="op">(</span><span class="va">sdd</span>, <span class="va">s</span>, <span class="fl">10</span>, <span class="fl">5</span>, alpha <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.05</span>, <span class="fl">0.01</span>, <span class="fl">0.001</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span></code></pre></div>
-<p><img src="forensics_files/figure-html/pwr2s-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level3">
 <h3 id="runs-test-of-randomness-above-and-below-or-up-and-down">Runs test of randomness: above and below, or up and down<a class="anchor" aria-label="anchor" href="#runs-test-of-randomness-above-and-below-or-up-and-down"></a>
@@ -1630,7 +1586,7 @@ the successive differences. Too few runs point to clustering or a trend,
 too many to alternation. The exact null distribution is computed for
 every sample size, and the normal approximation with a continuity
 correction is given beside it.</p>
-<div class="sourceCode" id="cb74"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb62"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># above (A) or below (B) the usual high, ten days in a row</span></span>
 <span><span class="fu"><a href="../reference/runtst.html">runtst</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="st">"A"</span>, <span class="st">"B"</span>, <span class="st">"A"</span>, <span class="st">"B"</span>, <span class="st">"B"</span>, <span class="st">"A"</span>, <span class="st">"A"</span>, <span class="st">"A"</span>, <span class="st">"B"</span><span class="op">)</span>,</span>
 <span>       alt <span class="op">=</span> <span class="st">"greater"</span><span class="op">)</span></span>
@@ -1662,7 +1618,7 @@ sec. 12.2.3), relative to the sample as reference population, or by the
 KING-robust estimator of Manichaikul et al. (2010), which needs no
 allele frequencies and is robust to population structure between
 families.</p>
-<div class="sourceCode" id="cb75"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb63"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">2000</span>, <span class="fl">0.1</span>, <span class="fl">0.9</span><span class="op">)</span></span>
 <span><span class="va">par1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="fl">2000</span>, <span class="fl">1</span>, <span class="va">p</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="fl">2000</span>, <span class="fl">1</span>, <span class="va">p</span><span class="op">)</span><span class="op">)</span></span>
@@ -1697,7 +1653,7 @@ of the firms that went bankrupt in Altman’s samples. With total assets
 TA: X_1 = WC / TA (working capital), X_2 = RE / TA (retained earnings),
 X_3 = EBIT / TA (earnings before interest and taxes), X_4 = E / TL
 (equity over total liabilities) and X_5 = S / TA (sales).</p>
-<div class="sourceCode" id="cb76"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb64"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># two years of one listed manufacturer (millions)</span></span>
 <span><span class="fu"><a href="../reference/altz.html">altz</a></span><span class="op">(</span></span>
 <span>  wc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">120</span>, <span class="fl">40</span><span class="op">)</span>, re <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">300</span>, <span class="fl">180</span><span class="op">)</span>, ebit <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">90</span>, <span class="op">-</span><span class="fl">15</span><span class="op">)</span>,</span>
@@ -1722,7 +1678,7 @@ firms later found to have manipulated their earnings than among their
 peers (Beneish 1999). Every argument is the series of one firm, a value
 per year in order of time; a score comes out for each year from the
 second.</p>
-<div class="sourceCode" id="cb77"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb65"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># three years of one firm (millions)</span></span>
 <span><span class="fu"><a href="../reference/benm.html">benm</a></span><span class="op">(</span></span>
 <span>  rec <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">100</span>, <span class="fl">130</span>, <span class="fl">210</span><span class="op">)</span>, sales <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1000</span>, <span class="fl">1150</span>, <span class="fl">1500</span><span class="op">)</span>,</span>
@@ -1750,7 +1706,7 @@ and the conformity labels of the mean absolute deviation. They point to
 the amounts to read first; a departure is a reason to look, not a
 finding of fraud, and many honest ledgers (fixed prices, fees,
 instalments) depart.</p>
-<div class="sourceCode" id="cb78"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb66"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">2000</span>, <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">10</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e5</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">x</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">4999</span>, <span class="fl">25</span><span class="op">)</span><span class="op">)</span></span>
@@ -1793,7 +1749,7 @@ fraud slipped in among honest ones; a vendor with one large invoice
 among small ones stands out here although its invoice is small beside
 the ledger’s largest. A large factor is a reason to read the invoice,
 not a finding.</p>
-<div class="sourceCode" id="cb79"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb67"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">120</span>, <span class="fl">135</span>, <span class="fl">110</span>, <span class="fl">1250</span>, <span class="fl">300</span>, <span class="fl">310</span>, <span class="fl">290</span>, <span class="fl">95</span>, <span class="fl">2000</span><span class="op">)</span></span>
 <span><span class="va">v</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"a"</span>, <span class="st">"a"</span>, <span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"b"</span>, <span class="st">"b"</span>, <span class="st">"c"</span>, <span class="st">"c"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/rsfac.html">rsfac</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">v</span>, cut <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
@@ -1820,7 +1776,7 @@ Laundering) and Terrorist Financing Act; “structuring” under 31 U.S.C.
 thins them out above it. Either is a reason to look at the amounts
 flagged, not a finding: prices, fees and limits that people respect
 honestly make round amounts and gaps of their own.</p>
-<div class="sourceCode" id="cb80"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb68"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">3000</span>, <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">100</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">50000</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="co"># deposits held under 10,000</span></span>
@@ -1851,7 +1807,7 @@ date, the invoice number) that differ on a column of <code>diff</code>
 of the IIA’s guide (2009). A group is a reason to pull the invoices:
 recurring charges, instalments and split deliveries make honest
 duplicates.</p>
-<div class="sourceCode" id="cb81"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb69"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  inv <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A1"</span>, <span class="st">"A1"</span>, <span class="st">"A2"</span>, <span class="st">"B7"</span>, <span class="st">"B7"</span>, <span class="st">"C3"</span><span class="op">)</span>,</span>
 <span>  amt <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">500</span>, <span class="fl">500</span>, <span class="fl">120</span>, <span class="fl">980</span>, <span class="fl">980</span>, <span class="fl">75</span><span class="op">)</span>,</span>

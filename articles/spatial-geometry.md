@@ -8,6 +8,19 @@ its help page as it runs, and the plot of its result where the package
 draws one. [`?name`](https://rdrr.io/r/base/name.html) gives the
 arguments and the value in full.
 
+## Points from longitude and latitude
+
+[`ptwkt()`](https://rootcoder007.github.io/crimlab/reference/ptwkt.md):
+Turns coordinate columns into WKT point geometry.
+
+``` r
+
+ptwkt(c(1, 2), c(3, 4))
+#> [1] "POINT (1 3)" "POINT (2 4)"
+ptwkt(c(1, NA), c(3, 4))
+#> [1] "POINT (1 3)" NA
+```
+
 ## Great-circle distance
 
 [`hvdist()`](https://rootcoder007.github.io/crimlab/reference/hvdist.md):
@@ -94,14 +107,6 @@ cgstat(p, k = 0)  # dispersions over n, not n - 1
 #> 100.284986 200.472685
 ```
 
-``` r
-
-res <- cgstat(p, k = 0)
-plot(res)
-```
-
-![](spatial-geometry_files/figure-html/cgstat-plot-1.png)
-
 ## Median centre of points
 
 [`cgmedn()`](https://rootcoder007.github.io/crimlab/reference/cgmedn.md):
@@ -146,14 +151,6 @@ sdell(x, 0.5 * x + rnorm(200, sd = 0.3), c = 2)
 #>            mx            my             a             b         angle          area 
 #> -0.0007417526  0.0681841044  2.4146550213  0.5262845280  0.4870207069  3.9923220528
 ```
-
-``` r
-
-res <- sdell(x, 0.5 * x + rnorm(200, sd = 0.3), c = 2)
-plot(res)
-```
-
-![](spatial-geometry_files/figure-html/sdell-plot-1.png)
 
 ## Convex hull of points
 
@@ -209,14 +206,6 @@ nnidx(x, y, win = c(0, 1, 0, 1), kmax = 3, nsim = 99)
 #> $dist
 #> NULL
 ```
-
-``` r
-
-res <- nnidx(x, y, win = c(0, 1, 0, 1), kmax = 3, nsim = 99)
-plot(res)
-```
-
-![](spatial-geometry_files/figure-html/nnidx-plot-1.png)
 
 ## Ripley’s K function
 

@@ -194,9 +194,6 @@ and mean probability of delay over the cycle.</p>
 <p><img src="police-operations-and-crashes_files/figure-html/erlcmp-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span><span class="va">op</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span></code></pre></div>
-<p><img src="police-operations-and-crashes_files/figure-html/erlcmp-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level3">
 <h3 id="staffing-for-cyclic-demand-sipp-and-its-variants-evaluated-exactly">Staffing for cyclic demand: SIPP and its variants, evaluated
@@ -211,7 +208,7 @@ arrival rate that changes within the periods (a sinusoid, or steps on a
 grid finer than the periods), and computes what each staffing achieves
 on the time-varying queue: the probability of delay over the cycle, the
 paper’s reliability measures and the staff-hours.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># the paper's example: 4-minute calls, 256 an hour on average</span></span>
 <span><span class="va">e</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/erlcyc.html">erlcyc</a></span><span class="op">(</span>lbar <span class="op">=</span> <span class="fl">256</span>, ra <span class="op">=</span> <span class="fl">1</span>, mu <span class="op">=</span> <span class="fl">16</span>, tgt <span class="op">=</span> <span class="fl">0.2</span>,</span>
 <span>            rules <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"savg"</span>, <span class="st">"smax"</span><span class="op">)</span><span class="op">)</span></span>
@@ -228,14 +225,11 @@ paper’s reliability measures and the staff-hours.</p>
 <span><span class="va">op</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>no.readonly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">e</span>, type <span class="op">=</span> <span class="st">"rate"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="police-operations-and-crashes_files/figure-html/erlcyc-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">e</span>, rule <span class="op">=</span> <span class="st">"savg"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="police-operations-and-crashes_files/figure-html/erlcyc-2.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span><span class="va">op</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">e</span><span class="op">)</span></span></code></pre></div>
-<p><img src="police-operations-and-crashes_files/figure-html/erlcyc-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level3">
 <h3 id="the-infinite-server-offered-load-of-a-periodic-arrival-rate">The infinite-server offered load of a periodic arrival rate<a class="anchor" aria-label="anchor" href="#the-infinite-server-offered-load-of-a-periodic-arrival-rate"></a>
@@ -246,7 +240,7 @@ closed form, with its lag and damping, and for a step rate cell by cell;
 beside the pointwise stationary load lam(t) / mu and the lagged one
 lam(t - 1 / mu) / mu (Green, Kolesar and Whitt 2007, figures 4 and
 5).</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># the 2007 paper's figure 5: mean service 30 minutes, a half cycle a day</span></span>
 <span><span class="va">i</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/erlinf.html">erlinf</a></span><span class="op">(</span>lbar <span class="op">=</span> <span class="fl">10</span> <span class="op">/</span> <span class="fl">3</span> <span class="op">*</span> <span class="fl">60</span>, ra <span class="op">=</span> <span class="fl">0.5</span>, mu <span class="op">=</span> <span class="fl">2</span>, cyc <span class="op">=</span> <span class="fl">48</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lag <span class="op">=</span> <span class="va">i</span><span class="op">$</span><span class="va">lag</span>, damp <span class="op">=</span> <span class="va">i</span><span class="op">$</span><span class="va">damp</span><span class="op">)</span></span>
@@ -254,9 +248,6 @@ lam(t - 1 / mu) / mu (Green, Kolesar and Whitt 2007, figures 4 and
 <span><span class="co">#&gt; 0.4992879 0.9978650</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">i</span><span class="op">)</span></span></code></pre></div>
 <p><img src="police-operations-and-crashes_files/figure-html/erlinf-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">i</span><span class="op">)</span></span></code></pre></div>
-<p><img src="police-operations-and-crashes_files/figure-html/erlinf-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level3">
 <h3 id="reliability-of-the-staffing-rules-over-a-grid-of-cyclic-scenarios">Reliability of the staffing rules over a grid of cyclic
@@ -267,7 +258,7 @@ scenarios<a class="anchor" aria-label="anchor" href="#reliability-of-the-staffin
 periods, targets, sizes rho and service rates (the sinusoid of
 <code><a href="../reference/erlcyc.html">erlcyc()</a></code> with lbar = rho mu) staffed by each rule and
 evaluated exactly; printed in the layouts of the paper’s tables.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/erlrel.html">erlrel</a></span><span class="op">(</span>mu <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">4</span><span class="op">)</span>, rho <span class="op">=</span> <span class="fl">2</span>, ra <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">1</span><span class="op">)</span>, plen <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>            tgt <span class="op">=</span> <span class="fl">0.2</span>, rules <span class="op">=</span> <span class="st">"savg"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">r</span>, what <span class="op">=</span> <span class="st">"n110"</span><span class="op">)</span></span>
@@ -296,7 +287,7 @@ system from the Kolmogorov equations of <code><a href="../reference/erlcyc.html"
 of the simulation the algorithm was proposed with (the papers allow any
 evaluation of the distribution; for this Markov model the exact one
 removes the estimation error).</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/erlisa.html">erlisa</a></span><span class="op">(</span>lbar <span class="op">=</span> <span class="fl">20</span>, ra <span class="op">=</span> <span class="fl">0.8</span>, mu <span class="op">=</span> <span class="fl">2</span>, tgt <span class="op">=</span> <span class="fl">0.2</span>, pat <span class="op">=</span> <span class="fl">0.5</span>,</span>
 <span>            nrec <span class="op">=</span> <span class="fl">96</span>, nint <span class="op">=</span> <span class="fl">48</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>it <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">it</span>, staffhours <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">shrs</span>, worst <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">pmax</span><span class="op">)</span></span>
@@ -304,9 +295,6 @@ removes the estimation error).</p>
 <span><span class="co">#&gt;   2.0000000 323.5000000   0.1984766</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">s</span><span class="op">)</span></span></code></pre></div>
 <p><img src="police-operations-and-crashes_files/figure-html/erlisa-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">s</span><span class="op">)</span></span></code></pre></div>
-<p><img src="police-operations-and-crashes_files/figure-html/erlisa-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level3">
 <h3 id="simulation-of-a-time-varying-many-server-queue">Simulation of a time-varying many-server queue<a class="anchor" aria-label="anchor" href="#simulation-of-a-time-varying-many-server-queue"></a>
@@ -321,7 +309,7 @@ the cycle with a confidence interval, and the delay probability over the
 cycle as a curve with its band. With exponential service and patience
 the exact curve of the Markov model (<code><a href="../reference/erlcyc.html">erlcyc()</a></code>) is given
 beside the simulated one.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># 20 calls an hour on average, 30-minute calls, lognormal with cv2 2</span></span>
 <span><span class="va">q</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/qdes.html">qdes</a></span><span class="op">(</span>lbar <span class="op">=</span> <span class="fl">20</span>, ra <span class="op">=</span> <span class="fl">0.6</span>, mu <span class="op">=</span> <span class="fl">2</span>, s <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">17</span>, <span class="fl">12</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">12</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>          svc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>d <span class="op">=</span> <span class="st">"lnorm"</span>, cv2 <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>, nrep <span class="op">=</span> <span class="fl">5</span>, nrec <span class="op">=</span> <span class="fl">96</span><span class="op">)</span></span>
@@ -343,7 +331,7 @@ beside the simulated one.</p>
 <span><span class="co">#&gt; 4   4 0.35568701 -0.06992407 0.78129809 0.051352691</span></span>
 <span><span class="co">#&gt; 5   5 0.49156648  0.23528338 0.74784957 0.120894197</span></span>
 <span><span class="co">#&gt; 6   6 0.57952850  0.28522929 0.87382771 0.211129099</span></span></code></pre></div>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">q</span><span class="op">)</span></span></code></pre></div>
 <p><img src="police-operations-and-crashes_files/figure-html/qdes-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
@@ -355,7 +343,7 @@ for each squared coefficient of variation cS2 in <code>cv2</code>, the
 service mean held at 1 / mu: the measures over the cycle with their
 intervals, and for one server with a constant rate and no abandonment
 the exact Pollaczek-Khinchine mean wait beside them.</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">v</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/qdesv.html">qdesv</a></span><span class="op">(</span>lbar <span class="op">=</span> <span class="fl">0.8</span>, ra <span class="op">=</span> <span class="fl">0</span>, mu <span class="op">=</span> <span class="fl">1</span>, s <span class="op">=</span> <span class="fl">1</span>, cyc <span class="op">=</span> <span class="fl">500</span>, nrec <span class="op">=</span> <span class="fl">50</span>,</span>
 <span>           plen <span class="op">=</span> <span class="fl">500</span>, nrep <span class="op">=</span> <span class="fl">5</span>, cv2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">v</span><span class="op">$</span><span class="va">tab</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"cv2"</span>, <span class="st">"wq"</span>, <span class="st">"wqlo"</span>, <span class="st">"wqhi"</span>, <span class="st">"pk"</span><span class="op">)</span><span class="op">]</span></span>
@@ -363,7 +351,7 @@ the exact Pollaczek-Khinchine mean wait beside them.</p>
 <span><span class="co">#&gt; 1   0  1.873513 1.4500283  2.296997  2</span></span>
 <span><span class="co">#&gt; 2   1  3.643136 0.3498343  6.936438  4</span></span>
 <span><span class="co">#&gt; 3   4 11.158849 2.6186699 19.699028 10</span></span></code></pre></div>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">v</span><span class="op">)</span></span></code></pre></div>
 <p><img src="police-operations-and-crashes_files/figure-html/qdesv-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
@@ -374,14 +362,11 @@ the exact Pollaczek-Khinchine mean wait beside them.</p>
 <code><a href="../reference/qdes.html">qdes()</a></code> and <code><a href="../reference/qdesv.html">qdesv()</a></code>, drawn with the package’s
 own plotting layer (the command line and Python draw the same through
 <code>plotsvg</code>).</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">q</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/qdes.html">qdes</a></span><span class="op">(</span>lbar <span class="op">=</span> <span class="fl">20</span>, ra <span class="op">=</span> <span class="fl">0.6</span>, mu <span class="op">=</span> <span class="fl">2</span>, s <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">17</span>, <span class="fl">12</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">12</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>          nrep <span class="op">=</span> <span class="fl">5</span>, nrec <span class="op">=</span> <span class="fl">96</span>, rel <span class="op">=</span> <span class="st">"pre"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">q</span>, tgt <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span></span></code></pre></div>
 <p><img src="police-operations-and-crashes_files/figure-html/qdesp-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">q</span><span class="op">)</span></span></code></pre></div>
-<p><img src="police-operations-and-crashes_files/figure-html/qdesp-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level3">
 <h3 id="staff-each-period-needs-period-by-period-erlang-staffing">Staff each period needs: period-by-period Erlang staffing<a class="anchor" aria-label="anchor" href="#staff-each-period-needs-period-by-period-erlang-staffing"></a>
@@ -393,7 +378,7 @@ standard), a probability of waiting, a mean wait, or with
 <code>pat</code> a share of callers who hang up. Each period is staffed
 as if its load lasted (the stationary independent period-by-period
 method, SIPP), beside the square-root staffing rule.</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lam</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">15</span>, <span class="fl">12</span>, <span class="fl">10</span>, <span class="fl">12</span>, <span class="fl">20</span>, <span class="fl">40</span>, <span class="fl">60</span>, <span class="fl">70</span>, <span class="fl">75</span>, <span class="fl">80</span>, <span class="fl">80</span>,</span>
 <span>         <span class="fl">85</span>, <span class="fl">80</span>, <span class="fl">80</span>, <span class="fl">85</span>, <span class="fl">90</span>, <span class="fl">95</span>, <span class="fl">90</span>, <span class="fl">80</span>, <span class="fl">70</span>, <span class="fl">55</span>, <span class="fl">40</span>, <span class="fl">30</span><span class="op">)</span></span>
 <span><span class="co"># 90 per cent of calls answered within 15 seconds, 4-minute calls</span></span>
@@ -403,7 +388,7 @@ method, SIPP), beside the square-root staffing rule.</p>
 <span><span class="fu"><a href="../reference/erlstf.html">erlstf</a></span><span class="op">(</span><span class="fl">80</span>, mu <span class="op">=</span> <span class="fl">15</span>, tgt <span class="op">=</span> <span class="fl">0.2</span>, by <span class="op">=</span> <span class="st">"pw"</span><span class="op">)</span><span class="op">$</span><span class="va">tab</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"c"</span>, <span class="st">"pw"</span>, <span class="st">"csr"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;   c        pw csr</span></span>
 <span><span class="co">#&gt; 1 9 0.1115625   8</span></span></code></pre></div>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">s</span><span class="op">)</span></span></code></pre></div>
 <p><img src="police-operations-and-crashes_files/figure-html/erlstf-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
@@ -418,7 +403,7 @@ Manual (Stenzel 1993) from the paid week less benefit and
 temporary-assignment hours; with the officers a post needs to be covered
 around the clock and, given a wage, what a shortfall of hours costs at
 overtime and at straight time.</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># the three schemes of Wilson and Weiss (2014), tables 3.5 to 3.7</span></span>
 <span><span class="fu"><a href="../reference/srfac.html">srfac</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">8</span>, <span class="fl">10</span>, <span class="fl">12</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1222.5</span>, <span class="fl">1950.5</span>, <span class="fl">2704</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; srfac: shift-relief factor (Wilson and Weiss), 365 days a year</span></span>
@@ -443,7 +428,7 @@ allowed for: the workload model of Wilson and Weiss (2014). The same
 arithmetic gives the ICMA saturation index and its “Rule of 60” staffing
 (McCabe), and the Police Allocation Manual’s officers for obligated time
 (Stenzel 1993).</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Delaware, Ohio: hours on calls by shift over a year (tables 3.10-3.12)</span></span>
 <span><span class="fu"><a href="../reference/ptstaf.html">ptstaf</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>one <span class="op">=</span> <span class="fl">3673</span>, two <span class="op">=</span> <span class="fl">5280</span>, three <span class="op">=</span> <span class="fl">2124</span><span class="op">)</span>, tpc <span class="op">=</span> <span class="fl">1</span>, days <span class="op">=</span> <span class="fl">365</span>,</span>
 <span>       share <span class="op">=</span> <span class="fl">0.25</span>, srf <span class="op">=</span> <span class="fl">1.8</span><span class="op">)</span></span>
@@ -467,7 +452,7 @@ least the officers (or call-takers) it needs on duty, e.g. the numbers
 <code><a href="../reference/erlstf.html">erlstf()</a></code> or <code><a href="../reference/ptstaf.html">ptstaf()</a></code> give by hour. The cycle
 wraps: a shift that starts at 22:00 covers the first hours of the next
 day. The answer is an exact optimum for this class of problems.</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">6</span>, <span class="fl">5</span>, <span class="fl">5</span>, <span class="fl">4</span>, <span class="fl">4</span>, <span class="fl">4</span>, <span class="fl">5</span>, <span class="fl">7</span>, <span class="fl">9</span>, <span class="fl">10</span>, <span class="fl">10</span>, <span class="fl">10</span>,</span>
 <span>       <span class="fl">11</span>, <span class="fl">11</span>, <span class="fl">10</span>, <span class="fl">10</span>, <span class="fl">11</span>, <span class="fl">12</span>, <span class="fl">12</span>, <span class="fl">12</span>, <span class="fl">11</span>, <span class="fl">10</span>, <span class="fl">9</span>, <span class="fl">7</span><span class="op">)</span></span>
 <span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/shmin.html">shmin</a></span><span class="op">(</span><span class="va">d</span>, len <span class="op">=</span> <span class="fl">8</span><span class="op">)</span></span>
@@ -480,7 +465,7 @@ day. The answer is an exact optimum for this class of problems.</p>
 <span><span class="fu"><a href="../reference/shmin.html">shmin</a></span><span class="op">(</span><span class="va">d</span>, <span class="fl">8</span>, start <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">6</span>, <span class="fl">14</span>, <span class="fl">22</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">x</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"6"</span>, <span class="st">"14"</span>, <span class="st">"22"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;  6 14 22 </span></span>
 <span><span class="co">#&gt; 11 12  9</span></span></code></pre></div>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">s</span><span class="op">)</span></span></code></pre></div>
 <p><img src="police-operations-and-crashes_files/figure-html/shmin-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
@@ -494,7 +479,7 @@ the cycle: the cover by hour of day and of week over a whole number of
 cycles, the hours each officer works a week on average, the squads a
 pattern needs for round-the-clock cover, and against a required number
 on duty, the staff-hours short and in surplus.</p>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># the 14-day 2-2-3 rotation, 12-hour shifts: two day and two night squads</span></span>
 <span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/rotcov.html">rotcov</a></span><span class="op">(</span>runs <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">2</span>, <span class="fl">2</span>, <span class="fl">3</span><span class="op">)</span>, len <span class="op">=</span> <span class="fl">12</span>, start <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">7</span>, <span class="fl">7</span>, <span class="fl">19</span>, <span class="fl">19</span><span class="op">)</span>,</span>
 <span>            off <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">7</span>, <span class="fl">0</span>, <span class="fl">7</span><span class="op">)</span><span class="op">)</span></span>
@@ -530,7 +515,7 @@ on duty, the staff-hours short and in surplus.</p>
 <span><span class="co">#&gt; 22   21   0 0.000000   0</span></span>
 <span><span class="co">#&gt; 23   22   0 0.000000   0</span></span>
 <span><span class="co">#&gt; 24   23   0 0.000000   0</span></span></code></pre></div>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span></code></pre></div>
 <p><img src="police-operations-and-crashes_files/figure-html/rotcov-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
@@ -543,7 +528,7 @@ exact Poisson interval, each hour’s share of the week and its ratio to
 the average hour: the profile from which shifts and dispatch staffing
 are planned (<code><a href="../reference/erlstf.html">erlstf()</a></code>, <code><a href="../reference/ptstaf.html">ptstaf()</a></code>,
 <code><a href="../reference/shmin.html">shmin()</a></code>).</p>
-<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">t0</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.POSIXlt.html" class="external-link">as.POSIXct</a></span><span class="op">(</span><span class="st">"2026-01-05"</span>, tz <span class="op">=</span> <span class="st">"UTC"</span><span class="op">)</span> <span class="co"># a Monday</span></span>
 <span><span class="va">tt</span> <span class="op">&lt;-</span> <span class="va">t0</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">2000</span>, <span class="fl">0</span>, <span class="fl">8</span> <span class="op">*</span> <span class="fl">7</span> <span class="op">*</span> <span class="fl">86400</span><span class="op">)</span><span class="op">)</span></span>
@@ -566,7 +551,7 @@ are planned (<code><a href="../reference/erlstf.html">erlstf()</a></code>, <code
 <span><span class="co">#&gt; 3   Mon    2 2.625 1.624916 4.012591</span></span>
 <span><span class="co">#&gt; 37  Tue   12 2.625 1.624916 4.012591</span></span>
 <span><span class="co">#&gt; 155 Sun   10 2.625 1.624916 4.012591</span></span></code></pre></div>
-<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span></code></pre></div>
 <p><img src="police-operations-and-crashes_files/figure-html/howprf-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
@@ -579,7 +564,7 @@ distribution-free confidence interval from order statistics, and the
 share of responses within a target time with its exact interval: “the
 90th percentile of priority-1 response is 7.4 minutes (6.9 to 8.1)”, “82
 per cent within 7 minutes”.</p>
-<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">rt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/GammaDist.html" class="external-link">rgamma</a></span><span class="op">(</span><span class="fl">400</span>, shape <span class="op">=</span> <span class="fl">4</span>, rate <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span></span>
 <span><span class="va">pr</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"P1"</span>, <span class="st">"P2"</span><span class="op">)</span>, <span class="fl">400</span>, replace <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
@@ -607,7 +592,7 @@ its start values and the intervals are those of
 <code><a href="https://rdrr.io/r/stats/HoltWinters.html" class="external-link">stats::HoltWinters()</a></code> and its <code>predict</code> method;
 the parameters are searched by a Nelder-Mead simplex that this package
 runs the same way in every language.</p>
-<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">4</span><span class="op">)</span></span>
 <span><span class="va">hr</span> <span class="op">&lt;-</span> <span class="fl">1</span><span class="op">:</span><span class="op">(</span><span class="fl">24</span> <span class="op">*</span> <span class="fl">21</span><span class="op">)</span></span>
 <span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fl">30</span> <span class="op">+</span> <span class="fl">12</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="va">pi</span> <span class="op">*</span> <span class="va">hr</span> <span class="op">/</span> <span class="fl">24</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">hr</span><span class="op">)</span>, <span class="fl">0</span>, <span class="fl">3</span><span class="op">)</span></span>
@@ -623,7 +608,7 @@ runs the same way in every language.</p>
 <span><span class="co">#&gt; 4 4 39.07662 32.79380 45.35944</span></span>
 <span><span class="co">#&gt; 5 5 39.91129 33.62584 46.19673</span></span>
 <span><span class="co">#&gt; 6 6 41.03330 34.74504 47.32156</span></span></code></pre></div>
-<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">f</span><span class="op">)</span></span></code></pre></div>
 <p><img src="police-operations-and-crashes_files/figure-html/hwfc-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
@@ -637,7 +622,7 @@ absolute and root mean squared error, the mean absolute percentage
 error, the mean absolute scaled error against the seasonal naive
 forecast of the training series, the coverage and interval score of
 prediction intervals, and the pinball loss of quantile forecasts.</p>
-<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">6</span><span class="op">)</span></span>
 <span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fl">50</span> <span class="op">+</span> <span class="fl">10</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="va">pi</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">96</span><span class="op">)</span> <span class="op">/</span> <span class="fl">24</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">96</span>, <span class="fl">0</span>, <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="va">y</span> <span class="op">&lt;-</span> <span class="va">x</span><span class="op">[</span><span class="fl">73</span><span class="op">:</span><span class="fl">96</span><span class="op">]</span></span>
@@ -660,7 +645,7 @@ followed, by method and horizon. The methods are the benchmarks any
 operational forecast should beat: the naive and seasonal naive
 forecasts, the seasonal mean, the drift and the additive Holt-Winters
 forecast of <code><a href="../reference/hwfc.html">hwfc()</a></code>.</p>
-<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">7</span><span class="op">)</span></span>
 <span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fl">50</span> <span class="op">+</span> <span class="fl">10</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="va">pi</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">120</span><span class="op">)</span> <span class="op">/</span> <span class="fl">12</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">120</span>, <span class="fl">0</span>, <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fcroll.html">fcroll</a></span><span class="op">(</span><span class="va">y</span>, per <span class="op">=</span> <span class="fl">12</span>, h <span class="op">=</span> <span class="fl">6</span>, mthd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"naive"</span>, <span class="st">"snaive"</span>, <span class="st">"smean"</span><span class="op">)</span><span class="op">)</span></span>
@@ -669,7 +654,7 @@ forecast of <code><a href="../reference/hwfc.html">hwfc()</a></code>.</p>
 <span><span class="co">#&gt; 1  naive NA 627 -0.4768205 8.905383 10.799575 7.343517</span></span>
 <span><span class="co">#&gt; 2 snaive NA 627 -0.1039597 2.863343  3.723220 2.766343</span></span>
 <span><span class="co">#&gt; 3  smean NA 627 -0.4675132 2.575942  3.221007 2.664149</span></span></code></pre></div>
-<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">b</span><span class="op">)</span></span></code></pre></div>
 <p><img src="police-operations-and-crashes_files/figure-html/fcroll-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
@@ -684,7 +669,7 @@ with the values each sets and its source, and checks a user’s file of
 settings. Every setting is only a shorthand: the same call with the
 values given as arguments gives the same result, and an argument given
 in the call always overrides the preset’s value.</p>
-<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/opspre.html">opspre</a></span><span class="op">(</span><span class="st">"srfac"</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   preset generic arg  value</span></span>
 <span><span class="co">#&gt; 1    ww8   srfac len      8</span></span>
@@ -788,7 +773,7 @@ are (see <code><a href="../reference/opspre.html">opspre()</a></code>). A sessio
 shipped or file preset takes its place, with a message. Nothing is
 written outside the file named, and the registry lives only in the
 package’s session state.</p>
-<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/opsreg.html">opsreg</a></span><span class="op">(</span><span class="st">"our223"</span>, <span class="st">"rotcov"</span>, runs <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">2</span>, <span class="fl">2</span>, <span class="fl">3</span><span class="op">)</span>, len <span class="op">=</span> <span class="fl">12</span>,</span>
 <span>       start <span class="op">=</span> <span class="fl">7</span>, note <span class="op">=</span> <span class="st">"the 14-day rotation"</span>, source <span class="op">=</span> <span class="st">"our roster"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/rotcov.html">rotcov</a></span><span class="op">(</span>pre <span class="op">=</span> <span class="st">"our223"</span><span class="op">)</span><span class="op">$</span><span class="va">wkh</span></span>
@@ -809,7 +794,7 @@ travelled, the design-hour and directional design-hour volumes, truck
 volumes, seasonal ratios and, with collision counts, collision rates per
 million vehicle-kilometres; for intersections, million entering vehicles
 and the rate per million entering vehicles.</p>
-<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/trfx.html">trfx</a></span><span class="op">(</span>aadt <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">19800</span>, <span class="fl">5200</span><span class="op">)</span>, len <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.23</span>, <span class="fl">4.1</span><span class="op">)</span>, year <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1988</span>, <span class="fl">2024</span><span class="op">)</span>,</span>
 <span>     dhv <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">12</span><span class="op">)</span>, dsplit <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">70</span>, <span class="fl">55</span><span class="op">)</span>, trk <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">21.8</span>, <span class="fl">8</span><span class="op">)</span>, n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    aadt  len days     vkt     mvkm dhvv   ddhv  aadtt      rate</span></span>
@@ -828,17 +813,13 @@ observed collision rate is above the rate that chance alone would rarely
 reach given their exposure, the critical rate method of network
 screening (Highway Safety Manual, chapter 4): a first list of sites for
 a closer look and, for police, for traffic enforcement.</p>
-<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/crtrt.html">crtrt</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">34</span>, <span class="fl">12</span>, <span class="fl">5</span>, <span class="fl">20</span><span class="op">)</span>, expo <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">24.1</span>, <span class="fl">10.9</span>, <span class="fl">8.5</span>, <span class="fl">21.3</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   grp  n expo      rate       ra       rc  flag     ratio       rel</span></span>
 <span><span class="co">#&gt; 1 all 34 24.1 1.4107884 1.095679 1.467146 FALSE 0.9615870 1.2875928</span></span>
 <span><span class="co">#&gt; 2 all 12 10.9 1.1009174 1.095679 1.663052 FALSE 0.6619861 1.0047810</span></span>
 <span><span class="co">#&gt; 3 all  5  8.5 0.5882353 1.095679 1.745056 FALSE 0.3370867 0.5368683</span></span>
 <span><span class="co">#&gt; 4 all 20 21.3 0.9389671 1.095679 1.492214 FALSE 0.6292445 0.8569728</span></span></code></pre></div>
-<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/crtrt.html">crtrt</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">34</span>, <span class="fl">12</span>, <span class="fl">5</span>, <span class="fl">20</span><span class="op">)</span>, expo <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">24.1</span>, <span class="fl">10.9</span>, <span class="fl">8.5</span>, <span class="fl">21.3</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span></code></pre></div>
-<p><img src="police-operations-and-crashes_files/figure-html/crtrt-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level3">
 <h3 id="empirical-bayes-safety-expected-collisions-and-before-after-effects">Empirical Bayes safety: expected collisions and before-after
@@ -852,7 +833,7 @@ estimate and the excess over the prediction used to rank sites; and with
 a before and an after period, the index of effectiveness of a treatment
 (a camera, an enforcement campaign, a redesign) over the treated
 sites.</p>
-<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>site <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"c"</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">6</span><span class="op">)</span>,</span>
 <span>                year <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">2018</span><span class="op">:</span><span class="fl">2023</span>, <span class="fl">3</span><span class="op">)</span>,</span>
 <span>                obs <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">9</span>, <span class="fl">11</span>, <span class="fl">10</span>, <span class="fl">4</span>, <span class="fl">3</span>, <span class="fl">5</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">2</span>, <span class="fl">3</span>,</span>
@@ -866,11 +847,6 @@ sites.</p>
 <span><span class="co">#&gt;     b    6   6 0.3571  6.00  3.857 2.000 0.4286  0.000  6  7  6.00  3.857</span></span>
 <span><span class="co">#&gt;     c   15  18 0.1818 17.45 14.281 5.818 1.5868  2.455 15 11 17.45 14.281</span></span>
 <span><span class="co">#&gt; index of effectiveness 0.5822 (0.3295 to 0.835), 41.8% change</span></span></code></pre></div>
-<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ebsafe.html">ebsafe</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">obs</span>, <span class="va">d</span><span class="op">$</span><span class="va">pred</span>, k <span class="op">=</span> <span class="fl">0.3</span>, site <span class="op">=</span> <span class="va">d</span><span class="op">$</span><span class="va">site</span>, year <span class="op">=</span> <span class="va">d</span><span class="op">$</span><span class="va">year</span>,</span>
-<span>              after <span class="op">=</span> <span class="va">d</span><span class="op">$</span><span class="va">year</span> <span class="op">&gt;=</span> <span class="fl">2021</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span></code></pre></div>
-<p><img src="police-operations-and-crashes_files/figure-html/ebsafe-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level3">
 <h3 id="traffic-growth-per-station-and-forecasts-of-its-volume">Traffic growth per station, and forecasts of its volume<a class="anchor" aria-label="anchor" href="#traffic-growth-per-station-and-forecasts-of-its-volume"></a>
@@ -880,15 +856,11 @@ station (or section), by a log-linear trend with its interval and by the
 compound growth between the first and last years, and the volume the
 trend projects for later years with a prediction interval: exposure for
 enforcement plans and collision rates of years not yet counted.</p>
-<div class="sourceCode" id="cb44"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/trfgr.html">trfgr</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">19800</span>, <span class="fl">20200</span>, <span class="fl">22100</span>, <span class="fl">23000</span>, <span class="fl">23900</span><span class="op">)</span>, <span class="fl">1988</span><span class="op">:</span><span class="fl">1992</span>, h <span class="op">=</span> <span class="fl">1995</span><span class="op">)</span></span>
 <span><span class="co">#&gt; trfgr: growth of 1 stations</span></span>
 <span><span class="co">#&gt;  grp n   y0   y1       b      se      gr      lo     hi    cagr miss</span></span>
 <span><span class="co">#&gt;  all 5 1988 1992 0.05062 0.00556 0.05192 0.03347 0.0707 0.04817    0</span></span></code></pre></div>
-<div class="sourceCode" id="cb45"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/trfgr.html">trfgr</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">19800</span>, <span class="fl">20200</span>, <span class="fl">22100</span>, <span class="fl">23000</span>, <span class="fl">23900</span><span class="op">)</span>, <span class="fl">1988</span><span class="op">:</span><span class="fl">1992</span>, h <span class="op">=</span> <span class="fl">1995</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span></code></pre></div>
-<p><img src="police-operations-and-crashes_files/figure-html/trfgr-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level3">
 <h3 id="patrol-interval-how-often-a-patrol-passes-and-the-officers-it-takes">Patrol interval: how often a patrol passes, and the officers it
@@ -901,7 +873,7 @@ stranded motorist, a resident’s street), from the road length, the units
 on patrol, their speed and the share of their time on free patrol; or
 the other way round, the units and on-duty officers per day a target
 interval needs.</p>
-<div class="sourceCode" id="cb46"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># 120 miles of arterials, 3 units at 20 mph on free patrol 40% of time</span></span>
 <span><span class="fu"><a href="../reference/ptintv.html">ptintv</a></span><span class="op">(</span><span class="fl">120</span>, units <span class="op">=</span> <span class="fl">3</span>, speed <span class="op">=</span> <span class="fl">20</span>, fu <span class="op">=</span> <span class="fl">0.4</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   miles speed  fu units pi</span></span>
@@ -919,7 +891,7 @@ interval needs.</p>
 call of the highest class first and do not interrupt a call in service
 (non-preemptive priority), all classes needing the same mean service
 time: the closed form of Cobham (1954).</p>
-<div class="sourceCode" id="cb47"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/erlpri.html">erlpri</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>emergency <span class="op">=</span> <span class="fl">2</span>, urgent <span class="op">=</span> <span class="fl">5</span>, routine <span class="op">=</span> <span class="fl">8</span><span class="op">)</span>, mu <span class="op">=</span> <span class="fl">1.5</span>, c <span class="op">=</span> <span class="fl">12</span><span class="op">)</span></span>
 <span><span class="co">#&gt; erlpri: non-preemptive priority, P(wait) = 0.4494; first-come first-served wait 0.1498</span></span>
 <span><span class="co">#&gt;        cls lam    sig      wq</span></span>
@@ -936,7 +908,7 @@ the analyst chooses: expected collisions from <code><a href="../reference/ebsafe
 their excess over prediction, fatal and injury collisions,
 vehicle-kilometres from <code><a href="../reference/trfx.html">trfx()</a></code>; exact shares and whole
 units by largest remainders, with an optional floor for every site.</p>
-<div class="sourceCode" id="cb48"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/enfal.html">enfal</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>a <span class="op">=</span> <span class="fl">10.2</span>, b <span class="op">=</span> <span class="fl">9.6</span>, c <span class="op">=</span> <span class="fl">6.1</span>, d <span class="op">=</span> <span class="fl">4.5</span><span class="op">)</span>, total <span class="op">=</span> <span class="fl">100</span>, min <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   site    w     share    exact int</span></span>
 <span><span class="co">#&gt; 1    a 10.2 0.3355263 31.84211  32</span></span>
@@ -957,7 +929,7 @@ with thousands commas are read as numbers, <code>N/A</code> as missing,
 the rows of year 9999 (connecting links, transfers, overlaps,
 non-assumed sections, which carry no volumes) are left out and counted,
 and each section gets a key from its LHRS number and offset.</p>
-<div class="sourceCode" id="cb49"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"mtosamp.csv"</span>, package <span class="op">=</span> <span class="st">"crimlab"</span><span class="op">)</span></span>
 <span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nchar.html" class="external-link">nzchar</a></span><span class="op">(</span><span class="va">f</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mtord.html">mtord</a></span><span class="op">(</span><span class="va">f</span><span class="op">)</span></span>
@@ -978,7 +950,7 @@ that each call for service at rate <code>lam</code> while working) and
 of a queue whose servers work at a lower rate <code>mu0</code> while
 fewer than <code>ks</code> people are present: blocking, numbers present
 and waiting, waits and the share of the time each server is idle.</p>
-<div class="sourceCode" id="cb50"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Example 3.6: three stalls, room for seven cars, one car a minute,</span></span>
 <span><span class="co"># six-minute inspections</span></span>
 <span><span class="fu"><a href="../reference/bdq.html">bdq</a></span><span class="op">(</span>lam <span class="op">=</span> <span class="fl">1</span>, mu <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="fl">6</span>, c <span class="op">=</span> <span class="fl">3</span>, k <span class="op">=</span> <span class="fl">7</span><span class="op">)</span></span>
@@ -1003,7 +975,7 @@ and waiting, waits and the share of the time each server is idle.</p>
 on a desk) that minimises the expected cost rate: a cost per server per
 unit time plus a cost per customer present (or waiting) per unit
 time.</p>
-<div class="sourceCode" id="cb51"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># 12 calls an hour, 15 min each; a call taker costs 30 an hour and a</span></span>
 <span><span class="co"># caller kept in the system is valued at 40 an hour</span></span>
 <span><span class="fu"><a href="../reference/erlcost.html">erlcost</a></span><span class="op">(</span>lam <span class="op">=</span> <span class="fl">12</span>, mu <span class="op">=</span> <span class="fl">4</span>, cs <span class="op">=</span> <span class="fl">30</span>, cw <span class="op">=</span> <span class="fl">40</span><span class="op">)</span></span>
@@ -1028,22 +1000,17 @@ by period by the stationary (SIPP) rule, and the time-dependent
 probability of delay that staffing achieves is computed by
 <code><a href="../reference/erltr.html">erltr()</a></code>: the share of periods that meet the target (the
 reliability maps of Green, Kolesar and Soares 2001, Sections 4-5).</p>
-<div class="sourceCode" id="cb52"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/erlmap.html">erlmap</a></span><span class="op">(</span>lbar <span class="op">=</span> <span class="fl">10</span>, ra <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">0.5</span>, <span class="fl">0.9</span><span class="op">)</span>, mu <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">2</span><span class="op">)</span>, tgt <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span></span>
+<div class="sourceCode" id="cb44"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/erlmap.html">erlmap</a></span><span class="op">(</span>lbar <span class="op">=</span> <span class="fl">10</span>, ra <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">0.9</span><span class="op">)</span>, mu <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">2</span><span class="op">)</span>, tgt <span class="op">=</span> <span class="fl">0.2</span>, np <span class="op">=</span> <span class="fl">8</span><span class="op">)</span></span>
 <span><span class="va">m</span></span>
 <span><span class="co">#&gt; erlmap: reliability of stationary staffing, mean rate 10, target P(delay) &lt;= 0.2</span></span>
-<span><span class="co">#&gt;   ra  mu    rel  pdmax  pdavg need</span></span>
-<span><span class="co">#&gt;  0.1 0.5 0.6250 0.2468 0.1718  614</span></span>
-<span><span class="co">#&gt;  0.5 0.5 0.4583 0.6321 0.2282  612</span></span>
-<span><span class="co">#&gt;  0.9 0.5 0.3750 0.9783 0.2607  606</span></span>
-<span><span class="co">#&gt;  0.1 2.0 1.0000 0.1897 0.1342  200</span></span>
-<span><span class="co">#&gt;  0.5 2.0 0.8750 0.2258 0.1478  196</span></span>
-<span><span class="co">#&gt;  0.9 2.0 0.8333 0.2466 0.1344  198</span></span>
+<span><span class="co">#&gt;   ra  mu   rel  pdmax  pdavg need</span></span>
+<span><span class="co">#&gt;  0.1 0.5 0.625 0.2460 0.1683  206</span></span>
+<span><span class="co">#&gt;  0.9 0.5 0.375 0.9997 0.3004  202</span></span>
+<span><span class="co">#&gt;  0.1 2.0 1.000 0.1980 0.1429   66</span></span>
+<span><span class="co">#&gt;  0.9 2.0 0.500 0.5259 0.1700   64</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span></span></code></pre></div>
 <p><img src="police-operations-and-crashes_files/figure-html/erlmap-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb53"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span></span></code></pre></div>
-<p><img src="police-operations-and-crashes_files/figure-html/erlmap-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level3">
 <h3 id="transient-mtmst-queue-the-delay-a-staffing-plan-achieves">Transient M(t)/M/s(t) queue: the delay a staffing plan achieves<a class="anchor" aria-label="anchor" href="#transient-mtmst-queue-the-delay-a-staffing-plan-achieves"></a>
@@ -1054,7 +1021,7 @@ from period to period, from the exact time-dependent law of the
 Markovian queue rather than the stationary formula of each period (which
 <code><a href="../reference/erlq.html">erlq()</a></code> and <code><a href="../reference/erlstf.html">erlstf()</a></code> use): the reliability of a
 staffing plan, as tested by Green, Kolesar and Soares (2001).</p>
-<div class="sourceCode" id="cb54"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb45"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lam</span> <span class="op">&lt;-</span> <span class="fl">10</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="va">pi</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">24</span> <span class="op">-</span> <span class="fl">0.5</span><span class="op">)</span> <span class="op">/</span> <span class="fl">24</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">e</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/erltr.html">erltr</a></span><span class="op">(</span><span class="va">lam</span>, mu <span class="op">=</span> <span class="fl">2</span>, c <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">ceiling</a></span><span class="op">(</span><span class="va">lam</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span> <span class="op">+</span> <span class="fl">2</span>, tgt <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span></span>
 <span><span class="va">e</span></span>
@@ -1086,9 +1053,6 @@ staffing plan, as tested by Green, Kolesar and Soares (2001).</p>
 <span><span class="co">#&gt;   24  9.347  7 0.17705 0.24991 0.2515  TRUE</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">e</span><span class="op">)</span></span></code></pre></div>
 <p><img src="police-operations-and-crashes_files/figure-html/erltr-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb55"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">e</span><span class="op">)</span></span></code></pre></div>
-<p><img src="police-operations-and-crashes_files/figure-html/erltr-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level3">
 <h3 id="deterministic-fluid-queue-cumulative-arrival-and-departure-curves">Deterministic fluid queue: cumulative arrival and departure
@@ -1099,20 +1063,17 @@ a signal treated as a fluid: arrivals at a piecewise-constant rate,
 served at a piecewise-constant capacity; the cumulative arrival and
 departure curves A(t), D(t), the total and mean delay, the longest queue
 and the time the queue clears, exactly.</p>
-<div class="sourceCode" id="cb56"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb46"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Example 8.5: a road of capacity 20 cars a minute and a rush hour</span></span>
 <span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fluidq.html">fluidq</a></span><span class="op">(</span>tb <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">20</span>, <span class="fl">40</span>, <span class="fl">80</span><span class="op">)</span>, lam <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">40</span>, <span class="fl">5</span><span class="op">)</span>, mu <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span>
 <span><span class="va">f</span></span>
 <span><span class="co">#&gt; fluidq: 1200 arrivals; total delay 9333.33, mean 7.778; longest queue 400 at 40; clears at 66.67</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">f</span><span class="op">)</span></span></code></pre></div>
 <p><img src="police-operations-and-crashes_files/figure-html/fluidq-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb57"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb47"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Example 8.6: red 5, green 10, arrivals 5, discharge 10</span></span>
 <span><span class="fu"><a href="../reference/fluidq.html">fluidq</a></span><span class="op">(</span>tb <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">5</span>, <span class="fl">15</span><span class="op">)</span>, lam <span class="op">=</span> <span class="fl">5</span>, mu <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">10</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; fluidq: 75 arrivals; total delay 125, mean 1.667; longest queue 25 at 5; clears at 10</span></span></code></pre></div>
-<div class="sourceCode" id="cb58"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">f</span><span class="op">)</span></span></code></pre></div>
-<p><img src="police-operations-and-crashes_files/figure-html/fluidq-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level3">
 <h3 id="closed-jackson-network-a-fixed-population-cycling-through-stages">Closed Jackson network: a fixed population cycling through
@@ -1123,7 +1084,7 @@ M/M/c nodes holding a fixed number of customers (units that fail and are
 repaired, cars that patrol and return to the depot), by Buzen’s
 convolution algorithm: the distribution of the number at each node,
 throughputs, mean numbers and times at each node.</p>
-<div class="sourceCode" id="cb59"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb48"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Example 5.4: two machines, local and specialist repair</span></span>
 <span><span class="va">rt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">3</span> <span class="op">/</span> <span class="fl">4</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">4</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span> <span class="op">/</span> <span class="fl">3</span>, <span class="fl">0</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">3</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/jackcl.html">jackcl</a></span><span class="op">(</span><span class="va">rt</span>, mu <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">1</span>, <span class="fl">3</span><span class="op">)</span>, c <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span>, n <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
@@ -1140,7 +1101,7 @@ throughputs, mean numbers and times at each node.</p>
 network of M/M/c nodes (for example intake, investigation and court),
 with probabilistic routing between stages: the traffic equations, then
 each node as an independent M/M/c queue (Jackson’s theorem).</p>
-<div class="sourceCode" id="cb60"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb49"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Example 5.2: menu, claims and policy service of a call centre (per h)</span></span>
 <span><span class="va">rt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.55</span>, <span class="fl">0.45</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0.02</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.01</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/jacknw.html">jacknw</a></span><span class="op">(</span>gam <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">35</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>, rt <span class="op">=</span> <span class="va">rt</span>, mu <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">120</span>, <span class="fl">10</span>, <span class="fl">3</span><span class="op">)</span>, c <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">3</span>, <span class="fl">7</span><span class="op">)</span><span class="op">)</span></span>
@@ -1159,7 +1120,7 @@ arrival) times are not exponential, from the first two moments only: the
 Pollaczek-Khinchine formula for one server with Poisson arrivals, and
 the Allen-Cunneen approximation (Kingman’s heavy-traffic form for one
 server) otherwise.</p>
-<div class="sourceCode" id="cb61"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb50"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Example 6.2: 10 calls an hour, mean 5.5 min, sd 4 min (one server)</span></span>
 <span><span class="fu"><a href="../reference/mgq.html">mgq</a></span><span class="op">(</span>lam <span class="op">=</span> <span class="fl">10</span> <span class="op">/</span> <span class="fl">60</span>, mu <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="fl">5.5</span>, cs2 <span class="op">=</span> <span class="op">(</span><span class="fl">4</span> <span class="op">/</span> <span class="fl">5.5</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span></span>
 <span><span class="co">#&gt; mgq: M/G/1, Pollaczek-Khinchine (exact); c = 1, rho = 0.9167</span></span>
@@ -1178,7 +1139,7 @@ server) otherwise.</p>
 class when a call of a higher class interrupts the service of a lower
 one, which later resumes where it stopped: exponential, Erlang-k or any
 service with a given squared coefficient of variation.</p>
-<div class="sourceCode" id="cb62"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb51"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># trims (5 min) interrupt full cuts (12.5 min), 5 customers an hour</span></span>
 <span><span class="fu"><a href="../reference/prepri.html">prepri</a></span><span class="op">(</span>lam <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5</span> <span class="op">/</span> <span class="fl">3</span>, <span class="fl">10</span> <span class="op">/</span> <span class="fl">3</span><span class="op">)</span>, mu <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">12</span>, <span class="fl">24</span> <span class="op">/</span> <span class="fl">5</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; prepri: preemptive-resume priority, 2 classes; L = 4.597, W = 0.9194</span></span>
@@ -1198,7 +1159,7 @@ service with a given squared coefficient of variation.</p>
 <p><code><a href="../reference/qmlfit.html">qmlfit()</a></code>: The arrival and service rates and the traffic
 intensity of a single-server exponential queue estimated from one
 observation period, with exact intervals from the gamma and F laws.</p>
-<div class="sourceCode" id="cb63"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb52"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Example 7.7: 60 served in 400 hours, server busy 300 hours</span></span>
 <span><span class="fu"><a href="../reference/qmlfit.html">qmlfit</a></span><span class="op">(</span>na <span class="op">=</span> <span class="fl">60</span>, nc <span class="op">=</span> <span class="fl">60</span>, t <span class="op">=</span> <span class="fl">400</span>, tb <span class="op">=</span> <span class="fl">300</span><span class="op">)</span></span>
 <span><span class="co">#&gt; qmlfit: M/M/1 rates from 60 arrivals and 60 completions in 400 (busy 300); 95% intervals</span></span>
@@ -1217,7 +1178,7 @@ Lindley’s recursion for one server and its many-server form; the sample
 path N(t) of the number present and the sample measures of a queue: mean
 waits, time-average numbers present and waiting, arrival rate,
 utilisation.</p>
-<div class="sourceCode" id="cb64"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb53"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Table 1.4 of Shortle et al. (2018)</span></span>
 <span><span class="va">q</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/qsamp.html">qsamp</a></span><span class="op">(</span>at <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">6</span>, <span class="fl">7</span>, <span class="fl">8</span>, <span class="fl">12</span>, <span class="fl">14</span>, <span class="fl">19</span>, <span class="fl">20</span>, <span class="fl">24</span>, <span class="fl">26</span><span class="op">)</span>,</span>
 <span>           st <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">3</span>, <span class="fl">6</span>, <span class="fl">2</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">5</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
@@ -1227,9 +1188,6 @@ utilisation.</p>
 <span><span class="co">#&gt;  2.417 4.667  1 1.931 0.4138 0.931 0.6667     6</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">q</span><span class="op">)</span></span></code></pre></div>
 <p><img src="police-operations-and-crashes_files/figure-html/qsamp-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb65"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">q</span><span class="op">)</span></span></code></pre></div>
-<p><img src="police-operations-and-crashes_files/figure-html/qsamp-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 </div>
 <div class="section level2">
@@ -1244,7 +1202,7 @@ mean-centred parameterisation of Guikema and Coffelt (2008), with
 covariates on the centring parameter and, optionally, on the shape: a
 count model for crash or call counts that are under- as well as
 over-dispersed (Lord, Qin and Geedipally 2021, section 3.6.1).</p>
-<div class="sourceCode" id="cb66"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb54"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">200</span><span class="op">)</span></span>
 <span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="fl">200</span>, <span class="fl">8</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span> <span class="op">+</span> <span class="va">x</span><span class="op">)</span><span class="op">)</span>  <span class="co"># under-dispersed counts</span></span>
@@ -1267,7 +1225,7 @@ positive counts from a zero-truncated count model), with a Poisson or
 negative binomial (NB2) count part: the models Lord, Qin and Geedipally
 (2021) list for crash counts with many zeros, and use with the cautions
 below.</p>
-<div class="sourceCode" id="cb67"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb55"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">300</span></span>
 <span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span>
@@ -1295,7 +1253,7 @@ binomial (NB2) regression with its own coefficients and dispersion; the
 weights, component coefficients, dispersions and each unit’s posterior
 component probabilities are returned (Lord, Qin and Geedipally 2021,
 section 3.7.1).</p>
-<div class="sourceCode" id="cb68"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb56"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">5</span><span class="op">)</span></span>
 <span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">400</span><span class="op">)</span></span>
 <span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">400</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.4</span></span>
@@ -1325,7 +1283,7 @@ the multinomial logit (<code><a href="../reference/mnlogt.html">mnlogt()</a></co
 parameter with its test against 1 and the check 0 &lt; lambda &lt;= 1,
 the likelihood-ratio test against the multinomial logit, and the fitted
 probabilities.</p>
-<div class="sourceCode" id="cb69"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb57"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">500</span><span class="op">)</span></span>
 <span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"PDO"</span>, <span class="st">"C"</span>, <span class="st">"B"</span>, <span class="st">"AK"</span><span class="op">)</span>, <span class="fl">500</span>, <span class="cn">TRUE</span><span class="op">)</span></span>
@@ -1343,7 +1301,7 @@ them random across units (normal or lognormal), the integral over their
 distribution simulated with Halton draws: the random-parameters model
 Lord, Qin and Geedipally (2021, section 4.4.3) use for crash severity
 when a covariate’s effect varies from crash to crash.</p>
-<div class="sourceCode" id="cb70"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb58"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">400</span></span>
 <span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>spd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>, dark <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">1</span>, <span class="fl">0.3</span><span class="op">)</span><span class="op">)</span></span>
@@ -1379,7 +1337,7 @@ conditions and a local calibration factor, as in Part C of the Highway
 Safety Manual; with observed collisions also the site-specific empirical
 Bayes expected frequency and the calibration factor of a calibration
 sample.</p>
-<div class="sourceCode" id="cb71"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb59"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">n0</span> <span class="op">&lt;-</span> <span class="fl">10000</span> <span class="op">*</span> <span class="fl">1.5</span> <span class="op">*</span> <span class="fl">365</span> <span class="op">*</span> <span class="fl">1e-6</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.312</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/spfprd.html">spfprd</a></span><span class="op">(</span><span class="va">n0</span>, cmf <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.17</span>, <span class="fl">1.09</span>, <span class="fl">1.01</span>, <span class="fl">1.07</span><span class="op">)</span>, cal <span class="op">=</span> <span class="fl">1.10</span><span class="op">)</span></span>
 <span><span class="co">#&gt; spfprd: predicted crashes of 1 sites, C = 1.1 </span></span>
@@ -1403,7 +1361,7 @@ the window that represents the route: the highest one (sliding window),
 or the highest one whose measure is precise enough, with windows that
 grow until one is (peak searching), the two methods of Highway Safety
 Manual section 4.2.2.</p>
-<div class="sourceCode" id="cb72"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb60"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">1.2</span>, <span class="fl">2</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">8</span>, <span class="fl">1.45</span>, <span class="fl">1.55</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/slwin.html">slwin</a></span><span class="op">(</span><span class="va">x</span>, <span class="fl">1.2</span>, <span class="fl">2</span>, win <span class="op">=</span> <span class="fl">0.3</span>, step <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span></span>
@@ -1435,10 +1393,6 @@ Manual section 4.2.2.</p>
 <span><span class="co">#&gt;  0.2 1.7 1.9  6   6    1  2.4 3.568  1.16757 0.9213 FALSE</span></span>
 <span><span class="co">#&gt;  0.2 1.8 2.0  6   6    1  2.4 3.568  1.16757 0.9213 FALSE</span></span>
 <span><span class="co">#&gt; route represented by window 1.4-1.6: excess = 3.438</span></span></code></pre></div>
-<div class="sourceCode" id="cb73"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/slwin.html">slwin</a></span><span class="op">(</span><span class="va">x</span>, <span class="fl">1.2</span>, <span class="fl">2</span>, win <span class="op">=</span> <span class="fl">0.1</span>, meth <span class="op">=</span> <span class="st">"peak"</span>, spf <span class="op">=</span> <span class="fl">12</span>, k <span class="op">=</span> <span class="fl">0.2</span>, cv <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span></code></pre></div>
-<p><img src="police-operations-and-crashes_files/figure-html/slwin-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level3">
 <h3 id="probability-that-a-crash-type-is-over-represented-and-its-excess">Probability that a crash type is over-represented, and its
@@ -1452,7 +1406,7 @@ reference population, from a beta-binomial model whose beta prior is
 fitted to the sites by moments; and the excess proportion of the sites
 whose probability passes a limit. Useful to direct enforcement at sites
 where one kind of collision is unusually common.</p>
-<div class="sourceCode" id="cb74"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb61"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">21</span>, <span class="fl">2</span>, <span class="fl">5</span>, <span class="fl">2</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">0</span>, <span class="fl">12</span>, <span class="fl">3</span>, <span class="fl">9</span><span class="op">)</span></span>
 <span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">35</span>, <span class="fl">23</span>, <span class="fl">34</span>, <span class="fl">17</span>, <span class="fl">17</span>, <span class="fl">13</span>, <span class="fl">11</span>, <span class="fl">30</span>, <span class="fl">20</span>, <span class="fl">25</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/pexcs.html">pexcs</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">n</span>, lim <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span></span>
@@ -1468,10 +1422,6 @@ where one kind of collision is unusually common.</p>
 <span><span class="co">#&gt;     2 all  2 23 0.0870 0.253  1.65  4.9 0.0310     NA    8</span></span>
 <span><span class="co">#&gt;     5 all  1 17 0.0588 0.253  1.65  4.9     NA     NA   NA</span></span>
 <span><span class="co">#&gt;     7 all  0 11 0.0000 0.253  1.65  4.9     NA     NA   NA</span></span></code></pre></div>
-<div class="sourceCode" id="cb75"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pexcs.html">pexcs</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">n</span>, lim <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span></code></pre></div>
-<p><img src="police-operations-and-crashes_files/figure-html/pexcs-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level3">
 <h3 id="shift-of-proportions-of-a-target-collision-type-after-a-treatment">Shift of proportions of a target collision type after a
@@ -1484,7 +1434,7 @@ difference in proportions and the Wilcoxon signed-rank test of the
 Highway Safety Manual’s shift of proportions method (section 9.4.3,
 appendix 9A.3), with the exact two-sided p-value in place of the
 manual’s table lookup.</p>
-<div class="sourceCode" id="cb76"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb62"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/shfpr.html">shfpr</a></span><span class="op">(</span>xb <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">9</span>, <span class="fl">3</span>, <span class="fl">2</span>, <span class="fl">6</span>, <span class="fl">1</span><span class="op">)</span>, nb <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">17</span>, <span class="fl">6</span>, <span class="fl">6</span>, <span class="fl">17</span>, <span class="fl">1</span><span class="op">)</span>,</span>
 <span>      xa <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">2</span>, <span class="fl">2</span>, <span class="fl">2</span>, <span class="fl">1</span><span class="op">)</span>, na <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">3</span>, <span class="fl">3</span>, <span class="fl">3</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; shfpr: shift of proportions at 5 sites</span></span>
@@ -1500,7 +1450,7 @@ for what would have happened without it: the comparison-group method of
 the Highway Safety Manual (section 9.4.2, appendix 9A.2), an odds ratio
 per treated site pooled on the log scale with inverse-variance
 weights.</p>
-<div class="sourceCode" id="cb77"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb63"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">trt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>xb <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">16</span>, <span class="fl">6</span>, <span class="fl">17</span>, <span class="fl">9</span><span class="op">)</span>, xa <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">2</span>, <span class="fl">9</span>, <span class="fl">5</span><span class="op">)</span>,</span>
 <span>                  pb <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">13.2</span>, <span class="fl">13.1</span>, <span class="fl">8.3</span>, <span class="fl">5.8</span><span class="op">)</span>, pa <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5.3</span>, <span class="fl">5.2</span>, <span class="fl">3.3</span>, <span class="fl">2.1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">cmp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>xb <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">27</span>, <span class="fl">5</span>, <span class="fl">21</span>, <span class="fl">26</span>, <span class="fl">12</span><span class="op">)</span>, xa <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">5</span>, <span class="fl">2</span>, <span class="fl">11</span>, <span class="fl">4</span><span class="op">)</span>,</span>
@@ -1513,10 +1463,6 @@ weights.</p>
 <span><span class="co">#&gt;  17  9 40.16 10.976 0.2733 4.646 1.9373  0.6613 0.2859 3.497</span></span>
 <span><span class="co">#&gt;   9  5 28.07  6.984 0.2489 2.240 2.2324  0.8031 0.4899 2.041</span></span>
 <span><span class="co">#&gt; odds ratio 1.421 (0.7246 to 2.788); safety effectiveness -42.1% (SE 48.8, z -0.862)</span></span></code></pre></div>
-<div class="sourceCode" id="cb78"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cgba.html">cgba</a></span><span class="op">(</span><span class="va">trt</span>, <span class="va">cmp</span>, yrs <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">2</span>, <span class="fl">7</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span></code></pre></div>
-<p><img src="police-operations-and-crashes_files/figure-html/cgba-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level3">
 <h3 id="cumulative-residual-cure-plot-of-a-crash-frequency-model">Cumulative residual (CURE) plot of a crash-frequency model<a class="anchor" aria-label="anchor" href="#cumulative-residual-cure-plot-of-a-crash-frequency-model"></a>
@@ -1527,16 +1473,13 @@ increasing order of a covariate or of the fitted values, with the limits
 a well-fitting model’s cumulative residuals stay within: where the curve
 leaves the band or drifts steadily, the model’s form in that variable is
 wrong.</p>
-<div class="sourceCode" id="cb79"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb64"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">200</span>, <span class="fl">500</span>, <span class="fl">20000</span><span class="op">)</span></span>
 <span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Poisson.html" class="external-link">rpois</a></span><span class="op">(</span><span class="fl">200</span>, <span class="fl">0.002</span> <span class="op">*</span> <span class="va">f</span><span class="op">^</span><span class="fl">0.8</span><span class="op">)</span></span>
 <span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/curepl.html">curepl</a></span><span class="op">(</span><span class="va">y</span>, <span class="fl">0.002</span> <span class="op">*</span> <span class="va">f</span><span class="op">^</span><span class="fl">0.8</span>, x <span class="op">=</span> <span class="va">f</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span></code></pre></div>
 <p><img src="police-operations-and-crashes_files/figure-html/curepl-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb80"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span></code></pre></div>
-<p><img src="police-operations-and-crashes_files/figure-html/curepl-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level3">
 <h3 id="economic-appraisal-and-priority-of-safety-projects">Economic appraisal and priority of safety projects<a class="anchor" aria-label="anchor" href="#economic-appraisal-and-priority-of-safety-projects"></a>
@@ -1547,7 +1490,7 @@ benefit-cost ratio, cost-effectiveness, and the priority order given by
 incremental benefit-cost analysis, as in chapters 7 and 8 of the Highway
 Safety Manual. Useful for ranking enforcement or engineering projects
 that compete for one budget.</p>
-<div class="sourceCode" id="cb81"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb65"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/safbc.html">safbc</a></span><span class="op">(</span>ben <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.8e6</span>, <span class="fl">1.2e6</span>, <span class="fl">2.9e6</span><span class="op">)</span>, cost <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1e5</span>, <span class="fl">2e5</span>, <span class="fl">2.25e5</span><span class="op">)</span>,</span>
 <span>      proj <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"c"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   proj     pvb   cost     npv      bcr ceff rnpv rinc</span></span>
@@ -1558,10 +1501,6 @@ that compete for one budget.</p>
 <span><span class="co">#&gt;   proj      pvb  cost      npv      bcr ceff rnpv rinc</span></span>
 <span><span class="co">#&gt; 1    1 271806.5 1e+05 171806.5 2.718065   NA    2    2</span></span>
 <span><span class="co">#&gt; 2    2 679516.3 3e+05 379516.3 2.265054   NA    1    1</span></span></code></pre></div>
-<div class="sourceCode" id="cb82"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/safbc.html">safbc</a></span><span class="op">(</span>ben <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">20000</span>, <span class="fl">50000</span><span class="op">)</span>, cost <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1e5</span>, <span class="fl">3e5</span><span class="op">)</span>, i <span class="op">=</span> <span class="fl">0.04</span>, y <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span></code></pre></div>
-<p><img src="police-operations-and-crashes_files/figure-html/safbc-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level3">
 <h3 id="time-to-collision-and-post-encroachment-time-surrogate-safety">Time to collision and post-encroachment time (surrogate safety)<a class="anchor" aria-label="anchor" href="#time-to-collision-and-post-encroachment-time-surrogate-safety"></a>
@@ -1573,18 +1512,13 @@ and time integrated (TIT) below a threshold; and, from the times two
 road users occupy a conflict area, the post-encroachment time. Useful
 where collisions are too rare to evaluate a site or an enforcement
 measure by counts.</p>
-<div class="sourceCode" id="cb83"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb66"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">30</span>, <span class="fl">25</span>, <span class="fl">20</span>, <span class="fl">15</span>, <span class="fl">12</span>, <span class="fl">10</span>, <span class="fl">11</span>, <span class="fl">13</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/ttcpet.html">ttcpet</a></span><span class="op">(</span><span class="va">g</span>, vf <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">20</span>, <span class="fl">20</span>, <span class="fl">20</span>, <span class="fl">19</span>, <span class="fl">17</span>, <span class="fl">15</span>, <span class="fl">14</span><span class="op">)</span>, vl <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">14</span>, <span class="fl">8</span><span class="op">)</span>,</span>
 <span>       dt <span class="op">=</span> <span class="fl">0.5</span>, thr <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ttcpet: minimum TTC 2.4; below 3: TET 1, TIT 0.55</span></span>
 <span><span class="fu"><a href="../reference/ttcpet.html">ttcpet</a></span><span class="op">(</span>tout <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10.2</span>, <span class="fl">33.0</span><span class="op">)</span>, tin <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">11.5</span>, <span class="fl">33.8</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; PET of 2 events: 1.3 0.8</span></span></code></pre></div>
-<div class="sourceCode" id="cb84"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ttcpet.html">ttcpet</a></span><span class="op">(</span><span class="va">g</span>, vf <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">20</span>, <span class="fl">20</span>, <span class="fl">20</span>, <span class="fl">19</span>, <span class="fl">17</span>, <span class="fl">15</span>, <span class="fl">14</span><span class="op">)</span>, vl <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">14</span>, <span class="fl">8</span><span class="op">)</span>,</span>
-<span>              dt <span class="op">=</span> <span class="fl">0.5</span>, thr <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span></code></pre></div>
-<p><img src="police-operations-and-crashes_files/figure-html/ttcpet-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

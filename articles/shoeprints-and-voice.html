@@ -137,9 +137,6 @@ this machine only; nothing is sent anywhere.</p>
 <span><span class="op">}</span></span>
 <span><span class="co">#&gt; PNG image 40 x 30 pixels (width x height), 8-bit palette to grey</span></span></code></pre></div>
 <p><img src="shoeprints-and-voice_files/figure-html/pngrd-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span></code></pre></div>
-<p><img src="shoeprints-and-voice_files/figure-html/pngrd-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level3">
 <h3 id="draw-an-svg-plot-as-a-png-image">Draw an SVG plot as a PNG image<a class="anchor" aria-label="anchor" href="#draw-an-svg-plot-as-a-png-image"></a>
@@ -153,7 +150,7 @@ the <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external
 them is had with <code><a href="https://rdrr.io/r/grDevices/png.html" class="external-link">grDevices::png()</a></code>; <code><a href="../reference/svgpng.html">svgpng()</a></code> is
 for an SVG made elsewhere (for example by crimlab plotsvg) that is
 wanted as PNG.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span></span>
 <span>  <span class="st">'&lt;svg xmlns="http://www.w3.org/2000/svg" width="120" height="60"&gt;'</span>,</span>
 <span>  <span class="st">'&lt;rect width="100%" height="100%" fill="#FFFFFF"/&gt;'</span>,</span>
@@ -182,7 +179,7 @@ anywhere. PNG files are read by <code><a href="../reference/pngrd.html">pngrd()<
 not decoded (crimlab takes no dependency): convert them to PNG or PGM
 with any image tool, or pass a numeric matrix to <code><a href="../reference/shprep.html">shprep()</a></code>
 directly.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".pgm"</span><span class="op">)</span></span>
 <span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/outer.html" class="external-link">outer</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">20</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">30</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span>, <span class="va">j</span><span class="op">)</span> <span class="fl">255</span> <span class="op">*</span> <span class="op">(</span><span class="op">(</span><span class="va">i</span> <span class="op">+</span> <span class="va">j</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html" class="external-link">%%</a></span> <span class="fl">7</span> <span class="op">&lt;</span> <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/readBin.html" class="external-link">writeBin</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rawConversion.html" class="external-link">charToRaw</a></span><span class="op">(</span><span class="st">"P5\n30 20\n255\n"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/raw.html" class="external-link">as.raw</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, <span class="va">f</span><span class="op">)</span></span>
@@ -191,11 +188,8 @@ directly.</p>
 <span><span class="co">#&gt; Image 30 x 20 pixels (width x height), grey, maxval 255</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span></code></pre></div>
 <p><img src="shoeprints-and-voice_files/figure-html/pnmrd-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink</a></span><span class="op">(</span><span class="va">f</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span></code></pre></div>
-<p><img src="shoeprints-and-voice_files/figure-html/pnmrd-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level3">
 <h3 id="preprocessing-of-shoeprint-images-contrast-and-filters">Preprocessing of shoeprint images: contrast and filters<a class="anchor" aria-label="anchor" href="#preprocessing-of-shoeprint-images-contrast-and-filters"></a>
@@ -207,7 +201,7 @@ background, global or local contrast adjustment by brightness maps I-
 and I+, and Gaussian and Laplacian filters in either order. The result
 goes to <code><a href="../reference/thrbin.html">thrbin()</a></code>. The plot shows the original and the
 processed image side by side (as the columns of figure 17.1).</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># a synthetic tread: bright bars on a dark ground, lit unevenly</span></span>
 <span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/outer.html" class="external-link">outer</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">60</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">40</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span>, <span class="va">j</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="op">(</span><span class="fl">0.2</span> <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="op">(</span><span class="op">(</span><span class="va">i</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html" class="external-link">%/%</a></span> <span class="fl">6</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html" class="external-link">%%</a></span> <span class="fl">2</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fl">0.5</span> <span class="op">+</span> <span class="va">j</span> <span class="op">/</span> <span class="fl">80</span><span class="op">)</span></span>
@@ -218,9 +212,6 @@ processed image side by side (as the columns of figure 17.1).</p>
 <span><span class="co">#&gt; contrast local (blocks 10, d_min 0.1, L 10); Gaussian sigma 0, Laplacian 0, order gl</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span></code></pre></div>
 <p><img src="shoeprints-and-voice_files/figure-html/shprep-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span></code></pre></div>
-<p><img src="shoeprints-and-voice_files/figure-html/shprep-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level3">
 <h3 id="binarisation-by-minimum-cross-entropy-or-otsu-thresholds">Binarisation by minimum cross entropy or Otsu thresholds<a class="anchor" aria-label="anchor" href="#binarisation-by-minimum-cross-entropy-or-otsu-thresholds"></a>
@@ -231,7 +222,7 @@ minimum cross entropy criterion of Li and Lee (1993) as in the
 ElementAccidentalSensor of Wiesner, Kaplan-Damary, Eltzner and Huckemann
 (2020, sec. 17.7.1), or by Otsu’s (1979) between-class variance. The
 plot shows the binary image and the criterion against the threshold.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/outer.html" class="external-link">outer</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">40</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">40</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span>, <span class="va">j</span><span class="op">)</span> <span class="fl">0.2</span> <span class="op">+</span> <span class="fl">0.6</span> <span class="op">*</span> <span class="op">(</span><span class="op">(</span><span class="va">i</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html" class="external-link">%/%</a></span> <span class="fl">5</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html" class="external-link">%%</a></span> <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">m</span><span class="op">[</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmin</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">m</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">1600</span>, sd <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
@@ -240,9 +231,6 @@ plot shows the binary image and the criterion against the threshold.</p>
 <span><span class="co">#&gt; Binary image 40 x 40, minimum cross entropy threshold 0.3529: 50.0% white</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">b</span><span class="op">)</span></span></code></pre></div>
 <p><img src="shoeprints-and-voice_files/figure-html/thrbin-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">b</span><span class="op">)</span></span></code></pre></div>
-<p><img src="shoeprints-and-voice_files/figure-html/thrbin-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level3">
 <h3 id="connected-regions-of-a-binary-shoeprint-image">Connected regions of a binary shoeprint image<a class="anchor" aria-label="anchor" href="#connected-regions-of-a-binary-shoeprint-image"></a>
@@ -253,7 +241,7 @@ white regions” of the element detection of Wiesner, Kaplan-Damary,
 Eltzner and Huckemann (2020, sec. 17.7.2), with each region’s size,
 position, extent and convexity. The plot colours the regions and numbers
 them.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="cn">FALSE</span>, <span class="fl">20</span>, <span class="fl">30</span><span class="op">)</span></span>
 <span><span class="va">b</span><span class="op">[</span><span class="fl">3</span><span class="op">:</span><span class="fl">8</span>, <span class="fl">3</span><span class="op">:</span><span class="fl">12</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">TRUE</span></span>
 <span><span class="va">b</span><span class="op">[</span><span class="fl">12</span><span class="op">:</span><span class="fl">18</span>, <span class="fl">15</span><span class="op">:</span><span class="fl">25</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">TRUE</span></span>
@@ -265,9 +253,6 @@ them.</p>
 <span><span class="co">#&gt; 2  2   68 15.0 20.13235   12   18   15   25   77 0.8831169</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span></code></pre></div>
 <p><img src="shoeprints-and-voice_files/figure-html/cclab-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span></code></pre></div>
-<p><img src="shoeprints-and-voice_files/figure-html/cclab-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level3">
 <h3 id="single-linkage-clusters-of-image-regions-cluster-elements">Single-linkage clusters of image regions (“cluster elements”)<a class="anchor" aria-label="anchor" href="#single-linkage-clusters-of-image-regions-cluster-elements"></a>
@@ -279,7 +264,7 @@ sec. 17.7.2) propose for patterned elements that break into many small
 regions (a dotted square, a checkerboard: figure 17.5); the convex hull
 of each cluster is then the candidate element. The plot shows the sorted
 merge heights with the cut, and the image coloured by cluster.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="cn">FALSE</span>, <span class="fl">30</span>, <span class="fl">40</span><span class="op">)</span></span>
 <span><span class="kw">for</span> <span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">11</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span> <span class="kw">for</span> <span class="op">(</span><span class="va">j</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">11</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span> <span class="va">b</span><span class="op">[</span><span class="va">i</span>, <span class="va">j</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">TRUE</span></span>
 <span><span class="va">b</span><span class="op">[</span><span class="fl">20</span><span class="op">:</span><span class="fl">26</span>, <span class="fl">25</span><span class="op">:</span><span class="fl">35</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">TRUE</span></span>
@@ -290,9 +275,6 @@ merge heights with the cut, and the image coloured by cluster.</p>
 <span><span class="co">#&gt; 1  1    9    9   81 0.1111</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span></span></code></pre></div>
 <p><img src="shoeprints-and-voice_files/figure-html/rgsl-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span></span></code></pre></div>
-<p><img src="shoeprints-and-voice_files/figure-html/rgsl-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level3">
 <h3 id="candidates-for-accidentals-and-wear-on-a-shoeprint">Candidates for accidentals and wear on a shoeprint<a class="anchor" aria-label="anchor" href="#candidates-for-accidentals-and-wear-on-a-shoeprint"></a>
@@ -306,7 +288,7 @@ sticking out of it) are accidental candidates; irregularly shaped
 regions are wear candidates. All are proposals for an examiner to
 confirm or reject, as the chapter insists. The plot overlays the
 candidates on the image.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># a synthetic tread: two bars, one with a nick and a hole</span></span>
 <span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="cn">FALSE</span>, <span class="fl">30</span>, <span class="fl">40</span><span class="op">)</span></span>
 <span><span class="va">b</span><span class="op">[</span><span class="fl">5</span><span class="op">:</span><span class="fl">12</span>, <span class="fl">5</span><span class="op">:</span><span class="fl">35</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">TRUE</span></span>
@@ -322,9 +304,6 @@ candidates on the image.</p>
 <span><span class="co">#&gt; 2  2      2 missing    6 18.5 29.0      0   1.5</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span></span></code></pre></div>
 <p><img src="shoeprints-and-voice_files/figure-html/shacc-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span></span></code></pre></div>
-<p><img src="shoeprints-and-voice_files/figure-html/shacc-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 </div>
 <div class="section level2">
@@ -340,7 +319,7 @@ of automatic forensic voice comparison (Morrison, Enzinger, Ramos,
 Gonzalez-Rodriguez and Lozano-Diez 2020, sec. 20.2). The file is read on
 this machine only; nothing is sent anywhere. No other audio format is
 decoded.</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># a synthetic 16-bit mono file: 0.1 s of a 440 Hz tone</span></span>
 <span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".wav"</span><span class="op">)</span></span>
 <span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">0.5</span> <span class="op">*</span> <span class="fl">32767</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="va">pi</span> <span class="op">*</span> <span class="fl">440</span> <span class="op">*</span> <span class="op">(</span><span class="fl">0</span><span class="op">:</span><span class="fl">799</span><span class="op">)</span> <span class="op">/</span> <span class="fl">8000</span><span class="op">)</span><span class="op">)</span></span>
@@ -361,7 +340,7 @@ decoded.</p>
 <span><span class="co">#&gt; WAV recording: 800 samples at 8000 Hz (0.100 s), 1 channel averaged,</span></span>
 <span><span class="co">#&gt; 16-bit pcm; range of the signal -0.5 to  0.5</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink</a></span><span class="op">(</span><span class="va">f</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">w</span><span class="op">)</span></span></code></pre></div>
 <p><img src="shoeprints-and-voice_files/figure-html/wavrd-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
@@ -377,7 +356,7 @@ of <code><a href="../reference/spgrm.html">spgrm()</a></code> and <code><a href=
 <code>wlen</code> and <code>step</code>, so <code>m$c[v$keep, ]</code>
 keeps the coefficients of the active frames. The plot method draws the
 level track and the threshold.</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">t</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fl">0</span><span class="op">:</span><span class="fl">15999</span><span class="op">)</span> <span class="op">/</span> <span class="fl">8000</span></span>
 <span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="va">pi</span> <span class="op">*</span> <span class="fl">200</span> <span class="op">*</span> <span class="va">t</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="va">t</span> <span class="op">&gt;</span> <span class="fl">0.5</span> <span class="op">&amp;</span> <span class="va">t</span> <span class="op">&lt;</span> <span class="fl">1.5</span><span class="op">)</span> <span class="op">+</span> <span class="fl">0.001</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="va">t</span><span class="op">)</span></span>
 <span><span class="va">v</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/vadrm.html">vadrm</a></span><span class="op">(</span><span class="va">x</span>, <span class="fl">8000</span><span class="op">)</span></span>
@@ -385,9 +364,6 @@ level track and the threshold.</p>
 <span><span class="co">#&gt; RMS voice activity: 101 of 199 frames kept (50.8%), -30 dB</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">v</span><span class="op">)</span></span></code></pre></div>
 <p><img src="shoeprints-and-voice_files/figure-html/vadrm-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">v</span><span class="op">)</span></span></code></pre></div>
-<p><img src="shoeprints-and-voice_files/figure-html/vadrm-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level3">
 <h3 id="framed-power-spectra-spectrogram-of-a-recording">Framed power spectra (spectrogram) of a recording<a class="anchor" aria-label="anchor" href="#framed-power-spectra-spectrogram-of-a-recording"></a>
@@ -398,7 +374,7 @@ fast Fourier transform: steps 1 and 2 of the extraction of mel-frequency
 cepstral coefficients in Morrison, Enzinger, Ramos, Gonzalez-Rodriguez
 and Lozano-Diez (2020, sec. 20.2.1, figure 20.1). The plot method draws
 the spectrogram.</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">t</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fl">0</span><span class="op">:</span><span class="fl">7999</span><span class="op">)</span> <span class="op">/</span> <span class="fl">8000</span></span>
 <span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="va">pi</span> <span class="op">*</span> <span class="fl">500</span> <span class="op">*</span> <span class="va">t</span><span class="op">)</span> <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="va">pi</span> <span class="op">*</span> <span class="fl">1500</span> <span class="op">*</span> <span class="va">t</span><span class="op">)</span></span>
 <span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/spgrm.html">spgrm</a></span><span class="op">(</span><span class="va">x</span>, <span class="fl">8000</span><span class="op">)</span></span>
@@ -407,9 +383,6 @@ the spectrogram.</p>
 <span><span class="co">#&gt; 129 frequencies from 0 to 4000 Hz; pre-emphasis 0</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">s</span><span class="op">)</span></span></code></pre></div>
 <p><img src="shoeprints-and-voice_files/figure-html/spgrm-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">s</span><span class="op">)</span></span></code></pre></div>
-<p><img src="shoeprints-and-voice_files/figure-html/spgrm-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level3">
 <h3 id="mel-frequency-cepstral-coefficients-with-deltas">Mel-frequency cepstral coefficients with deltas<a class="anchor" aria-label="anchor" href="#mel-frequency-cepstral-coefficients-with-deltas"></a>
@@ -421,7 +394,7 @@ Gonzalez-Rodriguez and Lozano-Diez (2020, sec. 20.2.1-20.2.2, figure
 20.1), following Davis and Mermelstein (1980) for the coefficients and
 Furui (1986) for the deltas. The plot method draws the coefficients as a
 heat map over time.</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">t</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fl">0</span><span class="op">:</span><span class="fl">7999</span><span class="op">)</span> <span class="op">/</span> <span class="fl">8000</span></span>
 <span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="va">pi</span> <span class="op">*</span> <span class="fl">300</span> <span class="op">*</span> <span class="va">t</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">t</span><span class="op">)</span> <span class="op">+</span> <span class="fl">0.3</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="va">pi</span> <span class="op">*</span> <span class="fl">1200</span> <span class="op">*</span> <span class="va">t</span><span class="op">)</span></span>
 <span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mfccx.html">mfccx</a></span><span class="op">(</span><span class="va">x</span>, <span class="fl">8000</span>, band <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">100</span>, <span class="fl">3800</span><span class="op">)</span><span class="op">)</span></span>
@@ -446,9 +419,6 @@ heat map over time.</p>
 <span><span class="co">#&gt; [3,] -0.002 0.001 0.003 0.001 -0.003</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span></span></code></pre></div>
 <p><img src="shoeprints-and-voice_files/figure-html/mfccx-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span></span></code></pre></div>
-<p><img src="shoeprints-and-voice_files/figure-html/mfccx-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level3">
 <h3 id="cepstral-mean-and-variance-normalisation-and-feature-warping">Cepstral mean and variance normalisation and feature warping<a class="anchor" aria-label="anchor" href="#cepstral-mean-and-variance-normalisation-and-feature-warping"></a>
@@ -461,7 +431,7 @@ warping to a standard normal distribution (Pelecanos and Sridharan
 2001), globally or over a sliding window, each dimension separately. The
 plot method compares the distribution of one dimension before and after
 (as figure 20.3).</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">500</span>, <span class="fl">3</span>, <span class="fl">2</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Exponential.html" class="external-link">rexp</a></span><span class="op">(</span><span class="fl">500</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">w</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cepnm.html">cepnm</a></span><span class="op">(</span><span class="va">x</span>, <span class="st">"warp"</span>, win <span class="op">=</span> <span class="fl">101</span><span class="op">)</span></span>
@@ -469,9 +439,6 @@ plot method compares the distribution of one dimension before and after
 <span><span class="co">#&gt; Feature warping of 500 frames by 2 dimensions, window of 101 frames</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">w</span><span class="op">)</span></span></code></pre></div>
 <p><img src="shoeprints-and-voice_files/figure-html/cepnm-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">w</span><span class="op">)</span></span></code></pre></div>
-<p><img src="shoeprints-and-voice_files/figure-html/cepnm-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level3">
 <h3 id="i-vectors-total-variability-matrix-and-extraction">i-vectors: total variability matrix and extraction<a class="anchor" aria-label="anchor" href="#i-vectors-total-variability-matrix-and-extraction"></a>
@@ -483,7 +450,7 @@ Lozano-Diez (2020, sec. 20.5.1 and appendix 20A), after Dehak, Kenny,
 Dehak, Dumouchel and Ouellet (2011) and Kenny, Boulianne and Dumouchel
 (2005). The universal background model is that of
 <code><a href="../reference/gmmubm.html">gmmubm()</a></code>.</p>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">rec</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">8</span>, <span class="kw">function</span><span class="op">(</span><span class="va">j</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">200</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">j</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html" class="external-link">%%</a></span> <span class="fl">2</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">100</span><span class="op">)</span><span class="op">)</span>, <span class="fl">100</span><span class="op">)</span></span>
@@ -496,9 +463,6 @@ Dehak, Dumouchel and Ouellet (2011) and Kenny, Boulianne and Dumouchel
 <span><span class="co">#&gt; 8 training recordings, 5 EM iterations with minimum divergence</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">iv</span><span class="op">)</span></span></code></pre></div>
 <p><img src="shoeprints-and-voice_files/figure-html/ivtrn-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">iv</span><span class="op">)</span></span></code></pre></div>
-<p><img src="shoeprints-and-voice_files/figure-html/ivtrn-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level3">
 <h3 id="canonical-linear-discriminant-functions-for-i-vectors">Canonical linear discriminant functions for i-vectors<a class="anchor" aria-label="anchor" href="#canonical-linear-discriminant-functions-for-i-vectors"></a>
@@ -512,7 +476,7 @@ vectors onto the few directions with the largest ratio of
 between-speaker to within-speaker variance. No classification is done.
 The plot draws the training vectors on the first two functions by
 speaker (as figure 20.7).</p>
-<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">spk</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">6</span>, each <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
 <span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">90</span><span class="op">)</span>, <span class="fl">30</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">6</span> <span class="op">*</span> <span class="fl">3</span>, sd <span class="op">=</span> <span class="fl">3</span><span class="op">)</span><span class="op">[</span><span class="op">(</span><span class="va">spk</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">*</span> <span class="fl">3</span> <span class="op">+</span> <span class="fl">1</span><span class="op">]</span></span>
@@ -522,9 +486,6 @@ speaker (as figure 20.7).</p>
 <span><span class="co">#&gt; between / within speaker variance ratios: 148.5339   0.4776</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">f</span><span class="op">)</span></span></code></pre></div>
 <p><img src="shoeprints-and-voice_files/figure-html/cldfr-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">f</span><span class="op">)</span></span></code></pre></div>
-<p><img src="shoeprints-and-voice_files/figure-html/cldfr-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level3">
 <h3 id="two-covariance-plda-likelihood-ratio-for-pairs-of-i-vectors">Two-covariance PLDA likelihood ratio for pairs of i-vectors<a class="anchor" aria-label="anchor" href="#two-covariance-plda-likelihood-ratio-for-pairs-of-i-vectors"></a>
@@ -538,7 +499,7 @@ and a known-speaker vector the ratio of their joint density under a
 common speaker to the product of their densities under different
 speakers. The output is used as a score, to be calibrated
 (<code><a href="../reference/scrlr.html">scrlr()</a></code>), as the chapter says.</p>
-<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># the chapter's univariate example: likelihood ratio 2.4</span></span>
 <span><span class="fu"><a href="../reference/pldalr.html">pldalr</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="op">-</span><span class="fl">1.5</span>, par <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>mu <span class="op">=</span> <span class="fl">0</span>, sw <span class="op">=</span> <span class="fl">0.25</span>, sb <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">lr</span></span>
 <span><span class="co">#&gt; [1] 2.378289</span></span>
@@ -554,9 +515,6 @@ speakers. The output is used as a score, to be calibrated
 <span><span class="co">#&gt;     2 -8.7517 0.0001582</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span></code></pre></div>
 <p><img src="shoeprints-and-voice_files/figure-html/pldalr-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span></code></pre></div>
-<p><img src="shoeprints-and-voice_files/figure-html/pldalr-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

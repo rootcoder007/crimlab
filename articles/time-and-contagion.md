@@ -63,13 +63,6 @@ plot(r)
 
 ![](time-and-contagion_files/figure-html/hwkres-1.png)
 
-``` r
-
-plot(r)
-```
-
-![](time-and-contagion_files/figure-html/hwkres-plot-1.png)
-
 ### Hawkes process: simulation
 
 [`hwksim()`](https://rootcoder007.github.io/crimlab/reference/hwksim.md):
@@ -222,14 +215,6 @@ trndrr(c(5, 9, 7, 4, 6, 10, 8, 5), seas = rep(1:4, 2))$seas
 #> [1] 0.2241485
 ```
 
-``` r
-
-res <- trndrr(y, 2017:2023)
-plot(res)
-```
-
-![](time-and-contagion_files/figure-html/trndrr-plot-1.png)
-
 ### Change point: a step in a series and Pettitt’s test
 
 [`stpcp()`](https://rootcoder007.github.io/crimlab/reference/stpcp.md):
@@ -303,14 +288,6 @@ xcser(a, b, dif = TRUE)$cor
 #> 1 0.9734683 0.1922192 0.9994666 0.02653166 4
 ```
 
-``` r
-
-res <- xcser(a, b)
-plot(res)
-```
-
-![](time-and-contagion_files/figure-html/xcser-plot-1.png)
-
 ### Kaplan-Meier survival and recurrence
 
 [`kmrec()`](https://rootcoder007.github.io/crimlab/reference/kmrec.md):
@@ -347,15 +324,6 @@ kmrec(c(3, 8, 12), event = c(1, 0, 1), w = c(4, 2, 5))$km
 #> 2 all    8     7      0     2 0.6363636 0.1450407 0.4070976 0.994746 0.3636364
 #> 3 all   12     5      5     0 0.0000000        NA        NA       NA 1.3636364
 ```
-
-``` r
-
-res <- kmrec(c(3, 8, 8, 12, 20, 24), event = c(1, 1, 0, 1, 0, 1),
-             grp = c("a", "a", "a", "b", "b", "b"))
-plot(res)
-```
-
-![](time-and-contagion_files/figure-html/kmrec-plot-1.png)
 
 ### Split-population (cure) model of recidivism
 
@@ -418,14 +386,6 @@ hypq(c(0.4, 0.7, 0.3, 0.6), pref, mu = 1.5, tt = tt)
 #> workloads: 0.3722186 0.4025169 0.4129779
 #> mean travel time 3.944009
 ```
-
-``` r
-
-res <- hypq(c(0.4, 0.7, 0.3, 0.6), pref, mu = 1.5, tt = tt)
-plot(res)
-```
-
-![](time-and-contagion_files/figure-html/hypq-plot-1.png)
 
 ### Square-root law of response distance
 
@@ -789,13 +749,6 @@ try(cmprk(c(1, 2), c("open", "open"), cens = "open"))
 #> Error : cmprk: `cause` has no endings: every time is censored (open).
 ```
 
-``` r
-
-plot(r)
-```
-
-![](time-and-contagion_files/figure-html/cmprk-plot-1.png)
-
 ### Interrupted time series: segmented regression
 
 [`itsreg()`](https://rootcoder007.github.io/crimlab/reference/itsreg.md):
@@ -850,13 +803,6 @@ plot(r)
 par(op)
 ```
 
-``` r
-
-plot(r)
-```
-
-![](time-and-contagion_files/figure-html/itsreg-plot-1.png)
-
 ### Seasonal decomposition: classical and STL
 
 [`sndcmp()`](https://rootcoder007.github.io/crimlab/reference/sndcmp.md):
@@ -905,13 +851,6 @@ plot(s)
 par(op)
 ```
 
-``` r
-
-plot(s)
-```
-
-![](time-and-contagion_files/figure-html/sndcmp-plot-1.png)
-
 ### Intermittent-demand forecasts: Croston, SBA and TSB
 
 [`crstn()`](https://rootcoder007.github.io/crimlab/reference/crstn.md):
@@ -953,13 +892,6 @@ plot(e)
 
 ![](time-and-contagion_files/figure-html/ediv-1.png)
 
-``` r
-
-plot(e)
-```
-
-![](time-and-contagion_files/figure-html/ediv-plot-1.png)
-
 ### Exponential smoothing state-space models with automatic selection
 
 [`etsfit()`](https://rootcoder007.github.io/crimlab/reference/etsfit.md):
@@ -990,13 +922,6 @@ plot(e)
 
 ![](time-and-contagion_files/figure-html/etsfit-1.png)
 
-``` r
-
-plot(e)
-```
-
-![](time-and-contagion_files/figure-html/etsfit-plot-1.png)
-
 ### Multiple changes in mean by PELT
 
 [`cpelt()`](https://rootcoder007.github.io/crimlab/reference/cpelt.md):
@@ -1020,13 +945,6 @@ plot(p)
 ```
 
 ![](time-and-contagion_files/figure-html/cpelt-1.png)
-
-``` r
-
-plot(p)
-```
-
-![](time-and-contagion_files/figure-html/cpelt-plot-1.png)
 
 ### Transfer-function and intervention ARIMA models
 
@@ -1065,13 +983,6 @@ plot(m)
 ```
 
 ![](time-and-contagion_files/figure-html/tfarim-1.png)
-
-``` r
-
-plot(m)
-```
-
-![](time-and-contagion_files/figure-html/tfarim-plot-1.png)
 
 ## Counts over time and across categories
 

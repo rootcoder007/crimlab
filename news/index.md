@@ -2,6 +2,17 @@
 
 ## crimlab 0.1.0
 
+- `crimlab update` installs the newest release in place of the running
+  copy, the way that copy came: Homebrew is upgraded with
+  `brew upgrade crimlab`, a system package, Nix, Snap, winget or Scoop
+  copy is left to its manager (named), and a copy that `install.sh` or
+  `install.ps1` put in `PREFIX/bin` is replaced by the release’s own
+  installer. That installer is taken from GitHub, or from the copy at
+  `https://crimlab.dev/rel` when GitHub cannot be reached, and runs only
+  once it matches the release’s `SHA256SUMS` and, on Unix, `SHA256SUMS`
+  matches its SSH signature. `crimlab --update` still only says whether
+  there is a newer release.
+
 - [`svgmap()`](https://rootcoder007.github.io/crimlab/reference/svgmap.md)
   draws the map that
   [`lfspec()`](https://rootcoder007.github.io/crimlab/reference/lfspec.md)

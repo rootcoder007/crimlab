@@ -45,14 +45,6 @@ jdgiv(z, d, y)
 #>  0.10    0 0.2754093 0.1147258
 ```
 
-``` r
-
-res <- jdgiv(z, d, y)
-plot(res)
-```
-
-![](courts-and-life-course_files/figure-html/jdgiv-plot-1.png)
-
 ### Do judges’ leniency rankings hold? Monotonicity checks
 
 [`jmono()`](https://rootcoder007.github.io/crimlab/reference/jmono.md):
@@ -96,14 +88,6 @@ mmshr(c(365, 400, 300, 365, 730), 365, c("a", "a", "b", "b", "b"))
 #>      b 3 0.3333333 0.3333333 0.3333333     365
 #>    all 5 0.4000000 0.2000000 0.4000000     200
 ```
-
-``` r
-
-res <- mmshr(c(365, 400, 300, 365, 730), 365, c("a", "a", "b", "b", "b"))
-plot(res)
-```
-
-![](courts-and-life-course_files/figure-html/mmshr-plot-1.png)
 
 ### Credit for pre-sentence custody
 
@@ -559,13 +543,6 @@ try(mlvlgt(y, d, rep(1, 500)))
 #> Error : mlvlgt: `grp` needs two groups or more, one with two rows or more.
 ```
 
-``` r
-
-plot(r)
-```
-
-![](courts-and-life-course_files/figure-html/mlvlgt-plot-1.png)
-
 ### Quantile regression
 
 [`qntreg()`](https://rootcoder007.github.io/crimlab/reference/qntreg.md):
@@ -625,13 +602,6 @@ qntreg(mo, d, tau = 0.5, se = "nid")$coef
 try(qntreg(mo, d, tau = 1))
 #> Error : qntreg: `tau` must be distinct numbers strictly between 0 and 1.
 ```
-
-``` r
-
-plot(r)
-```
-
-![](courts-and-life-course_files/figure-html/qntreg-plot-1.png)
 
 ### Balance of cases across leniency groups within cells
 
@@ -847,14 +817,6 @@ cumrsk(18:22, c(120, 100, 80, 60, 40), rep(10000, 5))
 #>   22 0.004149378   9640   0.040 0.03633450 0.04402677
 ```
 
-``` r
-
-res <- cumrsk(18:22, c(120, 100, 80, 60, 40), rep(10000, 5))
-plot(res)
-```
-
-![](courts-and-life-course_files/figure-html/cumrsk-plot-1.png)
-
 ### Age-period-cohort model by the intrinsic estimator
 
 [`apcie()`](https://rootcoder007.github.io/crimlab/reference/apcie.md):
@@ -898,14 +860,6 @@ apcie(y, pop)
 #>       cohort     8  0.0510250929 0.08760061 -0.120668942  0.222719128
 ```
 
-``` r
-
-res <- apcie(y, pop)
-plot(res)
-```
-
-![](courts-and-life-course_files/figure-html/apcie-plot-1.png)
-
 ### Rates between stages of the justice pipeline
 
 [`jpipe()`](https://rootcoder007.github.io/crimlab/reference/jpipe.md):
@@ -929,15 +883,6 @@ jpipe(num = c(5, 7, 6, 9, 8, 10), den = c(20, 22, 19, 25, 24, 26),
 #>    all     5  23  66 0.3484848
 #>    all     6  27  68 0.3970588
 ```
-
-``` r
-
-res <- jpipe(num = c(5, 7, 6, 9, 8, 10), den = c(20, 22, 19, 25, 24, 26),
-             win = 3, lag = 1)
-plot(res)
-```
-
-![](courts-and-life-course_files/figure-html/jpipe-plot-1.png)
 
 ### Group-based trajectory model for counts
 

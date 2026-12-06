@@ -419,6 +419,32 @@ try(clncolnms("a b", case = "kebab"))
 #> Error : clncolnms: `case` must be one of "snake", "lower_camel", "upper_camel", "screaming_snake", "none", not "kebab".
 ```
 
+### Put an incident table into crimlab’s internal form
+
+[`crimesch()`](https://rootcoder007.github.io/crimlab/reference/crimesch.md):
+Takes a table of recorded offences carrying the eleven columns that open
+crime data tables use and returns it in the form every model in the
+package reads: one row per offence, the date a `Date`, the three count
+columns integers, the four descriptors text, the coordinates numbers,
+and a WKT `POINT` from
+[`ptwkt()`](https://rootcoder007.github.io/crimlab/reference/ptwkt.md).
+
+``` r
+
+d <- data.frame(
+  uid = "a1", year = 2020L, month = 1L, day = 5L,
+  date_single = as.Date("2020-01-05"),
+  offence_against = "person", offence_group = "violent",
+  offence_code = "11", location_type = "street",
+  longitude = -73.95, latitude = 40.8
+)
+crimesch(d)
+#>   uid       date year month day offence_against offence_group offence_code
+#> 1  a1 2020-01-05 2020     1   5          person       violent           11
+#>   location_type longitude latitude            geometry
+#> 1        street    -73.95     40.8 POINT (-73.95 40.8)
+```
+
 ### Multivariate outliers by Mahalanobis distance
 
 [`mahaoutl()`](https://rootcoder007.github.io/crimlab/reference/mahaoutl.md):

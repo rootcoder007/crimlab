@@ -392,14 +392,6 @@ xpshap(x, f, newx = x[1:2, ], nsamp = 100)
 #>  0.27926231  0.07142368 -0.05804795
 ```
 
-``` r
-
-res <- xpshap(x, f, newx = x[1:2, ], nsamp = 100)
-plot(res)
-```
-
-![](risk-tools_files/figure-html/xpshap-plot-1.png)
-
 ## Accumulated local effects of one input
 
 [`xpale()`](https://rootcoder007.github.io/crimlab/reference/xpale.md):
@@ -431,14 +423,6 @@ xpale(x, f, "age", nbin = 5)
 #>  59.85774 -0.07813159
 ```
 
-``` r
-
-res <- xpale(x, f, "age", nbin = 5)
-plot(res)
-```
-
-![](risk-tools_files/figure-html/xpale-plot-1.png)
-
 ## Ceteris paribus profiles of single rows
 
 [`xpcp()`](https://rootcoder007.github.io/crimlab/reference/xpcp.md):
@@ -464,14 +448,6 @@ xpcp(x, f, "prior", newx = x[1:2, ], grid = c(0, 2, 4, 6))
 #>  0.2891560 0.08321185 0.6457738
 ```
 
-``` r
-
-res <- xpcp(x, f, "prior", newx = x[1:2, ], grid = c(0, 2, 4, 6))
-plot(res)
-```
-
-![](risk-tools_files/figure-html/xpcp-plot-1.png)
-
 ## Partial dependence of a prediction function on one input
 
 [`xppdp()`](https://rootcoder007.github.io/crimlab/reference/xppdp.md):
@@ -494,14 +470,6 @@ xppdp(x, f, "age", grid = 5)
 #>  49.03196 0.2055543
 #>  59.18520 0.1638529
 ```
-
-``` r
-
-res <- xppdp(x, f, "age", grid = 5)
-plot(res)
-```
-
-![](risk-tools_files/figure-html/xppdp-plot-1.png)
 
 ## Permutation importance of a prediction function
 
@@ -534,14 +502,6 @@ xpimp(x, "glm", y, nrep = 5, lctl = list(nfold = 2))
 #>    age 1.071655e-01 0.013107077
 #>  noise 6.448013e-06 0.000732987
 ```
-
-``` r
-
-res <- xpimp(x, "glm", y, nrep = 5, lctl = list(nfold = 2))
-plot(res)
-```
-
-![](risk-tools_files/figure-html/xpimp-plot-1.png)
 
 ## Validation of a risk score: discrimination, Brier score, calibration
 
@@ -682,7 +642,7 @@ ph <- predict(fit, data.frame(x), type = "response")
 rskval(ph[out], fail[out], grp = len[out])$cal[c("grp", "oe", "citl")]
 #>       grp        oe          citl
 #> 1     all 0.9129802 -1.299215e-01
-#> 2 lenient 1.0000000 -4.927915e-14
+#> 2 lenient 1.0000000 -4.929415e-14
 #> 3  middle 1.0061151  8.450780e-03
 #> 4  strict 0.6714978 -5.367977e-01
 try(rskval(c(0.1, 0.2), c(1, 1)))
@@ -1282,11 +1242,3 @@ gpdmle(apply(matrix(rnorm(3000), 100), 1, max), type = "gev", rp = 100)
 #>   rp   est     se    lo    hi
 #>  100 3.216 0.1429 2.936 3.496
 ```
-
-``` r
-
-res <- gpdmle(apply(matrix(rnorm(3000), 100), 1, max), type = "gev", rp = 100)
-plot(res)
-```
-
-![](risk-tools_files/figure-html/gpdmle-plot-1.png)
