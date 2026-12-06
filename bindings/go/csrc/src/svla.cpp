@@ -1032,6 +1032,10 @@ const Fn table[] = {
     // plot.rdloc(), plot.rddens() (rdd.cpp)
     {"rdplt", "y r cut h kern nb=20", k_rdplt},
     {"rddplt", "r cut b h ng=40", k_rddplt},
+    // rfcls() (rfijv.cpp)
+    {"rfwalk", "off var cut lft rgt cat? cs? ncat? x k? w? K=0", k_rfwalk},
+    {"rfprx", "nd inb?", k_rfprx},
+    {"rfgini", "off var rgt cnt p", k_rfgini},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 
