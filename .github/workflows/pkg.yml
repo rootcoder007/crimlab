@@ -394,22 +394,30 @@ jobs:
           ISO: ${{ matrix.iso }}
           SUM: ${{ matrix.sum }}
         run: |
-          # The image is pinned twice: by its name in the matrix, and by the
-          # SHA-256 on the next line. That digest, not TLS, is what guarantees we
-          # build on the userland we meant to, so certificate verification is not
-          # load-bearing for this one fetch and is turned off: dl.t2sde.org's
-          # certificate has expired at least once (2026-12-06, CN=dl.exactcode.de,
-          # expired 07:19Z), which failed the job in eight seconds while the image
-          # itself was still being served. A file that does not match the pinned
-          # digest still fails below.
-          url="https://dl.t2sde.org/binary/2026/incoming/$ISO"
-          if ! curl -sSfL -k --retry 5 --retry-delay 5 --retry-all-errors \
-                     --connect-timeout 20 --max-time 1800 -o t2.iso "$url"; then
-            echo "::error::could not fetch $url -- if T2 has rotated this image out of incoming/, update the matrix entry (iso and sha256) in .github/workflows/pkg.yml"
-            exit 1
-          fi
-          if ! echo "$SUM  t2.iso" | sha256sum -c -; then
-            echo "::error::$ISO does not match the pinned SHA-256 -- T2 rebuilt this image; update the digest in the matrix"
+          # The image is pinned twice: by its name in the matrix, and by the SHA-256
+          # below. That digest, not TLS, is what guarantees we build on the userland we
+          # meant to, so certificate verification is not load-bearing for this fetch and
+          # is off: dl.t2sde.org's certificate has expired at least once (2026-12-06,
+          # CN=dl.exactcode.de, expired 07:19Z), failing the job in eight seconds while
+          # the image was still being served. A file that does not match still fails.
+          #
+          # Two locations are tried, because incoming/ is a staging directory that
+          # rotates: released images are published under binary/2026/ with the same
+          # name, so the second URL starts working the moment T2 promotes this one.
+          # Whichever answers must match the pinned digest; nothing is accepted on trust.
+          for dir in incoming/ ""; do
+            url="https://dl.t2sde.org/binary/2026/${dir}$ISO"
+            if curl -sSfL -k --retry 3 --retry-delay 5 --retry-all-errors \
+                      --connect-timeout 20 --max-time 1800 -o t2.iso "$url" \
+               && echo "$SUM  t2.iso" | sha256sum -c - >/dev/null 2>&1; then
+              echo "fetched $url"
+              break
+            fi
+            rm -f t2.iso
+            echo "::warning::$url did not give $ISO with the pinned digest"
+          done
+          if [ ! -s t2.iso ]; then
+            echo "::error::could not fetch $ISO with the pinned SHA-256 from either binary/2026/incoming/ or binary/2026/ -- if T2 has replaced this image, update the matrix entry (iso and sha256) in .github/workflows/pkg.yml"
             exit 1
           fi
           docker run --rm -v "$PWD:/w" alpine@sha256:020dfcbaaf4cc1078bf2d9c7ba31a8466e334061dcd2f248001d68f79e52c000 sh -c \
