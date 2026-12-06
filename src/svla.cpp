@@ -1054,6 +1054,9 @@ const Fn table[] = {
     {"pqaipw", "y d m1 m0 ps", k_pqaipw},
     {"pqsv", "g p1 p2?", k_pqsv},
     {"pqmn", "y d cl pv1 pv2? cs", k_pqmn},
+    // ppssmp() (rkc.h)
+    {"pppik", "size n", k_pppik},
+    {"ppdraw", "pik x? u method", k_ppdraw},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 

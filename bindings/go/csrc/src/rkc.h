@@ -850,6 +850,238 @@ bool k_pqmn(const Node &a, Node &out, std::string &) {
   return true;
 }
 
+// ppssmp() (R/ppssmp.R): the inclusion probabilities proportional to a
+// (n units, any above 1 taken with certainty, .pppik()).
+bool k_pppik(const Node &a, Node &out, std::string &) {
+  const std::vector<double> &s = a.at("size")->d;
+  const double n = a.at("n")->d[0];
+  const std::size_t N = s.size();
+  std::vector<bool> ct(N, false), r(N);
+  std::vector<double> p;
+  for (;;) {
+    double nc = 0;
+    long double S = 0;
+    for (std::size_t i = 0; i < N; ++i) {
+      nc += ct[i];
+      r[i] = !ct[i] && s[i] > 0;
+      if (r[i]) S += s[i];
+    }
+    p.clear();
+    bool any = false;
+    for (std::size_t i = 0; i < N; ++i) {
+      if (!r[i]) continue;
+      p.push_back((n - nc) * s[i] / static_cast<double>(S));
+      any = any || p.back() >= 1;
+    }
+    if (!any) break;
+    std::size_t q = 0;
+    for (std::size_t i = 0; i < N; ++i) {
+      if (r[i] && p[q++] >= 1) ct[i] = true;
+    }
+  }
+  std::vector<double> pik(N, 0.0);
+  std::size_t q = 0;
+  for (std::size_t i = 0; i < N; ++i) {
+    if (ct[i]) pik[i] = 1;
+    if (r[i]) pik[i] = p[q++];
+  }
+  out = vec(pik);
+  return true;
+}
+
+inline void ppsnap(double &x) {
+  if (x < 1e-9) x = 0;
+  if (x > 1 - 1e-9) x = 1;
+}
+
+// .ppduel(): the pair (a, b) after one duel with the uniform u.
+inline void ppduel(double &a, double &b, double u) {
+  const double s = a + b;
+  double x, y;
+  if (s < 1) {
+    if (u < a / s) {
+      x = s;
+      y = 0;
+    } else {
+      x = 0;
+      y = s;
+    }
+  } else if (u < (1 - b) / (2 - s)) {
+    x = 1;
+    y = s - 1;
+  } else {
+    x = s - 1;
+    y = 1;
+  }
+  ppsnap(x);
+  ppsnap(y);
+  a = x;
+  b = y;
+}
+
+// .ppnull(): a vector of the null space of b (q x m, q < m), by
+// Gauss-Jordan elimination with partial pivoting.
+inline std::vector<double> ppnull(Mat b) {
+  const int q = b.r, m = b.c;
+  std::vector<double> v(static_cast<std::size_t>(m), 0.0);
+  if (q == 0) {
+    v[0] = 1;
+    return v;
+  }
+  double mx = 0;
+  for (double e : b.v) mx = std::fmax(mx, std::fabs(e));
+  const double tol = 1e-12 * std::fmax(1, mx);
+  std::vector<int> piv;
+  int r = 0;
+  for (int j = 0; j < m; ++j) {
+    if (r >= q) break;
+    int i = r;
+    for (int l = r + 1; l < q; ++l) {
+      if (std::fabs(b(l, j)) > std::fabs(b(i, j))) i = l;
+    }
+    if (std::fabs(b(i, j)) <= tol) continue;
+    if (i != r) {
+      for (int c = 0; c < m; ++c) std::swap(b(i, c), b(r, c));
+    }
+    const double pv = b(r, j);
+    for (int c = 0; c < m; ++c) b(r, c) = b(r, c) / pv;
+    for (int l = 0; l < q; ++l) {
+      const double f = b(l, j);
+      if (l != r && f != 0) {
+        for (int c = 0; c < m; ++c) b(l, c) = b(l, c) - f * b(r, c);
+      }
+    }
+    piv.push_back(j);
+    ++r;
+  }
+  int fr = 0;
+  while (std::find(piv.begin(), piv.end(), fr) != piv.end()) ++fr;
+  v[static_cast<std::size_t>(fr)] = 1;
+  for (std::size_t t = 0; t < piv.size(); ++t) v[static_cast<std::size_t>(piv[t])] = -b(static_cast<int>(t), fr);
+  return v;
+}
+
+// ppssmp(): the sample (TRUE drawn) by method sys, pivot, lpm or cube
+// from pik, the uniforms u and the balancing x (.ppsys(), .pppiv(),
+// .pplpm(), .ppcube(), .ppend()).
+bool k_ppdraw(const Node &a, Node &out, std::string &err) {
+  std::vector<double> p = a.at("pik")->d;
+  const std::vector<double> &u = a.at("u")->d, pik = p;
+  const std::string mt = a.at("method")->s[0];
+  const std::size_t N = p.size();
+  Mat x;
+  if (has(a, "x") && !getm(a, "x", x, err)) return false;
+  std::size_t k = 0;
+  auto open = [&](std::size_t i) { return p[i] > 0 && p[i] < 1; };
+  std::vector<double> s(N, 0.0);
+  if (mt == "sys") {
+    long double c = 0;
+    double prev = std::ceil(0 - u[0]);
+    for (std::size_t i = 0; i < N; ++i) {
+      c += p[i];
+      const double cur = std::ceil(static_cast<double>(c) - u[0]);
+      s[i] = cur - prev == 1;
+      prev = cur;
+    }
+    out = lgl(false);
+    out.k = Node::LGL;
+    out.d = s;
+    return true;
+  }
+  if (mt == "pivot") {
+    std::size_t aa = 0;
+    bool have = false;
+    std::vector<std::size_t> f;
+    for (std::size_t i = 0; i < N; ++i) {
+      if (open(i)) f.push_back(i);
+    }
+    for (std::size_t b : f) {
+      if (!have) {
+        aa = b;
+        have = true;
+        continue;
+      }
+      ppduel(p[aa], p[b], u[k++]);
+      if (open(aa)) continue;
+      if (open(b)) aa = b;
+      else have = false;
+    }
+  } else if (mt == "lpm") {
+    for (;;) {
+      std::vector<std::size_t> d;
+      for (std::size_t i = 0; i < N; ++i) {
+        if (open(i)) d.push_back(i);
+      }
+      const std::size_t m = d.size();
+      if (m < 2) break;
+      const std::size_t aa = d[static_cast<std::size_t>(std::floor(u[k++] * m))];
+      std::size_t b = N;
+      double bd = 0;
+      for (std::size_t o : d) {
+        if (o == aa) continue;
+        long double z = 0;
+        for (int c = 0; c < x.c; ++c) {
+          const double e = x(static_cast<int>(o), c) - x(static_cast<int>(aa), c);
+          z += e * e;
+        }
+        const double dz = static_cast<double>(z);
+        if (b == N || dz < bd) {
+          b = o;
+          bd = dz;
+        }
+      }
+      ppduel(p[aa], p[b], u[k++]);
+    }
+  } else {
+    const int nc = x.c + 1;
+    Mat z(static_cast<int>(N), nc);
+    for (std::size_t i = 0; i < N; ++i) {
+      const int r = static_cast<int>(i);
+      if (pik[i] == 0) continue;
+      z(r, 0) = 1;
+      for (int c = 0; c < x.c; ++c) z(r, c + 1) = x(r, c) / pik[i];
+    }
+    for (;;) {
+      std::vector<std::size_t> d;
+      for (std::size_t i = 0; i < N; ++i) {
+        if (open(i)) d.push_back(i);
+      }
+      if (d.empty()) break;
+      const int q = std::min(nc, static_cast<int>(d.size()) - 1);
+      Mat b(q, q + 1);
+      for (int r = 0; r < q; ++r) {
+        for (int c = 0; c <= q; ++c) b(r, c) = z(static_cast<int>(d[static_cast<std::size_t>(c)]), r);
+      }
+      const std::vector<double> v = ppnull(b);
+      double l1 = INFINITY, l2 = INFINITY;
+      for (int c = 0; c <= q; ++c) {
+        const double ps = p[d[static_cast<std::size_t>(c)]], vc = v[static_cast<std::size_t>(c)];
+        if (vc > 0) {
+          l1 = std::fmin(l1, (1 - ps) / vc);
+          l2 = std::fmin(l2, ps / vc);
+        } else if (vc < 0) {
+          l1 = std::fmin(l1, ps / -vc);
+          l2 = std::fmin(l2, (1 - ps) / -vc);
+        }
+      }
+      const bool up = u[k++] < l2 / (l1 + l2);
+      for (int c = 0; c <= q; ++c) {
+        double &e = p[d[static_cast<std::size_t>(c)]];
+        e = up ? e + l1 * v[static_cast<std::size_t>(c)] : e - l2 * v[static_cast<std::size_t>(c)];
+        ppsnap(e);
+      }
+    }
+  }
+  // .ppend(): the units left open, each by its own uniform
+  for (std::size_t i = 0; i < N; ++i) {
+    if (open(i)) p[i] = u[k++] < p[i] ? 1 : 0;
+  }
+  for (std::size_t i = 0; i < N; ++i) s[i] = p[i] == 1;
+  out = lgl(false);
+  out.d = s;
+  return true;
+}
+
 }  // namespace svk
 
 #endif
