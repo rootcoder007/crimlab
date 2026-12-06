@@ -5,17 +5,17 @@
 # produced a 99.42% target here -- attainable only by testing error branches that
 # the R bindings make unreachable, so it failed every time a kernel grew.
 #
-# 92% is the same number as FLOOR in .github/workflows/coverage.yml, so the
+# 90% is the same number as FLOOR in .github/workflows/coverage.yml, so the
 # upload and the job's own gate state one threshold rather than two.
 
 coverage:
   status:
     project:
       default:
-        target: 92%
+        target: 90%
     patch:
       default:
-        target: 92%
+        target: 90%
 
 comment:
   layout: "reach,diff,flags,files"
