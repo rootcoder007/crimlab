@@ -693,6 +693,163 @@ bool k_pqpred(const Node &a, Node &out, std::string &err) {
   return true;
 }
 
+// mean() and var() of R: a long double sum over n with one correction
+// pass; var() the long double sum of the double products of the
+// deviations over n - 1 (NaN below two values).
+inline double rkmean(const std::vector<double> &x) {
+  long double s = 0;
+  for (double e : x) s += e;
+  long double m = s / x.size();
+  if (std::isfinite(static_cast<double>(m))) {
+    long double t = 0;
+    for (double e : x) t += e - m;
+    m += t / x.size();
+  }
+  return static_cast<double>(m);
+}
+inline double rkvar(const std::vector<double> &x) {
+  if (x.size() < 2) return NAN;
+  const double m = rkmean(x);
+  long double s = 0;
+  for (double e : x) s += (e - m) * (e - m);
+  return static_cast<double>(s / (x.size() - 1));
+}
+
+// polval(): the AIPW scores g0, g1 (.pqsc()), an n x 2 matrix.
+bool k_pqaipw(const Node &a, Node &out, std::string &) {
+  const std::vector<double> &y = a.at("y")->d, &d = a.at("d")->d, &m1 = a.at("m1")->d, &m0 = a.at("m0")->d,
+                            &ps = a.at("ps")->d;
+  const int n = static_cast<int>(y.size());
+  Mat g(n, 2);
+  for (int i = 0; i < n; ++i) {
+    g(i, 0) = m0[i] + (1 - d[i]) * (y[i] - m0[i]) / (1 - ps[i]);
+    g(i, 1) = m1[i] + d[i] * (y[i] - m1[i]) / ps[i];
+  }
+  out = mnode(g);
+  return true;
+}
+
+// polval(): the score estimator (.pqsv()): of each policy p1 (and p2,
+// and their difference) the mean of rowSums(p * g) and its standard
+// error; a 2 x m matrix.
+bool k_pqsv(const Node &a, Node &out, std::string &err) {
+  Mat g, p1, p2;
+  if (!getm(a, "g", g, err) || !getm(a, "p1", p1, err)) return false;
+  const bool two = has(a, "p2");
+  if (two && !getm(a, "p2", p2, err)) return false;
+  auto rv = [&](const Mat &p) {
+    std::vector<double> u(static_cast<std::size_t>(g.r));
+    for (int i = 0; i < g.r; ++i) {
+      long double s = 0;
+      for (int j = 0; j < g.c; ++j) s += p(i, j) * g(i, j);
+      u[static_cast<std::size_t>(i)] = static_cast<double>(s);
+    }
+    return u;
+  };
+  std::vector<std::vector<double>> v{rv(p1)};
+  if (two) {
+    v.push_back(rv(p2));
+    std::vector<double> d(v[0].size());
+    for (std::size_t i = 0; i < d.size(); ++i) d[i] = v[0][i] - v[1][i];
+    v.push_back(d);
+  }
+  Mat r(2, static_cast<int>(v.size()));
+  for (std::size_t k = 0; k < v.size(); ++k) {
+    r(0, static_cast<int>(k)) = rkmean(v[k]);
+    r(1, static_cast<int>(k)) = std::sqrt(rkvar(v[k])) / std::sqrt(static_cast<double>(g.r));
+  }
+  out = mnode(r);
+  return true;
+}
+
+// polval(): the sample-mean estimator (.pqmn()) over the cells cl (from
+// 1, the rows of one value of the policies pv1 and pv2): r (2 x m), the
+// cells' share, n1, n0, mean1, mean0 and policies, and bad when a cell
+// lacks the two rows of an arm it needs.
+bool k_pqmn(const Node &a, Node &out, std::string &) {
+  const std::vector<double> &y = a.at("y")->d, &d = a.at("d")->d, &cl = a.at("cl")->d, &cs = a.at("cs")->d;
+  std::vector<const std::vector<double> *> pv{&a.at("pv1")->d};
+  if (a.at("pv2")) pv.push_back(&a.at("pv2")->d);
+  const std::size_t n = y.size();
+  std::size_t nc = 0;
+  for (double c : cl) nc = std::max(nc, static_cast<std::size_t>(c));
+  std::vector<std::vector<double>> v1(nc), v0(nc);
+  std::vector<double> sh(nc, 0), n1(nc), n0(nc), mu1(nc), mu0(nc), va1(nc), va0(nc);
+  for (std::size_t i = 0; i < n; ++i) {
+    const std::size_t c = static_cast<std::size_t>(cl[i]) - 1;
+    (d[i] == 1 ? v1 : v0)[c].push_back(y[i]);
+    sh[c] += 1;
+  }
+  for (std::size_t c = 0; c < nc; ++c) {
+    sh[c] = sh[c] / static_cast<double>(n);
+    n1[c] = static_cast<double>(v1[c].size());
+    n0[c] = static_cast<double>(v0[c].size());
+    mu1[c] = v1[c].empty() ? NAN : rkmean(v1[c]);
+    mu0[c] = v0[c].empty() ? NAN : rkmean(v0[c]);
+    va1[c] = rkvar(v1[c]) / n1[c];
+    va0[c] = rkvar(v0[c]) / n0[c];
+  }
+  std::vector<std::vector<double>> pc;
+  for (const std::vector<double> *p : pv) {
+    std::vector<double> q(nc);
+    std::vector<bool> got(nc, false);
+    for (std::size_t i = 0; i < n; ++i) {
+      const std::size_t c = static_cast<std::size_t>(cl[i]) - 1;
+      if (!got[c]) {
+        got[c] = true;
+        q[c] = (*p)[i];
+      }
+    }
+    pc.push_back(q);
+  }
+  bool bad = false;
+  auto lin = [&](const std::vector<double> &c1, const std::vector<double> &c0, double &e, double &s) {
+    long double se = 0, sv = 0;
+    for (std::size_t c = 0; c < nc; ++c) {
+      if ((c1[c] != 0 && n1[c] < 2) || (c0[c] != 0 && n0[c] < 2)) bad = true;
+      const double t1 = c1[c] == 0 ? 0 : c1[c] * mu1[c], t0 = c0[c] == 0 ? 0 : c0[c] * mu0[c];
+      const double w1 = c1[c] == 0 ? 0 : c1[c] * c1[c] * va1[c], w0 = c0[c] == 0 ? 0 : c0[c] * c0[c] * va0[c];
+      se += sh[c] * (t1 + t0);
+      sv += sh[c] * sh[c] * (w1 + w0);
+    }
+    e = static_cast<double>(se);
+    s = std::sqrt(static_cast<double>(sv));
+  };
+  auto mcs = [&](const std::vector<double> &p) {
+    std::vector<double> u(n);
+    for (std::size_t i = 0; i < n; ++i) u[i] = p[i] * cs[i];
+    return rkmean(u);
+  };
+  const std::size_t m = pv.size() == 2 ? 3 : 1;
+  Mat r(2, static_cast<int>(m));
+  for (std::size_t k = 0; k < pv.size(); ++k) {
+    std::vector<double> c0(nc);
+    for (std::size_t c = 0; c < nc; ++c) c0[c] = 1 - pc[k][c];
+    lin(pc[k], c0, r(0, static_cast<int>(k)), r(1, static_cast<int>(k)));
+  }
+  for (std::size_t k = 0; k < pv.size(); ++k) r(0, static_cast<int>(k)) = r(0, static_cast<int>(k)) - mcs(*pv[k]);
+  if (pv.size() == 2) {
+    std::vector<double> dp(nc), dm(nc), dv(n);
+    for (std::size_t c = 0; c < nc; ++c) {
+      dp[c] = pc[0][c] - pc[1][c];
+      dm[c] = -dp[c];
+    }
+    lin(dp, dm, r(0, 2), r(1, 2));
+    for (std::size_t i = 0; i < n; ++i) dv[i] = (*pv[0])[i] - (*pv[1])[i];
+    r(0, 2) = r(0, 2) - mcs(dv);
+  }
+  out.add("r", mnode(r));
+  out.add("share", vec(sh));
+  out.add("n1", ivec(n1));
+  out.add("n0", ivec(n0));
+  out.add("mean1", vec(mu1));
+  out.add("mean0", vec(mu0));
+  out.add("pc1", vec(pc[0]));
+  if (pc.size() == 2) out.add("pc2", vec(pc[1]));
+  out.add("bad", lgl(bad));
+  return true;
+}
+
 }  // namespace svk
 
 #endif
