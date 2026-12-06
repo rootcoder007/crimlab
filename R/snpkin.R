@@ -103,49 +103,14 @@ snpkin <- function(g, method = c("wg", "king")) {
   }
   n <- nrow(g)
   id <- if (is.null(rownames(g))) as.character(seq_len(n)) else rownames(g)
-  a <- !is.na(g)
-  z <- g - 1
-  z[!a] <- 0
-  a <- a + 0
-  k <- if (method == "wg") .snpwg(z, a, fn) else .snpkg(z, a)
+  r <- .Call(C_clab_r_svk, "snpk", list(g = g + 0, king = method == "king"))
+  if (r$bad > 0) .ckstop(fn, "no SNP varies in the sample")
+  k <- r$kin
   dimnames(k) <- list(id, id)
-  ns <- tcrossprod(a)
+  ns <- r$nsnp
   ij <- which(upper.tri(k), arr.ind = TRUE)
   ij <- ij[order(ij[, 1L], ij[, 2L]), , drop = FALSE]
   pr <- data.frame(id1 = id[ij[, 1L]], id2 = id[ij[, 2L]], kin = k[ij],
                    nsnp = ns[ij], stringsAsFactors = FALSE)
   list(kin = k, pairs = pr, method = method)
-}
-
-#' Weir-Goudet allele matching relative to the sample.
-#' @noRd
-.snpwg <- function(z, a, fn) {
-  m <- colSums(a)
-  s <- colSums(z)
-  s2 <- colSums(z^2)
-  ok <- m >= 2
-  mb <- rep(NA_real_, length(m))
-  mb[ok] <- (1 + (s[ok]^2 - s2[ok]) / (m[ok] * (m[ok] - 1))) / 2
-  ok <- ok & mb < 1
-  if (!any(ok)) .ckstop(fn, "no SNP varies in the sample")
-  z <- z[, ok, drop = FALSE]
-  a <- a[, ok, drop = FALSE]
-  mb <- mb[ok]
-  num <- (tcrossprod(a) + tcrossprod(z)) / 2 - a %*% (mb * t(a))
-  den <- a %*% ((1 - mb) * t(a))
-  num / den
-}
-
-#' KING-robust between-family kinship.
-#' @noRd
-.snpkg <- function(z, a) {
-  h <- (z == 0) * a
-  p <- (z == 1) * a
-  q <- (z == -1) * a
-  nhh <- tcrossprod(h)
-  nop <- tcrossprod(p, q) + tcrossprod(q, p)
-  ni <- tcrossprod(h, a)
-  nj <- t(ni)
-  nm <- pmin(ni, nj)
-  (nhh - 2 * nop) / (2 * nm) + 0.5 - (ni + nj) / (4 * nm)
 }

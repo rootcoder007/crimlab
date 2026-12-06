@@ -152,6 +152,13 @@ struct Sdo {
 Sdo sdout(const std::vector<double> &y, const std::vector<double> &tr, const std::vector<double> &se, long p,
           long start, bool mult);
 
+// snpkin() (svla.cpp): the kinship of each pair of the n rows of the doses
+// g (n x L, column-major, NaN missing), Weir-Goudet or KING-robust (king),
+// into k (n x n), and the SNPs each pair shares into ns; false when no SNP
+// varies (Weir-Goudet).
+bool snpk(const std::vector<double> &g, std::size_t n, std::size_t L, bool king, std::vector<double> &k,
+          std::vector<double> &ns);
+
 // The kernel table: R name, arguments in R's order (space separated:
 // "name" required, "name?" NULL by default, "name=v" with the default v,
 // a number, TRUE, FALSE, numbers separated by commas, or a string) and
@@ -219,7 +226,7 @@ bool emfit(const Mat &Y, int D, int mi, double tol, const double *xp, const doub
   X(erlcyc) X(erlinf) X(erlrel) X(erlisa)                                                                \
   X(rszi) X(rscm) X(rsnm) X(rsnl) X(rsmx) X(rsgp) X(rstf)                                                \
   X(rsgf) X(rseb)                                                                                        \
-  X(qdes) X(qdesv) X(rndtk) X(qntlp) X(qntbt) X(sdcls) X(sdout) X(snnear)
+  X(qdes) X(qdesv) X(rndtk) X(qntlp) X(qntbt) X(sdcls) X(sdout) X(snpk) X(snnear)
 SVK_ALL(SVK_DECL)
 #undef SVK_DECL
 

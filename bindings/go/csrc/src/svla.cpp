@@ -1004,6 +1004,8 @@ const Fn table[] = {
     // sndcmp() (tsd.cpp)
     {"sdcls", "y per mult", k_sdcls},
     {"sdout", "y tr se per start mult", k_sdout},
+    // snpkin() (svla.cpp)
+    {"snpk", "g king", k_snpk},
     // snapln() (lnn.cpp)
     {"snnear", "px py ax ay bx by ln", k_snnear},
 };
@@ -1024,6 +1026,98 @@ bool run(const char *name, const Node &a, Node &out, std::string &err) {
   }
   out = list();
   return f->f(a, out, err);
+}
+
+}  // namespace svk
+
+// snpkin() (R/snpkin.R): the kinship of every pair of n individuals from
+// L doses g (n x L, column-major, NaN missing), in the order of
+// operations of the R function's matrix products; shared with the
+// command-line program (cli/jwp1.inc).
+namespace svk {
+
+bool snpk(const std::vector<double> &g, std::size_t n, std::size_t L, bool king, std::vector<double> &k,
+          std::vector<double> &ns) {
+  auto ok = [&](std::size_t i, std::size_t l) { return !std::isnan(g[i + n * l]); };
+  auto z = [&](std::size_t i, std::size_t l) { return ok(i, l) ? g[i + n * l] - 1 : 0.0; };
+  k.assign(n * n, 0.0);
+  ns.assign(n * n, 0.0);
+  for (std::size_t i = 0; i < n; ++i) {
+    for (std::size_t j = 0; j < n; ++j) {
+      double t = 0;
+      for (std::size_t l = 0; l < L; ++l) t += ok(i, l) && ok(j, l);
+      ns[i + n * j] = t;
+    }
+  }
+  if (!king) {
+    // .snpwg(): (aa' + zz') / 2 - a diag(mb) a' over a diag(1 - mb) a'
+    std::vector<double> mb(L, kutil::nan());
+    std::vector<char> use(L, 0);
+    bool any = false;
+    for (std::size_t l = 0; l < L; ++l) {
+      double m = 0, s = 0, s2 = 0;
+      for (std::size_t i = 0; i < n; ++i) {
+        m += ok(i, l);
+        s += z(i, l);
+        s2 += z(i, l) * z(i, l);
+      }
+      if (m >= 2) mb[l] = (1 + (s * s - s2) / (m * (m - 1))) / 2;
+      use[l] = m >= 2 && mb[l] < 1;
+      any = any || use[l];
+    }
+    if (!any) return false;
+    for (std::size_t i = 0; i < n; ++i) {
+      for (std::size_t j = 0; j < n; ++j) {
+        double aa = 0, zz = 0, am = 0, de = 0;
+        for (std::size_t l = 0; l < L; ++l) {
+          if (!use[l]) continue;
+          const double b = ok(i, l) && ok(j, l) ? 1.0 : 0.0;
+          aa += b;
+          zz += z(i, l) * z(j, l);
+          am += b * mb[l];
+          de += b * (1 - mb[l]);
+        }
+        k[i + n * j] = ((aa + zz) / 2 - am) / de;
+      }
+    }
+  } else {
+    // .snpkg(): the KING-robust estimator from the counts of the pair
+    for (std::size_t i = 0; i < n; ++i) {
+      for (std::size_t j = 0; j < n; ++j) {
+        double hh = 0, op = 0, ni = 0, nj = 0;
+        for (std::size_t l = 0; l < L; ++l) {
+          if (!ok(i, l) || !ok(j, l)) continue;
+          const double x = z(i, l), y = z(j, l);
+          hh += x == 0 && y == 0;
+          op += x * y == -1;
+          ni += x == 0;
+          nj += y == 0;
+        }
+        const double nm = std::min(ni, nj);
+        k[i + n * j] = (hh - 2 * op) / (2 * nm) + 0.5 - (ni + nj) / (4 * nm);
+      }
+    }
+  }
+  return true;
+}
+
+// g and king: the kinship matrix kin, the shared SNPs nsnp of each pair,
+// bad 1 when no SNP varies (Weir-Goudet).
+bool k_snpk(const Node &a, Node &out, std::string &err) {
+  Mat g;
+  bool king = false;
+  if (!getm(a, "g", g, err, true) || !getb(a, "king", king, err)) return false;
+  std::vector<double> k, ns;
+  const std::size_t n = static_cast<std::size_t>(g.r);
+  const bool ok = snpk(g.v, n, static_cast<std::size_t>(g.c), king, k, ns);
+  Mat km(g.r, g.r), nm(g.r, g.r);
+  km.v = k;
+  nm.v = ns;
+  out = list();
+  out.add("kin", mnode(km));
+  out.add("nsnp", mnode(nm));
+  out.add("bad", num(ok ? 0 : 1));
+  return true;
 }
 
 }  // namespace svk
