@@ -11,6 +11,7 @@
 #include <climits>
 #include <cmath>
 #include <cstddef>
+#include <cstdio>
 #include <cstring>
 #include <functional>
 #include <cstdint>
@@ -2238,6 +2239,474 @@ bool k_rkhinv(const Node &a, Node &out, std::string &err) {
   out.add("i", ivec(i));
   out.add("w", vec(m.w));
   out.add("f", num(m.v));
+  return true;
+}
+
+namespace rkc {
+
+// R's plogis(v).
+double plogis(double v) { return 1 / (1 + std::exp(-v)); }
+
+// R's mean(): the long double sum over n, refined by a second pass.
+double rmean(const std::vector<double> &x) {
+  const long double n = static_cast<long double>(x.size());
+  long double s = 0;
+  for (double v : x) s += v;
+  s /= n;
+  if (std::isfinite(static_cast<double>(s))) {
+    long double t = 0;
+    for (double v : x) t += v - s;
+    s += t / n;
+  }
+  return static_cast<double>(s);
+}
+
+// .rkls(): the mean weighted loss (logistic when lgt, else 0-1) of the
+// scores z against the margins m (-1 or 1).
+double sls(const double *z, std::size_t n, const std::vector<double> &m, const std::vector<double> &w, bool lgt) {
+  long double s = 0;
+  for (std::size_t i = 0; i < n; ++i) {
+    const double v = m[i] * z[i];
+    const double l = lgt ? (v > 0 ? std::log1p(std::exp(-v)) : -v + std::log1p(std::exp(v))) : (v <= 0 ? 1.0 : 0.0);
+    s += w[i] * l;
+  }
+  return static_cast<double>(s) / static_cast<double>(n);
+}
+
+// The settings of a fit.
+struct Sa {
+  double size, cmax, imax, c0;
+  bool lgt;
+};
+
+// A fit: intercept b, points lam, objective, l1 size, lower bound.
+struct Sf {
+  double b = 0, obj = std::numeric_limits<double>::infinity(), l1 = std::numeric_limits<double>::infinity(),
+         lower = 0;
+  std::vector<double> lam;
+};
+
+// .rkbetter(): the incumbent best or the first least objective among ob
+// (ties within 1e-12 relative broken by the least l1), made by mk.
+template <class F>
+void better(Sf &best, const std::vector<double> &ob, const std::vector<double> &l1, F mk) {
+  double lo = std::numeric_limits<double>::infinity();
+  for (double v : ob) lo = std::min(lo, v);
+  const double tol = 1e-12 * std::max(1.0, std::fabs(lo));
+  if (lo > best.obj + 1e-12 * std::max(1.0, std::fabs(best.obj))) return;
+  std::size_t i = ob.size();
+  for (std::size_t k = 0; k < ob.size(); ++k) {
+    if (ob[k] <= lo + tol && (i == ob.size() || l1[k] < l1[i])) i = k;
+  }
+  if (lo < best.obj - 1e-12 * std::max(1.0, std::fabs(best.obj)) || l1[i] < best.l1) {
+    best.obj = ob[i];
+    best.l1 = l1[i];
+    mk(i, best);
+  }
+}
+
+// .rkenum(): every support up to size (combn order) and every set of
+// nonzero points in [-cmax, cmax] (expand.grid order) and intercept in
+// [-imax, imax]; x column-major n x d.
+Sf senum(const std::vector<double> &x, std::size_t n, std::size_t d, const std::vector<double> &m,
+         const std::vector<double> &w, const Sa &a) {
+  const int cm = static_cast<int>(a.cmax), im = static_cast<int>(a.imax);
+  std::vector<double> vals;
+  for (int v = -cm; v <= -1; ++v) vals.push_back(v);
+  for (int v = 1; v <= cm; ++v) vals.push_back(v);
+  Sf best;
+  best.lam.assign(d, 0.0);
+  const std::size_t smax = std::min(static_cast<std::size_t>(a.size), d);
+  for (std::size_t s = 0; s <= smax; ++s) {
+    std::size_t K = 1;
+    for (std::size_t l = 0; l < s; ++l) K *= vals.size();
+    std::vector<std::size_t> sup(s);
+    for (std::size_t l = 0; l < s; ++l) sup[l] = l;
+    while (true) {
+      // the points of row r of the grid: digit l of r in base 2 cmax
+      std::vector<double> z0(n * K, 0.0), l1k(K, 0.0);
+      for (std::size_t r = 0; r < K; ++r) {
+        std::size_t q = r;
+        long double sa = 0;
+        for (std::size_t l = 0; l < s; ++l) {
+          const double kv = vals[q % vals.size()];
+          q /= vals.size();
+          sa += std::fabs(kv);
+          for (std::size_t i = 0; i < n; ++i) z0[i + n * r] += x[i + n * sup[l]] * kv;
+        }
+        l1k[r] = static_cast<double>(sa);
+      }
+      for (int b = -im; b <= im; ++b) {
+        std::vector<double> ob(K), l1(K), zc(n);
+        for (std::size_t r = 0; r < K; ++r) {
+          for (std::size_t i = 0; i < n; ++i) zc[i] = z0[i + n * r] + b;
+          ob[r] = sls(zc.data(), n, m, w, a.lgt) + a.c0 * static_cast<double>(s);
+          l1[r] = std::fabs(static_cast<double>(b)) + l1k[r];
+        }
+        better(best, ob, l1, [&](std::size_t i, Sf &f) {
+          f.b = b;
+          f.lam.assign(d, 0.0);
+          std::size_t q = i;
+          for (std::size_t l = 0; l < s; ++l) {
+            f.lam[sup[l]] = vals[q % vals.size()];
+            q /= vals.size();
+          }
+        });
+      }
+      // the next support in combn order
+      std::size_t l = s;
+      while (l > 0 && sup[l - 1] == d - s + l - 1) --l;
+      if (l == 0) break;
+      ++sup[l - 1];
+      for (std::size_t k = l; k < s; ++k) sup[k] = sup[k - 1] + 1;
+    }
+  }
+  return best;
+}
+
+// .rkrlx(): the logistic relaxation in the box |b| <= imax, |lam| <= cmax
+// by coordinate descent; the point be, the loss f and the lower bound.
+void srlx(const std::vector<double> &x, std::size_t n, std::size_t d, const std::vector<double> &m,
+          const std::vector<double> &w, double imax, double cmax, std::vector<double> &be, double &f, double &lb) {
+  const std::size_t p = d + 1;
+  auto xx = [&](std::size_t i, std::size_t j) { return j == 0 ? 1.0 : x[i + n * (j - 1)]; };
+  std::vector<double> hi(p, cmax), z(n, 0.0), zn(n), pr(n);
+  hi[0] = imax;
+  be.assign(p, 0.0);
+  const double nd = static_cast<double>(n);
+  f = sls(z.data(), n, m, w, true);
+  for (int it = 0; it < 500; ++it) {
+    double mv = 0;
+    for (std::size_t j = 0; j < p; ++j) {
+      for (std::size_t i = 0; i < n; ++i) pr[i] = plogis(z[i]);
+      long double sg = 0, sh = 0;
+      for (std::size_t i = 0; i < n; ++i) {
+        const double xi = xx(i, j);
+        sg += w[i] * (pr[i] - (m[i] + 1) / 2) * xi;
+        sh += w[i] * pr[i] * (1 - pr[i]) * (xi * xi);
+      }
+      const double g = static_cast<double>(sg) / nd, h = static_cast<double>(sh) / nd;
+      double st = g / (std::isnan(h) ? h : std::max(h, 1e-12));
+      const double tl = 64 * std::numeric_limits<double>::epsilon() * std::max(1.0, std::fabs(f));
+      double nb = 0, fv = 0;
+      for (int k = 0; k <= 30; ++k) {
+        nb = std::min(hi[j], std::max(-hi[j], be[j] - st));
+        for (std::size_t i = 0; i < n; ++i) zn[i] = z[i] + (nb - be[j]) * xx(i, j);
+        fv = sls(zn.data(), n, m, w, true);
+        if (fv <= f + tl) break;
+        st = st / 2;
+      }
+      if (fv <= f + tl) {
+        mv = std::max(mv, std::fabs(nb - be[j]));
+        be[j] = nb;
+        z.swap(zn);
+        f = fv;
+      }
+    }
+    if (mv < 1e-12) break;
+  }
+  for (std::size_t i = 0; i < n; ++i) pr[i] = plogis(z[i]);
+  long double t = 0;
+  for (std::size_t j = 0; j < p; ++j) {
+    long double sg = 0;
+    for (std::size_t i = 0; i < n; ++i) sg += w[i] * (pr[i] - (m[i] + 1) / 2) * xx(i, j);
+    const double g = static_cast<double>(sg) / nd;
+    t += g > 0 ? g * (-hi[j] - be[j]) : g * (hi[j] - be[j]);
+  }
+  lb = f + static_cast<double>(t);
+}
+
+// .rkdcd(): discrete coordinate descent from intercept b and points lam.
+Sf sdcd(const std::vector<double> &x, std::size_t n, std::size_t d, const std::vector<double> &m,
+        const std::vector<double> &w, const Sa &a, double b, const std::vector<double> &lam) {
+  const std::size_t p = d + 1;
+  auto xx = [&](std::size_t i, std::size_t j) { return j == 0 ? 1.0 : x[i + n * (j - 1)]; };
+  std::vector<double> be(1, b), z(n, 0.0);
+  be.insert(be.end(), lam.begin(), lam.end());
+  for (std::size_t j = 0; j < p; ++j) {
+    for (std::size_t i = 0; i < n; ++i) z[i] += be[j] * xx(i, j);
+  }
+  auto nnz = [&]() {
+    double c = 0;
+    for (std::size_t j = 1; j < p; ++j) c += be[j] != 0;
+    return c;
+  };
+  double cur = sls(z.data(), n, m, w, a.lgt) + a.c0 * nnz();
+  std::vector<double> zs(n);
+  for (int it = 0; it < 100; ++it) {
+    bool moved = false;
+    for (std::size_t j = 0; j < p; ++j) {
+      const int r = static_cast<int>(j == 0 ? a.imax : a.cmax);
+      std::vector<double> v;
+      const double nz = nnz();
+      if (j > 0 && be[j] == 0 && nz >= a.size) {
+        v.push_back(0);
+      } else {
+        for (int k = -r; k <= r; ++k) v.push_back(k);
+      }
+      std::size_t kb = v.size();
+      double ob = 0;
+      for (std::size_t k = 0; k < v.size(); ++k) {
+        for (std::size_t i = 0; i < n; ++i) zs[i] = z[i] + xx(i, j) * (v[k] - be[j]);
+        const double o = sls(zs.data(), n, m, w, a.lgt) +
+                         a.c0 * (nz - ((j > 0 && be[j] != 0) ? 1 : 0) + (j > 0 ? 1 : 0) * (v[k] != 0 ? 1 : 0));
+        if (!std::isnan(o) && (kb == v.size() || o < ob)) {
+          ob = o;
+          kb = k;
+        }
+      }
+      if (kb < v.size() && ob < cur - 1e-12 * std::max(1.0, std::fabs(cur))) {
+        for (std::size_t i = 0; i < n; ++i) z[i] = z[i] + xx(i, j) * (v[kb] - be[j]);
+        be[j] = v[kb];
+        cur = ob;
+        moved = true;
+      }
+    }
+    if (!moved) break;
+  }
+  Sf f;
+  f.b = be[0];
+  f.lam.assign(be.begin() + 1, be.end());
+  f.obj = cur;
+  return f;
+}
+
+// .rkslm1(): one fit, by enumeration (ex) or by the relaxation, rounding
+// and descent; z the scores, loss and obj recomputed on them.
+Sf slm1(const std::vector<double> &x, std::size_t n, std::size_t d, const std::vector<double> &y, const Sa &a,
+        double wpos, bool ex, std::vector<double> &z, double &loss) {
+  std::vector<double> m(n), w(n);
+  for (std::size_t i = 0; i < n; ++i) {
+    m[i] = 2 * y[i] - 1;
+    w[i] = y[i] == 1 ? wpos : 1;
+  }
+  Sf r;
+  if (ex) {
+    r = senum(x, n, d, m, w, a);
+    r.lower = r.obj;
+  } else {
+    std::vector<double> be;
+    double f = 0, lb = 0;
+    srlx(x, n, d, m, w, a.imax, a.cmax, be, f, lb);
+    std::vector<std::size_t> o(d);
+    for (std::size_t j = 0; j < d; ++j) o[j] = j;
+    std::stable_sort(o.begin(), o.end(), [&](std::size_t u, std::size_t v) {
+      return -std::fabs(be[u + 1]) < -std::fabs(be[v + 1]);
+    });
+    std::vector<double> l0(d, 0.0);
+    for (std::size_t k = 0; k < std::min(static_cast<std::size_t>(a.size), d); ++k) {
+      l0[o[k]] = std::nearbyint(be[o[k] + 1]);
+    }
+    r = sdcd(x, n, d, m, w, a, std::nearbyint(be[0]), l0);
+    r.lower = a.lgt ? lb : kutil::nan();
+  }
+  z.assign(n, 0.0);
+  for (std::size_t j = 0; j < d; ++j) {
+    for (std::size_t i = 0; i < n; ++i) z[i] += x[i + n * j] * r.lam[j];
+  }
+  double nz = 0;
+  for (std::size_t i = 0; i < n; ++i) z[i] = z[i] + r.b;
+  for (double v : r.lam) nz += v != 0;
+  loss = sls(z.data(), n, m, w, a.lgt);
+  r.obj = loss + a.c0 * nz;
+  return r;
+}
+
+// .rkauc(): the Mann-Whitney AUC of z for y (average ranks).
+double sauc(const std::vector<double> &z, const std::vector<double> &y) {
+  const std::size_t n = z.size();
+  std::vector<std::size_t> o(n);
+  for (std::size_t i = 0; i < n; ++i) o[i] = i;
+  std::stable_sort(o.begin(), o.end(), [&](std::size_t u, std::size_t v) { return z[u] < z[v]; });
+  std::vector<double> rk(n);
+  for (std::size_t i = 0; i < n;) {
+    std::size_t j = i;
+    while (j + 1 < n && z[o[j + 1]] == z[o[i]]) ++j;
+    for (std::size_t k = i; k <= j; ++k) rk[o[k]] = static_cast<double>(i + j + 2) / 2;
+    i = j + 1;
+  }
+  double np = 0, nn = 0;
+  long double s = 0;
+  for (std::size_t i = 0; i < n; ++i) {
+    if (y[i] == 1) {
+      np += 1;
+      s += rk[i];
+    } else if (y[i] == 0) {
+      nn += 1;
+    }
+  }
+  return (static_cast<double>(s) - np * (np + 1) / 2) / (np * nn);
+}
+
+// .rkece(): the mean of |p_i - the share of y = 1 at the case's score|,
+// scores grouped as R's factor() groups them (15 significant digits).
+double sece(const std::vector<double> &z, const std::vector<double> &y, const std::vector<double> &p) {
+  const std::size_t n = z.size();
+  std::vector<std::string> key(n);
+  char buf[64];
+  for (std::size_t i = 0; i < n; ++i) {
+    std::snprintf(buf, sizeof buf, "%.15g", z[i]);
+    key[i] = buf;
+  }
+  std::vector<std::size_t> o(n);
+  for (std::size_t i = 0; i < n; ++i) o[i] = i;
+  std::stable_sort(o.begin(), o.end(), [&](std::size_t u, std::size_t v) { return key[u] < key[v]; });
+  std::vector<double> ob(n), d(n);
+  for (std::size_t i = 0; i < n;) {
+    std::size_t j = i;
+    std::vector<double> v;
+    while (j < n && key[o[j]] == key[o[i]]) v.push_back(y[o[j++]]);
+    const double mu = rmean(v);
+    for (std::size_t k = i; k < j; ++k) ob[o[k]] = mu;
+    i = j;
+  }
+  for (std::size_t i = 0; i < n; ++i) d[i] = std::fabs(p[i] - ob[i]);
+  return rmean(d);
+}
+
+// The settings and data of a call: x (n x d), y, size, cmax, imax, c0,
+// lgt.
+bool sargs(const Node &a, Mat &x, std::vector<double> &y, Sa &s, std::string &err) {
+  bool lgt = true;
+  if (!getm(a, "x", x, err) || !getv(a, "y", y, err) || !getd(a, "size", s.size, err, 0, 1e9) ||
+      !getd(a, "cmax", s.cmax, err, 1, 1e9) || !getd(a, "imax", s.imax, err, 0, 1e9) ||
+      !getd(a, "c0", s.c0, err, 0, std::numeric_limits<double>::infinity()) || !getb(a, "lgt", lgt, err)) {
+    return false;
+  }
+  s.lgt = lgt;
+  if (y.size() != static_cast<std::size_t>(x.r)) {
+    err = "`x` and `y` must agree in cases.";
+    return false;
+  }
+  return true;
+}
+
+}  // namespace rkc
+
+// rskslm(): the integer risk score of x (n x d) for y (0 or 1): by
+// enumeration (ex) or the heuristic; its scores z, loss, objective and
+// lower bound; the table of scores; AUC and (lgt) calibration error; and
+// with fold (1..K) the cross-validated scores and their AUC and error
+// (bad: the fold whose outside cases hold one outcome).
+bool k_rkslm(const Node &a, Node &out, std::string &err) {
+  Mat x;
+  std::vector<double> y, fold;
+  rkc::Sa s;
+  double wpos = 1;
+  bool ex = false;
+  if (!rkc::sargs(a, x, y, s, err) || !getd(a, "wpos", wpos, err, 0, std::numeric_limits<double>::infinity()) ||
+      !getb(a, "ex", ex, err) || !getv(a, "fold", fold, err, false, true)) {
+    return false;
+  }
+  const std::size_t n = static_cast<std::size_t>(x.r), d = static_cast<std::size_t>(x.c);
+  if (!fold.empty() && fold.size() != n) {
+    err = "`fold` must have one fold per case.";
+    return false;
+  }
+  std::vector<double> z;
+  double loss = 0;
+  const rkc::Sf r = rkc::slm1(x.v, n, d, y, s, wpos, ex, z, loss);
+  std::vector<double> u(z);
+  std::sort(u.begin(), u.end());
+  u.erase(std::unique(u.begin(), u.end()), u.end());
+  std::vector<double> nn(u.size(), 0.0), ev(u.size(), 0.0), p(n);
+  for (std::size_t i = 0; i < n; ++i) {
+    const std::size_t j = static_cast<std::size_t>(std::lower_bound(u.begin(), u.end(), z[i]) - u.begin());
+    nn[j] += 1;
+    if (y[i] == 1) ev[j] += 1;
+    p[i] = rkc::plogis(z[i]);
+  }
+  out.add("b", num(r.b));
+  out.add("lam", vec(r.lam));
+  out.add("z", vec(z));
+  out.add("loss", num(loss));
+  out.add("obj", num(r.obj));
+  out.add("lower", num(r.lower));
+  out.add("u", vec(u));
+  out.add("n", ivec(nn));
+  out.add("ev", ivec(ev));
+  out.add("auc", num(rkc::sauc(z, y)));
+  out.add("ece", num(s.lgt ? rkc::sece(z, y, p) : kutil::nan()));
+  if (fold.empty()) return true;
+  double K = 0;
+  for (double f : fold) K = std::max(K, f);
+  std::vector<double> zc(n, 0.0);
+  for (double k = 1; k <= K; ++k) {
+    std::vector<std::size_t> in, outk;
+    for (std::size_t i = 0; i < n; ++i) (fold[i] == k ? in : outk).push_back(i);
+    Mat xo(static_cast<int>(outk.size()), x.c);
+    std::vector<double> yo;
+    bool h0 = false, h1 = false;
+    for (std::size_t q = 0; q < outk.size(); ++q) {
+      for (int j = 0; j < x.c; ++j) xo(static_cast<int>(q), j) = x(static_cast<int>(outk[q]), j);
+      yo.push_back(y[outk[q]]);
+      (y[outk[q]] == 1 ? h1 : h0) = true;
+    }
+    if (!h0 || !h1) {
+      out.add("bad", num(k));
+      return true;
+    }
+    std::vector<double> zo;
+    double lo = 0;
+    const rkc::Sf f = rkc::slm1(xo.v, outk.size(), d, yo, s, wpos, ex, zo, lo);
+    for (std::size_t i : in) {
+      double v = 0;
+      for (std::size_t j = 0; j < d; ++j) v += x(static_cast<int>(i), static_cast<int>(j)) * f.lam[j];
+      zc[i] = v + f.b;
+    }
+  }
+  std::vector<double> pc(n);
+  for (std::size_t i = 0; i < n; ++i) pc[i] = rkc::plogis(zc[i]);
+  out.add("cvz", vec(zc));
+  out.add("cvauc", num(rkc::sauc(zc, y)));
+  out.add("cvece", num(s.lgt ? rkc::sece(zc, y, pc) : kutil::nan()));
+  return true;
+}
+
+// .rkauc(): the AUC of the scores z for y.
+bool k_rkauc(const Node &a, Node &out, std::string &err) {
+  std::vector<double> z, y;
+  if (!getv(a, "z", z, err) || !getv(a, "y", y, err)) return false;
+  if (y.size() != z.size()) {
+    err = "the scores and outcomes must agree in size.";
+    return false;
+  }
+  out.add("v", num(rkc::sauc(z, y)));
+  return true;
+}
+
+// .rkece(): the calibration error of the probabilities p at the scores z.
+bool k_rkece(const Node &a, Node &out, std::string &err) {
+  std::vector<double> z, y, p;
+  if (!getv(a, "z", z, err) || !getv(a, "y", y, err) || !getv(a, "p", p, err)) return false;
+  if (y.size() != z.size() || p.size() != z.size()) {
+    err = "the scores, outcomes and probabilities must agree in size.";
+    return false;
+  }
+  out.add("v", num(rkc::sece(z, y, p)));
+  return true;
+}
+
+// .rkrlx(): the logistic relaxation of x (n x d) with margins m and
+// weights w in the box of imax and cmax.
+bool k_rkrlx(const Node &a, Node &out, std::string &err) {
+  Mat x;
+  std::vector<double> m, w, be;
+  double imax = 0, cmax = 0, f = 0, lb = 0;
+  if (!getm(a, "x", x, err) || !getv(a, "m", m, err) || !getv(a, "w", w, err) ||
+      !getd(a, "imax", imax, err, 0, std::numeric_limits<double>::infinity()) ||
+      !getd(a, "cmax", cmax, err, 0, std::numeric_limits<double>::infinity())) {
+    return false;
+  }
+  const std::size_t n = static_cast<std::size_t>(x.r);
+  if (m.size() != n || w.size() != n) {
+    err = "`x`, the margins and the weights must agree in cases.";
+    return false;
+  }
+  rkc::srlx(x.v, n, static_cast<std::size_t>(x.c), m, w, imax, cmax, be, f, lb);
+  out.add("be", vec(be));
+  out.add("f", num(f));
+  out.add("lower", num(lb));
   return true;
 }
 

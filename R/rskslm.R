@@ -192,21 +192,24 @@ rskslm <- function(x, y, size = 5, cmax = 5, imax = 10, c0 = 1e-6,
     maxenum = .cknum(maxenum, "maxenum", fn, min = 0)
   )
   fold <- .rkfold(fold, nrow(x), fn)
-  r <- .rkslm1(x, y, a)
-  p <- if (a$lgt) stats::plogis(r$z) else rep(NaN, length(r$z))
-  u <- sort(unique(r$z))
-  j <- match(r$z, u)
-  ev <- tabulate(j[y == 1L], length(u))
-  nn <- tabulate(j, length(u))
+  nc <- .rkncand(ncol(x), a$size, a$cmax, a$imax)
+  ex <- if (is.null(a$exact)) nc <= a$maxenum else a$exact
+  r <- .Call(C_clab_r_svk, "rkslm",
+             list(x = x, y = as.double(y), size = a$size, cmax = a$cmax,
+                  imax = a$imax, c0 = a$c0, lgt = a$lgt, wpos = a$wpos,
+                  ex = ex, fold = if (!is.null(fold)) as.double(fold)))
+  if (!is.null(r$bad)) {
+    .ckstop(fn, "the cases outside fold %d hold one outcome only", r$bad)
+  }
+  r$mthd <- if (ex) "enum" else "heuristic"
   out <- list(
     points = stats::setNames(c(r$b, r$lam), c("(Intercept)", colnames(x))),
-    tab = data.frame(score = u, n = nn, events = ev, obs = ev / nn,
-                     risk = if (a$lgt) stats::plogis(u) else NaN),
+    tab = data.frame(score = r$u, n = r$n, events = r$ev, obs = r$ev / r$n,
+                     risk = if (a$lgt) stats::plogis(r$u) else NaN),
     loss = r$loss, obj = r$obj, nnz = sum(r$lam != 0), lower = r$lower,
-    gap = (r$obj - r$lower) / r$obj, mthd = r$mthd,
-    ncand = .rkncand(ncol(x), a$size, a$cmax, a$imax),
-    auc = .rkauc(r$z, y), ece = if (a$lgt) .rkece(r$z, y, p) else NaN,
-    cv = if (!is.null(fold)) .rkslmcv(x, y, a, fold, fn)
+    gap = (r$obj - r$lower) / r$obj, mthd = r$mthd, ncand = nc,
+    auc = r$auc, ece = r$ece,
+    cv = if (!is.null(fold)) list(auc = r$cvauc, ece = r$cvece, z = r$cvz)
   )
   if (r$mthd == "enum") {
     out$gap <- 0
@@ -256,77 +259,11 @@ print.rskslm <- function(x, digits = 4, ...) {
   x
 }
 
-#' Mean weighted loss of scores z (a vector, or a matrix with one column
-#' per candidate): logistic log(1 + exp(-m z)) or SLIM's 0-1 loss
-#' 1{m z <= 0}, with m = 2 y - 1 and weights w.
-#' @noRd
-.rkls <- function(z, m, w, lgt) {
-  v <- m * z
-  l <- if (lgt) {
-    ifelse(v > 0, log1p(exp(-v)), -v + log1p(exp(v)))
-  } else {
-    (v <= 0) * 1
-  }
-  if (is.matrix(z)) colSums(w * l) / nrow(z) else sum(w * l) / length(z)
-}
-
 #' The number of candidates of the lattice, with the intercept.
 #' @noRd
 .rkncand <- function(d, size, cmax, imax) {
   s <- 0:min(size, d)
   (2 * imax + 1) * sum(choose(d, s) * (2 * cmax)^s)
-}
-
-#' Exact search by enumeration: supports by size (in combn order), the
-#' non-zero values of each (first column fastest, from -cmax up), the
-#' intercept from -imax up. The best has the least objective; ties
-#' (within 1e-12 relative) go to the least sum of absolute values, then
-#' to the first enumerated.
-#' @noRd
-.rkenum <- function(x, m, w, a) {
-  d <- ncol(x)
-  vals <- c(-(a$cmax:1), 1:a$cmax)
-  bs <- -a$imax:a$imax
-  best <- list(obj = Inf, l1 = Inf, b = 0, lam = numeric(d))
-  for (s in 0:min(a$size, d)) {
-    sup <- if (s) utils::combn(d, s) else matrix(integer(0), 0L, 1L)
-    k <- if (s) as.matrix(expand.grid(rep(list(vals), s))) else matrix(0, 1, 0)
-    for (j in seq_len(ncol(sup))) {
-      z0 <- if (s) {
-        x[, sup[, j], drop = FALSE] %*% t(k)
-      } else {
-        matrix(0, nrow(x), 1)
-      }
-      for (b in bs) {
-        ob <- .rkls(z0 + b, m, w, a$lgt) + a$c0 * s
-        l1 <- abs(b) + rowSums(abs(k))
-        best <- .rkbetter(best, ob, l1, function(i) {
-          lam <- numeric(d)
-          lam[sup[, j]] <- k[i, ]
-          list(b = b, lam = lam)
-        })
-      }
-    }
-  }
-  best
-}
-
-#' The candidate kept between best and the vector ob of objectives (with
-#' l1 the sums of absolute values; mk(i) the coefficients of candidate i).
-#' @noRd
-.rkbetter <- function(best, ob, l1, mk) {
-  lo <- min(ob)
-  tol <- 1e-12 * max(1, abs(lo))
-  if (lo > best$obj + 1e-12 * max(1, abs(best$obj))) {
-    return(best)
-  }
-  i <- which(ob <= lo + tol)
-  i <- i[which.min(l1[i])]
-  if (lo < best$obj - 1e-12 * max(1, abs(best$obj)) || l1[i] < best$l1) {
-    r <- mk(i)
-    return(list(obj = ob[i], l1 = l1[i], b = r$b, lam = r$lam))
-  }
-  best
 }
 
 #' The continuous relaxation: least mean weighted logistic loss over the
@@ -341,131 +278,24 @@ print.rskslm <- function(x, digits = 4, ...) {
 #' beta since the loss is convex.
 #' @noRd
 .rkrlx <- function(x, m, w, a) {
-  xx <- cbind(1, x)
-  p <- ncol(xx)
-  hi <- c(a$imax, rep(a$cmax, p - 1L))
-  be <- numeric(p)
-  z <- numeric(nrow(x))
-  n <- nrow(x)
-  f <- .rkls(z, m, w, TRUE)
-  for (it in seq_len(500L)) {
-    mv <- 0
-    for (j in seq_len(p)) {
-      pr <- stats::plogis(z)
-      g <- sum(w * (pr - (m + 1) / 2) * xx[, j]) / n
-      h <- sum(w * pr * (1 - pr) * xx[, j]^2) / n
-      st <- g / max(h, 1e-12)
-      tl <- 64 * .Machine$double.eps * max(1, abs(f))
-      for (k in 0:30) {
-        nb <- min(hi[j], max(-hi[j], be[j] - st))
-        zn <- z + (nb - be[j]) * xx[, j]
-        fv <- .rkls(zn, m, w, TRUE)
-        if (fv <= f + tl) break
-        st <- st / 2
-      }
-      if (fv <= f + tl) {
-        mv <- max(mv, abs(nb - be[j]))
-        be[j] <- nb
-        z <- zn
-        f <- fv
-      }
-    }
-    if (mv < 1e-12) break
-  }
-  pr <- stats::plogis(z)
-  g <- colSums(w * (pr - (m + 1) / 2) * xx) / n
-  lb <- f + sum(ifelse(g > 0, g * (-hi - be), g * (hi - be)))
-  list(be = be, f = f, lower = lb)
-}
-
-#' Discrete coordinate descent from integer coefficients (b, lam): each
-#' coordinate in turn (intercept first) moved to the integer value of
-#' least objective in its range if that is strictly lower (ties: the
-#' smallest value), keeping at most size non-zero; sweeps until none
-#' moves, at most 100.
-#' @noRd
-.rkdcd <- function(x, m, w, a, b, lam) {
-  xx <- cbind(1, x)
-  be <- c(b, lam)
-  z <- drop(xx %*% be)
-  obj <- function(zz, bb) .rkls(zz, m, w, a$lgt) + a$c0 * sum(bb[-1L] != 0)
-  cur <- obj(z, be)
-  for (it in seq_len(100L)) {
-    moved <- FALSE
-    for (j in seq_along(be)) {
-      r <- if (j == 1L) a$imax else a$cmax
-      v <- -r:r
-      if (j > 1L && be[j] == 0 && sum(be[-1L] != 0) >= a$size) v <- 0
-      zs <- z + outer(xx[, j], v - be[j])
-      ob <- .rkls(zs, m, w, a$lgt) + a$c0 * (sum(be[-1L] != 0) -
-        (j > 1L && be[j] != 0) + (j > 1L) * (v != 0))
-      k <- which.min(ob)
-      if (ob[k] < cur - 1e-12 * max(1, abs(cur))) {
-        z <- zs[, k]
-        be[j] <- v[k]
-        cur <- ob[k]
-        moved <- TRUE
-      }
-    }
-    if (!moved) break
-  }
-  list(b = be[1L], lam = be[-1L], obj = cur)
-}
-
-#' The heuristic: relaxation, the size largest coefficients rounded to
-#' the nearest integer (ties to even), the rest 0, then discrete
-#' coordinate descent.
-#' @noRd
-.rkheur <- function(x, m, w, a) {
-  r <- .rkrlx(x, m, w, a)
-  lam <- r$be[-1L]
-  keep <- order(-abs(lam), seq_along(lam))[seq_len(min(a$size, length(lam)))]
-  l0 <- numeric(length(lam))
-  l0[keep] <- round(lam[keep])
-  h <- .rkdcd(x, m, w, a, round(r$be[1L]), l0)
-  h$lower <- if (a$lgt) r$lower else NaN
-  h$relax <- r$f
-  h
+  storage.mode(x) <- "double"
+  .Call(C_clab_r_svk, "rkrlx",
+        list(x = x, m = as.double(m), w = as.double(w),
+             imax = as.double(a$imax), cmax = as.double(a$cmax)))
 }
 
 #' Area under the ROC curve of scores z for outcomes y (ties count 1/2).
 #' @noRd
 .rkauc <- function(z, y) {
-  np <- sum(y == 1L)
-  nn <- sum(y == 0L)
-  (sum(rank(z)[y == 1L]) - np * (np + 1) / 2) / (np * nn)
+  .Call(C_clab_r_svk, "rkauc", list(z = as.double(z), y = as.double(y)))$v
 }
 
 #' Expected calibration error: the mean over cases of |p_i - the observed
 #' rate among the cases with the same score|.
 #' @noRd
 .rkece <- function(z, y, p) {
-  ob <- stats::ave(as.numeric(y), z)
-  mean(abs(p - ob))
-}
-
-#' One fit of rskslm() on rows x, y; returns the coefficients, the
-#' objective's parts and the method.
-#' @noRd
-.rkslm1 <- function(x, y, a) {
-  m <- 2 * y - 1
-  w <- ifelse(y == 1L, a$wpos, 1)
-  nc <- .rkncand(ncol(x), a$size, a$cmax, a$imax)
-  ex <- if (is.null(a$exact)) nc <= a$maxenum else a$exact
-  if (ex) {
-    r <- .rkenum(x, m, w, a)
-    r$lower <- r$obj
-    r$mthd <- "enum"
-  } else {
-    r <- .rkheur(x, m, w, a)
-    r$mthd <- "heuristic"
-  }
-  r$nenum <- if (ex) nc else NaN
-  z <- drop(x %*% r$lam) + r$b
-  r$loss <- .rkls(z, m, w, a$lgt)
-  r$obj <- r$loss + a$c0 * sum(r$lam != 0)
-  r$z <- z
-  r
+  .Call(C_clab_r_svk, "rkece",
+        list(z = as.double(z), y = as.double(y), p = as.double(p)))$v
 }
 
 #' Folds: NULL, or whole numbers 1..K, each used, K >= 2.
@@ -482,20 +312,4 @@ print.rskslm <- function(x, digits = 4, ...) {
             k)
   }
   as.integer(f)
-}
-
-#' Held-out scores of rskslm() by fold, their AUC and calibration error.
-#' @noRd
-.rkslmcv <- function(x, y, a, fold, fn) {
-  z <- numeric(length(y))
-  for (k in seq_len(max(fold))) {
-    i <- fold == k
-    if (length(unique(y[!i])) < 2L) {
-      .ckstop(fn, "the cases outside fold %d hold one outcome only", k)
-    }
-    r <- .rkslm1(x[!i, , drop = FALSE], y[!i], a)
-    z[i] <- drop(x[i, , drop = FALSE] %*% r$lam) + r$b
-  }
-  list(auc = .rkauc(z, y),
-       ece = if (a$lgt) .rkece(z, y, stats::plogis(z)) else NaN, z = z)
 }
