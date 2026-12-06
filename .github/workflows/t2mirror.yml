@@ -1,0 +1,52 @@
+name: t2 mirror
+
+# Once a day: the newest T2 SDE bootstrap images the T2 jobs build on
+# (pkg.yml, pkgs.yml), fetched from dl.t2sde.org with TLS verified and checked
+# against T2's own SHA-256, kept as assets of the release t2-mirror. Those jobs
+# read this copy first, so a lapsed certificate on dl.t2sde.org or an image
+# rotated out of incoming/ no longer stops them, and nothing names a version.
+
+on:
+  schedule:
+    - cron: '23 9 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: t2mirror
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: the release that holds the copies
+        run: |
+          gh release view t2-mirror -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 ||
+            gh release create t2-mirror -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --prerelease --latest=false --title "T2 SDE images (daily copy)" \
+              --notes "The newest T2 SDE bootstrap images, copied once a day from dl.t2sde.org by .github/workflows/t2mirror.yml and checked against T2's own SHA-256. Each NAME.sha names the image it holds. Not a crimlab release."
+      - name: copy each image T2 has replaced since yesterday
+        run: |
+          for f in x86-64-base-wayland-bootstrap-gcc-nocona arm64-base-wayland-bootstrap-gcc; do
+            new=$(sh .github/t2iso.sh sha "$f")
+            old=$(curl -sSfL "https://github.com/$GITHUB_REPOSITORY/releases/download/t2-mirror/$f.sha" 2>/dev/null || :)
+            if [ "$new" = "$old" ]; then
+              echo "$f: unchanged (${new#*  })"
+              continue
+            fi
+            T2_MIRROR=0 sh .github/t2iso.sh get "$f" "$f.iso"
+            mv "$f.iso.sha" "$f.sha"
+            gh release upload t2-mirror -R "$GITHUB_REPOSITORY" --clobber "$f.iso" "$f.sha"
+            echo "$f: now $(cut -d' ' -f3 "$f.sha")"
+            rm -f "$f.iso" "$f.sha"
+          done
