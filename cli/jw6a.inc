@@ -21,11 +21,8 @@ inline bool one(Ctx &c, const char *nm, double def, bool req, double &x, double 
 }
 
 // Erlang C probability of waiting from the Erlang B recursion (.w6erc).
-inline double erc(double r, double cc) {
-  double b = 1;
-  for (double k = 1; k <= cc; ++k) b = r * b / (k + r * b);
-  return b / (1 - r / cc * (1 - b));
-}
+using erk::w6erc;
+inline double erc(double r, double cc) { return w6erc(r, cc); }
 
 bool mgq(Ctx &c, Val &out) {
   double lam, mu, cs2, cc, ca2;
@@ -407,18 +404,9 @@ bool erlcost(Ctx &c, Val &out) {
   const double r = lam / mu, c0 = std::floor(r) + 1;
   double cmax = c0 + 20;
   if (c.has("cmax")) CK(one(c, "cmax", 0, true, cmax, c0, false, true));
-  std::vector<double> cc, l, lq, cost;
-  for (double k = c0; k <= cmax; ++k) {
-    const double q = erc(r, k) * (r / k) / (1 - r / k);
-    cc.push_back(k);
-    lq.push_back(q);
-    l.push_back(q + r);
-    cost.push_back(k * cs + cw * (on == 0 ? q + r : q));
-  }
-  std::size_t i = 0;
-  for (std::size_t j = 1; j < cost.size(); ++j) {
-    if (cost[j] < cost[i]) i = j;
-  }
+  const erk::Cost o = erk::erlcost(r, cmax, cs, cw, on == 1);
+  const std::vector<double> &cc = o.c, &l = o.l, &lq = o.lq, &cost = o.cost;
+  const std::size_t i = o.i;
   if (i + 1 == cost.size() && cost.size() > 1) {
     char b[160];
     std::snprintf(b, sizeof b, "erlcost: the least cost is at `cmax` = %.15g: try a larger `cmax`", cmax);

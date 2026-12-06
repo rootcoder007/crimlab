@@ -13,6 +13,7 @@
 #include <string>
 #include <vector>
 
+#include "erk.h"
 #include "svk.h"
 
 namespace svk {
@@ -56,6 +57,26 @@ bool k_enfal(const Node &a, Node &out, std::string &err) {
   out.add("share", vec(sh));
   out.add("exact", vec(ex));
   out.add("int", vec(in));
+  return true;
+}
+
+// erlcost(): lam mu cs cw on cmax, checked in R; the table and the first
+// least cost (i from 1).
+bool k_erlcost(const Node &a, Node &out, std::string &err) {
+  double lam = 0, mu = 0, cs = 0, cw = 0, cmax = 0;
+  std::string on;
+  if (!getd(a, "lam", lam, err, 0, HUGE_VAL) || !getd(a, "mu", mu, err, 0, HUGE_VAL) ||
+      !getd(a, "cs", cs, err, 0, HUGE_VAL) || !getd(a, "cw", cw, err, 0, HUGE_VAL) ||
+      !getch(a, "on", {"l", "lq"}, on, err) || !getd(a, "cmax", cmax, err, 1, HUGE_VAL)) {
+    return false;
+  }
+  const erk::Cost o = erk::erlcost(lam / mu, cmax, cs, cw, on == "lq");
+  out = list();
+  out.add("c", ivec(o.c));
+  out.add("l", vec(o.l));
+  out.add("lq", vec(o.lq));
+  out.add("cost", vec(o.cost));
+  out.add("i", ival(static_cast<double>(o.i + 1)));
   return true;
 }
 

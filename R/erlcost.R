@@ -68,16 +68,16 @@ erlcost <- function(lam, mu, cs, cw, on = c("l", "lq"), cmax = NULL) {
   c0 <- floor(r) + 1
   cmax <- if (is.null(cmax)) c0 + 20 else
     .cknum(cmax, "cmax", fn, min = c0, whole = TRUE)
-  cc <- c0:cmax
-  lq <- vapply(cc, function(k) .w6erc(r, k) * (r / k) / (1 - r / k), 0)
-  l <- lq + r
-  cost <- cc * cs + cw * (if (on == "l") l else lq)
-  i <- which.min(cost)
+  o <- .Call(C_clab_r_svk, "erlcost", list(lam = lam, mu = mu, cs = cs,
+                                           cw = cw, on = on, cmax = cmax))
+  cc <- o$c
+  cost <- o$cost
+  i <- o$i
   if (i == length(cc) && length(cc) > 1L) {
     warning("erlcost: the least cost is at `cmax` = ", cmax,
             ": try a larger `cmax`", call. = FALSE)
   }
-  structure(list(tab = data.frame(c = cc, l = l, lq = lq, cost = cost),
+  structure(list(tab = data.frame(c = cc, l = o$l, lq = o$lq, cost = cost),
                  cstar = cc[i], cost = cost[i], lam = lam, mu = mu,
                  cs = cs, cw = cw, on = on),
             class = "erlcost")

@@ -999,6 +999,7 @@ const Fn table[] = {
     {"qdesv", "lam? interp=step lbar? ra? mu s cv2=0,0.5,1,2,4 law=gamma pat? patd? rel=exh room? tau=0 cyc=24 ph=0 plen=1 nrec=288 nrep=20 ncyc=3 nwarm=1 level=0.95 seed=42", k_qdesv},
     // the kernels of ezk.h
     {"enfal", "w total f", k_enfal},
+    {"erlcost", "lam mu cs cw on cmax", k_erlcost},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 
