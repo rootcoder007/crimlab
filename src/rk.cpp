@@ -1104,4 +1104,31 @@ bool k_bartvk(const Node &a, Node &out, std::string &) {
   return true;
 }
 
+// .cartsub() (R/lrncart.R): var and rgt the nodes in preorder (from 0, var
+// < 0 a leaf), cmpl their complexities. par the parent (from 1, 0 for the
+// root), keep the nodes under splits above cp, leaf those that end there.
+bool k_cartsk(const Node &a, Node &out, std::string &) {
+  const V &var = a.at("var")->d, &rgt = a.at("rgt")->d, &cm = a.at("cmpl")->d;
+  const double cp = a.at("cp")->d[0];
+  const std::size_t nn = var.size();
+  V par(nn, 0), keep(nn, 1), leaf(nn);
+  for (std::size_t i = 0; i < nn; ++i) {
+    if (var[i] >= 0) {
+      if (i + 1 < nn) par[i + 1] = static_cast<double>(i + 1);
+      par[static_cast<std::size_t>(rgt[i])] = static_cast<double>(i + 1);
+    }
+    leaf[i] = var[i] < 0 || cm[i] <= cp;
+  }
+  for (std::size_t k = 1; k < nn; ++k) {
+    const std::size_t p = static_cast<std::size_t>(par[k]) - 1;
+    keep[k] = keep[p] != 0 && cm[p] > cp;
+  }
+  Node kp = vec(keep), lf = vec(leaf);
+  kp.k = lf.k = Node::LGL;
+  out.add("keep", kp);
+  out.add("leaf", lf);
+  out.add("par", ivec(par));
+  return true;
+}
+
 }  // namespace svk
