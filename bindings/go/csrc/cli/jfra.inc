@@ -878,121 +878,24 @@ bool lrperf(Ctx &c, Val &out) {
   double cr[3];
   CK(kchk(c, clab_cllr(ck.s.p(), sat<int>(ck.s.n()), ck.d.p(), sat<int>(ck.d.n()), cr)));
   const std::size_t ns = s.size(), nd = d.size();
-  std::vector<double> bs(ns), bd(nd);
-  for (std::size_t i = 0; i < ns; ++i) {
-    const double p = p0 * s[i] / (p0 * s[i] + 1 - p0);
-    bs[i] = (1 - p) * (1 - p);
-  }
-  for (std::size_t j = 0; j < nd; ++j) {
-    const double p = p0 * d[j] / (p0 * d[j] + 1 - p0);
-    bd[j] = p * p;
-  }
-  const double br = p0 * rmean(bs) + (1 - p0) * rmean(bd);
-  // AUC and DeLong
-  std::vector<double> vi(ns), wj(nd), all;
-  for (std::size_t i = 0; i < ns; ++i) {
-    std::vector<double> r(nd);
-    for (std::size_t j = 0; j < nd; ++j) r[j] = s[i] > d[j] ? 1 : s[i] == d[j] ? 0.5 : 0;
-    vi[i] = rmean(r);
-  }
-  for (std::size_t j = 0; j < nd; ++j) {
-    std::vector<double> r(ns);
-    for (std::size_t i = 0; i < ns; ++i) r[i] = s[i] > d[j] ? 1 : s[i] == d[j] ? 0.5 : 0;
-    wj[j] = rmean(r);
-  }
-  for (std::size_t j = 0; j < nd; ++j) {
-    for (std::size_t i = 0; i < ns; ++i) all.push_back(s[i] > d[j] ? 1 : s[i] == d[j] ? 0.5 : 0);
-  }
-  const double auc = rmean(all);
-  const double z = clab_qnorm((1 + level) / 2);
-  const double se = std::sqrt((ns > 1 ? rvar(vi) / ns : 0) + (nd > 1 ? rvar(wj) / nd : 0));
-  // DET points
-  std::vector<double> t(s);
-  t.insert(t.end(), d.begin(), d.end());
-  std::sort(t.begin(), t.end());
-  t.erase(std::unique(t.begin(), t.end()), t.end());
-  std::vector<double> dl{-HUGE_VAL}, fp{1}, fnr{0};
-  for (double u : t) {
-    std::vector<double> a(nd), b(ns);
-    for (std::size_t j = 0; j < nd; ++j) a[j] = d[j] >= u;
-    for (std::size_t i = 0; i < ns; ++i) b[i] = s[i] < u;
-    dl.push_back(std::log10(u));
-    fp.push_back(rmean(a));
-    fnr.push_back(rmean(b));
-  }
-  dl.push_back(HUGE_VAL);
-  fp.push_back(0);
-  fnr.push_back(1);
-  // the lower hull and the EER
-  std::vector<std::size_t> o(fp.size());
-  for (std::size_t i = 0; i < o.size(); ++i) o[i] = i;
-  std::stable_sort(o.begin(), o.end(), [&](std::size_t i, std::size_t j) {
-    return fp[i] < fp[j] || (fp[i] == fp[j] && -fnr[i] < -fnr[j]);
-  });
-  std::vector<double> hx, hy;
-  for (std::size_t q : o) {
-    const double xi = fp[q], yi = fnr[q];
-    while (hx.size() >= 2) {
-      const std::size_t a = hx.size() - 2, b = hx.size() - 1;
-      const double cr2 = (hx[b] - hx[a]) * (yi - hy[a]) - (hy[b] - hy[a]) * (xi - hx[a]);
-      if (cr2 <= 0) {
-        hx.pop_back();
-        hy.pop_back();
-      } else {
-        break;
-      }
-    }
-    hx.push_back(xi);
-    hy.push_back(yi);
-  }
-  double eer = NA;
-  for (std::size_t j = 0; j < hx.size(); ++j) {
-    const double f = hy[j] - hx[j];
-    if (f <= 0) {
-      if (j == 0) {
-        eer = hx[0];
-      } else {
-        const double f0 = hy[j - 1] - hx[j - 1];
-        const double tt = f0 / (f0 - f);
-        eer = hx[j - 1] + tt * (hx[j] - hx[j - 1]);
-      }
-      break;
-    }
-  }
-  // misleading evidence
-  const double al = 1 - level;
-  double xs = 0, xd = 0;
-  for (double v : s) xs += v < 1;
-  for (double v : d) xd += v > 1;
-  std::vector<double> rx{xs, xd}, rn{static_cast<double>(ns), static_cast<double>(nd)}, rr(2), rlo(2), rhi(2);
-  for (int i = 0; i < 2; ++i) {
-    rr[sat<std::size_t>(i)] = rx[sat<std::size_t>(i)] / rn[sat<std::size_t>(i)];
-    cp2(rx[sat<std::size_t>(i)], rn[sat<std::size_t>(i)], al, rlo[sat<std::size_t>(i)], rhi[sat<std::size_t>(i)]);
-  }
+  const lpf::Pf r = lpf::perf(s, d, p0, kv.v, level);
+  std::vector<double> rr{r.rx[0] / r.rn[0], r.rx[1] / r.rn[1]}, bb;
   Frame rme;
   rme.str("kind", {"same", "diff"});
-  rme.num("n", rn);
-  rme.num("x", rx);
+  rme.num("n", r.rn);
+  rme.num("x", r.rx);
   rme.num("rate", rr);
-  rme.num("lo", rlo);
-  rme.num("hi", rhi);
+  rme.num("lo", r.rlo);
+  rme.num("hi", r.rhi);
   Frame det;
-  det.num("log10lr", dl);
-  det.num("fpr", fp);
-  det.num("fnr", fnr);
-  std::vector<double> bdf, bsm, bb;
-  for (double k : kv.v) {
-    std::vector<double> a(nd), b(ns);
-    for (std::size_t j = 0; j < nd; ++j) a[j] = d[j] >= k;
-    for (std::size_t i = 0; i < ns; ++i) b[i] = s[i] <= 1 / k;
-    bdf.push_back(rmean(a));
-    bsm.push_back(rmean(b));
-    bb.push_back(1 / k);
-  }
+  det.num("log10lr", r.dl);
+  det.num("fpr", r.fp);
+  det.num("fnr", r.fn);
+  for (double k : kv.v) bb.push_back(1 / k);
   Frame bd2;
   bd2.num("k", kv.v);
-  bd2.num("diff", bdf);
-  bd2.num("same", bsm);
+  bd2.num("diff", r.bd);
+  bd2.num("same", r.bs);
   bd2.num("bound", bb);
   Strs src;
   std::vector<double> lv(s), cv(ck.cs);
@@ -1004,8 +907,7 @@ bool lrperf(Ctx &c, Val &out) {
   cf.str("src", src);
   cf.num("lr", lv);
   cf.num("cal", cv);
-  const std::vector<double> st{cr[0], ck.min, cr[0] - ck.min, br, auc, std::max(0.0, auc - z * se),
-                               std::min(1.0, auc + z * se), eer};
+  const std::vector<double> st{cr[0], ck.min, cr[0] - ck.min, r.br, r.a[0], r.a[1], r.a[2], r.eer};
   out = vobj();
   put(out, "stat", named({"cllr", "min", "cal", "brier", "auc", "auclo", "auchi", "eer"}, st));
   put(out, "rme", rme.o);

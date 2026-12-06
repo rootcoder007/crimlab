@@ -22,6 +22,7 @@
 #include "lqt.h"
 #include "lrc.h"
 #include "lrd.h"
+#include "lpf.h"
 #include "svk.h"
 
 namespace svk {
@@ -1160,6 +1161,38 @@ bool k_rfvk(const Node &a, Node &out, std::string &) {
   }
   out.add("cls", ivec(cls));
   out.add("mg", vec(mg));
+  return true;
+}
+
+// lrperf() (src/lpf.h) but for cllrmin() and lrcal().
+bool k_lpfk(const Node &a, Node &out, std::string &) {
+  const lpf::Pf r = lpf::perf(a.at("same")->d, a.at("diff")->d, a.at("p0")->d[0], a.at("k")->d,
+                              a.at("level")->d[0]);
+  out.add("br", num(r.br));
+  out.add("auc", vec(V(r.a, r.a + 3)));
+  out.add("dl", vec(r.dl));
+  out.add("fp", vec(r.fp));
+  out.add("fn", vec(r.fn));
+  out.add("eer", num(r.eer));
+  out.add("bd", vec(r.bd));
+  out.add("bs", vec(r.bs));
+  out.add("rx", ivec(r.rx));
+  out.add("rlo", vec(r.rlo));
+  out.add("rhi", vec(r.rhi));
+  return true;
+}
+
+// .lpauc() (src/lpf.h): auc, lo, hi.
+bool k_lpauk(const Node &a, Node &out, std::string &) {
+  double r[3];
+  lpf::auc(a.at("s")->d, a.at("d")->d, a.at("z")->d[0], r);
+  out = vec(V(r, r + 3));
+  return true;
+}
+
+// .lpeer() (src/lpf.h).
+bool k_lpeek(const Node &a, Node &out, std::string &) {
+  out = num(lpf::eer(a.at("fpr")->d, a.at("fnr")->d));
   return true;
 }
 
