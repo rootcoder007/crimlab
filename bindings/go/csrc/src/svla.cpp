@@ -1061,6 +1061,8 @@ const Fn table[] = {
     {"rvwtm", "days first due cuts g lev level", k_rvwtm},
     {"entcm", "miss days? hours? ref? cuts g lev level", k_entcm},
     {"dmvr", "j y lev nmin level", k_dmvr},
+    // safbc() (rnd.cpp)
+    {"sfbc", "ben cost i? y? red?", k_sfbc},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 

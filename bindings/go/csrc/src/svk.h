@@ -189,6 +189,15 @@ struct Dmv {
   std::vector<double> ds, df, dp;
 };
 Dmv dmvr(const std::vector<double> &code, const std::vector<double> &hit, std::size_t m, double nmin, double lv);
+// safbc(): the present values pv of the benefits b (with interest i over
+// y years when hi), net present values, benefit-cost ratios, cost per
+// unit of reduction (red empty: NaN), the ranks by net present value and
+// the incremental ranks of the projects with a ratio above 1 (NaN: none).
+struct Sfb {
+  std::vector<double> pv, npv, bcr, ce, rn, ri;
+};
+Sfb sfbc(const std::vector<double> &b, const std::vector<double> &k, bool hi, double i, double y,
+         const std::vector<double> &red);
 
 // The kernel table: R name, arguments in R's order (space separated:
 // "name" required, "name?" NULL by default, "name=v" with the default v,
@@ -257,7 +266,7 @@ bool emfit(const Mat &Y, int D, int mi, double tol, const double *xp, const doub
   X(erlcyc) X(erlinf) X(erlrel) X(erlisa)                                                                \
   X(rszi) X(rscm) X(rsnm) X(rsnl) X(rsmx) X(rsgp) X(rstf)                                                \
   X(rsgf) X(rseb)                                                                                        \
-  X(qdes) X(qdesv) X(rndtk) X(qntlp) X(qntbt) X(snnear) X(runst) X(rtpq) X(rvstat) X(rvipcw) X(rkrlx) X(rkece) X(rkauc) X(rkslm) X(rkhinv) X(rkroc) X(rkeqth) X(rkfair) X(eqbase) X(cstcut) X(rkpct) X(cnftab) X(snap) X(qmlfit) X(qntan) X(qsamp) X(pqrate) X(rciso) X(rcmap) X(rcours) X(rdplt) X(rddplt) X(rfwalk) X(rfprx) X(rfgini) X(roemer) X(rotcov) X(rvwtm) X(entcm) X(dmvr)
+  X(qdes) X(qdesv) X(rndtk) X(qntlp) X(qntbt) X(snnear) X(runst) X(rtpq) X(rvstat) X(rvipcw) X(rkrlx) X(rkece) X(rkauc) X(rkslm) X(rkhinv) X(rkroc) X(rkeqth) X(rkfair) X(eqbase) X(cstcut) X(rkpct) X(cnftab) X(snap) X(qmlfit) X(qntan) X(qsamp) X(pqrate) X(rciso) X(rcmap) X(rcours) X(rdplt) X(rddplt) X(rfwalk) X(rfprx) X(rfgini) X(roemer) X(rotcov) X(rvwtm) X(entcm) X(dmvr) X(sfbc)
 SVK_ALL(SVK_DECL)
 #undef SVK_DECL
 

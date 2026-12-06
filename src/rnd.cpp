@@ -3949,4 +3949,74 @@ bool k_dmvr(const Node &a, Node &out, std::string &err) {
   return true;
 }
 
+// ---- safbc() (R/safbc.R) ----------------------------------------------
+
+Sfb sfbc(const std::vector<double> &b, const std::vector<double> &k, bool hi, double i, double y,
+         const std::vector<double> &red) {
+  const std::size_t m = b.size();
+  Sfb o;
+  o.pv = b;
+  if (hi) {
+    for (double &z : o.pv) z = i == 0 ? z * y : z * (std::pow(1 + i, y) - 1) / (i * std::pow(1 + i, y));
+  }
+  o.ce.assign(m, kutil::nan());
+  for (std::size_t j = 0; j < red.size(); ++j) o.ce[j] = k[j] / red[j];
+  o.npv.resize(m);
+  o.bcr.resize(m);
+  o.rn.resize(m);
+  o.ri.assign(m, kutil::nan());
+  for (std::size_t j = 0; j < m; ++j) {
+    o.npv[j] = o.pv[j] - k[j];
+    o.bcr[j] = o.pv[j] / k[j];
+  }
+  // rank(-npv, ties.method = "first")
+  std::vector<std::size_t> ord(m);
+  for (std::size_t j = 0; j < m; ++j) ord[j] = j;
+  std::stable_sort(ord.begin(), ord.end(), [&](std::size_t a, std::size_t z) { return o.npv[a] > o.npv[z]; });
+  for (std::size_t j = 0; j < m; ++j) o.rn[ord[j]] = static_cast<double>(j + 1);
+  std::vector<std::size_t> left;
+  for (std::size_t j = 0; j < m; ++j) {
+    if (o.bcr[j] > 1) left.push_back(j);
+  }
+  std::stable_sort(left.begin(), left.end(), [&](std::size_t a, std::size_t z) { return k[a] < k[z]; });
+  double r = 1;
+  while (!left.empty()) {
+    std::size_t cur = left[0];
+    for (std::size_t q = 1; q < left.size(); ++q) {
+      const std::size_t h = left[q];
+      const double dc = k[h] - k[cur];
+      if (dc == 0) {
+        if (o.pv[h] > o.pv[cur]) cur = h;
+      } else if ((o.pv[h] - o.pv[cur]) / dc > 1) {
+        cur = h;
+      }
+    }
+    o.ri[cur] = r;
+    r += 1;
+    left.erase(std::find(left.begin(), left.end(), cur));
+  }
+  return o;
+}
+
+// safbc(): the present values, net values, ratios and the two rankings.
+bool k_sfbc(const Node &a, Node &out, std::string &err) {
+  const std::vector<double> b = rvarg(a, "ben"), k = rvarg(a, "cost"), red = rvarg(a, "red");
+  const bool hi = has(a, "i");
+  double i = 0, y = 0;
+  const double inf = std::numeric_limits<double>::infinity();
+  if (hi && (!getd(a, "i", i, err, 0, inf) || !getd(a, "y", y, err, 0, inf))) return false;
+  if (k.size() != b.size() || (has(a, "red") && red.size() != b.size())) {
+    err = "`ben`, `cost` and `red` must agree in size.";
+    return false;
+  }
+  const Sfb o = sfbc(b, k, hi, i, y, red);
+  out.add("pvb", vec(o.pv));
+  out.add("npv", vec(o.npv));
+  out.add("bcr", vec(o.bcr));
+  out.add("ceff", vec(o.ce));
+  out.add("rnpv", ivec(o.rn));
+  out.add("rinc", ivec(o.ri));
+  return true;
+}
+
 }  // namespace svk
