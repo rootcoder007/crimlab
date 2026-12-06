@@ -274,77 +274,28 @@ print.cntrct <- function(x, ...) {
 
 #' The contraction of the reference group ref and its comparison with
 #' every other group (codes 1..nl in gc, NA for none); fb the followed
-#' group as 0/1 or NULL.
+#' group as 0/1 or NULL. The arithmetic, with .j2cmp1() (one row of the
+#' comparison), is C_clab_r_j2ctr.
 #' @noRd
 .j2ctr <- function(d, gc, nl, ref, fb) {
-  w <- d[["w"]]
-  rel <- d[["rel"]]
-  y <- d[["y"]] * rel
-  s <- d[["s"]]
-  L <- which(gc == ref)
-  nL <- sum(w[L])
-  i <- L[rel[L] & w[L] > 0]
-  rl <- sum(w[i]) / nL
-  cl <- sum(w[i] * y[i]) / nL
-  u <- sort(unique(s[i]), decreasing = TRUE)
-  k <- match(s[i], u)
-  cs <- function(v) cumsum(c(0, if (length(i)) rowsum(v, k)[, 1L]))
-  x <- cs(w[i]) / nL
-  cr <- cl - cs(w[i] * y[i]) / nL
+  k <- .Call(C_clab_r_j2ctr, as.double(d[["w"]]), as.double(d[["rel"]]),
+             as.double(d[["y"]] * d[["rel"]]), as.double(d[["s"]]),
+             as.integer(gc), as.integer(nl), as.integer(ref),
+             if (!is.null(fb)) as.double(fb))
+  x <- k[[1L]]
+  rl <- k[[6L]]
+  cl <- k[[7L]]
   rnd <- if (is.finite(rl) && rl > 0) cl * (1 - x / rl) else cl
-  cv <- data.frame(jail = x, release = rl - x, crime = cr, random = rnd)
-  bj <- NULL
-  if (!is.null(fb)) {
-    bj <- cs(w[i] * fb[i]) / nL
-    cv[["fjail"]] <- bj
-  }
-  oth <- setdiff(seq_len(nl), ref)
-  rows <- lapply(oth, function(h) {
-    .j2cmp1(h, which(gc == h), L, nL, rl, cl, x, cr, u, bj, w, rel, y, s, fb)
-  })
-  cmp <- if (length(rows)) do.call(rbind, rows) else
-    .j2cmp1(0L, integer(0), L, nL, rl, cl, x, cr, u, bj, w, rel, y, s,
-            fb)[0L, ]
-  list(curve = cv, cmp = cmp, nl = nL, rl = rl, cl = cl)
-}
-
-#' One row of the comparison of group h (cases G) with the reference.
-#' @noRd
-.j2cmp1 <- function(h, G, L, nL, rl, cl, x, cr, u, bj, w, rel, y, s, fb) {
-  nh <- sum(w[G])
-  rh <- sum(w[G] * rel[G]) / nh
-  ch <- sum(w[G] * y[G]) / nh
-  dj <- rl - rh
-  st <- is.finite(dj) && dj > 1e-12
-  cj <- if (st) .j2at(x, cr, dj) else NA_real_
-  xc <- if (st) .j2inv(x, cr, ch) else NA_real_
-  tl <- it <- NA_real_
-  if (st) {
-    m <- which(x[-1L] >= dj - 1e-12)[1L]
-    tt <- s >= u[[m]]
-    nd <- function(I, nn) sum(w[I] * (!rel[I]) * tt[I]) / nn
-    tl <- sum(w[L] * tt[L]) / nL
-    it <- (nd(G, nh) - nd(L, nL)) / dj
-  }
-  r <- data.frame(grp = h, n = nh, rel = rh, crime = ch, djail = dj,
-                  dcrime = cl - ch, cjail = cj, rcrime = cl - cj,
-                  xcrime = xc, jratio = xc / dj, cratio = (cl - cj) / (cl - ch),
-                  random = if (st) cl * (1 - dj / rl) else NA_real_,
-                  tail = tl, intail = it)
-  if (!is.null(fb)) {
-    fj <- sum(w[G] * (!rel[G]) * fb[G]) / nh -
-      sum(w[L] * (!rel[L]) * fb[L]) / nL
-    xi <- if (st) .j2inv(x, bj, fj, down = FALSE) else NA_real_
-    xp <- if (st) min(dj, if (is.na(xi)) dj else xi) else NA_real_
-    r <- cbind(r, data.frame(
-      fjail = fj, fshare = fj / dj,
-      frule = if (st) .j2at(x, bj, dj) else NA_real_,
-      fcrime = if (st) .j2at(x, bj, xc) else NA_real_,
-      xcap = xp, ccap = if (st) .j2at(x, cr, xp) else NA_real_
-    ))
-  }
-  if (!st) r[, c("jratio", "cratio")] <- NA_real_
-  r
+  cv <- data.frame(jail = x, release = rl - x, crime = k[[2L]], random = rnd)
+  if (!is.null(fb)) cv[["fjail"]] <- k[[3L]]
+  cm <- k[[4L]]
+  colnames(cm) <- c("n", "rel", "crime", "djail", "dcrime", "cjail", "rcrime",
+                    "xcrime", "jratio", "cratio", "random", "tail", "intail",
+                    if (!is.null(fb)) {
+                      c("fjail", "fshare", "frule", "fcrime", "xcap", "ccap")
+                    })
+  cmp <- data.frame(grp = setdiff(seq_len(nl), ref), cm)
+  list(curve = cv, cmp = cmp, nl = k[[5L]], rl = rl, cl = cl)
 }
 
 #' Release rates by bin of priority for each group, and the reference
