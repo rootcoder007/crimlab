@@ -491,4 +491,22 @@ SEXP C_clab_r_bbboot(SEXP t, SEXP cd, SEXP ex, SEXP k, SEXP u, SEXP nboot, SEXP 
   return r;
 }
 
+// .blsig() of blfeat(): the signatures a and b and the largest shift L:
+// the 3 by 2L + 1 matrix of correlation, pairs and root mean squared
+// difference by shift of frak::blsig().
+SEXP C_clab_r_blsig(SEXP a, SEXP b, SEXP L) {
+  const frak::Bls o = frak::blsig(dv(a), dv(b), Rf_asInteger(L));
+  const int nl = static_cast<int>(o.r.size());
+  SEXP r = PROTECT(Rf_allocMatrix(REALSXP, 3, nl));
+  for (int k = 0; k < nl; ++k) {
+    const std::size_t z = static_cast<std::size_t>(k);
+    REAL(r)[3 * k] = o.r[z], REAL(r)[3 * k + 1] = o.n[z], REAL(r)[3 * k + 2] = o.d[z];
+  }
+  UNPROTECT(1);
+  return r;
+}
+
+// .blsam() of blfeat(): the p by p scores (as doubles): frak::blsam().
+SEXP C_clab_r_blsam(SEXP s, SEXP p) { return reals(frak::blsam(dv(s), static_cast<std::size_t>(Rf_asInteger(p)))); }
+
 }  // extern "C"

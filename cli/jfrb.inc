@@ -9,7 +9,8 @@
 // than one component (R's k-means start), dtamet(method = "ml") (R's
 // optim()). bnet() and abcbf() are not here: bnet() takes arrays whose
 // dimension names JSON does not carry, abcbf() R functions.
-// The arithmetic of adhpmi() is adhk:: (src/adhk.h).
+// The arithmetic of adhpmi() is adhk:: (src/adhk.h), of blfeat() frak::
+// (src/frak.h).
 // Included after jsar.inc (Nv, ckstop, cknum, ckarg) and jx.inc.
 
 namespace fb {
@@ -615,43 +616,8 @@ bool blfeat(Ctx &c, Val &out) {
       CK(numd(c, "maxlag", 0, v, 0, HUGE_VAL, false, true));
       L = sat<long>(v);
     }
-    std::vector<double> lg, r, cnt, dd;
-    for (long l = -L; l <= L; ++l) {
-      std::vector<double> x, y;
-      for (long i = 1; i <= na; ++i) {
-        const long j = i - l;
-        if (j < 1 || j > nb) continue;
-        const double ai = a[sat<std::size_t>(i - 1)], bj = b[sat<std::size_t>(j - 1)];
-        if (std::isnan(ai) || std::isnan(bj)) continue;
-        x.push_back(ai);
-        y.push_back(bj);
-      }
-      const std::size_t m = x.size();
-      lg.push_back(static_cast<double>(l));
-      cnt.push_back(static_cast<double>(m));
-      if (m < 3) {
-        r.push_back(NA);
-        dd.push_back(NA);
-        continue;
-      }
-      double mx = 0, my = 0;
-      for (std::size_t i = 0; i < m; ++i) {
-        mx += x[i];
-        my += y[i];
-      }
-      mx /= static_cast<double>(m);
-      my /= static_cast<double>(m);
-      double sxy = 0, sxx = 0, syy = 0, sd = 0;
-      for (std::size_t i = 0; i < m; ++i) {
-        sxy += (x[i] - mx) * (y[i] - my);
-        sxx += (x[i] - mx) * (x[i] - mx);
-        syy += (y[i] - my) * (y[i] - my);
-        sd += (x[i] - y[i]) * (x[i] - y[i]);
-      }
-      const double den = std::sqrt(sxx * syy);
-      r.push_back(den > 0 ? sxy / den : NA);
-      dd.push_back(std::sqrt(sd / static_cast<double>(m)));
-    }
+    const frak::Bls st = frak::blsig(a, b, L);
+    const std::vector<double> &lg = st.lg, &r = st.r, &cnt = st.n, &dd = st.d;
     std::size_t best = r.size();
     for (std::size_t i = 0; i < r.size(); ++i) {
       if (std::isnan(r[i])) continue;
@@ -688,14 +654,9 @@ bool blfeat(Ctx &c, Val &out) {
     }
     if (!ok) return ckstop(c, "`scr` must be a square numeric matrix with no missing values");
     const int p = d[0];
-    std::vector<double> sa(p);
+    const std::vector<double> sa = frak::blsam(s, sat<std::size_t>(p));
     std::vector<std::string> nm;
-    for (int k = 0; k < p; ++k) {
-      double t = 0;
-      for (int i = 0; i < p; ++i) t += s[sat<std::size_t>(i + p * ((i + k) % p))];
-      sa[k] = t / p;
-      nm.push_back(std::to_string(k));
-    }
+    for (int k = 0; k < p; ++k) nm.push_back(std::to_string(k));
     int km = 0;
     for (int k = 1; k < p; ++k) {
       if (sa[k] > sa[km]) km = k;

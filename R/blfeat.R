@@ -150,24 +150,8 @@ blfeat <- function(a = NULL, b = NULL, scr = NULL, maxlag = NULL) {
     maxlag <- .cknum(maxlag, "maxlag", fn, min = 0, whole = TRUE)
   }
   ls <- seq.int(-maxlag, maxlag)
-  st <- vapply(ls, function(l) {
-    i <- seq_len(na)
-    j <- i - l
-    ok <- j >= 1L & j <= nb
-    i <- i[ok]
-    j <- j[ok]
-    ok <- !is.na(a[i]) & !is.na(b[j])
-    x <- a[i[ok]]
-    y <- b[j[ok]]
-    m <- length(x)
-    if (m < 3L) {
-      return(c(NA, m, NA))
-    }
-    dx <- x - mean(x)
-    dy <- y - mean(y)
-    den <- sqrt(sum(dx^2) * sum(dy^2))
-    c(if (den > 0) sum(dx * dy) / den else NA, m, sqrt(mean((x - y)^2)))
-  }, numeric(3))
+  # the statistics of each shift: frak::blsig() (src/frak.h)
+  st <- .Call(C_clab_r_blsig, a, b, as.integer(maxlag))
   r <- st[1L, ]
   if (all(is.na(r))) {
     .ckstop(fn, paste("no shift has three overlapping present pairs with",
@@ -189,10 +173,8 @@ blfeat <- function(a = NULL, b = NULL, scr = NULL, maxlag = NULL) {
                       "missing values"))
   }
   p <- nrow(scr)
-  i <- seq_len(p)
-  sa <- vapply(0:(p - 1L), function(k) {
-    mean(scr[cbind(i, (i - 1L + k) %% p + 1L)])
-  }, 0)
+  # the mean score at each rotation: frak::blsam() (src/frak.h)
+  sa <- .Call(C_clab_r_blsam, as.double(scr), p)
   names(sa) <- 0:(p - 1L)
   list(sa = sa, sam = max(sa), kmax = unname(which.max(sa)) - 1L)
 }

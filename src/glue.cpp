@@ -393,6 +393,8 @@ SEXP C_clab_r_adcrv(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_alfreq(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_bbypost(SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_bbboot(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_blsig(SEXP, SEXP, SEXP);
+SEXP C_clab_r_blsam(SEXP, SEXP);
 SEXP C_clab_r_cmpsc(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_clrsmp(SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_expbnd(SEXP, SEXP, SEXP, SEXP);
@@ -961,6 +963,8 @@ static const R_CallMethodDef calls[] = {
     {"C_clab_r_alfreq", fn<&C_clab_r_alfreq>(), 7},
     {"C_clab_r_bbypost", fn<&C_clab_r_bbypost>(), 4},
     {"C_clab_r_bbboot", fn<&C_clab_r_bbboot>(), 8},
+    {"C_clab_r_blsig", fn<&C_clab_r_blsig>(), 3},
+    {"C_clab_r_blsam", fn<&C_clab_r_blsam>(), 2},
     {"C_clab_r_cmpsc", fn<&C_clab_r_cmpsc>(), 6},
     {"C_clab_r_clrsmp", fn<&C_clab_r_clrsmp>(), 4},
     {"C_clab_r_expbnd", fn<&C_clab_r_expbnd>(), 4},

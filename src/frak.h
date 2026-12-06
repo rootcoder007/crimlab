@@ -3,8 +3,8 @@
 //
 // The arithmetic of forensic functions of R (alfreq() in R/alfreq.R,
 // bbxbay() in R/bbxbay.R,
-// bbxerr() in R/bbxerr.R), shared by the R package (src/bfrx.cpp) and
-// clab_jrun() (cli/jfra.inc, cli/jwp1.inc), which check the arguments in
+// bbxerr() in R/bbxerr.R, blfeat() in R/blfeat.R), shared by the R package (src/bfrx.cpp) and
+// clab_jrun() (cli/jfra.inc, cli/jfrb.inc, cli/jwp1.inc), which check the arguments in
 // R's words first. sum(),
 // prod(), mean() and colMeans() of R work in long double, and so do these.
 // Header only.
@@ -252,6 +252,59 @@ inline void bbboot(const std::vector<int> &t, const std::vector<int> &cd, const 
     r1[s] = x[1] / n[1];
   }
   o[0] = q7(r0, al / 2), o[1] = q7(r1, al / 2), o[2] = q7(r0, 1 - al / 2), o[3] = q7(r1, 1 - al / 2);
+}
+
+// .blsig() of blfeat(): for each shift l from -L to L of signature b
+// against a, the correlation of the overlapping pairs present in both
+// (NA below three pairs or without variation), their number and the root
+// mean squared difference (NA below three pairs).
+struct Bls {
+  std::vector<double> lg, r, n, d;
+};
+inline Bls blsig(const std::vector<double> &a, const std::vector<double> &b, long L) {
+  const long na = static_cast<long>(a.size()), nb = static_cast<long>(b.size());
+  Bls o;
+  std::vector<double> x, y, w;
+  for (long l = -L; l <= L; ++l) {
+    x.clear(), y.clear();
+    for (long i = 1; i <= na; ++i) {
+      const long j = i - l;
+      if (j < 1 || j > nb) continue;
+      const double ai = a[static_cast<std::size_t>(i - 1)], bj = b[static_cast<std::size_t>(j - 1)];
+      if (std::isnan(ai) || std::isnan(bj)) continue;
+      x.push_back(ai), y.push_back(bj);
+    }
+    const std::size_t m = x.size();
+    o.lg.push_back(static_cast<double>(l));
+    o.n.push_back(static_cast<double>(m));
+    if (m < 3) {
+      o.r.push_back(clabj::NA), o.d.push_back(clabj::NA);
+      continue;
+    }
+    const double mx = rmean(x), my = rmean(y);
+    long double sxy = 0, sxx = 0, syy = 0;
+    w.resize(m);
+    for (std::size_t i = 0; i < m; ++i) {
+      const double dx = x[i] - mx, dy = y[i] - my, e = x[i] - y[i];
+      sxx += dx * dx, syy += dy * dy, sxy += dx * dy;
+      w[i] = e * e;
+    }
+    const double den = std::sqrt(static_cast<double>(sxx) * static_cast<double>(syy));
+    o.r.push_back(den > 0 ? static_cast<double>(sxy) / den : clabj::NA);
+    o.d.push_back(std::sqrt(rmean(w)));
+  }
+  return o;
+}
+
+// .blsam() of blfeat(): for each k from 0 to p - 1 the mean of the scores
+// s[i, (i + k) mod p] of the p by p matrix s (column-major).
+inline std::vector<double> blsam(const std::vector<double> &s, std::size_t p) {
+  std::vector<double> sa(p), v(p);
+  for (std::size_t k = 0; k < p; ++k) {
+    for (std::size_t i = 0; i < p; ++i) v[i] = s[i + p * ((i + k) % p)];
+    sa[k] = rmean(v);
+  }
+  return sa;
 }
 
 }  // namespace frak
