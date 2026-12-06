@@ -1407,48 +1407,7 @@ bool howprf(Ctx &c, Val &out) {
 
 // --------------------------------------------------------------- rtpct
 
-// R's qbinom(): the least k with pbinom(k) >= p (1 - 64 eps), by bisection.
-inline double qbinom(double p, double n, double pr) {
-  const double t = p * (1 - 64 * std::numeric_limits<double>::epsilon());
-  double lo = 0, hi = n;
-  if (clab_pbinom(0, n, pr, 1) >= t) return 0;
-  while (hi - lo > 1) {
-    const double m = std::floor((lo + hi) / 2);
-    if (clab_pbinom(m, n, pr, 1) >= t) {
-      hi = m;
-    } else {
-      lo = m;
-    }
-  }
-  return hi;
-}
-
-// quantile() of type 7 or 1 of sorted v.
-inline double rquant(const std::vector<double> &v, double p, int type) {
-  const double n = static_cast<double>(v.size());
-  if (type == 7) {
-    const double index = 1 + std::max(n - 1, 0.0) * p;
-    const double lo = std::floor(index), hi = std::ceil(index);
-    double q = v[static_cast<std::size_t>(lo) - 1];
-    const double xh = v[static_cast<std::size_t>(hi) - 1];
-    if (index > lo && xh != q) {
-      const double h = index - lo;
-      q = (1 - h) * q + h * xh;
-    }
-    return q;
-  }
-  const double fuzz = 4 * std::numeric_limits<double>::epsilon();
-  const double nppm = n * p;
-  const double j = std::floor(nppm * (1 + fuzz));
-  const bool h = nppm > j;
-  // x padded as c(x1, x1, x, xn, xn): element j + 2 (from 1) is x_(j), x_(0) = x1
-  auto at = [&](double k) {
-    if (k < 1) return v.front();
-    if (k > n) return v.back();
-    return v[static_cast<std::size_t>(k) - 1];
-  };
-  return h ? at(j + 1) : at(j);
-}
+using svk::rquant;
 
 bool rtpct(Ctx &c, Val &out) {
   Dv xd;
@@ -1538,26 +1497,26 @@ bool rtpct(Ctx &c, Val &out) {
     std::sort(v.begin(), v.end());
     const double m = static_cast<double>(v.size());
     for (double p : pp.v) {
-      const double l = qbinom(a / 2, m, p), u = qbinom(1 - a / 2, m, p) + 1;
+      const svk::Rtq r = svk::rtq(v, p, type, a);
       rg.push_back(k);
       rp.push_back(p);
       rn.push_back(m);
-      rq.push_back(rquant(v, p, type));
-      rlo.push_back(l >= 1 ? v[static_cast<std::size_t>(l) - 1] : NA);
-      rhi.push_back(u <= m ? v[static_cast<std::size_t>(u) - 1] : NA);
-      rl.push_back(l);
-      ru.push_back(u);
-      rc.push_back(clab_pbinom(u - 1, m, p, 1) - (l >= 1 ? clab_pbinom(l - 1, m, p, 1) : 0));
+      rq.push_back(r.q);
+      rlo.push_back(std::isnan(r.lo) ? NA : r.lo);
+      rhi.push_back(std::isnan(r.hi) ? NA : r.hi);
+      rl.push_back(r.l);
+      ru.push_back(r.u);
+      rc.push_back(r.cover);
     }
     if (ht) {
-      double kk = 0;
-      for (double y : v) kk += y <= tg[0] ? 1 : 0;
+      double kk, lo, hi;
+      svk::rtshr(v, tg[0], a, kk, lo, hi);
       tg2.push_back(k);
       tn.push_back(m);
       tk.push_back(kk);
       ts.push_back(kk / m);
-      tlo.push_back(kk == 0 ? 0 : clab_qbeta(a / 2, kk, m - kk + 1, 1));
-      thi.push_back(kk == m ? 1 : clab_qbeta(1 - a / 2, kk + 1, m - kk, 1));
+      tlo.push_back(lo);
+      thi.push_back(hi);
     }
   }
   Val tab;

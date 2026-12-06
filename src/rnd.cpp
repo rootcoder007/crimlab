@@ -3347,4 +3347,137 @@ bool k_rvstat(const Node &a, Node &out, std::string &err) {
   return true;
 }
 
+// R's qbinom(): the least k with pbinom(k) >= p (1 - 64 eps), by bisection.
+double rqbinom(double p, double n, double pr) {
+  const double t = p * (1 - 64 * std::numeric_limits<double>::epsilon());
+  double lo = 0, hi = n;
+  if (clab_pbinom(0, n, pr, 1) >= t) return 0;
+  while (hi - lo > 1) {
+    const double m = std::floor((lo + hi) / 2);
+    if (clab_pbinom(m, n, pr, 1) >= t) {
+      hi = m;
+    } else {
+      lo = m;
+    }
+  }
+  return hi;
+}
+
+double rquant(const std::vector<double> &v, double p, int type) {
+  const double n = static_cast<double>(v.size());
+  if (type == 7) {
+    const double index = 1 + std::max(n - 1, 0.0) * p;
+    const double lo = std::floor(index), hi = std::ceil(index);
+    double q = v[static_cast<std::size_t>(lo) - 1];
+    const double xh = v[static_cast<std::size_t>(hi) - 1];
+    if (index > lo && xh != q) {
+      const double h = index - lo;
+      q = (1 - h) * q + h * xh;
+    }
+    return q;
+  }
+  const double fuzz = 4 * std::numeric_limits<double>::epsilon();
+  const double nppm = n * p;
+  const double j = std::floor(nppm * (1 + fuzz));
+  const bool h = nppm > j;
+  // x padded as c(x1, x1, x, xn, xn): element j + 2 (from 1) is x_(j), x_(0) = x1
+  auto at = [&](double k) {
+    if (k < 1) return v.front();
+    if (k > n) return v.back();
+    return v[static_cast<std::size_t>(k) - 1];
+  };
+  return h ? at(j + 1) : at(j);
+}
+
+Rtq rtq(const std::vector<double> &v, double p, int type, double a) {
+  const double m = static_cast<double>(v.size());
+  Rtq r;
+  r.l = rqbinom(a / 2, m, p);
+  r.u = rqbinom(1 - a / 2, m, p) + 1;
+  r.q = rquant(v, p, type);
+  r.lo = r.l >= 1 ? v[static_cast<std::size_t>(r.l) - 1] : kutil::nan();
+  r.hi = r.u <= m ? v[static_cast<std::size_t>(r.u) - 1] : kutil::nan();
+  r.cover = clab_pbinom(r.u - 1, m, p, 1) - (r.l >= 1 ? clab_pbinom(r.l - 1, m, p, 1) : 0);
+  return r;
+}
+
+void rtshr(const std::vector<double> &v, double tgt, double a, double &k, double &lo, double &hi) {
+  const double m = static_cast<double>(v.size());
+  k = 0;
+  for (double y : v) k += y <= tgt ? 1 : 0;
+  lo = k == 0 ? 0 : clab_qbeta(a / 2, k, m - k + 1, 1);
+  hi = k == m ? 1 : clab_qbeta(1 - a / 2, k + 1, m - k, 1);
+}
+
+// rtpct(): for each group (codes g, 1..K, of the labels lev) the
+// percentiles p of the sorted times with their distribution-free
+// intervals at 1 - a, and with tgt the share within tgt.
+bool k_rtpq(const Node &a, Node &out, std::string &err) {
+  std::vector<double> x, g, p, tg;
+  double type = 7, al = 0.05;
+  if (!getv(a, "x", x, err) || !getv(a, "g", g, err) || !getv(a, "p", p, err) ||
+      !getv(a, "tgt", tg, err, false, true) || !getd(a, "type", type, err, 1, 7) || !getd(a, "a", al, err, 0, 1)) {
+    return false;
+  }
+  if (g.size() != x.size()) {
+    err = "`x` and `g` must agree in size.";
+    return false;
+  }
+  std::vector<std::string> lev;
+  if (const Node *l = a.at("lev")) lev = l->s;
+  std::vector<std::string> rg, tg2;
+  std::vector<double> rp, rn, rq, rlo, rhi, rl, ru, rc, tn, tk, ts, tlo, thi;
+  for (std::size_t k = 0; k < lev.size(); ++k) {
+    std::vector<double> v;
+    for (std::size_t i = 0; i < x.size(); ++i) {
+      if (g[i] == static_cast<double>(k + 1)) v.push_back(x[i]);
+    }
+    std::sort(v.begin(), v.end());
+    for (double pk : p) {
+      const Rtq r = rtq(v, pk, static_cast<int>(type), al);
+      rg.push_back(lev[k]);
+      rp.push_back(pk);
+      rn.push_back(static_cast<double>(v.size()));
+      rq.push_back(r.q);
+      rlo.push_back(r.lo);
+      rhi.push_back(r.hi);
+      rl.push_back(r.l);
+      ru.push_back(r.u);
+      rc.push_back(r.cover);
+    }
+    if (tg.empty()) continue;
+    double kk, lo, hi;
+    rtshr(v, tg[0], al, kk, lo, hi);
+    tg2.push_back(lev[k]);
+    tn.push_back(static_cast<double>(v.size()));
+    tk.push_back(kk);
+    ts.push_back(kk / static_cast<double>(v.size()));
+    tlo.push_back(lo);
+    thi.push_back(hi);
+  }
+  Node t = list();
+  t.df = true;
+  t.add("grp", strs(rg));
+  t.add("p", vec(rp));
+  t.add("n", ivec(rn));
+  t.add("q", vec(rq));
+  t.add("lo", vec(rlo));
+  t.add("hi", vec(rhi));
+  t.add("l", vec(rl));
+  t.add("u", vec(ru));
+  t.add("cover", vec(rc));
+  out.add("tab", t);
+  if (tg.empty()) return true;
+  Node s = list();
+  s.df = true;
+  s.add("grp", strs(tg2));
+  s.add("n", ivec(tn));
+  s.add("k", ivec(tk));
+  s.add("share", vec(ts));
+  s.add("lo", vec(tlo));
+  s.add("hi", vec(thi));
+  out.add("tgt", s);
+  return true;
+}
+
 }  // namespace svk

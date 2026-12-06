@@ -139,6 +139,17 @@ double qrho(const std::vector<double> &r, double tau);
 // stats::quantile(type = 7) and the sample standard deviation.
 double quant(std::vector<double> x, double p);
 double sdv(const double *x, int n, int step = 1);
+// rtpct(): R's qbinom() and quantile(type = 1 or 7) of sorted v; the
+// percentile p of sorted v with its distribution-free interval at 1 - a
+// (lo, hi NaN out of range, order statistics l and u, coverage); and the
+// count k of v within tgt with its exact limits.
+double rqbinom(double p, double n, double pr);
+double rquant(const std::vector<double> &v, double p, int type);
+struct Rtq {
+  double q = 0, lo = 0, hi = 0, l = 0, u = 0, cover = 0;
+};
+Rtq rtq(const std::vector<double> &v, double p, int type, double a);
+void rtshr(const std::vector<double> &v, double tgt, double a, double &k, double &lo, double &hi);
 
 // The kernel table: R name, arguments in R's order (space separated:
 // "name" required, "name?" NULL by default, "name=v" with the default v,
@@ -207,7 +218,7 @@ bool emfit(const Mat &Y, int D, int mi, double tol, const double *xp, const doub
   X(erlcyc) X(erlinf) X(erlrel) X(erlisa)                                                                \
   X(rszi) X(rscm) X(rsnm) X(rsnl) X(rsmx) X(rsgp) X(rstf)                                                \
   X(rsgf) X(rseb)                                                                                        \
-  X(qdes) X(qdesv) X(rndtk) X(qntlp) X(qntbt) X(snnear) X(rvstat) X(rvipcw) X(rkrlx) X(rkece) X(rkauc) X(rkslm) X(rkhinv) X(rkroc) X(rkeqth) X(rkfair) X(eqbase) X(cstcut) X(rkpct) X(cnftab) X(snap) X(qmlfit) X(qntan) X(qsamp) X(pqrate) X(rciso) X(rcmap) X(rcours) X(rdplt) X(rddplt) X(rfwalk) X(rfprx) X(rfgini) X(roemer) X(rotcov)
+  X(qdes) X(qdesv) X(rndtk) X(qntlp) X(qntbt) X(snnear) X(rtpq) X(rvstat) X(rvipcw) X(rkrlx) X(rkece) X(rkauc) X(rkslm) X(rkhinv) X(rkroc) X(rkeqth) X(rkfair) X(eqbase) X(cstcut) X(rkpct) X(cnftab) X(snap) X(qmlfit) X(qntan) X(qsamp) X(pqrate) X(rciso) X(rcmap) X(rcours) X(rdplt) X(rddplt) X(rfwalk) X(rfprx) X(rfgini) X(roemer) X(rotcov)
 SVK_ALL(SVK_DECL)
 #undef SVK_DECL
 
