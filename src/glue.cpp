@@ -783,6 +783,7 @@ SEXP C_clab_r_dfboot(SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_dfhill(SEXP, SEXP, SEXP);
 // Survey estimates (bsvy.cpp).
 SEXP C_clab_r_svymx(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_kalfl(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 // The custody, court and published-table families (bsev.cpp and siblings).
 SEXP C_clab_r_crsev(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_zcomp(SEXP, SEXP, SEXP, SEXP);
@@ -1271,6 +1272,7 @@ static const R_CallMethodDef calls[] = {
     {"C_clab_r_dfboot", fn<&C_clab_r_dfboot>(), 4},
     {"C_clab_r_dfhill", fn<&C_clab_r_dfhill>(), 3},
     {"C_clab_r_svymx", fn<&C_clab_r_svymx>(), 11},
+    {"C_clab_r_kalfl", fn<&C_clab_r_kalfl>(), 6},
     {"C_clab_r_crsev", fn<&C_clab_r_crsev>(), 9},
     {"C_clab_r_zcomp", fn<&C_clab_r_zcomp>(), 4},
     {"C_clab_r_cconc", fn<&C_clab_r_cconc>(), 7},

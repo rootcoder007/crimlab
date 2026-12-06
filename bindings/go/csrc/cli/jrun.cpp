@@ -68,6 +68,7 @@
 #include "csvrd.h"
 #include "dpnd.h"
 #include "dscd.h"
+#include "estk.h"
 #include "frx.h"
 #include "igh.h"
 #include "igk.h"

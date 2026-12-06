@@ -1,14 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
-// The R entry point of design-based survey estimates (svymx): checks the
+// The R entry points of design-based survey estimates (svymx): checks the
 // design and the analysis variable, forms each domain's estimate and its
-// influence values, and takes their linearisation variance (svy.cpp).
-// Nothing calls back into the R evaluator.
+// influence values, and takes their linearisation variance (svy.cpp); and
+// of the sampling designs, smoother and splines of R/estb.R, which checks
+// their arguments first (estk.h). Nothing calls back into the R evaluator.
 #include <algorithm>
 #include <cmath>
 #include <vector>
 
+#include "bcol.h"
+#include "estk.h"
 #include "pev.h"
 #include "pevr.h"
 #include "rchk.h"
@@ -215,6 +218,49 @@ SEXP C_clab_r_svymx(SEXP y, SEXP w, SEXP strata, SEXP psu, SEXP fpc, SEXP stat, 
   Rf_classgets(out, PROTECT(Rf_mkString("svymx")));
   UNPROTECT(np + 2);
   return out;
+}
+
+// kalfl() after the checks of R/estb.R: y (NA where missing), the
+// variances var (c(eps, eta, zeta); NULL: estimated), tr, the start
+// variance p0 (NA: exact diffuse), h and the normal quantile z:
+// list(states, fc, v, ll, w) of estk::kfrun().
+SEXP C_clab_r_kalfl(SEXP y, SEXP var, SEXP tr, SEXP p0, SEXP h, SEXP z) {
+  clab::who = "kalfl";
+  const std::vector<double> yv(REAL(y), REAL(y) + XLENGTH(y));
+  double v[3] = {0, 0, 0}, y1 = NA_REAL;
+  if (!Rf_isNull(var)) std::copy(REAL(var), REAL(var) + 3, v);
+  for (double e : yv) {
+    if (!std::isnan(e)) {
+      y1 = e;
+      break;
+    }
+  }
+  const bool t = Rf_asLogical(tr) == TRUE;
+  const int nh = Rf_asInteger(h), n = static_cast<int>(yv.size());
+  const estk::Kfo k = estk::kfrun(yv, v, Rf_isNull(var), y1, Rf_asReal(p0), t, static_cast<std::size_t>(nh),
+                                  Rf_asReal(z));
+  static const char *const sn[] = {"t", "y", "pred", "predse", "resid", "filt", "fse",
+                                   "smo", "sse", "slope", "slse", "sslope", "ssse"};
+  static const char *const fn[] = {"h", "fc", "se", "lo", "hi"};
+  static const char *const on[] = {"states", "fc", "v", "ll", "w"};
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, 5));
+  bj::cols st(13, n), fc(5, nh);
+  int *ti = st.itg("t");
+  for (int i = 0; i < n; ++i) ti[i] = i + 1;
+  for (int j = 1; j < (t ? 13 : 9); ++j) std::copy(k.st[j].begin(), k.st[j].end(), st.dbl(sn[j]));
+  ti = fc.itg("h");
+  for (int i = 0; i < nh; ++i) ti[i] = i + 1;
+  for (int j = 1; j < 5; ++j) std::copy(k.fc[j].begin(), k.fc[j].end(), fc.dbl(fn[j]));
+  SET_VECTOR_ELT(out, 0, st.done());
+  SET_VECTOR_ELT(out, 1, fc.done());
+  SEXP vv = Rf_allocVector(REALSXP, 3);
+  SET_VECTOR_ELT(out, 2, vv);
+  std::copy(v, v + 3, REAL(vv));
+  SET_VECTOR_ELT(out, 3, Rf_ScalarReal(k.ll));
+  SET_VECTOR_ELT(out, 4, Rf_ScalarInteger(k.w));
+  SEXP r = clab::nlist(out, on);
+  UNPROTECT(3);
+  return r;
 }
 
 }  // extern "C"
