@@ -1977,6 +1977,37 @@ bool k_frpxk(const Node &a, Node &out, std::string &err) {
   return true;
 }
 
+// .dbpair() of dbsrch(): m and n; the chance of a matching pair among n
+// profiles: the product up to 1e7 profiles (log1p() summed in blocks of
+// 1e6), then three terms of its series.
+bool k_dbprk(const Node &a, Node &out, std::string &err) {
+  double m = 0, n = 0;
+  if (!getd(a, "m", m, err, -HUGE_VAL, HUGE_VAL) || !getd(a, "n", n, err, -HUGE_VAL, HUGE_VAL)) return false;
+  double r = 0;
+  if (n != std::floor(n)) {
+    r = NAN;
+  } else if (n < 2) {
+    r = 0;
+  } else if ((n - 1) * m >= 1) {
+    r = 1;
+  } else if (n > 1e7) {
+    const double s1 = n * (n - 1) / 2, s2 = (n - 1) * n * (2 * n - 1) / 6;
+    r = -std::expm1(-(m * s1 + m * m * s2 / 2 + std::pow(m, 3.0) * (s1 * s1) / 3));
+  } else {
+    double s = 0;
+    for (double k = 1; k <= n - 1;) {
+      const double e = std::min(n - 1, k + 999999);
+      long double b = 0;
+      for (double i = k; i <= e; ++i) b += std::log1p(-m * i);
+      s = s + static_cast<double>(b);
+      k = e + 1;
+    }
+    r = -std::expm1(s);
+  }
+  out = num(r);
+  return true;
+}
+
 }  // namespace svk
 
 #endif
