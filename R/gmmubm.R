@@ -146,20 +146,15 @@ gmmubm <- function(bg, kn, q, g = 8, tau = 16, init = NULL, maxit = 200,
     .ckstop(fn, "`bg` must have at least `g` (%d) distinct rows", g)
   }
   mu <- .guinit(bg, g, init, seed, fn)
-  m <- .guem(bg, mu, v0, maxit, tol, vfl)
+  m <- .Call(C_clab_r_svk, "gmubm", list(
+    bg = bg, kn = kn, q = q, mu = mu, v0 = v0, maxit = maxit, tol = tol,
+    vfl = vfl, tau = tau
+  ))
   if (!m$conv) {
     warning(sprintf("gmmubm: EM did not converge in %d iterations.", maxit),
             call. = FALSE)
   }
-  ga <- exp(.gulp(kn, m$w, m$mu, m$var)$lr)
-  ng <- colSums(ga)
-  al <- ng / (ng + tau)
-  em <- crossprod(ga, kn) / pmax(ng, .Machine$double.xmin)
-  mk <- al * em + (1 - al) * m$mu
-  llr <- .gulp(q, m$w, mk, m$var)$ll - .gulp(q, m$w, m$mu, m$var)$ll
-  list(score = mean(llr), llr = llr,
-       ubm = list(w = m$w, mu = m$mu, var = m$var), mu = mk, alpha = al,
-       loglik = m$ll, iter = m$it, conv = m$conv)
+  m
 }
 
 #' A feature matrix: numeric, finite, the columns of bg.
@@ -197,52 +192,4 @@ gmmubm <- function(bg, kn, q, g = 8, tau = 16, init = NULL, maxit = 200,
     return(unname(.clseed(seed, km())))
   }
   unname(km())
-}
-
-#' Log densities of the components (n by g, weights included), the log
-#' mixture density ll and the log responsibilities lr.
-#' @noRd
-.gulp <- function(x, w, mu, v) {
-  n <- nrow(x)
-  lp <- vapply(seq_along(w), function(k) {
-    z <- (x - rep(mu[k, ], each = n))^2 / rep(v[k, ], each = n)
-    log(w[k]) - 0.5 * (rowSums(z) + sum(log(2 * pi * v[k, ])))
-  }, numeric(n))
-  lp <- matrix(lp, n)
-  mx <- apply(lp, 1L, max)
-  ll <- mx + log(rowSums(exp(lp - mx)))
-  list(ll = ll, lr = lp - ll)
-}
-
-#' EM for a diagonal Gaussian mixture.
-#' @noRd
-.guem <- function(x, mu, v0, maxit, tol, vfl) {
-  n <- nrow(x)
-  g <- nrow(mu)
-  w <- rep(1 / g, g)
-  v <- matrix(v0, g, ncol(x), byrow = TRUE)
-  fl <- vfl * v0
-  old <- -Inf
-  for (it in seq_len(maxit)) {
-    e <- .gulp(x, w, mu, v)
-    ll <- mean(e$ll)
-    if (abs(ll - old) < tol * max(1, abs(ll))) {
-      return(list(w = w, mu = mu, var = v, ll = ll, it = it - 1L,
-                  conv = TRUE))
-    }
-    old <- ll
-    ga <- exp(e$lr)
-    ng <- colSums(ga)
-    ok <- ng > 1e-10
-    m1 <- crossprod(ga, x) / pmax(ng, 1e-300)
-    for (k in which(ok)) {
-      dk <- (x - rep(m1[k, ], each = n))^2
-      v[k, ] <- pmax(colSums(ga[, k] * dk) / ng[k], fl)
-    }
-    mu[ok, ] <- m1[ok, ]
-    w <- ng / n
-  }
-  ll <- mean(.gulp(x, w, mu, v)$ll)
-  list(w = w, mu = mu, var = v, ll = ll, it = maxit,
-       conv = abs(ll - old) < tol * max(1, abs(ll)))
 }

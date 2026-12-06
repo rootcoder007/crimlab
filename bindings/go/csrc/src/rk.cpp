@@ -5,6 +5,7 @@
 // the arguments and keep R's words: the computation in R's order of
 // operations (a sum(), colSums() or colMeans() of R a long double sum, a
 // matrix product or factorisation in the reference BLAS and LAPACK order).
+#include <cfloat>
 #include <cmath>
 #include <cstdint>
 #include <string>
@@ -66,6 +67,70 @@ Node rsout(const rng &g, const V &st) {
     o[static_cast<std::size_t>(j) + 2] = w == INT32_MIN ? NAN : w;
   }
   return ivec(o);
+}
+
+// mean() of R: a long double sum over n, then the mean of the residuals
+// added back when the first pass is finite.
+double rmn(const V &x) {
+  const long double n = static_cast<long double>(x.size());
+  long double s = 0;
+  for (double e : x) s += e;
+  s /= n;
+  if (std::isfinite(static_cast<double>(s))) {
+    long double t = 0;
+    for (double e : x) t += e - s;
+    s += t / n;
+  }
+  return static_cast<double>(s);
+}
+
+// .gulp() of gmmubm(): the log mixture density ll of each row of x and the
+// log responsibilities lr (n x g), for weights w, means mu and variances v
+// (g x d), in R's order (rowSums() and sum() long double).
+void gulp(const Mat &x, const V &w, const Mat &mu, const Mat &v, V &ll, Mat &lr) {
+  const int n = x.r, d = x.c, g = mu.r;
+  lr = Mat(n, g);
+  const double tp = 2 * M_PI;
+  for (int k = 0; k < g; ++k) {
+    long double sl = 0;
+    for (int j = 0; j < d; ++j) sl += std::log(tp * v(k, j));
+    for (int i = 0; i < n; ++i) {
+      long double rs = 0;
+      for (int j = 0; j < d; ++j) {
+        const double e = x(i, j) - mu(k, j);
+        rs += e * e / v(k, j);
+      }
+      lr(i, k) = std::log(w[static_cast<std::size_t>(k)]) -
+                 0.5 * (static_cast<double>(rs) + static_cast<double>(sl));
+    }
+  }
+  ll.assign(static_cast<std::size_t>(n), 0.0);
+  for (int i = 0; i < n; ++i) {
+    double mx = lr(i, 0);
+    for (int k = 1; k < g; ++k) mx = std::fmax(mx, lr(i, k));
+    long double s = 0;
+    for (int k = 0; k < g; ++k) s += std::exp(lr(i, k) - mx);
+    const double l = mx + std::log(static_cast<double>(s));
+    ll[static_cast<std::size_t>(i)] = l;
+    for (int k = 0; k < g; ++k) lr(i, k) -= l;
+  }
+}
+
+// exp(lr), its column sums ng (long double) and crossprod(exp(lr), x) /
+// pmax(ng, fl), row by row.
+void gumom(const Mat &lr, const Mat &x, double fl, Mat &ga, V &ng, Mat &m1) {
+  ga = lr;
+  for (double &e : ga.v) e = std::exp(e);
+  ng.assign(static_cast<std::size_t>(ga.c), 0.0);
+  for (int k = 0; k < ga.c; ++k) {
+    long double s = 0;
+    for (int i = 0; i < ga.r; ++i) s += ga(i, k);
+    ng[static_cast<std::size_t>(k)] = static_cast<double>(s);
+  }
+  m1 = tmul(ga, x);
+  for (int k = 0; k < m1.r; ++k) {
+    for (int j = 0; j < m1.c; ++j) m1(k, j) /= std::fmax(ng[static_cast<std::size_t>(k)], fl);
+  }
 }
 
 }  // namespace
@@ -264,6 +329,89 @@ bool k_gmsim(const Node &a, Node &out, std::string &err) {
   }
   out.add("rate", vec(rt));
   out.add("st", rsout(g, st));
+  return true;
+}
+
+// gmmubm(): EM for a diagonal Gaussian mixture on bg from the means mu
+// (.guem()), the means adapted to kn with relevance factor tau, and the
+// log-likelihood ratios of q (R/gmmubm.R).
+bool k_gmubm(const Node &a, Node &out, std::string &) {
+  auto mat = [&](const char *nm) {
+    const Node *e = a.at(nm);
+    Mat m(e->dim[0], e->dim[1]);
+    m.v = e->d;
+    return m;
+  };
+  const Mat x = mat("bg"), kn = mat("kn"), q = mat("q");
+  Mat mu = mat("mu");
+  const V &v0 = a.at("v0")->d;
+  const double maxit = a.at("maxit")->d[0], tol = a.at("tol")->d[0], vfl = a.at("vfl")->d[0],
+               tau = a.at("tau")->d[0];
+  const int n = x.r, d = x.c, g = mu.r;
+  V w(static_cast<std::size_t>(g), 1.0 / g), fl(static_cast<std::size_t>(d)), ll, ng;
+  Mat v(g, d), lr, ga, m1;
+  for (int j = 0; j < d; ++j) {
+    fl[static_cast<std::size_t>(j)] = vfl * v0[static_cast<std::size_t>(j)];
+    for (int k = 0; k < g; ++k) v(k, j) = v0[static_cast<std::size_t>(j)];
+  }
+  double old = -HUGE_VAL, l = 0, it = maxit;
+  bool conv = false, hit = false;
+  for (double t = 1; t <= maxit; ++t) {
+    gulp(x, w, mu, v, ll, lr);
+    l = rmn(ll);
+    if (std::fabs(l - old) < tol * std::fmax(1, std::fabs(l))) {
+      it = t - 1;
+      conv = hit = true;
+      break;
+    }
+    old = l;
+    gumom(lr, x, 1e-300, ga, ng, m1);
+    for (int k = 0; k < g; ++k) {
+      if (!(ng[static_cast<std::size_t>(k)] > 1e-10)) continue;
+      for (int j = 0; j < d; ++j) {
+        long double s = 0;
+        for (int i = 0; i < n; ++i) {
+          const double e = x(i, j) - m1(k, j);
+          s += ga(i, k) * (e * e);
+        }
+        v(k, j) = std::fmax(static_cast<double>(s) / ng[static_cast<std::size_t>(k)], fl[static_cast<std::size_t>(j)]);
+      }
+      for (int j = 0; j < d; ++j) mu(k, j) = m1(k, j);
+    }
+    for (int k = 0; k < g; ++k) w[static_cast<std::size_t>(k)] = ng[static_cast<std::size_t>(k)] / n;
+  }
+  if (!conv) {
+    gulp(x, w, mu, v, ll, lr);
+    l = rmn(ll);
+    conv = std::fabs(l - old) < tol * std::fmax(1, std::fabs(l));
+  }
+  // MAP adaptation of the means to kn
+  gulp(kn, w, mu, v, ll, lr);
+  Mat em;
+  gumom(lr, kn, DBL_MIN, ga, ng, em);
+  V al(static_cast<std::size_t>(g));
+  Mat mk(g, d);
+  for (int k = 0; k < g; ++k) {
+    const double nk = ng[static_cast<std::size_t>(k)], ak = nk / (nk + tau);
+    al[static_cast<std::size_t>(k)] = ak;
+    for (int j = 0; j < d; ++j) mk(k, j) = ak * em(k, j) + (1 - ak) * mu(k, j);
+  }
+  V l1, l0;
+  gulp(q, w, mk, v, l1, lr);
+  gulp(q, w, mu, v, l0, lr);
+  for (std::size_t i = 0; i < l1.size(); ++i) l1[i] -= l0[i];
+  out.add("score", num(rmn(l1)));
+  out.add("llr", vec(l1));
+  Node u = list();
+  u.add("w", vec(w));
+  u.add("mu", mnode(mu));
+  u.add("var", mnode(v));
+  out.add("ubm", u);
+  out.add("mu", mnode(mk));
+  out.add("alpha", vec(al));
+  out.add("loglik", num(l));
+  out.add("iter", hit ? ival(it) : num(it));
+  out.add("conv", lgl(conv));
   return true;
 }
 

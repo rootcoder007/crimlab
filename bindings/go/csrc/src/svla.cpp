@@ -1006,6 +1006,7 @@ const Fn table[] = {
     {"gbtrj", "y X pi n model lo hi k starts maxit tol half?", k_gbtrj},
     {"gmdec", "", k_gmdec},
     {"gmsim", "", k_gmsim},
+    {"gmubm", "", k_gmubm},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 
