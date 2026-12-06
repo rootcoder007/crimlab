@@ -181,10 +181,3 @@ print.fairfr <- function(x, digits = 4, ...) {
   }
   invisible(x)
 }
-
-#' A position as a reference count k, rounded to the nearest whole count
-#' when within rounding error of it.
-#' @noRd
-.rkrk <- function(k, m) {
-  if (abs(k - round(k)) < 1e-9 * max(1, m)) round(k) else k
-}
