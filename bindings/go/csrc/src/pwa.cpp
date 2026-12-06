@@ -27,6 +27,26 @@ void cell(int k, double n, double f, double alpha, double *o) {
   o[4] = clab_pnf(fc, d1, d2, l, 0);
 }
 
+// pwr2s(): standard error, critical value and power of one row.
+void p2pw(double d, double sd, double n1, double n2, double a, int alt, int test, double *o) {
+  const double se = sd * std::sqrt(1 / n1 + 1 / n2);
+  const double q = alt == 0 ? 1 - a / 2 : 1 - a, dl = d / se;
+  double cr, up, lo;
+  if (test == 0) {
+    cr = clab_qnorm(q);
+    up = clab_pnorm(dl - cr);
+    lo = clab_pnorm(-dl - cr);
+  } else {
+    const double nu = n1 + n2 - 2;
+    cr = clab_qt(q, nu, 1);
+    up = clab_pnt(cr, nu, dl, 0);
+    lo = clab_pnt(-cr, nu, dl, 1);
+  }
+  o[0] = se;
+  o[1] = cr;
+  o[2] = alt == 0 ? up + lo : (alt == 1 ? up : lo);
+}
+
 }  // namespace
 
 extern "C" int clab_pwranv(int k, int m, const double *n, const double *f, double alpha, double power,
@@ -73,6 +93,49 @@ extern "C" int clab_pwranv(int k, int m, const double *n, const double *f, doubl
     out[i] = nn;
     for (int j = 0; j < 5; ++j) out[(j + 1) * m + i] = std::isnan(nn) && j > 0 ? kutil::nan() : o[j];
     if (std::isnan(nn)) out[m + i] = k - 1;
+  }
+  return CLAB_OK;
+}
+CLAB_CATCH(CLAB_ENOMEM)
+
+extern "C" int clab_pwr2s(int m, const double *d, double sd, const double *n1, const double *n2, const double *a,
+                          double power, double ratio, int alt, int test, double *out) CLAB_TRY {
+  if (m < 0) return CLAB_EARG;
+  double o[3];
+  for (int i = 0; i < m; ++i) {
+    if (kutil::stop(1e3)) return CLAB_EINTR;
+    double u, v;
+    if (n1) {
+      u = n1[i];
+      v = n2[i];
+    } else {
+      auto ok = [&](double k) {
+        p2pw(d[i], sd, k, std::fmax(1, std::ceil(ratio * k)), a[i], alt, test, o);
+        return o[2] >= power;
+      };
+      double lo = 1, hi = 2;
+      while (!ok(hi)) {
+        lo = hi;
+        hi = 2 * hi;
+        if (hi > 1e7) return CLAB_EDOM;
+      }
+      while (hi - lo > 1) {
+        const double md = std::floor((lo + hi) / 2);
+        if (ok(md)) {
+          hi = md;
+        } else {
+          lo = md;
+        }
+      }
+      u = hi;
+      v = std::fmax(1, std::ceil(ratio * hi));
+    }
+    p2pw(d[i], sd, u, v, a[i], alt, test, o);
+    out[i] = u;
+    out[m + i] = v;
+    out[2 * m + i] = o[0];
+    out[3 * m + i] = o[1];
+    out[4 * m + i] = o[2];
   }
   return CLAB_OK;
 }

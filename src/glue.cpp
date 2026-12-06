@@ -727,6 +727,7 @@ SEXP C_clab_r_gologt(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_rndalc(SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_blkprm(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_pwranv(SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_pwr2s(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_pwrsim(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_falsctl(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_plntfx(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
@@ -1224,6 +1225,7 @@ static const R_CallMethodDef calls[] = {
     {"C_clab_r_rndalc", fn<&C_clab_r_rndalc>(), 4},
     {"C_clab_r_blkprm", fn<&C_clab_r_blkprm>(), 11},
     {"C_clab_r_pwranv", fn<&C_clab_r_pwranv>(), 5},
+    {"C_clab_r_pwr2s", fn<&C_clab_r_pwr2s>(), 9},
     {"C_clab_r_pwrsim", fn<&C_clab_r_pwrsim>(), 12},
     {"C_clab_r_falsctl", fn<&C_clab_r_falsctl>(), 9},
     {"C_clab_r_plntfx", fn<&C_clab_r_plntfx>(), 8},

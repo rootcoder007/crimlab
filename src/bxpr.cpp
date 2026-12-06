@@ -88,6 +88,18 @@ SEXP C_clab_r_pwranv(SEXP k, SEXP n, SEXP f, SEXP alpha, SEXP power) {
   return o;
 }
 
+SEXP C_clab_r_pwr2s(SEXP d, SEXP sdv, SEXP n1, SEXP n2, SEXP a, SEXP power, SEXP ratio, SEXP alt,
+                    SEXP test) {
+  clab::who = "pwr2s";
+  const int m = Rf_length(d);
+  SEXP o = PROTECT(Rf_allocVector(REALSXP, static_cast<R_xlen_t>(m) * 5));
+  kc(clab_pwr2s(m, REAL(d), Rf_asReal(sdv), Rf_isNull(n1) ? nullptr : REAL(n1), Rf_isNull(n2) ? nullptr : REAL(n2),
+                REAL(a), Rf_asReal(power), Rf_asReal(ratio), Rf_asInteger(alt), Rf_asInteger(test), REAL(o)),
+     "no sample size up to 1e7 reaches `power`.");
+  UNPROTECT(1);
+  return o;
+}
+
 SEXP C_clab_r_pwrsim(SEXP fam, SEXP par, SEXP n0, SEXP n1, SEXP eff, SEXP test, SEXP alt, SEXP alpha,
                      SEXP nsim, SEXP nperm, SEXP level, SEXP seed) {
   clab::who = "pwrsim";

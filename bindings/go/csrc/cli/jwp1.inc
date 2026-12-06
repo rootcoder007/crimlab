@@ -287,84 +287,6 @@ bool cjpost(Ctx &c, Val &out) {
 
 // ---- pwr2s() -----------------------------------------------------------
 
-// The noncentral t distribution function: algorithm AS 243 (Lenth 1989)
-// as R's pnt() codes it, so the command line gives R's pt(ncp = ).
-inline double wpnt(double t, double df, double ncp, bool lower) {
-  if (ncp == 0) return clab_pt(t, df, lower ? 1 : 0);
-  if (!std::isfinite(t)) return (t < 0) == lower ? 0 : 1;
-  bool neg = false;
-  double tt = t, del = ncp;
-  if (t < 0) {
-    if (ncp > 40 && !lower) return 1;
-    if (ncp > 40) return 0;
-    neg = true;
-    tt = -t;
-    del = -ncp;
-  }
-  if (df > 4e5 || del * del > 2 * 0.693147180559945309417 * 1021) {
-    const double s = 1 / (4 * df);
-    const double z = (tt * (1 - s) - del) / std::sqrt(1 + tt * tt * 2 * s);
-    return (lower != neg) ? clab_pnorm(z) : clab_pnorm(-z);
-  }
-  double x = t * t;
-  x = x / (x + df);
-  double tnc = 0;
-  if (x > 0) {
-    const double lambda = del * del;
-    double p = 0.5 * std::exp(-0.5 * lambda);
-    if (p == 0) return (lower != neg) ? 0 : 1;
-    double q = 0.797884560802865355879892119869 * p * del;
-    double s = 0.5 - p;
-    if (s < 1e-7) s = -0.5 * std::expm1(-0.5 * lambda);
-    double a = 0.5;
-    const double b = 0.5 * df;
-    const double rxb = std::pow(1 - x, b);
-    const double albeta = 0.572364942924700087071713675677 + std::lgamma(b) - std::lgamma(0.5 + b);
-    double xodd = clab_pbeta(x, a, b, 1);
-    double godd = 2 * rxb * std::exp(a * std::log(x) - albeta);
-    tnc = b * x;
-    double xeven = tnc < 2.220446049250313e-16 ? tnc : 1 - rxb;
-    double geven = tnc * rxb;
-    tnc = p * xodd + q * xeven;
-    for (int it = 1; it <= 1000; ++it) {
-      a += 1;
-      xodd -= godd;
-      xeven -= geven;
-      godd *= x * (a + b - 1) / a;
-      geven *= x * (a + b - 0.5) / (a + 0.5);
-      p *= lambda / (2 * it);
-      q *= lambda / (2 * it + 1);
-      tnc += p * xodd + q * xeven;
-      s -= p;
-      if (s < -1e-10) break;
-      if (s <= 0 && it > 1) break;
-      if (std::fabs(2 * s * (xodd - godd)) < 1e-12) break;
-    }
-  }
-  tnc += clab_pnorm(-del);
-  tnc = std::min(tnc, 1.0);
-  return (lower != neg) ? tnc : 1 - tnc;
-}
-
-// .p2pw(): standard error, critical value and power of one row.
-inline void wp2pw(double d, double sd, double n1, double n2, double a, int alt, int test, double &se, double &cr,
-                  double &pw) {
-  se = sd * std::sqrt(1 / n1 + 1 / n2);
-  const double q = alt == 0 ? 1 - a / 2 : 1 - a, dl = d / se;
-  double up = 0, lo = 0;
-  if (test == 0) {
-    cr = clab_qnorm(q);
-    up = clab_pnorm(dl - cr);
-    lo = clab_pnorm(-dl - cr);
-  } else {
-    const double nu = n1 + n2 - 2;
-    cr = clab_qt(q, nu, 1);
-    up = wpnt(cr, nu, dl, false);
-    lo = wpnt(-cr, nu, dl, true);
-  }
-  pw = alt == 0 ? up + lo : (alt == 1 ? up : lo);
-}
-
 bool pwr2s(Ctx &c, Val &out) {
   int alt = 0, test = 0;
   CK(ckarg(c, "alt", {"two.sided", "greater", "less"}, alt));
@@ -414,29 +336,21 @@ bool pwr2s(Ctx &c, Val &out) {
     for (double x : d) {
       if (x == 0) return ckstop(c, "no sample size gives power at `delta` = 0");
     }
+    std::vector<double> o(m * 5);
+    const int rc = clab_pwr2s(static_cast<int>(m), d.data(), sd, nullptr, nullptr, al.data(), pt, r, alt, test,
+                              o.data());
+    if (rc == CLAB_EDOM) return ckstop(c, "no sample size up to 1e7 reaches `power`");
     for (std::size_t k = 0; k < m; ++k) {
-      auto ok = [&](double n) {
-        double s0 = 0, c0 = 0, p0 = 0;
-        wp2pw(d[k], sd, n, std::max(1.0, std::ceil(r * n)), al[k], alt, test, s0, c0, p0);
-        return p0 >= pt;
-      };
-      double lo = 1, hi = 2;
-      while (!ok(hi)) {
-        lo = hi;
-        hi = 2 * hi;
-        if (hi > 1e7) return ckstop(c, "no sample size up to 1e7 reaches `power`");
-      }
-      while (hi - lo > 1) {
-        const double md = std::floor((lo + hi) / 2);
-        if (ok(md)) hi = md;
-        else lo = md;
-      }
-      n1[k] = hi;
-      n2[k] = std::max(1.0, std::ceil(r * hi));
+      n1[k] = o[k];
+      n2[k] = o[m + k];
     }
   }
+  std::vector<double> o(m * 5);
+  clab_pwr2s(static_cast<int>(m), d.data(), sd, n1.data(), n2.data(), al.data(), 0, 1, alt, test, o.data());
   for (std::size_t k = 0; k < m; ++k) {
-    wp2pw(d[k], sd, n1[k], n2[k], al[k], alt, test, se[k], cr[k], pw[k]);
+    se[k] = o[2 * m + k];
+    cr[k] = o[3 * m + k];
+    pw[k] = o[4 * m + k];
     dc[k] = cr[k] * se[k];
     be[k] = 1 - pw[k];
   }
