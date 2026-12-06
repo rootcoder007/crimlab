@@ -1001,6 +1001,9 @@ const Fn table[] = {
     // qntreg() (qrfor.cpp)
     {"qntlp", "X y w? tau chain=TRUE", k_qntlp},
     {"qntbt", "X y tau g? nboot seed", k_qntbt},
+    // sndcmp() (tsd.cpp)
+    {"sdcls", "y per mult", k_sdcls},
+    {"sdout", "y tr se per start mult", k_sdout},
     // snapln() (lnn.cpp)
     {"snnear", "px py ax ay bx by ln", k_snnear},
 };

@@ -247,31 +247,24 @@ plot.sndcmp <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
   y
 }
 
-#' The result: the components, the figure and the strength.
+#' The result: the components, the figure and the strength (the kernel
+#' sdout, src/tsd.cpp).
 #' @noRd
 .sdout <- function(y, r, per, start, type, mthd, pr) {
-  n <- length(y)
   mult <- type == "mult"
   tr <- r[["trend"]]
   se <- r[["seasonal"]]
-  sn <- (seq_len(n) + start - 2) %% per + 1
-  rem <- if (mult) y / se / tr else y - se - tr
+  k <- .Call(C_clab_r_svk, "sdout", list(y = y, tr = tr, se = se, per = per,
+                                          start = start, mult = mult))
   comp <- data.frame(
-    t = seq_len(n), season = sn, y = y, trend = tr, seasonal = se,
-    remainder = rem, adjusted = if (mult) y / se else y - se
+    t = seq_along(y), season = k$sn, y = y, trend = tr, seasonal = se,
+    remainder = k$rem, adjusted = k$adj
   )
-  fig <- vapply(seq_len(per), function(k) mean(se[sn == k]), 0)
-  l <- if (mult) log else identity
-  ok <- !is.na(rem) & !is.na(tr)
-  st <- function(a) {
-    v <- stats::var(l(a[ok]) + l(rem[ok]))
-    if (sum(ok) < 2L || v <= 0) return(NA_real_)
-    max(0, 1 - stats::var(l(rem[ok])) / v)
-  }
   structure(
     list(comp = comp,
-         figure = data.frame(season = seq_len(per), effect = fig),
-         strength = c(trend = st(tr), seasonal = st(se)), rw = r[["rw"]],
+         figure = data.frame(season = seq_len(per), effect = k$fig),
+         strength = c(trend = k$strength[[1L]],
+                      seasonal = k$strength[[2L]]), rw = r[["rw"]],
          par = pr, mthd = mthd, type = type, per = per),
     class = "sndcmp"
   )
@@ -280,27 +273,14 @@ plot.sndcmp <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
 #' The classical decomposition, as stats::decompose() computes it: the
 #' filter's terms are added in its order, the figure of season k is the
 #' mean of the detrended values at k, k + p, ... (k the place in the
-#' series, not the season's label).
+#' series, not the season's label); the kernel sdcls (src/tsd.cpp).
 #' @noRd
 .sdcls <- function(y, p, mult, fn) {
-  n <- length(y)
-  f <- if (p %% 2 == 0) c(0.5, rep(1, p - 1), 0.5) / p else rep(1, p) / p
-  o <- length(f) %/% 2
-  tr <- rep(NA_real_, n)
-  i <- seq_len(n - 2 * o) + o
-  if (length(i)) {
-    z <- numeric(length(i))
-    for (j in seq_along(f)) z <- z + f[j] * y[i + o - j + 1L]
-    tr[i] <- z
-  }
-  d <- if (mult) y / tr else y - tr
-  pos <- (seq_len(n) - 1) %% p + 1
-  fig <- vapply(seq_len(p), function(k) mean(d[pos == k], na.rm = TRUE), 0)
-  if (anyNA(fig)) {
+  k <- .Call(C_clab_r_svk, "sdcls", list(y = y, per = p, mult = mult))
+  if (k$bad > 0) {
     .ckstop(fn, "a season has no value with a trend: too many are missing")
   }
-  fig <- if (mult) fig / mean(fig) else fig - mean(fig)
-  list(trend = tr, seasonal = fig[pos], rw = NULL)
+  list(trend = k$trend, seasonal = k$seasonal, rw = NULL)
 }
 
 #' One whole number of the STL parameters, from `lo`.

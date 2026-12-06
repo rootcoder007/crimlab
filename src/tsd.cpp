@@ -8,7 +8,8 @@
 // runs it), the Ornstein-Uhlenbeck (Langevin) fit and simulation of a
 // count series and the Fokker-Planck evolution of its density, the
 // Lotka-Volterra rates of a yearly series, and the correlation of counts
-// per unit between categories.
+// per unit between categories. At the end, the classical decomposition of
+// sndcmp() and the parts of its result (R/sndcmp.R).
 #include <algorithm>
 #include <cmath>
 #include <complex>
@@ -1100,6 +1101,144 @@ bool k_lvfit(const Node &a, Node &out, std::string &err) {
   out.add("year", vec(yr));
   out.add("prey", vec(x));
   out.add("pred", vec(y));
+  return true;
+}
+
+}  // namespace svk
+
+// sndcmp() (R/sndcmp.R): the classical decomposition and the rest of the
+// result, shared with the command-line program (cli/jplc.inc).
+namespace svk {
+
+namespace {
+// var(): the mean, then the sum of squares about it over n - 1.
+double vr(const std::vector<double> &v) {
+  const std::size_t n = v.size();
+  if (n < 2) return kutil::nan();
+  double m = 0;
+  for (double x : v) m += x;
+  m /= static_cast<double>(n);
+  double s = 0;
+  for (double x : v) s += (x - m) * (x - m);
+  return s / static_cast<double>(n - 1);
+}
+}  // namespace
+
+bool sdcls(const std::vector<double> &y, long p, bool mult, std::vector<double> &tr, std::vector<double> &se) {
+  const long n = static_cast<long>(y.size());
+  const double dp = static_cast<double>(p);
+  std::vector<double> f;
+  if (p % 2 == 0) {
+    f.push_back(0.5 / dp);
+    for (long k = 1; k < p; ++k) f.push_back(1.0 / dp);
+    f.push_back(0.5 / dp);
+  } else {
+    f.assign(static_cast<std::size_t>(p), 1.0 / dp);
+  }
+  const long nf = static_cast<long>(f.size()), o = nf / 2;
+  tr.assign(y.size(), kutil::nan());
+  se.assign(y.size(), 0.0);
+  for (long i = o + 1; i <= n - o; ++i) {
+    double z = 0;
+    for (long j = 1; j <= nf; ++j) z = z + f[static_cast<std::size_t>(j - 1)] * y[static_cast<std::size_t>(i + o - j)];
+    tr[static_cast<std::size_t>(i - 1)] = z;
+  }
+  const std::size_t up = static_cast<std::size_t>(p);
+  std::vector<double> fig(up, 0.0), ct(up, 0.0);
+  for (std::size_t i = 0; i < y.size(); ++i) {
+    const double d = mult ? y[i] / tr[i] : y[i] - tr[i];
+    if (std::isnan(d)) continue;
+    fig[i % up] += d;
+    ct[i % up] += 1;
+  }
+  double fm = 0;
+  for (std::size_t k = 0; k < up; ++k) {
+    if (ct[k] == 0) return false;
+    fig[k] /= ct[k];
+    fm += fig[k];
+  }
+  fm /= dp;
+  for (double &v : fig) v = mult ? v / fm : v - fm;
+  for (std::size_t i = 0; i < y.size(); ++i) se[i] = fig[i % up];
+  return true;
+}
+
+Sdo sdout(const std::vector<double> &y, const std::vector<double> &tr, const std::vector<double> &se, long p,
+          long start, bool mult) {
+  const std::size_t n = y.size();
+  Sdo o;
+  o.sn.resize(n);
+  o.rem.resize(n);
+  o.adj.resize(n);
+  for (std::size_t i = 0; i < n; ++i) {
+    o.sn[i] = static_cast<double>((static_cast<long>(i) + start - 1) % p + 1);
+    o.rem[i] = mult ? y[i] / se[i] / tr[i] : y[i] - se[i] - tr[i];
+    o.adj[i] = mult ? y[i] / se[i] : y[i] - se[i];
+  }
+  o.fig.resize(static_cast<std::size_t>(p));
+  for (long k = 1; k <= p; ++k) {
+    double s = 0, m = 0;
+    for (std::size_t i = 0; i < n; ++i) {
+      if (o.sn[i] == static_cast<double>(k)) {
+        s += se[i];
+        m += 1;
+      }
+    }
+    o.fig[static_cast<std::size_t>(k - 1)] = m > 0 ? s / m : kutil::nan();
+  }
+  auto L = [&](double v) { return mult ? std::log(v) : v; };
+  auto stg = [&](const std::vector<double> &a) {
+    std::vector<double> u, r;
+    for (std::size_t i = 0; i < n; ++i) {
+      if (std::isnan(o.rem[i]) || std::isnan(tr[i])) continue;
+      u.push_back(L(a[i]) + L(o.rem[i]));
+      r.push_back(L(o.rem[i]));
+    }
+    const double v = vr(u);
+    if (u.size() < 2 || !(v > 0)) return kutil::nan();
+    return std::max(0.0, 1 - vr(r) / v);
+  };
+  o.st = stg(tr);
+  o.ss = stg(se);
+  return o;
+}
+
+// y, per and mult: the trend and the seasonal part, bad 1 when a season
+// has no value with a trend.
+bool k_sdcls(const Node &a, Node &out, std::string &err) {
+  std::vector<double> y, tr, se;
+  double p = 0;
+  bool mult = false;
+  if (!getv(a, "y", y, err, true) || !getd(a, "per", p, err, 2, 2147483647.0) || !getb(a, "mult", mult, err)) {
+    return false;
+  }
+  const bool ok = sdcls(y, static_cast<long>(p), mult, tr, se);
+  out = list();
+  out.add("trend", vec(tr));
+  out.add("seasonal", vec(se));
+  out.add("bad", num(ok ? 0 : 1));
+  return true;
+}
+
+// y, the trend tr, the seasonal part se, per, start and mult: the season
+// of each value, the remainder, the adjusted series, the figure and the
+// two strengths.
+bool k_sdout(const Node &a, Node &out, std::string &err) {
+  std::vector<double> y, tr, se;
+  double p = 0, st = 0;
+  bool mult = false;
+  if (!getv(a, "y", y, err, true) || !getv(a, "tr", tr, err, true) || !getv(a, "se", se, err, true) ||
+      !getd(a, "per", p, err, 2, 2147483647.0) || !getd(a, "start", st, err, 1, 2147483647.0) ||
+      !getb(a, "mult", mult, err)) {
+    return false;
+  }
+  const Sdo o = sdout(y, tr, se, static_cast<long>(p), static_cast<long>(st), mult);
+  out = list();
+  out.add("sn", vec(o.sn));
+  out.add("rem", vec(o.rem));
+  out.add("adj", vec(o.adj));
+  out.add("fig", vec(o.fig));
+  out.add("strength", vec({o.st, o.ss}));
   return true;
 }
 

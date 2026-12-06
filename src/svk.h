@@ -137,6 +137,21 @@ double qrho(const std::vector<double> &r, double tau);
 double quant(std::vector<double> x, double p);
 double sdv(const double *x, int n, int step = 1);
 
+// sndcmp() (tsd.cpp): the classical decomposition as stats::decompose()
+// gives it, the centred moving average tr (NaN where it does not reach)
+// and the seasonal part se of y (NaN missing) with period p,
+// multiplicative when mult; false when a season has no value with a
+// trend. sdout(): the season of each value counted from start, the
+// remainder, the adjusted series, the figure (the mean of se by season)
+// and the strengths of trend and season (NaN when not defined).
+bool sdcls(const std::vector<double> &y, long p, bool mult, std::vector<double> &tr, std::vector<double> &se);
+struct Sdo {
+  std::vector<double> sn, rem, adj, fig;
+  double st = 0, ss = 0;
+};
+Sdo sdout(const std::vector<double> &y, const std::vector<double> &tr, const std::vector<double> &se, long p,
+          long start, bool mult);
+
 // The kernel table: R name, arguments in R's order (space separated:
 // "name" required, "name?" NULL by default, "name=v" with the default v,
 // a number, TRUE, FALSE, numbers separated by commas, or a string) and
@@ -204,7 +219,7 @@ bool emfit(const Mat &Y, int D, int mi, double tol, const double *xp, const doub
   X(erlcyc) X(erlinf) X(erlrel) X(erlisa)                                                                \
   X(rszi) X(rscm) X(rsnm) X(rsnl) X(rsmx) X(rsgp) X(rstf)                                                \
   X(rsgf) X(rseb)                                                                                        \
-  X(qdes) X(qdesv) X(rndtk) X(qntlp) X(qntbt) X(snnear)
+  X(qdes) X(qdesv) X(rndtk) X(qntlp) X(qntbt) X(sdcls) X(sdout) X(snnear)
 SVK_ALL(SVK_DECL)
 #undef SVK_DECL
 

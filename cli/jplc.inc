@@ -1167,39 +1167,13 @@ bool sndcmp(Ctx& c, Val& out) {
     if (sat<long>(nok) < 2 * per) {
       return ckstop(c, "`y` must hold at least two periods of values, %d", sat<int>(2 * per));
     }
-    // .sdcls()
-    std::vector<double> f;
-    if (per % 2 == 0) {
-      f.push_back(0.5 / static_cast<double>(per));
-      for (long k = 1; k < per; ++k) f.push_back(1.0 / static_cast<double>(per));
-      f.push_back(0.5 / static_cast<double>(per));
-    } else {
-      f.assign(sat<std::size_t>(per), 1.0 / static_cast<double>(per));
+    // .sdcls(): svk::sdcls() of the R package (src/tsd.cpp)
+    if (!svk::sdcls(y, per, mult, tr, se)) {
+      return ckstop(c, "a season has no value with a trend: too many are missing");
     }
-    const long o = sat<long>(f.size()) / 2, nn = sat<long>(n);
-    for (long i = o + 1; i <= nn - o; ++i) {
-      double z = 0;
-      for (long j = 1; j <= sat<long>(f.size()); ++j) {
-        z = z + f[sat<std::size_t>(j - 1)] * y[sat<std::size_t>(i + o - j)];
-      }
-      tr[sat<std::size_t>(i - 1)] = std::isnan(z) ? NA : z;
+    for (double& v : tr) {
+      if (std::isnan(v)) v = NA;
     }
-    std::vector<double> fig(sat<std::size_t>(per), 0.0), ct(sat<std::size_t>(per), 0.0);
-    for (std::size_t i = 0; i < n; ++i) {
-      const double d = mult ? y[i] / tr[i] : y[i] - tr[i];
-      if (std::isnan(d)) continue;
-      fig[i % sat<std::size_t>(per)] += d;
-      ct[i % sat<std::size_t>(per)] += 1;
-    }
-    double fm = 0;
-    for (std::size_t k = 0; k < fig.size(); ++k) {
-      if (ct[k] == 0) return ckstop(c, "a season has no value with a trend: too many are missing");
-      fig[k] /= ct[k];
-      fm += fig[k];
-    }
-    fm /= static_cast<double>(per);
-    for (double& v : fig) v = mult ? v / fm : v - fm;
-    for (std::size_t i = 0; i < n; ++i) se[i] = fig[i % sat<std::size_t>(per)];
   } else {
     if (sat<long>(n) <= 2 * per) {
       return ckstop(c, "`y` must hold more than two periods of values, %d", sat<int>(2 * per));
@@ -1218,41 +1192,15 @@ bool sndcmp(Ctx& c, Val& out) {
       }
     }
   }
-  // .sdout()
-  std::vector<double> tt(n), sn(n), rem(n), adj(n);
+  // .sdout(): svk::sdout() of the R package (src/tsd.cpp)
+  svk::Sdo so = svk::sdout(y, tr, se, per, start, mult);
+  std::vector<double> tt(n);
   for (std::size_t i = 0; i < n; ++i) {
     tt[i] = static_cast<double>(i + 1);
-    sn[i] = static_cast<double>((static_cast<long>(i) + start - 1) % per + 1);
-    rem[i] = mult ? y[i] / se[i] / tr[i] : y[i] - se[i] - tr[i];
-    adj[i] = mult ? y[i] / se[i] : y[i] - se[i];
-    if (std::isnan(rem[i])) rem[i] = NA;
-    if (std::isnan(adj[i])) adj[i] = NA;
+    if (std::isnan(so.rem[i])) so.rem[i] = NA;
+    if (std::isnan(so.adj[i])) so.adj[i] = NA;
   }
-  std::vector<double> fig(sat<std::size_t>(per));
-  for (long k = 1; k <= per; ++k) {
-    double s = 0, m = 0;
-    for (std::size_t i = 0; i < n; ++i) {
-      if (sn[i] == static_cast<double>(k)) {
-        s += se[i];
-        m += 1;
-      }
-    }
-    fig[sat<std::size_t>(k - 1)] = m > 0 ? s / m : NaN;
-  }
-  auto L = [&](double v) {
-    return mult ? std::log(v) : v;
-  };
-  auto stg = [&](const std::vector<double>& a) {
-    std::vector<double> u, r;
-    for (std::size_t i = 0; i < n; ++i) {
-      if (std::isnan(rem[i]) || std::isnan(tr[i])) continue;
-      u.push_back(L(a[i]) + L(rem[i]));
-      r.push_back(L(rem[i]));
-    }
-    const double v = var(u);
-    if (u.size() < 2 || !(v > 0)) return NA;
-    return std::max(0.0, 1 - var(r) / v);
-  };
+  const std::vector<double>&sn = so.sn, &rem = so.rem, &adj = so.adj, &fig = so.fig;
   Frame cp;
   cp.num("t", tt);
   cp.num("season", sn);
@@ -1266,7 +1214,7 @@ bool sndcmp(Ctx& c, Val& out) {
   Frame fg;
   fg.num("season", ss);
   fg.num("effect", fig);
-  const double sv2[2] = {stg(tr), stg(se)};
+  const double sv2[2] = {std::isnan(so.st) ? NA : so.st, std::isnan(so.ss) ? NA : so.ss};
   const char* snm[2] = {"trend", "seasonal"};
   out = vobj();
   put(out, "comp", cp.o);
