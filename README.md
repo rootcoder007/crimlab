@@ -256,6 +256,14 @@ scoop bucket add crimlab https://github.com/rootcoder007/scoop-crimlab          
 scoop install crimlab/crimlab
 ```
 
+To update the command later, run `crimlab update`: it upgrades a Homebrew
+copy with brew, names the package manager that owns any other packaged copy,
+and replaces a copy the install scripts made with the newest release, checked
+against its signed `SHA256SUMS`. When GitHub cannot be reached, the release
+files are also served at `https://crimlab.dev/rel` (a daily copy
+of the latest release); `CRIMLAB_BASE=https://crimlab.dev/rel`
+points the install scripts there.
+
 Java (Maven Central): `io.github.rootcoder007:crimlab`. Debian, Ubuntu and openSUSE: the [openSUSE Build Service repositories](https://build.opensuse.org/package/show/home:rootcoder007/crimlab) (commands on `crimlab.dev`).
 
 The R package needs a C++17 compiler and no R package beyond those that ship
