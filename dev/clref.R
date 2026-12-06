@@ -2743,6 +2743,10 @@ ok("vrfpol", poll = "no2", expcsv = "vp/inc.csv")
 ok("vrfpol", poll = "no2", expcsv = "vp/noexp.csv")
 ok("vrfpol", poll = "no2", expcsv = "vp")
 ok("vrfpol", poll = "no2", expcsv = "vp/grp.csv", demo = TRUE)
+# pngrd(), pnmrd() and wavrd() on the files their help-page examples write
+ok("pngrd", file = "vp/img.png")
+ok("pnmrd", file = "vp/img.pgm")
+ok("wavrd", file = "vp/tone.wav")
 setwd(owd)
 fcases <- cases[-seq_len(nf)]
 cases <- cases[seq_len(nf)]
