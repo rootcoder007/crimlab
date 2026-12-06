@@ -1033,6 +1033,8 @@ const Fn table[] = {
     {"ssrep", "y x w a g sh ng stop r0 W type ctr mean fay scale rs", k_ssrep},
     // tabrpt() (sk3.h)
     {"tbtr", "x p g pv?", k_tbtr},
+    // trfgr() (sk3.h)
+    {"trfg1", "t a h? q", k_trfg1},
     // snapln() (lnn.cpp)
     {"snnear", "px py ax ay bx by ln", k_snnear},
 };

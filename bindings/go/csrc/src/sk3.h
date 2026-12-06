@@ -2,7 +2,7 @@
 // Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // Kernels of the reports and small helpers (svk.h), included once from
-// svla.cpp: tabrpt() (R/tabrpt.R). Nothing here knows about R.
+// svla.cpp: tabrpt() (R/tabrpt.R) and trfgr() (R/trfgr.R). Nothing here knows about R.
 #ifndef CLAB_SK3_H
 #define CLAB_SK3_H
 
@@ -14,6 +14,31 @@
 #include "svk.h"
 
 namespace svk {
+
+namespace s3 {
+
+// sum() and mean() as R takes them: long double, mean() with its second
+// pass.
+inline double rsum(const std::vector<double> &x) {
+  long double s = 0;
+  for (double v : x) s += v;
+  return static_cast<double>(s);
+}
+
+inline double rmean(const std::vector<double> &x) {
+  const long double n = static_cast<long double>(x.size());
+  long double s = 0;
+  for (double v : x) s += v;
+  s /= n;
+  if (std::isfinite(static_cast<double>(s))) {
+    long double t = 0;
+    for (double v : x) t += v - s;
+    s += t / n;
+  }
+  return static_cast<double>(s);
+}
+
+}  // namespace s3
 
 // .tbtrnd(): the totals of x (and of pv when given) by period p within
 // each group g (from 1, in order of first appearance): the group k, the
@@ -60,6 +85,58 @@ bool k_tbtr(const Node &a, Node &out, std::string &err) {
   out.add("t", vec(ot));
   out.add("y", vec(oy));
   out.add("e", vec(oe));
+  return true;
+}
+
+// .trfgr1(): the log-linear growth of one station from its years t
+// (sorted) and volumes a (n >= 2): b, gr and cagr; with the quantile q
+// (NaN below three years) s, se, lo and hi; and the forecasts fit, flo
+// and fhi at the years h.
+bool k_trfg1(const Node &a, Node &out, std::string &err) {
+  std::vector<double> t, av, h, qv;
+  if (!getv(a, "t", t, err) || !getv(a, "a", av, err) || !getv(a, "h", h, err, false, true) ||
+      !getv(a, "q", qv, err, true)) {
+    return false;
+  }
+  const std::size_t n = t.size();
+  if (av.size() != n || n < 2 || qv.size() != 1) {
+    err = "`t` and `a` must have one value per year, two at least.";
+    return false;
+  }
+  const double q = qv[0], nan = std::nan("");
+  std::vector<double> z(n), e(n);
+  for (std::size_t i = 0; i < n; ++i) z[i] = std::log(av[i]);
+  const double tb = s3::rmean(t), zb = s3::rmean(z);
+  for (std::size_t i = 0; i < n; ++i) e[i] = (t[i] - tb) * (t[i] - tb);
+  const double stt = s3::rsum(e);
+  for (std::size_t i = 0; i < n; ++i) e[i] = (t[i] - tb) * (z[i] - zb);
+  const double b = s3::rsum(e) / stt, a0 = zb - b * tb;
+  double s = nan, se = nan, lo = nan, hi = nan;
+  if (n >= 3) {
+    for (std::size_t i = 0; i < n; ++i) e[i] = (z[i] - a0 - b * t[i]) * (z[i] - a0 - b * t[i]);
+    s = std::sqrt(s3::rsum(e) / static_cast<double>(n - 2));
+    se = s / std::sqrt(stt);
+    lo = std::exp(b - q * se) - 1;
+    hi = std::exp(b + q * se) - 1;
+  }
+  std::vector<double> fit(h.size()), flo(h.size()), fhi(h.size());
+  for (std::size_t j = 0; j < h.size(); ++j) {
+    const double f = a0 + b * h[j];
+    const double ej = q * s * std::sqrt(1 + 1 / static_cast<double>(n) + (h[j] - tb) * (h[j] - tb) / stt);
+    fit[j] = std::exp(f);
+    flo[j] = std::exp(f - ej);
+    fhi[j] = std::exp(f + ej);
+  }
+  out = list();
+  out.add("b", num(b));
+  out.add("gr", num(std::exp(b) - 1));
+  out.add("cagr", num(std::pow(av[n - 1] / av[0], 1 / (t[n - 1] - t[0])) - 1));
+  out.add("se", num(se));
+  out.add("lo", num(lo));
+  out.add("hi", num(hi));
+  out.add("fit", vec(fit));
+  out.add("flo", vec(flo));
+  out.add("fhi", vec(fhi));
   return true;
 }
 
