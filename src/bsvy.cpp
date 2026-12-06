@@ -371,4 +371,34 @@ SEXP C_clab_r_ebdraw(SEXP code, SEXP k, SEXP u) {
   return r;
 }
 
+// jdgdsp()'s counts, statistic and permutation p-value after the checks
+// of R/estb.R: the judge and stratum codes (from 1) and their numbers of
+// levels, the decisions d (0 or 1), nperm and seed: list(n, o, e, vs, q,
+// df, pperm) of estk::jdcmh().
+SEXP C_clab_r_jdcmh(SEXP jc, SEXP sc, SEXP d, SEXP nj, SEXP ns, SEXP nperm, SEXP seed) {
+  clab::who = "jdgdsp";
+  auto ints = [](SEXP v, int sh) {
+    std::vector<int> r(INTEGER(v), INTEGER(v) + XLENGTH(v));
+    for (int &e : r) e -= sh;
+    return r;
+  };
+  const estk::Jdm m = estk::jdcmh(ints(jc, 1), ints(sc, 1), ints(d, 0), static_cast<std::size_t>(Rf_asInteger(nj)),
+                                  static_cast<std::size_t>(Rf_asInteger(ns)), Rf_asInteger(nperm), Rf_asReal(seed));
+  static const char *const nm[] = {"n", "o", "e", "vs", "q", "df", "pperm"};
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, 7));
+  const std::vector<double> *v[] = {&m.nr, &m.o, &m.e, &m.vs};
+  for (int k = 0; k < 4; ++k) {
+    SEXP x = Rf_allocVector(REALSXP, static_cast<R_xlen_t>(v[k]->size()));
+    SET_VECTOR_ELT(out, k, x);
+    std::copy(v[k]->begin(), v[k]->end(), REAL(x));
+  }
+  SET_VECTOR_ELT(out, 4, Rf_ScalarReal(m.q));
+  // an integer rank, as sum() of the logical pivots kept; 0 as a double
+  SET_VECTOR_ELT(out, 5, m.df > 0 ? Rf_ScalarInteger(static_cast<int>(m.df)) : Rf_ScalarReal(0));
+  SET_VECTOR_ELT(out, 6, Rf_ScalarReal(m.pp));
+  SEXP r = clab::nlist(out, nm);
+  UNPROTECT(1);
+  return r;
+}
+
 }  // extern "C"

@@ -497,12 +497,6 @@ const char *const jdg0 =
     "(decision makers nested in strata, or a decision constant within each stratum), so q, df and p are not computed.";
 
 // jdgdsp(): the generalised Cochran-Mantel-Haenszel statistic u' V^- u.
-inline double esqf(const Esm &l, const std::vector<char> &keep, const std::vector<double> &u) {
-  const std::vector<double> z = esfwd(l, keep, u);
-  long double s = 0;
-  for (double e : z) s += e * e;
-  return static_cast<double>(s);
-}
 
 // .eshet(): Cochran's heterogeneity statistic of the gaps g of variances vv.
 inline Val eshet(const std::vector<double> &g, const std::vector<double> &vv) {
@@ -562,75 +556,11 @@ bool jdgdsp(Ctx &c, Val &out) {
   if (nperm > 0) CK(ax::xseed(c, seed));
   const double level = c.has("level") ? val1(c["level"]) : 0.95;
   if (!(level > 0 && level < 1)) return ckstop(c, "`level` must be one number in (0, 1)");
-  const std::size_t ns = s.lev.size();
-  Esm nn = esmat(nj, ns), dd = esmat(nj, ns);
-  for (std::size_t i = 0; i < n; ++i) {
-    nn.at(sat<std::size_t>(j.code[i]), sat<std::size_t>(s.code[i])) += 1;
-    if (d[i] == 1) dd.at(sat<std::size_t>(j.code[i]), sat<std::size_t>(s.code[i])) += 1;
-  }
-  std::vector<double> tn(ns, 0.0), td(ns, 0.0), ps(ns), nr(nj, 0.0), o(nj, 0.0), e(nj), vs(nj);
-  for (std::size_t t = 0; t < ns; ++t) {
-    for (std::size_t i = 0; i < nj; ++i) {
-      tn[t] += nn.at(i, t);
-      td[t] += dd.at(i, t);
-      nr[i] += nn.at(i, t);
-      o[i] += dd.at(i, t);
-    }
-    ps[t] = td[t] / tn[t];
-  }
-  for (std::size_t i = 0; i < nj; ++i) {
-    long double a = 0, b = 0;
-    for (std::size_t t = 0; t < ns; ++t) {
-      a += nn.at(i, t) * ps[t];
-      b += nn.at(i, t) * ps[t] * (1 - ps[t]);
-    }
-    e[i] = static_cast<double>(a);
-    vs[i] = static_cast<double>(b);
-  }
-  // the statistic
-  Esm v = esmat(nj, nj);
-  for (std::size_t t = 0; t < ns; ++t) {
-    if (tn[t] < 2 || td[t] == 0 || td[t] == tn[t]) continue;
-    const double cs = td[t] * (tn[t] - td[t]) / (tn[t] * tn[t] * (tn[t] - 1));
-    for (std::size_t kk = 0; kk < nj; ++kk) {
-      for (std::size_t i = 0; i < nj; ++i) {
-        const double xi = nn.at(i, t), xk = nn.at(kk, t);
-        v.at(i, kk) = v.at(i, kk) + cs * ((i == kk ? tn[t] * xi : 0.0) - xi * xk);
-      }
-    }
-  }
-  std::vector<char> keep;
-  const Esm l = eschol(v, 1e-10, keep);
-  double df = 0;
-  for (char k : keep) df += k;
-  std::vector<double> u(nj);
-  for (std::size_t i = 0; i < nj; ++i) u[i] = o[i] - e[i];
-  const double qs = df > 0 ? esqf(l, keep, u) : NA;
+  const Jdm m = jdcmh(j.code, s.code, d, nj, s.lev.size(), nperm, seed);
+  const std::vector<double> &nr = m.nr, &o = m.o, &e = m.e, &vs = m.vs;
+  const double qs = m.q, df = m.df, pp = m.pp;
   if (df == 0) c.warn.push_back(std::string(c.fn) + ": " + jdg0);
   const double p = df > 0 ? clab_pchisq(qs, df, 0) : NA;
-  double pp = NA;
-  if (nperm > 0 && df > 0) {
-    std::vector<double> each(sat<std::size_t>(nperm)), uu(n);
-    clab_unif(static_cast<double>(seed), nperm, each.data());
-    std::vector<std::size_t> o0(n), oo(n);
-    for (std::size_t i = 0; i < n; ++i) o0[i] = i;
-    std::stable_sort(o0.begin(), o0.end(), [&](std::size_t a, std::size_t b) { return s.code[a] < s.code[b]; });
-    double hit = 0;
-    std::vector<int> dp(n);
-    for (int r = 0; r < nperm; ++r) {
-      clab_unif(std::floor(each[sat<std::size_t>(r)] * 4503599627370496.0), sat<int>(n), uu.data());
-      for (std::size_t i = 0; i < n; ++i) oo[i] = i;
-      std::stable_sort(oo.begin(), oo.end(), [&](std::size_t a, std::size_t b) {
-        return s.code[a] < s.code[b] || (s.code[a] == s.code[b] && uu[a] < uu[b]);
-      });
-      for (std::size_t i = 0; i < n; ++i) dp[oo[i]] = d[o0[i]];
-      std::vector<double> up(nj, 0.0);
-      for (std::size_t i = 0; i < n; ++i) up[sat<std::size_t>(j.code[i])] += dp[i];
-      for (std::size_t i = 0; i < nj; ++i) up[i] = up[i] - e[i];
-      if (esqf(l, keep, up) >= qs - 1e-9 * (1 + qs)) hit += 1;
-    }
-    pp = (1 + hit) / (1 + nperm);
-  }
   // the judges and the spread
   const double z = clab_qnorm(1 - (1 - level) / 2);
   std::vector<double> rate(nj), lo(nj), hi(nj), ex(nj), eff(nj), vj(nj), se(nj), bb(nj, 1.0), shr(nj), sh(nj), e2(nj);

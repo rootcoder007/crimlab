@@ -1086,9 +1086,11 @@ jdgdsp <- function(
     seed <- .xpseed(seed, fn)
   }
   .eblev(level, fn)
-  m <- .ebjm(j, s, d)
-  st <- .ebcmh(m)
-  if (st[["df"]] == 0) {
+  # the counts, the statistic and its permutation p-value: src/estk.h
+  m <- .Call(C_clab_r_jdcmh, j[["code"]], s[["code"]], d,
+             length(j[["lev"]]), length(s[["lev"]]), nperm,
+             if (nperm > 0) seed else 0)
+  if (m[["df"]] == 0) {
     warning(
       "jdgdsp: the test has 0 degrees of freedom: no stratum holds two ",
       "decision makers who made both decisions (decision makers nested in ",
@@ -1096,13 +1098,17 @@ jdgdsp <- function(
       "are not computed.", call. = FALSE
     )
   }
-  pp <- if (nperm > 0) .ebperm(j, s, d, m, st, nperm, seed) else NA_real_
   jt <- .ebjtab(j[["lev"]], m, level)
   gp <- if (!is.null(g)) .ebgap(j, g, d)
   out <- list(
     judges = jt[["tab"]],
-    test = data.frame(q = st[["q"]], df = st[["df"]], p = st[["p"]],
-                      pperm = pp, nperm = nperm),
+    test = data.frame(q = m[["q"]], df = m[["df"]],
+                      p = if (m[["df"]] > 0) {
+                        stats::pchisq(m[["q"]], m[["df"]], lower.tail = FALSE)
+                      } else {
+                        NA_real_
+                      },
+                      pperm = m[["pperm"]], nperm = nperm),
     spread = jt[["spread"]],
     gap = gp[["tab"]],
     gaptest = gp[["test"]],
@@ -1451,40 +1457,6 @@ jdgdsp <- function(
   b[, seq_len(nseg + 3L), drop = FALSE]
 }
 
-#' The Cholesky factor L (lower) of a, passing over a pivot at or below
-#' tol times the largest diagonal element (its column left 0): L and
-#' keep, the columns used.
-#' @noRd
-.ebchol <- function(a, tol = 0) {
-  p <- ncol(a)
-  l <- matrix(0, p, p)
-  keep <- logical(p)
-  top <- max(diag(a))
-  for (j in seq_len(p)) {
-    k <- seq_len(j - 1L)
-    s <- a[j, j] - sum(l[j, k] * l[j, k])
-    if (is.na(s) || s <= tol * top) next
-    keep[[j]] <- TRUE
-    l[j, j] <- sqrt(s)
-    for (i in seq_len(p - j) + j) {
-      l[i, j] <- (a[i, j] - sum(l[i, k] * l[j, k])) / l[j, j]
-    }
-  }
-  list(l = l, keep = keep)
-}
-
-#' z with L z = b, rows not kept 0.
-#' @noRd
-.ebfwd <- function(ch, b) {
-  l <- ch[["l"]]
-  z <- numeric(length(b))
-  for (i in which(ch[["keep"]])) {
-    k <- seq_len(i - 1L)
-    z[[i]] <- (b[[i]] - sum(l[i, k] * z[k])) / l[i, i]
-  }
-  z
-}
-
 # Helpers of the disparity between judges.
 
 #' 0 or 1 (or TRUE or FALSE), n of them, none missing.
@@ -1496,74 +1468,6 @@ jdgdsp <- function(
     .ckstop(fn, "`d` must be 0 or 1 (or TRUE or FALSE), one per case")
   }
   as.integer(d)
-}
-
-#' The counts of the judges by stratum: cases nn and decisions dd (J x S),
-#' the observed O and expected E decisions and the noise sums vs.
-#' @noRd
-.ebjm <- function(j, s, d) {
-  nj <- length(j[["lev"]])
-  ns <- length(s[["lev"]])
-  ix <- j[["code"]] + (s[["code"]] - 1L) * nj
-  nn <- matrix(tabulate(ix, nj * ns), nj, ns)
-  dd <- matrix(tabulate(ix[d == 1L], nj * ns), nj, ns)
-  tn <- colSums(nn)
-  td <- colSums(dd)
-  ps <- td / tn
-  e <- vapply(seq_len(nj), function(i) sum(nn[i, ] * ps), 0)
-  vs <- vapply(seq_len(nj), function(i) sum(nn[i, ] * ps * (1 - ps)), 0)
-  list(nn = nn, tn = tn, td = td, n = rowSums(nn), o = rowSums(dd), e = e,
-       vs = vs)
-}
-
-#' The generalised Cochran-Mantel-Haenszel statistic of the judges'
-#' decisions within strata, its rank and the factor of V.
-#' @noRd
-.ebcmh <- function(m) {
-  nj <- nrow(m[["nn"]])
-  v <- matrix(0, nj, nj)
-  tn <- m[["tn"]]
-  td <- m[["td"]]
-  for (s in seq_along(tn)) {
-    if (tn[[s]] < 2 || td[[s]] == 0 || td[[s]] == tn[[s]]) next
-    cs <- td[[s]] * (tn[[s]] - td[[s]]) / (tn[[s]] * tn[[s]] * (tn[[s]] - 1))
-    x <- m[["nn"]][, s]
-    v <- v + cs * (tn[[s]] * diag(x, nj) - outer(x, x))
-  }
-  ch <- .ebchol(v, 1e-10)
-  df <- sum(ch[["keep"]])
-  q <- if (df > 0) .ebqf(m[["o"]] - m[["e"]], ch) else NA_real_
-  df <- if (df > 0) df else 0
-  p <- if (df > 0) stats::pchisq(q, df, lower.tail = FALSE) else NA_real_
-  list(q = q, df = df, p = p, ch = ch)
-}
-
-#' u' V^- u from the factor of V.
-#' @noRd
-.ebqf <- function(u, ch) {
-  z <- .ebfwd(ch, u)
-  sum(z * z)
-}
-
-#' The permutation p-value of the statistic, the decisions permuted
-#' within strata, each permutation from a seed of its own.
-#' @noRd
-.ebperm <- function(j, s, d, m, st, nperm, seed) {
-  if (st[["df"]] == 0) {
-    return(NA_real_)
-  }
-  each <- floor(cunif(nperm, seed) * 2^52)
-  o0 <- order(s[["code"]])
-  nj <- length(j[["lev"]])
-  hit <- 0
-  for (i in seq_len(nperm)) {
-    o <- order(s[["code"]], cunif(length(d), each[[i]]))
-    dp <- d
-    dp[o] <- d[o0]
-    q <- .ebqf(tabulate(j[["code"]][dp == 1L], nj) - m[["e"]], st[["ch"]])
-    if (q >= st[["q"]] - 1e-9 * (1 + st[["q"]])) hit <- hit + 1
-  }
-  (1 + hit) / (1 + nperm)
 }
 
 #' The table of the judges and the spread of their effects.

@@ -15,6 +15,7 @@
 #include <cstddef>
 #include <vector>
 
+#include "crimlab.h"
 #include "json.h"
 
 namespace estk {
@@ -622,6 +623,101 @@ inline void esci(const Esm &x, const Esf &f, double tq, std::vector<double> *o) 
     o[2].push_back(o[0][i] - tq * se);
     o[3].push_back(o[0][i] + tq * se);
   }
+}
+
+// u' V^- u from the factor l of V (.ebqf()).
+inline double esqf(const Esm &l, const std::vector<char> &keep, const std::vector<double> &u) {
+  const std::vector<double> z = esfwd(l, keep, u);
+  long double s = 0;
+  for (double e : z) s += e * e;
+  return static_cast<double>(s);
+}
+
+// .ebjm(), .ebcmh() and .ebperm() of jdgdsp(), from the judge and stratum
+// codes jc and sc (from 0) and the decisions d: per judge the cases nr,
+// the decisions o, the expected decisions e and the noise sums vs; the
+// generalised Cochran-Mantel-Haenszel statistic q (NA when its df is 0)
+// and the permutation p-value pp of nperm permutations of d within
+// strata (NA for none), each from a seed of its own drawn from seed, by
+// clab_unif() as cunif() draws.
+struct Jdm {
+  std::vector<double> nr, o, e, vs;
+  double q = NA, df = 0, pp = NA;
+};
+
+inline Jdm jdcmh(const std::vector<int> &jc, const std::vector<int> &sc, const std::vector<int> &d, std::size_t nj,
+                 std::size_t ns, int nperm, double seed) {
+  const std::size_t n = jc.size();
+  Esm nn = esmat(nj, ns), dd = esmat(nj, ns);
+  for (std::size_t i = 0; i < n; ++i) {
+    const std::size_t a = static_cast<std::size_t>(jc[i]), b = static_cast<std::size_t>(sc[i]);
+    nn.at(a, b) += 1;
+    if (d[i] == 1) dd.at(a, b) += 1;
+  }
+  Jdm m;
+  std::vector<double> tn(ns, 0.0), td(ns, 0.0), ps(ns);
+  m.nr.assign(nj, 0.0);
+  m.o.assign(nj, 0.0);
+  m.e.resize(nj);
+  m.vs.resize(nj);
+  for (std::size_t t = 0; t < ns; ++t) {
+    for (std::size_t i = 0; i < nj; ++i) {
+      tn[t] += nn.at(i, t);
+      td[t] += dd.at(i, t);
+      m.nr[i] += nn.at(i, t);
+      m.o[i] += dd.at(i, t);
+    }
+    ps[t] = td[t] / tn[t];
+  }
+  for (std::size_t i = 0; i < nj; ++i) {
+    long double a = 0, b = 0;
+    for (std::size_t t = 0; t < ns; ++t) {
+      a += nn.at(i, t) * ps[t];
+      b += nn.at(i, t) * ps[t] * (1 - ps[t]);
+    }
+    m.e[i] = static_cast<double>(a);
+    m.vs[i] = static_cast<double>(b);
+  }
+  Esm v = esmat(nj, nj);
+  for (std::size_t t = 0; t < ns; ++t) {
+    if (tn[t] < 2 || td[t] == 0 || td[t] == tn[t]) continue;
+    const double cs = td[t] * (tn[t] - td[t]) / (tn[t] * tn[t] * (tn[t] - 1));
+    for (std::size_t kk = 0; kk < nj; ++kk) {
+      for (std::size_t i = 0; i < nj; ++i) {
+        const double xi = nn.at(i, t), xk = nn.at(kk, t);
+        v.at(i, kk) = v.at(i, kk) + cs * ((i == kk ? tn[t] * xi : 0.0) - xi * xk);
+      }
+    }
+  }
+  std::vector<char> keep;
+  const Esm l = eschol(v, 1e-10, keep);
+  for (char k : keep) m.df += k;
+  if (m.df == 0) return m;
+  std::vector<double> u(nj);
+  for (std::size_t i = 0; i < nj; ++i) u[i] = m.o[i] - m.e[i];
+  m.q = esqf(l, keep, u);
+  if (nperm <= 0) return m;
+  std::vector<double> each(static_cast<std::size_t>(nperm)), uu(n);
+  clab_unif(seed, nperm, each.data());
+  std::vector<std::size_t> o0(n), oo(n);
+  for (std::size_t i = 0; i < n; ++i) o0[i] = i;
+  std::stable_sort(o0.begin(), o0.end(), [&](std::size_t a, std::size_t b) { return sc[a] < sc[b]; });
+  double hit = 0;
+  std::vector<int> dp(n);
+  for (int r = 0; r < nperm; ++r) {
+    clab_unif(std::floor(each[static_cast<std::size_t>(r)] * 4503599627370496.0), static_cast<int>(n), uu.data());
+    for (std::size_t i = 0; i < n; ++i) oo[i] = i;
+    std::stable_sort(oo.begin(), oo.end(), [&](std::size_t a, std::size_t b) {
+      return sc[a] < sc[b] || (sc[a] == sc[b] && uu[a] < uu[b]);
+    });
+    for (std::size_t i = 0; i < n; ++i) dp[oo[i]] = d[o0[i]];
+    std::vector<double> up(nj, 0.0);
+    for (std::size_t i = 0; i < n; ++i) up[static_cast<std::size_t>(jc[i])] += dp[i];
+    for (std::size_t i = 0; i < nj; ++i) up[i] = up[i] - m.e[i];
+    if (esqf(l, keep, up) >= m.q - 1e-9 * (1 + m.q)) hit += 1;
+  }
+  m.pp = (1 + hit) / (1 + nperm);
+  return m;
 }
 
 }  // namespace estk
