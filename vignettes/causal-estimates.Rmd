@@ -105,11 +105,6 @@ w <- cbatt(rnorm(200), d, x, est = "ebal", tgt = "att", reps = 0)$w
 smdbal(x, d, w = w)$tab
 ```
 
-```{r smdbal-plot}
-res <- smdbal(x, d)
-plot(res)
-```
-
 ## E-values: how strong an unmeasured confounder must be
 
 `evlx()`: The E-value of VanderWeele and Ding (2017): the smallest strength of association, on the risk-ratio scale, that an unmeasured confounder would need with both the treatment and the outcome to explain away an estimate; and that of the confidence limit nearer the null.
@@ -317,10 +312,6 @@ r
 plot(r)
 ```
 
-```{r cstcrv-plot}
-plot(r)
-```
-
 ## Rank-weighted average treatment effects: TOC, AUTOC and Qini
 
 `ratetc()`: Measures how well a prioritisation rule ranks the rows by their treatment effect (Yadlowsky et al. 2025): the targeting operator characteristic (TOC) curve gives the average effect among the top share of rows by priority less the average effect of all; its area (AUTOC) and its area weighted by the share (the Qini coefficient) are rank-weighted average treatment effects (RATE). Effects come from doubly robust (AIPW) scores, standard errors from half-sample bootstraps. A RATE above 0 says the rule ranks rows with larger effects first; a RATE of 0 that it does no better than chance.
@@ -333,10 +324,6 @@ d <- rbinom(n, 1, 0.5)
 y <- d * 2 * x + rnorm(n)
 r <- ratetc(pri = x, y, d, m1 = 1, m0 = 0, ps = 0.5, nboot = 50)
 r
-plot(r)
-```
-
-```{r ratetc-plot}
 plot(r)
 ```
 
@@ -354,10 +341,6 @@ fold <- rep(1:3, length.out = n)
 tau <- 2 * x + rnorm(n, sd = 0.3)  # stands for an out-of-fold fit
 r <- cateq(tau, fold, y, d, m1 = 1, m0 = 0, ps = 0.5, nrep = 500)
 r
-plot(r)
-```
-
-```{r cateq-plot}
 plot(r)
 ```
 
@@ -495,10 +478,6 @@ d$y2 <- 1 + 0.8 * d$r + 0.7 * d$t + rnorm(2000, 0, 0.3)
 rdloc(d, "y2", "r", trt = "t")$coef
 ```
 
-```{r rdloc-plot}
-plot(f)
-```
-
 ## The density test of McCrary at a cutoff
 
 `rddens()`: Tests whether the density of a running variable jumps at the cutoff, which manipulation of the running variable would cause, by the two-step estimator of McCrary (2008): a finely binned histogram, then local-linear smoothing of the bin heights on each side with the triangle kernel.
@@ -512,6 +491,15 @@ r
 plot(r)
 ```
 
-```{r rddens-plot}
-plot(r)
+# Mixed models
+
+## Linear mixed model with a random intercept
+
+`hlmfit()`: Fits `y ~ x + (1 | group)` by restricted maximum likelihood, or by maximum likelihood with `REML = FALSE`. One grouping factor and a random intercept; random slopes are not implemented.
+
+```{r hlmfit}
+set.seed(1)
+d <- data.frame(g = rep(1:10, each = 5), x = rnorm(50))
+d$y <- 1 + 2 * d$x + rep(rnorm(10), each = 5) + rnorm(50, sd = 0.5)
+hlmfit(y ~ x + (1 | g), d)
 ```

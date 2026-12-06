@@ -124,11 +124,6 @@ ref <- data.frame(id = rep(c("V", "S"), each = 2),
 gmixlr(peaks, freq, ref, hp = c("V", "S"), nc = 2, hd = "V")
 ```
 
-```{r gmixlr-plot}
-res <- gmixlr(peaks, freq, ref, hp = c("V", "S"), nc = 2, hd = "V")
-plot(res)
-```
-
 ## Kinship index
 
 `kinidx()`: The weight of two DNA profiles for a stated relationship against no relationship, locus by locus and overall. Loci are taken as independent; there is no allowance for mutation; coancestry enters through `theta`. See `proof("kinidx")`.
@@ -173,11 +168,6 @@ freq <- data.frame(locus = rep(c("D3", "vWA"), c(4, 4)),
 pedlr(trio, geno, freq, alt)
 # the child's vWA allele 19 cannot come from AF without a mutation
 pedlr(trio, geno, freq, alt, mut = "equal", rate = 0.002)
-```
-
-```{r pedlr-plot}
-res <- pedlr(trio, geno, freq, alt, mut = "equal", rate = 0.002)
-plot(res)
 ```
 
 ## Database search
@@ -261,11 +251,6 @@ a <- cumsum(rnorm(600, sd = 0.5)) + sin(seq_len(600) / 9)
 b <- a[31:600] + rnorm(570, sd = 0.1)
 cmpsc(a, b)
 cmpsc(a, cumsum(rnorm(570, sd = 0.5)))$score
-```
-
-```{r cmpsc-plot}
-res <- cmpsc(a, b)
-plot(res)
 ```
 
 ## Likelihood ratio of a reported match with a laboratory error rate
@@ -430,11 +415,6 @@ lrdec(lr = c(10, 1e4, 1e7), prior = 1e-3)
 lrdec(lr = 1e5, prior = 1e-3, rl = 100)$tab
 ```
 
-```{r lrdec-plot}
-res <- lrdec(lr = c(10, 1e4, 1e7), prior = 1e-3)
-plot(res)
-```
-
 ## Bullet signatures: cross-correlation, distance and the sequence average maximum
 
 `blfeat()`: Compares two bullet land signatures (striation heights along the land engraved area, already extracted and detrended) by their largest cross-correlation over relative shifts, the shift where it is reached and the root-mean-square height difference there; and summarises a land-by-land matrix of similarity scores between two bullets by its sequence averages and their maximum, SAM (VanderPlas, Carriquiry, Hofmann, Hamby and Tai 2020, sec. 16.5.1).
@@ -462,12 +442,6 @@ glsmch(k, c(30400, 2321, 240))
 v <- diag(0.04^2, 3)
 glsmch(k, c(30400, 2321, 240), log = TRUE,
        sim = list(v = v, delta = c(0, 0.1, 0.2), nsim = 500, seed = 1))
-```
-
-```{r glsmch-plot}
-res <- glsmch(k, c(30400, 2321, 240), log = TRUE,
-              sim = list(v = v, delta = c(0, 0.1, 0.2), nsim = 500, seed = 1))
-plot(res)
 ```
 
 ## GMM-UBM score for forensic voice comparison
@@ -543,11 +517,6 @@ wit <- array(c(0.8, 0.2, 0.3, 0.7), c(2, 2),
 bnet(list(cab = cab, witness = wit), ev = c(witness = "blue"))
 ```
 
-```{r bnet-plot}
-res <- bnet(list(cab = cab, witness = wit), ev = c(witness = "blue"))
-plot(res)
-```
-
 ## Bayes factor by approximate Bayesian computation
 
 `abcbf()`: Estimates the Bayes factor between two propositions whose likelihoods cannot be written down but can be simulated from, by rejection ABC model choice: draw a proposition from its prior, simulate a pseudo-observation under it, and count how often the pseudo-observations fall within a tolerance of the observed summary under each proposition (Neumann, Hendricks and Ausdemore 2020, sec. 13.4.3, eq. 13.13 and Algorithm 1).
@@ -604,10 +573,6 @@ plot(r)
 par(op)
 ```
 
-```{r cmcnt-plot}
-plot(r)
-```
-
 ## Detection error trade-off (DET) curve and equal error rate
 
 `detcrv()`: The miss and false-alarm rates of a comparison system at every threshold of its scores (or log likelihood ratios), the equal error rate of the ROC convex hull, and precision and recall at each threshold; plots of the DET curve, of the histograms of the scores by class (the four panels of Ramos et al. 2020, Figure 7.3, without ROC and calibration, which `lrperf()` and `eceplt()` cover) and of precision and recall against the threshold (VanderPlas et al. 2020, Figure 16.8).
@@ -621,10 +586,6 @@ plot(r)
 plot(r, type = "hist")
 plot(r, type = "pr")
 par(op)
-```
-
-```{r detcrv-plot}
-plot(r)
 ```
 
 ## Rotation- and scale-invariant registration (Fourier-Mellin)
@@ -645,10 +606,6 @@ b <- outer(0:63, 0:63, function(r, c) {
 })
 g <- fmreg(a, b)
 g
-plot(g)
-```
-
-```{r fmreg-plot}
 plot(g)
 ```
 
@@ -676,10 +633,6 @@ p
 plot(p)
 ```
 
-```{r phcorr-plot}
-plot(p)
-```
-
 ## Inverse-variance meta-analysis and weighted analysis of variance
 
 `pmeta()`: Pools study estimates (log pAUC of lineup procedures, log diagnostic ratios, log error rates) by inverse-variance weights, fixed or random effects (DerSimonian-Laird), with the heterogeneity statistics, and, with moderators, the sequential weighted analysis of variance of Liu et al. (2020, sec. 21.8, Table 21.5); a forest plot.
@@ -703,10 +656,6 @@ plot(r)
 par(op)
 ```
 
-```{r pmeta-plot}
-plot(r)
-```
-
 ## Power and sample size of a two-sample comparison of means
 
 `pwr2s()`: The power and the chance of a false acceptance (beta) of the test that two means are equal, against a true difference `delta`, for a z test (known standard deviation) or a two-sample t test (pooled standard deviation); or, given the power wanted, the smallest sample sizes that reach it. The test of the equality of the refractive indices of known and questioned glass of Kaye (2020, sec. 2.6.1) is the z case.
@@ -721,11 +670,6 @@ pwr2s(sdd, s, power = 0.8)[c("n1", "n2", "power")]
 op <- par(no.readonly = TRUE)
 plot(pwr2s(sdd, s, 10, 5, alpha = c(0.05, 0.01)))
 par(op)
-```
-
-```{r pwr2s-plot}
-res <- pwr2s(sdd, s, 10, 5, alpha = c(0.05, 0.01, 0.001))
-plot(res)
 ```
 
 ## Runs test of randomness: above and below, or up and down

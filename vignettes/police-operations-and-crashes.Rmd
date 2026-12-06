@@ -63,10 +63,6 @@ plot(r)
 par(op)
 ```
 
-```{r erlcmp-plot}
-plot(r)
-```
-
 ## Staffing for cyclic demand: SIPP and its variants, evaluated exactly
 
 `erlcyc()`: Staffs each planning period of a daily (or any) cycle by the stationary independent period-by-period rules of Green, Kolesar and Soares (2001), SIPP Avg, SIPP Max and SIPP Mix and their lagged forms, and by the simple peak hour (SPHA) and modified offered load (MOL) rules of Green, Kolesar and Whitt (2007), for an arrival rate that changes within the periods (a sinusoid, or steps on a grid finer than the periods), and computes what each staffing achieves on the time-varying queue: the probability of delay over the cycle, the paper's reliability measures and the staff-hours.
@@ -82,10 +78,6 @@ plot(e, rule = "savg")
 par(op)
 ```
 
-```{r erlcyc-plot}
-plot(e)
-```
-
 ## The infinite-server offered load of a periodic arrival rate
 
 `erlinf()`: The mean number m(t) of busy servers of the Mt/M/infinity queue in its periodic regime, exactly: for the sinusoid in closed form, with its lag and damping, and for a step rate cell by cell; beside the pointwise stationary load lam(t) / mu and the lagged one lam(t - 1 / mu) / mu (Green, Kolesar and Whitt 2007, figures 4 and 5).
@@ -94,10 +86,6 @@ plot(e)
 # the 2007 paper's figure 5: mean service 30 minutes, a half cycle a day
 i <- erlinf(lbar = 10 / 3 * 60, ra = 0.5, mu = 2, cyc = 48)
 c(lag = i$lag, damp = i$damp)
-plot(i)
-```
-
-```{r erlinf-plot}
 plot(i)
 ```
 
@@ -120,10 +108,6 @@ summary(r)$main
 s <- erlisa(lbar = 20, ra = 0.8, mu = 2, tgt = 0.2, pat = 0.5,
             nrec = 96, nint = 48)
 c(it = s$it, staffhours = s$shrs, worst = s$pmax)
-plot(s)
-```
-
-```{r erlisa-plot}
 plot(s)
 ```
 
@@ -165,10 +149,6 @@ plot(v)
 q <- qdes(lbar = 20, ra = 0.6, mu = 2, s = c(rep(17, 12), rep(10, 12)),
           nrep = 5, nrec = 96, rel = "pre")
 plot(q, tgt = 0.2)
-```
-
-```{r qdesp-plot}
-plot(q)
 ```
 
 ## Staff each period needs: period-by-period Erlang staffing
@@ -371,11 +351,6 @@ trfx(tev = 22000, n = 34, yrs = 3)
 crtrt(n = c(34, 12, 5, 20), expo = c(24.1, 10.9, 8.5, 21.3))
 ```
 
-```{r crtrt-plot}
-res <- crtrt(n = c(34, 12, 5, 20), expo = c(24.1, 10.9, 8.5, 21.3))
-plot(res)
-```
-
 ## Empirical Bayes safety: expected collisions and before-after effects
 
 `ebsafe()`: The expected number of collisions at each site, the observed count pulled toward what a safety performance function predicts for sites of its kind (the empirical Bayes estimate that corrects regression to the mean), with its variance, the final-year estimate and the excess over the prediction used to rank sites; and with a before and an after period, the index of effectiveness of a treatment (a camera, an enforcement campaign, a redesign) over the treated sites.
@@ -390,23 +365,12 @@ ebsafe(d$obs, d$pred, k = 0.3, site = d$site, year = d$year,
        after = d$year >= 2021)
 ```
 
-```{r ebsafe-plot}
-res <- ebsafe(d$obs, d$pred, k = 0.3, site = d$site, year = d$year,
-              after = d$year >= 2021)
-plot(res)
-```
-
 ## Traffic growth per station, and forecasts of its volume
 
 `trfgr()`: The yearly growth of traffic at each counting station (or section), by a log-linear trend with its interval and by the compound growth between the first and last years, and the volume the trend projects for later years with a prediction interval: exposure for enforcement plans and collision rates of years not yet counted.
 
 ```{r trfgr}
 trfgr(c(19800, 20200, 22100, 23000, 23900), 1988:1992, h = 1995)
-```
-
-```{r trfgr-plot}
-res <- trfgr(c(19800, 20200, 22100, 23000, 23900), 1988:1992, h = 1995)
-plot(res)
 ```
 
 ## Patrol interval: how often a patrol passes, and the officers it takes
@@ -478,12 +442,8 @@ erlcost(lam = 12, mu = 4, cs = 30, cw = 40)
 `erlmap()`: For each pair of relative amplitude and service rate on a grid, the day of sinusoidal arrivals is staffed period by period by the stationary (SIPP) rule, and the time-dependent probability of delay that staffing achieves is computed by `erltr()`: the share of periods that meet the target (the reliability maps of Green, Kolesar and Soares 2001, Sections 4-5).
 
 ```{r erlmap}
-m <- erlmap(lbar = 10, ra = c(0.1, 0.5, 0.9), mu = c(0.5, 2), tgt = 0.2)
+m <- erlmap(lbar = 10, ra = c(0.1, 0.9), mu = c(0.5, 2), tgt = 0.2, np = 8)
 m
-plot(m)
-```
-
-```{r erlmap-plot}
 plot(m)
 ```
 
@@ -498,10 +458,6 @@ e
 plot(e)
 ```
 
-```{r erltr-plot}
-plot(e)
-```
-
 ## Deterministic fluid queue: cumulative arrival and departure curves
 
 `fluidq()`: The queue of a road incident, a checkpoint or a signal treated as a fluid: arrivals at a piecewise-constant rate, served at a piecewise-constant capacity; the cumulative arrival and departure curves A(t), D(t), the total and mean delay, the longest queue and the time the queue clears, exactly.
@@ -513,10 +469,6 @@ f
 plot(f)
 # Example 8.6: red 5, green 10, arrivals 5, discharge 10
 fluidq(tb = c(0, 5, 15), lam = 5, mu = c(0, 10))
-```
-
-```{r fluidq-plot}
-plot(f)
 ```
 
 ## Closed Jackson network: a fixed population cycling through stages
@@ -579,10 +531,6 @@ qmlfit(na = 60, nc = 60, t = 400, tb = 300)
 q <- qsamp(at = c(0, 2, 3, 6, 7, 8, 12, 14, 19, 20, 24, 26),
            st = c(1, 3, 6, 2, 1, 1, 1, 2, 5, 1, 1, 3))
 q
-plot(q)
-```
-
-```{r qsamp-plot}
 plot(q)
 ```
 
@@ -671,11 +619,6 @@ slwin(x, 1.2, 2, win = 0.3, step = 0.1)
 slwin(x, 1.2, 2, win = 0.1, meth = "peak", spf = 12, k = 0.2, cv = 0.5)
 ```
 
-```{r slwin-plot}
-res <- slwin(x, 1.2, 2, win = 0.1, meth = "peak", spf = 12, k = 0.2, cv = 0.5)
-plot(res)
-```
-
 ## Probability that a crash type is over-represented, and its excess
 
 `pexcs()`: Network screening by proportions (Highway Safety Manual, sections 4.4.2.9 and 4.4.2.10): for each site, the probability that the long-term proportion of a target crash type (angle, rear-end, night, fatal and injury, ...) is above the proportion of its reference population, from a beta-binomial model whose beta prior is fitted to the sites by moments; and the excess proportion of the sites whose probability passes a limit. Useful to direct enforcement at sites where one kind of collision is unusually common.
@@ -684,11 +627,6 @@ plot(res)
 x <- c(21, 2, 5, 2, 1, 2, 0, 12, 3, 9)
 n <- c(35, 23, 34, 17, 17, 13, 11, 30, 20, 25)
 pexcs(x, n, lim = 0.6)
-```
-
-```{r pexcs-plot}
-res <- pexcs(x, n, lim = 0.6)
-plot(res)
 ```
 
 ## Shift of proportions of a target collision type after a treatment
@@ -712,11 +650,6 @@ cmp <- data.frame(xb = c(27, 5, 21, 26, 12), xa = c(4, 5, 2, 11, 4),
 cgba(trt, cmp, yrs = c(5, 2, 7, 3))
 ```
 
-```{r cgba-plot}
-res <- cgba(trt, cmp, yrs = c(5, 2, 7, 3))
-plot(res)
-```
-
 ## Cumulative residual (CURE) plot of a crash-frequency model
 
 `curepl()`: The cumulative residuals of a count model (a safety performance function, a regression of collisions or calls) in increasing order of a covariate or of the fitted values, with the limits a well-fitting model's cumulative residuals stay within: where the curve leaves the band or drifts steadily, the model's form in that variable is wrong.
@@ -726,10 +659,6 @@ set.seed(2)
 f <- runif(200, 500, 20000)
 y <- rpois(200, 0.002 * f^0.8)
 r <- curepl(y, 0.002 * f^0.8, x = f)
-plot(r)
-```
-
-```{r curepl-plot}
 plot(r)
 ```
 
@@ -743,11 +672,6 @@ safbc(ben = c(1.8e6, 1.2e6, 2.9e6), cost = c(1e5, 2e5, 2.25e5),
 safbc(ben = c(20000, 50000), cost = c(1e5, 3e5), i = 0.04, y = 20)
 ```
 
-```{r safbc-plot}
-res <- safbc(ben = c(20000, 50000), cost = c(1e5, 3e5), i = 0.04, y = 20)
-plot(res)
-```
-
 ## Time to collision and post-encroachment time (surrogate safety)
 
 `ttcpet()`: Surrogate measures of conflict severity from vehicle trajectories (video or radar): the time to collision of a following vehicle at each time step, its minimum, the time exposed (TET) and time integrated (TIT) below a threshold; and, from the times two road users occupy a conflict area, the post-encroachment time. Useful where collisions are too rare to evaluate a site or an enforcement measure by counts.
@@ -757,10 +681,4 @@ g <- c(30, 25, 20, 15, 12, 10, 11, 13)
 ttcpet(g, vf = c(20, 20, 20, 20, 19, 17, 15, 14), vl = rep(14, 8),
        dt = 0.5, thr = 3)
 ttcpet(tout = c(10.2, 33.0), tin = c(11.5, 33.8))
-```
-
-```{r ttcpet-plot}
-res <- ttcpet(g, vf = c(20, 20, 20, 20, 19, 17, 15, 14), vl = rep(14, 8),
-              dt = 0.5, thr = 3)
-plot(res)
 ```

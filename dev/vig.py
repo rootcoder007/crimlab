@@ -88,7 +88,7 @@ GROUPS = [
      ["Learning", "Presets", "Data larger than memory"]),
     ("causal-estimates", "Causal estimates and regression discontinuity",
      "Double machine learning, balance, sensitivity of an estimate to what was not measured, and regression discontinuity.",
-     ["Causal estimates", "Regression discontinuity"]),
+     ["Causal estimates", "Regression discontinuity", "Mixed models"]),
     ("experiments-and-policy", "Experiments and policy evaluation",
      "Randomisation, power, falsification tests, difference-in-differences, event studies and synthetic controls.",
      ["Experiments", "Policy evaluation"]),
@@ -219,10 +219,17 @@ def section(p):
     lab = re.sub(r"[^A-Za-z0-9]+", "-", p["file"][:-3]).strip("-")
     ex = "\n".join(l.rstrip() for l in p["ex"].split("\n"))
     s += ["```{r %s}" % lab, ex, "```", ""]
+    # Most help-page examples end in plot(), so the chunk below would draw the
+    # same figure a second time straight after the first: two identical images
+    # in the guide, and twice the bytes in the tarball. It is written only when
+    # the example has not already plotted that variable.
+    drawn = set(re.findall(r"(?m)^\s*plot\(\s*(\w+)\s*[,)]", ex))
     v = plot.get(p["file"])
     if v:
-        s += ["```{r %s-plot}" % lab, "plot(%s)" % v, "```", ""]
-    elif p["file"] in call and saved(call[p["file"]]):
+        if v not in drawn:
+            s += ["```{r %s-plot}" % lab, "plot(%s)" % v, "```", ""]
+    elif (p["file"] in call and saved(call[p["file"]])
+          and "res" not in drawn):
         s += ["```{r %s-plot}" % lab, saved(call[p["file"]]), "plot(res)",
               "```", ""]
     return "\n".join(s)

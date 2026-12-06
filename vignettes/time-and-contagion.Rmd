@@ -53,10 +53,6 @@ r
 plot(r)
 ```
 
-```{r hwkres-plot}
-plot(r)
-```
-
 ## Hawkes process: simulation
 
 `hwksim()`: Simulates a Hawkes process on [0, hor] by its branching construction (Hawkes and Oakes 1974): background events from the baseline (by thinning for the `"cycle"` baseline), and from each event a Poisson number, mean `eta`, of offspring at lags drawn from the kernel, and so on over the generations. With `win` the process is in space and time: background events fall uniformly in the rectangle, the baseline is then per unit area, and each offspring lands at a normal offset (standard deviation `sigma`) from its parent; offspring outside the window or past `hor` are not recorded and have no offspring of their own.
@@ -78,11 +74,6 @@ trndrr(y, 2017:2023)
 trndrr(c(20, 25, 30, 33), expo = c(1000, 1500, 2500, 2600))$rr
 # equal totals by quarter?
 trndrr(c(5, 9, 7, 4, 6, 10, 8, 5), seas = rep(1:4, 2))$seas
-```
-
-```{r trndrr-plot}
-res <- trndrr(y, 2017:2023)
-plot(res)
 ```
 
 ## Change point: a step in a series and Pettitt's test
@@ -116,11 +107,6 @@ xcser(a, b)
 xcser(a, b, dif = TRUE)$cor
 ```
 
-```{r xcser-plot}
-res <- xcser(a, b)
-plot(res)
-```
-
 ## Kaplan-Meier survival and recurrence
 
 `kmrec()`: Estimates the share still without an event at each time since the start (release, placement, a case opening, the last incident at a place) by Kaplan-Meier, by group, with Greenwood's standard error and the log-scale interval of `survival::survfit()` (its default), each group's median (where the curve sits at exactly 1/2, halfway to its next fall, as `survfit()` does), and the log-rank test between groups (`survival::survdiff()`). Each product step is a factor in [0, 1], so the curve starts at most 1 and never rises (`proof("kmrec")`).
@@ -133,12 +119,6 @@ kmrec(c(2, 9, 30, 5, 70, 11, 12, 13),
       unit = rep(c("p", "q", "r"), c(3, 2, 3)), end = 100)$med
 # durations tabulated with their counts
 kmrec(c(3, 8, 12), event = c(1, 0, 1), w = c(4, 2, 5))$km
-```
-
-```{r kmrec-plot}
-res <- kmrec(c(3, 8, 8, 12, 20, 24), event = c(1, 1, 0, 1, 0, 1),
-             grp = c("a", "a", "a", "b", "b", "b"))
-plot(res)
 ```
 
 ## Split-population (cure) model of recidivism
@@ -168,11 +148,6 @@ plot(r)
 pref <- rbind(c(1, 2, 3), c(2, 1, 3), c(3, 2, 1), c(3, 1, 2))
 tt <- matrix(c(2, 5, 8, 6, 3, 7, 9, 6, 2, 7, 8, 3), 3)
 hypq(c(0.4, 0.7, 0.3, 0.6), pref, mu = 1.5, tt = tt)
-```
-
-```{r hypq-plot}
-res <- hypq(c(0.4, 0.7, 0.3, 0.6), pref, mu = 1.5, tt = tt)
-plot(res)
 ```
 
 ## Square-root law of response distance
@@ -340,10 +315,6 @@ par(op)
 try(cmprk(c(1, 2), c("open", "open"), cens = "open"))
 ```
 
-```{r cmprk-plot}
-plot(r)
-```
-
 ## Interrupted time series: segmented regression
 
 `itsreg()`: Estimates how the level and the slope of a series changed at one or more known dates (a policy, a reform, the start of the pandemic), with the counterfactual the earlier trend implies, by segmented regression (Wagner et al. 2002; Bernal, Cummins and Gasparrini 2017): least squares with Newey-West standard errors, Prais-Winsten regression for first-order autocorrelation, or a log-linear Poisson model with an exposure for counts. A control series turns it into a comparative interrupted time series. It does not choose the date (see `stpcp()`), and it does not model autocorrelation beyond these two corrections (see `sarfc()`).
@@ -362,10 +333,6 @@ plot(r)
 par(op)
 ```
 
-```{r itsreg-plot}
-plot(r)
-```
-
 ## Seasonal decomposition: classical and STL
 
 `sndcmp()`: Splits a monthly, quarterly, weekly or daily series into a trend, a seasonal part and a remainder, and returns the seasonal figure, the seasonally adjusted series and the strength of the trend and of the seasonality. `mthd = "classical"` is the decomposition by moving averages, as `stats::decompose()`; `mthd = "stl"` is the seasonal-trend decomposition by loess of Cleveland, Cleveland, McRae and Terpenning (1990), as `stats::stl()`, with its robust version for series with outliers.
@@ -381,10 +348,6 @@ head(s$comp)
 op <- par(no.readonly = TRUE)
 plot(s)
 par(op)
-```
-
-```{r sndcmp-plot}
-plot(s)
 ```
 
 ## Intermittent-demand forecasts: Croston, SBA and TSB
@@ -409,10 +372,6 @@ e
 plot(e)
 ```
 
-```{r ediv-plot}
-plot(e)
-```
-
 ## Exponential smoothing state-space models with automatic selection
 
 `etsfit()`: Fits the innovations state-space forms of exponential smoothing, ETS(error, trend, season) with additive or multiplicative errors, no, additive or damped trend and no, additive or multiplicative season, by maximum likelihood, and picks the model with the least information criterion, as in the automatic procedure of Hyndman and Khandakar (2008); forecasts with simulated prediction intervals.
@@ -425,10 +384,6 @@ e
 plot(e)
 ```
 
-```{r etsfit-plot}
-plot(e)
-```
-
 ## Multiple changes in mean by PELT
 
 `cpelt()`: The exact penalised least-squares segmentation of a series into stretches of constant mean (crime counts before and after a policy, a patrol change, a recording change), found by the pruned exact linear time (PELT) search of Killick, Fearnhead and Eckley (2012).
@@ -438,10 +393,6 @@ set.seed(1)
 y <- c(rnorm(40, 10), rnorm(30, 14), rnorm(30, 11))
 p <- cpelt(y)
 p
-plot(p)
-```
-
-```{r cpelt-plot}
 plot(p)
 ```
 
@@ -458,10 +409,6 @@ y <- 20 + u + stats::arima.sim(list(ar = 0.5), n)
 m <- tfarim(y, st, tf = c(1, 0, 0), order = c(1, 0, 0),
             xnew = matrix(1, 6, 1))
 m
-plot(m)
-```
-
-```{r tfarim-plot}
 plot(m)
 ```
 

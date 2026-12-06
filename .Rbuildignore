@@ -2,6 +2,7 @@
 ^\.Rproj\.user$
 ^dev$
 ^\.github$
+^\.githooks$
 ^\.lintr$
 ^air\.toml$
 ^inst/lean/\.lake$
@@ -33,3 +34,4 @@
 ^LICENSES$
 ^REUSE\.toml$
 ^dev/WORK-UNITS\.md$
+^codecov\.yml$

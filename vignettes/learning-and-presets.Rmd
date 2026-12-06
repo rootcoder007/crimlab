@@ -197,7 +197,7 @@ predict(f, cbind(a = c(0, 2), b = c(0, 0)))
 
 ## Perceptron of one hidden layer
 
-`mlpfit()`: Fits a feed-forward neural network with one hidden layer of logistic units (Ripley 1996), for a numeric outcome (linear output, squared error) or two classes (logistic output, entropy), with weight decay and case weights, by the BFGS method of R's `optim()`. Berk (2019, sec. 5.7) finds no advantage of such networks over forests for risk forecasts; they are here for comparison. `predict()` forecasts new rows.
+`mlpfit()`: Fits a feed-forward neural network with one hidden layer of logistic units (Ripley 1996), for a numeric outcome (linear output, squared error) or two classes (logistic output, entropy), with weight decay and case weights, by the BFGS method of R's `optim()`, optionally finished by Newton steps. Berk (2019, sec. 5.7) finds no advantage of such networks over forests for risk forecasts; they are here for comparison. `predict()` forecasts new rows.
 
 ```{r mlpfit}
 set.seed(1)
@@ -268,10 +268,6 @@ coef(f, "1se")
 plot(f)
 ```
 
-```{r adlas-plot}
-plot(f)
-```
-
 ## Conformal prediction intervals and sets for risk forecasts
 
 `cnfprd()`: Turns the forecasts of any learner into intervals (a numeric outcome) or sets of classes (a categorical outcome) that hold the true value with probability at least `level` in finite samples, whatever the learner and the distribution of the data, so long as the calibration rows and the new rows are exchangeable. Three forms: split conformal (forecasts of held-out calibration rows), CV+ (out-of-fold forecasts and the forecasts of each fold's model at the new rows) and Mondrian conformal (the same within groups, so that coverage holds in each group, for example each district, and not only on average).
@@ -322,10 +318,6 @@ f
 plot(f)
 ```
 
-```{r gamfit-plot}
-plot(f)
-```
-
 ## Genetic algorithm: a general maximiser and predictor selection
 
 `gaopt()`, `gasel()`: A generational genetic algorithm (Holland 1975; Goldberg 1989), which Berk (2016, ch. 8, pp. 311-323) describes as a search over a large discrete space. `gasel()` uses it for its criminal-justice use there: choosing the predictors of a forecasting model by cross-validated loss, the whole search in the compiled code. `gaopt()` maximises any function `f` of a binary or real-coded chromosome, `f` evaluated in R between the compiled steps.
@@ -364,10 +356,6 @@ age <- sort(runif(80, 15, 60))
 y <- 10 * exp(-(age - 22)^2 / 60) + rnorm(80)
 s <- knnsm(age, y, k = 9, newx = c(20, 40))
 s$pred
-plot(s)
-```
-
-```{r knnsm-plot}
 plot(s)
 ```
 
@@ -511,10 +499,6 @@ g <- rspfit(age, y, deg = 3, k = 3)
 plot(g)
 ```
 
-```{r rspfit-plot}
-plot(g)
-```
-
 ## Inference after model selection by sample splitting
 
 `ssinf()`: Chooses predictors by forward stepwise least squares on one random part of the data and tests and estimates the chosen model on the other part (Berk 2016, ch. 2). Intervals and tests computed on the same data that chose the model are not valid: they ignore the search, and are too narrow and too often significant. On held-out rows they keep their stated level for the coefficients of the chosen model, because those rows took no part in choosing it. The naive intervals (the chosen model refitted on all rows) are returned beside them for comparison.
@@ -564,10 +548,6 @@ x <- cbind(age = runif(150, 15, 60), prior = runif(150, 0, 10))
 y <- exp(-(x[, 1] - 20)^2 / 200) * x[, 2] / 3 + rnorm(150, sd = 0.3)
 s <- tpsreg(x, y)
 s
-plot(s)
-```
-
-```{r tpsreg-plot}
 plot(s)
 ```
 
@@ -626,11 +606,6 @@ mine <- data.frame(preset = "my-cnt", generic = "cntreg",
 e <- data.frame(count = c(4, 30, 6, 41), sex = c("f", "m", "f", "m"),
                 year = c(1, 1, 2, 2))
 cntreg(clprep(e, mine))
-```
-
-```{r clprep-plot}
-res <- cntreg(clprep(e, mine))
-plot(res)
 ```
 
 ## Check a table against a preset before use

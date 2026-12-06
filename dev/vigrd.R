@@ -85,6 +85,13 @@ for (f in fs) {
       l <- l[!grepl("^## (No test|End\\(No test\\)|Don't show|End\\(Don't show\\))", l)]
       while (length(l) && !nzchar(trimws(l[1L]))) l <- l[-1L]
       while (length(l) && !nzchar(trimws(l[length(l)]))) l <- l[-length(l)]
+      # @examplesIf is written by Rd2ex as a gate around the whole example.
+      # The guide shows the example, not the gate that decides whether
+      # examples run at all, so the wrapper is removed here.
+      if (length(l) >= 2L && grepl("^if [(]isTRUE[(]getOption", l[1L])) {
+        l <- l[-1L]
+        if (grepl("^[}][)] # examplesIf", l[length(l)])) l <- l[-length(l)]
+      }
       ex <- paste(l, collapse = "\n")
       unlink(tf)
     }

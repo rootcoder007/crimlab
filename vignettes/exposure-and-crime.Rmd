@@ -53,10 +53,6 @@ summary(ppmlfe(d, "crimes", c("pm", "temp"), fe = c("area", "day"),
                expo = "pop", se = "nw", time = "day", lag = 3))
 ```
 
-```{r ppmlfe-plot}
-plot(f)
-```
-
 ## Two-stage least squares with absorbed fixed effects
 
 `ivfe()`: Estimates the effect of an exposure that is measured with error or shares unmeasured causes with the outcome, by instrumental variables: each endogenous column is first regressed on the excluded instruments and the controls (the first stage), and the outcome on the fitted values and the controls (the second stage), with one or two sets of fixed effects absorbed throughout. This is the linear estimator of Herrnstadt, Heyes, Muehlegger and Saberian (2019): the log of daily assaults near each monitor on ozone, instrumented by a westerly wind, with monitor and time fixed effects and errors clustered by monitor and by date. Without `endo` and `inst` it is least squares with the fixed effects.
@@ -127,10 +123,6 @@ ivfe(b[abs(b$dist) <= 800, ], "n", x = c("inside", "dist", "dside"),
      fe = "one", se = "hc1")$coef[1, ]
 ```
 
-```{r ivfe-plot}
-plot(f)
-```
-
 ## Instrumental variables for a count outcome with fixed effects
 
 `ppmlcf()`: Instruments an exposure in the count model of `ppmlfe()`, in one of two ways (`how`). The first stages regress each endogenous column on the excluded instruments and the controls with the fixed effects (as in `ivfe()`).
@@ -152,10 +144,6 @@ plot(f)
 # the paper's plug-in, with its naive errors
 summary(ppmlcf(d, "crimes", endo = "pm", inst = colnames(w),
                fe = c("area", "day"), how = "plug", se = "naive"))
-```
-
-```{r ppmlcf-plot}
-plot(f)
 ```
 
 ## Exponential-mean GMM for a count with an endogenous exposure
@@ -180,10 +168,6 @@ plot(f)
 # the additive residual, one step
 summary(expgmm(d, "crimes", endo = "pm", inst = c("z1", "z2"),
                fe = "day", clus = "area", err = "add", step = "one"))
-```
-
-```{r expgmm-plot}
-plot(f)
 ```
 
 ## The parts of a fitted regression
@@ -289,10 +273,6 @@ p
 plot(p)
 ```
 
-```{r plcday-plot}
-plot(p)
-```
-
 ## The upwind and downwind design around a road or a point source
 
 `updwn()`: Compares counts on the downwind side of a pollution source with counts on its upwind side on the same day, the design of Herrnstadt, Heyes, Muehlegger and Saberian (2021) for the interstates of Chicago (first as Herrnstadt and Muehlegger 2015). The upwind side shares the day's weather and everything else about the day near that road, so it is the control for the downwind side; the side fixed effects take out what differs between the two sides on every day.
@@ -317,10 +297,6 @@ plot(u)
 # the Poisson model and two distance rings
 summary(updwn(d, "crimes", "ax", "ay", "day", "wind", road, band = 1600,
               norm = "pois", dist = c(0, 500, 1600)))
-```
-
-```{r updwn-plot}
-plot(u)
 ```
 
 ## Join an exposure table to counts by place and day
@@ -375,10 +351,6 @@ f
 plot(f)
 ```
 
-```{r exprun-plot}
-plot(f)
-```
-
 ## Effects by a moderator, with the joint test of equality
 
 `hetfx()`: Estimates the effect of an exposure separately for each level of a moderator (household wealth, income quantile, rural or urban, offence context) and tests whether the effects are equal.
@@ -392,10 +364,6 @@ d$pm <- rnorm(nrow(d), 20, 5)
 d$crimes <- rpois(nrow(d), exp(0.5 + 0.04 * d$pm * (d$poor == "poor")))
 h <- hetfx(d, "pm", "poor", y = "crimes", x = "pm", fe = c("area", "day"))
 h
-plot(h)
-```
-
-```{r hetfx-plot}
 plot(h)
 ```
 
@@ -433,10 +401,6 @@ b <- h$coef[h$coef$term == "no2", ]
 plot(h, terms = "no2")
 ```
 
-```{r ccross-plot}
-plot(h)
-```
-
 ## Two exposures together: their interaction and the surface of effects
 
 `jntx()`: Estimates how two exposures (heat and ozone, smoke and heat) act together on a count, as a surface of rate ratios over both, the effect of one at chosen levels of the other, and a test of the interaction.
@@ -455,10 +419,6 @@ j
 plot(j)
 ```
 
-```{r jntx-plot}
-plot(j)
-```
-
 ## Exposure in bins: dose-response and tests of non-linearity
 
 `dosebin()`: Replaces a continuous exposure by indicators of its bins, the reference bin left out, fits the model, and tests whether the bins matter and whether their effects follow a straight line.
@@ -470,10 +430,6 @@ d$aqi <- rgamma(nrow(d), 4, 0.1)
 d$crimes <- rpois(nrow(d), exp(1 + 0.3 * (d$aqi > 50)))
 b <- dosebin(d, "crimes", "aqi", fe = c("area", "day"))
 b
-plot(b)
-```
-
-```{r dosebin-plot}
 plot(b)
 ```
 
@@ -490,10 +446,6 @@ d$theft <- rpois(nrow(d), 2)
 r <- typefx(d, c("assault", "theft"), "pm", x = "pm",
             fe = c("area", "day"))
 r
-plot(r)
-```
-
-```{r typefx-plot}
 plot(r)
 ```
 

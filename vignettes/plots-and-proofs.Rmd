@@ -31,6 +31,16 @@ one. `?name` gives the arguments and the value in full.
 
 # Plots
 
+## A map as one self-contained HTML file
+
+`svgmap()`: Renders the specification from `lfspec()` as inline SVG with inline script. The file opens offline, fits the points to the window, pans by dragging, zooms on the wheel or with the buttons, and shows each point's coordinates on hover.
+
+```{r svgmap}
+s <- lfspec(spobj(data.frame(lon = c(-0.13, -0.12),
+  lat = c(51.50, 51.51))))
+substr(svgmap(s), 1, 15)
+```
+
 ## Plot methods for the package's results
 
 `?plot.indgap`: Every result of the package that holds something to draw has a `plot()` method, on base graphics only. No argument beyond the object is needed; every method takes the same customisation: `main`, `col` or `pal`, and `...` passed to the base-graphics call, with the session look set by `plotopt()`. Each method returns, invisibly, the data it drew (a data frame, or a list of them), so the same picture can be drawn with any other tool. Series that differ in colour also differ in line type or point shape, and shaded cells carry their numbers, so no plot depends on colour alone.
@@ -159,10 +169,6 @@ plot(cmdsf(D), "scree")
 plot(nmdsf(D, maxit = 50), "shepard", D = D)
 ```
 
-```{r plotmds-plot}
-plot(f)
-```
-
 ## Plots of cyclic staffing: the figures of Green, Kolesar and Soares
 
 `?erlcycp`: `plot()` methods for `erlcyc()`, `erlinf()` and `erlisa()`, drawn with the package's plotting layer as the figures of Green, Kolesar and Soares (2001) and Green, Kolesar and Whitt (2007) show them; `plotsvg()` draws the same in the other languages.
@@ -173,10 +179,6 @@ op <- par(no.readonly = TRUE)
 plot(e, type = "rate")
 plot(e)
 par(op)
-```
-
-```{r erlcycp-plot}
-plot(e)
 ```
 
 ## Plots of the police operations and traffic results

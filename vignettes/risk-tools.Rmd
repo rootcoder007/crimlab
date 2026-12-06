@@ -187,11 +187,6 @@ f <- function(m) plogis(-1 + 0.5 * m[, "prior"] - 0.03 * m[, "age"])
 xpshap(x, f, newx = x[1:2, ], nsamp = 100)
 ```
 
-```{r xpshap-plot}
-res <- xpshap(x, f, newx = x[1:2, ], nsamp = 100)
-plot(res)
-```
-
 ## Accumulated local effects of one input
 
 `xpale()`: The effect of one input on a prediction, measured only where the data are (Apley and Zhu 2020): the range of the column is cut at its quantiles into intervals, each row's prediction is taken at the upper and at the lower edge of its own interval with its other inputs as they are, the differences are averaged within each interval and accumulated from the lowest edge. Unlike partial dependence (`xppdp()`) no row is moved far from where it lies, so an input correlated with others (prior arrests and age, say) is not credited with their effects.
@@ -205,11 +200,6 @@ f <- function(m) plogis(-1 + 0.5 * m[, "prior"] - 0.03 * m[, "age"])
 xpale(x, f, "age", nbin = 5)
 ```
 
-```{r xpale-plot}
-res <- xpale(x, f, "age", nbin = 5)
-plot(res)
-```
-
 ## Ceteris paribus profiles of single rows
 
 `xpcp()`: The prediction for one person as one input moves over a grid while the person's other inputs stay as they are: what the risk tool would have said had only that input been different. One profile per row of `newx`; over all the rows of `x` the profiles are the individual conditional expectation curves of Goldstein et al. (2015), and their mean is the partial dependence of `xppdp()`. A steep profile on a protected or proxy input is a decision that turns on that input alone.
@@ -221,11 +211,6 @@ f <- function(m) plogis(-1 + 0.5 * m[, "prior"] - 0.03 * m[, "age"])
 xpcp(x, f, "prior", newx = x[1:2, ], grid = c(0, 2, 4, 6))
 ```
 
-```{r xpcp-plot}
-res <- xpcp(x, f, "prior", newx = x[1:2, ], grid = c(0, 2, 4, 6))
-plot(res)
-```
-
 ## Partial dependence of a prediction function on one input
 
 `xppdp()`: The average prediction when one input is set to a value for every row and the others keep their values (Friedman 2001, sec. 8.2): at each value `g` of a grid, the mean of the predictions with column `v` set to `g` in every row.
@@ -235,11 +220,6 @@ set.seed(2)
 x <- cbind(prior = rpois(100, 2), age = runif(100, 18, 60))
 f <- function(m) plogis(-1 + 0.5 * m[, "prior"] - 0.03 * m[, "age"])
 xppdp(x, f, "age", grid = 5)
-```
-
-```{r xppdp-plot}
-res <- xppdp(x, f, "age", grid = 5)
-plot(res)
 ```
 
 ## Permutation importance of a prediction function
@@ -254,11 +234,6 @@ y <- 0.3 * x[, "prior"] - 0.02 * x[, "age"] + rnorm(200, sd = 0.5)
 f <- function(m) 0.3 * m[, "prior"] - 0.02 * m[, "age"]
 xpimp(x, f, y, nrep = 5)
 xpimp(x, "glm", y, nrep = 5, lctl = list(nfold = 2))
-```
-
-```{r xpimp-plot}
-res <- xpimp(x, "glm", y, nrep = 5, lctl = list(nfold = 2))
-plot(res)
 ```
 
 ## Validation of a risk score: discrimination, Brier score, calibration
@@ -559,9 +534,4 @@ set.seed(3)
 x <- rexp(500, 0.5)
 gpdmle(x, u = 3, rp = c(100, 1000))
 gpdmle(apply(matrix(rnorm(3000), 100), 1, max), type = "gev", rp = 100)
-```
-
-```{r gpdmle-plot}
-res <- gpdmle(apply(matrix(rnorm(3000), 100), 1, max), type = "gev", rp = 100)
-plot(res)
 ```

@@ -233,6 +233,21 @@ clncolnms(c("2021 count", "Rate per 1000"), sep = ".")
 try(clncolnms("a b", case = "kebab"))
 ```
 
+## Put an incident table into crimlab's internal form
+
+`crimesch()`: Takes a table of recorded offences carrying the eleven columns that open crime data tables use and returns it in the form every model in the package reads: one row per offence, the date a `Date`, the three count columns integers, the four descriptors text, the coordinates numbers, and a WKT `POINT` from `ptwkt()`.
+
+```{r crimesch}
+d <- data.frame(
+  uid = "a1", year = 2020L, month = 1L, day = 5L,
+  date_single = as.Date("2020-01-05"),
+  offence_against = "person", offence_group = "violent",
+  offence_code = "11", location_type = "street",
+  longitude = -73.95, latitude = 40.8
+)
+crimesch(d)
+```
+
 ## Multivariate outliers by Mahalanobis distance
 
 `mahaoutl()`: Finds the rows of a numeric table whose combination of values is unusual, even when no single value is, and gives each row a distance, a p-value and an outlier flag. Use it before modelling to find records that are probably data-entry or linkage errors.

@@ -83,12 +83,6 @@ crsev(d$n, d$off, c(theft = 1, robbery = 50), unit = d$city,
       pop = d$pop, base = 1)
 ```
 
-```{r crsev-plot}
-res <- crsev(d$n, d$off, c(theft = 1, robbery = 50), unit = d$city,
-             pop = d$pop, base = 1)
-plot(res)
-```
-
 ## Composite index of standardised counts
 
 `zcomp()`: Ranks units (neighbourhoods, divisions) on several kinds of crime at once: each category's counts are standardised across the units (minus the mean, over the standard deviation) and the standardised values are summed with weights. A category whose counts do not vary contributes 0 to every unit. A unit with no row for a category counts 0 there, and its standardised value is computed with that 0.
@@ -98,11 +92,6 @@ d <- data.frame(hood = rep(c("a", "b", "c"), 2),
                 kind = rep(c("assault", "theft"), each = 3),
                 n = c(5, 9, 1, 30, 22, 41))
 zcomp(d$n, d$hood, d$kind)
-```
-
-```{r zcomp-plot}
-res <- zcomp(d$n, d$hood, d$kind)
-plot(res)
 ```
 
 ## Repeat victimisation: how often the same targets are victimised again
@@ -116,11 +105,6 @@ day <- sort(sample(1:365, 300, TRUE))
 rptvic(hh, t = day, pop = 1000, brk = c(0, 7, 30, 90, 365))
 # one row per victim with its number of incidents
 rptvic(c("a", "b", "c"), pop = 50, w = c(3, 1, 1))$stat
-```
-
-```{r rptvic-plot}
-res <- rptvic(hh, t = day, pop = 1000, brk = c(0, 7, 30, 90, 365))
-plot(res)
 ```
 
 ## Benford digit screens

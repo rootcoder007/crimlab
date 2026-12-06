@@ -45,11 +45,6 @@ svymx(d$victim, d$w, d$region, d$block, stat = "prop")
 svymx(d$victim, d$w, d$region, d$block, stat = "prop", by = d$region)$cmp
 ```
 
-```{r svymx-plot}
-res <- svymx(d$victim, d$w, d$region, d$block, stat = "prop")
-plot(res)
-```
-
 ## Confidence interval of a survey proportion
 
 `svypci()`: An interval for a proportion estimated from a complex survey, from the estimate and its design-based standard error (those of `svymx()`, say). The usual interval, the estimate plus and minus a multiple of its standard error (Wald), is too narrow for a small sample or a proportion near 0 or 1, and can leave the range 0 to 1; statistical agencies ask for one of the three others here instead.
@@ -112,11 +107,6 @@ svymx(fr$victim[d$row], d$w, d$stratum, fpc = d$fpc, stat = "prop")
 try(strsmp(fr$dist, 2000))
 ```
 
-```{r strsmp-plot}
-res <- svymx(fr$victim[d$row], d$w, d$stratum, fpc = d$fpc, stat = "prop")
-plot(res)
-```
-
 ## Cluster and two-stage sample, with its design effect
 
 `clssmp()`: Draws a sample of clusters (blocks, schools, police divisions) from a frame of units, then units within each drawn cluster, from a seed, so that the same seed gives the same rows in R and on the command line; and gives the design effect of the clustering for an intracluster correlation. The result carries the columns that `svymx()` takes for its `w`, `psu` and `fpc` arguments.
@@ -134,11 +124,6 @@ e <- clssmp(fr$block, 10, frac = 0.2, seed = 2)
 d <- e$draw
 svymx(fr$victim[d$row], d$w, psu = d$psu, fpc = d$fpc, stat = "prop")
 try(clssmp(fr$block, 8, m = 5, frac = 0.5))
-```
-
-```{r clssmp-plot}
-res <- svymx(fr$victim[d$row], d$w, psu = d$psu, fpc = d$fpc, stat = "prop")
-plot(res)
 ```
 
 ## Join the household, person and incident files of the NCVS
@@ -471,10 +456,6 @@ plot(r)
 par(op)
 ```
 
-```{r svyrat-plot}
-plot(r)
-```
-
 ## Print and plot a ratio or regression estimate
 
 `?svyratmth`: `print()` writes the kind of estimator, the respondents and the degrees of freedom, then the table of estimates of a `svyrat()` result. `plot()` draws the sample (`y` against the auxiliary `x`), the fitted line (through the origin for the ratio estimator, the least-squares line for the regression estimator), the sample means (a plus sign) and, when the population mean of `x` is known, a dashed line at it and the estimate on the line (a cross).
@@ -487,10 +468,6 @@ y <- c(15, 14, 9, 14, 8, 5, 18, 15, 13, 15, 11, 15, 12, 8, 13, 9, 11, 12,
 r <- svyrat(y, x, tx = 1130, w = rep(4, 25), fpc = rep(100, 25),
             type = "reg", N = 100)
 print(r)
-plot(r)
-```
-
-```{r svyratmth-plot}
 plot(r)
 ```
 

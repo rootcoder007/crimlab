@@ -29,6 +29,15 @@ Each section is one help page: what the function is for, the example of its
 help page as it runs, and the plot of its result where the package draws
 one. `?name` gives the arguments and the value in full.
 
+## Points from longitude and latitude
+
+`ptwkt()`: Turns coordinate columns into WKT point geometry.
+
+```{r ptwkt}
+ptwkt(c(1, 2), c(3, 4))
+ptwkt(c(1, NA), c(3, 4))
+```
+
 ## Great-circle distance
 
 `hvdist()`: The distance along the sphere between pairs of points given in longitude and latitude. The central angle is computed as the `atan2` of the cross and dot products of the two unit vectors, written so that nothing cancels: accurate to a few units in the last place from coincident points to antipodes (the spherical case of Vincenty 1975). The Earth is taken as a sphere of mean radius <code>r</code>; distances on the ellipsoid differ by up to about 0.5 per cent.
@@ -63,11 +72,6 @@ cgstat(p[, 1], p[, 2], w = rep(1:2, 25))
 cgstat(p, k = 0)  # dispersions over n, not n - 1
 ```
 
-```{r cgstat-plot}
-res <- cgstat(p, k = 0)
-plot(res)
-```
-
 ## Median centre of points
 
 `cgmedn()`: The median of the `x` coordinates and the median of the `y` coordinates (the mean of the two middle values for an even number of points). It depends on the orientation of the axes: rotating the points does not rotate it. `webpt()` gives the rotation-invariant centre of minimum distance.
@@ -94,11 +98,6 @@ x <- rnorm(200)
 sdell(x, 0.5 * x + rnorm(200, sd = 0.3), c = 2)
 ```
 
-```{r sdell-plot}
-res <- sdell(x, 0.5 * x + rnorm(200, sd = 0.3), c = 2)
-plot(res)
-```
-
 ## Convex hull of points
 
 `cvhull()`: The smallest convex polygon holding every point, by Andrew's monotone chain with an exact orientation predicate (Shewchuk 1997), so near-collinear points never make a wrong turn. Points on an edge are not vertices; of coincident points the first is reported.
@@ -116,11 +115,6 @@ set.seed(1)
 x <- runif(200)
 y <- runif(200)
 nnidx(x, y, win = c(0, 1, 0, 1), kmax = 3, nsim = 99)
-```
-
-```{r nnidx-plot}
-res <- nnidx(x, y, win = c(0, 1, 0, 1), kmax = 3, nsim = 99)
-plot(res)
 ```
 
 ## Ripley's K function

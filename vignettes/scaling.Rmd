@@ -135,9 +135,6 @@ D <- matrix(0, 4, 4)
 D[4, 1:3] <- D[1:3, 4] <- c(5, 3, 2)
 s <- smxsrf(X, D, k = 4, eps = c(2, 5), xlim = c(-2, 8),
             ylim = c(-4, 4), ngrid = 21, root = TRUE)
-```
-
-```{r smxsrf-plot, fig.width = 9, fig.height = 4.5}
 plot(s)
 ```
 
@@ -277,11 +274,6 @@ g <- smxgrv(N)
 smxloc(g$D, w = g$w, nstart = 10, anchor = 1:3)
 ```
 
-```{r smxgrv-plot}
-res <- smxloc(g$D, w = g$w, nstart = 10, anchor = 1:3)
-plot(res)
-```
-
 ## Drawing geometry of a surface seen in perspective
 
 `srf3d()`: Computes, in the package's C++ core, everything needed to draw the surface z(x, y) given on a grid as a perspective view with the contour lines of z on the floor of the box below it, the way the surface figures of Groenen, Heiser and Meulman (1999) and Van Deun and Groenen (2005) are drawn. Every binding (R, the command line, Python) draws these same polygons, segments and labels; `plot()` of the result draws them in R.
@@ -330,7 +322,7 @@ r <- shpnr(z, step = 4, nstart = 50)
 r$table
 ```
 
-```{r shpnr-plot, fig.width = 9, fig.height = 4.5}
+```{r shpnr-plot}
 plot(r)
 ```
 
@@ -375,10 +367,6 @@ c(g$dab, max(g$dif), min(g$sum))
 plot(g)
 ```
 
-```{r losgeo-plot}
-plot(g)
-```
-
 ## Monte Carlo design of the line-of-sight method
 
 `lossim()`: The simulation of Rabinowitz (1976, pp. 361-364): ratings of `nobj` objects by `nind` individuals generated from distances in the plane under three distributions, scored by three ways of ordering object pairs (line of sight, sums of squared differences, Pearson correlations), each followed by nonmetric scaling: his Tables 2 and 3, and the densities of his Figure 5. Computed in the C++ core.
@@ -386,10 +374,6 @@ plot(g)
 ```{r lossim}
 s <- lossim(nind = 150, nobj = 8)
 s
-plot(s)
-```
-
-```{r lossim-plot}
 plot(s)
 ```
 
@@ -407,10 +391,6 @@ vote <- apply(D[, 1:3], 1, which.min)
 j <- losjnt(R, vote = vote, grp = 1 + (V[, 1] > 0))
 j$pcor
 plot(j, which = "joint")
-```
-
-```{r losjnt-plot}
-plot(j)
 ```
 
 ## Nonmetric multidimensional scaling
@@ -755,10 +735,6 @@ ca$share
 plot(ca)
 ```
 
-```{r corran-plot}
-plot(ca)
-```
-
 ## Generalised Procrustes analysis
 
 `gproc()`: Fits K configurations of the same n points (one MDS per respondent, per year, per city) to each other by rotations and reflections, dilations and translations, so that each is as close as possible to the others; the centroid is their common configuration (Borg and Groenen 2005, section 21.3).
@@ -775,10 +751,6 @@ g$scale
 plot(g)
 ```
 
-```{r gproc-plot}
-plot(g)
-```
-
 ## Bootstrap confidence regions for an MDS solution
 
 `mdsbt()`: The procedure of Jacoby and Armstrong (2014): the respondents (rows of `V`) are resampled with replacement, the dissimilarities between the stimuli (columns) are computed again from each resample, the MDS is refitted, each replicate is brought onto the full-data configuration by a Procrustean similarity transformation, and each stimulus gets a confidence ellipsoid from the covariance of its replicates. `plot()` draws the ellipses.
@@ -788,10 +760,6 @@ set.seed(1)
 V <- matrix(rnorm(300, rep(c(0, 1, 3, 4, 6), each = 60)), 60)
 b <- mdsbt(V, nboot = 30)
 b$se
-plot(b)
-```
-
-```{r mdsbt-plot}
 plot(b)
 ```
 
@@ -837,10 +805,6 @@ b$w
 plot(b)
 ```
 
-```{r webip-plot}
-plot(b)
-```
-
 ## Plot a comparison of minimisation methods
 
 `?plot.smxcmp`: Box plots of the stress-1 of the random starts, one box per method (`smxcmp`), or per Minkowski exponent in one panel per method for one dimensionality (`smxsim`; the layout of Groenen, Heiser and Meulman 1999, Figures 6-8), from the box statistics the core computed.
@@ -863,10 +827,6 @@ plot(r, which = "slice")
 plot(r, which = "major")
 ```
 
-```{r plot-smxtnl-plot}
-plot(r)
-```
-
 ## Plot the tuning experiment of the tunnelling step
 
 `?plot.smxtun`: A perspective plot of the iterations against 1/lambda and omega, as Groenen and Heiser (1996), Figure 3.
@@ -876,10 +836,6 @@ g <- as.matrix(expand.grid(1:3, 1:3))
 set.seed(3)
 r <- smxtun(as.matrix(dist(g)), X = matrix(rnorm(18), 9),
             lambda = 1 / c(2, 3, 4), omega = c(1, 2), tmax = 200)
-plot(r)
-```
-
-```{r plot-smxtun-plot}
 plot(r)
 ```
 
@@ -893,10 +849,6 @@ D <- as.matrix(dist(matrix(runif(16), 8))) * exp(rnorm(64, sd = 0.3))
 r <- smxloc((D + t(D)) / 2, nstart = 20, anchor = 1:3)
 plot(r, which = "hist")
 plot(r, which = "minima")
-```
-
-```{r plot-smxloc-plot}
-plot(r)
 ```
 
 ## Print a simulation of minimisation methods in the paper's layout
@@ -989,8 +941,4 @@ D <- sqrt(outer(V[, 1], C[, 1], "-")^2 + outer(V[, 2], C[, 2], "-")^2)
 R <- round(100 - 25 * D + matrix(rnorm(600, 0, 5), 100))
 j <- losjnt(R, vote = apply(D[, 1:3], 1, which.min))
 plot(j, which = "config")
-```
-
-```{r plot-losjnt-plot}
-plot(j)
 ```
