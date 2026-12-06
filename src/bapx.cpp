@@ -7,8 +7,11 @@
 // for none) and NULL for what is left out; these call the kernels and
 // build the results. Scratch comes from R_alloc, so an error leaks
 // nothing. Nothing calls back into the R evaluator.
+#include <algorithm>
 #include <cmath>
+#include <vector>
 
+#include "axk.h"
 #include "bcol.h"
 #include "kutil.h"
 #include "rchk.h"
@@ -41,6 +44,17 @@ SEXP named(SEXP v, const char *const *nm, int k) {
 }  // namespace
 
 extern "C" {
+
+// .axrcs() with 3 knots or more: the n x (k - 1) basis of axk::rcs().
+SEXP C_clab_r_axrcs(SEXP x, SEXP t) {
+  int nc = 0;
+  const std::vector<double> m = axk::rcs(std::vector<double>(REAL(x), REAL(x) + XLENGTH(x)),
+                                         std::vector<double>(REAL(t), REAL(t) + XLENGTH(t)), nc);
+  SEXP r = PROTECT(Rf_allocMatrix(REALSXP, static_cast<int>(XLENGTH(x)), nc));
+  std::copy(m.begin(), m.end(), REAL(r));
+  UNPROTECT(1);
+  return r;
+}
 
 SEXP C_clab_r_fesep(SEXP y, SEXP f1, SEXP n1, SEXP f2, SEXP n2) {
   clab::who = "ppmlfe";

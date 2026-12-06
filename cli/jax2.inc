@@ -387,29 +387,8 @@ inline bool arow(Ctx &c, const Val &r, const std::string &t, const char *msg, st
   return ckstop(c, msg, t.c_str());
 }
 inline double cell(const Val &r, const char *k, std::size_t i) { return nv(col(col(r, "coef"), k).a[i]); }
-// .axrcs(): x and the k - 2 cubic terms of the restricted cubic spline at
-// the knots t, column-major n x (k - 1); x alone for fewer than 3 knots.
-inline std::vector<double> rcs(const std::vector<double> &x, const std::vector<double> &t, int &nc) {
-  const std::size_t n = x.size(), k = t.size();
-  nc = k < 3 ? 1 : sat<int>(k) - 1;
-  std::vector<double> m(n * zz(nc));
-  std::copy(x.begin(), x.end(), m.begin());
-  if (k < 3) return m;
-  // the cube as R's .axrcs() writes it, a product
-  const auto p = [](double u) {
-    const double v = u > 0 ? u : 0.0;
-    return v * v * v;
-  };
-  const double tk = t[k - 1], tk1 = t[k - 2], d2 = rpow(tk - t[0], 2);
-  for (std::size_t j = 0; j + 2 < k; ++j) {
-    for (std::size_t i = 0; i < n; ++i) {
-      m[(j + 1) * n + i] = (p(x[i] - t[j]) - p(x[i] - tk1) * (tk - t[j]) / (tk - tk1) +
-                            p(x[i] - tk) * (tk1 - t[j]) / (tk - tk1)) /
-                           d2;
-    }
-  }
-  return m;
-}
+// .axrcs() (src/axk.h)
+using axk::rcs;
 // seq(a, b, length.out = n), as R makes it.
 inline std::vector<double> seqn(double a, double b, int n) {
   std::vector<double> s;
