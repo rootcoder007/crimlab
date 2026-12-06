@@ -509,4 +509,63 @@ SEXP C_clab_r_blsig(SEXP a, SEXP b, SEXP L) {
 // .blsam() of blfeat(): the p by p scores (as doubles): frak::blsam().
 SEXP C_clab_r_blsam(SEXP s, SEXP p) { return reals(frak::blsam(dv(s), static_cast<std::size_t>(Rf_asInteger(p)))); }
 
+// bnet() after the checks of R/bnet.R: the numbers of states ns by node,
+// each node's table (its states first, then its parents', column-major)
+// with the nodes (from 1) of its dimensions, and the state (from 1) each
+// node is observed in (0 when not). The
+// joint table is enumerated with the first node varying fastest, each cell
+// the product of the tables in node order; list(marg, pe) gives the
+// marginals over the cells that fit the evidence and P(evidence) (1
+// without evidence), each sum in long double as sum() of R.
+SEXP C_clab_r_bnet(SEXP ns, SEXP tab, SEXP dims, SEXP es, SEXP hasev) {
+  const R_xlen_t nn = XLENGTH(ns);
+  const int *k = INTEGER(ns), *e = INTEGER(es);
+  std::size_t n = 1;
+  for (R_xlen_t v = 0; v < nn; ++v) n *= static_cast<std::size_t>(k[v]);
+  std::vector<int> st(static_cast<std::size_t>(nn));
+  std::vector<long double> mg;
+  std::vector<std::size_t> off(static_cast<std::size_t>(nn));
+  for (R_xlen_t v = 0; v < nn; ++v) {
+    off[static_cast<std::size_t>(v)] = mg.size();
+    mg.resize(mg.size() + static_cast<std::size_t>(k[v]), 0.0L);
+  }
+  long double pe = 0;
+  for (std::size_t r = 0; r < n; ++r) {
+    std::size_t q = r;
+    bool keep = true;
+    for (R_xlen_t v = 0; v < nn; ++v) {
+      st[static_cast<std::size_t>(v)] = static_cast<int>(q % static_cast<std::size_t>(k[v]));
+      q /= static_cast<std::size_t>(k[v]);
+      if (e[v] != 0 && st[static_cast<std::size_t>(v)] + 1 != e[v]) keep = false;
+    }
+    if (!keep) continue;
+    double p = 1;
+    for (R_xlen_t v = 0; v < nn; ++v) {
+      const int *d = INTEGER(VECTOR_ELT(dims, v));
+      std::size_t li = 0, mul = 1;
+      for (R_xlen_t j = 0; j < XLENGTH(VECTOR_ELT(dims, v)); ++j) {
+        li += static_cast<std::size_t>(st[static_cast<std::size_t>(d[j] - 1)]) * mul;
+        mul *= static_cast<std::size_t>(k[d[j] - 1]);
+      }
+      p = p * REAL(VECTOR_ELT(tab, v))[li];
+    }
+    pe += p;
+    for (R_xlen_t v = 0; v < nn; ++v) mg[off[static_cast<std::size_t>(v)] + static_cast<std::size_t>(st[static_cast<std::size_t>(v)])] += p;
+  }
+  const double pv = Rf_asLogical(hasev) == 1 ? static_cast<double>(pe) : 1.0;
+  SEXP m = PROTECT(Rf_allocVector(VECSXP, nn));
+  for (R_xlen_t v = 0; v < nn; ++v) {
+    SEXP x = Rf_allocVector(REALSXP, k[v]);
+    SET_VECTOR_ELT(m, v, x);
+    for (int s2 = 0; s2 < k[v]; ++s2) REAL(x)[s2] = static_cast<double>(mg[off[static_cast<std::size_t>(v)] + static_cast<std::size_t>(s2)]) / pv;
+  }
+  static const char *const nm[] = {"marg", "pe"};
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, 2));
+  SET_VECTOR_ELT(out, 0, m);
+  SET_VECTOR_ELT(out, 1, Rf_ScalarReal(pv));
+  SEXP r = clab::nlist(out, nm);
+  UNPROTECT(2);
+  return r;
+}
+
 }  // extern "C"

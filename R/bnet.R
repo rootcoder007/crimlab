@@ -111,14 +111,7 @@ bnet <- function(cpt, ev = NULL) {
     .ckstop(fn, "the joint table has %s cells: at most 1e6 can be enumerated",
             format(prod(ns)))
   }
-  ix <- arrayInd(seq_len(prod(ns)), ns)
-  colnames(ix) <- nd
-  p <- rep(1, nrow(ix))
-  for (v in nd) {
-    a <- g$tab[[v]]
-    p <- p * a[ix[, names(dimnames(a)), drop = FALSE]]
-  }
-  keep <- rep(TRUE, length(p))
+  es <- integer(length(nd))
   if (!is.null(ev)) {
     if (is.list(ev)) ev <- unlist(ev)
     if (!is.character(ev) || is.null(names(ev))) {
@@ -128,18 +121,18 @@ bnet <- function(cpt, ev = NULL) {
       if (!v %in% nd) .ckstop(fn, "`ev` names no node: %s", v)
       s <- match(ev[[v]], g$st[[v]])
       if (is.na(s)) .ckstop(fn, "`ev`: %s has no state %s", v, ev[[v]])
-      keep <- keep & ix[, v] == s
+      es[match(v, nd)] <- s
     }
   }
-  # without evidence P(E) is 1 by definition; the sum of the joint table
-  # gives 1 only up to rounding (to the last bit where sum() accumulates in
-  # long double, not where long double is double, as on arm64)
-  pe <- if (is.null(ev)) 1 else sum(p[keep])
+  # the joint table, its cells that fit the evidence and the marginals
+  # (C_clab_r_bnet, src/bfrx.cpp); without evidence P(E) is 1 by definition
+  r <- .Call(C_clab_r_bnet, as.integer(ns), lapply(g$tab, as.double),
+             lapply(g$tab, function(a) match(names(dimnames(a)), nd)), es,
+             !is.null(ev))
+  pe <- r$pe
   if (pe <= 0) .ckstop(fn, "the evidence has probability 0")
-  mg <- lapply(nd, function(v) {
-    m <- vapply(seq_along(g$st[[v]]),
-                function(s) sum(p[keep & ix[, v] == s]), 0) / pe
-    stats::setNames(m, g$st[[v]])
+  mg <- lapply(seq_along(nd), function(k) {
+    stats::setNames(r$marg[[k]], g$st[[nd[k]]])
   })
   structure(list(marg = stats::setNames(mg, nd), pev = pe), class = "bnet")
 }
