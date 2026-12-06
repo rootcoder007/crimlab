@@ -1439,6 +1439,10 @@ jdgdsp <- function(
   invisible(level)
 }
 
+#' The same check under the name of the callers of R/esta.R's family.
+#' @noRd
+.eslev <- .eblev
+
 #' One step of the filter from the predicted state s (a1, a2, p11, p12,
 #' p22): the innovation v, its variance f, the filtered state (f1, f2,
 #' q11, q12, q22) and the next predicted state.

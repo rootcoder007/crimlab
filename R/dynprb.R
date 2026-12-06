@@ -282,7 +282,7 @@ dynprb <- function(
   fn <- "dynprb"
   a <- .dpin(d, id, y, time, x, fn)
   nq <- .cknum(nq, "nq", fn, min = 2, max = 200, whole = TRUE)
-  level <- .evlev(level, fn)
+  level <- .axlevel(level, fn)
   maxit <- .cknum(maxit, "maxit", fn, min = 1, whole = TRUE)
   tol <- .cknum(tol, "tol", fn, positive = TRUE)
   p0 <- .dppool(a[["Z"]], a[["y"]])

@@ -385,7 +385,7 @@ coxphr <- function(
   fn <- "coxphr"
   ties <- .ckmarg("ties", fn)
   d <- .cxin(time, event, x, strata, clus, start, w, coef, fn)
-  level <- .evlev(level, fn)
+  level <- .axlevel(level, fn)
   maxit <- .cknum(maxit, "maxit", fn, min = 1, whole = TRUE)
   tol <- .cknum(tol, "tol", fn, positive = TRUE)
   if (!is.null(at)) at <- .cknum(at, "at", fn, scalar = FALSE, min = 0)
@@ -433,16 +433,10 @@ print.coxphr <- function(x, ...) {
   invisible(x)
 }
 
-#' One confidence level strictly between 0 and 1.
+#' One confidence level strictly between 0 and 1: .axlevel() of R/apx.R,
+#' under the name the callers outside the apx files use.
 #' @noRd
-.evlev <- function(level, fn) {
-  ok <- is.numeric(level) && length(level) == 1L && is.finite(level) &&
-    level > 0 && level < 1
-  if (!ok) {
-    .ckstop(fn, "`level` must be one number strictly between 0 and 1")
-  }
-  as.numeric(level)
-}
+.evlev <- .axlevel
 
 #' Numbers, one per row (n of them), none missing.
 #' @noRd

@@ -146,8 +146,8 @@ cnsamp <- function(z, n, thr = 0.95, a = 1, b = 1, loss = c(1, 1),
   n <- .cknum(n, "n", fn, min = 0, whole = TRUE)
   z <- .cknum(z, "z", fn, min = 0, whole = TRUE)
   if (z > n) .ckstop(fn, "`z` must be at most `n`")
-  thr <- .cnopen(thr, "thr", fn)
-  prob <- .cnopen(prob, "prob", fn)
+  thr <- .xpopen(thr, "thr", fn)
+  prob <- .xpopen(prob, "prob", fn)
   a <- .cknum(a, "a", fn, positive = TRUE)
   b <- .cknum(b, "b", fn, positive = TRUE)
   loss <- .cknum(loss, "loss", fn, scalar = FALSE, positive = TRUE)
@@ -167,16 +167,6 @@ cnsamp <- function(z, n, thr = 0.95, a = 1, b = 1, loss = c(1, 1),
     evpi = min(el), vsi = min(el0) - min(el),
     nreq = .cnreq(thr, a, b, nc, prob)
   )
-}
-
-#' One number strictly between 0 and 1.
-#' @noRd
-.cnopen <- function(x, what, fn) {
-  x <- .cknum(x, what, fn)
-  if (x <= 0 || x >= 1) {
-    .ckstop(fn, "`%s` must be one number strictly between 0 and 1", what)
-  }
-  x
 }
 
 #' P(theta > thr | z of n positive) under Beta(a, b); finite consignment of

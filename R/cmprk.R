@@ -215,7 +215,7 @@ cmprk <- function(time, cause, grp = NULL, cens = 0, w = NULL,
                   level = 0.95) {
   fn <- "cmprk"
   d <- .crin(time, cause, grp, cens, w, fn)
-  level <- .evlev(level, fn)
+  level <- .axlevel(level, fn)
   z <- stats::qnorm(1 - (1 - level) / 2)
   nc <- length(d[["clev"]])
   cif <- tot <- vector("list", length(d[["glev"]]))

@@ -206,7 +206,7 @@ smlci <- function(
   if (!bin && !is.null(n)) {
     .ckstop(fn, "method \"%s\" is for a count: leave `n` out", method)
   }
-  a <- 1 - .eslev(level, fn)
+  a <- 1 - .eblev(level, fn)
   .esper(per, fn)
   v <- .essml(x, n, expo, fn)
   ci <- if (bin) .esbin(method, v[["x"]], v[["n"]], a) else
@@ -394,7 +394,7 @@ mnarsn <- function(
   fn <- "mnarsn"
   arm <- .ckmarg("arm", fn)
   g <- .esmy(y, d, fn)
-  z <- stats::qnorm(1 - (1 - .eslev(level, fn)) / 2)
+  z <- stats::qnorm(1 - (1 - .eblev(level, fn)) / 2)
   if (!.esok(null)) {
     .ckstop(fn, "`null` must be one number")
   }
@@ -571,7 +571,7 @@ hjkipw <- function(
   y <- v[["y"]]
   d <- v[["d"]]
   w <- .esw(ps, w, d, trim, fn)
-  z <- stats::qnorm(1 - (1 - .eslev(level, fn)) / 2)
+  z <- stats::qnorm(1 - (1 - .eblev(level, fn)) / 2)
   n <- length(y)
   att <- tgt == "att"
   a1 <- if (att) d else d * w
@@ -744,7 +744,7 @@ aipwx <- function(
     .ckstop(fn, "`y` must be 0 or 1 for fam \"binomial\"")
   }
   .estrim(trim, fn)
-  z <- stats::qnorm(1 - (1 - .eslev(level, fn)) / 2)
+  z <- stats::qnorm(1 - (1 - .eblev(level, fn)) / 2)
   need <- c(ps = is.null(ps), m1 = is.null(m1), m0 = is.null(m0))
   xm <- if (any(need)) .esxm(x, length(y), fn, names(need)[need][[1L]])
   ps <- if (need[[1L]]) .eslgp(xm, d, fn) else .esvec(ps, "ps", y, fn, TRUE)
@@ -915,7 +915,7 @@ psmtch <- function(d, ps, y = NULL, k = 1, calip = NULL, level = 0.95) {
   if (!is.null(calip) && !.esok(calip, 0, Inf, open = TRUE)) {
     .ckstop(fn, "`calip` must be one positive number")
   }
-  z <- stats::qnorm(1 - (1 - .eslev(level, fn)) / 2)
+  z <- stats::qnorm(1 - (1 - .eblev(level, fn)) / 2)
   l <- log(ps / (1 - ps))
   wd <- if (is.null(calip)) NA_real_ else calip * stats::sd(l)
   p <- .espair(l, d, k, wd)
@@ -1100,20 +1100,11 @@ nbreg <- function(
   if (!.esok(maxit, 1, Inf, whole = TRUE)) {
     .ckstop(fn, "`maxit` must be one whole number from 1")
   }
-  z <- stats::qnorm(1 - (1 - .eslev(level, fn)) / 2)
+  z <- stats::qnorm(1 - (1 - .eblev(level, fn)) / 2)
   f <- .esnbf(y, cbind(1, xm), off, tol, maxit, fn)
   cn <- colnames(xm)
   if (is.null(cn)) cn <- if (ncol(xm)) paste0("x", seq_len(ncol(xm)))
   .esnbo(f, c("(Intercept)", cn), z, n)
-}
-
-#' One level, checked; the level itself.
-#' @noRd
-.eslev <- function(level, fn) {
-  if (!.esok(level, 0, 1, open = TRUE)) {
-    .ckstop(fn, "`level` must be one number in (0, 1)")
-  }
-  level
 }
 
 #' TRUE when v is one finite number from lo to hi (open: strictly between;
