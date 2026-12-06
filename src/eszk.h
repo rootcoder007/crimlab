@@ -1560,6 +1560,101 @@ bool k_fcack(const Node &a, Node &out, std::string &err) {
   return true;
 }
 
+// The scores of .fcsc() over the errors e[i] (NaN: none) at scales sc[i]:
+// n, me, mae, rmse and mase into r.
+inline void fcsc(const std::vector<double> &e, const std::vector<double> &sc, double *r) {
+  std::vector<double> ok, ae, e2, rs;
+  for (std::size_t i = 0; i < e.size(); ++i) {
+    if (std::isnan(e[i])) continue;
+    ok.push_back(e[i]);
+    ae.push_back(std::fabs(e[i]));
+    e2.push_back(e[i] * e[i]);
+    if (!std::isnan(sc[i]) && sc[i] > 0) rs.push_back(std::fabs(e[i]) / sc[i]);
+  }
+  r[0] = static_cast<double>(ok.size());
+  r[1] = esrmean(ok);
+  r[2] = esrmean(ae);
+  r[3] = std::sqrt(esrmean(e2));
+  r[4] = rs.empty() ? NAN : esrmean(rs);
+}
+
+// fcroll() with .fcone() and .fcsc(): y, per, h, mt (the methods, 1 naive
+// .. 5 hw), orig (the origins) and hw (the hw forecasts, h by origin, NaN
+// past the series; NULL without hw); by method the scores at each horizon
+// (rows h) and over all (one row): n, me, mae, rmse, mase.
+bool k_fcrlk(const Node &a, Node &out, std::string &err) {
+  std::vector<double> y, mt, orig, hw;
+  double per = 0, hh = 0;
+  if (!getv(a, "y", y, err) || !getd(a, "per", per, err, 1, HUGE_VAL) || !getd(a, "h", hh, err, 1, 1e9) ||
+      !getv(a, "mt", mt, err) || !getv(a, "orig", orig, err) || !getv(a, "hw", hw, err, true, true)) {
+    return false;
+  }
+  const auto h = static_cast<std::size_t>(hh), no = orig.size(), nm = mt.size();
+  const auto m = static_cast<std::size_t>(per);
+  const std::size_t n = y.size();
+  std::vector<double> sc(no, NAN), e(nm * h * no, NAN);  // e[(j * no + o) * h + k]
+  for (std::size_t o = 0; o < no; ++o) {
+    const auto tt = static_cast<std::size_t>(orig[o]);
+    if (tt > m) {
+      std::vector<double> d(tt - m);
+      for (std::size_t i = 0; i < d.size(); ++i) d[i] = std::fabs(y[i + m] - y[i]);
+      sc[o] = esrmean(d);
+    }
+    const std::size_t kmax = std::min(h, n - tt);
+    for (std::size_t j = 0; j < nm; ++j) {
+      for (std::size_t k = 1; k <= kmax; ++k) {
+        double fc = NAN;
+        switch (static_cast<int>(mt[j])) {
+          case 1:
+            fc = y[tt - 1];
+            break;
+          case 2: {
+            const double ix = static_cast<double>(tt + k) - per * std::ceil(static_cast<double>(k) / per);
+            if (ix >= 1) fc = y[static_cast<std::size_t>(ix) - 1];
+            break;
+          }
+          case 3: {
+            const std::size_t pos = (tt + k - 1) % m;
+            std::vector<double> s;
+            for (std::size_t i = 0; i < tt; ++i) {
+              if (i % m == pos) s.push_back(y[i]);
+            }
+            fc = esrmean(s);
+            break;
+          }
+          case 4:
+            fc = y[tt - 1] + static_cast<double>(k) * (y[tt - 1] - y[0]) / static_cast<double>(tt - 1);
+            break;
+          default:
+            fc = hw[o * h + k - 1];
+        }
+        e[(j * no + o) * h + k - 1] = y[tt + k - 1] - fc;
+      }
+    }
+  }
+  Mat r(static_cast<int>(nm * (h + 1)), 5);
+  std::vector<double> ev(no), all(no * h), sa(no * h), st(5);
+  for (std::size_t o = 0; o < no; ++o) {
+    for (std::size_t k = 0; k < h; ++k) sa[o * h + k] = sc[o];
+  }
+  const auto put = [&](std::size_t row) {
+    for (int c = 0; c < 5; ++c) r(static_cast<int>(row), c) = st[c];
+  };
+  for (std::size_t j = 0; j < nm; ++j) {
+    for (std::size_t k = 0; k < h; ++k) {
+      for (std::size_t o = 0; o < no; ++o) ev[o] = e[(j * no + o) * h + k];
+      fcsc(ev, sc, st.data());
+      put(j * h + k);
+    }
+    for (std::size_t i = 0; i < no * h; ++i) all[i] = e[j * no * h + i];
+    fcsc(all, sa, st.data());
+    put(nm * h + j);
+  }
+  out = list();
+  out.add("r", mnode(r));
+  return true;
+}
+
 }  // namespace svk
 
 #endif
