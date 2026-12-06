@@ -644,4 +644,365 @@ bool k_roemer(const Node &a, Node &out, std::string &err) {
   return true;
 }
 
+namespace rkc {
+
+// .rkwil(): the Wilson interval of x successes in m trials, NaN for m 0.
+void wil(double x, double m, double z, double &lo, double &hi) {
+  if (m == 0) {
+    lo = hi = kutil::nan();
+    return;
+  }
+  const double z2 = z * z, ctr = (x + z2 / 2) / (m + z2);
+  const double h = z / (m + z2) * std::sqrt(x * (m - x) / m + z2 / 4);
+  const double u = ctr - h, v = ctr + h;
+  lo = std::isnan(u) ? u : std::max(0.0, u);
+  hi = std::isnan(v) ? v : std::min(1.0, v);
+}
+
+// .rkpct(): the a and 1 - a quantiles (type 7) of the finite values of
+// row r of the nr-row matrix m of nc columns.
+void pct(const double *m, std::size_t nr, std::size_t nc, std::size_t r, double a, double &lo, double &hi) {
+  std::vector<double> v;
+  for (std::size_t j = 0; j < nc; ++j) {
+    const double x = m[r + nr * j];
+    if (std::isfinite(x)) v.push_back(x);
+  }
+  if (v.empty()) {
+    lo = hi = kutil::nan();
+    return;
+  }
+  lo = quant(v, a);
+  hi = quant(v, 1 - a);
+}
+
+// .rkstat(): the statistics of the k x k table n (actual by forecast)
+// under the loss l, pa[i] < pb[i] the pairs of classes.
+std::vector<double> stat(const double *n, const std::vector<double> &l, std::size_t k, const std::vector<std::size_t> &pa,
+                         const std::vector<std::size_t> &pb) {
+  std::vector<double> rs(k, 0.0), cs(k, 0.0), d(k);
+  double tot = 0, sd = 0;
+  for (std::size_t j = 0; j < k; ++j) {
+    for (std::size_t i = 0; i < k; ++i) {
+      rs[i] += n[i + k * j];
+      cs[j] += n[i + k * j];
+      tot += n[i + k * j];
+    }
+    d[j] = n[j + k * j];
+    sd += d[j];
+  }
+  long double s = 0;
+  for (std::size_t q = 0; q < k * k; ++q) s += n[q] * l[q];
+  const double ls = static_cast<double>(s) / tot;
+  double lk = 0;
+  for (std::size_t j = 0; j < k; ++j) {
+    long double c = 0;
+    for (std::size_t i = 0; i < k; ++i) c += rs[i] * l[i + k * j];
+    lk = j == 0 ? static_cast<double>(c) : std::min(lk, static_cast<double>(c));
+  }
+  lk /= tot;
+  std::vector<double> v;
+  for (std::size_t i = 0; i < k; ++i) v.push_back(rs[i] / tot);
+  for (std::size_t i = 0; i < k; ++i) v.push_back(cs[i] / tot);
+  for (std::size_t i = 0; i < k; ++i) v.push_back(d[i] / rs[i]);
+  for (std::size_t i = 0; i < k; ++i) v.push_back(d[i] / cs[i]);
+  for (std::size_t i = 0; i < k; ++i) v.push_back(1 - (1 - d[i] / cs[i]) / (1 - rs[i] / tot));
+  for (std::size_t q = 0; q < pa.size(); ++q) {
+    const double ab = n[pa[q] + k * pb[q]], ba = n[pb[q] + k * pa[q]];
+    v.push_back(ab / (ab + ba));
+  }
+  v.push_back(sd / tot);
+  v.push_back(ls);
+  v.push_back(lk);
+  v.push_back(1 - ls / lk);
+  return v;
+}
+
+// rmultinom(1, size, p) as R draws it (p already summing to 1).
+void rmult(rng &g, double size, const std::vector<double> &p, std::vector<double> &out) {
+  const std::size_t K = p.size();
+  long double tot = 0;
+  for (std::size_t q = 0; q < K; ++q) {
+    tot += p[q];
+    out[q] = 0;
+  }
+  double n = size;
+  if (n == 0) return;
+  for (std::size_t q = 0; q + 1 < K; ++q) {
+    if (p[q] != 0) {
+      const double pp = static_cast<double>(p[q] / tot);
+      out[q] = pp < 1 ? static_cast<double>(static_cast<int>(g.binom(n, pp))) : n;
+      n -= out[q];
+    } else {
+      out[q] = 0;
+    }
+    if (n <= 0) return;
+    tot -= p[q];
+  }
+  out[K - 1] = n;
+}
+
+}  // namespace rkc
+
+// cnftab(): the G tables tab (k x k each, column-major, one after
+// another) of the classes lev in the groups glev under the loss l, with
+// Wilson intervals (normal quantile z), or with nboot multinomial
+// bootstrap draws from R's stream st (or the seed) and their percentile
+// intervals; the differences from group b.
+bool k_cnftab(const Node &a, Node &out, std::string &err) {
+  std::vector<double> tab, l, st;
+  double kd = 0, z = 0, bd = 0, nb = 0, seed = 0;
+  if (!getv(a, "tab", tab, err) || !getd(a, "k", kd, err, 1, 1e6) || !getv(a, "l", l, err) ||
+      !getd(a, "z", z, err, 0, std::numeric_limits<double>::infinity()) || !getd(a, "b", bd, err, 1, 1e9) || !getd(a, "nboot", nb, err, 0, 1e6) ||
+      !getv(a, "st", st, err, false, true) ||
+      (st.empty() && has(a, "seed") && !getd(a, "seed", seed, err, -2147483647.0, 9007199254740991.0))) {
+    return false;
+  }
+  const Node *nlev = a.at("lev"), *ngl = a.at("glev");
+  const std::size_t k = static_cast<std::size_t>(kd), kk = k * k, G = tab.size() / kk;
+  if (!nlev || !ngl || nlev->k != Node::STR || ngl->k != Node::STR || nlev->s.size() != k ||
+      ngl->s.size() != G || tab.size() != G * kk || l.size() != kk || bd > static_cast<double>(G)) {
+    err = "the tables, the loss and the labels must agree in size.";
+    return false;
+  }
+  const std::vector<std::string> &lev = nlev->s, &glev = ngl->s;
+  const std::size_t b = static_cast<std::size_t>(bd) - 1, B = static_cast<std::size_t>(nb);
+  std::vector<std::size_t> pa, pb;
+  for (std::size_t i = 0; i < k; ++i) {
+    for (std::size_t j = i + 1; j < k; ++j) {
+      pa.push_back(i);
+      pb.push_back(j);
+    }
+  }
+  const std::size_t np = pa.size(), L = 5 * k + np + 4;
+  std::vector<std::vector<double>> S(G), bt(G);
+  for (std::size_t g = 0; g < G; ++g) S[g] = rkc::stat(&tab[g * kk], l, k, pa, pb);
+  const double na = kutil::nan(), al = pnorm(-z);
+  if (B > 0) {
+    rng r = st.size() == 626 ? rng(0) : rng::big(seed);
+    if (st.size() == 626) {
+      r.mti = static_cast<int>(st[1]);
+      for (int j = 0; j < 624; ++j) {
+        r.mt[j] = static_cast<std::uint32_t>(static_cast<std::int32_t>(st[static_cast<std::size_t>(j) + 2]));
+      }
+    }
+    std::vector<double> p(kk), dr(kk);
+    for (std::size_t g = 0; g < G; ++g) {
+      const double *t = &tab[g * kk];
+      double tot = 0;
+      for (std::size_t q = 0; q < kk; ++q) tot += t[q];
+      for (std::size_t q = 0; q < kk; ++q) p[q] = t[q] / tot;
+      bt[g].resize(L * B);
+      for (std::size_t q = 0; q < B; ++q) {
+        if (kutil::stop(static_cast<double>(kk))) {
+          err.clear();
+          return false;
+        }
+        rkc::rmult(r, tot, p, dr);
+        const std::vector<double> v = rkc::stat(dr.data(), l, k, pa, pb);
+        std::copy(v.begin(), v.end(), bt[g].begin() + static_cast<std::ptrdiff_t>(q * L));
+      }
+    }
+    if (st.size() == 626) {
+      st[1] = r.mti;
+      for (int j = 0; j < 624; ++j) st[static_cast<std::size_t>(j) + 2] = static_cast<std::int32_t>(r.mt[j]);
+      out.add("st", ivec(st));
+    }
+  }
+  // the counts of group g: rows, columns, diagonal, total
+  auto cnt = [&](std::size_t g, std::vector<double> &rs, std::vector<double> &cs, std::vector<double> &d,
+                 double &tot) {
+    const double *t = &tab[g * kk];
+    rs.assign(k, 0.0);
+    cs.assign(k, 0.0);
+    d.assign(k, 0.0);
+    tot = 0;
+    for (std::size_t j = 0; j < k; ++j) {
+      for (std::size_t i = 0; i < k; ++i) {
+        rs[i] += t[i + k * j];
+        cs[j] += t[i + k * j];
+        tot += t[i + k * j];
+      }
+      d[j] = t[j + k * j];
+    }
+  };
+  std::vector<std::string> cg, cc, pg, sa, sb, sg;
+  const char *const cn[] = {"base", "use", "cacc", "facc", "skill"};
+  std::vector<double> cv[5][3], cnn, cnf, cerr, ferr, fpt, pab, pba, prat, plo, phi, sn;
+  std::vector<double> sv[12];
+  std::vector<double> rs, cs, d;
+  double tot = 0;
+  for (std::size_t g = 0; g < G; ++g) {
+    cnt(g, rs, cs, d, tot);
+    const std::vector<double> &s = S[g];
+    std::vector<double> lo(L, na), hi(L, na);
+    if (B > 0) {
+      for (std::size_t q = 0; q < L; ++q) rkc::pct(bt[g].data(), L, B, q, al, lo[q], hi[q]);
+    } else {
+      double sd = 0;
+      for (std::size_t i = 0; i < k; ++i) {
+        rkc::wil(rs[i], tot, z, lo[i], hi[i]);
+        rkc::wil(cs[i], tot, z, lo[k + i], hi[k + i]);
+        rkc::wil(d[i], rs[i], z, lo[2 * k + i], hi[2 * k + i]);
+        rkc::wil(d[i], cs[i], z, lo[3 * k + i], hi[3 * k + i]);
+        sd += d[i];
+      }
+      for (std::size_t q = 0; q < np; ++q) {
+        const double ab = tab[g * kk + pa[q] + k * pb[q]], ba = tab[g * kk + pb[q] + k * pa[q]];
+        rkc::wil(ab, ab + ba, z, lo[5 * k + q], hi[5 * k + q]);
+      }
+      rkc::wil(sd, tot, z, lo[5 * k + np], hi[5 * k + np]);
+    }
+    for (std::size_t i = 0; i < k; ++i) {
+      cg.push_back(glev[g]);
+      cc.push_back(lev[i]);
+      cnn.push_back(rs[i]);
+      cnf.push_back(cs[i]);
+      for (std::size_t c = 0; c < 5; ++c) {
+        cv[c][0].push_back(s[c * k + i]);
+        cv[c][1].push_back(lo[c * k + i]);
+        cv[c][2].push_back(hi[c * k + i]);
+      }
+      cerr.push_back(1 - s[2 * k + i]);
+      ferr.push_back(1 - s[3 * k + i]);
+      fpt.push_back((cs[i] - d[i]) / d[i]);
+    }
+    for (std::size_t q = 0; q < np; ++q) {
+      const double ab = tab[g * kk + pa[q] + k * pb[q]], ba = tab[g * kk + pb[q] + k * pa[q]];
+      const std::size_t j = 5 * k + q;
+      pg.push_back(glev[g]);
+      sa.push_back(lev[pa[q]]);
+      sb.push_back(lev[pb[q]]);
+      pab.push_back(ab);
+      pba.push_back(ba);
+      prat.push_back(ab / ba);
+      plo.push_back(lo[j] / (1 - lo[j]));
+      phi.push_back(hi[j] / (1 - hi[j]));
+    }
+    const std::size_t e = 5 * k + np;
+    const double row[12] = {s[e], lo[e], hi[e], 1 - s[e], s[e + 1], lo[e + 1], hi[e + 1], s[e + 2],
+                            s[e + 3], lo[e + 3], hi[e + 3], 0};
+    sg.push_back(glev[g]);
+    sn.push_back(tot);
+    for (std::size_t c = 0; c < 11; ++c) sv[c].push_back(row[c]);
+  }
+  Node cl = list();
+  cl.add("group", strs(cg));
+  cl.add("class", strs(cc));
+  cl.add("n", vec(cnn));
+  cl.add("nf", vec(cnf));
+  for (std::size_t c = 0; c < 5; ++c) {
+    if (c == 4) {
+      cl.add("cerr", vec(cerr));
+      cl.add("ferr", vec(ferr));
+      cl.add("fpt", vec(fpt));
+    }
+    const std::string nm = cn[c];
+    cl.add(nm.c_str(), vec(cv[c][0]));
+    cl.add((nm + "lo").c_str(), vec(cv[c][1]));
+    cl.add((nm + "hi").c_str(), vec(cv[c][2]));
+  }
+  cl.df = true;
+  out.add("cls", cl);
+  Node pr = list();
+  pr.add("group", strs(pg));
+  pr.add("a", strs(sa));
+  pr.add("b", strs(sb));
+  pr.add("nab", ivec(pab));
+  pr.add("nba", ivec(pba));
+  pr.add("ratio", vec(prat));
+  pr.add("lo", vec(plo));
+  pr.add("hi", vec(phi));
+  pr.df = true;
+  out.add("pair", pr);
+  Node sm = list();
+  sm.add("group", strs(sg));
+  sm.add("n", ivec(sn));
+  const char *const sk[] = {"acc", "acclo", "acchi", "err", "loss", "losslo", "losshi", "lossk", "skill", "skilllo",
+                            "skillhi"};
+  for (std::size_t c = 0; c < 11; ++c) sm.add(sk[c], vec(sv[c]));
+  sm.df = true;
+  out.add("sum", sm);
+  if (G < 2) return true;
+  // .rkdif(): each group less group b in base, use, cacc and facc
+  std::vector<double> rb, cb, db, tb;
+  double t0 = 0;
+  cnt(b, rb, cb, db, t0);
+  std::vector<std::string> dg, ds, dc;
+  std::vector<double> de, dlo, dhi;
+  const char *const dn[] = {"base", "use", "cacc", "facc"};
+  std::vector<double> x(4 * k), m(4 * k), x0(4 * k), m0(4 * k), df(B);
+  for (std::size_t i = 0; i < k; ++i) {
+    x0[i] = rb[i];
+    x0[k + i] = cb[i];
+    x0[2 * k + i] = db[i];
+    x0[3 * k + i] = db[i];
+    m0[i] = m0[k + i] = t0;
+    m0[2 * k + i] = rb[i];
+    m0[3 * k + i] = cb[i];
+  }
+  for (std::size_t g = 0; g < G; ++g) {
+    if (g == b) continue;
+    cnt(g, rs, cs, d, tot);
+    for (std::size_t i = 0; i < k; ++i) {
+      x[i] = rs[i];
+      x[k + i] = cs[i];
+      x[2 * k + i] = d[i];
+      x[3 * k + i] = d[i];
+      m[i] = m[k + i] = tot;
+      m[2 * k + i] = rs[i];
+      m[3 * k + i] = cs[i];
+    }
+    for (std::size_t q = 0; q < 4 * k; ++q) {
+      double lo = 0, hi = 0;
+      if (B > 0) {
+        for (std::size_t r = 0; r < B; ++r) df[r] = bt[g][q + L * r] - bt[b][q + L * r];
+        rkc::pct(df.data(), 1, B, 0, al, lo, hi);
+      } else {
+        double a1 = 0, h1 = 0, a2 = 0, h2 = 0;
+        rkc::wil(x[q], m[q], z, a1, h1);
+        rkc::wil(x0[q], m0[q], z, a2, h2);
+        const double p1 = x[q] / m[q], p2 = x0[q] / m0[q], dd = p1 - p2;
+        lo = dd - std::sqrt((p1 - a1) * (p1 - a1) + (h2 - p2) * (h2 - p2));
+        hi = dd + std::sqrt((h1 - p1) * (h1 - p1) + (p2 - a2) * (p2 - a2));
+      }
+      dg.push_back(glev[g]);
+      ds.push_back(dn[q / k]);
+      dc.push_back(lev[q % k]);
+      de.push_back(x[q] / m[q] - x0[q] / m0[q]);
+      dlo.push_back(lo);
+      dhi.push_back(hi);
+    }
+  }
+  Node dif = list();
+  dif.add("group", strs(dg));
+  dif.add("stat", strs(ds));
+  dif.add("class", strs(dc));
+  dif.add("est", vec(de));
+  dif.add("lo", vec(dlo));
+  dif.add("hi", vec(dhi));
+  dif.df = true;
+  out.add("dif", dif);
+  return true;
+}
+
+// .rkpct(): the percentile interval (normal quantile z) of the finite
+// values of each row of the matrix m.
+bool k_rkpct(const Node &a, Node &out, std::string &err) {
+  double z = 0;
+  const Node *nm = a.at("m");
+  if (!getd(a, "z", z, err, 0, std::numeric_limits<double>::infinity())) return false;
+  if (!nm || nm->k != Node::NUM || nm->dim.size() != 2) {
+    err = "`m` must be a numeric matrix.";
+    return false;
+  }
+  const std::size_t nr = static_cast<std::size_t>(nm->dim[0]), nc = static_cast<std::size_t>(nm->dim[1]);
+  const double al = pnorm(-z);
+  Mat r(static_cast<int>(nr), 2);
+  for (std::size_t i = 0; i < nr; ++i) {
+    rkc::pct(nm->d.data(), nr, nc, i, al, r(static_cast<int>(i), 0), r(static_cast<int>(i), 1));
+  }
+  out.add("r", mnode(r));
+  return true;
+}
+
 }  // namespace svk
