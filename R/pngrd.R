@@ -63,7 +63,12 @@
 #' }
 #' @export
 pngrd <- function(file) {
-  fn <- "pngrd"
+  structure(.Call(C_clab_r_pngrd, .imraw(file, "pngrd")), class = "pngrd")
+}
+
+#' The bytes of the one existing file `file`, for pngrd() and pnmrd().
+#' @noRd
+.imraw <- function(file, fn) {
   if (!is.character(file) || length(file) != 1L || is.na(file)) {
     .ckstop(fn, "`file` must be one path")
   }
@@ -71,8 +76,7 @@ pngrd <- function(file) {
   if (!file.exists(file) || dir.exists(file)) {
     .ckstop(fn, "`file` (%s) does not exist", file)
   }
-  r <- .Call(C_clab_r_pngrd, readBin(file, "raw", file.size(file)))
-  structure(r, class = "pngrd")
+  readBin(file, "raw", file.size(file))
 }
 
 #' @rdname pngrd
