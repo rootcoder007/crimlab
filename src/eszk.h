@@ -1706,6 +1706,154 @@ bool k_fdrpk(const Node &a, Node &out, std::string &err) {
   return true;
 }
 
+// .j2top(): the cases score s flags at the top share q of the weight w.
+inline std::vector<char> j2top(const double *s, const std::vector<double> &w, double q) {
+  const std::size_t n = w.size();
+  std::vector<double> u(s, s + n);
+  std::sort(u.begin(), u.end(), std::greater<double>());
+  u.erase(std::unique(u.begin(), u.end()), u.end());
+  std::vector<double> rs(u.size(), 0.0);  // rowsum(): double sums
+  for (std::size_t i = 0; i < n; ++i) {
+    const auto j = static_cast<std::size_t>(std::lower_bound(u.begin(), u.end(), s[i], std::greater<double>()) - u.begin());
+    rs[j] += w[i];
+  }
+  std::vector<double> cw(u.size());
+  long double c = 0;
+  for (std::size_t j = 0; j < u.size(); ++j) cw[j] = static_cast<double>(c += rs[j]);
+  const double tot = cw.back();
+  std::size_t j = 0;
+  while (j < cw.size() && !(cw[j] >= q * tot - 1e-9 * tot)) ++j;
+  std::vector<char> f(n);
+  for (std::size_t i = 0; i < n; ++i) f[i] = j < u.size() ? s[i] >= u[j] : 0;
+  return f;
+}
+
+// flgcmp() with .j2flg() and .j2sys(): sc (the scores a, b and more, n by
+// k), y, o, w, top, g (the group of each case, 1 to ng; 0 for none), ng,
+// st (the stratum of each case) and ea (the seeds of the permutations;
+// NULL for none); tab (by top share: the weights flagged by a, b and both,
+// the overlap, the outcome rates of both, a only, b only, a and b, and
+// the counts observed of both, a only and b only) and sys (by top share
+// and group, all first: the weight, the share flagged by all, its value
+// under independence, their ratio and the permutation p).
+bool k_flgck(const Node &a, Node &out, std::string &err) {
+  Mat sc;
+  std::vector<double> y, o, w, top, g, st, ea;
+  double ng = 0;
+  if (!getm(a, "sc", sc, err) || !getv(a, "y", y, err) || !getv(a, "o", o, err) || !getv(a, "w", w, err) ||
+      !getv(a, "top", top, err) || !getv(a, "g", g, err) || !getd(a, "ng", ng, err, 0, 1e9) ||
+      !getv(a, "st", st, err) || !getv(a, "ea", ea, err, false, true)) {
+    return false;
+  }
+  const std::size_t n = w.size(), k = static_cast<std::size_t>(sc.c), G = static_cast<std::size_t>(ng) + 1;
+  const std::size_t T = top.size();
+  const auto col = [&](std::size_t j) { return &sc.v[j * n]; };
+  Mat tb(static_cast<int>(T), 12), sy(static_cast<int>(T * G), 5);
+  // the cases of each group (0: all) and the order of the strata
+  std::vector<std::vector<char>> ing(G, std::vector<char>(n, 0));
+  std::vector<double> gw(G);
+  for (std::size_t c = 0; c < G; ++c) {
+    long double s = 0;
+    for (std::size_t i = 0; i < n; ++i) {
+      ing[c][i] = c == 0 || g[i] == static_cast<double>(c);
+      if (ing[c][i]) s += w[i];
+    }
+    gw[c] = static_cast<double>(s);
+  }
+  std::vector<std::size_t> o0(n);
+  for (std::size_t i = 0; i < n; ++i) o0[i] = i;
+  std::stable_sort(o0.begin(), o0.end(), [&](std::size_t x, std::size_t z) { return st[x] < st[z]; });
+  const auto sh = [&](const std::vector<std::vector<char>> &f, std::vector<double> &r) {
+    for (std::size_t c = 0; c < G; ++c) {
+      long double s = 0;
+      for (std::size_t i = 0; i < n; ++i) {
+        if (!ing[c][i]) continue;
+        std::size_t m = 0;
+        for (std::size_t j = 0; j < k; ++j) m += f[j][i] != 0;
+        if (m == k) s += w[i];
+      }
+      r[c] = static_cast<double>(s) / gw[c];
+    }
+  };
+  std::vector<double> u(k * n), al(G), alp(G), hit(G);
+  std::vector<std::size_t> oo(n);
+  for (std::size_t t = 0; t < T; ++t) {
+    const double q = top[t];
+    // .j2flg()
+    const std::vector<char> fa = j2top(col(0), w, q), fb = j2top(col(1), w, q);
+    long double sa = 0, sb = 0, sab = 0;
+    for (std::size_t i = 0; i < n; ++i) {
+      if (fa[i]) sa += w[i];
+      if (fb[i]) sb += w[i];
+      if (fa[i] && fb[i]) sab += w[i];
+    }
+    const auto rate = [&](int m) {
+      long double nu = 0, de = 0;
+      double c = 0;
+      for (std::size_t i = 0; i < n; ++i) {
+        const bool in = m == 0 ? fa[i] && fb[i] : m == 1 ? fa[i] && !fb[i] : m == 2 ? fb[i] && !fa[i] : m == 3 ? fa[i] != 0 : fb[i] != 0;
+        if (!in) continue;
+        const double ow = w[i] * o[i];
+        nu += ow * y[i];
+        de += ow;
+        c += o[i] != 0 && w[i] > 0;
+      }
+      return std::make_pair(static_cast<double>(nu) / static_cast<double>(de), c);
+    };
+    const int r = static_cast<int>(t);
+    tb(r, 0) = static_cast<double>(sa);
+    tb(r, 1) = static_cast<double>(sb);
+    tb(r, 2) = static_cast<double>(sab);
+    tb(r, 3) = static_cast<double>(sab) / static_cast<double>(sa);
+    for (int m = 0; m < 5; ++m) {
+      const auto rc = rate(m);
+      tb(r, 4 + m) = rc.first;
+      if (m < 3) tb(r, 9 + m) = rc.second;
+    }
+    // .j2sys()
+    std::vector<std::vector<char>> f(k), fp(k);
+    for (std::size_t j = 0; j < k; ++j) f[j] = j2top(col(j), w, q);
+    sh(f, al);
+    for (std::size_t c = 0; c < G; ++c) {
+      long double pr = 1;
+      for (std::size_t j = 0; j < k; ++j) {
+        long double s = 0;
+        for (std::size_t i = 0; i < n; ++i) {
+          if (ing[c][i]) s += w[i] * f[j][i];
+        }
+        pr *= static_cast<double>(s) / gw[c];
+      }
+      const int rr = static_cast<int>(t * G + c);
+      sy(rr, 0) = gw[c];
+      sy(rr, 1) = al[c];
+      sy(rr, 2) = static_cast<double>(pr);
+      sy(rr, 3) = al[c] / static_cast<double>(pr);
+      sy(rr, 4) = NAN;
+    }
+    if (ea.empty()) continue;
+    std::fill(hit.begin(), hit.end(), 0.0);
+    fp = f;
+    for (double e : ea) {
+      clab_unif(e, static_cast<int>(k * n), u.data());
+      for (std::size_t j = 0; j < k; ++j) {
+        const double *uj = &u[j * n];
+        for (std::size_t i = 0; i < n; ++i) oo[i] = i;
+        std::stable_sort(oo.begin(), oo.end(), [&](std::size_t x, std::size_t z) {
+          return st[x] != st[z] ? st[x] < st[z] : uj[x] < uj[z];
+        });
+        for (std::size_t i = 0; i < n; ++i) fp[j][oo[i]] = f[j][o0[i]];
+      }
+      sh(fp, alp);
+      for (std::size_t c = 0; c < G; ++c) hit[c] += alp[c] >= al[c] - 1e-9;
+    }
+    for (std::size_t c = 0; c < G; ++c) sy(static_cast<int>(t * G + c), 4) = (1 + hit[c]) / (1 + static_cast<double>(ea.size()));
+  }
+  out = list();
+  out.add("tab", mnode(tb));
+  out.add("sys", mnode(sy));
+  return true;
+}
+
 }  // namespace svk
 
 #endif
