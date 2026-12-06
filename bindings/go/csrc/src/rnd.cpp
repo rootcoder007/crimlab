@@ -11,6 +11,8 @@
 #include <climits>
 #include <cmath>
 #include <cstddef>
+#include <cstring>
+#include <cstdint>
 #include <limits>
 #include <string>
 #include <vector>
@@ -444,6 +446,201 @@ bool k_pqrate(const Node &a, Node &out, std::string &err) {
   out.add("est", vec(e));
   out.add("se", vec(se));
   out.add("ate", num(static_cast<double>(m)));
+  return true;
+}
+
+// --- roemer() --------------------------------------------------------------
+
+namespace rmr {
+
+// R's NA_real_ (a NaN whose low word is 1954)
+double rna() {
+  const std::uint64_t b = 0x7FF00000000007A2ULL;
+  double x;
+  std::memcpy(&x, &b, sizeof x);
+  return x;
+}
+bool isna(double x) {
+  std::uint64_t b;
+  std::memcpy(&b, &x, sizeof b);
+  return std::isnan(x) && (b & 0xFFFFFFFFULL) == 1954;
+}
+
+// The weighted quantiles of v at p: the first value in order whose share
+// of the weight (cumsum() over sum(), as R's) reaches p - 1e-12; NA past.
+std::vector<double> wq(const std::vector<double> &v, const std::vector<double> &w, const std::vector<double> &p) {
+  const std::size_t n = v.size();
+  std::vector<std::size_t> o(n);
+  for (std::size_t i = 0; i < n; ++i) o[i] = i;
+  std::stable_sort(o.begin(), o.end(), [&](std::size_t a, std::size_t b) { return v[a] < v[b]; });
+  long double t = 0;
+  for (double x : w) t += x;
+  const double tw = static_cast<double>(t);
+  std::vector<double> cw(n);
+  long double c = 0;
+  for (std::size_t i = 0; i < n; ++i) {
+    c += w[o[i]];
+    cw[i] = static_cast<double>(c) / tw;
+  }
+  std::vector<double> q(p.size(), rna());
+  for (std::size_t k = 0; k < p.size(); ++k) {
+    for (std::size_t i = 0; i < n; ++i) {
+      if (cw[i] >= p[k] - 1e-12) {
+        q[k] = v[o[i]];
+        break;
+      }
+    }
+  }
+  return q;
+}
+
+// .rmq(): the quantiles of y per type (L types, codes t from 1), or the
+// mean outcome at the type's quantiles of effort e; np by L.
+std::vector<double> rmq(const std::vector<double> &y, const std::vector<double> &t, const std::vector<double> &e,
+                        const std::vector<double> &w, const std::vector<std::size_t> &ix, int L,
+                        const std::vector<double> &p) {
+  const std::size_t np = p.size();
+  std::vector<double> q(np * static_cast<std::size_t>(L));
+  for (int l = 1; l <= L; ++l) {
+    std::vector<double> yl, el, wl;
+    for (std::size_t i : ix) {
+      if (t[i] != l) continue;
+      yl.push_back(y[i]);
+      wl.push_back(w[i]);
+      if (!e.empty()) el.push_back(e[i]);
+    }
+    std::vector<double> r;
+    if (e.empty()) {
+      r = wq(yl, wl, p);
+    } else {
+      r = wq(el, wl, p);
+      for (double &z : r) {
+        if (std::isnan(z)) continue;
+        long double sy = 0, sw = 0;
+        for (std::size_t i = 0; i < el.size(); ++i) {
+          if (el[i] != z) continue;
+          sy += wl[i] * yl[i];
+          sw += wl[i];
+        }
+        z = static_cast<double>(sy) / static_cast<double>(sw);
+      }
+    }
+    std::copy(r.begin(), r.end(), q.begin() + static_cast<std::ptrdiff_t>((l - 1) * np));
+  }
+  return q;
+}
+
+// max() and min() as R's: NA when any is NA, else NaN when any is NaN
+double rext(const double *x, std::size_t n, std::size_t step, bool mx) {
+  double r = mx ? -HUGE_VAL : HUGE_VAL;
+  bool nan = false;
+  for (std::size_t i = 0; i < n; ++i) {
+    const double v = x[i * step];
+    if (isna(v)) return v;
+    if (std::isnan(v)) {
+      nan = true;
+      continue;
+    }
+    r = mx ? std::fmax(r, v) : std::fmin(r, v);
+  }
+  return nan ? std::numeric_limits<double>::quiet_NaN() : r;
+}
+
+double rmean(const std::vector<double> &x) {
+  const long double n = static_cast<long double>(x.size());
+  long double s = 0;
+  for (double v : x) s += v;
+  s /= n;
+  if (std::isfinite(static_cast<double>(s))) {
+    long double u = 0;
+    for (double v : x) u += v - s;
+    s += u / n;
+  }
+  return static_cast<double>(s);
+}
+
+// .rmsum(): the range and the least of each row of q, and their means
+void rmsum(const std::vector<double> &q, std::size_t np, int L, std::vector<double> &rg, std::vector<double> &lw,
+           double &iop, double &val) {
+  rg.assign(np, 0);
+  lw.assign(np, 0);
+  for (std::size_t k = 0; k < np; ++k) {
+    rg[k] = rext(&q[k], static_cast<std::size_t>(L), np, true) - rext(&q[k], static_cast<std::size_t>(L), np, false);
+    lw[k] = rext(&q[k], static_cast<std::size_t>(L), np, false);
+  }
+  iop = rmean(rg);
+  val = rmean(lw);
+}
+
+}  // namespace rmr
+
+// roemer(): the quantiles per type, their spread and least, and with nboot
+// the replicates (iop, value) of rows drawn with replacement within each
+// type, from seed or from the session's state st (626 integers), the
+// state reached returned as st.
+bool k_roemer(const Node &a, Node &out, std::string &err) {
+  std::vector<double> y, t, e, w, p, st;
+  double L = 0, nb = 0, seed = 0;
+  if (!getv(a, "y", y, err) || !getv(a, "t", t, err) || !getv(a, "e", e, err, false, true) ||
+      !getv(a, "w", w, err) || !getv(a, "probs", p, err) || !getd(a, "L", L, err, 1, 1e9) ||
+      !getd(a, "nboot", nb, err, 0, 1e9) || !getv(a, "st", st, err, false, true) ||
+      (st.empty() && has(a, "seed") && !getd(a, "seed", seed, err, -2147483647.0, 9007199254740991.0))) {
+    return false;
+  }
+  const std::size_t n = y.size(), np = p.size();
+  const int nl = static_cast<int>(L);
+  std::vector<std::size_t> all(n);
+  for (std::size_t i = 0; i < n; ++i) all[i] = i;
+  const std::vector<double> q = rmr::rmq(y, t, e, w, all, nl, p);
+  std::vector<double> rg, lw;
+  double iop = 0, val = 0;
+  rmr::rmsum(q, np, nl, rg, lw, iop, val);
+  out.add("q", mnode([&] {
+    Mat m(static_cast<int>(np), nl);
+    m.v = q;
+    return m;
+  }()));
+  out.add("range", vec(rg));
+  out.add("low", vec(lw));
+  out.add("iop", num(iop));
+  out.add("value", num(val));
+  if (nb > 0) {
+    rng g = st.size() == 626 ? rng(0) : rng::big(seed);
+    if (st.size() == 626) {
+      g.mti = static_cast<int>(st[1]);
+      for (int j = 0; j < 624; ++j) {
+        g.mt[j] = static_cast<std::uint32_t>(static_cast<std::int32_t>(st[static_cast<std::size_t>(j) + 2]));
+      }
+    }
+    std::vector<std::vector<std::size_t>> ix(static_cast<std::size_t>(nl));
+    for (std::size_t i = 0; i < n; ++i) ix[static_cast<std::size_t>(t[i]) - 1].push_back(i);
+    const std::size_t B = static_cast<std::size_t>(nb);
+    Mat R(static_cast<int>(B), 2);
+    std::vector<std::size_t> i2;
+    for (std::size_t r = 0; r < B; ++r) {
+      if (kutil::stop(static_cast<double>(n))) {
+        err.clear();
+        return false;
+      }
+      i2.clear();
+      for (const auto &v : ix) {
+        for (std::size_t k = 0; k < v.size(); ++k) {
+          i2.push_back(v[static_cast<std::size_t>(g.index(static_cast<double>(v.size())))]);
+        }
+      }
+      const std::vector<double> qb = rmr::rmq(y, t, e, w, i2, nl, p);
+      double a1 = 0, a2 = 0;
+      rmr::rmsum(qb, np, nl, rg, lw, a1, a2);
+      R(static_cast<int>(r), 0) = a1;
+      R(static_cast<int>(r), 1) = a2;
+    }
+    out.add("rep", mnode(R));
+    if (st.size() == 626) {
+      st[1] = g.mti;
+      for (int j = 0; j < 624; ++j) st[static_cast<std::size_t>(j) + 2] = static_cast<std::int32_t>(g.mt[j]);
+      out.add("st", ivec(st));
+    }
+  }
   return true;
 }
 

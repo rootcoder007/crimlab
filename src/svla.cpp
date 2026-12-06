@@ -1036,6 +1036,8 @@ const Fn table[] = {
     {"rfwalk", "off var cut lft rgt cat? cs? ncat? x k? w? K=0", k_rfwalk},
     {"rfprx", "nd inb?", k_rfprx},
     {"rfgini", "off var rgt cnt p", k_rfgini},
+    // roemer() (rnd.cpp)
+    {"roemer", "y t e? w probs L nboot=0 st? seed?", k_roemer},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 
