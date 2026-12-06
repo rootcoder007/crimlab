@@ -164,6 +164,141 @@ bool k_shball(const Node &a, Node &out, std::string &) {
   return true;
 }
 
+// round() of R for digits 0 (half to even) and x %% y of R (myfmod()).
+inline double rkrnd(double x) { return std::nearbyint(x); }
+inline double rkmod(double x, double y) {
+  const double t = x - std::floor(x / y) * y;
+  return t - std::floor(t / y) * y;
+}
+
+// plothex(): the hexagon of each point (.phex() of R/plotx.R), the
+// hexagons by row, then column, with their centres and counts.
+bool k_phex(const Node &a, Node &out, std::string &) {
+  const std::vector<double> &x = a.at("x")->d, &y = a.at("y")->d, &rx = a.at("rx")->d, &ry = a.at("ry")->d;
+  const double bins = a.at("bins")->d[0], h = std::sqrt(3.0) / 2, dx = rx[1] - rx[0], dy = ry[1] - ry[0];
+  std::vector<std::pair<double, double>> key(x.size());
+  for (std::size_t i = 0; i < x.size(); ++i) {
+    const double sx = (x[i] - rx[0]) / dx * bins, sy = (y[i] - ry[0]) / dy * bins;
+    const double r1 = rkrnd(sy / h), c1 = rkrnd(sx - rkmod(r1, 2) / 2);
+    double r2 = std::floor(sy / h);
+    if (r2 == r1) r2 = r2 + 1;
+    const double c2 = rkrnd(sx - rkmod(r2, 2) / 2);
+    const double e1 = sx - c1 - rkmod(r1, 2) / 2, f1 = sy - r1 * h, e2 = sx - c2 - rkmod(r2, 2) / 2,
+                 f2 = sy - r2 * h;
+    const double d1 = e1 * e1 + f1 * f1, d2 = e2 * e2 + f2 * f2;
+    key[i] = d1 <= d2 ? std::make_pair(r1, c1) : std::make_pair(r2, c2);
+  }
+  std::vector<std::pair<double, double>> u(key);
+  std::sort(u.begin(), u.end());
+  u.erase(std::unique(u.begin(), u.end()), u.end());
+  std::vector<double> ox, oy, cnt(u.size(), 0);
+  for (const auto &e : key) cnt[std::lower_bound(u.begin(), u.end(), e) - u.begin()] += 1;
+  for (const auto &e : u) {
+    ox.push_back(rx[0] + (e.second + rkmod(e.first, 2) / 2) / bins * dx);
+    oy.push_back(ry[0] + e.first * h / bins * dy);
+  }
+  out.add("x", vec(ox));
+  out.add("y", vec(oy));
+  out.add("count", ivec(cnt));
+  return true;
+}
+
+// plotcoh(): one cohort's rows (.pcohrow() of R/plotx.R): the mean of y
+// at each period f (1..L, the factor codes; lev their values), as R's
+// mean() (long double sum, one correction pass), a trailing moving
+// average of ma (stats::filter(sides = 1)), the event times lev - g in
+// win, divided by the value at -1 when norm.
+bool k_pcohrow(const Node &a, Node &out, std::string &) {
+  const std::vector<double> &y = a.at("y")->d, &f = a.at("f")->d, &lev = a.at("lev")->d, &win = a.at("win")->d;
+  const double g = a.at("g")->d[0];
+  const int ma = static_cast<int>(a.at("ma")->d[0]);
+  const bool norm = a.at("norm")->d[0] != 0;
+  const std::size_t L = lev.size();
+  std::vector<std::vector<double>> by(L);
+  for (std::size_t i = 0; i < y.size(); ++i) {
+    if (!std::isnan(f[i])) by[static_cast<std::size_t>(f[i]) - 1].push_back(y[i]);
+  }
+  std::vector<double> v(L);
+  for (std::size_t l = 0; l < L; ++l) {
+    const std::vector<double> &z = by[l];
+    long double s = 0;
+    for (double e : z) s += e;
+    s /= z.size();
+    if (std::isfinite(static_cast<double>(s))) {
+      long double t = 0;
+      for (double e : z) t += e - s;
+      s += t / z.size();
+    }
+    v[l] = static_cast<double>(s);
+  }
+  if (ma > 1) {
+    std::vector<double> w(L, NAN);
+    const double fl = 1.0 / ma;
+    for (std::size_t i = 0; i < L; ++i) {
+      if (static_cast<long>(i) - (ma - 1) < 0) continue;
+      double z = 0;
+      bool na = false;
+      for (int j = 0; j < ma; ++j) {
+        const double t = v[i - j];
+        if (std::isnan(t)) {
+          na = true;
+          break;
+        }
+        z += fl * t;
+      }
+      if (!na) w[i] = z;
+    }
+    v = w;
+  }
+  std::vector<double> e, val;
+  for (std::size_t l = 0; l < L; ++l) {
+    const double el = lev[l] - g;
+    if (el >= win[0] && el <= win[1]) {
+      e.push_back(el);
+      val.push_back(v[l]);
+    }
+  }
+  if (norm) {
+    std::vector<double> b;
+    for (std::size_t i = 0; i < e.size(); ++i) {
+      if (e[i] == -1) b.push_back(val[i]);
+    }
+    const bool ok = b.size() == 1 && std::isfinite(b[0]) && b[0] != 0;
+    for (double &t : val) t = ok ? t / b[0] : NAN;
+  }
+  out.add("evtm", vec(e));
+  out.add("value", vec(val));
+  return true;
+}
+
+// plotcal(): the shade 1..9 of each y on its finite range (.calsh() of
+// R/plotx.R, the range as .prange() gives it).
+bool k_calsh(const Node &a, Node &out, std::string &) {
+  const std::vector<double> &y = a.at("y")->d;
+  double lo = INFINITY, hi = -INFINITY;
+  for (double t : y) {
+    if (std::isfinite(t)) {
+      lo = std::fmin(lo, t);
+      hi = std::fmax(hi, t);
+    }
+  }
+  if (!(std::isfinite(lo) && std::isfinite(hi))) {
+    lo = 0;
+    hi = 1;
+  }
+  if (hi - lo == 0) {
+    lo -= 0.5;
+    hi += 0.5;
+  }
+  std::vector<double> o;
+  for (double t : y) {
+    const double s = std::floor(9 * (t - lo) / (hi - lo));
+    o.push_back(std::isnan(s) ? NAN : 1 + std::fmin(8.0, s));
+  }
+  out = vec(o);
+  return true;
+}
+
 }  // namespace svk
 
 #endif

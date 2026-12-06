@@ -828,29 +828,10 @@ plotcoh <- function(y, unit, time, first, win = c(-12, 12), ma = 3,
 #' The hexagonal bin of each point.
 #' @noRd
 .phex <- function(x, y, bins, rx, ry) {
-  sx <- (x - rx[1L]) / diff(rx) * bins
-  sy <- (y - ry[1L]) / diff(ry) * bins
-  h <- sqrt(3) / 2
-  r1 <- round(sy / h)
-  c1 <- round(sx - (r1 %% 2) / 2)
-  r2 <- floor(sy / h)
-  r2 <- ifelse(r2 == r1, r2 + 1, r2)
-  c2 <- round(sx - (r2 %% 2) / 2)
-  d1 <- (sx - c1 - (r1 %% 2) / 2)^2 + (sy - r1 * h)^2
-  d2 <- (sx - c2 - (r2 %% 2) / 2)^2 + (sy - r2 * h)^2
-  rr <- ifelse(d1 <= d2, r1, r2)
-  cc <- ifelse(d1 <= d2, c1, c2)
-  # the hexagons in order of row, then column, the same in every locale
-  key <- paste(rr, cc)
-  f <- which(!duplicated(key))
-  f <- f[order(rr[f], cc[f])]
-  data.frame(x = rx[1L] + (cc[f] + (rr[f] %% 2) / 2) / bins * diff(rx),
-             y = ry[1L] + rr[f] * h / bins * diff(ry),
-             count = tabulate(match(key, key[f]), length(f)))
+  as.data.frame(.Call(C_clab_r_svk, "phex",
+                      list(x = x, y = y, bins = bins, rx = rx, ry = ry)))
 }
 
-#' `y`, `prd` and `grp` checked for the plots of series.
-#' @noRd
 .pser <- function(y, prd, grp, fn) {
   if (!is.numeric(y) || is.object(y)) {
     stop(fn, ": `y` must be a numeric vector.", call. = FALSE)
@@ -968,27 +949,15 @@ plotcoh <- function(y, unit, time, first, win = c(-12, 12), ma = 3,
 #' one cohort: its mean by period, smoothed, by periods since adoption
 #' @noRd
 .pcohrow <- function(y, time, g, win, ma, norm) {
-  m <- tapply(y, time, mean)
-  v <- as.vector(m)
-  if (ma > 1) v <- as.vector(stats::filter(v, rep(1 / ma, ma), sides = 1))
-  e <- as.numeric(names(m)) - g
-  kp <- e >= win[1L] & e <= win[2L]
-  o <- data.frame(cohort = rep(g, sum(kp)), evtm = e[kp], value = v[kp])
-  if (norm) {
-    b <- o$value[o$evtm == -1]
-    o$value <- if (length(b) == 1L && is.finite(b) && b != 0) {
-      o$value / b
-    } else {
-      NA_real_
-    }
-  }
-  o
+  f <- factor(time)
+  r <- .Call(C_clab_r_svk, "pcohrow",
+             list(y = as.double(y), f = as.integer(f),
+                  lev = as.numeric(levels(f)), g = g, win = win, ma = ma,
+                  norm = norm))
+  data.frame(cohort = rep(g, length(r$evtm)), evtm = r$evtm,
+             value = r$value)
 }
 
-#' plotcal(): the shade (1 to 9) of each value, nine equal steps from the
-#' least to the greatest finite value; NA stays NA
-#' @noRd
 .calsh <- function(y) {
-  r <- .prange(y)
-  1L + pmin(8L, floor(9 * (y - r[1L]) / diff(r)))
+  .Call(C_clab_r_svk, "calsh", list(y = as.double(y)))
 }

@@ -1038,6 +1038,10 @@ const Fn table[] = {
     {"smhd", "z wj tr br", k_smhd},
     // plot.shpfit() (rkc.h)
     {"shball", "p radius x w T k", k_shball},
+    // plothex(), plotcoh(), plotcal() (rkc.h)
+    {"phex", "x y bins rx ry", k_phex},
+    {"pcohrow", "y f lev g win ma norm", k_pcohrow},
+    {"calsh", "y", k_calsh},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 
