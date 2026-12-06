@@ -95,20 +95,24 @@ fcacc <- function(y, f, ins = NULL, per = 1, lo = NULL, hi = NULL,
   }
   per <- .cknum(per, "per", fn, min = 1, whole = TRUE)
   .eblev(level, fn)
-  e <- y - f
-  nz <- y != 0
-  sc <- if (is.null(ins)) NA_real_ else .fcscl(ins, per, fn)
-  acc <- data.frame(n = n, me = mean(e), mae = mean(abs(e)),
-                    rmse = sqrt(mean(e^2)),
-                    mape = if (any(nz)) {
-                      100 * mean(abs(e[nz] / y[nz]))
-                    } else {
-                      NA_real_
-                    },
-                    nzero = sum(!nz), mase = mean(abs(e)) / sc)
+  if (!is.null(ins)) ins <- .fcscl(ins, per, fn)
+  iv <- if (!is.null(lo) || !is.null(hi)) .fcint(y, lo, hi, fn)
+  pn <- if (!is.null(q)) .fcpin(y, q, tau, fn)
+  k <- .Call(C_clab_r_svk, "fcack",
+             list(y = y, f = f, ins = ins, per = per, lo = iv$lo,
+                  hi = iv$hi, level = level, q = pn$q, tau = pn$tau))
+  sc <- k$sc
+  if (!is.na(sc) && sc == 0) {
+    .ckstop(fn, "`ins` does not change at lag `per`: no scale")
+  }
+  acc <- data.frame(n = n, me = k$me, mae = k$mae, rmse = k$rmse,
+                    mape = k$mape, nzero = k$nzero, mase = k$mae / sc)
   r <- list(acc = acc)
-  if (!is.null(lo) || !is.null(hi)) r$int <- .fcint(y, lo, hi, level, fn)
-  if (!is.null(q)) r$pin <- .fcpin(y, q, tau, fn)
+  if (!is.null(iv)) {
+    r$int <- data.frame(level = level, cover = k$cover, width = k$width,
+                        score = k$score)
+  }
+  if (!is.null(pn)) r$pin <- data.frame(tau = pn$tau, loss = k$loss)
   r$scale <- sc
   structure(r, class = "fcacc")
 }
@@ -124,20 +128,17 @@ print.fcacc <- function(x, ...) {
   invisible(x)
 }
 
-#' The MASE scale of the training series.
+#' The training series, checked (its MASE scale is computed in src/eszk.h).
 #' @noRd
 .fcscl <- function(ins, per, fn) {
   ins <- as.vector(.cknum(ins, "ins", fn, scalar = FALSE))
   if (length(ins) <= per) .ckstop(fn, "`ins` must be longer than `per`")
-  m <- length(ins)
-  sc <- mean(abs(ins[(per + 1):m] - ins[1:(m - per)]))
-  if (sc == 0) .ckstop(fn, "`ins` does not change at lag `per`: no scale")
-  sc
+  ins
 }
 
-#' Coverage, width and interval score.
+#' The interval limits, checked (coverage, width and score: src/eszk.h).
 #' @noRd
-.fcint <- function(y, lo, hi, level, fn) {
+.fcint <- function(y, lo, hi, fn) {
   n <- length(y)
   if (is.null(lo) || is.null(hi)) .ckstop(fn, "give both `lo` and `hi`")
   lo <- as.vector(.cknum(lo, "lo", fn, scalar = FALSE))
@@ -147,13 +148,10 @@ print.fcacc <- function(x, ...) {
             n)
   }
   if (any(lo > hi)) .ckstop(fn, "`lo` must not be above `hi`")
-  a <- 1 - level
-  s <- (hi - lo) + 2 / a * (lo - y) * (y < lo) + 2 / a * (y - hi) * (y > hi)
-  data.frame(level = level, cover = mean(lo <= y & y <= hi),
-             width = mean(hi - lo), score = mean(s))
+  list(lo = lo, hi = hi)
 }
 
-#' Pinball loss of quantile forecasts.
+#' The quantile forecasts and levels, checked (pinball loss: src/eszk.h).
 #' @noRd
 .fcpin <- function(y, q, tau, fn) {
   n <- length(y)
@@ -164,10 +162,5 @@ print.fcacc <- function(x, ...) {
     .ckstop(fn, paste("`q` must have a row per value of `y` (%d) and a",
                       "column per `tau` (%d)"), n, length(tau))
   }
-  qm <- matrix(qm, nrow = n)
-  loss <- vapply(seq_along(tau), function(j) {
-    d <- y - qm[, j]
-    mean(d * (tau[j] - (d < 0)))
-  }, 0)
-  data.frame(tau = tau, loss = loss)
+  list(q = as.vector(qm), tau = as.vector(tau))
 }

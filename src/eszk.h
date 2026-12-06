@@ -1492,6 +1492,74 @@ bool k_fatdk(const Node &a, Node &out, std::string &err) {
   return true;
 }
 
+// fcacc() with .fcscl(), .fcint() and .fcpin(): y, f, ins (NULL: no
+// scale), per, lo and hi (NULL: none), level, q (n by tau) and tau (NULL:
+// none); the mean, absolute, squared and percentage errors, the zeros of
+// y, the MASE scale, the coverage, width and interval score, and the
+// pinball losses.
+bool k_fcack(const Node &a, Node &out, std::string &err) {
+  std::vector<double> y, f, ins, lo, hi, q, tau;
+  double per = 0, level = 0;
+  if (!getv(a, "y", y, err) || !getv(a, "f", f, err) || !getv(a, "ins", ins, err, false, true) ||
+      !getd(a, "per", per, err, 1, HUGE_VAL) || !getv(a, "lo", lo, err, false, true) ||
+      !getv(a, "hi", hi, err, false, true) || !getd(a, "level", level, err, 0, 1) ||
+      !getv(a, "q", q, err, false, true) || !getv(a, "tau", tau, err, false, true)) {
+    return false;
+  }
+  const std::size_t n = y.size();
+  std::vector<double> e(n), ae(n), e2(n), pe;
+  double nz = 0;
+  for (std::size_t i = 0; i < n; ++i) {
+    e[i] = y[i] - f[i];
+    ae[i] = std::fabs(e[i]);
+    e2[i] = e[i] * e[i];
+    if (y[i] != 0) {
+      pe.push_back(std::fabs(e[i] / y[i]));
+    } else {
+      nz += 1;
+    }
+  }
+  double sc = NAN;
+  if (!ins.empty()) {
+    const auto p = static_cast<std::size_t>(per);
+    std::vector<double> d(ins.size() - p);
+    for (std::size_t i = 0; i < d.size(); ++i) d[i] = std::fabs(ins[i + p] - ins[i]);
+    sc = esrmean(d);
+  }
+  out = list();
+  out.add("me", num(esrmean(e)));
+  out.add("mae", num(esrmean(ae)));
+  out.add("rmse", num(std::sqrt(esrmean(e2))));
+  out.add("mape", num(pe.empty() ? NAN : 100 * esrmean(pe)));
+  out.add("nzero", ival(nz));
+  out.add("sc", num(sc));
+  if (!lo.empty()) {
+    const double al = 1 - level;
+    std::vector<double> w(n), s(n);
+    long double cv = 0;
+    for (std::size_t i = 0; i < n; ++i) {
+      w[i] = hi[i] - lo[i];
+      s[i] = w[i] + 2 / al * (lo[i] - y[i]) * (y[i] < lo[i]) + 2 / al * (y[i] - hi[i]) * (y[i] > hi[i]);
+      cv += lo[i] <= y[i] && y[i] <= hi[i];
+    }
+    out.add("cover", num(static_cast<double>(cv / static_cast<long double>(n))));
+    out.add("width", num(esrmean(w)));
+    out.add("score", num(esrmean(s)));
+  }
+  if (!tau.empty()) {
+    std::vector<double> ls(tau.size()), d(n);
+    for (std::size_t j = 0; j < tau.size(); ++j) {
+      for (std::size_t i = 0; i < n; ++i) {
+        const double r = y[i] - q[j * n + i];
+        d[i] = r * (tau[j] - (r < 0));
+      }
+      ls[j] = esrmean(d);
+    }
+    out.add("loss", vec(ls));
+  }
+  return true;
+}
+
 }  // namespace svk
 
 #endif
