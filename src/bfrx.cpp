@@ -15,6 +15,7 @@
 #include <vector>
 
 #include "crimlab.h"
+#include "adhk.h"
 #include "frx.h"
 #include "rchk.h"
 
@@ -75,6 +76,9 @@ SEXP reals(const std::vector<double> &v) {
   for (std::size_t i = 0; i < v.size(); ++i) REAL(s)[i] = v[i];
   return s;
 }
+
+// a double vector as std::vector
+std::vector<double> dv(SEXP x) { return std::vector<double>(REAL(x), REAL(x) + XLENGTH(x)); }
 
 SEXP classed(SEXP x, const char *cl) {
   SEXP c = PROTECT(Rf_mkString(cl));
@@ -387,6 +391,41 @@ SEXP C_clab_r_cmpsc(SEXP a, SEXP b, SEXP len, SEXP npeaks, SEXP tx, SEXP full) {
   clab::nlist(out, on);
   UNPROTECT(9);
   return classed(out, "cmpsc");
+}
+
+// adhpmi(method = "adh") after the checks of R/adhpmi.R: list(a, st) of
+// adhk::adh().
+SEXP C_clab_r_adh(SEXP tp, SEXP dt, SEXP ldt, SEXP udt, SEXP req) {
+  const adhk::Adh r = adhk::adh(dv(tp), Rf_asReal(dt), Rf_asReal(ldt), Rf_asReal(udt), dv(req));
+  static const char *const nm[] = {"a", "st"};
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, 2));
+  SET_VECTOR_ELT(out, 0, reals(r.a));
+  SET_VECTOR_ELT(out, 1, reals(r.st));
+  SEXP x = clab::nlist(out, nm);
+  UNPROTECT(1);
+  return x;
+}
+
+// adhpmi(method = "curve") after the checks of R/adhpmi.R: list(len, fl,
+// crit, ok, st, ln) of adhk::curve(); post is -1 for NA.
+SEXP C_clab_r_adcrv(SEXP tp, SEXP dt, SEXP cv, SEXP tc, SEXP tg, SEXP y, SEXP post, SEXP nm) {
+  const adhk::Crv r = adhk::curve(dv(tp), Rf_asReal(dt), dv(cv), dv(tc), dv(tg), dv(y), Rf_asInteger(post),
+                                  static_cast<std::size_t>(Rf_asInteger(nm)));
+  static const char *const nms[] = {"len", "fl", "crit", "ok", "st", "ln"};
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, 6));
+  SET_VECTOR_ELT(out, 0, reals(r.len));
+  SET_VECTOR_ELT(out, 2, reals(r.crit));
+  const std::vector<char> *b[] = {&r.fl, &r.ok};
+  for (int k = 0; k < 2; ++k) {
+    SEXP l = Rf_allocVector(LGLSXP, static_cast<R_xlen_t>(b[k]->size()));
+    SET_VECTOR_ELT(out, k == 0 ? 1 : 3, l);
+    for (std::size_t i = 0; i < b[k]->size(); ++i) LOGICAL(l)[i] = (*b[k])[i] ? 1 : 0;
+  }
+  SET_VECTOR_ELT(out, 4, Rf_ScalarReal(r.st));
+  SET_VECTOR_ELT(out, 5, Rf_ScalarReal(r.ln));
+  SEXP x = clab::nlist(out, nms);
+  UNPROTECT(1);
+  return x;
 }
 
 }  // extern "C"
