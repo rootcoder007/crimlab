@@ -287,15 +287,10 @@ plot.svyrat <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
             n2)
   }
   if (N < n1) .ckstop(fn, "`N` must be at least %d, the first phase", n1)
-  xb <- mean(d$x)
-  if (xb == 0) .ckstop(fn, "`x` sums to 0: no ratio")
-  b <- mean(d$y) / xb
-  e <- d$y - b * d$x
-  tot <- N * mean(x1) * b
-  v <- N^2 * (1 - n1 / N) * stats::var(d$y) / n1 +
-    N^2 * (1 - n2 / n1) * (sum(e^2) / (n2 - 1)) / n2
-  .srout(c(b, tot, tot / N), c(NA, sqrt(v), sqrt(v) / N), n2 - 1, level,
-         "ratio", 2, c(b0 = 0, b1 = b), xb, mean(d$y), mean(x1), n2, d)
+  k <- .srk(d, list(reg = FALSE, tx = 0, N = N, lonely = "fail", x1 = x1),
+           fn)
+  .srout(k$est, k$se, k$df, level, "ratio", 2,
+         c(b0 = k$cf[[1L]], b1 = k$cf[[2L]]), k$xb, k$yb, k$xu, n2, d)
 }
 
 #' the data checked: y, x, w, strata and psu codes, fpc
@@ -350,79 +345,29 @@ plot.svyrat <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
   list(y = y, x = x, w = w, h = h, j = j, fpc = fpc)
 }
 
-#' the design variance of the total of u, and its degrees of freedom
+#' The kernel svrat (src/srat.h) on the data d of .sratd() with the
+#' arguments a, or the refusal in the words of fn.
 #' @noRd
-.sratv <- function(u, d, lonely, fn) {
-  k <- .clkey(d$h, d$j)
-  ut <- tapply(u, k, sum)
-  hh <- tapply(d$h, k, function(v) v[1L])
-  fh <- if (is.null(d$fpc)) NULL else tapply(d$fpc, d$h, unique)
-  if (!is.null(fh)) {
-    if (any(lengths(fh) != 1L)) {
-      .ckstop(fn, "`fpc` must be constant within a stratum")
-    }
-    fh <- unlist(fh)
+.srk <- function(d, a, fn) {
+  k <- .Call(C_clab_r_svk, "svrat", c(list(y = d$y, x = d$x, w = d$w,
+                                           h = d$h, j = d$j, fpc = d$fpc),
+                                      a))
+  if (k$bad > 0) {
+    .ckstop(fn, c("`fpc` must be constant within a stratum",
+                  paste("`fpc` must be at least the first-stage units",
+                        "sampled in each stratum"),
+                  paste("a stratum has one first-stage unit: give",
+                        "`lonely = \"certainty\"` or `\"adjust\"`"),
+                  "`x` sums to 0: no ratio",
+                  "`x` is constant: no regression")[[k$bad]])
   }
-  ubar <- mean(ut)
-  v <- 0
-  for (s in sort(unique(hh))) {
-    us <- ut[hh == s]
-    nh <- length(us)
-    f <- 0
-    if (!is.null(fh)) {
-      bigN <- fh[[as.character(s)]]
-      if (bigN < nh) {
-        .ckstop(fn, paste("`fpc` must be at least the first-stage units",
-                          "sampled in each stratum"))
-      }
-      f <- nh / bigN
-    }
-    if (nh == 1L) {
-      if (lonely == "fail") {
-        .ckstop(fn, paste("a stratum has one first-stage unit: give",
-                          "`lonely = \"certainty\"` or `\"adjust\"`"))
-      }
-      if (lonely == "adjust") v <- v + (1 - f) * (us - ubar)^2
-    } else {
-      v <- v + (1 - f) * nh / (nh - 1) * sum((us - mean(us))^2)
-    }
-  }
-  list(v = v, df = length(ut) - length(unique(hh)))
+  k
 }
 
 #' svyrat() from here on, split off to keep it short.
 #' @noRd
 .svyrat2 <- function(y, x, tx, w, type, N, level, lonely, fn, d, n) {
-  wy <- sum(d$w * d$y)
-  wx <- sum(d$w * d$x)
-  nh <- sum(d$w)
-  nk <- if (is.null(N)) nh else N
-  if (type == "ratio") {
-    if (wx == 0) .ckstop(fn, "`x` sums to 0: no ratio")
-    b <- wy / wx
-    e <- d$y - b * d$x
-    tot <- b * tx
-    u1 <- d$w * e / wx
-    u2 <- d$w * e * tx / wx
-    cf <- c(b0 = 0, b1 = b)
-  } else {
-    xw <- wx / nh
-    yw <- wy / nh
-    sxx <- sum(d$w * (d$x - xw)^2)
-    if (sxx == 0) .ckstop(fn, "`x` is constant: no regression")
-    b1 <- sum(d$w * (d$x - xw) * (d$y - yw)) / sxx
-    b0 <- yw - b1 * xw
-    tot <- wy + b0 * (nk - nh) + b1 * (tx - wx)
-    e <- d$y - b0 - b1 * d$x
-    u1 <- d$w * (d$x - xw) * e / sxx
-    u2 <- d$w * e
-    cf <- c(b0 = b0, b1 = b1)
-  }
-  v1 <- .sratv(u1, d, lonely, fn)
-  v2 <- .sratv(u2, d, lonely, fn)
-  df <- v2$df
-  est <- c(cf[["b1"]], tot, if (is.null(N)) NA else tot / N)
-  se <- sqrt(c(v1$v, v2$v, if (is.null(N)) NA else v2$v / N^2))
-  .srout(est, se, df, level, type, 1, cf, wx / nh, wy / nh,
-         if (is.null(N)) NA_real_ else tx / N, n, d)
+  k <- .srk(d, list(reg = type == "reg", tx = tx, N = N, lonely = lonely), fn)
+  .srout(k$est, k$se, k$df, level, type, 1,
+         c(b0 = k$cf[[1L]], b1 = k$cf[[2L]]), k$xb, k$yb, k$xu, n, d)
 }

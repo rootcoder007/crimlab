@@ -14,6 +14,7 @@
 #include "crimlab.h"
 #include "kutil.h"
 #include "sgk.h"
+#include "srat.h"
 #include "svk.h"
 
 namespace svk {
@@ -1020,6 +1021,8 @@ const Fn table[] = {
     {"sgfit", "X y w off fam tol maxit b? W?", k_sgfit},
     {"sginv", "A", k_sginv},
     {"sgvar", "U pi h nh fac adj", k_sgvar},
+    // svyrat() (svla.cpp, srat.h)
+    {"svrat", "y x w h j fpc? reg=FALSE tx=0 N? lonely=fail x1?", k_svrat},
     // snapln() (lnn.cpp)
     {"snnear", "px py ax ay bx by ln", k_snnear},
 };
@@ -1367,6 +1370,59 @@ bool k_sgvar(const Node &a, Node &out, std::string &err) {
   Mat V(U.c, U.c);
   V.v = sgk::sgvar(rows(U), static_cast<std::size_t>(U.r), k, u);
   out = mnode(V);
+  return true;
+}
+
+}  // namespace svk
+
+// svyrat() (R/svyrat.R): the estimators of srat.h.
+namespace svk {
+
+// The checked data (y, x, w, the stratum h and unit j of each row, fpc),
+// with x1 the two-phase estimator, else the one-phase one (reg, tx, N,
+// lonely): est, se, cf (b0, b1), xb, yb, xu, df, and bad, the refusal
+// (srat.h, 0 for none).
+bool k_svrat(const Node &a, Node &out, std::string &err) {
+  srat::Sd d;
+  std::vector<double> h, j, x1, nv;
+  std::string lone;
+  bool reg = false;
+  double tx = 0;
+  if (!getv(a, "y", d.y, err) || !getv(a, "x", d.x, err) || !getv(a, "w", d.w, err) || !getv(a, "h", h, err) ||
+      !getv(a, "j", j, err) || !getv(a, "fpc", d.fpc, err, false, true) || !getb(a, "reg", reg, err) ||
+      !getv(a, "tx", nv, err) || !getch(a, "lonely", {"fail", "certainty", "adjust"}, lone, err) ||
+      !getv(a, "x1", x1, err, false, true)) {
+    return false;
+  }
+  tx = nv[0];
+  const std::size_t n = d.y.size();
+  if (d.x.size() != n || d.w.size() != n || h.size() != n || j.size() != n || (!d.fpc.empty() && d.fpc.size() != n)) {
+    err = "`x`, `w`, `h`, `j` and `fpc` must have one value per value of `y`.";
+    return false;
+  }
+  d.hasf = !d.fpc.empty();
+  for (std::size_t i = 0; i < n; ++i) {
+    d.h.push_back(static_cast<int>(h[i]));
+    d.j.push_back(static_cast<int>(j[i]));
+  }
+  double N = kutil::nan();
+  if (has(a, "N")) {
+    if (!getv(a, "N", nv, err)) return false;
+    N = nv[0];
+  }
+  srat::Rat r;
+  const int lo = lone == "fail" ? 0 : lone == "certainty" ? 1 : 2;
+  const int rc = x1.empty() ? srat::rat1(d, reg, tx, N, lo, r) : srat::rat2(d, x1, N, r);
+  out = list();
+  out.add("bad", num(rc));
+  if (rc != srat::OK) return true;
+  out.add("est", vec({r.est[0], r.est[1], r.est[2]}));
+  out.add("se", vec({r.se[0], r.se[1], r.se[2]}));
+  out.add("cf", vec({r.b0, r.b1}));
+  out.add("xb", num(r.xb));
+  out.add("yb", num(r.yb));
+  out.add("xu", num(r.xu));
+  out.add("df", num(r.df));
   return true;
 }
 

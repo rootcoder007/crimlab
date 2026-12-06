@@ -77,6 +77,7 @@
 #include "rast.h"
 #include "rsfk.h"
 #include "sgk.h"
+#include "srat.h"
 #include "gfk.h"
 #include "tsfk.h"
 #include "learn.h"
