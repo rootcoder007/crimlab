@@ -495,26 +495,20 @@ bool crstn(Ctx &c, Val &out) {
   std::size_t k = 0;
   while (k < n && !(y[k] > 0)) ++k;
   if (k == n) return ckstop(c, "`y` must have at least one count above 0");
-  double z = y[k], p = static_cast<double>(k + 1), d = 1 / p, q = 0;
-  auto fq = [&]() { return type == 2 ? d * z : (type == 1 ? 1 - a / 2 : 1.0) * z / p; };
-  std::vector<double> fit(n, NAN);
+  std::vector<double> yv(n);
+  for (std::size_t i = 0; i < n; ++i) yv[i] = y[i];
+  const crk::Res R = crk::run(yv.data(), n, k, type, a, b, NAN);
+  const std::vector<double> &fit = R.fit;
+  const double z = R.z, p = R.p, d = R.d;
   long double se = 0;
   std::size_t ne = 0;
   for (std::size_t t = k + 1; t < n; ++t) {
-    fit[t] = fq();
     se += (y[t] - fit[t]) * (y[t] - fit[t]);
     ++ne;
-    q += 1;
-    if (type == 2) d = d + b * ((y[t] > 0 ? 1.0 : 0.0) - d);
-    if (y[t] > 0) {
-      z = z + a * (y[t] - z);
-      if (type != 2) p = p + a * (q - p);
-      q = 0;
-    }
   }
   static const char *tn[] = {"croston", "sba", "tsb"};
   out = vobj();
-  put(out, "fc", unbox(vnums(std::vector<double>(static_cast<std::size_t>(h), fq()))));
+  put(out, "fc", unbox(vnums(std::vector<double>(static_cast<std::size_t>(h), R.fc))));
   put(out, "fit", numsna(fit));
   put(out, "z", vnum(z));
   put(out, "p", type != 2 ? vnum(p) : Val());

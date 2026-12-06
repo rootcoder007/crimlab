@@ -23,6 +23,7 @@
 #include "cgbak.h"
 #include "cjpk.h"
 #include "cmck.h"
+#include "crstk.h"
 #include "cmprkk.h"
 #include "cnfk.h"
 #include "cntmk.h"
@@ -712,6 +713,24 @@ SEXP C_clab_r_cmcnt(SEXP a, SEXP b, SEXP cell, SEXP ang, SEXP maxs, SEXP minv) {
   for (int i = 0; i < k; ++i) {
     for (int j = 0; j < 6; ++j) REAL(r)[i + j * k] = o[static_cast<std::size_t>(i) * 6 + j];
   }
+  UNPROTECT(1);
+  return r;
+}
+
+// crstn(): crk::run() of y (a count above 0 in it), type 0 croston, 1
+// sba, 2 tsb: list(fit, z, p, d, fc).
+SEXP C_clab_r_crstn(SEXP y, SEXP type, SEXP a, SEXP b) {
+  const std::size_t n = static_cast<std::size_t>(XLENGTH(y));
+  const double *yv = REAL(y);
+  std::size_t k = 0;
+  while (k < n && !(yv[k] > 0)) ++k;
+  const crk::Res o = crk::run(yv, n, k, Rf_asInteger(type), Rf_asReal(a), Rf_asReal(b), NA_REAL);
+  SEXP r = PROTECT(Rf_allocVector(VECSXP, 5));
+  std::copy(o.fit.begin(), o.fit.end(), REAL(SET_VECTOR_ELT(r, 0, Rf_allocVector(REALSXP, XLENGTH(y)))));
+  SET_VECTOR_ELT(r, 1, Rf_ScalarReal(o.z));
+  SET_VECTOR_ELT(r, 2, Rf_ScalarReal(o.p));
+  SET_VECTOR_ELT(r, 3, Rf_ScalarReal(o.d));
+  SET_VECTOR_ELT(r, 4, Rf_ScalarReal(o.fc));
   UNPROTECT(1);
   return r;
 }

@@ -714,6 +714,7 @@ SEXP C_clab_r_j2ctr(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_cxev(SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_cxcon1(SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_cxcon0(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_crstn(SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_fesep(SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_ppmlfe(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP,
                      SEXP, SEXP, SEXP, SEXP);
@@ -1265,6 +1266,7 @@ static const R_CallMethodDef calls[] = {
     {"C_clab_r_cxev", fn<&C_clab_r_cxev>(), 5},
     {"C_clab_r_cxcon1", fn<&C_clab_r_cxcon1>(), 4},
     {"C_clab_r_cxcon0", fn<&C_clab_r_cxcon0>(), 7},
+    {"C_clab_r_crstn", fn<&C_clab_r_crstn>(), 4},
     {"C_clab_r_fesep", fn<&C_clab_r_fesep>(), 5},
     {"C_clab_r_ppmlfe", fn<&C_clab_r_ppmlfe>(), 16},
     {"C_clab_r_ivfe", fn<&C_clab_r_ivfe>(), 16},
