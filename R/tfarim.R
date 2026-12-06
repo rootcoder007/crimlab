@@ -209,8 +209,7 @@ plot.tfarim <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
              mean = mean, na = na)
   o <- .Call(C_clab_r_svk, "rstf", ag[lengths(ag) > 0L])
   z <- o$par
-  r <- list(a = o$a, sse = o$sse, u = o$u, w = o$w, nt = o$nt,
-            pr = .tfunp(z, sp))
+  r <- list(a = o$a, sse = o$sse, u = o$u, w = o$w, nt = o$nt)
   vc <- o$cov
   dimnames(vc) <- list(nm, nm)
   se <- sqrt(pmax(diag(vc), 0))
@@ -224,8 +223,7 @@ plot.tfarim <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
               res = r$a, fit = fit, eff = r$u, conv = o$conv, y = y,
               tf = tf, order = order, mean = mean, level = level)
   if (!is.null(xnew)) {
-    out$fc <- .tffc(z, y, xm, .tfx(xnew, NA, "xnew", fn, nk), sp, r, s2,
-                    level)
+    out$fc <- .tffc(z, y, xm, .tfx(xnew, NA, "xnew", fn, nk), sp, s2, level)
   }
   structure(out, class = "tfarim")
 }
@@ -264,78 +262,18 @@ plot.tfarim <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
     if (sp$q) paste0("ma", seq_len(sp$q)))
 }
 
-#' The parameter vector split into its parts.
+#' Forecasts given future inputs, with psi-weight standard errors (the
+#' kernel rstfc, src/tsfk.cpp).
 #' @noRd
-.tfunp <- function(z, sp) {
-  nt <- nrow(sp$tf)
-  # lengths of the parts in order: omega and delta of each input, mu, ar, ma
-  len <- c(rbind(sp$tf[, 2] + 1, sp$tf[, 1]), if (sp$mean) 1, sp$p, sp$q)
-  st <- cumsum(len) - len
-  pt <- lapply(seq_along(len), function(j) z[st[j] + seq_len(len[j])])
-  w <- pt[2 * seq_len(nt) - 1]
-  dl <- pt[2 * seq_len(nt)]
-  r <- pt[seq_along(pt) > 2 * nt]
-  mu <- if (sp$mean) r[[1]] else 0
-  if (sp$mean) r <- r[-1]
-  list(w = w, dl = dl, mu = mu, ar = r[[1]], ma = r[[2]])
-}
-
-#' The effect path of input k: delta recursion of omega-filtered x.
-#' @noRd
-.tfeff1 <- function(x, w, dl, b) {
-  n <- length(x)
-  u <- numeric(n)
-  for (t in seq_len(n)) {
-    v <- 0
-    for (j in seq_along(w)) {
-      s <- t - b - (j - 1)
-      if (s >= 1) v <- v + (if (j == 1) w[j] else -w[j]) * x[s]
-    }
-    for (i in seq_along(dl)) if (t - i >= 1) v <- v + dl[i] * u[t - i]
-    u[t] <- v
-  }
-  u
-}
-
-#' Forecasts given future inputs, with psi-weight standard errors.
-#' @noRd
-.tffc <- function(z, y, xm, xn, sp, r, s2, level) {
-  n <- length(y)
+.tffc <- function(z, y, xm, xn, sp, s2, level) {
   h <- nrow(xn)
-  pr <- r$pr
   if (h < 1L) return(NULL)
-  xe <- rbind(xm, xn)
-  ue <- matrix(0, n + h, nrow(sp$tf))
-  for (k in seq_len(nrow(sp$tf))) {
-    ue[, k] <- .tfeff1(xe[, k], pr$w[[k]], pr$dl[[k]], sp$tf[k, 3])
-  }
-  w <- r$w
-  m <- length(w)
-  a <- c(rep(0, sp$p), r$a, rep(0, h))
-  for (t in m + seq_len(h)) {
-    v <- pr$mu
-    for (i in seq_len(sp$p)) v <- v + pr$ar[i] * (w[t - i] - pr$mu)
-    for (j in seq_len(sp$q)) if (t - j >= 1) v <- v + pr$ma[j] * a[t - j]
-    w[t] <- v
-  }
-  nt <- r$nt
-  cd <- if (sp$d > 0) (-1)^(seq_len(sp$d) + 1) * choose(sp$d, seq_len(sp$d))
-  for (t in n + seq_len(h)) {
-    nt[t] <- w[t - sp$d] + sum(cd * nt[t - seq_len(sp$d)])
-  }
-  # phi*(B) = phi(B) (1 - B)^d = 1 - sum phi*_i B^i
-  pp <- c(1, -pr$ar)
-  for (i in seq_len(sp$d)) pp <- c(pp, 0) - c(0, pp)
-  ph <- -pp[-1]
-  ps <- numeric(h)
-  ps[1] <- 1
-  for (j in seq_len(h - 1)) {
-    v <- if (j <= sp$q) pr$ma[j] else 0
-    for (i in seq_len(min(j, length(ph)))) v <- v + ph[i] * ps[j - i + 1]
-    ps[j + 1] <- v
-  }
-  se <- sqrt(s2 * cumsum(ps^2))
-  mn <- nt[n + seq_len(h)] + rowSums(ue[n + seq_len(h), , drop = FALSE])
+  ag <- list(y = y + 0, x = xm + 0, xn = xn + 0, tf = sp$tf + 0, p = sp$p,
+             d = sp$d, q = sp$q, mean = sp$mean, z = as.double(z),
+             s2 = as.double(s2), h = h)
+  o <- .Call(C_clab_r_svk, "rstfc", ag[lengths(ag) > 0L])
+  mn <- o$mean
+  se <- o$se
   zq <- stats::qnorm(0.5 + level / 2)
   data.frame(h = seq_len(h), mean = mn, se = se, lo = mn - zq * se,
              hi = mn + zq * se)

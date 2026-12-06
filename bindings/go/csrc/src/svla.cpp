@@ -992,6 +992,7 @@ const Fn table[] = {
     {"rsgp", "y type", k_rsgp},
     // the fit of tfarim() (tsfk.h)
     {"rstf", "y x? tf? p d q mean na", k_rstf},
+    {"rstfc", "y x? xn? tf? p d q mean z s2 h", k_rstfc},
     // the fits of gform() and ebwt() (gfk.h)
     {"rsgf", "y d x nm? est fam int reps seed", k_rsgf},
     {"rseb", "x nm? mom d q y? tol maxit", k_rseb},
