@@ -974,6 +974,7 @@ const Fn table[] = {
     {"adlas", "x y gamma=1 init? pf? lambda? nlam=100 lmr=0.001 fold=10 seed=1 tol=1e-10 maxit=100000", k_adlas},
     {"svrfit", "x y kern=radial cost=1 epsilon=0.1 gamma=1 coef0=0 degree=3 eps=0.001 maxit=1000000 newx?", k_svrfit},
     {"adbm1", "x y w? ntree=100 depth=1 minnode=10 newx?", k_adbm1},
+    {"adbvot", "off var cut lft rgt cls alpha z K", k_adbvot},
     {"rfijv", "x y newx ntree=500 mtry? minnode=5 frac=1 repl=TRUE hon=FALSE imb=0 seed=1", k_rfijv},
     {"marsfit", "x y degree=1 nk=21 nknot=50 thresh=0.001 penalty? newx?", k_marsfit},
     {"gastep", "nv pop? fit? gen=0 seed=1 type=binary lo? hi? popsize=50 pc=0.8 pm? elite=2 tour=3 xover=uniform sigma=0.1", k_gastep},

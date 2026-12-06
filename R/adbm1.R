@@ -46,24 +46,14 @@ print.adbm1 <- function(x, ...) {
   o
 }
 
-#' The votes of the stored trees at the rows of z.
+#' The votes of the stored trees at the rows of z (src/adbm1.cpp).
 #' @noRd
 .adbvot <- function(object, z) {
   t <- object$trees
-  v <- matrix(0, nrow(z), length(object$lev))
-  for (m in seq_along(object$alpha)) {
-    nd <- rep(t$off[m], nrow(z))
-    repeat {
-      j <- t$var[nd + 1L]
-      go <- j >= 0L
-      if (!any(go)) break
-      left <- z[cbind(which(go), j[go] + 1L)] <= t$cut[nd[go] + 1L]
-      nd[go] <- ifelse(left, t$lft[nd[go] + 1L], t$rgt[nd[go] + 1L])
-    }
-    k <- t$cls[nd + 1L] + 1L
-    v[cbind(seq_len(nrow(z)), k)] <- v[cbind(seq_len(nrow(z)), k)] +
-      object$alpha[m]
-  }
+  r <- .sv("adbvot", list(off = t$off, var = t$var, cut = t$cut, lft = t$lft,
+                          rgt = t$rgt, cls = t$cls, alpha = object$alpha,
+                          z = z, K = length(object$lev)))
+  v <- unclass(r$votes)
   colnames(v) <- object$lev
   v
 }
