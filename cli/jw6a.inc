@@ -564,55 +564,15 @@ bool cpelt(Ctx &c, Val &out) {
     CK(cknumd(c, "minseg", 1, d, 1, static_cast<double>(n), false, true));
     ms = d[0];
   }
-  std::vector<double> s1(n + 1, 0.0), sq(n + 1, 0.0);
-  for (std::size_t i = 0; i < n; ++i) {
-    const double v = y[i] - mean;
-    s1[i + 1] = s1[i] + v;
-    sq[i + 1] = sq[i] + v * v;
-  }
-  auto cst = [&](std::size_t s, std::size_t t) {
-    const double a = s1[t] - s1[s];
-    return (sq[t] - sq[s] - a * a / static_cast<double>(t - s)) / s2;
-  };
-  std::vector<double> f(n + 1, HUGE_VAL);
-  std::vector<std::size_t> last(n + 1, 0), r{0};
-  f[0] = -pen;
-  for (std::size_t t = 1; t <= n; ++t) {
-    bool any = false;
-    for (std::size_t s : r) {
-      if (static_cast<double>(t - s) < ms) continue;
-      const double v = f[s] + cst(s, t) + pen;
-      if (!any || v < f[t]) {
-        f[t] = v;
-        last[t] = s;
-        any = true;
-      }
-    }
-    if (!any) continue;
-    std::vector<std::size_t> k;
-    for (std::size_t s : r) {
-      if (static_cast<double>(t - s) < ms || f[s] + cst(s, t) <= f[t]) k.push_back(s);
-    }
-    if (static_cast<double>(t) <= static_cast<double>(n) - ms) k.push_back(t);
-    r.swap(k);
-  }
-  if (!std::isfinite(f[n])) return ckstop(c, "no segmentation with `minseg`");
-  std::vector<double> cp;
-  for (std::size_t t = n; t > 0;) {
-    const std::size_t s = last[t];
-    if (s > 0) cp.insert(cp.begin(), static_cast<double>(s));
-    t = s;
-  }
+  const peltk::Pelt pr = peltk::pelt(y.v, pen, s2, ms);
+  if (!std::isfinite(pr.cost)) return ckstop(c, "no segmentation with `minseg`");
+  std::vector<double> cp(pr.cp.begin(), pr.cp.end());
   std::vector<double> st{1}, en, nn, mn;
   for (double e : cp) st.push_back(e + 1);
   for (double e : cp) en.push_back(e);
   en.push_back(static_cast<double>(n));
-  for (std::size_t i = 0; i < st.size(); ++i) {
-    long double s = 0;
-    for (std::size_t j = static_cast<std::size_t>(st[i]) - 1; j < static_cast<std::size_t>(en[i]); ++j) s += y[j];
-    nn.push_back(en[i] - st[i] + 1);
-    mn.push_back(static_cast<double>(s / nn.back()));
-  }
+  for (std::size_t i = 0; i < st.size(); ++i) nn.push_back(en[i] - st[i] + 1);
+  mn = pr.mn;
   Frame fr;
   fr.num("start", st);
   fr.num("end", en);
@@ -621,7 +581,7 @@ bool cpelt(Ctx &c, Val &out) {
   out = vobj();
   put(out, "cpts", unbox(vnums(cp)));
   put(out, "seg", fr.o);
-  put(out, "cost", vnum(f[n]));
+  put(out, "cost", vnum(pr.cost));
   put(out, "pen", vnum(pen));
   put(out, "s2", vnum(s2));
   put(out, "minseg", vnum(ms));

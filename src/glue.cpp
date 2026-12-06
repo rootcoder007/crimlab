@@ -577,6 +577,7 @@ SEXP C_clab_r_pinpl(SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_arwt(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_bufas(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 // Time, contagion and operations (btm.cpp).
+SEXP C_clab_r_cpelt(SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_hwkfit(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_hwkres(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_hwksim(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
@@ -970,6 +971,7 @@ static const R_CallMethodDef calls[] = {
     {"C_clab_r_blsam", fn<&C_clab_r_blsam>(), 2},
     {"C_clab_r_bnet", fn<&C_clab_r_bnet>(), 5},
     {"C_clab_r_cnsamp", fn<&C_clab_r_cnsamp>(), 7},
+    {"C_clab_r_cpelt", fn<&C_clab_r_cpelt>(), 4},
     {"C_clab_r_cmpsc", fn<&C_clab_r_cmpsc>(), 6},
     {"C_clab_r_clrsmp", fn<&C_clab_r_clrsmp>(), 4},
     {"C_clab_r_expbnd", fn<&C_clab_r_expbnd>(), 4},
