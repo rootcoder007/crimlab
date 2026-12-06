@@ -84,6 +84,41 @@ bool k_acnt(const Node &a, Node &out, std::string &) {
   return true;
 }
 
+// .psmhd() of R/plotm.R: the density of z in each arm on the breaks br,
+// cut(include.lowest = TRUE) bins (R's .bincode()), each bin's weight sum
+// over (the arm's weight sum times the bin's width), the treated arm (tr
+// TRUE) first; the sums in long double as R's sum().
+bool k_smhd(const Node &a, Node &out, std::string &) {
+  const std::vector<double> &z = a.at("z")->d, &w = a.at("wj")->d, &tr = a.at("tr")->d, &br = a.at("br")->d;
+  const std::size_t nb = br.size() - 1;
+  std::vector<double> o;
+  for (int arm = 1; arm >= 0; --arm) {
+    std::vector<long double> m(nb, 0);
+    std::vector<bool> hit(nb, false);
+    long double tot = 0;
+    for (std::size_t i = 0; i < z.size(); ++i) {
+      if ((tr[i] != 0) != (arm == 1)) continue;
+      tot += w[i];
+      const double x = z[i];
+      std::size_t lo = 0, hi = nb;
+      if (std::isnan(x) || x < br[lo] || br[hi] < x) continue;
+      while (hi - lo >= 2) {
+        const std::size_t nw = (hi + lo) / 2;
+        if (x > br[nw]) lo = nw;
+        else hi = nw;
+      }
+      m[lo] += w[i];
+      hit[lo] = true;
+    }
+    for (std::size_t k = 0; k < nb; ++k) {
+      const double mk = hit[k] ? static_cast<double>(m[k]) : 0.0;
+      o.push_back(mk / (static_cast<double>(tot) * (br[k + 1] - br[k])));
+    }
+  }
+  out = vec(o);
+  return true;
+}
+
 }  // namespace svk
 
 #endif

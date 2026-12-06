@@ -1034,6 +1034,8 @@ const Fn table[] = {
     // plcvol(), alrtcx() (rkc.h)
     {"pvcnt", "k a b rg", k_pvcnt},
     {"acnt", "f k keep?", k_acnt},
+    // plot.smdbal() (rkc.h)
+    {"smhd", "z wj tr br", k_smhd},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 
