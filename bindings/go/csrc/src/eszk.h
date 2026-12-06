@@ -1226,6 +1226,107 @@ bool k_benmk(const Node &a, Node &out, std::string &err) {
   return true;
 }
 
+// The session's generator from .cbst(): its state c(kind, position, 624
+// words), or a seed when R's generator is of other kinds.
+inline void esrng(rng &g, const std::vector<double> &st) {
+  if (st.size() == 626) {
+    g.mti = static_cast<int>(st[1]);
+    for (int j = 0; j < 624; ++j) g.mt[j] = static_cast<std::uint32_t>(static_cast<std::int32_t>(st[j + 2]));
+  }
+}
+// The state for .cbrs() (empty when the kernel drew from a seed).
+inline std::vector<double> esrst(const rng &g, const std::vector<double> &st) {
+  if (st.size() != 626) return {};
+  std::vector<double> o(626);
+  o[0] = st[0];
+  o[1] = g.mti;
+  for (int j = 0; j < 624; ++j) o[j + 2] = static_cast<std::int32_t>(g.mt[j]);
+  return o;
+}
+
+// fbloop() with .fbrun(): lam, days, prior (one per region), fix, nrep,
+// level, st (.cbst()); the mean and type-7 limits of each region's share
+// by day (days by regions), the final shares (nrep by regions), their
+// mean, sd and limits, and st.
+bool k_fblpk(const Node &a, Node &out, std::string &err) {
+  std::vector<double> lam, prior, st;
+  double days = 0, nrep = 0, level = 0;
+  bool fix = false;
+  if (!getv(a, "lam", lam, err) || !getd(a, "days", days, err, 1, 1e7) || !getv(a, "prior", prior, err) ||
+      !getb(a, "fix", fix, err) || !getd(a, "nrep", nrep, err, 1, 1e7) || !getd(a, "level", level, err, 0, 1) ||
+      !getv(a, "st", st, err)) {
+    return false;
+  }
+  const std::size_t R = lam.size(), T = static_cast<std::size_t>(days), M = static_cast<std::size_t>(nrep);
+  rng g(st.size() == 626 ? 1 : static_cast<int>(st[0]));
+  esrng(g, st);
+  std::vector<double> N(M * R), P(M * R), u(M), v(M), sh(M * R), col(M);
+  for (std::size_t i = 0; i < M; ++i) {
+    for (std::size_t j = 0; j < R; ++j) N[i * R + j] = prior[j];
+  }
+  const double al = (1 - level) / 2;
+  std::vector<double> mn(T * R), lo(T * R), hi(T * R);
+  const auto rsum = [&](std::size_t i) {
+    long double s = 0;
+    for (std::size_t j = 0; j < R; ++j) s += N[i * R + j];
+    return static_cast<double>(s);
+  };
+  for (std::size_t t = 0; t < T; ++t) {
+    for (std::size_t i = 0; i < M; ++i) {
+      const double tot = rsum(i);
+      for (std::size_t j = 0; j < R; ++j) P[i * R + j] = N[i * R + j] / tot;
+    }
+    for (std::size_t i = 0; i < M; ++i) u[i] = g.unif();
+    for (std::size_t i = 0; i < M; ++i) v[i] = g.unif();
+    for (std::size_t i = 0; i < M; ++i) {
+      // r: 1 + the cumulative shares at or below u, at most R
+      double cp = 0;
+      std::size_t r = 1;
+      for (std::size_t j = 0; j < R; ++j) {
+        cp = cp + P[i * R + j];
+        r += u[i] >= cp;
+      }
+      r = std::min(r, R) - 1;
+      if (v[i] < lam[r]) N[i * R + r] = N[i * R + r] + (fix ? 1 / P[i * R + r] : 1.0);
+    }
+    for (std::size_t i = 0; i < M; ++i) {
+      const double s = rsum(i);
+      for (std::size_t j = 0; j < R; ++j) sh[i * R + j] = N[i * R + j] / s;
+    }
+    for (std::size_t j = 0; j < R; ++j) {
+      for (std::size_t i = 0; i < M; ++i) col[i] = sh[i * R + j];
+      mn[t + T * j] = esrmean(col);
+      lo[t + T * j] = esq7(col, al);
+      hi[t + T * j] = esq7(col, 1 - al);
+    }
+  }
+  Mat fin(static_cast<int>(M), static_cast<int>(R));
+  std::vector<double> fm(R), fs(R), fl(R), fh(R);
+  for (std::size_t j = 0; j < R; ++j) {
+    long double s = 0;
+    for (std::size_t i = 0; i < M; ++i) {
+      col[i] = sh[i * R + j];
+      fin(static_cast<int>(i), static_cast<int>(j)) = col[i];
+      s += col[i];
+    }
+    fm[j] = static_cast<double>(s / static_cast<long double>(M));
+    fs[j] = M > 1 ? std::sqrt(esrvar(col)) : NAN;
+    fl[j] = esq7(col, al);
+    fh[j] = esq7(col, 1 - al);
+  }
+  out = list();
+  out.add("mean", vec(mn));
+  out.add("lo", vec(lo));
+  out.add("hi", vec(hi));
+  out.add("final", mnode(fin));
+  out.add("fmean", vec(fm));
+  out.add("fsd", vec(fs));
+  out.add("flo", vec(fl));
+  out.add("fhi", vec(fh));
+  out.add("st", ivec(esrst(g, st)));
+  return true;
+}
+
 }  // namespace svk
 
 #endif

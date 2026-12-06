@@ -113,20 +113,15 @@ fbloop <- function(lambda, days = 365, prior = 1, fix = FALSE, nrep = 100,
   level <- .fmlev(level, fn)
   if (!any(lam > 0)) .ckstop(fn, "`lambda` must have a rate above 0")
   s <- .fmseed(seed, fn, .fbrun(lam, days, rep(prior, length.out = R), fix,
-                                nrep))
-  a <- (1 - level) / 2
-  q <- function(x, p) stats::quantile(x, p, names = FALSE, type = 7)
+                                nrep, level))
   share <- data.frame(
     day = rep(seq_len(days), R), region = rep(nm, each = days),
-    mean = as.vector(apply(s$path, c(1L, 3L), mean)),
-    lo = as.vector(apply(s$path, c(1L, 3L), q, a)),
-    hi = as.vector(apply(s$path, c(1L, 3L), q, 1 - a))
+    mean = s$mean, lo = s$lo, hi = s$hi
   )
-  f <- s$path[days, , , drop = TRUE]
-  f <- matrix(f, nrep, R, dimnames = list(NULL, nm))
+  f <- s$final
+  dimnames(f) <- list(NULL, nm)
   tab <- data.frame(region = nm, lambda = lam, target = lam / sum(lam),
-                    mean = colMeans(f), sd = apply(f, 2L, stats::sd),
-                    lo = apply(f, 2L, q, a), hi = apply(f, 2L, q, 1 - a),
+                    mean = s$fmean, sd = s$fsd, lo = s$flo, hi = s$fhi,
                     row.names = NULL)
   structure(list(share = share, tab = tab, final = f, fix = fix,
                  days = days, nrep = nrep), class = "fbloop")
@@ -140,25 +135,13 @@ print.fbloop <- function(x, digits = 4, ...) {
   invisible(x)
 }
 
-#' The runs: path\[day, run, region\] the shares after each day.
+#' The runs (src/eszk.h): the mean and limits of the shares by day and
+#' region, the final shares and their summaries.
 #' @noRd
-.fbrun <- function(lam, days, prior, fix, nrep) {
-  R <- length(lam)
-  N <- matrix(prior, nrep, R, byrow = TRUE)
-  path <- array(0, c(days, nrep, R))
-  rows <- seq_len(nrep)
-  for (t in seq_len(days)) {
-    tot <- rowSums(N)
-    P <- N / tot
-    u <- stats::runif(nrep)
-    v <- stats::runif(nrep)
-    cp <- P %*% upper.tri(diag(R), diag = TRUE)
-    r <- pmin(1L + rowSums(u >= cp), R)
-    hit <- v < lam[r]
-    add <- if (fix) 1 / P[cbind(rows, r)] else rep(1, nrep)
-    k <- cbind(rows[hit], r[hit])
-    N[k] <- N[k] + add[hit]
-    path[t, , ] <- N / rowSums(N)
-  }
-  list(path = path)
+.fbrun <- function(lam, days, prior, fix, nrep, level) {
+  r <- .Call(C_clab_r_svk, "fblpk",
+             list(lam = lam, days = days, prior = prior, fix = fix,
+                  nrep = nrep, level = level, st = .cbst()))
+  if (length(r$st)) .cbrs(r$st)
+  r
 }
