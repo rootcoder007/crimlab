@@ -6,6 +6,7 @@
 // of the checks and the arithmetic are frx:: (frx.h) and the kernels.
 // Every C++ object is gone before an error is raised: a refusal from frx
 // is copied to a buffer and raised once its scope has closed.
+#include <algorithm>
 #include <climits>
 #include <cmath>
 #include <cstdio>
@@ -471,6 +472,22 @@ SEXP C_clab_r_bbypost(SEXP y, SEXP n, SEXP m, SEXP level) {
   }
   Rf_setAttrib(r, R_NamesSymbol, s);
   UNPROTECT(2);
+  return r;
+}
+
+// .bbboot() of bbxerr(): truth (1 mated), the call coded 1 (pos), 2 (neg)
+// or 0, the examiner codes (from 1, of k sorted examiners), the uniforms
+// of cunif(), nboot, al and inc (0 exclude, 1 include, 2 error): the 2 by
+// 2 matrix (fpr, fnr by lower, upper) of frak::bbboot().
+SEXP C_clab_r_bbboot(SEXP t, SEXP cd, SEXP ex, SEXP k, SEXP u, SEXP nboot, SEXP al, SEXP inc) {
+  std::vector<std::vector<std::size_t>> rows(static_cast<std::size_t>(Rf_asInteger(k)));
+  for (R_xlen_t i = 0; i < XLENGTH(ex); ++i) rows[static_cast<std::size_t>(INTEGER(ex)[i] - 1)].push_back(static_cast<std::size_t>(i));
+  double o[4];
+  frak::bbboot(std::vector<int>(INTEGER(t), INTEGER(t) + XLENGTH(t)), std::vector<int>(INTEGER(cd), INTEGER(cd) + XLENGTH(cd)),
+               rows, dv(u), static_cast<std::size_t>(Rf_asInteger(nboot)), Rf_asReal(al), Rf_asInteger(inc), o);
+  SEXP r = PROTECT(Rf_allocMatrix(REALSXP, 2, 2));
+  std::copy(o, o + 4, REAL(r));
+  UNPROTECT(1);
   return r;
 }
 

@@ -2,7 +2,8 @@
 // Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // The arithmetic of forensic functions of R (alfreq() in R/alfreq.R,
-// bbxbay() in R/bbxbay.R), shared by the R package (src/bfrx.cpp) and
+// bbxbay() in R/bbxbay.R,
+// bbxerr() in R/bbxerr.R), shared by the R package (src/bfrx.cpp) and
 // clab_jrun() (cli/jfra.inc, cli/jwp1.inc), which check the arguments in
 // R's words first. sum(),
 // prod(), mean() and colMeans() of R work in long double, and so do these.
@@ -206,6 +207,51 @@ void bbpost(const std::vector<double> &y, const std::vector<double> &n, int m, d
   o[1] = static_cast<double>(me);
   o[2] = pl(t[lo] - h / 2);
   o[3] = pl(t[hi] + h / 2);
+}
+
+// .bbrt() of bbxerr() on the responses rows: t is 1 when mated, cd the call
+// as 1 (pos), 2 (neg) or 0 (another label); inc 0 (exclude), 1 (include)
+// or 2 (error). x and n get the false positives and false negatives and
+// their denominators.
+inline void bbrt(const std::vector<int> &t, const std::vector<int> &cd, const std::vector<std::size_t> &rows, int inc,
+                 double *x, double *n) {
+  double fp = 0, tn = 0, fn = 0, tp = 0, nu = 0, nm = 0;
+  for (std::size_t i : rows) {
+    const bool m = t[i] == 1;
+    (m ? nm : nu) += 1;
+    if (cd[i] == 1) (m ? tp : fp) += 1;
+    if (cd[i] == 2) (m ? fn : tn) += 1;
+  }
+  if (inc == 0) {
+    x[0] = fp, n[0] = fp + tn, x[1] = fn, n[1] = fn + tp;
+  } else if (inc == 1) {
+    x[0] = fp, n[0] = nu, x[1] = fn, n[1] = nm;
+  } else {
+    x[0] = nu - tn, n[0] = nu, x[1] = nm - tp, n[1] = nm;
+  }
+}
+
+// .bbboot() of bbxerr(): nboot resamples of whole examiners (rows holds
+// the responses of each, examiners sorted) drawn with the uniforms u of
+// cunif(), k per resample; o gets the quantiles al / 2 of the two rates,
+// then 1 - al / 2.
+inline void bbboot(const std::vector<int> &t, const std::vector<int> &cd, const std::vector<std::vector<std::size_t>> &rows,
+                   const std::vector<double> &u, std::size_t nboot, double al, int inc, double *o) {
+  const std::size_t k = rows.size();
+  std::vector<double> r0(nboot), r1(nboot);
+  std::vector<std::size_t> ix;
+  for (std::size_t s = 0; s < nboot; ++s) {
+    ix.clear();
+    for (std::size_t j = 0; j < k; ++j) {
+      const std::size_t pk = static_cast<std::size_t>(std::floor(u[s * k + j] * static_cast<double>(k)));
+      ix.insert(ix.end(), rows[pk].begin(), rows[pk].end());
+    }
+    double x[2], n[2];
+    bbrt(t, cd, ix, inc, x, n);
+    r0[s] = x[0] / n[0];
+    r1[s] = x[1] / n[1];
+  }
+  o[0] = q7(r0, al / 2), o[1] = q7(r1, al / 2), o[2] = q7(r0, 1 - al / 2), o[3] = q7(r1, 1 - al / 2);
 }
 
 }  // namespace frak

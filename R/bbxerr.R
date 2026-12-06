@@ -260,15 +260,9 @@ bbxerr <- function(truth, call, examiner = NULL, pos = "id", neg = "excl",
 .bbboot <- function(d, pos, neg, inc, nboot, seed, al) {
   ex <- sort(unique(d[["e"]]), method = "radix")
   k <- length(ex)
-  rows <- split(seq_along(d[["e"]]), factor(d[["e"]], ex))
-  u <- cunif(nboot * k, seed)
-  out <- matrix(NA_real_, nboot, 2L)
-  for (b in seq_len(nboot)) {
-    pick <- floor(u[(b - 1) * k + seq_len(k)] * k) + 1
-    i <- unlist(rows[pick], use.names = FALSE)
-    r <- .bbrt(d[["t"]][i], d[["c"]][i], pos, neg, inc)
-    out[b, ] <- r[["x"]] / r[["n"]]
-  }
-  t(apply(out, 2L, stats::quantile, probs = c(al / 2, 1 - al / 2),
-          na.rm = TRUE, names = FALSE, type = 7))
+  # the resamples and their quantiles: frak::bbboot() (src/frak.h)
+  .Call(C_clab_r_bbboot, as.integer(d[["t"]]),
+        match(d[["c"]], c(pos, neg), 0L), match(d[["e"]], ex), k,
+        cunif(nboot * k, seed), as.integer(nboot), as.double(al),
+        match(inc, c("exclude", "include", "error")) - 1L)
 }

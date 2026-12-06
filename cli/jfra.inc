@@ -1158,21 +1158,12 @@ bool bbxerr(Ctx &c, Val &out) {
     for (std::size_t i = 0; i < b.ex.size(); ++i) {
       rows[static_cast<std::size_t>(std::lower_bound(ex.begin(), ex.end(), b.ex[i]) - ex.begin())].push_back(i);
     }
-    const std::vector<double> u = unif(sd, nbt * k);
-    std::vector<double> r0(nbt), r1(nbt);
-    for (std::size_t s = 0; s < nbt; ++s) {
-      std::vector<std::size_t> ix;
-      for (std::size_t j = 0; j < k; ++j) {
-        const std::size_t pk = static_cast<std::size_t>(std::floor(u[s * k + j] * static_cast<double>(k)));
-        ix.insert(ix.end(), rows[pk].begin(), rows[pk].end());
-      }
-      double bx[2], bn[2];
-      bbrt(b, ix, pos, neg, inc, bx, bn);
-      r0[s] = bx[0] / bn[0];
-      r1[s] = bx[1] / bn[1];
-    }
-    rate.num("blo", std::vector<double>{q7(r0, al / 2), q7(r1, al / 2)});
-    rate.num("bhi", std::vector<double>{q7(r0, 1 - al / 2), q7(r1, 1 - al / 2)});
+    std::vector<int> cd(b.cl.size());
+    for (std::size_t i = 0; i < cd.size(); ++i) cd[i] = b.cl[i] == pos ? 1 : b.cl[i] == neg ? 2 : 0;
+    double bq[4];
+    frak::bbboot(b.t, cd, rows, unif(sd, nbt * k), nbt, al, inc, bq);
+    rate.num("blo", std::vector<double>{bq[0], bq[1]});
+    rate.num("bhi", std::vector<double>{bq[2], bq[3]});
     seed = vnum(sd);
   }
   Frame lr;
