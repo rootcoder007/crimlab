@@ -682,8 +682,13 @@ int selfupd() {
       "w=$(awk '$2==\"install.sh\"||$2==\"*install.sh\"{print $1}' \"$t/S\")\n"
       "g=$( (sha256sum \"$t/i.sh\" 2>/dev/null || shasum -a 256 \"$t/i.sh\") | cut -d' ' -f1)\n"
       "[ -n \"$w\" ] && [ \"$w\" = \"$g\" ] || { echo 'crimlab: install.sh does not match SHA256SUMS; nothing was changed' >&2; exit 1; }\n"
+      "# the release SHA256SUMS names; never one older than this copy\n"
+      "nv=$(sed -n 's/^[0-9a-f]*  \\*\\{0,1\\}crimlab-\\([0-9][0-9.]*[0-9]\\)-.*/\\1/p' \"$t/S\" | head -n 1)\n"
+      "if [ -n \"$nv\" ] && ! awk -v a=\"$nv\" -v b=\"$3\" 'BEGIN{n=split(a,x,\".\");m=split(b,y,\".\");for(i=1;i<=(n>m?n:m);i++){if(x[i]+0>y[i]+0)exit 0;if(x[i]+0<y[i]+0)exit 1};exit 1}'; then\n"
+      "  echo \"crimlab $3 is up to date (the newest release found is $nv)\" >&2; exit 0\n"
+      "fi\n"
       "CRIMLAB_BASE=$base sh \"$t/i.sh\" --prefix \"$1\"\n";
-  execl("/bin/sh", "sh", "-c", sh, "sh", prefix.c_str(), CLAB_SIGNER, static_cast<char *>(NULL));
+  execl("/bin/sh", "sh", "-c", sh, "sh", prefix.c_str(), CLAB_SIGNER, CLAB_VER, static_cast<char *>(NULL));
   return fail("/bin/sh could not be run.", 1);
 #endif
 }
