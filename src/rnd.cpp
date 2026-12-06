@@ -2710,4 +2710,641 @@ bool k_rkrlx(const Node &a, Node &out, std::string &err) {
   return true;
 }
 
+namespace rvk {
+
+using Vd = std::vector<double>;
+using Vi = std::vector<std::size_t>;
+
+// R's sum(): accumulated in long double.
+double lsum(const Vd &x) {
+  long double s = 0;
+  for (double v : x) s += v;
+  return static_cast<double>(s);
+}
+
+// sort(unique(x)) and match(x, u) (from 0).
+Vd uniq(const Vd &x, Vi &j) {
+  Vd u(x);
+  std::sort(u.begin(), u.end());
+  u.erase(std::unique(u.begin(), u.end()), u.end());
+  j.resize(x.size());
+  for (std::size_t i = 0; i < x.size(); ++i) {
+    j[i] = static_cast<std::size_t>(std::lower_bound(u.begin(), u.end(), x[i]) - u.begin());
+  }
+  return u;
+}
+
+// .evtab(): the sums of w at the positions j (rowsum(), in double).
+Vd tab(const Vi &j, const Vd &w, std::size_t J) {
+  Vd r(J, 0.0);
+  for (std::size_t i = 0; i < j.size(); ++i) r[j[i]] += w[i];
+  return r;
+}
+
+// cumsum() and cumprod(): long double running values.
+Vd csum(const Vd &x) {
+  Vd r(x.size());
+  long double s = 0;
+  for (std::size_t i = 0; i < x.size(); ++i) r[i] = static_cast<double>(s += x[i]);
+  return r;
+}
+
+double plg(double x) { return 1 / (1 + std::exp(-x)); }
+double qlg(double p) { return std::log(p / (1 - p)); }
+
+// .rvpsi()
+struct Psi {
+  Vd v;
+  double auc = 0, m = 0, n = 0;
+};
+Psi psi(const Vd &s, const Vd &y, const Vd &w) {
+  Vi j;
+  const Vd u = uniq(s, j);
+  const std::size_t U = u.size();
+  Vd wy(s.size()), wn(s.size());
+  for (std::size_t i = 0; i < s.size(); ++i) {
+    wy[i] = w[i] * y[i];
+    wn[i] = w[i] * (1 - y[i]);
+  }
+  const Vd a = tab(j, wy, U), b = tab(j, wn, U), ca = csum(a), cb = csum(b);
+  Psi r;
+  r.m = lsum(a);
+  r.n = lsum(b);
+  Vd v10(U), v01(U), av(U);
+  for (std::size_t k = 0; k < U; ++k) {
+    v10[k] = (cb[k] - b[k] / 2) / r.n;
+    v01[k] = (r.m - ca[k] + a[k] / 2) / r.m;
+    av[k] = a[k] * v10[k];
+  }
+  r.auc = lsum(av) / r.m;
+  r.v.resize(s.size());
+  for (std::size_t i = 0; i < s.size(); ++i) r.v[i] = y[i] == 1 ? v10[j[i]] : v01[j[i]];
+  return r;
+}
+
+// .rvvar()
+double var(const Vd &v, double est, const Vd &y, const Vd &w, double m, double n) {
+  if (m <= 1 || n <= 1) return kutil::nan();
+  Vd e1, e0;
+  for (std::size_t i = 0; i < v.size(); ++i) {
+    const double d = v[i] - est;
+    (y[i] == 1 ? e1 : e0).push_back(w[i] * (d * d));
+  }
+  return lsum(e1) / (m - 1) / m + lsum(e0) / (n - 1) / n;
+}
+
+// .rvcp(): the exact interval of x in n (NA where n is 0).
+void cp(double x, double n, double lv, double &lo, double &hi) {
+  const double a = 1 - lv;
+  if (!(n > 0)) {
+    lo = hi = kutil::nan();
+    return;
+  }
+  lo = x > 0 ? clab_qbeta(a / 2, x, n - x + 1, 1) : 0;
+  hi = x < n ? clab_qbeta(1 - a / 2, x + 1, n - x, 1) : 1;
+}
+
+// .rvbin(): bins from 0.
+Vi bin(const Vd &s, const Vd &w, double bins) {
+  Vi j;
+  const Vd u = uniq(s, j);
+  if (static_cast<double>(u.size()) <= bins) return j;
+  const Vd cw = csum(tab(j, w, u.size()));
+  Vi m(u.size());
+  double last = 0;
+  std::size_t nb = 0;
+  for (std::size_t k = 0; k < u.size(); ++k) {
+    const double b = std::min(std::max(std::ceil(bins * cw[k] / cw.back() - 1e-9), 1.0), bins);
+    // b rises with k: match(b, unique(b)) counts its changes
+    if (k > 0 && b != last) ++nb;
+    last = b;
+    m[k] = nb;
+  }
+  Vi r(s.size());
+  for (std::size_t i = 0; i < s.size(); ++i) r[i] = m[j[i]];
+  return r;
+}
+
+// .rvtab() into the frame columns: pred holds the sum of w s, which R
+// divides by n (so an empty band keeps R's NaN).
+struct Tab {
+  Vd g, bin, n, ev, sp, lo, hi;
+};
+void rtab(const Vi &b, const Vd &s, const Vd &y, const Vd &w, double lv, std::size_t nb, double gi, Tab &t) {
+  Vd wy(w.size()), ws(w.size());
+  for (std::size_t i = 0; i < w.size(); ++i) {
+    wy[i] = w[i] * y[i];
+    ws[i] = w[i] * s[i];
+  }
+  const Vd n = tab(b, w, nb), ev = tab(b, wy, nb), sp = tab(b, ws, nb);
+  for (std::size_t k = 0; k < nb; ++k) {
+    double lo, hi;
+    cp(ev[k], n[k], lv, lo, hi);
+    t.g.push_back(gi);
+    t.bin.push_back(static_cast<double>(k + 1));
+    t.n.push_back(n[k]);
+    t.ev.push_back(ev[k]);
+    t.sp.push_back(sp[k]);
+    t.lo.push_back(lo);
+    t.hi.push_back(hi);
+  }
+}
+
+// .evinv(): chol() and chol2inv() as LAPACK's dpotrf and dpotri (dtrti2,
+// dlauu2) do them; false when not finite or not positive definite.
+bool spdinv(const Mat &a, Mat &v) {
+  for (double x : a.v) {
+    if (!std::isfinite(x)) return false;
+  }
+  Mat u;
+  if (!chol(a, u)) return false;
+  const int p = a.r;
+  for (int j = 0; j < p; ++j) {
+    u(j, j) = 1 / u(j, j);
+    const double ajj = -u(j, j);
+    for (int k = 0; k < j; ++k) {
+      const double t = u(k, j);
+      for (int i = 0; i < k; ++i) u(i, j) += t * u(i, k);
+      u(k, j) *= u(k, k);
+    }
+    for (int i = 0; i < j; ++i) u(i, j) *= ajj;
+  }
+  for (int i = 0; i < p; ++i) {
+    const double aii = u(i, i);
+    if (i < p - 1) {
+      double d = 0;
+      for (int k = i; k < p; ++k) d += u(i, k) * u(i, k);
+      u(i, i) = d;
+      // dgemv: y = aii y first, then the columns added in turn
+      for (int r = 0; r < i; ++r) {
+        double t = aii * u(r, i);
+        for (int k = i + 1; k < p; ++k) t += u(i, k) * u(r, k);
+        u(r, i) = t;
+      }
+    } else {
+      for (int r = 0; r <= i; ++r) u(r, i) *= aii;
+    }
+  }
+  v = Mat(p, p);
+  for (int i = 0; i < p; ++i) {
+    for (int j = i; j < p; ++j) v(i, j) = v(j, i) = u(i, j);
+  }
+  return true;
+}
+
+// .rvlgt(): Newton-Raphson for the logistic regression of y on X with
+// offset off and counts w; false with no finite maximum.
+bool lgt(const Mat &X, const Vd &y, const Vd &w, const Vd &off, Vd &b, Mat &v) {
+  const int n = X.r, p = X.c;
+  b.assign(static_cast<std::size_t>(p), 0.0);
+  for (int it = 0; it < 100; ++it) {
+    Vd wv(static_cast<std::size_t>(n)), r(static_cast<std::size_t>(n));
+    for (int i = 0; i < n; ++i) {
+      double eta = 0;
+      for (int j = 0; j < p; ++j) eta += X(i, j) * b[static_cast<std::size_t>(j)];
+      const double pr = plg(off[static_cast<std::size_t>(i)] + eta);
+      wv[static_cast<std::size_t>(i)] = w[static_cast<std::size_t>(i)] * pr * (1 - pr);
+      r[static_cast<std::size_t>(i)] = w[static_cast<std::size_t>(i)] * (y[static_cast<std::size_t>(i)] - pr);
+    }
+    Mat I(p, p);
+    Vd g(static_cast<std::size_t>(p), 0.0);
+    for (int j = 0; j < p; ++j) {
+      for (int k = 0; k < p; ++k) {
+        double t = 0;
+        for (int i = 0; i < n; ++i) t += X(i, j) * wv[static_cast<std::size_t>(i)] * X(i, k);
+        I(j, k) = t;
+      }
+      double t = 0;
+      for (int i = 0; i < n; ++i) t += X(i, j) * r[static_cast<std::size_t>(i)];
+      g[static_cast<std::size_t>(j)] = t;
+    }
+    if (!spdinv(I, v)) return false;
+    double mx = 0;
+    bool fin = true;
+    for (int j = 0; j < p; ++j) {
+      double st = 0;
+      for (int k = 0; k < p; ++k) st += v(j, k) * g[static_cast<std::size_t>(k)];
+      b[static_cast<std::size_t>(j)] += st;
+      mx = std::max(mx, std::fabs(st));
+    }
+    for (double x : b) fin = fin && std::isfinite(x) && std::fabs(x) <= 30;
+    if (!fin) return false;
+    if (mx < 1e-10) return true;
+  }
+  return false;
+}
+
+// .rvam(): count, mean and standard error of alt in bin j of b for the
+// rows of group k (0: all).
+void am(const Vd &w0, const Vd &a0, const Vd &g, const Vi &b, double k, std::size_t j, double &n, double &m,
+        double &se) {
+  Vd w, wa;
+  Vd a;
+  for (std::size_t i = 0; i < w0.size(); ++i) {
+    if (b[i] != j || !(k == 0 || g[i] == k)) continue;
+    w.push_back(w0[i]);
+    a.push_back(a0[i]);
+    wa.push_back(w0[i] * a0[i]);
+  }
+  n = lsum(w);
+  m = n > 0 ? lsum(wa) / n : kutil::nan();
+  Vd e(w.size());
+  for (std::size_t i = 0; i < w.size(); ++i) e[i] = w[i] * ((a[i] - m) * (a[i] - m));
+  se = n > 1 ? std::sqrt(lsum(e) / (n - 1) / n) : kutil::nan();
+}
+
+Node df() {
+  Node d = list();
+  d.df = true;
+  return d;
+}
+
+// The labels of the group indices gi (0: all).
+Node labs(const Vd &gi, const std::vector<std::string> &lab) {
+  std::vector<std::string> s;
+  for (double x : gi) s.push_back(lab[static_cast<std::size_t>(x)]);
+  return strs(s);
+}
+
+}  // namespace rvk
+
+// .rvhor(): the inverse of the Kaplan-Meier probability of staying
+// uncensored, events before censorings at one time, at min(t, at) for
+// each row.
+bool k_rvipcw(const Node &a, Node &out, std::string &err) {
+  using rvk::Vd;
+  Vd t, e, w;
+  double at = 0;
+  if (!getv(a, "t", t, err) || !getv(a, "e", e, err) || !getv(a, "w", w, err) ||
+      !getd(a, "at", at, err, 0, std::numeric_limits<double>::infinity())) {
+    return false;
+  }
+  const std::size_t n = t.size();
+  if (e.size() != n || w.size() != n) {
+    err = "`t`, `e` and `w` must agree in size.";
+    return false;
+  }
+  Vd tc, wc;
+  for (std::size_t i = 0; i < n; ++i) {
+    if (e[i] == 0) {
+      tc.push_back(t[i]);
+      wc.push_back(w[i]);
+    }
+  }
+  rvk::Vi jc;
+  const Vd cs = rvk::uniq(tc, jc);
+  const std::size_t C = cs.size();
+  const Vd m = rvk::tab(jc, wc, C);
+  rvk::Vi o(n);
+  for (std::size_t i = 0; i < n; ++i) o[i] = i;
+  std::stable_sort(o.begin(), o.end(), [&t](std::size_t p, std::size_t q) { return t[p] < t[q]; });
+  Vd ts(n), wo(n);
+  for (std::size_t i = 0; i < n; ++i) {
+    ts[i] = t[o[i]];
+    wo[i] = w[o[i]];
+  }
+  Vd cw = rvk::csum(wo);
+  cw.insert(cw.begin(), 0.0);
+  rvk::Vi ji;
+  Vd wi;
+  for (std::size_t i = 0; i < n; ++i) {
+    const auto it = std::lower_bound(cs.begin(), cs.end(), t[i]);
+    if (e[i] == 1 && it != cs.end() && *it == t[i]) {
+      ji.push_back(static_cast<std::size_t>(it - cs.begin()));
+      wi.push_back(w[i]);
+    }
+  }
+  const Vd ie = rvk::tab(ji, wi, C);
+  const double W = rvk::lsum(w);
+  Vd g(C + 1);
+  long double pr = 1;
+  g[0] = 1;
+  for (std::size_t q = 0; q < C; ++q) {
+    const double lt = cw[static_cast<std::size_t>(std::lower_bound(ts.begin(), ts.end(), cs[q]) - ts.begin())];
+    const double nr = W - lt - ie[q];
+    g[q + 1] = static_cast<double>(pr *= 1 - m[q] / nr);
+  }
+  auto gm = [&](double u) { return g[static_cast<std::size_t>(std::lower_bound(cs.begin(), cs.end(), u) - cs.begin())]; };
+  Vd hw(n);
+  for (std::size_t i = 0; i < n; ++i) hw[i] = e[i] == 1 && t[i] <= at ? 1 / gm(t[i]) : 1 / gm(at);
+  out.add("hw", vec(hw));
+  return true;
+}
+
+// rskval(): every measure of the rows s, y, w (the scores, outcomes and
+// weights), for all and for each group g (1..K, labels glev): the area
+// and its variance, the paired comparison with s2, the table of the
+// bins, the classification at each cut, the bands cut at cuts, and with
+// prob the Brier score and the calibration; with alt the other measure
+// in the bins of all. Ratios that can be 0/0 are left for R (NaN).
+bool k_rvstat(const Node &a, Node &out, std::string &err) {
+  using rvk::Vd;
+  using rvk::Vi;
+  const double inf = std::numeric_limits<double>::infinity();
+  Vd s, y, w, g, s2, al, cut, cuts;
+  double bins = 10, cost = 1, z = 0, lv = 0;
+  bool prob = false;
+  if (!getv(a, "s", s, err) || !getv(a, "y", y, err) || !getv(a, "w", w, err) || !getv(a, "g", g, err) ||
+      !getv(a, "s2", s2, err, false, true) || !getv(a, "alt", al, err, false, true) || !getb(a, "prob", prob, err) ||
+      !getd(a, "bins", bins, err, 2, inf) || !getv(a, "cut", cut, err, false, true) ||
+      !getv(a, "cuts", cuts, err, false, true) || !getd(a, "cost", cost, err, 0, inf) ||
+      !getd(a, "z", z, err, 0, inf) || !getd(a, "level", lv, err, 0, 1)) {
+    return false;
+  }
+  const std::size_t n = s.size();
+  if (y.size() != n || w.size() != n || g.size() != n || (!s2.empty() && s2.size() != n) ||
+      (!al.empty() && al.size() != n)) {
+    err = "`s`, `y`, `w`, `g`, `s2` and `alt` must agree in size.";
+    return false;
+  }
+  std::vector<std::string> lab{"all"};
+  if (const Node *gl = a.at("glev")) lab.insert(lab.end(), gl->s.begin(), gl->s.end());
+  const std::size_t K = lab.size() - 1;
+  const double nan = kutil::nan();
+  // the frames' columns, with the group index (0: all)
+  Vd ag, an, an1, an0, auc, ase, alo, ahi, avar, sws;
+  Vd pg, p1, p2, pd, pse;
+  rvk::Tab tb, bd;
+  Vd hg, hc, htp, hfp, htn, hfn, hci[8], hce;
+  Vd rg, rbs, rrel, rres, runc, rzero, rsc;
+  Vd cg, cv[9], coe, cece, cmce, chl, chldf, chlp;
+  for (std::size_t gk = 0; gk <= K; ++gk) {
+    const double gi = static_cast<double>(gk);
+    Vd S, Y, W, S2, wy, ws;
+    for (std::size_t i = 0; i < n; ++i) {
+      if (gk > 0 && g[i] != gi) continue;
+      S.push_back(s[i]);
+      Y.push_back(y[i]);
+      W.push_back(w[i]);
+      wy.push_back(w[i] * y[i]);
+      ws.push_back(w[i] * s[i]);
+      if (!s2.empty()) S2.push_back(s2[i]);
+    }
+    const std::size_t m = S.size();
+    const double n1 = rvk::lsum(wy), N = rvk::lsum(W), n0 = N - n1;
+    const bool both = n1 > 0 && n0 > 0;
+    rvk::Psi ps;
+    double est = nan, v = nan, lo = nan, hi = nan;
+    if (both) {
+      ps = rvk::psi(S, Y, W);
+      est = ps.auc;
+      v = rvk::var(ps.v, est, Y, W, n1, n0);
+    }
+    const double se = std::sqrt(v);
+    if (!std::isnan(est) && !std::isnan(se) && est > 0 && est < 1) {
+      const double h = z * se / (est * (1 - est));
+      lo = rvk::plg(rvk::qlg(est) + -h);
+      hi = rvk::plg(rvk::qlg(est) + h);
+    }
+    ag.push_back(gi);
+    an.push_back(N);
+    an1.push_back(n1);
+    an0.push_back(n0);
+    auc.push_back(est);
+    ase.push_back(se);
+    alo.push_back(lo);
+    ahi.push_back(hi);
+    avar.push_back(v);
+    sws.push_back(rvk::lsum(ws));
+    if (!s2.empty()) {
+      double r[4] = {nan, nan, nan, nan};
+      if (both) {
+        const rvk::Psi q = rvk::psi(S2, Y, W);
+        Vd dv(m);
+        for (std::size_t i = 0; i < m; ++i) dv[i] = ps.v[i] - q.v[i];
+        r[0] = ps.auc;
+        r[1] = q.auc;
+        r[2] = ps.auc - q.auc;
+        r[3] = std::sqrt(rvk::var(dv, r[2], Y, W, ps.m, ps.n));
+      }
+      pg.push_back(gi);
+      p1.push_back(r[0]);
+      p2.push_back(r[1]);
+      pd.push_back(r[2]);
+      pse.push_back(r[3]);
+    }
+    const Vi b = rvk::bin(S, W, bins);
+    std::size_t nb = 0;
+    for (std::size_t k : b) nb = std::max(nb, k + 1);
+    const std::size_t t0 = tb.n.size();
+    rvk::rtab(b, S, Y, W, lv, nb, gi, tb);
+    for (double k : cut) {
+      Vd q[4];
+      for (std::size_t i = 0; i < m; ++i) {
+        const bool pos = S[i] > k;
+        q[pos ? (Y[i] == 1 ? 0 : 1) : (Y[i] == 0 ? 2 : 3)].push_back(W[i]);
+      }
+      const double tp = rvk::lsum(q[0]), fp = rvk::lsum(q[1]), tn = rvk::lsum(q[2]), fn = rvk::lsum(q[3]);
+      const double xs[4] = {tp, tn, tp, tn}, ns[4] = {tp + fn, tn + fp, tp + fp, tn + fn};
+      for (int c = 0; c < 4; ++c) {
+        double l, h;
+        rvk::cp(xs[c], ns[c], lv, l, h);
+        hci[2 * c].push_back(l);
+        hci[2 * c + 1].push_back(h);
+      }
+      hg.push_back(gi);
+      hc.push_back(k);
+      htp.push_back(tp);
+      hfp.push_back(fp);
+      htn.push_back(tn);
+      hfn.push_back(fn);
+      hce.push_back((cost * fn + fp) / (cost * (tp + fn) + fp + tn));
+    }
+    if (!cuts.empty()) {
+      Vi bc(m);
+      for (std::size_t i = 0; i < m; ++i) {
+        bc[i] = static_cast<std::size_t>(std::lower_bound(cuts.begin(), cuts.end(), S[i]) - cuts.begin());
+      }
+      rvk::rtab(bc, S, Y, W, lv, cuts.size() + 1, gi, bd);
+    }
+    if (!prob) continue;
+    // .rvbrier() and .rvcal() on the bins
+    Vd pr(nb), ob(nb), e2(m), r1(nb), r2(nb), gp(nb), ng(nb), hl(nb);
+    const double o = n1 / N;
+    for (std::size_t i = 0; i < m; ++i) {
+      const double d = S[i] - Y[i];
+      e2[i] = W[i] * (d * d);
+    }
+    double mce = -inf;
+    for (std::size_t k = 0; k < nb; ++k) {
+      const double nk = tb.n[t0 + k], ek = tb.ev[t0 + k];
+      pr[k] = tb.sp[t0 + k] / nk;
+      ob[k] = ek / nk;
+      r1[k] = nk * ((pr[k] - ob[k]) * (pr[k] - ob[k]));
+      r2[k] = nk * ((ob[k] - o) * (ob[k] - o));
+      gp[k] = std::fabs(ob[k] - pr[k]);
+      ng[k] = nk * gp[k];
+      mce = std::isnan(gp[k]) || std::isnan(mce) ? nan : std::max(mce, gp[k]);
+      const double E = nk * pr[k];
+      hl[k] = E > 0 && pr[k] < 1 ? (ek - E) * (ek - E) / (E * (1 - pr[k])) : (ek == E ? 0 : inf);
+    }
+    const double bs = rvk::lsum(e2) / N, unc = o * (1 - o);
+    rg.push_back(gi);
+    rbs.push_back(bs);
+    rrel.push_back(rvk::lsum(r1) / N);
+    rres.push_back(rvk::lsum(r2) / N);
+    runc.push_back(unc);
+    rzero.push_back(o);
+    rsc.push_back(unc > 0 ? 1 - bs / unc : nan);
+    double c9[9] = {nan, nan, nan, nan, nan, nan, nan, nan, nan};
+    bool in = true;
+    for (double x : S) in = in && x > 0 && x < 1;
+    if (in) {
+      Mat X(static_cast<int>(m), 2), one(static_cast<int>(m), 1, 1.0);
+      Vd lp(m), zero(m, 0.0), bb;
+      for (std::size_t i = 0; i < m; ++i) {
+        lp[i] = rvk::qlg(S[i]);
+        X(static_cast<int>(i), 0) = 1;
+        X(static_cast<int>(i), 1) = lp[i];
+      }
+      Mat vb;
+      if (rvk::lgt(X, Y, W, zero, bb, vb)) {
+        const double s0 = std::sqrt(vb(0, 0)), s1 = std::sqrt(vb(1, 1));
+        const double r[6] = {bb[0] + 0 * s0, bb[0] + -z * s0, bb[0] + z * s0,
+                             bb[1] + 0 * s1, bb[1] + -z * s1, bb[1] + z * s1};
+        std::copy(r, r + 6, c9);
+      }
+      if (rvk::lgt(one, Y, W, lp, bb, vb)) {
+        const double sq = std::sqrt(vb(0, 0));
+        c9[6] = bb[0] + 0 * sq;
+        c9[7] = bb[0] + -z * sq;
+        c9[8] = bb[0] + z * sq;
+      }
+    }
+    const double dfh = static_cast<double>(nb) - 2, h = rvk::lsum(hl);
+    cg.push_back(gi);
+    for (int k = 0; k < 9; ++k) cv[k].push_back(c9[k]);
+    coe.push_back(n1);
+    cece.push_back(rvk::lsum(ng) / N);
+    cmce.push_back(mce);
+    chl.push_back(h);
+    chldf.push_back(dfh);
+    chlp.push_back(dfh >= 1 ? clab_pchisq(h, dfh, 0) : nan);
+  }
+  Node fa = rvk::df();
+  fa.add("grp", rvk::labs(ag, lab));
+  fa.add("n", vec(an));
+  fa.add("n1", vec(an1));
+  fa.add("n0", vec(an0));
+  fa.add("auc", vec(auc));
+  fa.add("se", vec(ase));
+  fa.add("lo", vec(alo));
+  fa.add("hi", vec(ahi));
+  fa.add("var", vec(avar));
+  out.add("auc", fa);
+  if (!s2.empty()) {
+    Node f = rvk::df();
+    f.add("grp", rvk::labs(pg, lab));
+    f.add("auc1", vec(p1));
+    f.add("auc2", vec(p2));
+    f.add("dif", vec(pd));
+    f.add("se", vec(pse));
+    out.add("pair", f);
+  }
+  auto tnode = [&](const rvk::Tab &t, const char *bn) {
+    Node f = rvk::df();
+    f.add("grp", rvk::labs(t.g, lab));
+    f.add(bn, ivec(t.bin));
+    f.add("n", vec(t.n));
+    f.add("events", vec(t.ev));
+    f.add("pred", vec(t.sp));
+    f.add("obs", vec(t.ev));
+    f.add("lo", vec(t.lo));
+    f.add("hi", vec(t.hi));
+    return f;
+  };
+  out.add("tab", tnode(tb, "bin"));
+  if (!cuts.empty()) out.add("band", tnode(bd, "band"));
+  if (!cut.empty()) {
+    static const char *nm[8] = {"senslo", "senshi", "speclo", "spechi", "ppvlo", "ppvhi", "npvlo", "npvhi"};
+    static const char *rt[4] = {"sens", "spec", "ppv", "npv"};
+    Node f = rvk::df();
+    f.add("grp", rvk::labs(hg, lab));
+    f.add("cut", vec(hc));
+    f.add("tp", vec(htp));
+    f.add("fp", vec(hfp));
+    f.add("tn", vec(htn));
+    f.add("fn", vec(hfn));
+    for (int c = 0; c < 4; ++c) {
+      f.add(rt[c], vec(Vd(hc.size(), 0.0)));
+      f.add(nm[2 * c], vec(hci[2 * c]));
+      f.add(nm[2 * c + 1], vec(hci[2 * c + 1]));
+    }
+    f.add("cerr", vec(hce));
+    out.add("thr", f);
+  }
+  if (prob) {
+    Node f = rvk::df();
+    f.add("grp", rvk::labs(rg, lab));
+    f.add("brier", vec(rbs));
+    f.add("rel", vec(rrel));
+    f.add("res", vec(rres));
+    f.add("unc", vec(runc));
+    f.add("zero", vec(rzero));
+    f.add("scaled", vec(rsc));
+    out.add("brier", f);
+    static const char *nm[9] = {"int", "intlo", "inthi", "slope", "slopelo", "slopehi", "citl", "citllo", "citlhi"};
+    Node c = rvk::df();
+    c.add("grp", rvk::labs(cg, lab));
+    for (int k = 0; k < 9; ++k) c.add(nm[k], vec(cv[k]));
+    c.add("oe", vec(coe));
+    c.add("ece", vec(cece));
+    c.add("mce", vec(cmce));
+    c.add("hl", vec(chl));
+    c.add("hldf", vec(chldf));
+    c.add("hlp", vec(chlp));
+    out.add("cal", c);
+  }
+  out.add("sws", vec(sws));
+  if (al.empty()) return true;
+  // .rvalt() and .rvaltd(): the bins of the score for all cases
+  const Vi b = rvk::bin(s, w, bins);
+  std::size_t nb = 0;
+  for (std::size_t k : b) nb = std::max(nb, k + 1);
+  std::vector<Vd> N(K + 1, Vd(nb)), M(K + 1, Vd(nb)), SE(K + 1, Vd(nb));
+  Vd xg, xb, xn, xm, xs, xl, xh;
+  for (std::size_t k = 0; k <= K; ++k) {
+    for (std::size_t j = 0; j < nb; ++j) {
+      rvk::am(w, al, g, b, static_cast<double>(k), j, N[k][j], M[k][j], SE[k][j]);
+      xg.push_back(static_cast<double>(k));
+      xb.push_back(static_cast<double>(j + 1));
+      xn.push_back(N[k][j]);
+      xm.push_back(M[k][j]);
+      xs.push_back(SE[k][j]);
+      xl.push_back(M[k][j] - z * SE[k][j]);
+      xh.push_back(M[k][j] + z * SE[k][j]);
+    }
+  }
+  Node f = rvk::df();
+  f.add("grp", rvk::labs(xg, lab));
+  f.add("bin", ivec(xb));
+  f.add("n", vec(xn));
+  f.add("mean", vec(xm));
+  f.add("se", vec(xs));
+  f.add("lo", vec(xl));
+  f.add("hi", vec(xh));
+  out.add("alt", f);
+  if (K < 2) return true;
+  Vd db, g1, g2, dd, ds;
+  for (std::size_t i = 1; i <= K; ++i) {
+    for (std::size_t k = i + 1; k <= K; ++k) {
+      for (std::size_t j = 0; j < nb; ++j) {
+        db.push_back(static_cast<double>(j + 1));
+        g1.push_back(static_cast<double>(i));
+        g2.push_back(static_cast<double>(k));
+        dd.push_back(M[i][j] - M[k][j]);
+        ds.push_back(std::sqrt(SE[i][j] * SE[i][j] + SE[k][j] * SE[k][j]));
+      }
+    }
+  }
+  Node e = rvk::df();
+  e.add("bin", ivec(db));
+  e.add("g1", rvk::labs(g1, lab));
+  e.add("g2", rvk::labs(g2, lab));
+  e.add("dif", vec(dd));
+  e.add("se", vec(ds));
+  out.add("altdif", e);
+  return true;
+}
+
 }  // namespace svk
