@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
-// The arithmetic of the forensic frequency functions of R (alfreq() in
-// R/alfreq.R), shared by the R package (src/bfrx.cpp) and clab_jrun()
-// (cli/jfra.inc), which check the arguments in R's words first. sum(),
+// The arithmetic of forensic functions of R (alfreq() in R/alfreq.R,
+// bbxbay() in R/bbxbay.R), shared by the R package (src/bfrx.cpp) and
+// clab_jrun() (cli/jfra.inc, cli/jwp1.inc), which check the arguments in
+// R's words first. sum(),
 // prod(), mean() and colMeans() of R work in long double, and so do these.
 // Header only.
 #ifndef CLAB_FRAK_H
@@ -12,6 +13,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <numeric>
 #include <vector>
 
 #include "json.h"
@@ -126,6 +128,84 @@ Afr alfreq(const std::vector<Afc> &cats, const std::vector<double> &u, std::size
   r.mean = rmean(tot);
   r.up = q7(tot, q);
   return r;
+}
+
+// .bbypost() of bbxbay(): the posterior median, mean and the ends of the
+// highest-density set of level of the mean mu of a beta-binomial for the
+// counts y of n by examiner, on an m by m grid of logit(mu) and log(kappa)
+// (.bbygrid()); lb(a, b) is lbeta(). o gets est, mean, lo and hi.
+template <class Lb>
+void bbpost(const std::vector<double> &y, const std::vector<double> &n, int m, double level, Lb lb, double *o) {
+  // the distinct (y, n) pairs in order, and how often each comes
+  std::vector<double> uy, un, mu;
+  for (std::size_t j = 0; j < y.size(); ++j) {
+    std::size_t u = 0;
+    while (u < uy.size() && !(uy[u] == y[j] && un[u] == n[j])) ++u;
+    if (u == uy.size()) uy.push_back(y[j]), un.push_back(n[j]), mu.push_back(0);
+    mu[u] += 1;
+  }
+  const auto pl = [](double x) { return 1 / (1 + std::exp(-x)); };  // plogis()
+  // qlogis(c(1e-7, 1 - 1e-7)): log(p / (1 - p))
+  const double p0 = 1e-7, p1 = 1 - 1e-7, lr0 = std::log(p0 / (1 - p0)), lr1 = std::log(p1 / (1 - p1));
+  const double h = (lr1 - lr0) / m, kr0 = std::log(1e-3), kr1 = std::log(1e6);
+  const std::size_t M = static_cast<std::size_t>(m);
+  std::vector<double> t(M), mv(M), lwm(M), ka(M), lwk(M);
+  for (std::size_t i = 0; i < M; ++i) {
+    const double s = static_cast<double>(i + 1) - 0.5;
+    t[i] = lr0 + h * s;
+    mv[i] = pl(t[i]);
+    lwm[i] = std::log(mv[i]) + std::log1p(-mv[i]);
+    const double lk = kr0 + (kr1 - kr0) / m * s;
+    ka[i] = std::exp(lk);
+    lwk[i] = lk - 2 * std::log1p(ka[i]);
+  }
+  std::vector<double> lp(M * M);
+  double mx = -HUGE_VAL;
+  for (std::size_t l = 0; l < M; ++l) {
+    for (std::size_t i = 0; i < M; ++i) {
+      const double a = mv[i] * ka[l], b = (1 - mv[i]) * ka[l], l0 = lb(a, b);
+      // %*% mult as the reference dgemv adds it
+      double z = 0;
+      for (std::size_t u = 0; u < uy.size(); ++u) z = z + mu[u] * (lb(a + uy[u], b + (un[u] - uy[u])) - l0);
+      const double v = z + lwm[i] + lwk[l];
+      lp[l * M + i] = v;
+      if (v > mx) mx = v;
+    }
+  }
+  std::vector<double> pm(M);
+  for (std::size_t i = 0; i < M; ++i) {
+    long double r = 0;
+    for (std::size_t l = 0; l < M; ++l) r += std::exp(lp[l * M + i] - mx);
+    pm[i] = static_cast<double>(r);
+  }
+  const double tot = lsum(pm);
+  for (double &v : pm) v /= tot;
+  std::vector<double> cu(M);
+  long double c = 0, me = 0;
+  for (std::size_t i = 0; i < M; ++i) {
+    c += pm[i];
+    cu[i] = static_cast<double>(c);
+    me += pm[i] * mv[i];
+  }
+  std::size_t im = 0;
+  while (im + 1 < M && !(cu[im] >= 0.5)) ++im;
+  const double fr = (0.5 - (cu[im] - pm[im])) / pm[im];
+  // order(pm, decreasing = TRUE): ties in their order
+  std::vector<std::size_t> od(M);
+  std::iota(od.begin(), od.end(), std::size_t{0});
+  std::stable_sort(od.begin(), od.end(), [&](std::size_t i, std::size_t j) { return pm[i] > pm[j]; });
+  std::size_t lo = M, hi = 0;
+  long double cs = 0;
+  for (std::size_t k = 0; k < M; ++k) {
+    cs += pm[od[k]];
+    lo = std::min(lo, od[k]);
+    hi = std::max(hi, od[k]);
+    if (static_cast<double>(cs) >= level) break;
+  }
+  o[0] = pl(t[im] - h / 2 + fr * h);
+  o[1] = static_cast<double>(me);
+  o[2] = pl(t[lo] - h / 2);
+  o[3] = pl(t[hi] + h / 2);
 }
 
 }  // namespace frak

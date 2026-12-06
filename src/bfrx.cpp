@@ -457,4 +457,21 @@ SEXP C_clab_r_alfreq(SEXP al, SEXP p, SEXP hom, SEXP u, SEXP nsim, SEXP th, SEXP
   return x;
 }
 
+// .bbypost() of bbxbay(): the counts y of n by examiner, the grid size m
+// and level: c(est, mean, lo, hi) of frak::bbpost(), with R's lbeta().
+SEXP C_clab_r_bbypost(SEXP y, SEXP n, SEXP m, SEXP level) {
+  static const char *const nm[] = {"est", "mean", "lo", "hi"};
+  double o[4];
+  frak::bbpost(dv(y), dv(n), Rf_asInteger(m), Rf_asReal(level), [](double a, double b) { return Rf_lbeta(a, b); }, o);
+  SEXP r = PROTECT(Rf_allocVector(REALSXP, 4));
+  SEXP s = PROTECT(Rf_allocVector(STRSXP, 4));
+  for (int k = 0; k < 4; ++k) {
+    REAL(r)[k] = o[k];
+    SET_STRING_ELT(s, k, Rf_mkChar(nm[k]));
+  }
+  Rf_setAttrib(r, R_NamesSymbol, s);
+  UNPROTECT(2);
+  return r;
+}
+
 }  // extern "C"
