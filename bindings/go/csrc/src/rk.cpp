@@ -1131,4 +1131,36 @@ bool k_cartsk(const Node &a, Node &out, std::string &) {
   return true;
 }
 
+// .rfmax() and .rfmrg() (R/lrnrf.R): v the vote shares, rows by classes;
+// cls the column of the largest share (from 1, the first on ties, NaN for
+// a row with a missing share); with k (true classes from 1) mg the share
+// of the true class less the largest other.
+bool k_rfvk(const Node &a, Node &out, std::string &) {
+  const Node *v = a.at("v");
+  const V &k = a.at("k")->d;
+  const std::size_t n = static_cast<std::size_t>(v->dim[0]), K = static_cast<std::size_t>(v->dim[1]);
+  auto at = [&](std::size_t i, std::size_t j) { return v->d[j * n + i]; };
+  V cls(n), mg(k.size());
+  for (std::size_t i = 0; i < n; ++i) {
+    bool na = false;
+    for (std::size_t j = 0; j < K; ++j) na = na || std::isnan(at(i, j));
+    std::size_t m = 0;
+    for (std::size_t j = 1; j < K; ++j) {
+      if (at(i, m) < at(i, j)) m = j;
+    }
+    cls[i] = na ? NAN : static_cast<double>(m + 1);
+  }
+  for (std::size_t i = 0; i < k.size(); ++i) {
+    const std::size_t t = static_cast<std::size_t>(k[i]) - 1;
+    double o = -HUGE_VAL;
+    for (std::size_t j = 0; j < K; ++j) {
+      if (j != t) o = std::isnan(at(i, j)) || std::isnan(o) ? NAN : std::max(o, at(i, j));
+    }
+    mg[i] = at(i, t) - o;
+  }
+  out.add("cls", ivec(cls));
+  out.add("mg", vec(mg));
+  return true;
+}
+
 }  // namespace svk
