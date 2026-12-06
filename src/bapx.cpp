@@ -21,6 +21,7 @@
 #include "catgk.h"
 #include "cfairk.h"
 #include "cgbak.h"
+#include "cjpk.h"
 
 namespace {
 

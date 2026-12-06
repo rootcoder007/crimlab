@@ -157,39 +157,16 @@ print.cjpost <- function(x, ...) {
 #' cjpost() from here on, split off to keep it short.
 #' @noRd
 .cjpost2 <- function(x, n, fam, a, b, level, thr, fn, q) {
-  if (fam == "binom") {
-    pa <- a + x
-    pb <- b + n - x
-    qf <- function(p) stats::qbeta(p, pa, pb)
-    up <- function(t) stats::pbeta(t, pa, pb, lower.tail = FALSE)
-    mu <- pa / (pa + pb)
-    v <- pa * pb / ((pa + pb)^2 * (pa + pb + 1))
-    wt <- (a + b) / (a + b + n)
-    k <- x:n
-    lp <- lchoose(n, k) + lbeta(k + a, n - k + b) - lbeta(a, b)
-    pt <- min(1, sum(exp(lp)))
-  } else {
-    pa <- a + x
-    pb <- b + n
-    qf <- function(p) stats::qgamma(p, pa, pb)
-    up <- function(t) stats::pgamma(t, pa, pb, lower.tail = FALSE)
-    mu <- pa / pb
-    v <- pa / pb^2
-    wt <- b / (b + n)
-    pt <- if (x == 0) {
-      1
-    } else {
-      stats::pnbinom(x - 1, size = a, prob = b / (b + n), lower.tail = FALSE)
-    }
-  }
-  tb <- NULL
   if (!is.null(thr)) {
     thr <- .cknum(thr, "thr", fn, scalar = FALSE, min = 0,
                   max = if (fam == "binom") 1 else Inf)
-    tb <- data.frame(thr = thr, pthr = up(thr))
   }
-  tab <- data.frame(mean = mu, var = v, sd = sqrt(v), median = qf(0.5),
-                    lo = qf(q), hi = qf(1 - q), wt = wt, ptail = pt)
-  structure(list(fam = fam, prior = c(a = a, b = b), post = c(a = pa, b = pb),
-                 tab = tab, thr = tb, level = level), class = "cjpost")
+  r <- .Call(C_clab_r_cjpost, x, n, fam == "binom", a, b, q,
+             if (is.null(thr)) NULL else as.double(thr))
+  tb <- if (is.null(thr)) NULL else data.frame(thr = thr, pthr = r$pthr)
+  tab <- data.frame(mean = r$mu, var = r$v, sd = sqrt(r$v), median = r$md,
+                    lo = r$lo, hi = r$hi, wt = r$wt, ptail = r$pt)
+  structure(list(fam = fam, prior = c(a = a, b = b),
+                 post = c(a = r$pa, b = r$pb), tab = tab, thr = tb,
+                 level = level), class = "cjpost")
 }
