@@ -17,6 +17,7 @@
 #include "kutil.h"
 #include "rchk.h"
 #include "svk.h"
+#include "bdqk.h"
 
 namespace {
 

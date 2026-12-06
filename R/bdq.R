@@ -113,7 +113,10 @@ bdq <- function(lam, mu, c = 1, k = Inf, src = Inf, mu0 = mu, ks = 0) {
                       "with no limit: give `k` or `src`"),
             format(rho, digits = 15))
   }
-  .bdq2(lam, mu, c, k, src, mu0, ks, top, rho)
+  r <- .Call(C_clab_r_bdq, lam, mu, c, src, mu0, ks, top, rho)
+  structure(c(r, list(rho = rho, lam = lam, mu = mu, c = c, k = k,
+                      src = src, mu0 = mu0, ks = ks)),
+            class = "bdq")
 }
 
 #' @export
@@ -126,32 +129,4 @@ print.bdq <- function(x, ...) {
                   pk = x$pk, lost = x$lost, idle = x$idle)
   print(format(d, digits = 4), row.names = FALSE)
   invisible(x)
-}
-
-#' bdq() from here on, split off to keep it short.
-#' @noRd
-.bdq2 <- function(lam, mu, c, k, src, mu0, ks, top, rho) {
-  nn <- if (is.finite(top)) top else max(c, ks)
-  n <- 0:nn
-  bir <- if (is.finite(src)) (src - n) * lam else rep(lam, nn + 1)
-  dea <- pmin(n, c) * ifelse(n < ks, mu0, mu)
-  lp <- c(0, cumsum(log(bir[-(nn + 1)]) - log(dea[-1])))
-  p <- exp(lp - max(lp))
-  g <- if (is.finite(top)) 0 else rho / (1 - rho)
-  g2 <- if (is.finite(top)) 0 else rho / (1 - rho)^2
-  tot <- sum(p) + p[nn + 1] * g
-  p <- p / tot
-  pn <- p[nn + 1]
-  tl <- pn * g
-  l <- sum(n * p) + pn * (nn * g + g2)
-  lq <- sum(pmax(n - c, 0) * p) + pn * ((nn - c) * g + g2)
-  bs <- sum(pmin(n, c) * p) + c * tl
-  leff <- if (is.finite(top)) sum(bir[-(nn + 1)] * p[-(nn + 1)]) else lam
-  pk <- if (is.finite(top)) pn else 0
-  lost <- if (is.finite(top)) bir[nn + 1] * pn else 0
-  structure(list(p = p, ptail = tl, l = l, lq = lq, w = l / leff,
-                 wq = lq / leff, leff = leff, pk = pk, lost = lost,
-                 idle = 1 - bs / c, rho = rho, lam = lam, mu = mu, c = c,
-                 k = k, src = src, mu0 = mu0, ks = ks),
-            class = "bdq")
 }
