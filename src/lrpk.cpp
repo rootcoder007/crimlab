@@ -9,6 +9,7 @@
 #include <cstdio>
 #include <numeric>
 
+#include "kutil.h"
 #include "lrn2.h"
 
 namespace lr2 {
@@ -294,6 +295,101 @@ bool k_rcmap(const Node &a, Node &out, std::string &err) {
     }
   }
   out.add("p", vec(p));
+  return true;
+}
+
+// --- rcours() --------------------------------------------------------------
+
+// The cheapest recourse of each flagged row (score b + x'w above t): every
+// combination of whole steps of the stepped features (the first varying
+// fastest, as expand.grid()), the rest of the gap closed greedily by the
+// continuous features in order of cost per unit of score. nc: the count
+// of combinations of the first row past maxcomb (0 when none).
+bool k_rcours(const Node &a, Node &out, std::string &err) {
+  Mat X;
+  std::vector<double> w, act, lo, hi, step, cost;
+  double b = 0, t = 0, mx = 0;
+  if (!getm(a, "X", X, err) || !getv(a, "w", w, err) || !getd(a, "b", b, err, -HUGE_VAL, HUGE_VAL) ||
+      !getd(a, "t", t, err, -HUGE_VAL, HUGE_VAL) || !getv(a, "act", act, err) || !getv(a, "lo", lo, err) ||
+      !getv(a, "hi", hi, err) || !getv(a, "step", step, err) || !getv(a, "cost", cost, err) ||
+      !getd(a, "maxcomb", mx, err, 1, HUGE_VAL)) {
+    return false;
+  }
+  const int n = X.r, p = X.c;
+  const std::size_t up = static_cast<std::size_t>(p);
+  auto score = [&](int i, const Mat *D) {
+    double s = 0;
+    for (int j = 0; j < p; ++j) s += (X(i, j) + (D ? (*D)(i, j) : 0)) * w[static_cast<std::size_t>(j)];
+    return b + s;
+  };
+  std::vector<double> s(static_cast<std::size_t>(n)), cs(static_cast<std::size_t>(n), 0), nw(s.size());
+  Mat D(n, p);
+  std::vector<double> rate(up), room(up), d(up);
+  for (int i = 0; i < n; ++i) {
+    s[static_cast<std::size_t>(i)] = score(i, nullptr);
+    const double gap = s[static_cast<std::size_t>(i)] - t;
+    if (!(gap > 0)) continue;
+    if (kutil::stop(1e3)) {
+      err.clear();
+      return false;
+    }
+    std::vector<std::size_t> ci, si;
+    for (std::size_t j = 0; j < up; ++j) {
+      const double x = X(i, static_cast<int>(j));
+      rate[j] = std::fabs(w[j]);
+      room[j] = std::fmax(0, w[j] > 0 ? x - lo[j] : hi[j] - x);
+      if (act[j] != 0 && rate[j] > 0 && room[j] > 0) (step[j] == 0 ? ci : si).push_back(j);
+    }
+    std::vector<double> km(si.size());
+    long double nc = 1;
+    for (std::size_t k = 0; k < si.size(); ++k) {
+      const std::size_t j = si[k];
+      km[k] = std::fmin(std::floor(room[j] / step[j] + 1e-9), std::ceil(gap / (rate[j] * step[j]) - 1e-9));
+      nc *= km[k] + 1;
+    }
+    if (static_cast<double>(nc) > mx) {
+      out.add("nc", num(static_cast<double>(nc)));
+      return true;
+    }
+    std::stable_sort(ci.begin(), ci.end(),
+                     [&](std::size_t x, std::size_t y) { return cost[x] / rate[x] < cost[y] / rate[y]; });
+    double best = HUGE_VAL;
+    std::vector<double> bd(up, 0), ks(si.size(), 0);
+    for (;;) {
+      std::fill(d.begin(), d.end(), 0.0);
+      long double used = 0;
+      for (std::size_t k = 0; k < si.size(); ++k) {
+        d[si[k]] = ks[k] * step[si[k]];
+        used += d[si[k]] * rate[si[k]];
+      }
+      double left = gap - static_cast<double>(used);
+      for (std::size_t j : ci) {
+        if (left <= 0) break;
+        d[j] = std::fmin(room[j], left / rate[j]);
+        left = left - d[j] * rate[j];
+      }
+      if (!(left > 1e-12 * std::fmax(1, gap))) {
+        long double cc = 0;
+        for (std::size_t j = 0; j < up; ++j) cc += cost[j] * d[j];
+        if (static_cast<double>(cc) < best) {
+          best = static_cast<double>(cc);
+          for (std::size_t j = 0; j < up; ++j) bd[j] = -static_cast<double>((w[j] > 0) - (w[j] < 0)) * d[j];
+        }
+      }
+      std::size_t k = 0;
+      while (k < si.size() && ks[k] >= km[k]) ks[k++] = 0;
+      if (k == si.size()) break;
+      ks[k] += 1;
+    }
+    cs[static_cast<std::size_t>(i)] = best;
+    for (int j = 0; j < p; ++j) D(i, j) = bd[static_cast<std::size_t>(j)];
+  }
+  for (int i = 0; i < n; ++i) nw[static_cast<std::size_t>(i)] = score(i, &D);
+  out.add("s", vec(s));
+  out.add("cost", vec(cs));
+  out.add("D", mnode(D));
+  out.add("new", vec(nw));
+  out.add("nc", num(0));
   return true;
 }
 

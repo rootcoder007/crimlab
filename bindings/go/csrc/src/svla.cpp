@@ -1027,6 +1027,8 @@ const Fn table[] = {
     // rcalib() (lrpk.cpp)
     {"rciso", "s y w", k_rciso},
     {"rcmap", "v method link coef? lo? prob?", k_rcmap},
+    // rcours() (lrpk.cpp)
+    {"rcours", "X w b t act lo hi step cost maxcomb", k_rcours},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 
