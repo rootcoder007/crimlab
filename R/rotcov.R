@@ -125,24 +125,26 @@ rotcov <- function(pat = NULL, len = 12, start = 7, off = 0, size = 1,
             toString(k))
   }
   l <- lapply(l, rep_len, n)
-  cl <- length(p)
-  hd <- cl * 7 / .rotgcd(cl, 7)
-  nh <- 24 * hd
-  cov <- numeric(nh)
-  for (q in seq_len(n)) {
-    on <- which(p[(0:(hd - 1) + l$off[q]) %% cl + 1L] == 1) - 1
-    for (t in on) {
-      h <- (24 * t + l$start[q] + 0:(len - 1)) %% nh + 1
-      cov[h] <- cov[h] + l$size[q]
+  if (!is.null(need)) {
+    need <- .cknum(need, "need", fn, scalar = FALSE, min = 0)
+    if (!length(need) %in% c(1L, 24L, 168L)) {
+      .ckstop(fn, "`need` must have 1, 24 or 168 values, not %d",
+              length(need))
     }
+    need <- as.vector(need)
   }
-  m <- matrix(cov, 24)
-  hod <- data.frame(hour = 0:23, min = apply(m, 1, min),
-                    mean = rowMeans(m), max = apply(m, 1, max))
-  how <- rowMeans(matrix(cov, 168))
-  r <- list(cov = cov, hod = hod, how = how, pat = p, days = hd,
-            wkh = len * sum(p) / cl * 7, nsq = cl / sum(p) * 24 / len)
-  .rotcov2(need, fn, hd, nh, cov, r)
+  k <- .Call(C_clab_r_svk, "rotcov",
+             list(pat = p, len = len, start = l$start, off = l$off,
+                  size = l$size, need = need))
+  r <- list(cov = k$cov,
+            hod = data.frame(hour = 0:23, min = k$min, mean = k$mean,
+                             max = k$max),
+            how = k$how, pat = p, days = k$days, wkh = k$wkh, nsq = k$nsq)
+  if (!is.null(need)) {
+    r$short <- k$short
+    r$surp <- k$surp
+  }
+  structure(r, class = "rotcov")
 }
 
 #' @export
@@ -178,24 +180,4 @@ print.rotcov <- function(x, ...) {
   p <- .cknum(pat, "pat", fn, scalar = FALSE, min = 0, max = 1, whole = TRUE)
   if (!any(p == 1)) .ckstop(fn, "`pat` must have at least one day on")
   as.vector(p)
-}
-
-#' Greatest common divisor of two whole numbers.
-#' @noRd
-.rotgcd <- function(a, b) if (b == 0) a else .rotgcd(b, a %% b)
-
-#' rotcov() from here on, split off to keep it short.
-#' @noRd
-.rotcov2 <- function(need, fn, hd, nh, cov, r) {
-  if (!is.null(need)) {
-    nd <- .cknum(need, "need", fn, scalar = FALSE, min = 0)
-    if (!length(nd) %in% c(1L, 24L, 168L)) {
-      .ckstop(fn, "`need` must have 1, 24 or 168 values, not %d",
-              length(nd))
-    }
-    rq <- rep_len(as.vector(nd), nh)
-    r$short <- sum(pmax(rq - cov, 0)) / (hd / 7)
-    r$surp <- sum(pmax(cov - rq, 0)) / (hd / 7)
-  }
-  structure(r, class = "rotcov")
 }

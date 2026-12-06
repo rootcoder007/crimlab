@@ -701,6 +701,88 @@ bool k_qsamp(const Node &a, Node &out, std::string &err) {
   return true;
 }
 
+// rotcov(): the cover of a shift rotation, hour by hour over the cycle of
+// the pattern and the week (hd days), from squads that start at start
+// (hour), offset off days into the pattern, of size officers, each shift
+// len hours; by hour of day, by hour of week, and, given the need per
+// hour, the staff-hours a week short and in surplus. Sums as R's.
+bool k_rotcov(const Node &a, Node &out, std::string &err) {
+  std::vector<double> p, st, off, sz, nd;
+  double len = 0;
+  if (!getv(a, "pat", p, err) || !getd(a, "len", len, err, 1, 24) || !getv(a, "start", st, err) ||
+      !getv(a, "off", off, err) || !getv(a, "size", sz, err) || !getv(a, "need", nd, err, false, true)) {
+    return false;
+  }
+  const std::size_t cl = p.size(), n = st.size();
+  if (!cl || off.size() != n || sz.size() != n) {
+    err = "`start`, `off` and `size` must come recycled to one length.";
+    return false;
+  }
+  std::size_t g = cl, b = 7;
+  while (b) {
+    const std::size_t r = g % b;
+    g = b;
+    b = r;
+  }
+  const std::size_t hd = cl * 7 / g, nh = 24 * hd;
+  std::vector<double> cov(nh, 0);
+  for (std::size_t q = 0; q < n; ++q) {
+    for (std::size_t t = 0; t < hd; ++t) {
+      if (p[static_cast<std::size_t>(std::fmod(static_cast<double>(t) + off[q], static_cast<double>(cl)))] != 1) {
+        continue;
+      }
+      for (int k = 0; k < static_cast<int>(len); ++k) {
+        const std::size_t h = static_cast<std::size_t>(
+            std::fmod(24.0 * static_cast<double>(t) + st[q] + k, static_cast<double>(nh)));
+        cov[h] = cov[h] + sz[q];
+      }
+    }
+  }
+  // min, rowMeans() and max over the rows of matrix(cov, r)
+  auto rows = [&](std::size_t r, std::vector<double> &mn, std::vector<double> &me, std::vector<double> &mx) {
+    const std::size_t c = nh / r;
+    mn.assign(r, HUGE_VAL);
+    me.assign(r, 0);
+    mx.assign(r, -HUGE_VAL);
+    for (std::size_t i = 0; i < r; ++i) {
+      long double s = 0;
+      for (std::size_t j = 0; j < c; ++j) {
+        const double v = cov[j * r + i];
+        s += v;
+        mn[i] = std::fmin(mn[i], v);
+        mx[i] = std::fmax(mx[i], v);
+      }
+      me[i] = static_cast<double>(s / static_cast<long double>(c));
+    }
+  };
+  std::vector<double> hmn, hme, hmx, wmn, wme, wmx;
+  rows(24, hmn, hme, hmx);
+  rows(168, wmn, wme, wmx);
+  long double sp = 0;
+  for (double v : p) sp += v;
+  const double dsp = static_cast<double>(sp), dcl = static_cast<double>(cl);
+  out.add("cov", vec(cov));
+  out.add("min", vec(hmn));
+  out.add("mean", vec(hme));
+  out.add("max", vec(hmx));
+  out.add("how", vec(wme));
+  out.add("days", num(static_cast<double>(hd)));
+  out.add("wkh", num(len * dsp / dcl * 7));
+  out.add("nsq", num(dcl / dsp * 24 / len));
+  if (!nd.empty()) {
+    long double sh = 0, su = 0;
+    for (std::size_t h = 0; h < nh; ++h) {
+      const double rq = nd[h % nd.size()];
+      sh += std::fmax(rq - cov[h], 0);
+      su += std::fmax(cov[h] - rq, 0);
+    }
+    const double wk = static_cast<double>(hd) / 7;
+    out.add("short", num(static_cast<double>(sh) / wk));
+    out.add("surp", num(static_cast<double>(su) / wk));
+  }
+  return true;
+}
+
 // qmlfit(): the M/M/1 rates lam = na / t, mu = nc / tb and rho = lam / mu
 // with their chi-square and F intervals at level, as the R function had them.
 bool k_qmlfit(const Node &a, Node &out, std::string &err) {

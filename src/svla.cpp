@@ -1022,6 +1022,8 @@ const Fn table[] = {
     // qmlfit() (erlcyc.cpp)
     {"qmlfit", "na nc t tb level=0.95", k_qmlfit},
     {"qsamp", "at st c=1", k_qsamp},
+    // rotcov() (erlcyc.cpp)
+    {"rotcov", "pat len start off size need?", k_rotcov},
     // ratetc() (rnd.cpp)
     {"pqrate", "g s q nboot=0 seed=1", k_pqrate},
     // rcalib() (lrpk.cpp)
