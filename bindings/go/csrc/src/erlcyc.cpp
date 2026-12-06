@@ -7,6 +7,7 @@
 // with the arrival rate varying within the periods (src/cyq.h).
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <string>
 #include <vector>
 
@@ -595,6 +596,108 @@ bool k_erlrel(const Node &a, Node &out, std::string &err) {
   t.add("nun", ivec(tu));
   out.add("two", t);
   out.add("cyc", num(x0.r.T));
+  return true;
+}
+
+// qsamp(): the queue of the log (arrivals at, services st, c servers
+// first come first served, each customer to the first server free), its
+// sample path and its averages, with sums and means as R takes them.
+Qs qsmp(const std::vector<double> &at, const std::vector<double> &st, double c) {
+  const std::size_t m = at.size();
+  Qs q;
+  std::vector<double> fr(static_cast<std::size_t>(std::min(c, static_cast<double>(m) + 1)), -HUGE_VAL);
+  q.u.resize(m);
+  q.d.resize(m);
+  q.sv.resize(m);
+  q.wq.resize(m);
+  q.w.resize(m);
+  for (std::size_t i = 0; i < m; ++i) {
+    const std::size_t k = static_cast<std::size_t>(std::min_element(fr.begin(), fr.end()) - fr.begin());
+    q.u[i] = std::max(at[i], fr[k]);
+    q.d[i] = q.u[i] + st[i];
+    fr[k] = q.d[i];
+    q.sv[i] = static_cast<double>(k + 1);
+    q.wq[i] = q.u[i] - at[i];
+    q.w[i] = q.wq[i] + st[i];
+  }
+  q.h = *std::max_element(q.d.begin(), q.d.end()) - at[0];
+  // events: departures before arrivals at equal times, then by position,
+  // as order(ev, type) of R
+  std::vector<std::size_t> o(2 * m);
+  for (std::size_t i = 0; i < 2 * m; ++i) o[i] = i;
+  auto ev = [&](std::size_t i) { return i < m ? q.d[i] : at[i - m]; };
+  std::stable_sort(o.begin(), o.end(), [&](std::size_t x, std::size_t y) {
+    const double ex = ev(x), ey = ev(y);
+    if (ex != ey) return ex < ey;
+    return (x >= m) < (y >= m);
+  });
+  q.pt.assign(1, at[0]);
+  q.pn.assign(1, 0.0);
+  long double run = 0;
+  for (std::size_t i : o) {
+    run += i < m ? -1 : 1;
+    q.pt.push_back(ev(i));
+    q.pn.push_back(static_cast<double>(run));
+  }
+  const long double n = static_cast<long double>(m);
+  auto sum = [](const std::vector<double> &x) {
+    long double s = 0;
+    for (double v : x) s += v;
+    return static_cast<double>(s);
+  };
+  auto mean = [&](const std::vector<double> &x) {
+    long double s = 0;
+    for (double v : x) s += v;
+    s /= n;
+    if (std::isfinite(static_cast<double>(s))) {
+      long double t = 0;
+      for (double v : x) t += v - s;
+      s += t / n;
+    }
+    return static_cast<double>(s);
+  };
+  long double nw = 0;
+  q.wqmax = -HUGE_VAL;
+  for (double v : q.wq) {
+    nw += v > 0;
+    q.wqmax = std::max(q.wqmax, v);
+  }
+  q.mwq = mean(q.wq);
+  q.mw = mean(q.w);
+  const double h = q.h;
+  q.lq = h > 0 ? sum(q.wq) / h : 0;
+  q.l = h > 0 ? sum(q.w) / h : 0;
+  q.lam = h > 0 ? static_cast<double>(m) / h : std::numeric_limits<double>::quiet_NaN();
+  q.util = h > 0 ? sum(st) / (c * h) : 0;
+  q.pwait = static_cast<double>(nw / n);
+  return q;
+}
+
+bool k_qsamp(const Node &a, Node &out, std::string &err) {
+  std::vector<double> at, st;
+  double c = 1;
+  if (!getv(a, "at", at, err) || !getv(a, "st", st, err) || !getd(a, "c", c, err, 1, HUGE_VAL)) return false;
+  if (at.empty() || st.size() != at.size()) {
+    err = "`st` must have one value per arrival.";
+    return false;
+  }
+  const Qs q = qsmp(at, st, c);
+  out.add("u", vec(q.u));
+  out.add("d", vec(q.d));
+  out.add("wq", vec(q.wq));
+  out.add("w", vec(q.w));
+  out.add("srv", ivec(q.sv));
+  out.add("pt", vec(q.pt));
+  out.add("pn", vec(q.pn));
+  out.add("mwq", num(q.mwq));
+  out.add("mw", num(q.mw));
+  out.add("lq", num(q.lq));
+  out.add("l", num(q.l));
+  out.add("lam", num(q.lam));
+  out.add("util", num(q.util));
+  out.add("pwait", num(q.pwait));
+  out.add("wqmax", num(q.wqmax));
+  out.add("h", num(q.h));
   return true;
 }
 

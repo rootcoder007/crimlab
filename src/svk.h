@@ -204,9 +204,18 @@ bool emfit(const Mat &Y, int D, int mi, double tol, const double *xp, const doub
   X(erlcyc) X(erlinf) X(erlrel) X(erlisa)                                                                \
   X(rszi) X(rscm) X(rsnm) X(rsnl) X(rsmx) X(rsgp) X(rstf)                                                \
   X(rsgf) X(rseb)                                                                                        \
-  X(qdes) X(qdesv) X(rndtk) X(qntlp) X(qntbt) X(snnear) X(qmlfit) X(qntan)
+  X(qdes) X(qdesv) X(rndtk) X(qntlp) X(qntbt) X(snnear) X(qmlfit) X(qntan) X(qsamp)
 SVK_ALL(SVK_DECL)
 #undef SVK_DECL
+
+// The queue of qsamp() (erlcyc.cpp): per customer the start u, departure
+// d, server sv (from 1), wait wq and time in the system w; the sample path
+// (pt, pn); the horizon h and the averages of the R function.
+struct Qs {
+  std::vector<double> u, d, sv, wq, w, pt, pn;
+  double h = 0, mwq = 0, mw = 0, lq = 0, l = 0, lam = 0, util = 0, pwait = 0, wqmax = 0;
+};
+Qs qsmp(const std::vector<double> &at, const std::vector<double> &st, double c);
 
 // smacf() with cons, p or nstart and smunf() with type, pen or xs (smx.cpp):
 // the existing kernels pass to these when one of the options is used.

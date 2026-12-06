@@ -326,72 +326,36 @@ bool qsamp(Ctx &c, Val &out) {
   for (std::size_t i = 1; i < m; ++i) {
     if (at[i] - at[i - 1] < 0) return ckstop(c, "`at` must not decrease: sort the log by arrival time");
   }
-  const std::size_t ns = static_cast<std::size_t>(std::min(cc, static_cast<double>(m)));
-  std::vector<double> fr(std::max<std::size_t>(ns, 1), -HUGE_VAL);
-  std::vector<double> u(m), d(m), wq(m), w(m), tv(m), sv(m), nn(m);
+  const svk::Qs q = svk::qsmp(at.v, st.v, cc);
+  std::vector<double> tv(m), nn(m);
   for (std::size_t i = 0; i < m; ++i) {
-    const std::size_t k = static_cast<std::size_t>(std::min_element(fr.begin(), fr.end()) - fr.begin());
-    u[i] = std::max(at[i], fr[k]);
-    d[i] = u[i] + st[i];
-    fr[k] = d[i];
-    sv[i] = static_cast<double>(k + 1);
-    wq[i] = u[i] - at[i];
-    w[i] = wq[i] + st[i];
     tv[i] = i + 1 < m ? at[i + 1] - at[i] : NAN;
     nn[i] = static_cast<double>(i + 1);
   }
-  const double h = *std::max_element(d.begin(), d.end()) - at[0];
-  // events: departures (type 0) before arrivals (type 1) at equal times,
-  // then by position, as order(ev, type) of R
-  std::vector<std::size_t> o(2 * m);
-  for (std::size_t i = 0; i < 2 * m; ++i) o[i] = i;
-  auto ev = [&](std::size_t i) { return i < m ? d[i] : at[i - m]; };
-  std::stable_sort(o.begin(), o.end(), [&](std::size_t x, std::size_t y) {
-    const double ex = ev(x), ey = ev(y);
-    if (ex != ey) return ex < ey;
-    return (x >= m) < (y >= m);
-  });
-  std::vector<double> pt{at[0]}, pn{0.0};
-  double run = 0;
-  for (std::size_t i : o) {
-    run += i < m ? -1 : 1;
-    pt.push_back(ev(i));
-    pn.push_back(run);
-  }
-  long double sq = 0, sw = 0, ss = 0;
-  double wmax = 0, nw = 0;
-  for (std::size_t i = 0; i < m; ++i) {
-    sq += wq[i];
-    sw += w[i];
-    ss += st[i];
-    wmax = std::max(wmax, wq[i]);
-    nw += wq[i] > 0;
-  }
-  const double dm = static_cast<double>(m);
   Frame tb, ph;
   tb.num("n", nn);
   tb.num("a", at.v);
   tb.num("s", st.v);
   tb.add("t", numsna(tv));
-  tb.num("u", u);
-  tb.num("d", d);
-  tb.num("wq", wq);
-  tb.num("w", w);
-  tb.num("srv", sv);
-  ph.num("t", pt);
-  ph.num("n", pn);
+  tb.num("u", q.u);
+  tb.num("d", q.d);
+  tb.num("wq", q.wq);
+  tb.num("w", q.w);
+  tb.num("srv", q.sv);
+  ph.num("t", q.pt);
+  ph.num("n", q.pn);
   out = vobj();
   put(out, "tab", tb.o);
   put(out, "path", ph.o);
-  put(out, "wq", vnum(static_cast<double>(sq / dm)));
-  put(out, "w", vnum(static_cast<double>(sw / dm)));
-  put(out, "lq", vnum(h > 0 ? static_cast<double>(sq / h) : 0));
-  put(out, "l", vnum(h > 0 ? static_cast<double>(sw / h) : 0));
-  put(out, "lam", numna(h > 0 ? dm / h : NAN));
-  put(out, "util", vnum(h > 0 ? static_cast<double>(ss / (cc * h)) : 0));
-  put(out, "pwait", vnum(nw / dm));
-  put(out, "wqmax", vnum(wmax));
-  put(out, "h", vnum(h));
+  put(out, "wq", vnum(q.mwq));
+  put(out, "w", vnum(q.mw));
+  put(out, "lq", vnum(q.lq));
+  put(out, "l", vnum(q.l));
+  put(out, "lam", numna(q.lam));
+  put(out, "util", vnum(q.util));
+  put(out, "pwait", vnum(q.pwait));
+  put(out, "wqmax", vnum(q.wqmax));
+  put(out, "h", vnum(q.h));
   put(out, "c", vnum(cc));
   return true;
 }

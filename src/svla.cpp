@@ -1006,6 +1006,7 @@ const Fn table[] = {
     {"snnear", "px py ax ay bx by ln", k_snnear},
     // qmlfit() (erlcyc.cpp)
     {"qmlfit", "na nc t tb level=0.95", k_qmlfit},
+    {"qsamp", "at st c=1", k_qsamp},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 
