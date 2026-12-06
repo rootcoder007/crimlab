@@ -212,118 +212,28 @@ print.dagcol <- function(x, ...) {
   if (is.null(adj) && !find) {
     .ckstop(f, "`x` and `y` need `adj` or `find = TRUE`")
   }
-  g <- .dggraph(match(from, nodes), match(to, nodes), length(nodes))
-  ps <- .dgpaths(g, xi, yi, f)
+  z <- if (!is.null(adj)) sort(unique(match(a, nodes))) - 1L
+  r <- .Call(C_clab_r_dagbd, match(from, nodes) - 1L, match(to, nodes) - 1L,
+             length(nodes), xi - 1L, yi - 1L, z, find, maxk)
+  if (r$over) {
+    .ckstop(f, paste("the graph has more than 10000 back-door paths",
+                     "from `x` to `y`"))
+  }
   out <- list()
   if (!is.null(adj)) {
-    z <- sort(unique(match(a, nodes)))
-    op <- ps[!vapply(ps, .dgblk, NA, g = g, z = z)]
-    out$valid <- !any(z %in% g$de[[xi]]) && !length(op)
-    out$open <- vapply(op, .dgtxt, "", g = g, nodes = nodes)
-    out$desc <- nodes[intersect(z, g$de[[xi]])]
+    out$valid <- r$valid
+    out$open <- vapply(seq_along(r$open), function(k) {
+      p <- r$open[[k]]
+      paste0(nodes[p[1L]], paste0(ifelse(r$arw[[k]], " -> ", " <- "),
+                                  nodes[p[-1L]], collapse = ""))
+    }, "")
+    out$desc <- nodes[r$desc]
   }
   if (find) {
-    out$sets <- lapply(.dgfind(g, ps, xi, yi, maxk, f), function(s) nodes[s])
+    if (r$big) .ckstop(f, "more than 100000 candidate sets: lower `maxk`")
+    out$sets <- lapply(r$sets, function(s) nodes[s])
   }
   out
-}
-
-#' Children, parents, neighbours (in node order) and descendants.
-#' @noRd
-.dggraph <- function(fi, ti, nn) {
-  ch <- lapply(seq_len(nn), function(v) sort(unique(ti[fi == v])))
-  pa <- lapply(seq_len(nn), function(v) sort(unique(fi[ti == v])))
-  nb <- lapply(seq_len(nn), function(v) sort(unique(c(ch[[v]], pa[[v]]))))
-  de <- lapply(seq_len(nn), function(v) {
-    s <- integer(0)
-    q <- ch[[v]]
-    while (length(q)) {
-      w <- q[1L]
-      q <- q[-1L]
-      if (!(w %in% s)) {
-        s <- c(s, w)
-        q <- c(q, ch[[w]])
-      }
-    }
-    sort(s)
-  })
-  list(ch = ch, pa = pa, nb = nb, de = de)
-}
-
-#' The back-door paths from xi to yi, depth first, neighbours in order.
-#' @noRd
-.dgpaths <- function(g, xi, yi, f) {
-  ps <- list()
-  st <- lapply(rev(g$pa[[xi]]), function(p) c(xi, p))
-  while (length(st)) {
-    p <- st[[length(st)]]
-    st[[length(st)]] <- NULL
-    v <- p[length(p)]
-    if (v == yi) {
-      ps[[length(ps) + 1L]] <- p
-      if (length(ps) > 10000L) {
-        .ckstop(f, paste("the graph has more than 10000 back-door paths",
-                         "from `x` to `y`"))
-      }
-      next
-    }
-    nx <- setdiff(g$nb[[v]], p)
-    for (w in rev(nx)) st[[length(st) + 1L]] <- c(p, w)
-  }
-  ps
-}
-
-#' Whether the set z blocks the path p.
-#' @noRd
-.dgblk <- function(p, g, z) {
-  for (i in seq_len(length(p) - 2L) + 1L) {
-    v <- p[i]
-    cl <- v %in% g$ch[[p[i - 1L]]] && v %in% g$ch[[p[i + 1L]]]
-    if (cl && !(v %in% z) && !any(g$de[[v]] %in% z)) return(TRUE)
-    if (!cl && v %in% z) return(TRUE)
-  }
-  FALSE
-}
-
-#' A path as text with its arrows.
-#' @noRd
-.dgtxt <- function(p, g, nodes) {
-  s <- nodes[p[1L]]
-  for (i in seq_len(length(p) - 1L)) {
-    ar <- if (p[i + 1L] %in% g$ch[[p[i]]]) " -> " else " <- "
-    s <- paste0(s, ar, nodes[p[i + 1L]])
-  }
-  s
-}
-
-#' The minimal valid adjustment sets of at most maxk nodes.
-#' @noRd
-.dgfind <- function(g, ps, xi, yi, maxk, f) {
-  cand <- setdiff(seq_along(g$ch), c(xi, yi, g$de[[xi]]))
-  ks <- 0:min(maxk, length(cand))
-  if (sum(choose(length(cand), ks)) > 1e5) {
-    .ckstop(f, "more than 100000 candidate sets: lower `maxk`")
-  }
-  found <- list()
-  for (k in ks) {
-    cs <- if (k == 0L) {
-      list(integer(0))
-    } else {
-      lapply(utils::combn(length(cand), k, simplify = FALSE),
-             function(i) cand[i])
-    }
-    for (s in cs) {
-      sup <- any(vapply(found, function(t) all(t %in% s), NA))
-      # bound to a name: an inline wrapper passed to vapply is what
-      # unnecessary_lambda_linter objects to, and Negate() cannot carry the
-      # arguments this closes over
-      blocked <- function(p) !.dgblk(p, g, s)
-      if (!sup && !any(vapply(ps, blocked, NA))) {
-        found[[length(found) + 1L]] <- s
-      }
-    }
-  }
-  found
 }
 
 #' The edges: labels of the same length, at least one, none missing.

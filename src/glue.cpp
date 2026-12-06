@@ -715,6 +715,7 @@ SEXP C_clab_r_mapsym(SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_eofst(SEXP, SEXP);
 SEXP C_clab_r_tpsurf(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_dagcol(SEXP, SEXP, SEXP);
+SEXP C_clab_r_dagbd(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_xpperm(SEXP, SEXP, SEXP);
 SEXP C_clab_r_xpimp(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_xpgrid(SEXP, SEXP, SEXP);
@@ -1220,6 +1221,7 @@ static const R_CallMethodDef calls[] = {
     {"C_clab_r_eofst", fn<&C_clab_r_eofst>(), 2},
     {"C_clab_r_tpsurf", fn<&C_clab_r_tpsurf>(), 6},
     {"C_clab_r_dagcol", fn<&C_clab_r_dagcol>(), 3},
+    {"C_clab_r_dagbd", fn<&C_clab_r_dagbd>(), 8},
     {"C_clab_r_xpperm", fn<&C_clab_r_xpperm>(), 3},
     {"C_clab_r_xpimp", fn<&C_clab_r_xpimp>(), 7},
     {"C_clab_r_xpgrid", fn<&C_clab_r_xpgrid>(), 3},

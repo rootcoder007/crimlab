@@ -9,6 +9,7 @@
 #include <algorithm>
 
 #include "crimlab.h"
+#include "dgk.h"
 #include "kutil.h"
 #include "rchk.h"
 
@@ -190,6 +191,69 @@ SEXP C_clab_r_dagcol(SEXP from, SEXP to, SEXP nn) {
   static const char *const nms[] = {"a", "c", "b", "sh", "nedge"};
   SEXP out = lst(5, nms, v);
   UNPROTECT(5);
+  return out;
+}
+
+// .dgbd() of dagcol() after its checks (src/dgk.h): the edges fc and tc
+// and x and y (xi, yi) as codes from 0 of nn nodes, adj as sorted codes
+// from 0 (NULL for none), find and maxk. list(over, big, valid, open,
+// arw, desc, sets): over and big TRUE for more than 10000 back-door
+// paths and for more than 100000 candidate sets; the paths left open by
+// adj (codes from 1) with arw TRUE for each step along an edge; the
+// descendants of x in adj and the minimal valid sets (codes from 1).
+SEXP C_clab_r_dagbd(SEXP fc, SEXP tc, SEXP nn, SEXP xi, SEXP yi, SEXP adj, SEXP find, SEXP maxk) {
+  const dgk::Iv f(INTEGER(fc), INTEGER(fc) + XLENGTH(fc)), t(INTEGER(tc), INTEGER(tc) + XLENGTH(tc));
+  const int x = Rf_asInteger(xi), y = Rf_asInteger(yi);
+  const dgk::G g = dgk::graph(f, t, static_cast<std::size_t>(Rf_asInteger(nn)));
+  std::vector<dgk::Iv> ps, op, found;
+  const bool ok = dgk::paths(g, x, y, ps);
+  SEXP v[7];
+  for (int k = 2; k < 7; ++k) v[k] = R_NilValue;
+  v[0] = Rf_ScalarLogical(!ok);
+  v[1] = Rf_ScalarLogical(FALSE);
+  PROTECT(v[0]);
+  PROTECT(v[1]);
+  const auto ivec = [](const dgk::Iv &a) {
+    SEXP r = Rf_allocVector(INTSXP, static_cast<R_xlen_t>(a.size()));
+    for (std::size_t i = 0; i < a.size(); ++i) INTEGER(r)[i] = a[i] + 1;
+    return r;
+  };
+  int np = 2;
+  if (ok && !Rf_isNull(adj)) {
+    const dgk::Iv z(INTEGER(adj), INTEGER(adj) + XLENGTH(adj));
+    dgk::Iv dl;
+    for (const auto &q : ps) {
+      if (!dgk::blk(g, q, z)) op.push_back(q);
+    }
+    for (int k : z) {
+      if (dgk::in(g.de[dgk::zz(x)], k)) dl.push_back(k);
+    }
+    v[2] = PROTECT(Rf_ScalarLogical(dl.empty() && op.empty()));
+    v[3] = PROTECT(Rf_allocVector(VECSXP, static_cast<R_xlen_t>(op.size())));
+    v[4] = PROTECT(Rf_allocVector(VECSXP, static_cast<R_xlen_t>(op.size())));
+    for (std::size_t i = 0; i < op.size(); ++i) {
+      SET_VECTOR_ELT(v[3], static_cast<R_xlen_t>(i), ivec(op[i]));
+      SEXP a = Rf_allocVector(LGLSXP, static_cast<R_xlen_t>(op[i].size() - 1));
+      SET_VECTOR_ELT(v[4], static_cast<R_xlen_t>(i), a);
+      for (std::size_t j = 0; j + 1 < op[i].size(); ++j) {
+        LOGICAL(a)[j] = dgk::in(g.ch[dgk::zz(op[i][j])], op[i][j + 1]);
+      }
+    }
+    v[5] = PROTECT(ivec(dl));
+    np += 4;
+  }
+  if (ok && Rf_asLogical(find) == TRUE) {
+    if (dgk::find(g, ps, x, y, Rf_asInteger(maxk), found)) {
+      v[6] = PROTECT(Rf_allocVector(VECSXP, static_cast<R_xlen_t>(found.size())));
+      for (std::size_t i = 0; i < found.size(); ++i) SET_VECTOR_ELT(v[6], static_cast<R_xlen_t>(i), ivec(found[i]));
+      ++np;
+    } else {
+      LOGICAL(v[1])[0] = TRUE;
+    }
+  }
+  static const char *const nms[] = {"over", "big", "valid", "open", "arw", "desc", "sets"};
+  SEXP out = lst(7, nms, v);
+  UNPROTECT(np);
   return out;
 }
 
