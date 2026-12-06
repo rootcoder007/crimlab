@@ -9,7 +9,9 @@
 
 #include <algorithm>
 #include <cmath>
+#include <functional>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 #include "esak.h"
@@ -1324,6 +1326,169 @@ bool k_fblpk(const Node &a, Node &out, std::string &err) {
   out.add("flo", vec(fl));
   out.add("fhi", vec(fh));
   out.add("st", ivec(esrst(g, st)));
+  return true;
+}
+
+// nigtst() with .fatsec(), .fatsum(), .fatlast() and .fatdup(): v (the
+// amounts), d2 (their first two digits), top; the second-digit MAD, the
+// counts and sums of the first two digits (10 to 99) and their shares,
+// the last two digits (0 to 99) with chisq and p, and the top repeated
+// amounts with their counts.
+bool k_fatnk(const Node &a, Node &out, std::string &err) {
+  std::vector<double> v, d2;
+  double top = 0;
+  if (!getv(a, "v", v, err) || !getv(a, "d2", d2, err, true) || !getd(a, "top", top, err, 1, HUGE_VAL)) return false;
+  const std::size_t n = v.size();
+  // .fatsec(): the second digits against their Benford shares
+  std::vector<double> c10(10, 0.0);
+  double ns = 0;
+  for (double d : d2) {
+    if (d > 0) {
+      c10[static_cast<std::size_t>(std::fmod(d, 10.0))] += 1;
+      ns += 1;
+    }
+  }
+  long double md = 0;
+  for (int d = 0; d < 10; ++d) {
+    long double e = 0;
+    for (int i = 1; i <= 9; ++i) e += std::log10(1 + 1.0 / (10 * i + d));
+    md += std::fabs(c10[d] / ns - static_cast<double>(e));
+  }
+  // .fatsum()
+  std::vector<double> cn(90, 0.0), sm(90), sh(90);
+  std::vector<long double> ls(90, 0.0L);
+  for (std::size_t i = 0; i < n; ++i) {
+    if (d2[i] >= 10 && d2[i] <= 99) {
+      const auto j = static_cast<std::size_t>(d2[i]) - 10;
+      cn[j] += 1;
+      ls[j] += v[i];
+    }
+  }
+  long double tot = 0;
+  for (std::size_t j = 0; j < 90; ++j) tot += sm[j] = static_cast<double>(ls[j]);
+  for (std::size_t j = 0; j < 90; ++j) sh[j] = sm[j] / static_cast<double>(tot);
+  // .fatlast()
+  std::vector<double> o(100, 0.0);
+  double m = 0;
+  for (double x : v) {
+    if (x >= 10 && x < 9007199254740992.0) {
+      o[static_cast<std::size_t>(std::fmod(std::floor(x), 100.0))] += 1;
+      m += 1;
+    }
+  }
+  const double e = m / 100;
+  double chi = NAN, p = NAN;
+  if (m > 0) {
+    long double s = 0;
+    for (double c : o) s += (c - e) * (c - e) / e;
+    chi = static_cast<double>(s);
+    p = clab_pchisq(chi, 99, 0);
+  }
+  // .fatdup(): the distinct amounts by count (down), then amount
+  std::vector<double> u, cnt;
+  std::unordered_map<double, std::size_t> at;
+  for (double x : v) {
+    const auto r = at.emplace(x, u.size());
+    if (r.second) {
+      u.push_back(x);
+      cnt.push_back(0);
+    }
+    cnt[r.first->second] += 1;
+  }
+  std::vector<std::size_t> ix;
+  for (std::size_t i = 0; i < u.size(); ++i) {
+    if (cnt[i] > 1) ix.push_back(i);
+  }
+  std::sort(ix.begin(), ix.end(), [&](std::size_t x, std::size_t y) {
+    return cnt[x] != cnt[y] ? cnt[x] > cnt[y] : u[x] < u[y];
+  });
+  if (static_cast<double>(ix.size()) > top) ix.resize(static_cast<std::size_t>(top));
+  std::vector<double> da, dc, ds;
+  for (std::size_t i : ix) {
+    da.push_back(u[i]);
+    dc.push_back(cnt[i]);
+    ds.push_back(cnt[i] / static_cast<double>(n));
+  }
+  out = list();
+  out.add("mad", num(static_cast<double>(md) / 10));
+  out.add("n", ivec(cn));
+  out.add("sum", vec(sm));
+  out.add("share", vec(sh));
+  out.add("count", ivec(o));
+  out.add("exp", num(e));
+  out.add("chisq", num(chi));
+  out.add("p", num(p));
+  out.add("amount", vec(da));
+  out.add("dcount", ivec(dc));
+  out.add("dshare", vec(ds));
+  return true;
+}
+
+// rsfac() with .fatrsf(): x and g (its group, 1 to ng); by group n, the
+// total, the largest and second amounts, their ratio and the largest over
+// the mean of the others (NA for one amount).
+bool k_fatrk(const Node &a, Node &out, std::string &err) {
+  std::vector<double> x, g;
+  double ng = 0;
+  if (!getv(a, "x", x, err) || !getv(a, "g", g, err) || !getd(a, "ng", ng, err, 1, 1e9)) return false;
+  const auto G = static_cast<std::size_t>(ng);
+  std::vector<std::vector<double>> s(G);
+  for (std::size_t i = 0; i < x.size(); ++i) s[static_cast<std::size_t>(g[i]) - 1].push_back(x[i]);
+  Mat r(6, static_cast<int>(G), NAN);
+  for (std::size_t j = 0; j < G; ++j) {
+    std::vector<double> &w = s[j];
+    const int c = static_cast<int>(j);
+    r(0, c) = static_cast<double>(w.size());
+    r(1, c) = eslsum(w);
+    std::sort(w.begin(), w.end(), std::greater<double>());
+    r(2, c) = w[0];
+    if (w.size() < 2) continue;
+    long double t = 0;
+    for (std::size_t i = 1; i < w.size(); ++i) t += w[i];
+    r(3, c) = w[1];
+    r(4, c) = w[0] / w[1];
+    r(5, c) = w[0] / (static_cast<double>(t) / static_cast<double>(w.size() - 1));
+  }
+  out = list();
+  out.add("r", mnode(r));
+  return true;
+}
+
+// rndnum() with .fatrnd() and the counts of .fatlim(): x, g (its group,
+// 1 to ng), dp, mult, lim and w (lim 0: none); by group (and multiple)
+// the amounts round to it and the binomial p, and the amounts within w
+// below and above lim with the binomial p.
+bool k_fatdk(const Node &a, Node &out, std::string &err) {
+  std::vector<double> x, g, mult;
+  double ng = 0, dp = 0, lim = 0, w = 0;
+  if (!getv(a, "x", x, err) || !getv(a, "g", g, err) || !getd(a, "ng", ng, err, 1, 1e9) ||
+      !getd(a, "dp", dp, err, 0, 6) || !getv(a, "mult", mult, err) || !getd(a, "lim", lim, err, 0, HUGE_VAL) ||
+      !getd(a, "w", w, err, 0, HUGE_VAL)) {
+    return false;
+  }
+  const auto G = static_cast<std::size_t>(ng);
+  const std::size_t M = mult.size();
+  const double sc = std::pow(10.0, dp);
+  std::vector<double> n(G, 0.0), k(G * M, 0.0), p(G * M), nb(G, 0.0), na(G, 0.0), pl(G);
+  for (std::size_t i = 0; i < x.size(); ++i) {
+    const auto j = static_cast<std::size_t>(g[i]) - 1;
+    n[j] += 1;
+    const double q = std::nearbyint(x[i] * sc);
+    for (std::size_t h = 0; h < M; ++h) k[j * M + h] += std::fmod(q, mult[h] * sc) == 0;
+    nb[j] += x[i] >= lim - w && x[i] < lim;
+    na[j] += x[i] >= lim && x[i] < lim + w;
+  }
+  for (std::size_t j = 0; j < G; ++j) {
+    for (std::size_t h = 0; h < M; ++h) p[j * M + h] = clab_pbinom(k[j * M + h] - 1, n[j], 1 / (mult[h] * sc), 0);
+    pl[j] = nb[j] + na[j] > 0 ? clab_pbinom(nb[j] - 1, nb[j] + na[j], 0.5, 0) : NAN;
+  }
+  out = list();
+  out.add("n", ivec(n));
+  out.add("k", vec(k));
+  out.add("p", vec(p));
+  out.add("below", ivec(nb));
+  out.add("above", ivec(na));
+  out.add("pl", vec(pl));
   return true;
 }
 

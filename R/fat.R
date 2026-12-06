@@ -133,9 +133,10 @@ nigtst <- function(x, lo = 10, top = 10) {
   d2 <- bdig(v, 2)[["dig"]]
   m1 <- bnft(d1, 1)[["stat"]][["mad"]]
   m12 <- bnft(d2, 2)[["stat"]][["mad"]]
+  r <- .Call(C_clab_r_svk, "fatnk", list(v = v, d2 = as.double(d2), top = top))
   conf <- data.frame(
     test = c("first", "second", "firsttwo"),
-    mad = c(m1, .fatsec(d2), m12)
+    mad = c(m1, r$mad, m12)
   )
   cut <- list(
     c(0.006, 0.012, 0.015),
@@ -151,10 +152,14 @@ nigtst <- function(x, lo = 10, top = 10) {
     },
     ""
   )
-  c(
-    list(conf = conf, sum = .fatsum(v, d2)),
-    .fatlast(v),
-    list(dup = .fatdup(v, top), n = length(v))
+  list(
+    conf = conf,
+    sum = data.frame(digit = 10:99, n = r$n, sum = r$sum, share = r$share,
+                     exp = 1 / 90),
+    last = data.frame(digit = 0:99, count = r$count, exp = r$exp),
+    chisq = c(chisq = r$chisq, df = 99, p = r$p),
+    dup = data.frame(amount = r$amount, count = r$dcount, share = r$dshare),
+    n = length(v)
   )
 }
 
@@ -235,10 +240,11 @@ rsfac <- function(x, by, cut = NULL) {
   if (!any(k)) {
     .ckstop(fn, "`x` holds no positive amount with a subset")
   }
-  s <- split(x[k], g[k])
-  r <- vapply(s, .fatrsf, numeric(6L))
+  f <- factor(g[k])
+  r <- .Call(C_clab_r_svk, "fatrk",
+             list(x = x[k], g = as.integer(f), ng = nlevels(f)))$r
   out <- data.frame(
-    group = names(s),
+    group = levels(f),
     n = as.integer(r[1L, ]),
     total = r[2L, ],
     max = r[3L, ],
@@ -407,18 +413,40 @@ rndnum <- function(
       "last digits a double does not hold"
     ), max(x[k]), dp)
   }
-  s <- if (is.null(by)) list(x[k]) else split(x[k], g[k])
-  gn <- if (is.null(by)) NA_character_ else names(s)
-  o <- order(gn, method = "radix")
-  s <- s[o]
-  gn <- gn[o]
-  rr <- do.call(rbind, lapply(seq_along(s), function(i) {
-    data.frame(group = gn[[i]], .fatrnd(s[[i]], dp, mult))
-  }))
+  if (is.null(by)) {
+    gn <- NA_character_
+    gi <- rep(1L, sum(k))
+  } else {
+    f <- factor(g[k])
+    o <- order(levels(f), method = "radix")
+    gn <- levels(f)[o]
+    gi <- order(o)[as.integer(f)]
+  }
+  G <- length(gn)
+  M <- length(mult)
+  r <- .Call(C_clab_r_svk, "fatdk",
+             list(x = x[k], g = gi, ng = G, dp = dp, mult = mult,
+                  lim = if (is.null(lim)) 0 else lim,
+                  w = if (is.null(lim)) 0 else w))
+  n <- rep(r$n, each = M)
+  rr <- data.frame(group = rep(gn, each = M), mult = rep(mult, G), n = n,
+                   k = r$k, share = r$k / n,
+                   exp = rep(1 / (mult * 10^dp), G), p = r$p)
   ll <- if (!is.null(lim)) {
-    do.call(rbind, lapply(seq_along(s), function(i) {
-      data.frame(group = gn[[i]], .fatlim(s[[i]], lim, w))
-    }))
+    # the density test (rddens()) on the log amounts of each group
+    d <- lapply(split(x[k], gi), function(v) {
+      if (length(v) >= 10L) {
+        tryCatch(rddens(log(v), cut = log(lim))[["tab"]],
+                 error = function(e) NULL)
+      }
+    })
+    pk <- function(nm) {
+      vapply(d, function(t) if (is.null(t)) NA_real_ else t[[nm]], 0,
+             USE.NAMES = FALSE)
+    }
+    data.frame(group = gn, lim = lim, w = w, below = r$below,
+               above = r$above, p = r$pl, theta = pk("theta"),
+               se = pk("se"), pd = pk("p"))
   }
   list(round = rr, lim = ll)
 }
@@ -539,130 +567,6 @@ ssdup <- function(data, same, diff = NULL) {
   )
   rownames(out) <- NULL
   out
-}
-
-#' The mean absolute deviation of the second digits of the first-two
-#' digits d2 (0: set aside) from Benford's second-digit law.
-#' @noRd
-.fatsec <- function(d2) {
-  s <- d2[d2 > 0L] %% 10L
-  e <- vapply(
-    0:9,
-    function(d) sum(log10(1 + 1 / (10 * (1:9) + d))),
-    0
-  )
-  p <- tabulate(s + 1L, 10L) / length(s)
-  sum(abs(p - e)) / 10
-}
-
-#' The summation test: the sum of the amounts v by their first-two digits
-#' d2, and its share of the total.
-#' @noRd
-.fatsum <- function(v, d2) {
-  k <- d2 > 0L
-  n <- tabulate(d2[k] - 9L, 90L)
-  s <- vapply(seq_len(90L), function(i) sum(v[k][d2[k] == i + 9L]), 0)
-  data.frame(
-    digit = 10:99,
-    n = n,
-    sum = s,
-    share = s / sum(s),
-    exp = 1 / 90
-  )
-}
-
-#' The last-two digits test of the amounts of at least 10 (and below
-#' 2^53, past which a double has no units digit of its own).
-#' @noRd
-.fatlast <- function(v) {
-  w <- v[v >= 10 & v < 2^53]
-  m <- length(w)
-  o <- tabulate(floor(w) %% 100 + 1, 100L)
-  e <- m / 100
-  st <- c(chisq = NA_real_, df = 99, p = NA_real_)
-  if (m) {
-    st[["chisq"]] <- sum((o - e)^2 / e)
-    st[["p"]] <- stats::pchisq(st[["chisq"]], 99, lower.tail = FALSE)
-  }
-  list(
-    last = data.frame(digit = 0:99, count = o, exp = e),
-    chisq = st
-  )
-}
-
-#' The amounts of v that occur more than once, the most frequent first
-#' (then by amount), the first top.
-#' @noRd
-.fatdup <- function(v, top) {
-  u <- unique(v)
-  cnt <- tabulate(match(v, u), length(u))
-  o <- order(-cnt, u)
-  o <- o[cnt[o] > 1L]
-  o <- o[seq_len(min(length(o), top))]
-  data.frame(
-    amount = u[o],
-    count = cnt[o],
-    share = cnt[o] / length(v)
-  )
-}
-
-#' The count, total, largest, next largest and the two factors of the
-#' amounts of one subset.
-#' @noRd
-.fatrsf <- function(v) {
-  n <- length(v)
-  o <- sort(v, decreasing = TRUE)
-  if (n < 2L) {
-    return(c(n, sum(v), o[[1L]], NA, NA, NA))
-  }
-  c(n, sum(v), o[[1L]], o[[2L]], o[[1L]] / o[[2L]],
-    o[[1L]] / (sum(o[-1L]) / (n - 1)))
-}
-
-#' The round number test of the amounts v, one row per multiple.
-#' @noRd
-.fatrnd <- function(v, dp, mult) {
-  n <- length(v)
-  q <- round(v * 10^dp)
-  k <- vapply(mult, function(m) sum(q %% (m * 10^dp) == 0), 0)
-  p0 <- 1 / (mult * 10^dp)
-  data.frame(
-    mult = mult,
-    n = n,
-    k = k,
-    share = k / n,
-    exp = p0,
-    p = stats::pbinom(k - 1, n, p0, lower.tail = FALSE)
-  )
-}
-
-#' The limit test of the amounts v: the bands under and over lim, and the
-#' density test of their logs at log(lim) (NA where rddens() cannot
-#' estimate it).
-#' @noRd
-.fatlim <- function(v, lim, w) {
-  nb <- sum(v >= lim - w & v < lim)
-  na <- sum(v >= lim & v < lim + w)
-  d <- if (length(v) >= 10L) {
-    tryCatch(
-      rddens(log(v), cut = log(lim))[["tab"]],
-      error = function(e) NULL
-    )
-  }
-  data.frame(
-    lim = lim,
-    w = w,
-    below = nb,
-    above = na,
-    p = if (nb + na) {
-      stats::pbinom(nb - 1, nb + na, 0.5, lower.tail = FALSE)
-    } else {
-      NA_real_
-    },
-    theta = if (is.null(d)) NA_real_ else d[["theta"]],
-    se = if (is.null(d)) NA_real_ else d[["se"]],
-    pd = if (is.null(d)) NA_real_ else d[["p"]]
-  )
 }
 
 #' One key per row of `rows` of data over the columns cols.
