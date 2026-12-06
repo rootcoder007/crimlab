@@ -127,9 +127,8 @@ jdgdm <- function(y, rel, risk, jhat, imp = NULL, cells = 100, alpha = 1,
             jh = as.double(d[["ex"]][["jhat"]]), m = as.double(d[["s"]]),
             cells = cells, alpha = alpha, bins = bins,
             rmax = as.double(rmax), rg = as.double(rg), nq = nq)
-  structure(list(c = stats::setNames(r$c, c("cj", "cJ", "cG", "cd")),
-                 share = stats::setNames(r$share,
-                                         c("incon", "order", "struct")),
+  cv <- stats::setNames(r$c, c("cj", "cJ", "cG", "cd"))
+  structure(list(c = cv, share = .j2dmsh(cv),
                  spread = r$spread, rj = r$rj,
                  alpha = alpha, n = length(w), ndrop = z[["ndrop"]]),
             class = "jdgdm")
