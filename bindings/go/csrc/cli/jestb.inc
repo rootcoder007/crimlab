@@ -10,6 +10,8 @@
 
 namespace vr {
 
+using namespace estk;
+
 // sum() of R: the doubles added in long double.
 inline double lsum(const std::vector<double> &x) {
   long double s = 0;
@@ -447,45 +449,6 @@ bool kalfl(Ctx &c, Val &out) {
   return true;
 }
 
-// The splines. A matrix is column-major, nr x nc.
-struct Esm {
-  std::vector<double> v;
-  std::size_t nr = 0, nc = 0;
-  double &at(std::size_t i, std::size_t j) { return v[j * nr + i]; }
-  double at(std::size_t i, std::size_t j) const { return v[j * nr + i]; }
-};
-inline Esm esmat(std::size_t nr, std::size_t nc) {
-  Esm m;
-  m.nr = nr;
-  m.nc = nc;
-  m.v.assign(nr * nc, 0.0);
-  return m;
-}
-
-// .esbsp(): the cubic B-splines on nseg equal segments of [lo, hi] at x.
-inline Esm esbsp(const std::vector<double> &x, double lo, double hi, int nseg) {
-  const double dx = (hi - lo) / nseg;
-  const std::size_t nk = sat<std::size_t>(nseg) + 7, nb = nk - 1, n = x.size();
-  std::vector<double> tk(nk);
-  for (std::size_t j = 0; j < nk; ++j) tk[j] = lo + (static_cast<double>(j) + 1 - 4) * dx;
-  Esm b = esmat(n, nb);
-  for (std::size_t i = 0; i < n; ++i) {
-    const std::size_t iv = sat<std::size_t>(std::upper_bound(tk.begin(), tk.end(), x[i]) - tk.begin());
-    if (iv >= 1 && iv <= nb) b.at(i, iv - 1) = 1;
-  }
-  for (std::size_t d = 1; d <= 3; ++d) {
-    for (std::size_t j = 0; j + d < nb; ++j) {
-      for (std::size_t i = 0; i < n; ++i) {
-        b.at(i, j) = (x[i] - tk[j]) / (tk[j + d] - tk[j]) * b.at(i, j) +
-                     (tk[j + d + 1] - x[i]) / (tk[j + d + 1] - tk[j + 1]) * b.at(i, j + 1);
-      }
-    }
-  }
-  b.nc = sat<std::size_t>(nseg) + 3;
-  b.v.resize(n * b.nc);
-  return b;
-}
-
 // .esbas(): the design matrix, the penalty (empty for "ns") and the knots.
 struct Esb {
   Esm x, pen;
@@ -533,143 +496,21 @@ inline bool esbas(Ctx &c, const std::vector<double> &x, bool ps, Esb &b) {
   b.hi = *std::max_element(x.begin(), x.end());
   if (b.lo == b.hi) return ckstop(c, "`x` must not be constant");
   b.x = esbsp(x, b.lo, b.hi, b.nseg);
-  const std::size_t p = sat<std::size_t>(b.nseg) + 3;
-  b.pen = esmat(p, p);
-  for (std::size_t r = 0; r + 2 < p; ++r) {
-    const double dr[3] = {1, -2, 1};
-    for (int i = 0; i < 3; ++i) {
-      for (int j = 0; j < 3; ++j) b.pen.at(r + sat<std::size_t>(i), r + sat<std::size_t>(j)) += dr[i] * dr[j];
-    }
-  }
+  b.pen = espen(sat<std::size_t>(b.nseg) + 3);
   const double dx = (b.hi - b.lo) / b.nseg;
   for (int j = 0; j <= b.nseg; ++j) b.knots.push_back(b.lo + j * dx);
   return true;
 }
 
-// .eschol(): the Cholesky factor, passing over a pivot at or below tol
-// times the largest diagonal element.
-inline Esm eschol(const Esm &a, double tol, std::vector<char> &keep) {
-  const std::size_t p = a.nc;
-  Esm l = esmat(p, p);
-  keep.assign(p, 0);
-  double top = -HUGE_VAL;
-  for (std::size_t j = 0; j < p; ++j) top = std::fmax(top, a.at(j, j));
-  for (std::size_t j = 0; j < p; ++j) {
-    long double s0 = 0;
-    for (std::size_t k = 0; k < j; ++k) s0 += l.at(j, k) * l.at(j, k);
-    const double s = a.at(j, j) - static_cast<double>(s0);
-    if (!(s > tol * top)) continue;
-    keep[j] = 1;
-    l.at(j, j) = std::sqrt(s);
-    for (std::size_t i = j + 1; i < p; ++i) {
-      long double t = 0;
-      for (std::size_t k = 0; k < j; ++k) t += l.at(i, k) * l.at(j, k);
-      l.at(i, j) = (a.at(i, j) - static_cast<double>(t)) / l.at(j, j);
-    }
-  }
-  return l;
-}
-
-// .esfwd(): z with L z = b, the rows not kept 0.
-inline std::vector<double> esfwd(const Esm &l, const std::vector<char> &keep, const std::vector<double> &b) {
-  std::vector<double> z(b.size(), 0.0);
-  for (std::size_t i = 0; i < b.size(); ++i) {
-    if (!keep[i]) continue;
-    long double s = 0;
-    for (std::size_t k = 0; k < i; ++k) s += l.at(i, k) * z[k];
-    z[i] = (b[i] - static_cast<double>(s)) / l.at(i, i);
-  }
-  return z;
-}
-
-// .esxb(): x %*% b by columns.
-inline std::vector<double> esxb(const Esm &x, const double *b) {
-  std::vector<double> o(x.nr, 0.0);
-  for (std::size_t j = 0; j < x.nc; ++j) {
-    for (std::size_t i = 0; i < x.nr; ++i) o[i] = o[i] + x.at(i, j) * b[j];
-  }
-  return o;
-}
-
-struct Esf {
-  std::vector<double> beta;
-  Esm ai;
-  double edf = 0, rss = 0, s2 = 0;
-};
-
-// .esls(): the penalised least-squares fit at lambda.
-inline bool esls(Ctx &c, const Esb &b, const std::vector<double> &y, double lambda, Esf &f) {
-  const Esm &x = b.x;
-  const std::size_t p = x.nc, n = x.nr;
-  Esm xtx = esmat(p, p);
-  for (std::size_t j = 0; j < p; ++j) {
-    for (std::size_t k = 0; k <= j; ++k) {
-      long double s = 0;
-      for (std::size_t i = 0; i < n; ++i) s += x.at(i, j) * x.at(i, k);
-      xtx.at(j, k) = static_cast<double>(s);
-      xtx.at(k, j) = xtx.at(j, k);
-    }
-  }
-  Esm a = xtx;
-  if (b.ps) {
-    for (std::size_t i = 0; i < p * p; ++i) a.v[i] = xtx.v[i] + lambda * b.pen.v[i];
-  }
-  std::vector<char> keep;
-  const Esm l = eschol(a, 0, keep);
-  for (char e : keep) {
-    if (!e) {
-      return ckstop(c, "the basis is singular at these `x`: use fewer knots or segments, or a `lambda` above 0");
-    }
-  }
-  f.ai = esmat(p, p);
-  for (std::size_t col = 0; col < p; ++col) {
-    std::vector<double> e(p, 0.0), w(p, 0.0);
-    e[col] = 1;
-    const std::vector<double> z = esfwd(l, keep, e);
-    for (std::size_t i = p; i-- > 0;) {
-      long double s = 0;
-      for (std::size_t k = i + 1; k < p; ++k) s += l.at(k, i) * w[k];
-      w[i] = (z[i] - static_cast<double>(s)) / l.at(i, i);
-    }
-    for (std::size_t i = 0; i < p; ++i) f.ai.at(i, col) = w[i];
-  }
-  std::vector<double> xty(p);
-  for (std::size_t j = 0; j < p; ++j) {
-    long double s = 0;
-    for (std::size_t i = 0; i < n; ++i) s += x.at(i, j) * y[i];
-    xty[j] = static_cast<double>(s);
-  }
-  f.beta = esxb(f.ai, xty.data());
-  const std::vector<double> fit = esxb(x, f.beta.data());
-  long double rs = 0, ed = 0;
-  for (std::size_t i = 0; i < n; ++i) rs += (y[i] - fit[i]) * (y[i] - fit[i]);
-  for (std::size_t i = 0; i < p * p; ++i) ed += f.ai.v[i] * xtx.v[i];
-  f.rss = static_cast<double>(rs);
-  f.edf = static_cast<double>(ed);
-  f.s2 = f.rss / (static_cast<double>(n) - f.edf);
-  return true;
-}
-
-// .esci(): the fit, its standard error and interval at the rows of x.
-inline Val esci(const Esm &x, const Esf &f, double tq, const std::vector<double> *xs, const std::vector<double> *ys) {
-  const std::vector<double> fit = esxb(x, f.beta.data());
-  std::vector<double> h(x.nr, 0.0), se(x.nr), lo(x.nr), hi(x.nr);
-  for (std::size_t col = 0; col < x.nc; ++col) {
-    const std::vector<double> xa = esxb(x, &f.ai.v[col * f.ai.nr]);
-    for (std::size_t i = 0; i < x.nr; ++i) h[i] = h[i] + xa[i] * x.at(i, col);
-  }
-  for (std::size_t i = 0; i < x.nr; ++i) {
-    se[i] = std::sqrt(f.s2 * std::fmax(h[i], 0.0));
-    lo[i] = fit[i] - tq * se[i];
-    hi[i] = fit[i] + tq * se[i];
-  }
+// The fit table of esci(): x (and y) with fit, se, lo and hi.
+inline Val esfr(const Esm &x, const Esf &f, double tq, const std::vector<double> *xs, const std::vector<double> *ys) {
+  std::vector<double> o[4];
+  esci(x, f, tq, o);
   Frame fr;
   fr.num("x", *xs);
   if (ys != nullptr) fr.num("y", *ys);
-  fr.num("fit", fit);
-  fr.num("se", se);
-  fr.num("lo", lo);
-  fr.num("hi", hi);
+  static const char *const nm[] = {"fit", "se", "lo", "hi"};
+  for (int j = 0; j < 4; ++j) fr.num(nm[j], o[j]);
   return fr.o;
 }
 
@@ -703,34 +544,26 @@ bool splfit(Ctx &c, Val &out) {
   if (!(level > 0 && level < 1)) return ckstop(c, "`level` must be one number in (0, 1)");
   const double n = static_cast<double>(yv.n());
   Val gcv;
-  if (type == 0) {
-    lambda = 0;
-  } else if (!hl) {
-    std::vector<double> lam, ed, gv;
-    std::size_t best = 0;
-    for (int i = 0; i < 49; ++i) {
-      lam.push_back(std::pow(10.0, -4 + i * 0.25));
-      Esf f;
-      CK(esls(c, b, yv.v, lam.back(), f));
-      ed.push_back(f.edf);
-      gv.push_back(n * f.rss / ((n - f.edf) * (n - f.edf)));
-      if (gv.back() < gv[best]) best = sat<std::size_t>(i);
-    }
-    lambda = lam[best];
+  std::vector<double> g[3];
+  if (type == 0) lambda = 0;
+  if (type == 1 && !hl) lambda = NA;
+  Esf f;
+  if (!esfit(b.x, b.ps ? &b.pen : nullptr, yv.v, lambda, g, f)) {
+    return ckstop(c, "the basis is singular at these `x`: use fewer knots or segments, or a `lambda` above 0");
+  }
+  if (!g[0].empty()) {
     Frame fg;
-    fg.num("lambda", lam);
-    fg.num("edf", ed);
-    fg.num("gcv", gv);
+    fg.num("lambda", g[0]);
+    fg.num("edf", g[1]);
+    fg.num("gcv", g[2]);
     gcv = fg.o;
   }
-  Esf f;
-  CK(esls(c, b, yv.v, lambda, f));
   const double tq = clab_qt(1 - (1 - level) / 2, n - f.edf, 1);
   out = vobj();
-  put(out, "fit", esci(b.x, f, tq, &xv.v, &yv.v));
+  put(out, "fit", esfr(b.x, f, tq, &xv.v, &yv.v));
   if (hn) {
     const Esm nb = b.ps ? esbsp(nx.v, b.lo, b.hi, b.nseg) : esns(nx.v, b.knots);
-    put(out, "pred", esci(nb, f, tq, &nx.v, nullptr));
+    put(out, "pred", esfr(nb, f, tq, &nx.v, nullptr));
   } else {
     put(out, "pred", Val());
   }

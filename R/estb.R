@@ -1127,24 +1127,21 @@ jdgdsp <- function(
     }
   }
   .eblev(level, fn)
-  g <- NULL
-  if (type == "ns") {
-    lambda <- 0
-  } else if (is.null(lambda)) {
-    g <- .ebgcv(b, y)
-    lambda <- g[["lambda"]][[which.min(g[["gcv"]])]]
-  }
-  f <- .ebls(b[["x"]], y, b[["pen"]], lambda)
-  tq <- stats::qt(1 - (1 - level) / 2, length(y) - f[["edf"]])
-  nb <- if (!is.null(newx)) .ebbx(newx, b)
+  ps <- type == "ps"
+  if (!ps) lambda <- 0
+  # the basis of "ps", the fit, its GCV grid and intervals: src/estk.h
+  f <- .Call(C_clab_r_splfit, y, x, newx, b[["x"]],
+             if (!ps && !is.null(newx)) cbind(1, .axrcs(newx, b[["knots"]])),
+             if (ps) c(b[["lo"]], b[["hi"]], b[["nseg"]]),
+             if (is.null(lambda)) NA_real_ else lambda, level)
   list(
-    fit = data.frame(x = x, y = y, .ebci(b[["x"]], f, tq)),
-    pred = if (!is.null(newx)) data.frame(x = newx, .ebci(nb, f, tq)),
-    coef = f[["beta"]],
+    fit = f[["fit"]],
+    pred = f[["pred"]],
+    coef = f[["coef"]],
     edf = f[["edf"]],
     sigma = sqrt(f[["s2"]]),
-    lambda = if (type == "ns") NA_real_ else lambda,
-    gcv = g,
+    lambda = if (ps) f[["lambda"]] else NA_real_,
+    gcv = f[["gcv"]],
     knots = b[["knots"]],
     type = type
   )
@@ -1452,8 +1449,8 @@ jdgdsp <- function(
 # Helpers of the splines. Sums are by sum() (and the same accumulation on
 # the command line), not by the BLAS, so that both give the same digits.
 
-#' The basis of the fit: x, the design matrix; pen, the penalty (NULL for
-#' "ns"); knots; and for "ps" lo, hi and nseg.
+#' The basis of the fit: knots; for "ns" x, the design matrix; for "ps"
+#' lo, hi and nseg, from which src/estk.h makes the B-splines.
 #' @noRd
 .ebbas <- function(x, type, k, nseg, fn) {
   n <- length(x)
@@ -1466,7 +1463,7 @@ jdgdsp <- function(
     if (anyDuplicated(t)) {
       .ckstop(fn, "`x` has too few distinct values for %d knots", k)
     }
-    return(list(x = cbind(1, .axrcs(x, t)), pen = NULL, knots = t))
+    return(list(x = cbind(1, .axrcs(x, t)), knots = t))
   }
   nseg <- .cknum(nseg, "nseg", fn, min = 1, max = 100, whole = TRUE)
   if (n <= nseg + 3) {
@@ -1478,18 +1475,8 @@ jdgdsp <- function(
   if (lo == hi) {
     .ckstop(fn, "`x` must not be constant")
   }
-  list(x = .ebbsp(x, lo, hi, nseg), pen = .ebpen(nseg + 3L),
-       knots = lo + (0:nseg) * ((hi - lo) / nseg), lo = lo, hi = hi,
+  list(knots = lo + (0:nseg) * ((hi - lo) / nseg), lo = lo, hi = hi,
        nseg = nseg)
-}
-
-#' The basis at new values of x.
-#' @noRd
-.ebbx <- function(x, b) {
-  if (is.null(b[["pen"]])) {
-    return(cbind(1, .axrcs(x, b[["knots"]])))
-  }
-  .ebbsp(x, b[["lo"]], b[["hi"]], b[["nseg"]])
 }
 
 #' The cubic B-splines on nseg equal segments of \[lo, hi\] at x (nseg + 3
@@ -1511,27 +1498,6 @@ jdgdsp <- function(
     }
   }
   b[, seq_len(nseg + 3L), drop = FALSE]
-}
-
-#' The second-difference penalty D'D of p coefficients.
-#' @noRd
-.ebpen <- function(p) {
-  dd <- diff(diag(p), differences = 2L)
-  crossprod(dd)
-}
-
-#' X'X by sum() of the products of columns.
-#' @noRd
-.ebcp <- function(x) {
-  p <- ncol(x)
-  m <- matrix(0, p, p)
-  for (j in seq_len(p)) {
-    for (k in seq_len(j)) {
-      m[j, k] <- sum(x[, j] * x[, k])
-      m[k, j] <- m[j, k]
-    }
-  }
-  m
 }
 
 #' The Cholesky factor L (lower) of a, passing over a pivot at or below
@@ -1566,85 +1532,6 @@ jdgdsp <- function(
     z[[i]] <- (b[[i]] - sum(l[i, k] * z[k])) / l[i, i]
   }
   z
-}
-
-#' The inverse of L L' (L of full rank).
-#' @noRd
-.ebinv <- function(l) {
-  p <- ncol(l)
-  out <- matrix(0, p, p)
-  ch <- list(l = l, keep = rep(TRUE, p))
-  for (c in seq_len(p)) {
-    z <- .ebfwd(ch, as.numeric(seq_len(p) == c))
-    w <- numeric(p)
-    for (i in rev(seq_len(p))) {
-      k <- seq_len(p - i) + i
-      w[[i]] <- (z[[i]] - sum(l[k, i] * w[k])) / l[i, i]
-    }
-    out[, c] <- w
-  }
-  out
-}
-
-#' x %*% b by columns.
-#' @noRd
-.ebxb <- function(x, b) {
-  out <- numeric(nrow(x))
-  for (j in seq_len(ncol(x))) {
-    out <- out + x[, j] * b[[j]]
-  }
-  out
-}
-
-#' The penalised least-squares fit at lambda.
-#' @noRd
-.ebls <- function(x, y, pen, lambda) {
-  xtx <- .ebcp(x)
-  a <- if (is.null(pen)) xtx else xtx + lambda * pen
-  ch <- .ebchol(a)
-  if (!all(ch[["keep"]])) {
-    .ckstop("splfit", paste("the basis is singular at these `x`: use fewer",
-                            "knots or segments, or a `lambda` above 0"))
-  }
-  ai <- .ebinv(ch[["l"]])
-  xty <- vapply(seq_len(ncol(x)), function(j) sum(x[, j] * y), 0)
-  beta <- .ebxb(ai, xty)
-  fit <- .ebxb(x, beta)
-  rss <- sum((y - fit) * (y - fit))
-  edf <- sum(ai * xtx)
-  list(beta = beta, ai = ai, edf = edf, rss = rss,
-       s2 = rss / (length(y) - edf))
-}
-
-#' The GCV grid of the P-spline.
-#' @noRd
-.ebgcv <- function(b, y) {
-  lam <- 10^(-4 + (0:48) * 0.25)
-  n <- length(y)
-  e <- numeric(49L)
-  g <- numeric(49L)
-  for (i in seq_along(lam)) {
-    f <- .ebls(b[["x"]], y, b[["pen"]], lam[[i]])
-    e[[i]] <- f[["edf"]]
-    g[[i]] <- n * f[["rss"]] / ((n - f[["edf"]]) * (n - f[["edf"]]))
-  }
-  data.frame(lambda = lam, edf = e, gcv = g)
-}
-
-#' The fit, its standard error and interval at the basis rows x.
-#' @noRd
-.ebci <- function(x, f, tq) {
-  fit <- .ebxb(x, f[["beta"]])
-  xa <- matrix(0, nrow(x), ncol(x))
-  for (c in seq_len(ncol(x))) {
-    xa[, c] <- .ebxb(x, f[["ai"]][, c])
-  }
-  h <- numeric(nrow(x))
-  for (c in seq_len(ncol(x))) {
-    h <- h + xa[, c] * x[, c]
-  }
-  se <- sqrt(f[["s2"]] * pmax(h, 0))
-  data.frame(fit = fit, se = se, lo = fit - tq * se, hi = fit + tq * se)
 }
 
 # Helpers of the disparity between judges.

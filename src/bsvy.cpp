@@ -263,4 +263,74 @@ SEXP C_clab_r_kalfl(SEXP y, SEXP var, SEXP tr, SEXP p0, SEXP h, SEXP z) {
   return r;
 }
 
+// splfit() of type "ns" or "ps" after the checks of R/estb.R: y, x and
+// newx (NULL: none); the bases nsx and nsnx of "ns" (NULL for "ps"); ps,
+// c(lo, hi, nseg) of "ps" (NULL for "ns"); lambda (NA: by GCV) and level:
+// list(fit, pred, coef, edf, s2, lambda, gcv) of estk::esfit().
+SEXP C_clab_r_splfit(SEXP y, SEXP x, SEXP newx, SEXP nsx, SEXP nsnx, SEXP ps, SEXP lambda, SEXP level) {
+  clab::who = "splfit";
+  auto vec = [](SEXP v) { return std::vector<double>(REAL(v), REAL(v) + XLENGTH(v)); };
+  auto mat = [](SEXP m) {
+    estk::Esm r = estk::esmat(static_cast<std::size_t>(Rf_nrows(m)), static_cast<std::size_t>(Rf_ncols(m)));
+    std::copy(REAL(m), REAL(m) + XLENGTH(m), r.v.begin());
+    return r;
+  };
+  const std::vector<double> yv = vec(y);
+  const bool bs = !Rf_isNull(ps), hn = !Rf_isNull(newx);
+  estk::Esm bx, nb, pen;
+  if (bs) {
+    const double *q = REAL(ps);
+    const int ns = static_cast<int>(q[2]);
+    bx = estk::esbsp(vec(x), q[0], q[1], ns);
+    pen = estk::espen(static_cast<std::size_t>(ns) + 3);
+    if (hn) nb = estk::esbsp(vec(newx), q[0], q[1], ns);
+  } else {
+    bx = mat(nsx);
+    if (hn) nb = mat(nsnx);
+  }
+  double lam = Rf_asReal(lambda);
+  std::vector<double> g[3];
+  estk::Esf f;
+  if (!estk::esfit(bx, bs ? &pen : nullptr, yv, lam, g, f)) {
+    fail("the basis is singular at these `x`: use fewer knots or segments, or a `lambda` above 0.");
+  }
+  const double tq = Rf_qt(1 - (1 - Rf_asReal(level)) / 2, static_cast<double>(yv.size()) - f.edf, 1, 0);
+  static const char *const cn[] = {"fit", "se", "lo", "hi"};
+  // the table of x (and y) with the fit, se, lo and hi at the basis rows b
+  auto tab = [&](SEXP xs, SEXP ys, const estk::Esm &b) {
+    std::vector<double> o[4];
+    estk::esci(b, f, tq, o);
+    bj::cols t(6, static_cast<int>(b.nr));
+    // x recycled to the rows of b, as data.frame() did: the "ns" basis of
+    // one newx has the k - 2 rows cbind() makes of it
+    double *xc = t.dbl("x");
+    for (std::size_t i = 0; i < b.nr; ++i) xc[i] = REAL(xs)[i % static_cast<std::size_t>(XLENGTH(xs))];
+    if (ys != R_NilValue) t.put("y", ys);
+    for (int j = 0; j < 4; ++j) std::copy(o[j].begin(), o[j].end(), t.dbl(cn[j]));
+    SEXP r = t.done();
+    UNPROTECT(1);
+    return r;
+  };
+  static const char *const on[] = {"fit", "pred", "coef", "edf", "s2", "lambda", "gcv"};
+  static const char *const gn[] = {"lambda", "edf", "gcv"};
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, 7));
+  SET_VECTOR_ELT(out, 0, tab(x, y, bx));
+  if (hn) SET_VECTOR_ELT(out, 1, tab(newx, R_NilValue, nb));
+  SEXP cf = Rf_allocVector(REALSXP, static_cast<R_xlen_t>(f.beta.size()));
+  SET_VECTOR_ELT(out, 2, cf);
+  std::copy(f.beta.begin(), f.beta.end(), REAL(cf));
+  SET_VECTOR_ELT(out, 3, Rf_ScalarReal(f.edf));
+  SET_VECTOR_ELT(out, 4, Rf_ScalarReal(f.s2));
+  SET_VECTOR_ELT(out, 5, Rf_ScalarReal(lam));
+  if (!g[0].empty()) {
+    bj::cols t(3, static_cast<int>(g[0].size()));
+    for (int j = 0; j < 3; ++j) std::copy(g[j].begin(), g[j].end(), t.dbl(gn[j]));
+    SET_VECTOR_ELT(out, 6, t.done());
+    UNPROTECT(1);
+  }
+  SEXP r = clab::nlist(out, on);
+  UNPROTECT(1);
+  return r;
+}
+
 }  // extern "C"
