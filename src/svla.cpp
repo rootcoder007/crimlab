@@ -1031,6 +1031,9 @@ const Fn table[] = {
     {"pkc", "tt p der", k_pkc},
     {"pkpeak", "p", k_pkpeak},
     {"pkbelow", "p thr", k_pkbelow},
+    // plcvol(), alrtcx() (rkc.h)
+    {"pvcnt", "k a b rg", k_pvcnt},
+    {"acnt", "f k keep?", k_acnt},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 

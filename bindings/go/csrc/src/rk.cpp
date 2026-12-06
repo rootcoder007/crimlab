@@ -172,3 +172,4 @@ bool k_gmdec(const Node &a, Node &out, std::string &) {
 }  // namespace svk
 
 #include "rkb.h"
+#include "rkc.h"
