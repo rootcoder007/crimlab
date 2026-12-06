@@ -702,6 +702,7 @@ SEXP C_clab_r_axsmby(SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_bdq(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_mrgperm(SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_cfsum(SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_cgba(SEXP, SEXP, SEXP);
 SEXP C_clab_r_fesep(SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_ppmlfe(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP,
                      SEXP, SEXP, SEXP, SEXP);
@@ -1241,6 +1242,7 @@ static const R_CallMethodDef calls[] = {
     {"C_clab_r_bdq", fn<&C_clab_r_bdq>(), 8},
     {"C_clab_r_mrgperm", fn<&C_clab_r_mrgperm>(), 4},
     {"C_clab_r_cfsum", fn<&C_clab_r_cfsum>(), 4},
+    {"C_clab_r_cgba", fn<&C_clab_r_cgba>(), 3},
     {"C_clab_r_fesep", fn<&C_clab_r_fesep>(), 5},
     {"C_clab_r_ppmlfe", fn<&C_clab_r_ppmlfe>(), 16},
     {"C_clab_r_ivfe", fn<&C_clab_r_ivfe>(), 16},

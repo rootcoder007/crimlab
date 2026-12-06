@@ -20,6 +20,7 @@
 #include "bdqk.h"
 #include "catgk.h"
 #include "cfairk.h"
+#include "cgbak.h"
 
 namespace {
 
