@@ -1137,6 +1137,37 @@ bool k_ptintv(const Node &a, Node &out, std::string &) {
   return true;
 }
 
+// ptstaf(): the patrol staffing from workload, per period: work, busy,
+// duty, the officers to assign asgn and nint (whole, a product within
+// 1e-9 of a whole number not lifted), si per officer on duty (on given)
+// and the total of nint (sum()).
+bool k_ptstaf(const Node &a, Node &out, std::string &) {
+  const std::vector<double> &cfs = a.at("cfs")->d, &tpc = a.at("tpc")->d, &bk = a.at("bkup")->d,
+                            &pl = a.at("plen")->d, &dy = a.at("days")->d, &sh = a.at("share")->d,
+                            &srf = a.at("srf")->d;
+  const Node *on = a.at("on");
+  const std::size_t n = cfs.size();
+  std::vector<double> w(n), b(n), d(n), as(n), ni(n), si;
+  long double tot = 0;
+  for (std::size_t i = 0; i < n; ++i) {
+    w[i] = cfs[i] * (1 + bk[i]) * tpc[i];
+    b[i] = w[i] / (pl[i] * dy[i]);
+    d[i] = b[i] / sh[i];
+    as[i] = d[i] * srf[i];
+    ni[i] = std::ceil(as[i] - 1e-9 * std::fmax(1, as[i]));
+    tot += ni[i];
+    if (on) si.push_back(b[i] / on->d[i]);
+  }
+  out.add("work", vec(w));
+  out.add("busy", vec(b));
+  out.add("duty", vec(d));
+  out.add("asgn", vec(as));
+  out.add("nint", vec(ni));
+  if (on) out.add("si", vec(si));
+  out.add("tot", num(static_cast<double>(tot)));
+  return true;
+}
+
 }  // namespace svk
 
 #endif

@@ -1061,6 +1061,8 @@ const Fn table[] = {
     {"prepri", "lam mu cs2", k_prepri},
     // ptintv() (rkc.h)
     {"ptintv", "mi sp fu v wc sl un", k_ptintv},
+    // ptstaf() (rkc.h)
+    {"ptstaf", "cfs tpc bkup plen days share srf on?", k_ptstaf},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 
