@@ -1003,6 +1003,8 @@ const Fn table[] = {
     {"qntbt", "X y tau g? nboot seed", k_qntbt},
     // snapln() (lnn.cpp)
     {"snnear", "px py ax ay bx by ln", k_snnear},
+    // qmlfit() (erlcyc.cpp)
+    {"qmlfit", "na nc t tb level=0.95", k_qmlfit},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 

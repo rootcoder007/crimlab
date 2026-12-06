@@ -10,6 +10,7 @@
 #include <string>
 #include <vector>
 
+#include "crimlab.h"
 #include "cyq.h"
 #include "qdes.h"
 #include "kutil.h"
@@ -594,6 +595,30 @@ bool k_erlrel(const Node &a, Node &out, std::string &err) {
   t.add("nun", ivec(tu));
   out.add("two", t);
   out.add("cyc", num(x0.r.T));
+  return true;
+}
+
+// qmlfit(): the M/M/1 rates lam = na / t, mu = nc / tb and rho = lam / mu
+// with their chi-square and F intervals at level, as the R function had them.
+bool k_qmlfit(const Node &a, Node &out, std::string &err) {
+  double na = 0, nc = 0, t = 0, tb = 0, lv = 0;
+  if (!getd(a, "na", na, err, 1, HUGE_VAL) || !getd(a, "nc", nc, err, 1, HUGE_VAL) ||
+      !getd(a, "t", t, err, 0, HUGE_VAL) || !getd(a, "tb", tb, err, 0, HUGE_VAL) ||
+      !getd(a, "level", lv, err, 0, 1)) {
+    return false;
+  }
+  const double al = 1 - lv, lam = na / t, mu = nc / tb, rho = lam / mu;
+  const double p[2] = {al / 2, 1 - al / 2};
+  std::vector<double> est = {lam, mu, rho}, lo(3), hi(3);
+  double *e[2] = {lo.data(), hi.data()};
+  for (int k = 0; k < 2; ++k) {
+    e[k][0] = clab_qchisq(p[k], 2 * na, 1) / (2 * t);
+    e[k][1] = clab_qchisq(p[k], 2 * nc, 1) / (2 * tb);
+    e[k][2] = nc * rho / (na * clab_qf(p[1 - k], 2 * nc, 2 * na, 1));
+  }
+  out.add("est", vec(est));
+  out.add("lo", vec(lo));
+  out.add("hi", vec(hi));
   return true;
 }
 

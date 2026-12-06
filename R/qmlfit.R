@@ -83,17 +83,10 @@ qmlfit <- function(na, nc, t, tb, level = 0.95) {
   level <- .cknum(level, "level", fn, positive = TRUE, max = 1)
   if (level >= 1) .ckstop(fn, "`level` must be below 1")
   if (tb > t) .ckstop(fn, "`tb` must not exceed `t`")
-  a <- 1 - level
-  lam <- na / t
-  mu <- nc / tb
-  rho <- lam / mu
-  ql <- stats::qchisq(c(a / 2, 1 - a / 2), 2 * na) / (2 * t)
-  qm <- stats::qchisq(c(a / 2, 1 - a / 2), 2 * nc) / (2 * tb)
-  fq <- stats::qf(c(1 - a / 2, a / 2), 2 * nc, 2 * na)
-  qr <- nc * rho / (na * fq)
-  tab <- data.frame(par = c("lam", "mu", "rho"), est = c(lam, mu, rho),
-                    lo = c(ql[1], qm[1], qr[1]),
-                    hi = c(ql[2], qm[2], qr[2]), stringsAsFactors = FALSE)
+  o <- .Call(C_clab_r_svk, "qmlfit",
+             list(na = na, nc = nc, t = t, tb = tb, level = level))
+  tab <- data.frame(par = c("lam", "mu", "rho"), est = o$est, lo = o$lo,
+                    hi = o$hi, stringsAsFactors = FALSE)
   structure(list(tab = tab, na = na, nc = nc, t = t, tb = tb,
                  level = level),
             class = "qmlfit")
