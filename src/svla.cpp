@@ -988,6 +988,7 @@ const Fn table[] = {
     {"rsnl", "yi x r id m fr? lid? maxit", k_rsnl},
     {"rsmx", "yi x jj r rc ln ndraw maxit", k_rsmx},
     {"rsgp", "y type", k_rsgp},
+    {"curepl", "y mu x z adj", k_curepl},
     // the fit of tfarim() (tsfk.h)
     {"rstf", "y x? tf? p d q mean na", k_rstf},
     // the fits of gform() and ebwt() (gfk.h)

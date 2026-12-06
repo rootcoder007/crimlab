@@ -87,24 +87,12 @@ curepl <- function(y, mu, x = NULL, z = 2, adj = FALSE) {
   if (length(x) != n) {
     .ckstop(fn, "`x` must have one value per value of `y`, %d", n)
   }
-  .cknum(z, "z", fn, positive = TRUE)
-  o <- order(x)
-  r <- (y - mu)[o]
-  xs <- x[o]
-  s <- cumsum(r)
-  s2 <- cumsum(r^2)
-  if (s2[n] == 0) .ckstop(fn, "every residual is zero: no band")
-  sd <- sqrt(pmax(s2 * (1 - s2 / s2[n]), 0))
-  if (adj) {
-    s <- if (xs[n] > xs[1L]) {
-      s - (s[1L] + (s[n] - s[1L]) * (xs - xs[1L]) / (xs[n] - xs[1L]))
-    } else {
-      s - s[1L]
-    }
-  }
-  structure(data.frame(x = xs, res = r, cum = s, s2 = s2, sd = sd,
-                       lo = -z * sd, hi = z * sd,
-                       out = s < -z * sd | s > z * sd),
+  z <- .cknum(z, "z", fn, positive = TRUE)
+  r <- .Call(C_clab_r_svk, "curepl",
+             list(y = y, mu = mu, x = x, z = z, adj = if (adj) TRUE else FALSE))
+  if (r$s2[n] == 0) .ckstop(fn, "every residual is zero: no band")
+  structure(data.frame(x = r$x, res = r$res, cum = r$cum, s2 = r$s2,
+                       sd = r$sd, lo = r$lo, hi = r$hi, out = r$out),
             class = c("curepl", "data.frame"))
 }
 

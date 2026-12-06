@@ -911,6 +911,40 @@ void gpfit(const std::vector<double> &y, int ty, Fit &f) {
   if (!ok) f.st = 1;
 }
 
+void cure(const std::vector<double> &y, const std::vector<double> &mu, const std::vector<double> &x, double z,
+          bool adj, Cure &r) {
+  const std::size_t n = y.size();
+  std::vector<std::size_t> o(n);
+  for (std::size_t i = 0; i < n; ++i) o[i] = i;
+  std::stable_sort(o.begin(), o.end(), [&](std::size_t a, std::size_t b) { return x[a] < x[b]; });
+  r = Cure();
+  r.x.resize(n);
+  r.res.resize(n);
+  r.cum.resize(n);
+  r.s2.resize(n);
+  long double cs = 0, cq = 0;
+  for (std::size_t j = 0; j < n; ++j) {
+    r.x[j] = x[o[j]];
+    r.res[j] = y[o[j]] - mu[o[j]];
+    cs += r.res[j];
+    cq += r.res[j] * r.res[j];
+    r.cum[j] = static_cast<double>(cs);
+    r.s2[j] = static_cast<double>(cq);
+  }
+  for (std::size_t j = 0; j < n; ++j) r.sd.push_back(std::sqrt(std::max(r.s2[j] * (1 - r.s2[j] / r.s2[n - 1]), 0.0)));
+  if (adj) {
+    const double s1 = r.cum[0], sn = r.cum[n - 1], x1 = r.x[0], xn = r.x[n - 1];
+    for (std::size_t j = 0; j < n; ++j) {
+      r.cum[j] = xn > x1 ? r.cum[j] - (s1 + (sn - s1) * (r.x[j] - x1) / (xn - x1)) : r.cum[j] - s1;
+    }
+  }
+  for (std::size_t j = 0; j < n; ++j) {
+    r.lo.push_back(-z * r.sd[j]);
+    r.hi.push_back(z * r.sd[j]);
+    r.out.push_back(r.cum[j] < -z * r.sd[j] || r.cum[j] > z * r.sd[j]);
+  }
+}
+
 }  // namespace rsk
 
 // ------------------------------------------------------------- the kernels
@@ -1120,6 +1154,36 @@ bool k_rsgp(const Node &a, Node &out, std::string &err) {
   rsk::Fit f;
   rsk::gpfit(y, ty == 1 ? 1 : 0, f);
   fout(f, out);
+  return true;
+}
+
+// curepl(): y mu x z adj, checked in R; the columns of its table.
+bool k_curepl(const Node &a, Node &out, std::string &err) {
+  std::vector<double> y, mu, x;
+  double z = 0;
+  bool adj = false;
+  if (!getv(a, "y", y, err) || !getv(a, "mu", mu, err) || !getv(a, "x", x, err) ||
+      !getd(a, "z", z, err, 0, HUGE_VAL) || !getb(a, "adj", adj, err)) {
+    return false;
+  }
+  if (mu.size() != y.size() || x.size() != y.size()) {
+    err = msg("`mu` and `x` must have one value per value of `y`.");
+    return false;
+  }
+  rsk::Cure r;
+  rsk::cure(y, mu, x, z, adj, r);
+  std::vector<double> ou(r.out.begin(), r.out.end());
+  out = list();
+  out.add("x", vec(r.x));
+  out.add("res", vec(r.res));
+  out.add("cum", vec(r.cum));
+  out.add("s2", vec(r.s2));
+  out.add("sd", vec(r.sd));
+  out.add("lo", vec(r.lo));
+  out.add("hi", vec(r.hi));
+  Node o = vec(ou);
+  o.k = Node::LGL;
+  out.add("out", o);
   return true;
 }
 
