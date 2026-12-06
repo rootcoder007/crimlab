@@ -1002,6 +1002,8 @@ const Fn table[] = {
     {"lanpg", "th v pv J fam x1 ref level z? dr? nsim? seed?", k_lanpg},
     {"lanlm", "y x1 i j w", k_lanlm},
     {"landg", "x p", k_landg},
+    // gbtrj() (gbt.h)
+    {"gbtrj", "y X pi n model lo hi k starts maxit tol half?", k_gbtrj},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 

@@ -572,12 +572,12 @@ gbtrj <- function(
   if (k > m[["n"]]) {
     .ckstop(fn, "`k` must be at most the number of persons (%d)", m[["n"]])
   }
-  best <- NULL
-  for (s in seq_len(starts)) {
-    f <- .gbem(m, k, .gbstart(m, k, s), maxit, tol)
-    f[["start"]] <- s
-    if (is.null(best) || f[["ll"]] > best[["ll"]]) best <- f
-  }
+  # the EM fit from each start, the best kept (src/gbt.h)
+  best <- .Call(C_clab_r_svk, "gbtrj", list(
+    y = m[["y"]], X = m[["X"]], pi = m[["pi"]], n = m[["n"]], model = model,
+    lo = m[["lo"]], hi = m[["hi"]], k = k, starts = starts, maxit = maxit,
+    tol = tol, half = .gbhalf()
+  ))
   if (best[["stall"]] && best[["conv"]] == 0) {
     warning(fn, ": no step raised the log-likelihood although its gradient ",
             "is not zero; the fit is not a maximum (`conv` is 0).",
@@ -846,6 +846,9 @@ print.gbtrj <- function(x, ...) {
        cst = if (model %in% c("poisson", "zip")) -sum(lgamma(y + 1)) else 0)
 }
 
+# FALSE takes no Newton step (a test of the warning of a stalled fit).
+.gbhalf <- function() TRUE
+
 # The powers 0 to deg of x, each the one before times x.
 .gbx <- function(x, deg) {
   X <- matrix(1, length(x), deg + 1L)
@@ -860,407 +863,14 @@ print.gbtrj <- function(x, ...) {
   e
 }
 
-# log(1 + exp(x)) without overflow.
-.gbl1p <- function(x) {
-  ifelse(x > 0, x + log1p(exp(-x)), log1p(exp(x)))
-}
-
-# Each period's log-density l and its derivatives in eta (g1, h11) and,
-# for "zip" and "cnorm", in the second parameter z (gamma of the group,
-# or log sigma): g2, h22, h12.
-.gbobs <- function(m, eta, z = 0) {
-  y <- m[["y"]]
-  switch(
-    m[["model"]],
-    poisson = {
-      la <- exp(eta)
-      list(l = y * eta - la, g1 = y - la, h11 = -la)
-    },
-    logit = {
-      p <- 1 / (1 + exp(-eta))
-      list(l = y * eta - .gbl1p(eta), g1 = y - p, h11 = -p * (1 - p))
-    },
-    zip = .gbzip(y, eta, z),
-    .gbcn(m, y, eta, z)
-  )
-}
-
-# The zero-inflated Poisson of .gbobs(); z = gamma, omega = plogis(z).
-.gbzip <- function(y, eta, z) {
-  la <- exp(eta)
-  om <- 1 / (1 + exp(-z))
-  s <- z + la
-  a <- 1 / (1 + exp(-s))
-  b <- 1 / (1 + exp(s))
-  y0 <- y == 0
-  l0 <- pmax(z, -la) + log1p(exp(-abs(s))) - .gbl1p(z)
-  list(
-    l = ifelse(y0, l0, y * eta - la - .gbl1p(z)),
-    g1 = ifelse(y0, -la * b, y - la),
-    h11 = ifelse(y0, -la * b + la * la * a * b, -la),
-    g2 = ifelse(y0, a - om, -om),
-    h22 = ifelse(y0, a * b - om * (1 - om), -om * (1 - om)),
-    h12 = ifelse(y0, la * a * b, 0)
-  )
-}
-
-# The censored normal of .gbobs(); z = log sigma.
-.gbcn <- function(m, y, eta, z) {
-  sg <- exp(z)
-  w <- (y - eta) / sg
-  lt <- y <= m[["lo"]]
-  rt <- y >= m[["hi"]]
-  u <- ifelse(lt, (m[["lo"]] - eta) / sg, (eta - m[["hi"]]) / sg)
-  lp <- stats::pnorm(u, log.p = TRUE)
-  r <- exp(-0.5 * u * u - 0.918938533204672742 - lp)
-  ce <- lt | rt
-  sgn <- ifelse(lt, -1, 1)
-  list(
-    l = ifelse(ce, lp, -z - 0.5 * w * w - 0.918938533204672742),
-    g1 = ifelse(ce, sgn * r / sg, w / sg),
-    h11 = ifelse(ce, -r * (u + r) / (sg * sg), -1 / (sg * sg)),
-    g2 = ifelse(ce, -u * r, w * w - 1),
-    h22 = ifelse(ce, u * r - u * u * r * (u + r), -2 * w * w),
-    h12 = ifelse(ce, sgn * (u * r * (u + r) / sg - r / sg), -2 * w / sg)
-  )
-}
-
-# The E-step: each person's log-likelihood in each group, the posterior
-# probabilities tau and the log-likelihood (without its constant).
-.gbe <- function(m, par) {
-  k <- length(par[["pi"]])
-  a <- matrix(0, m[["n"]], k)
-  for (j in seq_len(k)) {
-    o <- .gbobs(m, .gbeta(m[["X"]], par[["b"]][, j]), .gbz(par, j))
-    a[, j] <- log(par[["pi"]][[j]]) +
-      as.numeric(rowsum(o[["l"]], m[["pi"]], reorder = TRUE))
-  }
-  mx <- a[, 1L]
-  for (j in seq_len(k - 1L)) mx <- pmax(mx, a[, j + 1L])
-  e <- exp(a - mx)
-  s <- rowSums(e)
-  list(tau = e / s, ll = sum(mx + log(s)))
-}
-
-# The second parameter of group j: gamma, log sigma, or none.
-.gbz <- function(par, j) {
-  switch(par[["kind"]], zip = par[["g"]][[j]], cnorm = par[["phi"]], 0)
-}
-
-# The weighted log-likelihood of group j with coefficients th (b, then
-# gamma for "zip"), its gradient and Hessian.
-.gbq <- function(m, par, j, th, w, deriv = TRUE) {
-  q <- m[["q"]]
-  z <- if (par[["kind"]] == "zip") th[[q + 1L]] else .gbz(par, j)
-  o <- .gbobs(m, .gbeta(m[["X"]], th[seq_len(q)]), z)
-  r <- list(q = sum(w * o[["l"]]), o = o)
-  if (!deriv) {
-    return(r)
-  }
-  X <- m[["X"]]
-  zp <- par[["kind"]] == "zip"
-  np <- q + zp
-  g <- numeric(np)
-  h <- matrix(0, np, np)
-  for (p in seq_len(q)) {
-    g[[p]] <- sum(w * o[["g1"]] * X[, p])
-    for (s in seq_len(q)) h[p, s] <- sum(w * o[["h11"]] * X[, p] * X[, s])
-    if (zp) {
-      h[p, np] <- sum(w * o[["h12"]] * X[, p])
-      h[np, p] <- h[p, np]
-    }
-  }
-  if (zp) {
-    g[[np]] <- sum(w * o[["g2"]])
-    h[np, np] <- sum(w * o[["h22"]])
-  }
-  r[["g"]] <- g
-  r[["h"]] <- h
-  r
-}
-
-# The M-step: the shares, one Newton step for each group (halved until the
-# weighted log-likelihood does not fall), and one for log sigma. stall:
-# a group took no step although the step promised more than tol.
-.gbm <- function(m, par, tau, tol) {
-  k <- ncol(tau)
-  par[["pi"]] <- colSums(tau) / m[["n"]]
-  q <- m[["q"]]
-  zp <- par[["kind"]] == "zip"
-  par[["stall"]] <- FALSE
-  for (j in seq_len(k)) {
-    w <- tau[m[["pi"]], j]
-    th <- c(par[["b"]][, j], if (zp) par[["g"]][[j]])
-    r <- .gbq(m, par, j, th, w)
-    st <- .gbstep(r[["h"]], r[["g"]], zp)
-    v <- .gbhalf(function(v) .gbq(m, par, j, v, w, FALSE)[["q"]], th, st,
-                 r[["q"]])
-    if (!is.null(st) && identical(v, th) &&
-          -sum(r[["g"]] * st) > tol * (abs(r[["q"]]) + tol)) {
-      par[["stall"]] <- TRUE
-    }
-    par[["b"]][, j] <- v[seq_len(q)]
-    if (zp) par[["g"]][[j]] <- v[[q + 1L]]
-  }
-  if (par[["kind"]] == "cnorm") par <- .gbsig(m, par, tau)
-  par
-}
-
-# st with h st = g, th - st the Newton step. The zero-inflated
-# log-likelihood is not concave in b and gamma together: where -h is not
-# positive definite, h - c I in its place, c from 1e-4 times the largest
-# |h_ii| (at least 1e-4) up by tens until it is, so th - st goes uphill.
-.gbstep <- function(h, g, zip) {
-  if (zip && all(is.finite(h))) {
-    n <- length(g)
-    c <- 0
-    for (i in 0:60) {
-      if (.gbnd(h - c * diag(n))) {
-        break
-      }
-      c <- if (i == 0L) 1e-4 * max(abs(diag(h)), 1) else 10 * c
-    }
-    h <- h - c * diag(n)
-  }
-  .gbsolve(h, g)
-}
-
-# TRUE when -h is positive definite: its Cholesky factor has positive
-# pivots.
-.gbnd <- function(h) {
-  n <- nrow(h)
-  L <- matrix(0, n, n)
-  for (j in seq_len(n)) {
-    for (i in j:n) {
-      s <- -h[i, j]
-      for (p in seq_len(j - 1L)) s <- s - L[i, p] * L[j, p]
-      if (i == j) {
-        if (s <= 0) {
-          return(FALSE)
-        }
-        L[j, j] <- sqrt(s)
-      } else {
-        L[i, j] <- s / L[j, j]
-      }
-    }
-  }
-  TRUE
-}
-
-# One Newton step on log sigma, all groups together.
-.gbsig <- function(m, par, tau) {
-  qf <- function(phi) {
-    p2 <- par
-    p2[["phi"]] <- phi
-    s <- c(0, 0, 0)
-    for (j in seq_len(ncol(tau))) {
-      w <- tau[m[["pi"]], j]
-      o <- .gbobs(m, .gbeta(m[["X"]], par[["b"]][, j]), phi)
-      s <- s + c(sum(w * o[["l"]]), sum(w * o[["g2"]]), sum(w * o[["h22"]]))
-    }
-    s
-  }
-  s <- qf(par[["phi"]])
-  st <- if (s[[3L]] < 0) s[[2L]] / s[[3L]]
-  par[["phi"]] <- .gbhalf(function(v) qf(v)[[1L]], par[["phi"]], st,
-                          s[[1L]])
-  par
-}
-
-# th - t * st for the largest t in 1, 1/2, ..., 2^-30 whose value f is not
-# below q0; th itself when none is (or there is no step).
-.gbhalf <- function(f, th, st, q0) {
-  if (is.null(st)) {
-    return(th)
-  }
-  t <- 1
-  for (i in 0:30) {
-    v <- th - t * st
-    fv <- f(v)
-    if (!is.na(fv) && fv >= q0) {
-      return(v)
-    }
-    t <- t / 2
-  }
-  th
-}
-
-# The solution of A x = b by Gaussian elimination with partial pivoting
-# (the first largest pivot); NULL when A is singular.
-.gbsolve <- function(A, b) {
-  n <- length(b)
-  for (c in seq_len(n)) {
-    cl <- abs(A[c:n, c])
-    if (!all(is.finite(cl))) {
-      return(NULL)
-    }
-    p <- c - 1L + which.max(cl)
-    if (cl[[p - c + 1L]] < 1e-300) {
-      return(NULL)
-    }
-    if (p != c) {
-      A[c(c, p), ] <- A[c(p, c), ]
-      b[c(c, p)] <- b[c(p, c)]
-    }
-    for (r in seq_len(n - c) + c) {
-      f <- A[r, c] / A[c, c]
-      for (s in c:n) A[r, s] <- A[r, s] - f * A[c, s]
-      b[[r]] <- b[[r]] - f * b[[c]]
-    }
-  }
-  x <- numeric(n)
-  for (r in rev(seq_len(n))) {
-    v <- b[[r]]
-    for (s in seq_len(n - r) + r) v <- v - A[r, s] * x[[s]]
-    x[[r]] <- v / A[r, r]
-  }
-  if (all(is.finite(x))) x
-}
-
-# Start s: people ranked by their mean outcome (ties in their order), cut
-# into k groups at the fractions (j / k)^a; the groups' starting values.
-.gbstart <- function(m, k, s) {
-  n <- m[["n"]]
-  y <- m[["y"]]
-  mu <- as.numeric(rowsum(y, m[["pi"]], reorder = TRUE)) /
-    tabulate(m[["pi"]], n)
-  r <- integer(n)
-  r[order(mu, seq_len(n))] <- seq_len(n)
-  e <- c(1, 2 / 3, 3 / 2, 1 / 2, 2)[[s]]
-  g <- rep(1L, n)
-  for (j in seq_len(k - 1L)) {
-    g <- g + ((r - 0.5) / n >= (j / k)^e)
-  }
-  tau <- matrix(0, n, k)
-  tau[cbind(seq_len(n), g)] <- 1
-  gm <- g[m[["pi"]]]
-  b <- matrix(0, m[["q"]], k)
-  for (j in seq_len(k)) {
-    v <- if (any(gm == j)) sum(y[gm == j]) / sum(gm == j) else
-      sum(y) / length(y)
-    b[1L, j] <- switch(
-      m[["model"]],
-      cnorm = v,
-      logit = log(min(max(v, 0.05), 0.95) / (1 - min(max(v, 0.05), 0.95))),
-      log(max(v, 0.05))
-    )
-  }
-  ny <- length(y)
-  sd <- if (ny > 1L) sqrt(sum((y - sum(y) / ny)^2) / (ny - 1)) else 0
-  par <- list(kind = m[["model"]], b = b, g = rep(-2, k),
-              phi = if (sd > 0) log(sd) else 0, pi = rep(1 / k, k))
-  list(par = par, tau = tau)
-}
-
-# The EM iterations from a start.
-.gbem <- function(m, k, st, maxit, tol) {
-  par <- st[["par"]]
-  tau <- st[["tau"]]
-  llo <- -Inf
-  conv <- 0
-  for (it in seq_len(maxit)) {
-    par <- .gbm(m, par, tau, tol)
-    e <- .gbe(m, par)
-    tau <- e[["tau"]]
-    if (it > 1L && abs(e[["ll"]] - llo) <= tol * (abs(llo) + tol)) {
-      conv <- if (par[["stall"]]) 0 else 1
-      break
-    }
-    llo <- e[["ll"]]
-  }
-  list(par = par, tau = tau, ll = e[["ll"]], iter = it, conv = conv,
-       stall = par[["stall"]])
-}
-
-# The parameters as one vector: each group's b (and gamma), log sigma,
-# then the logits of the shares against the first group.
-.gbvec <- function(par) {
-  k <- length(par[["pi"]])
-  v <- NULL
-  for (j in seq_len(k)) {
-    v <- c(v, par[["b"]][, j], if (par[["kind"]] == "zip") par[["g"]][[j]])
-  }
-  if (par[["kind"]] == "cnorm") v <- c(v, par[["phi"]])
-  c(v, log(par[["pi"]][-1L] / par[["pi"]][[1L]]))
-}
-
-# .gbvec() undone.
-.gbunvec <- function(v, par, q) {
-  k <- length(par[["pi"]])
-  zp <- par[["kind"]] == "zip"
-  at <- 0L
-  for (j in seq_len(k)) {
-    par[["b"]][, j] <- v[at + seq_len(q)]
-    at <- at + q
-    if (zp) {
-      par[["g"]][[j]] <- v[[at + 1L]]
-      at <- at + 1L
-    }
-  }
-  if (par[["kind"]] == "cnorm") {
-    par[["phi"]] <- v[[at + 1L]]
-    at <- at + 1L
-  }
-  ea <- exp(c(0, v[at + seq_len(k - 1L)]))
-  par[["pi"]] <- ea / sum(ea)
-  par
-}
-
-# The gradient of the log-likelihood at v (Louis: the posterior mean of
-# the complete-data score).
-.gbgrad <- function(m, par, v) {
-  par <- .gbunvec(v, par, m[["q"]])
-  tau <- .gbe(m, par)[["tau"]]
-  k <- ncol(tau)
-  g <- NULL
-  gp <- 0
-  for (j in seq_len(k)) {
-    w <- tau[m[["pi"]], j]
-    th <- c(par[["b"]][, j], if (par[["kind"]] == "zip") par[["g"]][[j]])
-    o <- .gbq(m, par, j, th, w, FALSE)[["o"]]
-    for (p in seq_len(m[["q"]])) g <- c(g, sum(w * o[["g1"]] * m[["X"]][, p]))
-    if (par[["kind"]] == "zip") g <- c(g, sum(w * o[["g2"]]))
-    if (par[["kind"]] == "cnorm") gp <- gp + sum(w * o[["g2"]])
-  }
-  if (par[["kind"]] == "cnorm") g <- c(g, gp)
-  c(g, colSums(tau)[-1L] - m[["n"]] * par[["pi"]][-1L])
-}
-
-# The covariance of the parameters: minus the inverse of the Hessian by
-# central differences of the gradient (NULL when it cannot be inverted).
-.gbvcov <- function(m, par) {
-  v <- .gbvec(par)
-  np <- length(v)
-  h <- matrix(0, np, np)
-  for (i in seq_len(np)) {
-    d <- 1e-4 * max(1, abs(v[[i]]))
-    e <- numeric(np)
-    e[[i]] <- d
-    h[, i] <- (.gbgrad(m, par, v + e) - .gbgrad(m, par, v - e)) / (2 * d)
-  }
-  h <- (h + t(h)) / 2
-  out <- matrix(NA_real_, np, np)
-  for (i in seq_len(np)) {
-    e <- numeric(np)
-    e[[i]] <- 1
-    x <- .gbsolve(-h, e)
-    if (is.null(x)) {
-      return(NULL)
-    }
-    out[, i] <- x
-  }
-  out
-}
-
 # The result of gbtrj() from the best start.
 .gbout <- function(m, f, a) {
-  par <- f[["par"]]
   tau <- f[["tau"]]
   k <- ncol(tau)
   n <- m[["n"]]
   ll <- f[["ll"]] + m[["cst"]]
-  vc <- .gbvcov(m, par)
-  v <- .gbvec(par)
+  vc <- f[["vc"]]
+  v <- f[["v"]]
   np <- length(v)
   # a variance that is not positive (an information matrix that is
   # singular or indefinite, as away from a maximum) gives no standard error
@@ -1279,7 +889,7 @@ print.gbtrj <- function(x, ...) {
   qq <- vapply(seq_len(k), function(j) {
     if (cnt[[j]] > 0L) sum(tau[g == j, -j]) / cnt[[j]] else NA_real_
   }, 0)
-  sh <- par[["pi"]]
+  sh <- f[["pi"]]
   occ <- if (k > 1L) (pp / qq) / (sh / (1 - sh)) else NA_real_
   tl <- tau[tau > 0]
   ent <- if (k > 1L) 1 - sum(-tl * log(tl)) / (n * log(k)) else NA_real_
@@ -1294,8 +904,8 @@ print.gbtrj <- function(x, ...) {
             entropy = ent, iter = f[["iter"]], conv = f[["conv"]],
             start = f[["start"]])
   structure(
-    list(groups = groups, coef = .gbcoef(m, par, v, se), post = post,
-         fit = .gbfit(m, par, g), stat = stat, model = m[["model"]],
+    list(groups = groups, coef = .gbcoef(m, k, v, se), post = post,
+         fit = .gbfit(m, f, g), stat = stat, model = m[["model"]],
          center = m[["center"]], scale = m[["scale"]]),
     class = "gbtrj"
   )
@@ -1322,14 +932,13 @@ print.gbtrj <- function(x, ...) {
 }
 
 # The table of coefficients.
-.gbcoef <- function(m, par, v, se) {
-  k <- length(par[["pi"]])
+.gbcoef <- function(m, k, v, se) {
   q <- m[["q"]]
-  zp <- par[["kind"]] == "zip"
+  zp <- m[["model"]] == "zip"
   tm <- c(paste0("b", seq_len(q) - 1L), if (zp) "gamma")
   grp <- rep(seq_len(k), each = length(tm))
   term <- rep(tm, k)
-  if (par[["kind"]] == "cnorm") {
+  if (m[["model"]] == "cnorm") {
     grp <- c(grp, NA_integer_)
     term <- c(term, "logsigma")
   }
@@ -1341,16 +950,16 @@ print.gbtrj <- function(x, ...) {
 
 # The fitted curve of each group at each period, and the mean outcome of
 # those assigned to the group.
-.gbfit <- function(m, par, g) {
+.gbfit <- function(m, f, g) {
   tm <- m[["tm"]]
   X <- .gbx((tm - m[["center"]]) / m[["scale"]], m[["q"]] - 1L)
   gm <- g[m[["pi"]]]
-  out <- lapply(seq_along(par[["pi"]]), function(j) {
-    e <- .gbeta(X, par[["b"]][, j])
+  out <- lapply(seq_along(f[["pi"]]), function(j) {
+    e <- .gbeta(X, f[["b"]][, j])
     f <- switch(
-      par[["kind"]],
+      m[["model"]],
       poisson = exp(e),
-      zip = (1 - 1 / (1 + exp(-par[["g"]][[j]]))) * exp(e),
+      zip = (1 - 1 / (1 + exp(-f[["g"]][[j]]))) * exp(e),
       logit = 1 / (1 + exp(-e)),
       e
     )

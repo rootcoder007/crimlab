@@ -324,15 +324,9 @@ test_that("gbtrj() climbs where the zero-inflated Hessian is indefinite", {
   se <- sqrt(diag(solve(stats::optimHess(o[["par"]], nll))))
   expect_equal(z[["coef"]][["se"]], se, tolerance = 1e-4)
   expect_identical(z[["stat"]][["conv"]], 1)
-  # -h is not positive definite: the shifted step still goes uphill
-  h <- matrix(c(-2, 1, 1, 3), 2)
-  expect_false(.gbnd(h))
-  expect_true(.gbnd(-diag(2)))
-  g <- c(1, -2)
-  expect_gt(-sum(g * .gbstep(h, g, TRUE)), 0)
-  expect_identical(.gbstep(-diag(2), g, TRUE), -g)
+  # the shifted step where -h is not positive definite: src/t_trj.cpp
   # no step taken where one promises a gain: not converged, and said so
-  local_mocked_bindings(.gbhalf = function(f, th, st, q0) th)
+  local_mocked_bindings(.gbhalf = function() FALSE)
   expect_warning(s <- gbtrj(d, "id", "n", "age", k = 1, deg = 1,
                             model = "zip"),
                  "no step raised the log-likelihood")
@@ -340,12 +334,8 @@ test_that("gbtrj() climbs where the zero-inflated Hessian is indefinite", {
 })
 
 test_that("gbtrj() helpers cope with what cannot be solved", {
-  expect_null(.gbsolve(matrix(0, 2, 2), c(1, 1)))
-  expect_null(.gbsolve(matrix(c(NA, 1, 1, 1), 2), c(1, 1)))
-  expect_identical(.gbhalf(function(v) -Inf, 1, 1, 0), 1)
-  expect_identical(.gbhalf(function(v) 0, 1, NULL, 0), 1)
+  # the solver, the step halving and log(1 + exp(x)): src/t_trj.cpp
   expect_identical(.gbsese(c(0.5, 0.5), NULL, 3, 2), c(NA_real_, NA_real_))
-  expect_equal(.gbl1p(c(-800, 0, 800)), c(0, log(2), 800), tolerance = 1e-12)
 })
 
 test_that("gbtrj() refuses what it cannot fit", {

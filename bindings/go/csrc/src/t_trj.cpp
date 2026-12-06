@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
-// Standalone tests for clab_zgll and clab_zgem (src/trj.cpp). Part of the
-// self-test (selftest.cpp).
+// Standalone tests for clab_zgll and clab_zgem (src/trj.cpp) and for the
+// helpers of gbtrj() (src/gbt.h). Part of the self-test (selftest.cpp).
 
 #include <cmath>
 #include <cstdint>
 
 #include "crimlab.h"
+#include "gbt.h"
 #include "tchk.h"
 
 namespace {
@@ -198,7 +199,41 @@ void run(tk &tt) {
 
 }  // namespace
 
-void t_trj(tk &t, int) { run(t); }
+namespace {
+
+// gbtrj()'s helpers: -h not negative definite gets a shifted step that
+// still goes uphill; the solver refuses a singular or non-finite system;
+// the halving keeps th when no value is acceptable or there is no step;
+// log(1 + exp(x)) at the extremes.
+void gbh(tk &t) {
+  using V = std::vector<double>;
+  const std::vector<V> h = {{-2, 1}, {1, 3}}, nd = {{-1, 0}, {0, -1}};
+  tk_ieq(t, "gb.nd1", gbt::gbnd(h), 0);
+  tk_ieq(t, "gb.nd2", gbt::gbnd(nd), 1);
+  const V g = {1, -2};
+  V st;
+  tk_ieq(t, "gb.st1", gbt::gbstep(h, g, true, st), 1);
+  tk_ieq(t, "gb.up", -(g[0] * st[0] + g[1] * st[1]) > 0, 1);
+  tk_ieq(t, "gb.st2", gbt::gbstep(nd, g, true, st), 1);
+  tk_eq(t, "gb.st2a", st[0], -1, 0);
+  tk_eq(t, "gb.st2b", st[1], 2, 0);
+  V x;
+  tk_ieq(t, "gb.sv0", gbt::gbsolve({{0, 0}, {0, 0}}, {1, 1}, x), 0);
+  tk_ieq(t, "gb.svna", gbt::gbsolve({{NAN, 1}, {1, 1}}, {1, 1}, x), 0);
+  const V one = {1};
+  tk_eq(t, "gb.hf1", gbt::gbhalf([](const V &) { return -HUGE_VAL; }, one, &one, 0)[0], 1, 0);
+  tk_eq(t, "gb.hf2", gbt::gbhalf([](const V &) { return 0.0; }, one, nullptr, 0)[0], 1, 0);
+  tk_eq(t, "gb.l1a", gbt::gbl1p(-800), 0, 1e-12);
+  tk_eq(t, "gb.l1b", gbt::gbl1p(0), std::log(2.0), 1e-12);
+  tk_eq(t, "gb.l1c", gbt::gbl1p(800), 800, 1e-12);
+}
+
+}  // namespace
+
+void t_trj(tk &t, int) {
+  run(t);
+  gbh(t);
+}
 
 #ifdef CLAB_MAIN
 #include <chrono>
