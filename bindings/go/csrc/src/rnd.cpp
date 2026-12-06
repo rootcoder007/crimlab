@@ -4304,4 +4304,78 @@ bool k_semk(const Node &a, Node &out, std::string &err) {
   return true;
 }
 
+// ---- shfpr() (R/shfpr.R) ----------------------------------------------
+
+// shfpr(): the shares of target collisions before (xb of nb) and after
+// (xa of na), their differences, the ranks of the differences not zero
+// (average ranks of ties), their mean, T+ and the exact two-sided p-value
+// of the signed-rank test (.srexact()); code 1 when every difference is
+// zero.
+bool k_shfp(const Node &a, Node &out, std::string &err) {
+  const std::vector<double> xb = rvarg(a, "xb"), nb = rvarg(a, "nb"), xa = rvarg(a, "xa"), na = rvarg(a, "na");
+  const std::size_t n = xb.size();
+  if (nb.size() != n || xa.size() != n || na.size() != n) {
+    err = "`xb`, `nb`, `xa` and `na` must agree in size.";
+    return false;
+  }
+  std::vector<double> pb(n), pa(n), d(n), rk(n, kutil::nan()), ad;
+  for (std::size_t i = 0; i < n; ++i) {
+    pb[i] = xb[i] / nb[i];
+    pa[i] = xa[i] / na[i];
+    d[i] = pa[i] - pb[i];
+    if (d[i] != 0) ad.push_back(std::fabs(d[i]));
+  }
+  out.add("pb", vec(pb));
+  out.add("pa", vec(pa));
+  out.add("d", vec(d));
+  if (ad.empty()) {
+    out.add("code", ival(1));
+    return true;
+  }
+  // rank(): average ranks of ties
+  const std::size_t m = ad.size();
+  std::vector<std::size_t> o(m);
+  for (std::size_t i = 0; i < m; ++i) o[i] = i;
+  std::stable_sort(o.begin(), o.end(), [&](std::size_t x, std::size_t y) { return ad[x] < ad[y]; });
+  std::vector<double> rz(m);
+  for (std::size_t i = 0; i < m;) {
+    std::size_t j = i;
+    while (j + 1 < m && ad[o[j + 1]] == ad[o[i]]) ++j;
+    for (std::size_t q = i; q <= j; ++q) rz[o[q]] = (static_cast<double>(i + j) + 2) / 2;
+    i = j + 1;
+  }
+  long double tp = 0;
+  for (std::size_t i = 0, q = 0; i < n; ++i) {
+    if (d[i] != 0) {
+      rk[i] = rz[q++];
+      if (d[i] > 0) tp += rk[i];
+    }
+  }
+  // .srexact(): the distribution of T+ over the half-ranks, by convolution
+  std::vector<std::size_t> h;
+  std::size_t s = 0;
+  for (double x : rz) {
+    h.push_back(static_cast<std::size_t>(std::nearbyint(2 * x)));
+    s += h.back();
+  }
+  std::vector<double> f(s + 1, 0.0);
+  f[0] = 1;
+  for (std::size_t v : h) {
+    std::vector<double> g = f;
+    for (std::size_t q = v; q <= s; ++q) g[q] += f[q - v];
+    for (std::size_t q = 0; q <= s; ++q) f[q] = g[q] / 2;
+  }
+  const std::size_t k = static_cast<std::size_t>(std::nearbyint(2 * static_cast<double>(tp)));
+  long double up = 0, lo = 0;
+  for (std::size_t q = k; q <= s; ++q) up += f[q];
+  for (std::size_t q = 0; q <= k; ++q) lo += f[q];
+  out.add("rank", vec(rk));
+  out.add("dbar", num(scmean(d)));
+  out.add("tplus", num(static_cast<double>(tp)));
+  out.add("nstar", ival(static_cast<double>(m)));
+  out.add("p", num(std::min(1.0, 2 * std::min(static_cast<double>(up), static_cast<double>(lo)))));
+  out.add("code", ival(0));
+  return true;
+}
+
 }  // namespace svk

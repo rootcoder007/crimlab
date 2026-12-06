@@ -1067,6 +1067,8 @@ const Fn table[] = {
     {"scrl", "x s d mthd bw?", k_scrl},
     // semilr() (rnd.cpp)
     {"semk", "p cnt m0 u d pc theta", k_semk},
+    // shfpr() (rnd.cpp)
+    {"shfp", "xb nb xa na", k_shfp},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 
