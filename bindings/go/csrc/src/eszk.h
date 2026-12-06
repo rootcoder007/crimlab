@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
-// Kernels of R/esta.R and R/estb.R on the svk table (the arithmetic
+// Kernels of R/esta.R and the files after it on the svk table (the arithmetic
 // shared with cli/jesta.inc and cli/jestb.inc is in esak.h and estk.h);
 // included by rsfk.cpp. R checks the arguments.
 #ifndef CLAB_ESZK_H
@@ -821,6 +821,159 @@ bool k_ebjdk(const Node &a, Node &out, std::string &err) {
     out.add("htau2", num(p.test.tau2));
     out.add("pooled", num(p.test.pooled));
   }
+  return true;
+}
+
+// One step of the ETS recursions of .etsrun() and .etsstep(): the state
+// l, b and the seasonal sv at j, alpha a, beta bt, gamma g, phi ph; the
+// mean mu is formed by the caller.
+struct Etsm {
+  char e = 'A', t = 'N', s = 'N';
+};
+inline void etsupd(const Etsm &md, double a, double bt, double g, double ph, double bb, double sm, double ep,
+                   double &l, double &b, double &sj) {
+  const double q = md.e == 'A' ? 1 : (md.s == 'A' ? bb + sm : bb);
+  l = bb + a * q * ep;
+  if (md.t != 'N') b = ph * b + bt * q * ep;
+  if (md.s == 'A') sj = sm + g * (md.e == 'A' ? ep : (bb + sm) * ep);
+  if (md.s == 'M') sj = sm * (1 + g * ep);
+}
+
+inline bool etsmod(const Node &a, Etsm &md, std::string &err) {
+  std::string e, t, s;
+  if (!getch(a, "e", {"A", "M"}, e, err) || !getch(a, "t", {"N", "A"}, t, err) ||
+      !getch(a, "s", {"N", "A", "M"}, s, err)) {
+    return false;
+  }
+  md.e = e[0];
+  md.t = t[0];
+  md.s = s[0];
+  return true;
+}
+
+// .etsrun(): y, m, e, t, s, p (alpha, beta, gamma, phi), l0, b0, s0;
+// ok false (m2l Inf) when a mean leaves the admissible range, else m2l,
+// fit, res, s2 and the last l, b, s.
+bool k_etsrk(const Node &a, Node &out, std::string &err) {
+  Etsm md;
+  std::vector<double> y, p, sv;
+  double m = 0, l = 0, b = 0;
+  if (!getv(a, "y", y, err) || !getd(a, "m", m, err, 1, HUGE_VAL) || !etsmod(a, md, err) ||
+      !getv(a, "p", p, err, true) || !getd(a, "l0", l, err, -HUGE_VAL, HUGE_VAL) ||
+      !getd(a, "b0", b, err, -HUGE_VAL, HUGE_VAL) || !getv(a, "s0", sv, err, true)) {
+    return false;
+  }
+  if (p.size() < 4) {
+    err = msg("`p` must hold four numbers.");
+    return false;
+  }
+  const std::size_t n = y.size(), mm = static_cast<std::size_t>(m);
+  const double ph = md.t == 'N' ? 0 : p[3];
+  if (md.t == 'N') b = 0;
+  const bool mul = md.e == 'M' || md.s == 'M';
+  std::vector<double> fit(n), res(n), r2(n);
+  double lr = 0;
+  out = list();
+  for (std::size_t i = 0; i < n; ++i) {
+    const std::size_t j = i % mm;
+    const double bb = l + ph * b, sm = md.s == 'N' ? 0 : sv[j];
+    const double mu = md.s == 'M' ? bb * sm : bb + sm;
+    if (!std::isfinite(mu) || (mul && (mu <= 0 || bb <= 0))) {
+      out.add("ok", lgl(false));
+      out.add("m2l", num(HUGE_VAL));
+      return true;
+    }
+    const double ep = md.e == 'A' ? y[i] - mu : (y[i] - mu) / mu;
+    fit[i] = mu;
+    res[i] = ep;
+    r2[i] = ep * ep;
+    if (md.e == 'M') lr = lr + std::log(std::fabs(mu));
+    double sj = md.s == 'N' ? 0 : sv[j];
+    etsupd(md, p[0], p[1], p[2], ph, bb, sm, ep, l, b, sj);
+    if (md.s != 'N') sv[j] = sj;
+  }
+  const double nd = static_cast<double>(n), s2 = std::fmax(eslsum(r2) / nd, 1e-300);
+  out.add("ok", lgl(true));
+  out.add("m2l", num(nd * std::log(2 * 3.14159265358979323846 * s2) + nd + 2 * lr));
+  out.add("fit", vec(fit));
+  out.add("res", vec(res));
+  out.add("s2", num(s2));
+  out.add("l", num(l));
+  out.add("b", num(b));
+  out.add("s", vec(sv));
+  return true;
+}
+
+// quantile(type = 7, na.rm = TRUE) at p.
+inline double esq7(std::vector<double> x, double p) {
+  x.erase(std::remove_if(x.begin(), x.end(), [](double v) { return std::isnan(v); }), x.end());
+  if (x.empty()) return NAN;
+  std::sort(x.begin(), x.end());
+  const double idx = 1 + static_cast<double>(x.size() - 1) * p, lo = std::floor(idx), hi = std::ceil(idx);
+  const double qs = x[static_cast<std::size_t>(lo) - 1], qh = x[static_cast<std::size_t>(hi) - 1];
+  if (idx > lo && qh != qs) {
+    const double h = idx - lo;
+    return (1 - h) * qs + h * qh;
+  }
+  return qs;
+}
+
+// .etsfc() with .etsstep(): e, t, s, par (alpha, beta, gamma, phi), m,
+// n (the values fitted), the last l, b, sv, h, level and the shocks z
+// (nsim rows of h, by row); the mean path and the simulated limits.
+bool k_etsfk(const Node &a, Node &out, std::string &err) {
+  Etsm md;
+  std::vector<double> p, s0, z;
+  double m = 0, n = 0, l0 = 0, b0 = 0, h = 0, level = 0, nsim = 0;
+  if (!etsmod(a, md, err) || !getv(a, "par", p, err, true) || !getd(a, "m", m, err, 1, HUGE_VAL) ||
+      !getd(a, "n", n, err, 0, HUGE_VAL) || !getd(a, "l", l0, err, -HUGE_VAL, HUGE_VAL) ||
+      !getd(a, "b", b0, err, -HUGE_VAL, HUGE_VAL) || !getv(a, "sv", s0, err, true) ||
+      !getd(a, "h", h, err, 1, HUGE_VAL) || !getd(a, "level", level, err, 0, 1) || !getv(a, "z", z, err, true) ||
+      !getd(a, "nsim", nsim, err, 1, HUGE_VAL)) {
+    return false;
+  }
+  if (p.size() < 4) {
+    err = msg("`par` must hold four numbers.");
+    return false;
+  }
+  const std::size_t hh = static_cast<std::size_t>(h), ns = static_cast<std::size_t>(nsim),
+                    mm = static_cast<std::size_t>(m), nn = static_cast<std::size_t>(n);
+  if (z.size() != ns * hh) {
+    err = msg("`z` must hold nsim * h numbers.");
+    return false;
+  }
+  const double ph = md.t == 'N' ? 0 : p[3];
+  // .etsstep(): the value at j with shock ep, the state moved on
+  const auto step = [&](double &l, double &b, std::vector<double> &sv, std::size_t j, double ep) {
+    const double bb = l + ph * b, sm = md.s == 'N' ? 0 : sv[j];
+    const double mu = md.s == 'M' ? bb * sm : bb + sm;
+    const double yv = md.e == 'A' ? mu + ep : mu * (1 + ep);
+    double sj = sm;
+    etsupd(md, p[0], p[1], p[2], ph, bb, sm, ep, l, b, sj);
+    if (md.s != 'N') sv[j] = sj;
+    return yv;
+  };
+  std::vector<double> mn(hh), lo(hh), hi(hh);
+  std::vector<std::vector<double>> sim(hh, std::vector<double>(ns));
+  {
+    double l = l0, b = b0;
+    std::vector<double> sv = s0;
+    for (std::size_t i = 0; i < hh; ++i) mn[i] = step(l, b, sv, (nn + i) % mm, 0);
+  }
+  for (std::size_t k = 0; k < ns; ++k) {
+    double l = l0, b = b0;
+    std::vector<double> sv = s0;
+    for (std::size_t i = 0; i < hh; ++i) sim[i][k] = step(l, b, sv, (nn + i) % mm, z[k * hh + i]);
+  }
+  const double al = (1 - level) / 2;
+  for (std::size_t i = 0; i < hh; ++i) {
+    lo[i] = esq7(sim[i], al);
+    hi[i] = esq7(sim[i], 1 - al);
+  }
+  out = list();
+  out.add("mean", vec(mn));
+  out.add("lo", vec(lo));
+  out.add("hi", vec(hi));
   return true;
 }
 
