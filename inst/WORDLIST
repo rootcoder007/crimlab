@@ -227,6 +227,7 @@ CMF
 CMFs
 CMPS
 CMVN
+CMake
 COM
 COPR
 CR
@@ -1940,6 +1941,7 @@ locfdr
 loess
 logratio
 logsum
+longjmp
 lrprd
 lsd
 luma
