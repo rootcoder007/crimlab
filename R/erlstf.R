@@ -272,23 +272,8 @@ print.erlstf <- function(x, ...) {
                                        plen = plen, lag = lag))
 }
 
-#' The transient M_t/M/c_t queue of erltr() (erk::erlrk() in C++): from
-#' p0 the day run `cycles` times; for the last, P(N >= c) and Lq at the
-#' nstep points of each period (`pd`, `lq`: nstep x periods), at the end
-#' of each period (`pde`, `lqe`), and the largest P(N = top) seen.
-#' @noRd
-.erlrk <- function(lam, mu, cs, plen, nstep, top, p0, cycles) {
-  r <- .Call(C_clab_r_svk, "erlrk",
-             list(lam = as.double(lam), mu = mu, cs = as.double(cs),
-                  plen = plen, nstep = nstep, top = top, p0 = p0,
-                  days = cycles))
-  r$pd <- matrix(r$pd, nstep)
-  r$lq <- matrix(r$lq, nstep)
-  r
-}
-
 #' The probability of delay over one cycle of the M_t/M/c_t queue in its
-#' periodic regime (.erlrk() from an empty system until the day repeats).
+#' periodic regime (erk::erlrk() from an empty system until the day repeats).
 #' Returns the curve and each period's maximum and mean.
 #' @noRd
 .erltv <- function(lam, mu, cs, plen, nstep, fn) {

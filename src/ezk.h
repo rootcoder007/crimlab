@@ -354,28 +354,35 @@ bool k_erltv(const Node &a, Node &out, std::string &err) {
   return true;
 }
 
-// .erlrk() for erltr(): lam mu cs plen nstep top p0 days; pd, lq (the
-// points of each period), pde, lqe, big.
-bool k_erlrk(const Node &a, Node &out, std::string &err) {
-  std::vector<double> lam, cs, p0;
-  double mu = 0, plen = 0, ns = 0, top = 0, days = 0;
-  if (!getv(a, "lam", lam, err) || !getv(a, "cs", cs, err) || !getd(a, "mu", mu, err, 0, HUGE_VAL) ||
-      !getd(a, "plen", plen, err, 0, HUGE_VAL) || !getd(a, "nstep", ns, err, 1, HUGE_VAL) ||
-      !getd(a, "top", top, err, 1, HUGE_VAL) || !getv(a, "p0", p0, err) || !getd(a, "days", days, err, 1, HUGE_VAL)) {
+// erltr(): lam mu c plen tgt days nmax, checked in R (tgt 0: none); the
+// table columns pd lq pst ok, rel pdmax pdavg, the path pt pp pl and big.
+bool k_erltr(const Node &a, Node &out, std::string &err) {
+  std::vector<double> lam, c;
+  double mu = 0, plen = 0, tgt = 0, days = 0, nmax = 0;
+  if (!getv(a, "lam", lam, err) || !getv(a, "c", c, err) || !getd(a, "mu", mu, err, 0, HUGE_VAL) ||
+      !getd(a, "plen", plen, err, 0, HUGE_VAL) || !getd(a, "tgt", tgt, err, 0, 1) ||
+      !getd(a, "days", days, err, 1, HUGE_VAL) || !getd(a, "nmax", nmax, err, 1, HUGE_VAL)) {
     return false;
   }
-  erk::Rk r;
-  if (!erk::erlrk(lam, mu, cs, plen, static_cast<int>(ns), static_cast<std::size_t>(top), p0,
-                  static_cast<int>(days), r)) {
+  erk::Tr o;
+  if (!erk::erltr(lam, mu, c, plen, static_cast<int>(days), static_cast<std::size_t>(nmax), tgt, o)) {
     err = msg("the rates are too large for the transient solver.");
     return false;
   }
   out = list();
-  out.add("pd", vec(r.pd));
-  out.add("lq", vec(r.lq));
-  out.add("pde", vec(r.pde));
-  out.add("lqe", vec(r.lqe));
-  out.add("big", num(r.big));
+  out.add("pd", vec(o.pd));
+  out.add("lq", vec(o.lq));
+  out.add("pst", vec(o.pst));
+  Node ok = vec(o.ok);
+  ok.k = Node::LGL;
+  out.add("ok", ok);
+  out.add("rel", num(o.rel));
+  out.add("pdmax", num(o.pdmax));
+  out.add("pdavg", num(o.pdavg));
+  out.add("pt", vec(o.pt));
+  out.add("pp", vec(o.pp));
+  out.add("pl", vec(o.pl));
+  out.add("big", num(o.big));
   return true;
 }
 
