@@ -116,7 +116,19 @@ ewacc <- function(x, p1, p2, a1, level = 0.95, narm = FALSE) {
     .ckstop(fn, "`level` must be one number strictly between 0 and 1")
   }
   v <- .ewck(x, list(p1 = p1, p2 = p2, a1 = a1), narm, fn)
-  .ewfit(v$x, v$p1, v$p2, v$a1, level, fn)
+  r <- .Call(C_clab_r_svk, "ewfk",
+             list(x = v$x, p1 = v$p1, p2 = v$p2, a1 = v$a1,
+                  q = stats::qchisq(level, 1)))
+  if (r$code == 1) {
+    .ckstop(fn, "every witness has p1 + p2 + a1 = 1: theta is not identified")
+  }
+  if (r$code == 2) {
+    .ckstop(fn, "a witness made a choice of probability 0 for every theta")
+  }
+  list(
+    theta = r$theta, se = r$se, ci = c(lo = r$ci[[1L]], hi = r$ci[[2L]]),
+    acc = r$acc, loglik = r$loglik, n = r$n
+  )
 }
 
 #' The checked arguments of ewacc(): x and the three probabilities, one
@@ -148,61 +160,6 @@ ewacc <- function(x, p1, p2, a1, level = 0.95, narm = FALSE) {
   for (k in names(v)) .cknum(v[[k]], k, fn, scalar = FALSE, min = 0, max = 1)
   if (any(v$p1 + v$p2 > 1 + 1e-12)) .ckstop(fn, "`p1 + p2` must be at most 1")
   c(list(x = x), v)
-}
-
-#' The fit of ewacc(): maximum by bisection on the score, LR interval.
-#' @noRd
-.ewfit <- function(x, p1, p2, a1, level, fn) {
-  a <- 1 - a1
-  b <- p1 + p2 + a1 - 1
-  if (all(b == 0)) {
-    .ckstop(fn, "every witness has p1 + p2 + a1 = 1: theta is not identified")
-  }
-  ll <- function(t) {
-    p <- a + b * t
-    sum(ifelse(x == 1, log(p), log1p(-p)))
-  }
-  if (!is.finite(ll(0)) && !is.finite(ll(1)) && !is.finite(ll(0.5))) {
-    .ckstop(fn, "a witness made a choice of probability 0 for every theta")
-  }
-  sc <- function(t) {
-    p <- a + b * t
-    s <- ifelse(x == 1, b / p, -b / (1 - p))
-    s <- ifelse(b == 0, 0, s)
-    sum(s)
-  }
-  th <- .ewmax(sc)
-  l0 <- ll(th)
-  p <- a + b * th
-  info <- sum(b^2 * ifelse(x == 1, 1 / p^2, 1 / (1 - p)^2))
-  se <- if (th > 0 && th < 1) 1 / sqrt(info) else NA_real_
-  q <- stats::qchisq(level, 1)
-  dv <- function(t) 2 * (l0 - ll(t)) - q
-  list(
-    theta = th, se = se,
-    ci = c(lo = .ewend(0, th, dv), hi = .ewend(1, th, dv)),
-    acc = p1 * th + a1 * (1 - th), loglik = l0, n = length(x)
-  )
-}
-
-#' The maximum of ewacc() on \[0, 1\]: an end when the score `sc` does not
-#' change sign, else bisection on the score to width 1e-14.
-#' @keywords internal
-#' @noRd
-.ewmax <- function(sc) {
-  if (sc(0) <= 0) {
-    return(0)
-  }
-  if (sc(1) >= 0) {
-    return(1)
-  }
-  lo <- 0
-  hi <- 1
-  while (hi - lo > 1e-14) {
-    md <- (lo + hi) / 2
-    if (sc(md) > 0) lo <- md else hi <- md
-  }
-  (lo + hi) / 2
 }
 
 #' One end of the likelihood-ratio interval of ewacc(): `e` (0 or 1) when

@@ -7,12 +7,14 @@
 #ifndef CLAB_ESZK_H
 #define CLAB_ESZK_H
 
+#include <algorithm>
 #include <cmath>
 #include <string>
 #include <vector>
 
 #include "esak.h"
 #include "estk.h"
+#include "kutil.h"
 #include "svk.h"
 
 namespace svk {
@@ -1074,6 +1076,91 @@ bool k_evrkk(const Node &a, Node &out, std::string &err) {
   out.add("mean", vec(mn));
   out.add("var", vec(va));
   out.add("z", vec(zs));
+  return true;
+}
+
+// .ewfit() of ewacc(): x (0/1), p1, p2, a1 and q = qchisq(level, 1),
+// checked in R. code 1 theta not identified, 2 no theta gives every choice
+// a positive chance; else theta (.ewmax()), se, lo, hi (.ewend() by
+// uniroot()), acc, loglik, n.
+bool k_ewfk(const Node &a, Node &out, std::string &err) {
+  std::vector<double> x, p1, p2, a1;
+  double q = 0;
+  if (!getv(a, "x", x, err) || !getv(a, "p1", p1, err) || !getv(a, "p2", p2, err) || !getv(a, "a1", a1, err) ||
+      !getd(a, "q", q, err, -HUGE_VAL, HUGE_VAL)) {
+    return false;
+  }
+  const std::size_t n = x.size();
+  std::vector<double> al(n), b(n), v(n);
+  bool allz = true;
+  for (std::size_t i = 0; i < n; ++i) {
+    al[i] = 1 - a1[i];
+    b[i] = p1[i] + p2[i] + a1[i] - 1;
+    allz = allz && b[i] == 0;
+  }
+  out = list();
+  if (allz) {
+    out.add("code", num(1));
+    return true;
+  }
+  const auto ll = [&](double t) {
+    for (std::size_t i = 0; i < n; ++i) {
+      const double p = al[i] + b[i] * t;
+      v[i] = x[i] == 1 ? std::log(p) : std::log1p(-p);
+    }
+    return eslsum(v);
+  };
+  if (!std::isfinite(ll(0)) && !std::isfinite(ll(1)) && !std::isfinite(ll(0.5))) {
+    out.add("code", num(2));
+    return true;
+  }
+  const auto sc = [&](double t) {
+    for (std::size_t i = 0; i < n; ++i) {
+      const double p = al[i] + b[i] * t;
+      v[i] = b[i] == 0 ? 0 : (x[i] == 1 ? b[i] / p : -b[i] / (1 - p));
+    }
+    return eslsum(v);
+  };
+  double th = 0;
+  if (sc(0) <= 0) {
+    th = 0;
+  } else if (sc(1) >= 0) {
+    th = 1;
+  } else {
+    double lo = 0, hi = 1;
+    while (hi - lo > 1e-14) {
+      const double md = (lo + hi) / 2;
+      if (sc(md) > 0) lo = md;
+      else hi = md;
+    }
+    th = (lo + hi) / 2;
+  }
+  const double l0 = ll(th);
+  for (std::size_t i = 0; i < n; ++i) {
+    const double p = al[i] + b[i] * th;
+    v[i] = b[i] * b[i] * (x[i] == 1 ? 1 / (p * p) : 1 / ((1 - p) * (1 - p)));
+  }
+  const double info = eslsum(v), se = th > 0 && th < 1 ? 1 / std::sqrt(info) : NAN;
+  const auto dv = [&](double t) { return 2 * (l0 - ll(t)) - q; };
+  const auto end = [&](double e) {
+    if (e == th) return e;
+    if (std::isfinite(dv(e)) && !(dv(e) > 0)) return e;
+    const auto f = [&](double t) {
+      const double d = dv(t);
+      return std::isfinite(d) ? d : 1e300;
+    };
+    const double lo = std::min(th, e), hi = std::max(th, e);
+    return kutil::zeroin(lo, hi, f(lo), f(hi), f, 1e-12);
+  };
+  std::vector<double> acc(n), ci{end(0), end(1)};
+  for (std::size_t i = 0; i < n; ++i) acc[i] = p1[i] * th + a1[i] * (1 - th);
+  out.add("code", num(0));
+  out.add("theta", num(th));
+  out.add("se", num(se));
+  out.add("ci", vec(ci));
+  out.add("acc", vec(acc));
+  out.add("loglik", num(l0));
+  out.add("n", ival(static_cast<double>(n)));
   return true;
 }
 
