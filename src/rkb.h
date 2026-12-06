@@ -483,6 +483,31 @@ bool k_mdplug(const Node &a, Node &out, std::string &) {
   return true;
 }
 
+// Erlang C, C(c, r), from the Erlang B recursion (.w6erc() of R/mgq.R).
+double w6erc(double r, double c) {
+  double b = 1;
+  for (double k = 1; k <= c; ++k) b = r * b / (k + r * b);
+  return b / (1 - r / c * (1 - b));
+}
+
+bool k_w6erc(const Node &a, Node &out, std::string &) {
+  out = num(w6erc(a.at("r")->d[0], a.at("c")->d[0]));
+  return true;
+}
+
+// mgq(): the waits and lengths of G/G/c at r = lam / mu, rho = r / c.
+bool k_mgq(const Node &a, Node &out, std::string &) {
+  const double lam = a.at("lam")->d[0], mu = a.at("mu")->d[0], cs2 = a.at("cs2")->d[0], c = a.at("c")->d[0],
+               ca2 = a.at("ca2")->d[0], r = a.at("r")->d[0], rho = a.at("rho")->d[0];
+  const double pw = w6erc(r, c), wq = (ca2 + cs2) / 2 * pw / (c * (1 - rho)) / mu, w = wq + 1 / mu;
+  out.add("pw", num(pw));
+  out.add("wq", num(wq));
+  out.add("w", num(w));
+  out.add("lq", num(lam * wq));
+  out.add("l", num(lam * w));
+  return true;
+}
+
 }  // namespace svk
 
 #endif
