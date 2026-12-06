@@ -1,0 +1,745 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
+//
+// Kernels of R/esta.R on the svk table (the arithmetic is esak.h, shared
+// with cli/jesta.inc); included by rsfk.cpp. R checks the arguments.
+#ifndef CLAB_ESZK_H
+#define CLAB_ESZK_H
+
+#include <cmath>
+#include <string>
+#include <vector>
+
+#include "esak.h"
+#include "svk.h"
+
+namespace svk {
+
+// smlci(): m (0 wilson .. 6 byar), x, n (0 for a count), e (0: no
+// exposure), a = 1 - level, per; est, lo, hi.
+bool k_esmlk(const Node &a, Node &out, std::string &err) {
+  std::vector<double> x, n, e, es, lo, hi;
+  double m = 0, al = 0, per = 0;
+  if (!getd(a, "m", m, err, 0, 6) || !getv(a, "x", x, err, true) || !getv(a, "n", n, err, true) ||
+      !getv(a, "e", e, err, true) || !getd(a, "a", al, err, 0, 1) || !getd(a, "per", per, err, 0, HUGE_VAL)) {
+    return false;
+  }
+  if (e.size() == 1 && e[0] == 0) e.clear();
+  esak::smlci(static_cast<int>(m), x, n, e, al, per, es, lo, hi);
+  out = list();
+  out.add("est", vec(es));
+  out.add("lo", vec(lo));
+  out.add("hi", vec(hi));
+  return true;
+}
+
+
+
+// R's mean(): the long double sum over n, then the mean residual added.
+inline double esrmean(const std::vector<double> &x) {
+  const long double n = static_cast<long double>(x.size());
+  long double s = 0;
+  for (double v : x) s += v;
+  s /= n;
+  if (std::isfinite(static_cast<double>(s))) {
+    long double t = 0;
+    for (double v : x) t += v - s;
+    s += t / n;
+  }
+  return static_cast<double>(s);
+}
+
+// R's var() of one vector: the refined mean, then the squares about it
+// added in long double, over n - 1.
+inline double esrvar(const std::vector<double> &x) {
+  const double m = esrmean(x);
+  long double s = 0;
+  for (double v : x) s += (v - m) * (v - m);
+  return static_cast<double>(s / static_cast<long double>(x.size() - 1));
+}
+
+// .estip(): the tipping points of e + c delta against null at z (down,
+// up; NA where none).
+inline void estip(double e, double c, double q, double v, double z, double null, double *tip) {
+  const double u = e - null, qa = c * c - z * z * q, qb = 2 * c * u, qc = u * u - z * z * v;
+  std::vector<double> r;
+  if (qa == 0) {
+    if (qb != 0) r.push_back(-qc / qb);
+  } else {
+    const double dis = qb * qb - 4 * qa * qc;
+    if (dis >= 0) {
+      r.push_back((-qb - std::sqrt(dis)) / (2 * qa));
+      r.push_back((-qb + std::sqrt(dis)) / (2 * qa));
+    }
+  }
+  tip[0] = tip[1] = NAN;
+  bool nd = false, nu = false;
+  for (double t : r) {
+    if (std::isnan(t)) nd = nu = true;
+    if (t < 0 && (std::isnan(tip[0]) || t > tip[0])) tip[0] = t;
+    if (t > 0 && (std::isnan(tip[1]) || t < tip[1])) tip[1] = t;
+  }
+  if (nd) tip[0] = NAN;
+  if (nu) tip[1] = NAN;
+}
+
+// .estip() alone: e c q v z null; tip (down, up).
+bool k_estpk(const Node &a, Node &out, std::string &err) {
+  double e = 0, c = 0, q = 0, v = 0, z = 0, nul = 0;
+  if (!getd(a, "e", e, err, -HUGE_VAL, HUGE_VAL) || !getd(a, "c", c, err, -HUGE_VAL, HUGE_VAL) ||
+      !getd(a, "q", q, err, -HUGE_VAL, HUGE_VAL) || !getd(a, "v", v, err, -HUGE_VAL, HUGE_VAL) ||
+      !getd(a, "z", z, err, -HUGE_VAL, HUGE_VAL) || !getd(a, "null", nul, err, -HUGE_VAL, HUGE_VAL)) {
+    return false;
+  }
+  std::vector<double> tip(2);
+  estip(e, c, q, v, z, nul, tip.data());
+  out = list();
+  out.add("tip", vec(tip));
+  return true;
+}
+
+// One arm of mnarsn() (.esco()): the observed mean m, var / r as v,
+// p (1 - p) / n as q, 1 - p as c, the share observed p.
+struct Esarm {
+  double m = 0, v = 0, q = 0, c = 0, p = 0;
+};
+inline Esarm esarm(const std::vector<double> &y) {
+  std::vector<double> o;
+  for (double v : y) {
+    if (!std::isnan(v)) o.push_back(v);
+  }
+  const double r = static_cast<double>(o.size()), n = static_cast<double>(y.size());
+  Esarm s;
+  s.p = r / n;
+  s.m = esrmean(o);
+  s.v = esrvar(o) / r;
+  s.q = s.p * (1 - s.p) / n;
+  s.c = 1 - s.p;
+  return s;
+}
+
+// .esbnd() of one arm: the mean twice when nothing is missing, else the
+// bounds of mtrbnd() with the missing as treatment 0, no assumption.
+inline bool esbnd1(const std::vector<double> &y, double lo, double hi, double *b) {
+  std::vector<double> yv;
+  std::vector<int> zv;
+  bool mis = false;
+  for (double v : y) {
+    mis = mis || std::isnan(v);
+    yv.push_back(std::isnan(v) ? lo : v);
+    zv.push_back(std::isnan(v) ? 0 : 1);
+  }
+  if (!mis) {
+    b[0] = b[1] = esrmean(y);
+    return true;
+  }
+  double o[12];
+  if (clab_mtrbnd(yv.data(), zv.data(), nullptr, static_cast<int>(yv.size()), 2, lo, hi, 0, o) != 0) return false;
+  b[0] = o[5];
+  b[1] = o[7];
+  return true;
+}
+
+// mnarsn(): the arms y1 (and y0 when two), arm (0 treated, 1 control,
+// 2 both), delta, lim (two numbers, or one: none), z, null; checked in
+// R. est se lo hi (one per delta), tip, bnd, pobs.
+bool k_esmnk(const Node &a, Node &out, std::string &err) {
+  std::vector<double> y1, y0, delta, lim;
+  bool two = false;
+  double arm = 0, z = 0, nul = 0;
+  if (!getv(a, "y1", y1, err, true) || !getv(a, "y0", y0, err, true) || !getb(a, "two", two, err) ||
+      !getd(a, "arm", arm, err, 0, 2) || !getv(a, "delta", delta, err) || !getv(a, "lim", lim, err) ||
+      !getd(a, "z", z, err, -HUGE_VAL, HUGE_VAL) || !getd(a, "null", nul, err, -HUGE_VAL, HUGE_VAL)) {
+    return false;
+  }
+  const Esarm s1 = esarm(y1);
+  Esarm s0;
+  double e = s1.m, v = s1.v, q = s1.q, c = s1.c;
+  if (two) {
+    s0 = esarm(y0);
+    const double w1 = arm == 1 ? 0 : 1, w0 = arm == 0 ? 0 : 1;
+    e = s1.m - s0.m;
+    v = s1.v + s0.v;
+    q = w1 * s1.q + w0 * s0.q;
+    c = w1 * s1.c - w0 * s0.c;
+  }
+  const std::size_t k = delta.size();
+  std::vector<double> es(k), se(k), lo(k), hi(k), tip(2), bd(2, NAN), po;
+  for (std::size_t i = 0; i < k; ++i) {
+    se[i] = std::sqrt(v + q * (delta[i] * delta[i]));
+    es[i] = e + c * delta[i];
+    lo[i] = es[i] - z * se[i];
+    hi[i] = es[i] + z * se[i];
+  }
+  estip(e, c, q, v, z, nul, tip.data());
+  if (lim.size() == 2) {
+    double b1[2], b0[2];
+    if (!esbnd1(y1, lim[0], lim[1], b1) || (two && !esbnd1(y0, lim[0], lim[1], b0))) {
+      err = msg("mnarsn: the bounds could not be computed.");
+      return false;
+    }
+    bd[0] = two ? b1[0] - b0[1] : b1[0];
+    bd[1] = two ? b1[1] - b0[0] : b1[1];
+  }
+  const auto share = [](const std::vector<double> &y) {
+    long double o = 0;
+    for (double x : y) o += !std::isnan(x);
+    return static_cast<double>(o / static_cast<long double>(y.size()));
+  };
+  po.push_back(share(y1));
+  if (two) po.push_back(share(y0));
+  out = list();
+  out.add("est", vec(es));
+  out.add("se", vec(se));
+  out.add("lo", vec(lo));
+  out.add("hi", vec(hi));
+  out.add("tip", vec(tip));
+  out.add("bnd", vec(bd));
+  out.add("pobs", vec(po));
+  return true;
+}
+
+// R's sum(): long double accumulation.
+inline double eslsum(const std::vector<double> &v) {
+  long double s = 0;
+  for (double x : v) s += x;
+  return static_cast<double>(s);
+}
+
+// .eshj(): one weighted mean of hjkipw() (Hajek when hj) and its
+// influence values phi.
+inline double eshj(const std::vector<double> &a, const std::vector<double> &b, const std::vector<double> &y, double pd,
+                   double den, bool hj, std::vector<double> &phi) {
+  const std::size_t n = y.size();
+  std::vector<double> ay(n);
+  for (std::size_t i = 0; i < n; ++i) ay[i] = a[i] * y[i];
+  const double s = eslsum(ay);
+  phi.assign(n, 0.0);
+  if (hj) {
+    const double mu = s / eslsum(a);
+    for (std::size_t i = 0; i < n; ++i) phi[i] = a[i] * (y[i] - mu) / pd;
+    return mu;
+  }
+  const double mu = s / den;
+  for (std::size_t i = 0; i < n; ++i) phi[i] = (a[i] * y[i] - b[i] * mu) / pd;
+  return mu;
+}
+
+// hjkipw(): y, d, the weights w, att, z, checked in R; est se lo hi of
+// mu1, mu0 and their difference, Horvitz-Thompson then Hajek.
+bool k_eshjk(const Node &a, Node &out, std::string &err) {
+  std::vector<double> y, d, w;
+  bool att = false;
+  double z = 0;
+  if (!getv(a, "y", y, err) || !getv(a, "d", d, err) || !getv(a, "w", w, err) || !getb(a, "att", att, err) ||
+      !getd(a, "z", z, err, -HUGE_VAL, HUGE_VAL)) {
+    return false;
+  }
+  const std::size_t n = y.size();
+  const double nd = static_cast<double>(n);
+  std::vector<double> a1(n), a0(n), b(n);
+  for (std::size_t i = 0; i < n; ++i) {
+    a1[i] = att ? d[i] : d[i] * w[i];
+    a0[i] = att ? (1 - d[i]) * (w[i] - 1) : (1 - d[i]) * w[i];
+    b[i] = att ? d[i] : 1;
+  }
+  const double sd = eslsum(d), pd = att ? sd / nd : 1, den = att ? sd : nd;
+  std::vector<double> es, se, lo, hi, f(n);
+  for (int hj = 0; hj < 2; ++hj) {
+    std::vector<double> p1, p0;
+    const double m1 = eshj(a1, b, y, pd, den, hj == 1, p1), m0 = eshj(a0, b, y, pd, den, hj == 1, p0);
+    const double ms[3] = {m1, m0, m1 - m0};
+    for (int k = 0; k < 3; ++k) {
+      for (std::size_t i = 0; i < n; ++i) {
+        const double v = k == 0 ? p1[i] : (k == 1 ? p0[i] : p1[i] - p0[i]);
+        f[i] = v * v;
+      }
+      es.push_back(ms[k]);
+      se.push_back(std::sqrt(eslsum(f)) / nd);
+    }
+  }
+  for (std::size_t i = 0; i < es.size(); ++i) {
+    lo.push_back(es[i] - z * se[i]);
+    hi.push_back(es[i] + z * se[i]);
+  }
+  out = list();
+  out.add("est", vec(es));
+  out.add("se", vec(se));
+  out.add("lo", vec(lo));
+  out.add("hi", vec(hi));
+  return true;
+}
+
+// .eschol(): the lower Cholesky factor of the p x p a, R's sums in long
+// double; false when a pivot is not above 1e-10 of its diagonal element.
+inline bool eschol(const Mat &a, Mat &l) {
+  const int p = a.r;
+  l = Mat(p, p);
+  for (int j = 0; j < p; ++j) {
+    long double t = 0;
+    for (int h = 0; h < j; ++h) t += l(j, h) * l(j, h);
+    const double s = a(j, j) - static_cast<double>(t);
+    if (std::isnan(s) || s <= 1e-10 * a(j, j)) return false;
+    l(j, j) = std::sqrt(s);
+    for (int i = j + 1; i < p; ++i) {
+      long double u = 0;
+      for (int h = 0; h < j; ++h) u += l(i, h) * l(j, h);
+      l(i, j) = (a(i, j) - static_cast<double>(u)) / l(j, j);
+    }
+  }
+  return true;
+}
+
+// .essol(): forwardsolve(l, b), then backsolve(t(l), .), in the order of
+// the reference dtrsm R calls.
+inline std::vector<double> essol(const Mat &l, std::vector<double> b) {
+  const int p = l.r;
+  for (int k = 0; k < p; ++k) {
+    if (b[k] == 0) continue;
+    b[k] = b[k] / l(k, k);
+    for (int i = k + 1; i < p; ++i) b[i] = b[i] - b[k] * l(i, k);
+  }
+  for (int k = p - 1; k >= 0; --k) {
+    if (b[k] == 0) continue;
+    b[k] = b[k] / l(k, k);
+    for (int i = 0; i < k; ++i) b[i] = b[i] - b[k] * l(k, i);
+  }
+  return b;
+}
+
+// diag(chol2inv(t(l))): the inverse of u = t(l) as the reference dtrti2
+// forms it, then the diagonal of u^-1 u^-T as dlauu2 does.
+inline std::vector<double> esdinv(const Mat &l) {
+  const int p = l.r;
+  Mat u(p, p);
+  for (int i = 0; i < p; ++i) {
+    for (int j = i; j < p; ++j) u(i, j) = l(j, i);
+  }
+  for (int j = 0; j < p; ++j) {
+    u(j, j) = 1 / u(j, j);
+    const double ajj = -u(j, j);
+    for (int j2 = 0; j2 < j; ++j2) {
+      if (u(j2, j) == 0) continue;
+      const double t = u(j2, j);
+      for (int i = 0; i < j2; ++i) u(i, j) = u(i, j) + t * u(i, j2);
+      u(j2, j) = u(j2, j) * u(j2, j2);
+    }
+    for (int i = 0; i < j; ++i) u(i, j) = ajj * u(i, j);
+  }
+  std::vector<double> d(p);
+  for (int i = 0; i < p; ++i) {
+    double s = 0;
+    for (int k = i; k < p; ++k) s = s + u(i, k) * u(i, k);
+    d[i] = s;
+  }
+  return d;
+}
+
+// crossprod(x * w, x) and crossprod(x, v) (w, v NULL: 1) of the n x p x,
+// the sums in row order as the reference BLAS takes them.
+inline Mat escp(const Mat &x, const double *w) {
+  Mat a(x.c, x.c);
+  for (int i = 0; i < x.c; ++i) {
+    for (int j = 0; j < x.c; ++j) {
+      double s = 0;
+      for (int k = 0; k < x.r; ++k) s = s + (w ? x(k, i) * w[k] : x(k, i)) * x(k, j);
+      a(i, j) = s;
+    }
+  }
+  return a;
+}
+inline std::vector<double> escv(const Mat &x, const std::vector<double> &v) {
+  std::vector<double> b(x.c);
+  for (int i = 0; i < x.c; ++i) {
+    double s = 0;
+    for (int k = 0; k < x.r; ++k) s = s + x(k, i) * v[k];
+    b[i] = s;
+  }
+  return b;
+}
+
+// .eslin(): off + b[0] + x b[1..], column by column; x without the
+// intercept (p may be 0: then the length of off).
+inline std::vector<double> eslin(const Mat &x, int p, const std::vector<double> &b, const std::vector<double> &off) {
+  const std::size_t n = p ? static_cast<std::size_t>(x.r) : off.size();
+  std::vector<double> e(n);
+  for (std::size_t i = 0; i < n; ++i) e[i] = (off.size() == 1 ? off[0] : off[i]) + b[0];
+  for (int j = 0; j < p; ++j) {
+    for (std::size_t i = 0; i < n; ++i) e[i] = e[i] + x(static_cast<int>(i), j) * b[j + 1];
+  }
+  return e;
+}
+
+// .eslin() alone: x with a column of 1 first (dropped), b, off.
+bool k_eslnk(const Node &a, Node &out, std::string &err) {
+  Mat x;
+  std::vector<double> b, off;
+  if (!getm(a, "x", x, err) || !getv(a, "b", b, err, true) || !getv(a, "off", off, err, true)) return false;
+  Mat x1(x.r, x.c - 1);
+  for (int j = 1; j < x.c; ++j) {
+    for (int i = 0; i < x.r; ++i) x1(i, j - 1) = x(i, j);
+  }
+  out = list();
+  out.add("eta", vec(eslin(x1, x1.c, b, off)));
+  return true;
+}
+
+// The gaussian outcome model of .esfit(): least squares of y on the rows
+// a of x (with an intercept), fitted on every row; code 1 collinear.
+bool k_esolk(const Node &a, Node &out, std::string &err) {
+  Mat x;
+  std::vector<double> y, sel;
+  if (!getm(a, "x", x, err) || !getv(a, "y", y, err) || !getv(a, "a", sel, err)) return false;
+  int m = 0;
+  for (double s : sel) m += s != 0;
+  Mat xx(m, x.c + 1);
+  std::vector<double> ya;
+  for (int i = 0, r = 0; i < x.r; ++i) {
+    if (sel[i] == 0) continue;
+    xx(r, 0) = 1;
+    for (int j = 0; j < x.c; ++j) xx(r, j + 1) = x(i, j);
+    ya.push_back(y[i]);
+    ++r;
+  }
+  Mat l;
+  out = list();
+  if (!eschol(escp(xx, nullptr), l)) {
+    out.add("code", num(1));
+    return true;
+  }
+  out.add("code", num(0));
+  out.add("eta", vec(eslin(x, x.c, essol(l, escv(xx, ya)), std::vector<double>(1, 0.0))));
+  return true;
+}
+
+// The AIPW scores of aipwx(): y, d, the weights w, the outcome models m1
+// and m0, z; est se lo hi of mu1, mu0, ate.
+bool k_esaik(const Node &a, Node &out, std::string &err) {
+  std::vector<double> y, d, w, m1, m0;
+  double z = 0;
+  if (!getv(a, "y", y, err) || !getv(a, "d", d, err) || !getv(a, "w", w, err) || !getv(a, "m1", m1, err) ||
+      !getv(a, "m0", m0, err) || !getd(a, "z", z, err, -HUGE_VAL, HUGE_VAL)) {
+    return false;
+  }
+  const std::size_t n = y.size();
+  std::vector<std::vector<double>> s(3, std::vector<double>(n));
+  for (std::size_t i = 0; i < n; ++i) {
+    s[0][i] = m1[i] + d[i] * w[i] * (y[i] - m1[i]);
+    s[1][i] = m0[i] + (1 - d[i]) * w[i] * (y[i] - m0[i]);
+    s[2][i] = s[0][i] - s[1][i];
+  }
+  std::vector<double> es(3), se(3), lo(3), hi(3);
+  for (int k = 0; k < 3; ++k) {
+    es[k] = esrmean(s[k]);
+    se[k] = std::sqrt(esrvar(s[k])) / std::sqrt(static_cast<double>(n));
+    lo[k] = es[k] - z * se[k];
+    hi[k] = es[k] + z * se[k];
+  }
+  out = list();
+  out.add("est", vec(es));
+  out.add("se", vec(se));
+  out.add("lo", vec(lo));
+  out.add("hi", vec(hi));
+  return true;
+}
+
+// psmtch(): d, ps (in (0, 1)), y (hy false: none), k, calip (0: none),
+// checked in R. The pairs (treated, control from 1, dist), w, est, se,
+// width, n1 n0 nun; code 1 when no treated unit has a control within the
+// caliper.
+bool k_espmk(const Node &a, Node &out, std::string &err) {
+  std::vector<double> d, ps, y;
+  bool hy = false;
+  double kk = 0, cal = 0;
+  if (!getv(a, "d", d, err) || !getv(a, "ps", ps, err) || !getv(a, "y", y, err) || !getb(a, "hy", hy, err) ||
+      !getd(a, "k", kk, err, 1, HUGE_VAL) || !getd(a, "calip", cal, err, 0, HUGE_VAL)) {
+    return false;
+  }
+  const std::size_t n = d.size(), k = static_cast<std::size_t>(kk);
+  std::vector<double> l(n);
+  for (std::size_t i = 0; i < n; ++i) l[i] = std::log(ps[i] / (1 - ps[i]));
+  const double wd = cal > 0 ? cal * std::sqrt(esrvar(l)) : NAN;
+  std::vector<std::size_t> co;
+  for (std::size_t i = 0; i < n; ++i) {
+    if (d[i] == 0) co.push_back(i);
+  }
+  // .espair(): the k nearest controls by |logit| distance, ties in order
+  std::vector<double> pt, pc, pd;
+  std::vector<std::size_t> o(co.size());
+  std::vector<double> dd(co.size());
+  for (std::size_t i = 0; i < n; ++i) {
+    if (d[i] != 1) continue;
+    for (std::size_t j = 0; j < co.size(); ++j) {
+      dd[j] = std::fabs(l[co[j]] - l[i]);
+      o[j] = j;
+    }
+    std::stable_sort(o.begin(), o.end(), [&](std::size_t u, std::size_t v) { return dd[u] < dd[v]; });
+    std::size_t m = 0;
+    for (std::size_t j : o) {
+      if (m == k) break;
+      if (!std::isnan(wd) && !(dd[j] <= wd)) continue;
+      pt.push_back(static_cast<double>(i + 1));
+      pc.push_back(static_cast<double>(co[j] + 1));
+      pd.push_back(dd[j]);
+      ++m;
+    }
+  }
+  out = list();
+  if (pt.empty()) {
+    out.add("code", num(1));
+    return true;
+  }
+  // .esmw(): the matching weights, kk the matches of each pair's treated
+  std::vector<double> cnt(n, 0), kw(n, 0), k2(n, 0), kq(n), w(n), kp(pt.size());
+  for (double t : pt) cnt[static_cast<std::size_t>(t) - 1] += 1;
+  for (std::size_t q = 0; q < pt.size(); ++q) {
+    kp[q] = cnt[static_cast<std::size_t>(pt[q]) - 1];
+    const std::size_t j = static_cast<std::size_t>(pc[q]) - 1;
+    kw[j] = kw[j] + 1 / kp[q];
+    k2[j] = k2[j] + 1 / (kp[q] * kp[q]);
+  }
+  for (std::size_t i = 0; i < n; ++i) {
+    w[i] = (cnt[i] > 0 ? 1.0 : 0.0) + kw[i];
+    kq[i] = kw[i] * kw[i] - k2[i];
+  }
+  double est = NAN, se = NAN;
+  if (hy) {
+    // .esai(): the mean difference over the matched treated, and the
+    // variance of Abadie and Imbens with each control's nearest control
+    std::vector<double> dif;
+    for (std::size_t q = 0; q < pt.size();) {
+      std::vector<double> yc;
+      const double t = pt[q];
+      for (; q < pt.size() && pt[q] == t; ++q) yc.push_back(y[static_cast<std::size_t>(pc[q]) - 1]);
+      dif.push_back(y[static_cast<std::size_t>(t) - 1] - esrmean(yc));
+    }
+    const double tau = esrmean(dif);
+    std::vector<double> sq(dif.size());
+    for (std::size_t i = 0; i < dif.size(); ++i) sq[i] = (dif[i] - tau) * (dif[i] - tau);
+    double v = eslsum(sq);
+    for (std::size_t j : co) {
+      if (!(kq[j] > 0)) continue;
+      std::size_t b = co.size();
+      double bd = HUGE_VAL;
+      for (std::size_t h = 0; h < co.size(); ++h) {
+        const double e = co[h] == j ? HUGE_VAL : std::fabs(l[co[h]] - l[j]);
+        if (b == co.size() || e < bd) {
+          b = h;
+          bd = e;
+        }
+      }
+      const double df = y[j] - y[co[b]];
+      v = v + kq[j] * (df * df) / 2;
+    }
+    est = tau;
+    se = std::sqrt(v) / static_cast<double>(dif.size());
+  }
+  double n1 = 0, n0 = 0, nt = 0;
+  for (std::size_t i = 0; i < n; ++i) {
+    nt += d[i];
+    if (w[i] > 0) (d[i] == 1 ? n1 : n0) += 1;
+  }
+  out.add("code", num(0));
+  out.add("treated", ivec(pt));
+  out.add("control", ivec(pc));
+  out.add("dist", vec(pd));
+  out.add("w", vec(w));
+  out.add("est", num(est));
+  out.add("se", num(se));
+  out.add("width", num(wd));
+  out.add("n1", ival(n1));
+  out.add("n0", ival(n0));
+  out.add("nun", num(nt - n1));
+  return true;
+}
+
+// .esnbll(): the NB2 log-likelihood at t = log(alpha).
+inline double esnbll(double t, const std::vector<double> &y, const std::vector<double> &mu) {
+  const double th = std::exp(-t);
+  long double s = 0;
+  for (std::size_t i = 0; i < y.size(); ++i) {
+    s += std::lgamma(y[i] + th) - std::lgamma(th) - std::lgamma(y[i] + 1) + th * std::log(th / (th + mu[i])) +
+         y[i] * std::log(mu[i] / (th + mu[i]));
+  }
+  return static_cast<double>(s);
+}
+
+// .esnbg(): its first and second derivatives in t.
+inline void esnbg(double t, const std::vector<double> &y, const std::vector<double> &mu, double *gh) {
+  const double th = std::exp(-t);
+  long double g = 0, h = 0;
+  for (std::size_t i = 0; i < y.size(); ++i) {
+    const double tm = th + mu[i];
+    g += kutil::digam(y[i] + th) - kutil::digam(th) + std::log(th) + 1 - std::log(tm) - (y[i] + th) / tm;
+    h += kutil::trigam(y[i] + th) - kutil::trigam(th) + 1 / th - 2 / tm + (y[i] + th) / (tm * tm);
+  }
+  const double gd = static_cast<double>(g), hd = static_cast<double>(h);
+  gh[0] = -th * gd;
+  gh[1] = th * th * hd + th * gd;
+}
+
+// .esnbt(): one Newton step on t, halved until the likelihood does not
+// fall beyond the rounding of the sum.
+inline double esnbt(double t, const std::vector<double> &y, const std::vector<double> &mu) {
+  double gh[2];
+  esnbg(t, y, mu, gh);
+  double st = gh[1] < 0 ? -gh[0] / gh[1] : (gh[0] > 0 ? 1.0 : (gh[0] < 0 ? -1.0 : gh[0]));
+  double l0 = esnbll(t, y, mu);
+  l0 = l0 - 1e-10 * (1 + std::fabs(l0));
+  for (int j = 0; j < 31; ++j) {
+    if (esnbll(t + st, y, mu) >= l0) break;
+    st = st / 2;
+  }
+  return t + st;
+}
+
+// .esnbll(), .esnbg() and .esnbt() alone: t, y, mu.
+inline bool esnbget(const Node &a, double &t, std::vector<double> &y, std::vector<double> &mu, std::string &err) {
+  return getd(a, "t", t, err, -HUGE_VAL, HUGE_VAL) && getv(a, "y", y, err, true) && getv(a, "mu", mu, err, true);
+}
+bool k_esnbl(const Node &a, Node &out, std::string &err) {
+  double t = 0;
+  std::vector<double> y, mu;
+  if (!esnbget(a, t, y, mu, err)) return false;
+  out = list();
+  out.add("ll", num(esnbll(t, y, mu)));
+  return true;
+}
+bool k_esnbd(const Node &a, Node &out, std::string &err) {
+  double t = 0;
+  std::vector<double> y, mu, gh(2);
+  if (!esnbget(a, t, y, mu, err)) return false;
+  esnbg(t, y, mu, gh.data());
+  out = list();
+  out.add("gh", vec(gh));
+  return true;
+}
+bool k_esnbn(const Node &a, Node &out, std::string &err) {
+  double t = 0;
+  std::vector<double> y, mu;
+  if (!esnbget(a, t, y, mu, err)) return false;
+  out = list();
+  out.add("t", num(esnbt(t, y, mu)));
+  return true;
+}
+
+// .esnbi(): reweighted least squares at alpha exp(t) (0 without ht), t
+// by esnbt() between the steps when ht; code 1 collinear, 2 no finite
+// fit, 3 the means leave the finite range.
+struct Esnb {
+  std::vector<double> b, mu;
+  double t = 0;
+  int it = 0;
+  bool cv = false;
+};
+inline int esnbi(const Mat &x, const std::vector<double> &y, const std::vector<double> &off, std::vector<double> mu,
+                 bool ht, double t, double tol, double maxit, Esnb &f) {
+  const std::size_t n = y.size();
+  const int p = x.c;
+  std::vector<double> b(p, NAN), wt(n), zz(n);
+  Mat x1(x.r, p - 1);
+  for (int j = 1; j < p; ++j) {
+    for (int i = 0; i < x.r; ++i) x1(i, j - 1) = x(i, j);
+  }
+  bool cv = false;
+  int it = 0;
+  while (!cv && it < maxit) {
+    ++it;
+    const double al = ht ? std::exp(t) : 0;
+    for (std::size_t i = 0; i < n; ++i) wt[i] = mu[i] / (1 + al * mu[i]);
+    Mat l;
+    if (!eschol(escp(x, wt.data()), l)) return it == 1 && !ht ? 1 : 2;
+    for (std::size_t i = 0; i < n; ++i) zz[i] = wt[i] * (std::log(mu[i]) - off[i] + (y[i] - mu[i]) / mu[i]);
+    const std::vector<double> sb = essol(l, escv(x, zz));
+    mu = eslin(x1, p - 1, sb, off);
+    for (double &m : mu) {
+      m = std::exp(m);
+      if (!std::isfinite(m) || m <= 0) return 3;
+    }
+    const double tn = ht ? esnbt(t, y, mu) : 0;
+    cv = true;
+    for (int j = 0; j < p; ++j) cv = cv && std::fabs(sb[j] - b[j]) <= tol * (1 + std::fabs(b[j]));
+    cv = cv && (!ht || std::fabs(tn - t) <= tol);
+    b = sb;
+    t = tn;
+  }
+  f.b = b;
+  f.mu = mu;
+  f.t = t;
+  f.it = it;
+  f.cv = cv;
+  return 0;
+}
+
+// nbreg() (.esnbf()): y, x (a column of 1 first), off, tol, maxit,
+// checked in R; code (as esnbi()), b se alpha sealpha theta setheta ll llp
+// iter conv.
+bool k_esnbk(const Node &a, Node &out, std::string &err) {
+  Mat x;
+  std::vector<double> y, off;
+  double tol = 0, maxit = 0;
+  if (!getv(a, "y", y, err) || !getm(a, "x", x, err) || !getv(a, "off", off, err) ||
+      !getd(a, "tol", tol, err, 0, HUGE_VAL) || !getd(a, "maxit", maxit, err, 1, HUGE_VAL)) {
+    return false;
+  }
+  const std::size_t n = y.size();
+  std::vector<double> mu(n), v(n);
+  for (std::size_t i = 0; i < n; ++i) mu[i] = y[i] + 0.1;
+  Esnb f;
+  out = list();
+  int code = esnbi(x, y, off, mu, false, 0, tol, maxit, f);
+  if (code) {
+    out.add("code", num(code));
+    return true;
+  }
+  for (std::size_t i = 0; i < n; ++i) v[i] = y[i] * std::log(f.mu[i]) - f.mu[i] - std::lgamma(y[i] + 1);
+  const double llp = eslsum(v);
+  for (std::size_t i = 0; i < n; ++i) v[i] = (y[i] - f.mu[i]) * (y[i] - f.mu[i]) - y[i];
+  const double s0 = eslsum(v);
+  bool cv = f.cv;
+  int it = f.it;
+  if (s0 > 0) {
+    for (std::size_t i = 0; i < n; ++i) v[i] = f.mu[i] * f.mu[i];
+    Esnb g;
+    code = esnbi(x, y, off, f.mu, true, std::log(s0 / eslsum(v)), tol, maxit, g);
+    if (code) {
+      out.add("code", num(code));
+      return true;
+    }
+    f = g;
+    cv = cv && g.cv;
+    it += g.it;
+  }
+  const double al = s0 > 0 ? std::exp(f.t) : 0;
+  for (std::size_t i = 0; i < n; ++i) v[i] = f.mu[i] / (1 + al * f.mu[i]);
+  Mat l;
+  if (!eschol(escp(x, v.data()), l)) {
+    out.add("code", num(2));
+    return true;
+  }
+  std::vector<double> se = esdinv(l);
+  for (double &s : se) s = std::sqrt(s);
+  double h = NAN;
+  if (s0 > 0) {
+    double gh[2];
+    esnbg(f.t, y, f.mu, gh);
+    h = gh[1];
+  }
+  const double st = !std::isnan(h) && h < 0 ? 1 / std::sqrt(-h) : NAN;
+  out.add("code", num(0));
+  out.add("b", vec(f.b));
+  out.add("se", vec(se));
+  out.add("alpha", num(al));
+  out.add("sealpha", num(al * st));
+  out.add("theta", num(1 / al));
+  out.add("setheta", num(st / al));
+  out.add("ll", num(s0 > 0 ? esnbll(f.t, y, f.mu) : llp));
+  out.add("llp", num(llp));
+  out.add("iter", ival(it));
+  out.add("conv", lgl(cv));
+  return true;
+}
+
+}  // namespace svk
+
+#endif

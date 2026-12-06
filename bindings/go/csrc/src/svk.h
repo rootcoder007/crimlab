@@ -191,7 +191,8 @@ bool emfit(const Mat &Y, int D, int mi, double tol, const double *xp, const doub
   X(rszi) X(rscm) X(rsnm) X(rsnl) X(rsmx) X(rsgp) X(rstf)                                                \
   X(rsgf) X(rseb) X(curepl)                                                                                      \
   X(qdes) X(qdesv)                                                                                    \
-  X(enfal) X(erlcost) X(erlmap) X(erlpri) X(erl1) X(erlq) X(erlsrch) X(erllag) X(erltv) X(erltr)
+  X(enfal) X(erlcost) X(erlmap) X(erlpri) X(erl1) X(erlq) X(erlsrch) X(erllag) X(erltv) X(erltr) \
+  X(esmlk) X(esmnk) X(estpk) X(eshjk) X(eslnk) X(esolk) X(esaik) X(espmk) X(esnbl) X(esnbd) X(esnbn) X(esnbk)
 SVK_ALL(SVK_DECL)
 #undef SVK_DECL
 

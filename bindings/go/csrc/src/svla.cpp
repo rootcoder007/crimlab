@@ -1008,6 +1008,19 @@ const Fn table[] = {
     {"erllag", "lam mu plen lag", k_erllag},
     {"erltv", "lam mu cs plen nstep", k_erltv},
     {"erltr", "lam mu c plen tgt days nmax", k_erltr},
+    // the kernels of eszk.h
+    {"esmlk", "m x n e a per", k_esmlk},
+    {"esmnk", "y1 y0 two arm delta lim z null", k_esmnk},
+    {"estpk", "e c q v z null", k_estpk},
+    {"eshjk", "y d w att z", k_eshjk},
+    {"eslnk", "x b off", k_eslnk},
+    {"esolk", "x y a", k_esolk},
+    {"esaik", "y d w m1 m0 z", k_esaik},
+    {"espmk", "d ps y hy k calip", k_espmk},
+    {"esnbl", "t y mu", k_esnbl},
+    {"esnbd", "t y mu", k_esnbd},
+    {"esnbn", "t y mu", k_esnbn},
+    {"esnbk", "y x off tol maxit", k_esnbk},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 

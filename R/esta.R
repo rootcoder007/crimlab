@@ -209,13 +209,11 @@ smlci <- function(
   a <- 1 - .eblev(level, fn)
   .esper(per, fn)
   v <- .essml(x, n, expo, fn)
-  ci <- if (bin) .esbin(method, v[["x"]], v[["n"]], a) else
-    .espoi(method, v[["x"]], a)
-  sc <- if (bin) per else if (is.null(expo)) 1 else per / v[["e"]]
-  est <- if (bin) v[["x"]] / v[["n"]] else v[["x"]]
-  data.frame(
-    x = v[["x"]], est = est * sc, lo = ci[[1L]] * sc, hi = ci[[2L]] * sc
-  )
+  r <- .Call(C_clab_r_svk, "esmlk",
+             list(m = match(method, ms) - 1, x = v[["x"]],
+                  n = if (bin) v[["n"]] else 0,
+                  e = if (is.null(expo)) 0 else v[["e"]], a = a, per = per))
+  data.frame(x = v[["x"]], est = r$est, lo = r$lo, hi = r$hi)
 }
 
 #' Sensitivity of a mean to outcomes missing not at random
@@ -406,17 +404,19 @@ mnarsn <- function(
   }
   delta <- as.numeric(delta)
   .eslim(lim, y, fn)
-  k <- .esco(g, arm)
-  se <- sqrt(k[["v"]] + k[["q"]] * delta^2)
-  est <- k[["e"]] + k[["c"]] * delta
-  b <- if (is.null(lim)) c(NA_real_, NA_real_) else .esbnd(g, lim)
+  two <- length(g) == 2L
+  r <- .Call(C_clab_r_svk, "esmnk",
+             list(y1 = g[[1L]], y0 = if (two) g[[2L]] else 0, two = two,
+                  arm = match(arm, c("treated", "control", "both")) - 1,
+                  delta = delta, lim = if (is.null(lim)) 0 else as.numeric(lim),
+                  z = z, null = null))
   list(
     tab = data.frame(
-      delta = delta, est = est, se = se, lo = est - z * se, hi = est + z * se
+      delta = delta, est = r$est, se = r$se, lo = r$lo, hi = r$hi
     ),
-    tip = .estip(k, z, null),
-    bounds = c(lower = b[[1L]], upper = b[[2L]]),
-    pobs = vapply(g, function(v) mean(!is.na(v)), 0)
+    tip = c(down = r$tip[[1L]], up = r$tip[[2L]]),
+    bounds = c(lower = r$bnd[[1L]], upper = r$bnd[[2L]]),
+    pobs = stats::setNames(r$pobs, names(g))
   )
 }
 
@@ -572,26 +572,12 @@ hjkipw <- function(
   d <- v[["d"]]
   w <- .esw(ps, w, d, trim, fn)
   z <- stats::qnorm(1 - (1 - .eblev(level, fn)) / 2)
-  n <- length(y)
-  att <- tgt == "att"
-  a1 <- if (att) d else d * w
-  a0 <- if (att) (1 - d) * (w - 1) else (1 - d) * w
-  b <- if (att) d else rep(1, n)
-  pd <- if (att) sum(d) / n else 1
-  den <- if (att) sum(d) else n
-  r <- lapply(c(FALSE, TRUE), function(hj) {
-    m1 <- .eshj(a1, b, y, pd, den, hj)
-    m0 <- .eshj(a0, b, y, pd, den, hj)
-    list(m1, m0, list(est = m1[["est"]] - m0[["est"]],
-                      phi = m1[["phi"]] - m0[["phi"]]))
-  })
-  r <- c(r[[1L]], r[[2L]])
-  est <- vapply(r, function(u) u[["est"]], 0)
-  se <- vapply(r, function(u) sqrt(sum(u[["phi"]]^2)) / n, 0)
+  r <- .Call(C_clab_r_svk, "eshjk",
+             list(y = y, d = d, w = w, att = tgt == "att", z = z))
   data.frame(
     method = rep(c("ht", "hajek"), each = 3L),
     term = rep(c("mu1", "mu0", tgt), 2L),
-    est = est, se = se, lo = est - z * se, hi = est + z * se
+    est = r$est, se = r$se, lo = r$lo, hi = r$hi
   )
 }
 
@@ -755,15 +741,12 @@ aipwx <- function(
   # the score of dmlx(model = "aipw") (src/dml.cpp, score()), which gives
   # the same numbers with `pred`, `fold = NULL` and `arm = TRUE`
   w <- cipw(d, ps, trim, 1 - trim)
-  p1 <- m1 + d * w * (y - m1)
-  p0 <- m0 + (1 - d) * w * (y - m0)
-  s <- list(p1, p0, p1 - p0)
-  est <- vapply(s, mean, 0)
-  se <- vapply(s, stats::sd, 0) / sqrt(length(y))
+  r <- .Call(C_clab_r_svk, "esaik",
+             list(y = y, d = d, w = w, m1 = m1, m0 = m0, z = z))
   list(
     tab = data.frame(
       term = c("mu1", "mu0", "ate"),
-      est = est, se = se, lo = est - z * se, hi = est + z * se
+      est = r$est, se = r$se, lo = r$lo, hi = r$hi
     ),
     ps = ps, m1 = m1, m0 = m0
   )
@@ -916,24 +899,21 @@ psmtch <- function(d, ps, y = NULL, k = 1, calip = NULL, level = 0.95) {
     .ckstop(fn, "`calip` must be one positive number")
   }
   z <- stats::qnorm(1 - (1 - .eblev(level, fn)) / 2)
-  l <- log(ps / (1 - ps))
-  wd <- if (is.null(calip)) NA_real_ else calip * stats::sd(l)
-  p <- .espair(l, d, k, wd)
-  if (!nrow(p)) {
+  r <- .Call(C_clab_r_svk, "espmk",
+             list(d = d, ps = ps, y = if (is.null(y)) 0 else y,
+                  hy = !is.null(y), k = k,
+                  calip = if (is.null(calip)) 0 else calip))
+  if (r$code > 0) {
     .ckstop(fn, "no treated unit has a control within the caliper")
   }
-  k <- .esmw(p, length(d))
-  w <- k[["w"]]
-  r <- if (is.null(y)) c(NA_real_, NA_real_) else
-    .esai(p, k[["kk"]], l, y, d, k[["kq"]])
-  n1 <- sum(w[d == 1] > 0)
   list(
     res = data.frame(
-      est = r[[1L]], se = r[[2L]], lo = r[[1L]] - z * r[[2L]],
-      hi = r[[1L]] + z * r[[2L]], n1 = n1, n0 = sum(w[d == 0] > 0),
-      nun = sum(d) - n1
+      est = r$est, se = r$se, lo = r$est - z * r$se, hi = r$est + z * r$se,
+      n1 = r$n1, n0 = r$n0, nun = r$nun
     ),
-    pairs = p, w = w, keep = w > 0, width = wd
+    pairs = data.frame(treated = r$treated, control = r$control,
+                       dist = r$dist),
+    w = r$w, keep = r$w > 0, width = r$width
   )
 }
 
@@ -1101,7 +1081,14 @@ nbreg <- function(
     .ckstop(fn, "`maxit` must be one whole number from 1")
   }
   z <- stats::qnorm(1 - (1 - .eblev(level, fn)) / 2)
-  f <- .esnbf(y, cbind(1, xm), off, tol, maxit, fn)
+  f <- .Call(C_clab_r_svk, "esnbk",
+             list(y = y, x = cbind(1, xm), off = off, tol = tol,
+                  maxit = maxit))
+  if (f$code > 0) {
+    .ckstop(fn, c("`x` has columns that the others explain (collinear)",
+                  "no finite fit (a covariate separates the zero counts)",
+                  "no fit: the estimates leave the finite range")[[f$code]])
+  }
   cn <- colnames(xm)
   if (is.null(cn)) cn <- if (ncol(xm)) paste0("x", seq_len(ncol(xm)))
   .esnbo(f, c("(Intercept)", cn), z, n)
@@ -1183,95 +1170,6 @@ nbreg <- function(
   a
 }
 
-#' The limits of a proportion by method: the lower, the upper.
-#' @noRd
-.esbin <- function(method, x, n, a) {
-  z <- stats::qnorm(1 - a / 2)
-  switch(
-    method,
-    wilson = {
-      # the limits the formula gives at 0 and n, up to rounding
-      r <- .svyint("wilson", x / n, NA_real_, n, NA_real_, a)
-      r[[1L]][which(x == 0)] <- 0
-      r[[2L]][which(x == n)] <- 1
-      r
-    },
-    cp = .svyint("beta", x / n, NA_real_, n, NA_real_, a),
-    ac = {
-      nt <- n + z^2
-      pt <- (x + z^2 / 2) / nt
-      h <- z * sqrt(pt * (1 - pt) / nt)
-      list(pmax(0, pt - h), pmin(1, pt + h))
-    },
-    jeffreys = list(
-      ifelse(x > 0, suppressWarnings(stats::qbeta(a / 2, x + 0.5,
-                                                  n - x + 0.5)), 0),
-      ifelse(x < n, suppressWarnings(stats::qbeta(1 - a / 2, x + 0.5,
-                                                  n - x + 0.5)), 1)
-    ),
-    list(
-      vapply(seq_along(x), function(i) .esend(x[[i]], n[[i]], a, TRUE), 0),
-      vapply(seq_along(x), function(i) .esend(x[[i]], n[[i]], a, FALSE), 0)
-    )
-  )
-}
-
-#' One end of the mid-p interval of x of n (low: the lower).
-#' @noRd
-.esend <- function(x, n, a, low) {
-  if (is.na(x) || is.na(n)) {
-    return(NA_real_)
-  }
-  if (x == (if (low) 0 else n)) {
-    return(if (low) 0 else 1)
-  }
-  .esbis(x, n, a, low)
-}
-
-#' The bisection of .esend() on \[0, 1\], until the halves meet.
-#' @noRd
-.esbis <- function(x, n, a, low) {
-  l <- 0
-  h <- 1
-  for (k in seq_len(200L)) {
-    m <- (l + h) / 2
-    if (m <= l || m >= h) {
-      break
-    }
-    if (low == (.esmf(x, n, m, low) < a / 2)) l <- m else h <- m
-  }
-  (l + h) / 2
-}
-
-#' The mid-p tail at p: above x (low) or below it, with half the chance
-#' of x.
-#' @noRd
-.esmf <- function(x, n, p, low) {
-  if (low) {
-    return(0.5 * stats::dbinom(x, n, p) +
-             stats::pbinom(x, n, p, lower.tail = FALSE))
-  }
-  stats::pbinom(x - 1, n, p) + 0.5 * stats::dbinom(x, n, p)
-}
-
-#' The limits of a count by method: the lower, the upper.
-#' @noRd
-.espoi <- function(method, x, a) {
-  if (method == "garwood") {
-    return(list(
-      ifelse(x > 0, stats::qgamma(a / 2, x), 0),
-      stats::qgamma(1 - a / 2, x + 1)
-    ))
-  }
-  z <- stats::qnorm(1 - a / 2)
-  x1 <- x + 1
-  lo <- x * (1 - 1 / (9 * x) - z / (3 * sqrt(x)))^3
-  list(
-    ifelse(x > 0, pmax(0, lo), 0),
-    x1 * (1 - 1 / (9 * x1) + z / (3 * sqrt(x1)))^3
-  )
-}
-
 #' The outcomes of mnarsn() checked, as a list of arms: all, or treated
 #' and control.
 #' @noRd
@@ -1315,70 +1213,14 @@ nbreg <- function(
   invisible(NULL)
 }
 
-#' The estimate e + c delta and the variance v + q delta^2 of mnarsn(),
-#' from the arms g.
-#' @noRd
-.esco <- function(g, arm) {
-  s <- lapply(g, function(v) {
-    o <- v[!is.na(v)]
-    p <- length(o) / length(v)
-    c(m = mean(o), v = stats::var(o) / length(o),
-      q = p * (1 - p) / length(v), c = 1 - p)
-  })
-  if (length(s) == 1L) {
-    return(as.list(c(e = s[[1L]][["m"]], s[[1L]][c("v", "q", "c")])))
-  }
-  t1 <- s[["treated"]]
-  t0 <- s[["control"]]
-  w <- switch(arm, treated = c(1, 0), control = c(0, 1), c(1, 1))
-  list(
-    e = t1[["m"]] - t0[["m"]],
-    v = t1[["v"]] + t0[["v"]],
-    q = w[[1L]] * t1[["q"]] + w[[2L]] * t0[["q"]],
-    c = w[[1L]] * t1[["c"]] - w[[2L]] * t0[["c"]]
-  )
-}
-
 #' The tipping points: the roots nearest 0 of (e - m + c delta)^2 =
 #' z^2 (v + q delta^2), below and above.
 #' @noRd
 .estip <- function(k, z, null) {
-  u <- k[["e"]] - null
-  a <- k[["c"]]^2 - z^2 * k[["q"]]
-  b <- 2 * k[["c"]] * u
-  cc <- u^2 - z^2 * k[["v"]]
-  r <- numeric(0)
-  if (a == 0) {
-    if (b != 0) r <- -cc / b
-  } else {
-    dis <- b^2 - 4 * a * cc
-    if (dis >= 0) r <- c(-b - sqrt(dis), -b + sqrt(dis)) / (2 * a)
-  }
-  dn <- r[r < 0]
-  up <- r[r > 0]
-  c(
-    down = if (length(dn)) max(dn) else NA_real_,
-    up = if (length(up)) min(up) else NA_real_
-  )
-}
-
-#' The worst-case bounds of the mean (or the difference) by mtrbnd():
-#' the observed and the missing as two groups, no assumption.
-#' @noRd
-.esbnd <- function(g, lim) {
-  b <- lapply(g, function(v) {
-    if (!anyNA(v)) {
-      return(c(mean(v), mean(v)))
-    }
-    z <- factor(ifelse(is.na(v), "mis", "obs"), c("mis", "obs"))
-    yv <- ifelse(is.na(v), lim[[1L]], v)
-    r <- mtrbnd(yv, z, lim[[1L]], lim[[2L]], "none")[["bnd"]]
-    c(r[["lower"]][[2L]], r[["upper"]][[2L]])
-  })
-  if (length(b) == 1L) {
-    return(b[[1L]])
-  }
-  c(b[[1L]][[1L]] - b[[2L]][[2L]], b[[1L]][[2L]] - b[[2L]][[1L]])
+  r <- .Call(C_clab_r_svk, "estpk",
+             list(e = k[["e"]], c = k[["c"]], q = k[["q"]], v = k[["v"]],
+                  z = z, null = null))$tip
+  c(down = r[[1L]], up = r[[2L]])
 }
 
 #' Finite numbers, one per value of ref (any length from 1 when ref is
@@ -1462,20 +1304,6 @@ nbreg <- function(
   cipw(d, ps, trim, 1 - trim)
 }
 
-#' One weighted mean of hjkipw() and its influence function: a the
-#' weights of the arm, b the units its normaliser counts, pd the share
-#' they are, den their number; hj: Hajek, else Horvitz-Thompson.
-#' @noRd
-.eshj <- function(a, b, y, pd, den, hj) {
-  s <- sum(a * y)
-  if (hj) {
-    mu <- s / sum(a)
-    return(list(est = mu, phi = a * (y - mu) / pd))
-  }
-  mu <- s / den
-  list(est = mu, phi = (a * y - b * mu) / pd)
-}
-
 #' Covariates as a numeric matrix, n rows; NULL is refused, naming the
 #' nuisance that needs them.
 #' @noRd
@@ -1506,11 +1334,8 @@ nbreg <- function(
 #' `b[1] + x b[-1]`, column by column.
 #' @noRd
 .eslin <- function(x, b, off = 0) {
-  eta <- off + b[[1L]]
-  for (j in seq_len(ncol(x))) {
-    eta <- eta + x[, j] * b[[j + 1L]]
-  }
-  eta
+  .Call(C_clab_r_svk, "eslnk",
+        list(x = cbind(1, x), b = as.numeric(b), off = as.numeric(off)))$eta
 }
 
 #' The propensity of aipwx(): lgtreg() of d on x, predicted.
@@ -1524,99 +1349,15 @@ nbreg <- function(
 #' least squares or lgtreg().
 #' @noRd
 .esfit <- function(x, y, a, fam, fn) {
-  xa <- x[a, , drop = FALSE]
   if (fam == "binomial") {
-    b <- .clas(fn, lgtreg(xa, y[a]))[["coef"]]
+    b <- .clas(fn, lgtreg(x[a, , drop = FALSE], y[a]))[["coef"]]
     return(1 / (1 + exp(-.eslin(x, b))))
   }
-  xx <- cbind(1, xa)
-  l <- .eschol(crossprod(xx))
-  if (is.null(l)) {
+  r <- .Call(C_clab_r_svk, "esolk", list(x = x, y = y, a = as.numeric(a)))
+  if (r$code > 0) {
     .ckstop(fn, "`x` has columns that the others explain (collinear)")
   }
-  .eslin(x, .essol(l, crossprod(xx, y[a])))
-}
-
-#' The lower Cholesky factor of a, or NULL when a pivot is not above
-#' 1e-10 of its diagonal element (columns the others explain).
-#' @noRd
-.eschol <- function(a) {
-  p <- nrow(a)
-  l <- matrix(0, p, p)
-  for (j in seq_len(p)) {
-    h <- seq_len(j - 1L)
-    s <- a[j, j] - sum(l[j, h]^2)
-    if (is.na(s) || s <= 1e-10 * a[j, j]) {
-      return(NULL)
-    }
-    l[j, j] <- sqrt(s)
-    for (i in seq_len(p - j) + j) {
-      l[i, j] <- (a[i, j] - sum(l[i, h] * l[j, h])) / l[j, j]
-    }
-  }
-  l
-}
-
-#' The solution of (l l') x = b.
-#' @noRd
-.essol <- function(l, b) {
-  as.vector(backsolve(t(l), forwardsolve(l, b)))
-}
-
-#' The matches of psmtch(): each treated unit (in row order) and its k
-#' nearest controls on l within wd (NA: none), ties by the lower row.
-#' @noRd
-.espair <- function(l, d, k, wd) {
-  co <- which(d == 0)
-  r <- lapply(which(d == 1), function(i) {
-    dd <- abs(l[co] - l[[i]])
-    o <- order(dd)
-    if (!is.na(wd)) o <- o[dd[o] <= wd]
-    o <- o[seq_len(min(k, length(o)))]
-    list(rep(i, length(o)), co[o], dd[o])
-  })
-  data.frame(
-    treated = unlist(lapply(r, `[[`, 1L)),
-    control = unlist(lapply(r, `[[`, 2L)),
-    dist = as.numeric(unlist(lapply(r, `[[`, 3L)))
-  )
-}
-
-#' The weights of the matches p over n units: 1 for a treated unit
-#' matched, K = sum 1 / k_i for a control; kk the k_i of each pair; kq
-#' K^2 - K' of each unit.
-#' @noRd
-.esmw <- function(p, n) {
-  kk <- tabulate(p[["treated"]], n)[p[["treated"]]]
-  kw <- k2 <- numeric(n)
-  for (q in seq_along(kk)) {
-    j <- p[["control"]][[q]]
-    kw[[j]] <- kw[[j]] + 1 / kk[[q]]
-    k2[[j]] <- k2[[j]] + 1 / kk[[q]]^2
-  }
-  list(w = as.numeric(tabulate(p[["treated"]], n) > 0) + kw, kk = kk,
-       kq = kw^2 - k2)
-}
-
-#' The effect on the treated of the matches p and its Abadie-Imbens
-#' standard error; kk the matches of each pair's treated unit, kq the
-#' K^2 - K' of each unit.
-#' @noRd
-.esai <- function(p, kk, l, y, d, kq) {
-  tr <- unique(p[["treated"]])
-  yh <- vapply(tr, function(i) {
-    mean(y[p[["control"]][p[["treated"]] == i]])
-  }, 0)
-  dif <- y[tr] - yh
-  tau <- mean(dif)
-  co <- which(d == 0)
-  v <- sum((dif - tau)^2)
-  for (j in co[kq[co] > 0]) {
-    dd <- abs(l[co] - l[[j]])
-    dd[co == j] <- Inf
-    v <- v + kq[[j]] * (y[[j]] - y[[co[which.min(dd)]]])^2 / 2
-  }
-  c(tau, sqrt(v) / length(tr))
+  r$eta
 }
 
 #' The exposures of nbreg(): positive, one per count.
@@ -1630,20 +1371,13 @@ nbreg <- function(
 #' The NB2 log-likelihood at t = log(alpha).
 #' @noRd
 .esnbll <- function(t, y, mu) {
-  th <- exp(-t)
-  sum(lgamma(y + th) - lgamma(th) - lgamma(y + 1) +
-        th * log(th / (th + mu)) + y * log(mu / (th + mu)))
+  .Call(C_clab_r_svk, "esnbl", list(t = t, y = y, mu = mu))$ll
 }
 
 #' The first and second derivatives of the NB2 log-likelihood in t.
 #' @noRd
 .esnbg <- function(t, y, mu) {
-  th <- exp(-t)
-  g <- sum(digamma(y + th) - digamma(th) + log(th) + 1 - log(th + mu) -
-             (y + th) / (th + mu))
-  h <- sum(trigamma(y + th) - trigamma(th) + 1 / th - 2 / (th + mu) +
-             (y + th) / (th + mu)^2)
-  c(-th * g, th^2 * h + th * g)
+  .Call(C_clab_r_svk, "esnbd", list(t = t, y = y, mu = mu))$gh
 }
 
 #' One Newton step on t, halved until the likelihood does not fall. A
@@ -1652,33 +1386,7 @@ nbreg <- function(
 #' and halving there would stop the search short of the maximum.
 #' @noRd
 .esnbt <- function(t, y, mu) {
-  gh <- .esnbg(t, y, mu)
-  st <- if (gh[[2L]] < 0) -gh[[1L]] / gh[[2L]] else sign(gh[[1L]])
-  l0 <- .esnbll(t, y, mu)
-  l0 <- l0 - 1e-10 * (1 + abs(l0))
-  for (j in seq_len(31L)) {
-    if (isTRUE(.esnbll(t + st, y, mu) >= l0)) break
-    st <- st / 2
-  }
-  t + st
-}
-
-#' One reweighted least-squares step of the log-linear model at mu, with
-#' the weights mu / (1 + a mu): the coefficients and the factor of X'WX.
-#' @noRd
-.esnbs <- function(x, y, off, mu, a, fn, first = TRUE) {
-  wt <- mu / (1 + a * mu)
-  l <- .eschol(crossprod(x * wt, x))
-  if (is.null(l) && first) {
-    .ckstop(fn, "`x` has columns that the others explain (collinear)")
-  }
-  # after the first step: weights gone to 0 where the means diverge
-  if (is.null(l)) {
-    .ckstop(fn, "no finite fit (a covariate separates the zero counts)")
-  }
-  eta <- log(mu)
-  list(b = .essol(l, crossprod(x, wt * (eta - off + (y - mu) / mu))),
-       l = l)
+  .Call(C_clab_r_svk, "esnbn", list(t = t, y = y, mu = mu))$t
 }
 
 #' The means of the coefficients b, or the refusal when not finite.
@@ -1689,28 +1397,6 @@ nbreg <- function(
     .ckstop(fn, "no fit: the estimates leave the finite range")
   }
   mu
-}
-
-#' Steps of .esnbs() at alpha a (a NULL: alpha by .esnbt() between them,
-#' from t) from mu, until they settle or maxit.
-#' @noRd
-.esnbi <- function(x, y, off, mu, t, tol, maxit, fn) {
-  b <- rep(NA_real_, ncol(x))
-  cv <- FALSE
-  it <- 0L
-  while (!cv && it < maxit) {
-    it <- it + 1L
-    s <- .esnbs(x, y, off, mu, if (is.null(t)) 0 else exp(t), fn,
-                it == 1L && is.null(t))
-    mu <- .esnbm(x, s[["b"]], off, fn)
-    tn <- if (is.null(t)) NULL else .esnbt(t, y, mu)
-    cv <- all(abs(s[["b"]] - b) <= tol * (1 + abs(b))) &&
-      (is.null(t) || abs(tn - t) <= tol)
-    cv <- isTRUE(cv)
-    b <- s[["b"]]
-    t <- tn
-  }
-  list(b = b, mu = mu, t = t, it = it, cv = cv)
 }
 
 #' The result of nbreg() from the fit f, the term names and the quantile.
@@ -1730,35 +1416,5 @@ nbreg <- function(
          plr = if (lr > 0) 0.5 * stats::pchisq(lr, 1, lower.tail = FALSE)
          else 1,
          iter = f[["iter"]], conv = f[["conv"]], n = n)
-  )
-}
-
-#' The NB2 fit of nbreg(): Poisson, then the NB stage from the moment
-#' estimate of alpha (none when the data show no overdispersion).
-#' @noRd
-.esnbf <- function(y, x, off, tol, maxit, fn) {
-  f <- .esnbi(x, y, off, y + 0.1, NULL, tol, maxit, fn)
-  llp <- sum(y * log(f[["mu"]]) - f[["mu"]] - lgamma(y + 1))
-  s0 <- sum((y - f[["mu"]])^2 - y)
-  cv <- f[["cv"]]
-  it <- f[["it"]]
-  if (s0 > 0) {
-    g <- .esnbi(x, y, off, f[["mu"]], log(s0 / sum(f[["mu"]]^2)), tol,
-                maxit, fn)
-    f <- g
-    cv <- cv && g[["cv"]]
-    it <- it + g[["it"]]
-  }
-  a <- if (s0 > 0) exp(f[["t"]]) else 0
-  mu <- f[["mu"]]
-  l <- .eschol(crossprod(x * (mu / (1 + a * mu)), x))
-  se <- sqrt(diag(chol2inv(t(l))))
-  h <- if (s0 > 0) .esnbg(f[["t"]], y, mu)[[2L]] else NA_real_
-  st <- if (!is.na(h) && h < 0) 1 / sqrt(-h) else NA_real_
-  list(
-    b = f[["b"]], se = se, alpha = a, sealpha = a * st,
-    theta = 1 / a, setheta = st / a,
-    ll = if (s0 > 0) .esnbll(f[["t"]], y, mu) else llp, llp = llp,
-    iter = it, conv = cv
   )
 }

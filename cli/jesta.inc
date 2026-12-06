@@ -24,21 +24,6 @@ inline bool esd(Ctx &c, std::size_t n, std::vector<double> &d) {
   return true;
 }
 
-// One end of the mid-p interval of x of n by bisection (low: the lower).
-inline double esbis(double x, double n, double a, bool low) {
-  if ((low && x == 0) || (!low && x == n)) return low ? 0 : 1;
-  double l = 0, h = 1;
-  for (int k = 0; k < 200; ++k) {
-    const double m = (l + h) / 2;
-    if (m <= l || m >= h) break;
-    const double f = low ? 0.5 * clab_dbinom(x, n, m) + clab_pbinom(x, n, m, 0)
-                         : clab_pbinom(x - 1, n, m, 1) + 0.5 * clab_dbinom(x, n, m);
-    if (low == (f < a / 2)) l = m;
-    else h = m;
-  }
-  return (l + h) / 2;
-}
-
 // The level, checked (.eslev()); false with the refusal.
 inline bool eslev(Ctx &c, double &level) {
   level = c.has("level") ? adone(c["level"]) : 0.95;
@@ -58,41 +43,6 @@ inline bool esnv(Ctx &c, const char *nm, std::vector<double> &v) {
     if (std::isinf(x)) return ckstop(c, "`%s` must be finite numbers or NA", nm);
   }
   return true;
-}
-
-// The limits of x of n by method m (0 wilson, 1 cp, 2 ac, 3 jeffreys,
-// 4 midp, 5 garwood, 6 byar; n unused for a count).
-inline void esci(int m, double x, double n, double a, double z, double &lo, double &hi) {
-  if (m == 0 || m == 1) {
-    const double p = x / n, e = n, xx = p * e;
-    if (m == 1) {
-      lo = xx > 0 ? clab_qbeta(a / 2, xx, e - xx + 1, 1) : 0;
-      hi = xx < e ? clab_qbeta(1 - a / 2, xx + 1, e - xx, 1) : 1;
-      return;
-    }
-    const double zz = clab_qnorm(1 - a / 2);
-    const double mid = p + zz * zz / (2 * e), half = zz * std::sqrt(p * (1 - p) / e + zz * zz / (4 * (e * e)));
-    // the limits the formula gives at 0 and n, up to rounding
-    lo = x == 0 ? 0 : (mid - half) / (1 + zz * zz / e);
-    hi = x == n ? 1 : (mid + half) / (1 + zz * zz / e);
-  } else if (m == 2) {
-    const double nt = n + z * z, pt = (x + z * z / 2) / nt, h = z * std::sqrt(pt * (1 - pt) / nt);
-    lo = std::fmax(0, pt - h);
-    hi = std::fmin(1, pt + h);
-  } else if (m == 3) {
-    lo = x > 0 ? clab_qbeta(a / 2, x + 0.5, n - x + 0.5, 1) : 0;
-    hi = x < n ? clab_qbeta(1 - a / 2, x + 0.5, n - x + 0.5, 1) : 1;
-  } else if (m == 4) {
-    lo = esbis(x, n, a, true);
-    hi = esbis(x, n, a, false);
-  } else if (m == 5) {
-    lo = x > 0 ? clab_qgamma(a / 2, x, 1) : 0;
-    hi = clab_qgamma(1 - a / 2, x + 1, 1);
-  } else {
-    const double x1 = x + 1, l = x * std::pow(1 - 1 / (9 * x) - z / (3 * std::sqrt(x)), 3);
-    lo = x > 0 ? std::fmax(0, l) : 0;
-    hi = x1 * std::pow(1 - 1 / (9 * x1) + z / (3 * std::sqrt(x1)), 3);
-  }
 }
 
 bool smlci(Ctx &c, Val &out) {
@@ -140,19 +90,9 @@ bool smlci(Ctx &c, Val &out) {
       if (adat(x, i) > adat(n, i)) return ckstop(c, "`x` must not be above `n`");
     }
   }
-  const double a = 1 - level, z = clab_qnorm(1 - a / 2);
-  std::vector<double> xs(k, NA), es(k, NA), lo(k, NA), hi(k, NA);
-  for (std::size_t i = 0; i < k; ++i) {
-    const double xi = adat(x, i), ni = hn ? adat(n, i) : 0, ei = he ? adat(e, i) : 1;
-    xs[i] = std::isnan(xi) ? NA : xi;
-    if (std::isnan(xi) || std::isnan(ni) || std::isnan(ei)) continue;
-    double l = 0, h = 0;
-    esci(m, xi, ni, a, z, l, h);
-    const double sc = bin ? per : (he ? per / ei : 1);
-    es[i] = (bin ? xi / ni : xi) * sc;
-    lo[i] = l * sc;
-    hi[i] = h * sc;
-  }
+  std::vector<double> xs(k), es, lo, hi;
+  for (std::size_t i = 0; i < k; ++i) xs[i] = std::isnan(adat(x, i)) ? NA : adat(x, i);
+  esak::smlci(m, xs, n, e, 1 - level, per, es, lo, hi);
   Frame f;
   f.num("x", xs);
   f.num("est", es);

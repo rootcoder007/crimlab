@@ -72,6 +72,7 @@
 #include "edk.h"
 #include "dpnd.h"
 #include "dscd.h"
+#include "esak.h"
 #include "estk.h"
 #include "frx.h"
 #include "igh.h"
