@@ -20,6 +20,7 @@
 #include "jd2.h"
 #include "lds.h"
 #include "lqt.h"
+#include "lrc.h"
 #include "svk.h"
 
 namespace svk {
@@ -1003,6 +1004,36 @@ bool k_lqtk(const Node &a, Node &out, std::string &) {
   out.add("s", m(L.s));
   out.add("lo", m(L.lo));
   out.add("hi", m(L.hi));
+  return true;
+}
+
+// lrcce() (src/lrc.h): b the units x terms estimates, xi the 0-based
+// columns of the terms one set after another, xg the set sizes, yl the
+// 0-based columns of the lags of y. code 1 when a unit value is not finite.
+bool k_lrcek(const Node &a, Node &out, std::string &) {
+  const Node *b = a.at("b");
+  const std::size_t n = static_cast<std::size_t>(b->dim[0]);
+  const V &xi = a.at("xi")->d, &xg = a.at("xg")->d, &yd = a.at("yl")->d;
+  std::vector<lrc::Ivec> xs;
+  std::size_t p = 0;
+  for (double g : xg) {
+    lrc::Ivec s;
+    for (std::size_t q = 0; q < static_cast<std::size_t>(g); ++q) s.push_back(static_cast<std::size_t>(xi[p++]));
+    xs.push_back(s);
+  }
+  lrc::Ivec yl;
+  for (double v : yd) yl.push_back(static_cast<std::size_t>(v));
+  V u, mu, se;
+  if (!lrc::lr(b->d.data(), n, xs, yl, u, mu, se)) {
+    out.add("code", num(1));
+    return true;
+  }
+  Node un = vec(u);
+  un.dim = {static_cast<int>(n), static_cast<int>(xs.size() + 1)};
+  out.add("code", num(0));
+  out.add("u", un);
+  out.add("est", vec(mu));
+  out.add("se", vec(se));
   return true;
 }
 
