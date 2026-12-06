@@ -690,6 +690,122 @@ bool k_pexcs(const Node &a, Node &out, std::string &) {
   return true;
 }
 
+namespace {
+
+// The dosing of pkconc() (the list p of R/pkc.R): dose times td, amounts
+// amt, bioavailability f, volume vol, rates ka and ke, iv and the half-life.
+struct Pk {
+  std::vector<double> td, amt;
+  double f = 0, vol = 0, ka = 0, ke = 0, th = 0;
+  bool iv = false;
+  explicit Pk(const Node &p) {
+    td = p.at("td")->d;
+    amt = p.at("amt")->d;
+    f = p.at("f")->d[0];
+    vol = p.at("vol")->d[0];
+    ke = p.at("ke")->d[0];
+    iv = p.at("iv")->d[0] != 0;
+    if (!iv) ka = p.at("ka")->d[0];
+    if (p.at("thalf")) th = p.at("thalf")->d[0];
+  }
+  // .pkc(): the concentration at t, or its derivative in t
+  double c(double t, bool der) const {
+    double o = 0;
+    for (std::size_t j = 0; j < td.size(); ++j) {
+      const double s = t - td[j];
+      if (!(s >= 0)) continue;
+      const double c0 = f * amt[j] / vol;
+      double v;
+      if (iv) {
+        v = c0 * std::exp(-ke * s) * (der ? -ke : 1);
+      } else {
+        // -exp(-ke s) h, h = expm1(-(ka - ke) s) / (ka - ke) and -s in the
+        // limit: no cancellation when the two rates are close
+        const double dk = ka - ke, h = dk == 0 ? -s : std::expm1(-dk * s) / dk;
+        v = c0 * ka * std::exp(-ke * s) * (der ? ka * h + 1 : -h);
+      }
+      o = o + v;
+    }
+    return o;
+  }
+  // .pktm1(): the time from a dose to its peak
+  double tm1() const {
+    if (iv) return 0;
+    if (ka == ke) return 1 / ke;
+    return std::log1p((ka - ke) / ke) / (ka - ke);
+  }
+};
+
+}  // namespace
+
+// pkconc(): the concentrations (or their derivatives) at tt (.pkc()).
+bool k_pkc(const Node &a, Node &out, std::string &) {
+  const Pk p(*a.at("p"));
+  const bool der = a.at("der")->d[0] != 0;
+  std::vector<double> o;
+  for (double t : a.at("tt")->d) o.push_back(p.c(t, der));
+  out = vec(o);
+  return true;
+}
+
+// pkconc(): the time and the concentration of the highest peak, each
+// dose's peak found by bisection of the derivative (.pkpeak()).
+bool k_pkpeak(const Node &a, Node &out, std::string &) {
+  const Pk p(*a.at("p"));
+  const double m1 = p.tm1();
+  const std::size_t nd = p.td.size();
+  std::vector<double> cand;
+  for (std::size_t j = 0; j < nd; ++j) {
+    double x = p.td[j], b = j + 1 < nd ? std::fmin(x + m1, p.td[j + 1]) : x + m1;
+    if (!(b > x && p.c(x, true) > 0 && p.c(b, true) < 0)) {
+      cand.push_back(x);
+      cand.push_back(b);
+      continue;
+    }
+    for (int i = 0; i < 100; ++i) {
+      const double m = (x + b) / 2;
+      if (p.c(m, true) > 0) x = m;
+      else b = m;
+    }
+    cand.push_back((x + b) / 2);
+  }
+  // which.max(): the first largest, NaN passed over
+  std::size_t k = cand.size();
+  double best = 0;
+  for (std::size_t i = 0; i < cand.size(); ++i) {
+    const double v = p.c(cand[i], false);
+    if (!std::isnan(v) && (k == cand.size() || v > best)) {
+      k = i;
+      best = v;
+    }
+  }
+  if (k == cand.size()) out = vec({NAN, NAN});
+  else out = vec({cand[k], best});
+  return true;
+}
+
+// pkconc(): the time the concentration falls below thr after the last
+// dose's peak, NA when it is below there already (.pkbelow()).
+bool k_pkbelow(const Node &a, Node &out, std::string &) {
+  const Pk p(*a.at("p"));
+  const double thr = a.at("thr")->d[0];
+  double x = p.td.back() + p.tm1();
+  if (p.c(x, false) < thr) {
+    out = num(NAN);
+    return true;
+  }
+  double h = p.th;
+  while (p.c(x + h, false) >= thr) h = 2 * h;
+  double b = x + h;
+  for (int i = 0; i < 100; ++i) {
+    const double m = (x + b) / 2;
+    if (p.c(m, false) >= thr) x = m;
+    else b = m;
+  }
+  out = num((x + b) / 2);
+  return true;
+}
+
 }  // namespace svk
 
 #endif

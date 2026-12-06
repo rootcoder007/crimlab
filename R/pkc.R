@@ -445,77 +445,24 @@ psydose <- function(weight = NULL, dose = NULL, mush = NULL,
 # The concentration at the times tt (der: its derivative), every dose
 # added.
 .pkc <- function(tt, p, der = FALSE) {
-  out <- numeric(length(tt))
-  for (j in seq_along(p$td)) {
-    s <- tt - p$td[[j]]
-    on <- s >= 0
-    s <- s[on]
-    c0 <- p$f * p$amt[[j]] / p$vol
-    v <- if (p$iv) {
-      c0 * exp(-p$ke * s) * (if (der) -p$ke else 1)
-    } else {
-      # (exp(-ke s) - exp(-ka s)) / (ka - ke) as -exp(-ke s) h, with h =
-      # expm1(-(ka - ke) s) / (ka - ke), -s in the limit: no cancellation
-      # when the two rates are close
-      dk <- p$ka - p$ke
-      h <- if (dk == 0) -s else expm1(-dk * s) / dk
-      c0 * p$ka * exp(-p$ke * s) * (if (der) p$ka * h + 1 else -h)
-    }
-    out[on] <- out[on] + v
-  }
-  out
+  .Call(C_clab_r_svk, "pkc", list(tt = tt, p = .pkk(p), der = der))
 }
 
-# The time from a dose to the single-dose peak.
-.pktm1 <- function(p) {
-  if (p$iv) {
-    0
-  } else if (p$ka == p$ke) {
-    1 / p$ke
-  } else {
-    log1p((p$ka - p$ke) / p$ke) / (p$ka - p$ke)
-  }
+# The fields of p the kernels read (src/rkb.h).
+.pkk <- function(p) {
+  p[c("td", "amt", "f", "vol", "ka", "ke", "iv", "thalf")]
 }
 
 # The peak c(tmax, cmax): in each window from a dose to its single-dose
 # peak time (or the next dose), the root of the derivative by 100
 # bisections when it changes sign there, else the window's ends.
 .pkpeak <- function(p) {
-  m1 <- .pktm1(p)
-  nd <- length(p$td)
-  cand <- unlist(lapply(seq_len(nd), function(j) {
-    a <- p$td[[j]]
-    b <- if (j < nd) min(a + m1, p$td[[j + 1L]]) else a + m1
-    if (!(b > a && .pkc(a, p, TRUE) > 0 && .pkc(b, p, TRUE) < 0)) {
-      return(c(a, b))
-    }
-    for (i in seq_len(100L)) {
-      m <- (a + b) / 2
-      if (.pkc(m, p, TRUE) > 0) a <- m else b <- m
-    }
-    (a + b) / 2
-  }))
-  cv <- .pkc(cand, p)
-  k <- which.max(cv)
-  c(cand[[k]], cv[[k]])
+  .Call(C_clab_r_svk, "pkpeak", list(p = .pkk(p)))
 }
 
 # The time the concentration, falling after the last dose's single-dose
 # peak time, reaches thr: the step doubles until below, then 100
 # bisections; NA when below thr there already.
 .pkbelow <- function(p, thr) {
-  a <- p$td[[length(p$td)]] + .pktm1(p)
-  if (.pkc(a, p) < thr) {
-    return(NA_real_)
-  }
-  h <- p$thalf
-  while (.pkc(a + h, p) >= thr) {
-    h <- 2 * h
-  }
-  b <- a + h
-  for (i in seq_len(100L)) {
-    m <- (a + b) / 2
-    if (.pkc(m, p) >= thr) a <- m else b <- m
-  }
-  (a + b) / 2
+  .Call(C_clab_r_svk, "pkbelow", list(p = .pkk(p), thr = thr))
 }

@@ -1027,6 +1027,10 @@ const Fn table[] = {
     // pexcs() (rkb.h)
     {"pxpop", "x n ps?", k_pxpop},
     {"pexcs", "x n a b pt lim", k_pexcs},
+    // pkconc() (rkb.h)
+    {"pkc", "tt p der", k_pkc},
+    {"pkpeak", "p", k_pkpeak},
+    {"pkbelow", "p thr", k_pkbelow},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 
