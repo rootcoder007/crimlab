@@ -115,22 +115,14 @@ print.fdrep <- function(x, ...) {
   invisible(x)
 }
 
-#' One feature repaired.
+#' One feature repaired (src/eszk.h).
 #' @noRd
 .fdone <- function(v, g, lambda) {
   ok <- !is.na(v) & !is.na(g)
   if (!any(ok)) return(v)
-  lv <- levels(droplevels(g[ok]))
-  u <- numeric(length(v))
-  for (l in lv) {
-    k <- ok & g == l
-    u[k] <- rank(v[k]) / sum(k)
-  }
-  qs <- vapply(lv, function(l) {
-    s <- sort(v[ok & g == l])
-    s[pmax(1L, ceiling(u[ok] * length(s) - 1e-9))]
-  }, numeric(sum(ok)))
-  tgt <- apply(matrix(qs, sum(ok)), 1L, stats::median)
-  v[ok] <- (1 - lambda) * v[ok] + lambda * tgt
+  g <- factor(g[ok])
+  v[ok] <- .Call(C_clab_r_svk, "fdrpk",
+                 list(v = as.double(v[ok]), g = as.integer(g),
+                      ng = nlevels(g), lambda = lambda))$v
   v
 }

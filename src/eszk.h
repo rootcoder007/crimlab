@@ -1655,6 +1655,57 @@ bool k_fcrlk(const Node &a, Node &out, std::string &err) {
   return true;
 }
 
+// .fdone() of fdrep(): v (the values with a group), g (their groups, 1 to
+// ng) and lambda; the values moved by lambda towards the median over the
+// groups of each group's quantile at the value's rank in its own group.
+bool k_fdrpk(const Node &a, Node &out, std::string &err) {
+  std::vector<double> g;
+  double ng = 0, lambda = 0;
+  const Node *vn = a.at("v");
+  if (!vn || vn->k != Node::NUM || !getv(a, "g", g, err) || !getd(a, "ng", ng, err, 1, 1e9) ||
+      !getd(a, "lambda", lambda, err, 0, 1)) {
+    if (err.empty()) err = "`v` must be numeric.";
+    return false;
+  }
+  const std::vector<double> &v = vn->d;
+  const std::size_t n = v.size(), G = static_cast<std::size_t>(ng);
+  std::vector<std::vector<std::size_t>> ix(G);
+  for (std::size_t i = 0; i < n; ++i) ix[static_cast<std::size_t>(g[i]) - 1].push_back(i);
+  // u: the rank (ties averaged) within the group over its size
+  std::vector<double> u(n);
+  std::vector<std::vector<double>> srt;
+  for (auto &k : ix) {
+    if (k.empty()) continue;
+    std::vector<std::size_t> o(k);
+    std::stable_sort(o.begin(), o.end(), [&](std::size_t x, std::size_t y) { return v[x] < v[y]; });
+    for (std::size_t i = 0; i < o.size();) {
+      std::size_t j = i;
+      while (j + 1 < o.size() && v[o[j + 1]] == v[o[i]]) ++j;
+      for (std::size_t l = i; l <= j; ++l) u[o[l]] = (static_cast<double>(i + j + 2) / 2.) / static_cast<double>(k.size());
+      i = j + 1;
+    }
+    std::vector<double> s;
+    for (std::size_t i : o) s.push_back(v[i]);
+    srt.push_back(std::move(s));
+  }
+  std::vector<double> r(n), q(srt.size());
+  const std::size_t L = srt.size(), half = (L + 1) / 2;
+  for (std::size_t i = 0; i < n; ++i) {
+    for (std::size_t l = 0; l < L; ++l) {
+      const double c = std::ceil(u[i] * static_cast<double>(srt[l].size()) - 1e-9);
+      q[l] = srt[l][static_cast<std::size_t>(std::max(1.0, c)) - 1];
+    }
+    // median()
+    std::vector<double> w(q);
+    std::sort(w.begin(), w.end());
+    const double md = L % 2 ? w[half - 1] : esrmean({w[half - 1], w[half]});
+    r[i] = (1 - lambda) * v[i] + lambda * md;
+  }
+  out = list();
+  out.add("v", vec(r));
+  return true;
+}
+
 }  // namespace svk
 
 #endif
