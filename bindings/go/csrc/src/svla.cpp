@@ -1070,6 +1070,9 @@ const Fn table[] = {
     {"mnlhalf", "x b s yc w ll", k_mnlhalf},
     {"mnlame", "x b wn fac asg v", k_mnlame},
     {"mnlprb", "xa b v", k_mnlprb},
+    // mlvlgt() (rkc.h)
+    {"mlvfit", "par x y w g ng z lw", k_mlvfit},
+    {"mlvstp", "a g", k_mlvstp},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 

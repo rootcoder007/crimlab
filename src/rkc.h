@@ -1295,6 +1295,48 @@ bool k_mnlprb(const Node &a, Node &out, std::string &) {
   return true;
 }
 
+// .mlvfit(): Newton's method on (beta, log sigma) from par, with the
+// Hessian (none when bnd) and the modes, scales, nodes and posterior
+// node weights of the groups (g 1-based, ng groups; z and lw the rule).
+bool k_mlvfit(const Node &a, Node &out, std::string &) {
+  mnv::Lvd d;
+  std::size_t n, p;
+  d.X = mnm(a, "x", n, p);
+  d.n = n;
+  d.p = p;
+  d.y = a.at("y")->d;
+  d.w = a.at("w")->d;
+  d.G = static_cast<std::size_t>(a.at("ng")->d[0]);
+  for (double v : a.at("g")->d) d.g.push_back(static_cast<std::size_t>(v) - 1);
+  mnv::Gh q;
+  q.z = a.at("z")->d;
+  q.lw = a.at("lw")->d;
+  const mnv::Lf k = mnv::lvfit(a.at("par")->d, d, q);
+  const std::size_t m = k.par.size();
+  out.add("par", vec(k.par));
+  out.add("ll", num(k.ll));
+  out.add("iter", ival(k.iter));
+  out.add("conv", num(k.conv));
+  out.add("bnd", lgl(k.bnd));
+  if (!k.bnd) out.add("H", mnmat(k.H, m, m));
+  out.add("v", vec(k.post.v));
+  out.add("sh", vec(k.post.sh));
+  out.add("vk", mnmat(k.post.vk, d.G, q.z.size()));
+  out.add("om", mnmat(k.post.om, d.G, q.z.size()));
+  return true;
+}
+
+// .mlvstp(): the Newton step for the negative Hessian a and gradient g.
+bool k_mlvstp(const Node &a, Node &out, std::string &err) {
+  std::vector<double> s;
+  if (!mnv::lvstp(a.at("a")->d, a.at("g")->d, s)) {
+    err = "the matrix is not positive definite for any inflation of its diagonal";
+    return false;
+  }
+  out.add("s", vec(s));
+  return true;
+}
+
 }  // namespace svk
 
 #endif
