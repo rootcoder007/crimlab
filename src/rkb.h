@@ -508,6 +508,63 @@ bool k_mgq(const Node &a, Node &out, std::string &) {
   return true;
 }
 
+// ncntst(): the exact tail P(LR >= lr) over the loci's genotype ratios v
+// and probabilities p, lists of one vector per locus (.ncex()).
+bool k_ncex(const Node &a, Node &out, std::string &) {
+  const Node *vl = a.at("v"), *pl = a.at("p");
+  const double lr = a.at("lr")->d[0];
+  std::vector<double> v = {1.0}, p = {1.0};
+  for (std::size_t j = 0; j < vl->l.size(); ++j) {
+    const std::vector<double> &zv = vl->l[j].d, &zp = pl->l[j].d;
+    std::vector<double> nv, np;
+    for (std::size_t c = 0; c < zv.size(); ++c) {
+      for (std::size_t r = 0; r < v.size(); ++r) {
+        nv.push_back(v[r] * zv[c]);
+        np.push_back(p[r] * zp[c]);
+      }
+    }
+    v.swap(nv);
+    p.swap(np);
+  }
+  const double t = lr * (1 - 1e-9);
+  long double s = 0;
+  for (std::size_t i = 0; i < v.size(); ++i) {
+    if (v[i] >= t) s += p[i];
+  }
+  out = num(static_cast<double>(s));
+  return true;
+}
+
+// ncntst(): the draws whose LR reaches lr, the genotype of each locus j
+// from the uniform u[j + nl * s] of draw s (.ncsim()).
+bool k_ncsim(const Node &a, Node &out, std::string &) {
+  const Node *vl = a.at("v"), *pl = a.at("p");
+  const std::vector<double> &u = a.at("u")->d;
+  const double lr = a.at("lr")->d[0];
+  const std::size_t nl = vl->l.size(), ns = nl ? u.size() / nl : 0;
+  std::vector<double> tot(ns, 1.0);
+  for (std::size_t j = 0; j < nl; ++j) {
+    const std::vector<double> &zv = vl->l[j].d, &zp = pl->l[j].d;
+    std::vector<double> cp(zp.size());
+    long double c = 0;
+    for (std::size_t i = 0; i < zp.size(); ++i) {
+      c += zp[i];
+      cp[i] = static_cast<double>(c);
+    }
+    for (std::size_t r = 0; r < ns; ++r) {
+      const double x = u[j + nl * r];
+      std::size_t k = 0;
+      while (k < cp.size() && cp[k] <= x) ++k;
+      tot[r] *= k < zv.size() ? zv[k] : 0.0;
+    }
+  }
+  const double t = lr * (1 - 1e-9);
+  double n = 0;
+  for (double e : tot) n += e >= t;
+  out = num(n);
+  return true;
+}
+
 }  // namespace svk
 
 #endif

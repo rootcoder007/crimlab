@@ -197,26 +197,15 @@ ncntst <- function(mix, freq, ref, poi, known = NULL, xp = 0, xd = 1,
 #' The exact tail probability by enumeration of the positive ratios.
 #' @noRd
 .ncex <- function(lv, lr) {
-  v <- 1
-  p <- 1
-  for (z in lv) {
-    v <- as.vector(outer(v, z[["v"]]))
-    p <- as.vector(outer(p, z[["p"]]))
-  }
-  sum(p[v >= lr * (1 - 1e-9)])
+  .Call(C_clab_r_svk, "ncex", list(v = lapply(lv, `[[`, "v"),
+                                   p = lapply(lv, `[[`, "p"), lr = lr))
 }
 
 #' The number of nsim simulated genotypes whose ratio reaches lr.
 #' @noRd
 .ncsim <- function(lv, lr, nsim, seed) {
-  nl <- length(lv)
-  u <- matrix(cunif(nsim * nl, seed), nl)
-  tot <- rep(1, nsim)
-  for (j in seq_len(nl)) {
-    cp <- cumsum(lv[[j]][["p"]])
-    k <- findInterval(u[j, ], cp) + 1L
-    vv <- c(lv[[j]][["v"]], 0)
-    tot <- tot * vv[k]
-  }
-  sum(tot >= lr * (1 - 1e-9))
+  .Call(C_clab_r_svk, "ncsim", list(
+    v = lapply(lv, `[[`, "v"), p = lapply(lv, `[[`, "p"),
+    u = cunif(nsim * length(lv), seed), lr = lr
+  ))
 }

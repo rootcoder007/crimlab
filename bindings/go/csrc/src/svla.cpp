@@ -1019,6 +1019,9 @@ const Fn table[] = {
     // mgq() (rkb.h)
     {"w6erc", "r c", k_w6erc},
     {"mgq", "lam mu cs2 c ca2 r rho", k_mgq},
+    // ncntst() (rkb.h)
+    {"ncex", "v p lr", k_ncex},
+    {"ncsim", "v p u lr", k_ncsim},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 
