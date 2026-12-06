@@ -2512,19 +2512,7 @@ summary.expjn <- function(object, ...) {
 #' p. 635).
 #' @noRd
 .axnwlag <- function(sco, u, tv) {
-  h <- rowSums(sco)
-  tt <- max(tabulate(u + 1L))
-  nn <- floor(4 * (tt / 100)^(2 / 9))
-  key <- paste(u, tv)
-  sg <- vapply(0:nn, function(j) {
-    i <- match(paste(u, tv - j), key)
-    sum(h * h[i], na.rm = TRUE)
-  }, 1)
-  j <- seq_len(nn)
-  s1 <- 2 * sum(j * sg[-1L])
-  s0 <- sg[1L] + 2 * sum(sg[-1L])
-  if (!is.finite(s1 / s0)) return(0)
-  floor(1.1447 * ((s1 / s0)^2)^(1 / 3) * tt^(1 / 3))
+  .Call(C_clab_r_axlag, as.double(sco), nrow(sco), as.integer(u), as.double(tv), FALSE)
 }
 
 #' The default lag of Driscoll and Kraay's variance: the bandwidth of
@@ -2532,9 +2520,7 @@ summary.expjn <- function(object, ...) {
 #' each time.
 #' @noRd
 .axdklag <- function(sco, tv) {
-  ut <- sort(unique(tv))
-  h <- rowsum(sco, match(tv, ut), reorder = TRUE)
-  .axnwlag(h, integer(length(ut)), ut)
+  .Call(C_clab_r_axlag, as.double(sco), nrow(sco), NULL, as.double(tv), TRUE)
 }
 
 #' The cluster bootstrap: nboot draws of the clusters of column cl from R's
@@ -2702,9 +2688,10 @@ summary.expjn <- function(object, ...) {
 #' b draws of the clusters from R's generator as it stands: g x b counts.
 #' @noRd
 .axdraw1 <- function(g, b) {
-  vapply(seq_len(b), function(i) {
-    tabulate(sample.int(g, g, replace = TRUE), g)
-  }, integer(g))
+  r <- .Call(C_clab_r_axdraw, as.integer(g), as.integer(b), .cbst())
+  if (!is.null(r$st)) .cbrs(r$st)
+  # vapply() of one cluster gives a vector
+  if (g == 1L) as.vector(r$m) else r$m
 }
 
 #' The bootstrap draws, how often each of g clusters is drawn in each of b
@@ -2740,13 +2727,7 @@ summary.expjn <- function(object, ...) {
 #' The sector (1..nb) of each direction, by the kernel's edges.
 #' @noRd
 .axsec <- function(dir, width, start, edges) {
-  a <- (dir - start) %% 360
-  b <- if (edges == "paper") {
-    ifelse(a == 0, 0, ceiling(a / width) - 1)
-  } else {
-    floor(a / width)
-  }
-  pmin(b, round(360 / width) - 1) + 1
+  .Call(C_clab_r_axsec, as.double(dir), as.double(width), as.double(start), edges == "paper")
 }
 
 #' The checks of ppmlfe()'s columns and numbers, in their order: the

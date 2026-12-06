@@ -13,8 +13,10 @@
 
 #include "axk.h"
 #include "bcol.h"
+#include "cbk.h"
 #include "kutil.h"
 #include "rchk.h"
+#include "svk.h"
 
 namespace {
 
@@ -44,6 +46,69 @@ SEXP named(SEXP v, const char *const *nm, int k) {
 }  // namespace
 
 extern "C" {
+
+// .axnwlag() (dk FALSE: the units u, codes from 0) and .axdklag() (dk
+// TRUE) of the n x p scores sco and the days tv: axk::nwlag(), dklag().
+SEXP C_clab_r_axlag(SEXP sco, SEXP n, SEXP u, SEXP tv, SEXP dk) {
+  const std::size_t nr = static_cast<std::size_t>(Rf_asInteger(n));
+  const int p = nr ? static_cast<int>(XLENGTH(sco) / static_cast<R_xlen_t>(nr)) : 0;
+  const std::vector<double> s(REAL(sco), REAL(sco) + XLENGTH(sco)), t(REAL(tv), REAL(tv) + XLENGTH(tv));
+  if (Rf_asLogical(dk) == 1) return Rf_ScalarReal(axk::dklag(s, nr, p, t));
+  const std::vector<int> uc(INTEGER(u), INTEGER(u) + XLENGTH(u));
+  const int ng = uc.empty() ? 0 : *std::max_element(uc.begin(), uc.end()) + 1;
+  return Rf_ScalarReal(axk::nwlag(s, nr, p, uc, ng, t));
+}
+
+// .axsec(): axk::sec() of each direction; NA for a missing one on the
+// paper's edges (ifelse() of R).
+SEXP C_clab_r_axsec(SEXP dir, SEXP width, SEXP start, SEXP paper) {
+  const R_xlen_t n = XLENGTH(dir);
+  const double w = Rf_asReal(width), s0 = Rf_asReal(start);
+  const bool pp = Rf_asLogical(paper) == 1;
+  SEXP r = PROTECT(Rf_allocVector(REALSXP, n));
+  for (R_xlen_t i = 0; i < n; ++i) {
+    const double v = axk::sec(REAL(dir)[i], w, s0, pp);
+    REAL(r)[i] = pp && ISNAN(v) ? NA_REAL : v;
+  }
+  UNPROTECT(1);
+  return r;
+}
+
+// .axdraw1(): b draws of tabulate(sample.int(g, g, replace = TRUE), g)
+// from R's generator in state st (.cbst()): list(m, the g x b counts; st,
+// the state after, NULL when st was a seed).
+SEXP C_clab_r_axdraw(SEXP g, SEXP b, SEXP st) {
+  const int ng = Rf_asInteger(g), nb = Rf_asInteger(b);
+  const bool on = TYPEOF(st) == INTSXP && XLENGTH(st) == 626;
+  svk::rng q(0);
+  if (on) {
+    q.mti = INTEGER(st)[1];
+    for (int j = 0; j < 624; ++j) q.mt[j] = static_cast<std::uint32_t>(INTEGER(st)[j + 2]);
+  } else {
+    cbk::seed(q, Rf_asReal(st));
+  }
+  SEXP m = PROTECT(Rf_allocMatrix(INTSXP, ng, nb));
+  int *mv = INTEGER(m);
+  std::fill(mv, mv + static_cast<R_xlen_t>(ng) * nb, 0);
+  for (R_xlen_t j = 0; j < nb; ++j) {
+    for (int i = 0; i < ng; ++i) ++mv[j * ng + static_cast<R_xlen_t>(q.index(ng))];
+  }
+  SEXP ns = R_NilValue;
+  if (on) {
+    ns = Rf_allocVector(INTSXP, 626);
+    INTEGER(ns)[0] = INTEGER(st)[0];
+    INTEGER(ns)[1] = q.mti;
+    for (int j = 0; j < 624; ++j) INTEGER(ns)[j + 2] = static_cast<int>(q.mt[j]);
+  }
+  PROTECT(ns);
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, 2));
+  SET_VECTOR_ELT(out, 0, m);
+  SET_VECTOR_ELT(out, 1, ns);
+  static const char *const nm[] = {"m", "st"};
+  named(out, nm, 2);
+  UNPROTECT(3);
+  return out;
+}
 
 // .axrcs() with 3 knots or more: the n x (k - 1) basis of axk::rcs().
 SEXP C_clab_r_axrcs(SEXP x, SEXP t) {

@@ -136,11 +136,7 @@ inline bool tf(const Val &o, bool &b) {
   return true;
 }
 // R's %% of doubles (myfmod of src/main/arithmetic.c).
-inline double rmod(double x, double y) {
-  const double q = x / y;
-  const long double t = static_cast<long double>(x) - std::floor(q) * static_cast<long double>(y);
-  return static_cast<double>(t - std::floor(t / y) * y);
-}
+inline double rmod(double x, double y) { return axk::rmod(x, y); }
 // mean() and sum() of doubles as R computes them: in long double, the
 // mean with its second pass.
 inline double lmean(const std::vector<double> &x) {
@@ -644,43 +640,8 @@ inline bool atime(Ctx &c, const Val &d, std::vector<double> &tv, const char *se 
   tv = colv(a);
   return true;
 }
-// .axnwlag(): the bandwidth of Newey and West (1994) for the Bartlett
-// kernel from the rows' scores sco (n x p), the units u (codes, ng of
-// them) and the days tv.
-inline double nwlag(const std::vector<double> &sco, std::size_t n, int p, const std::vector<int> &u, int ng,
-                    const std::vector<double> &tv) {
-  // rowSums() and sum() add in long double
-  std::vector<double> h(n);
-  for (std::size_t i = 0; i < n; ++i) {
-    long double s = 0.0;
-    for (std::size_t j = 0; j < zz(p); ++j) s += sco[j * n + i];
-    h[i] = static_cast<double>(s);
-  }
-  std::vector<int> tab(zz(ng), 0);
-  for (int v : u) ++tab[zz(v)];
-  const double tt = *std::max_element(tab.begin(), tab.end());
-  const int nn = sat<int>(std::floor(4 * std::pow(tt / 100, 2.0 / 9)));
-  // match(paste(u, tv - j), paste(u, tv)): the first row of a unit and day
-  std::map<std::pair<int, double>, std::size_t> key;
-  for (std::size_t i = 0; i < n; ++i) key.emplace(std::make_pair(u[i], tv[i]), i);
-  std::vector<double> sg;
-  for (int j = 0; j <= nn; ++j) {
-    long double s = 0.0;
-    for (std::size_t i = 0; i < n; ++i) {
-      const auto it = key.find(std::make_pair(u[i], tv[i] - j));
-      if (it != key.end()) s += static_cast<long double>(h[i]) * h[it->second];
-    }
-    sg.push_back(static_cast<double>(s));
-  }
-  long double a = 0.0, b = 0.0;
-  for (int j = 1; j <= nn; ++j) {
-    a += static_cast<long double>(j) * sg[zz(j)];
-    b += sg[zz(j)];
-  }
-  const double s1 = 2 * static_cast<double>(a), s0 = sg[0] + 2 * static_cast<double>(b);
-  if (!std::isfinite(s1 / s0)) return 0;
-  return std::floor(1.1447 * std::pow(rpow(s1 / s0, 2), 1.0 / 3) * std::pow(tt, 1.0 / 3));
-}
+// .axnwlag(): axk::nwlag() (src/axk.h).
+using axk::nwlag;
 
 // .axvar(): the variance from the rows' scores as se asks (0 cluster, 1
 // twoway, 2 hc1, 3 nw, 5 quasi, 6 dk), the small-sample factor by ssc (0 G, 1
@@ -747,13 +708,7 @@ inline bool avar(Ctx &c, const Val &d, int p, const std::vector<double> &sco, co
         CK(cknum(c, c["lag"], "lag", q, true, 0, Inf, false, true));
         lg = q[0] > INT_MAX ? INT_MAX : sat<int>(q[0]);
       } else {
-        const std::size_t nt = ut.size();
-        std::vector<double> h(nt * zz(p), 0.0);
-        for (std::size_t i = 0; i < n; ++i) {
-          const std::size_t t = sat<std::size_t>(std::lower_bound(ut.begin(), ut.end(), tv[i]) - ut.begin());
-          for (std::size_t j = 0; j < zz(p); ++j) h[j * nt + t] += sco[j * n + i];
-        }
-        const double l = nwlag(h, nt, p, std::vector<int>(nt, 0), 1, ut);
+        const double l = axk::dklag(sco, n, p, tv);
         lg = l > INT_MAX ? INT_MAX : sat<int>(l);
       }
     }
@@ -1888,10 +1843,8 @@ inline int wbin(Ctx &c, const std::vector<double> &dir, double width, double sta
 }
 // .axsec(): the sector (1..nb) of each direction.
 inline double asec(double dir, double width, double start, bool paper) {
-  const double a = rmod(dir - start, 360);
-  if (std::isnan(a)) return NA;
-  const double b = paper ? (a == 0 ? 0 : std::ceil(a / width) - 1) : std::floor(a / width);
-  return std::min(b, std::nearbyint(360 / width) - 1) + 1;
+  const double v = axk::sec(dir, width, start, paper);
+  return std::isnan(v) ? NA : v;
 }
 
 bool windiv(Ctx &c, Val &out) {

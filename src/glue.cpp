@@ -686,6 +686,9 @@ SEXP C_clab_r_hif(SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_concidx(SEXP, SEXP);
 // Exposure and crime (bapx.cpp).
 SEXP C_clab_r_axrcs(SEXP, SEXP);
+SEXP C_clab_r_axlag(SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_axsec(SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_axdraw(SEXP, SEXP, SEXP);
 SEXP C_clab_r_fesep(SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_ppmlfe(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP,
                      SEXP, SEXP, SEXP, SEXP);
@@ -1209,6 +1212,9 @@ static const R_CallMethodDef calls[] = {
     {"C_clab_r_json", fn<&C_clab_r_json>(), 1},
     {"C_clab_r_csv", fn<&C_clab_r_csv>(), 1},
     {"C_clab_r_axrcs", fn<&C_clab_r_axrcs>(), 2},
+    {"C_clab_r_axlag", fn<&C_clab_r_axlag>(), 5},
+    {"C_clab_r_axsec", fn<&C_clab_r_axsec>(), 4},
+    {"C_clab_r_axdraw", fn<&C_clab_r_axdraw>(), 3},
     {"C_clab_r_fesep", fn<&C_clab_r_fesep>(), 5},
     {"C_clab_r_ppmlfe", fn<&C_clab_r_ppmlfe>(), 16},
     {"C_clab_r_ivfe", fn<&C_clab_r_ivfe>(), 16},
