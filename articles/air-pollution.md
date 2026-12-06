@@ -417,9 +417,9 @@ figure that was assumed rather than measured.
 
 fp <- co2fp(sum(sqrt(seq_len(2e5))), loc = "CA-ON")
 fp$enekwh$total
-#> [1] 8.052408e-08
+#> [1] 5.368232e-08
 fp$co2eg
-#> [1] 7.325276e-06
+#> [1] 4.883481e-06
 fp$co2int$year
 #> [1] 2024
 fp$assumptions
@@ -427,9 +427,9 @@ fp$assumptions
 #> [2] "memory charged: the machine's total 15.6 GB"
 print(fp)
 #> Computation footprint (modelled)
-#>   Time: 0.006 s wall, 0.006 s CPU; utilisation 0.25 (process) on 4 cores
-#>   Energy: 8.05e-08 kWh (cpu 7.08e-08, memory 9.69e-09)
-#>   CO2e: 7.33e-06 g at 90.97 gCO2e/kWh (Canada, Ontario, 2024)
+#>   Time: 0.004 s wall, 0.003 s CPU; utilisation 0.19 (process) on 4 cores
+#>   Energy: 5.37e-08 kWh (cpu 4.72e-08, memory 6.46e-09)
+#>   CO2e: 4.88e-06 g at 90.97 gCO2e/kWh (Canada, Ontario, 2024)
 #>   Assumed: CPU power unknown: 85 W x 50% (codecarbon fallback); memory charged: the machine's total 15.6 GB
 # wherever you are, offline: the location is detected and recorded
 co2fp(1 + 1, cpupwrw = 45, memgb = 8)$assumptions
@@ -457,17 +457,17 @@ fp2 <- co2fp(
 )
 fp2$enekwh
 #> $cpu
-#> [1] 5.578264e-07
+#> [1] 6.935139e-07
 #> 
 #> $memory
-#> [1] 1.022968e-07
+#> [1] 1.271798e-07
 #> 
 #> $total
-#> [1] 6.601232e-07
+#> [1] 8.206937e-07
 fpeqv(fp2$co2eg)
 #> Footprint in everyday terms
-#>   Car travel: 1.132e-07 km
-#>   Tree uptake: 2.16e-08 tree-months
+#>   Car travel: 1.407e-07 km
+#>   Tree uptake: 2.685e-08 tree-months
 # a graphics card measured at 120 W on average (a simulated reading) and
 # a CPU row, which is not counted twice
 dev <- data.frame(

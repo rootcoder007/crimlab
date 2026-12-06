@@ -108,7 +108,7 @@ identification lineups. *Law and Human Behavior*, 5(4), 299-309.
 Tredoux, C. G. (1996). *Evaluating the Fairness of Identification
 Parades with Measures of Facial Similarity*. PhD thesis, Department of
 Psychology, University of Cape Town.
-<https://hdl.handle.net/11427/21840>
+<https://open.uct.ac.za/handle/11427/21840>
 
 Tredoux, C. G. (1998). Statistical inference on measures of lineup
 fairness. *Law and Human Behavior*, 22(2), 217-237.

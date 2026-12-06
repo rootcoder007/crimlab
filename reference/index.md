@@ -358,6 +358,8 @@ functions, hot spots, space-time tests, journey to crime and the
 geographic profile of a series; the Gi\* statistic on a grid and the
 point pattern test of two sets of counts.
 
+- [`ptwkt()`](https://rootcoder007.github.io/crimlab/reference/ptwkt.md)
+  : Points from longitude and latitude
 - [`hvdist()`](https://rootcoder007.github.io/crimlab/reference/hvdist.md)
   : Great-circle distance
 - [`eqproj()`](https://rootcoder007.github.io/crimlab/reference/eqproj.md)
@@ -551,6 +553,8 @@ A plot() method for every result with something to draw, the palettes
 and session look they share, and general plots of distributions,
 concentration and series over time.
 
+- [`svgmap()`](https://rootcoder007.github.io/crimlab/reference/svgmap.md)
+  : A map as one self-contained HTML file
 - [`plot(`*`<indgap>`*`)`](https://rootcoder007.github.io/crimlab/reference/plotm.md)
   [`plot(`*`<dualcont>`*`)`](https://rootcoder007.github.io/crimlab/reference/plotm.md)
   [`plot(`*`<commidx>`*`)`](https://rootcoder007.github.io/crimlab/reference/plotm.md)
@@ -748,6 +752,15 @@ with tests and measures of association.
   : Small-sample intervals for a proportion, a count or a rate
 - [`nbreg()`](https://rootcoder007.github.io/crimlab/reference/nbreg.md)
   : Negative binomial regression
+
+## Mixed models
+
+A random intercept by restricted maximum likelihood, with the variance
+components profiled onto a single ratio so the likelihood is maximised
+exactly rather than iterated towards.
+
+- [`hlmfit()`](https://rootcoder007.github.io/crimlab/reference/hlmfit.md)
+  : Linear mixed model with a random intercept
 
 ## Police-reported crime
 
@@ -2116,6 +2129,8 @@ which rows do not belong, and whether distinct groups differ.
   : Drop empty or constant columns and rows
 - [`clncolnms()`](https://rootcoder007.github.io/crimlab/reference/clncolnms.md)
   : Tidy the column names of an ingested table
+- [`crimesch()`](https://rootcoder007.github.io/crimlab/reference/crimesch.md)
+  : Put an incident table into crimlab's internal form
 - [`mahaoutl()`](https://rootcoder007.github.io/crimlab/reference/mahaoutl.md)
   [`print(`*`<mahaoutl>`*`)`](https://rootcoder007.github.io/crimlab/reference/mahaoutl.md)
   : Multivariate outliers by Mahalanobis distance

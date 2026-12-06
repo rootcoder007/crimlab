@@ -40,8 +40,12 @@ statistical learning for risk forecasts (random forests, boosting and
 Bayesian additive regression trees). Some functions download public data
 (the Federal Bureau of Investigation's Crime Data Explorer, with a key
 the user supplies, and open data portals); none does so unless called.
-Where an identity or bound has a machine-checked proof ('Lean'), the
-package names the theorem.
+Mixed models fit a random intercept by restricted maximum likelihood,
+coordinates are written as WKT without a spatial dependency, a map
+specification is drawn as one self-contained file that opens offline,
+and a crimedata table is read by its own column names. Where an identity
+or bound has a machine-checked proof ('Lean'), the package names the
+theorem.
 
 ## Notice of a newer release
 
