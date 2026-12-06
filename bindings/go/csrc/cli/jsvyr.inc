@@ -102,15 +102,8 @@ inline void srlev(const std::vector<std::string> &s, const std::vector<char> &ke
   }
 }
 
-// .srpsu(): the first-stage units of the design (strata, psu): pi, the
-// unit of each row in order of appearance; h, the stratum of each unit;
-// st, the stratum of each row; nh, the units of each stratum.
-struct Srp {
-  std::vector<int> pi, h, st;
-  std::vector<double> nh, fac;
-  double df = 0;
-  bool adj = false;
-};
+// .srpsu(): the first-stage units of the design (sgk::Srp, src/sgk.h).
+using sgk::Srp;
 
 inline bool srpsu(Ctx &c, std::size_t n, Srp &u, bool fail = true) {
   Srl st, ps;
@@ -666,164 +659,16 @@ bool svyrep(Ctx &c, Val &out) {
   return true;
 }
 
-// The inverse of the positive definite p by p matrix A (.srchol(),
-// .srinv()): false when A is not positive definite to a relative 1e-10
-// of its diagonal.
-inline bool srinv(const std::vector<double> &A, std::size_t p, std::vector<double> &Ai) {
-  std::vector<double> L(p * p, 0.0), Li(p * p, 0.0);
-  for (std::size_t j = 0; j < p; ++j) {
-    double s = A[j * p + j];
-    for (std::size_t k = 0; k < j; ++k) s -= L[j * p + k] * L[j * p + k];
-    if (!std::isfinite(s) || s <= 1e-10 * std::fabs(A[j * p + j])) return false;
-    L[j * p + j] = std::sqrt(s);
-    for (std::size_t i = j + 1; i < p; ++i) {
-      double t = A[i * p + j];
-      for (std::size_t k = 0; k < j; ++k) t -= L[i * p + k] * L[j * p + k];
-      L[i * p + j] = t / L[j * p + j];
-    }
-  }
-  for (std::size_t cc = 0; cc < p; ++cc) {
-    for (std::size_t i = cc; i < p; ++i) {
-      double t = i == cc ? 1.0 : 0.0;
-      for (std::size_t k = cc; k < i; ++k) t -= L[i * p + k] * Li[k * p + cc];
-      Li[i * p + cc] = t / L[i * p + i];
-    }
-  }
-  Ai.assign(p * p, 0.0);
-  for (std::size_t a = 0; a < p; ++a) {
-    for (std::size_t b = 0; b < p; ++b) {
-      double s = 0;
-      for (std::size_t i = std::max(a, b); i < p; ++i) s += Li[i * p + a] * Li[i * p + b];
-      Ai[a * p + b] = s;
-    }
-  }
-  return true;
-}
-
-// The fit of .srfit(): fam 0 gaussian, 1 binomial, 2 poisson; X is n by p,
-// row-major.
-struct Srf {
-  std::vector<double> b, Ai, mu;
-  bool conv = false, hasAi = false;
-  int it = 0;
-};
-
-inline void srmu(const std::vector<double> &X, std::size_t n, std::size_t p, const std::vector<double> &b,
-                 const double *off, int fam, std::vector<double> &eta, std::vector<double> &mu, std::vector<double> &v) {
-  eta.assign(n, 0.0);
-  mu.resize(n);
-  v.resize(n);
-  for (std::size_t i = 0; i < n; ++i) {
-    double e = 0;
-    for (std::size_t j = 0; j < p; ++j) e += X[i * p + j] * b[j];
-    e += off[i];
-    eta[i] = e;
-    if (fam == 0) {
-      mu[i] = e;
-      v[i] = 1.0;
-    } else if (fam == 1) {
-      mu[i] = 1 / (1 + std::exp(-e));
-      v[i] = mu[i] * (1 - mu[i]);
-    } else {
-      mu[i] = v[i] = std::exp(e);
-    }
-  }
-}
-
-inline double srll(const double *y, const std::vector<double> &eta, const double *w, int fam) {
-  double s = 0;
-  for (std::size_t i = 0; i < eta.size(); ++i) {
-    const double e = eta[i];
-    if (fam == 0) s += w[i] * (y[i] - e) * (y[i] - e);
-    else if (fam == 1) s += w[i] * (y[i] * e - (e > 0 ? e + std::log1p(std::exp(-e)) : std::log1p(std::exp(e))));
-    else s += w[i] * (y[i] * e - std::exp(e));
-  }
-  return fam == 0 ? -s / 2 : s;
-}
-
-// X' diag(d) X and its inverse.
-inline bool srxtx(const std::vector<double> &X, std::size_t n, std::size_t p, const double *w,
-                  const std::vector<double> &v, std::vector<double> &Ai) {
-  std::vector<double> A(p * p, 0.0);
-  for (std::size_t i = 0; i < n; ++i) {
-    const double d = w[i] * v[i];
-    for (std::size_t a = 0; a < p; ++a) {
-      const double xa = X[i * p + a] * d;
-      for (std::size_t b = a; b < p; ++b) A[a * p + b] += xa * X[i * p + b];
-    }
-  }
-  for (std::size_t a = 0; a < p; ++a) {
-    for (std::size_t b = 0; b < a; ++b) A[a * p + b] = A[b * p + a];
-  }
-  return srinv(A, p, Ai);
-}
-
-inline void srfit(const std::vector<double> &X, std::size_t n, std::size_t p, const double *y, const double *w,
-                  const double *off, int fam, double tol, int maxit, const std::vector<double> *b0, Srf &f) {
-  f = Srf();
-  std::vector<double> b(p, 0.0), eta, mu, v;
-  if (b0 != nullptr) {
-    b = *b0;
-  } else if (fam == 2) {
-    double sy = 0, se = 0;
-    for (std::size_t i = 0; i < n; ++i) {
-      sy += w[i] * y[i];
-      se += w[i] * std::exp(off[i]);
-    }
-    const double r = sy / se;
-    if (std::isfinite(r) && r > 0) b[0] = std::log(r);
-  }
-  srmu(X, n, p, b, off, fam, eta, mu, v);
-  double l0 = srll(y, eta, w, fam);
-  bool conv = false, has = false;
-  int it = 0;
-  std::vector<double> Ai;
-  while (it < maxit && !conv) {
-    ++it;
-    srmu(X, n, p, b, off, fam, eta, mu, v);
-    has = srxtx(X, n, p, w, v, Ai);
-    if (!has) break;
-    std::vector<double> g(p, 0.0), s(p, 0.0), bn(p);
-    for (std::size_t i = 0; i < n; ++i) {
-      const double r = w[i] * (y[i] - mu[i]);
-      for (std::size_t j = 0; j < p; ++j) g[j] += X[i * p + j] * r;
-    }
-    for (std::size_t a = 0; a < p; ++a) {
-      for (std::size_t j = 0; j < p; ++j) s[a] += Ai[a * p + j] * g[j];
-    }
-    double ln = 0;
-    for (;;) {
-      double ms = 0;
-      for (std::size_t j = 0; j < p; ++j) {
-        bn[j] = b[j] + s[j];
-        ms = std::max(ms, std::fabs(s[j]));
-      }
-      std::vector<double> e2, m2, v2;
-      srmu(X, n, p, bn, off, fam, e2, m2, v2);
-      ln = srll(y, e2, w, fam);
-      // a step that is NaN ends the halving too (R: max() is then NA and the
-      // condition fails, which stops the fit; here the fit ends unconverged)
-      if ((std::isfinite(ln) && ln >= l0 - 1e-10 * (std::fabs(l0) + 1)) || !(ms >= 1e-14)) break;
-      for (double &e : s) e /= 2;
-    }
-    double md = 0, mb = 0;
-    for (std::size_t j = 0; j < p; ++j) {
-      md = std::max(md, std::fabs(bn[j] - b[j]));
-      mb = std::max(mb, std::fabs(bn[j]));
-    }
-    conv = std::isfinite(ln) && md <= tol * (1 + mb);
-    b = bn;
-    l0 = ln;
-  }
-  srmu(X, n, p, b, off, fam, eta, mu, v);
-  if (has) has = srxtx(X, n, p, w, v, Ai);
-  f.b = b;
-  f.mu = mu;
-  f.Ai = Ai;
-  f.hasAi = has;
-  f.conv = conv && has;
-  f.it = it;
-}
+// The fit, the inverse and the variance are sgk.h of the R package
+// (src/sgk.h).
+using sgk::Srf;
+using sgk::sgvar;
+using sgk::srfit;
+using sgk::srinv;
+using sgk::srll;
+using sgk::srmu;
+using sgk::srsand;
+using sgk::srxtx;
 
 // The columns of a data frame of predictors: names, values, and whether
 // each is a factor (text or logical) or numbers.
@@ -1014,51 +859,6 @@ inline bool sgdsg(Ctx &c, std::size_t n, int lonely, Srp &u) {
   return true;
 }
 
-// .sgvar(): the design variance of the totals of the k columns of U (n
-// rows, row-major): k by k.
-inline std::vector<double> sgvar(const std::vector<double> &U, std::size_t n, std::size_t k, const Srp &u) {
-  const std::size_t P = u.h.size(), H = u.nh.size();
-  std::vector<double> Up(P * k, 0.0), Uh(H * k, 0.0), V(k * k, 0.0);
-  for (std::size_t i = 0; i < n; ++i) {
-    for (std::size_t j = 0; j < k; ++j) Up[sat<std::size_t>(u.pi[i]) * k + j] += U[i * k + j];
-  }
-  for (std::size_t a = 0; a < P; ++a) {
-    for (std::size_t j = 0; j < k; ++j) Uh[sat<std::size_t>(u.h[a]) * k + j] += Up[a * k + j];
-  }
-  // a stratum of one unit: centred at the mean of all the units' totals
-  std::vector<double> gm(k, 0.0);
-  for (std::size_t a = 0; a < P; ++a) {
-    for (std::size_t j = 0; j < k; ++j) gm[j] += Up[a * k + j] / static_cast<double>(P);
-  }
-  for (std::size_t a = 0; a < P; ++a) {
-    const std::size_t h = sat<std::size_t>(u.h[a]);
-    const bool lone = u.adj && u.nh[h] == 1;
-    for (std::size_t j = 0; j < k; ++j) Up[a * k + j] -= lone ? gm[j] : Uh[h * k + j] / u.nh[h];
-    for (std::size_t i = 0; i < k; ++i) {
-      for (std::size_t j = i; j < k; ++j) V[i * k + j] += u.fac[h] * Up[a * k + i] * Up[a * k + j];
-    }
-  }
-  for (std::size_t i = 0; i < k; ++i) {
-    for (std::size_t j = 0; j < i; ++j) V[i * k + j] = V[j * k + i];
-  }
-  return V;
-}
-
-// A B A for symmetric p by p matrices.
-inline std::vector<double> srsand(const std::vector<double> &A, const std::vector<double> &B, std::size_t p) {
-  std::vector<double> T(p * p, 0.0), V(p * p, 0.0);
-  for (std::size_t i = 0; i < p; ++i) {
-    for (std::size_t j = 0; j < p; ++j) {
-      for (std::size_t k = 0; k < p; ++k) T[i * p + j] += A[i * p + k] * B[k * p + j];
-    }
-  }
-  for (std::size_t i = 0; i < p; ++i) {
-    for (std::size_t j = 0; j < p; ++j) {
-      for (std::size_t k = 0; k < p; ++k) V[i * p + j] += T[i * p + k] * A[k * p + j];
-    }
-  }
-  return V;
-}
 
 bool svyglr(Ctx &c, Val &out) {
   static const std::vector<std::string> fo = {"gaussian", "binomial", "poisson"};

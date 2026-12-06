@@ -456,113 +456,30 @@ print.svyglr <- function(x, ...) {
 #' respondent) under the design des of .sgdsg(): a matrix.
 #' @noRd
 .sgvar <- function(U, des) {
-  h <- des[["h"]]
-  Up <- rowsum(U, des[["pi"]], reorder = TRUE)
-  Uh <- rowsum(Up, h, reorder = TRUE)
-  ce <- Uh[h, , drop = FALSE] / des[["nh"]][h]
-  lone <- which(des[["nh"]][h] == 1)
-  if (isTRUE(des[["adj"]]) && length(lone)) {
-    # a stratum of one unit: centred at the mean of all the units' totals
-    ce[lone, ] <- rep(colSums(Up) / nrow(Up), each = length(lone))
-  }
-  crossprod((Up - ce) * sqrt(des[["fac"]][h]))
+  .Call(C_clab_r_svk, "sgvar", list(U = as.matrix(U) + 0, pi = des[["pi"]],
+                                    h = des[["h"]], nh = des[["nh"]],
+                                    fac = des[["fac"]],
+                                    adj = isTRUE(des[["adj"]])))
 }
 
-#' The lower Cholesky factor of A, or NULL when A is not positive
-#' definite to a relative 1e-10 of its diagonal.
-#' @noRd
-.srchol <- function(A) {
-  p <- nrow(A)
-  L <- matrix(0, p, p)
-  for (j in seq_len(p)) {
-    k <- seq_len(j - 1L)
-    s <- A[j, j] - sum(L[j, k]^2)
-    if (!is.finite(s) || s <= 1e-10 * abs(A[j, j])) {
-      return(NULL)
-    }
-    L[j, j] <- sqrt(s)
-    for (i in seq_len(p - j) + j) {
-      L[i, j] <- (A[i, j] - sum(L[i, k] * L[j, k])) / L[j, j]
-    }
-  }
-  L
-}
-
-#' The inverse of the positive definite A, or NULL (.srchol()).
+#' The inverse of the positive definite A, or NULL when A is not
+#' positive definite to a relative 1e-10 of its diagonal (the kernel
+#' sginv, src/sgk.h).
 #' @noRd
 .srinv <- function(A) {
-  L <- .srchol(A)
-  if (is.null(L)) {
-    return(NULL)
-  }
-  Li <- backsolve(L, diag(nrow(A)), upper.tri = FALSE)
-  crossprod(Li)
-}
-
-#' The mean and the variance function at the linear predictor eta.
-#' @noRd
-.srmu <- function(eta, fam) {
-  switch(
-    fam,
-    gaussian = list(mu = eta, v = rep(1, length(eta))),
-    binomial = {
-      mu <- 1 / (1 + exp(-eta))
-      list(mu = mu, v = mu * (1 - mu))
-    },
-    poisson = list(mu = exp(eta), v = exp(eta))
-  )
-}
-
-#' The weighted log-likelihood (its kernel) at eta.
-#' @noRd
-.srll <- function(y, eta, w, fam) {
-  switch(
-    fam,
-    gaussian = -sum(w * (y - eta)^2) / 2,
-    binomial = sum(w * (y * eta - ifelse(eta > 0, eta + log1p(exp(-eta)),
-                                         log1p(exp(eta))))),
-    poisson = sum(w * (y * eta - exp(eta)))
-  )
+  .Call(C_clab_r_svk, "sginv", list(A = A + 0))$Ai
 }
 
 #' The weighted fit of y on X (offset off) by Newton's method from b (0,
 #' with the Poisson intercept at the log of the weighted rate), the step
 #' halved while the log-likelihood falls: b, conv, iter, Ai (the inverse
-#' of A at b; NULL when A is singular) and mu.
+#' of A at b; NULL when A is singular) and mu (the kernel sgfit,
+#' src/sgk.h).
 #' @noRd
 .srfit <- function(X, y, w, off, fam, tol, maxit, b = NULL) {
-  if (is.null(b)) {
-    b <- rep(0, ncol(X))
-    r <- sum(w * y) / sum(w * exp(off))
-    if (fam == "poisson" && is.finite(r) && r > 0) b[[1L]] <- log(r)
-  }
-  l0 <- .srll(y, drop(X %*% b) + off, w, fam)
-  conv <- FALSE
-  it <- 0L
-  Ai <- NULL
-  while (it < maxit && !conv) {
-    it <- it + 1L
-    m <- .srmu(drop(X %*% b) + off, fam)
-    Ai <- .srinv(crossprod(X, X * (w * m[["v"]])))
-    if (is.null(Ai)) break
-    s <- drop(Ai %*% crossprod(X, w * (y - m[["mu"]])))
-    repeat {
-      bn <- b + s
-      ln <- .srll(y, drop(X %*% bn) + off, w, fam)
-      if ((is.finite(ln) && ln >= l0 - 1e-10 * (abs(l0) + 1)) ||
-            max(abs(s)) < 1e-14) {
-        break
-      }
-      s <- s / 2
-    }
-    conv <- is.finite(ln) && max(abs(bn - b)) <= tol * (1 + max(abs(bn)))
-    b <- bn
-    l0 <- ln
-  }
-  m <- .srmu(drop(X %*% b) + off, fam)
-  if (!is.null(Ai)) Ai <- .srinv(crossprod(X, X * (w * m[["v"]])))
-  list(b = b, conv = conv && !is.null(Ai), iter = it, Ai = Ai,
-       mu = m[["mu"]])
+  .Call(C_clab_r_svk, "sgfit", list(X = X + 0, y = y + 0, w = w + 0,
+                                    off = off + 0, fam = fam, tol = tol,
+                                    maxit = maxit, b = b))
 }
 
 #' The refusals and the warning of a fit that did not converge.
@@ -600,12 +517,10 @@ print.svyglr <- function(x, ...) {
 .sgrep <- function(ft, d, o, fam, tol, maxit) {
   u <- d[["use"]]
   W <- o[["W"]][u, , drop = FALSE]
-  B <- matrix(NA_real_, ncol(W), length(ft[["b"]]))
-  for (r in seq_len(ncol(W))) {
-    f <- .srfit(d[["X"]], d[["y"]], W[, r], d[["off"]], fam, tol, maxit,
-                ft[["b"]])
-    if (f[["conv"]]) B[r, ] <- f[["b"]]
-  }
+  B <- .Call(C_clab_r_svk, "sgfit", list(X = d[["X"]] + 0, y = d[["y"]] + 0,
+                                         off = d[["off"]] + 0, fam = fam,
+                                         tol = tol, maxit = maxit,
+                                         b = ft[["b"]], W = W + 0))$B
   v <- .srvar(B, ft[["b"]], o)
   list(v = v[["v"]], rdrop = ncol(W) - v[["r"]],
        df = if (is.null(o[["dfd"]])) v[["r"]] - 1 else o[["dfd"]])

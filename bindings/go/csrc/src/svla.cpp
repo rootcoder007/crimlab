@@ -13,6 +13,7 @@
 
 #include "crimlab.h"
 #include "kutil.h"
+#include "sgk.h"
 #include "svk.h"
 
 namespace svk {
@@ -1015,6 +1016,10 @@ const Fn table[] = {
     {"lfq", "lo hi q", k_lfq},
     // svypci() (svla.cpp)
     {"svpci", "est se n df method level trunc", k_svpci},
+    // svyglr(), svystd() and panatt() (svla.cpp, sgk.h)
+    {"sgfit", "X y w off fam tol maxit b? W?", k_sgfit},
+    {"sginv", "A", k_sginv},
+    {"sgvar", "U pi h nh fac adj", k_sgvar},
     // snapln() (lnn.cpp)
     {"snnear", "px py ax ay bx by ln", k_snnear},
 };
@@ -1248,6 +1253,120 @@ bool k_svpci(const Node &a, Node &out, std::string &err) {
   out.add("lo", vec(lo));
   out.add("hi", vec(hi));
   out.add("neff", vec(ne));
+  return true;
+}
+
+}  // namespace svk
+
+// svyglr(), svystd() and panatt() (R/svyglr.R): the fit, the inverse and
+// the design variance of sgk.h on R's column-major matrices.
+namespace svk {
+
+namespace {
+// The n x p column-major m as rows.
+std::vector<double> rows(const Mat &m) {
+  std::vector<double> v(m.v.size());
+  for (int i = 0; i < m.r; ++i) {
+    for (int j = 0; j < m.c; ++j) v[static_cast<std::size_t>(i) * m.c + j] = m(i, j);
+  }
+  return v;
+}
+}  // namespace
+
+// .srfit(): b, conv, iter, Ai (NULL when X'WX is singular) and mu; with
+// W (n x r replicate weights) the fit from b for each column instead, as
+// the rows of B (NA where the fit did not converge).
+bool k_sgfit(const Node &a, Node &out, std::string &err) {
+  Mat X, W;
+  std::vector<double> y, w, off, b0;
+  std::string fam;
+  double tol = 0, mx = 0;
+  if (!getm(a, "X", X, err) || !getv(a, "y", y, err) || !getv(a, "off", off, err) ||
+      !getch(a, "fam", {"gaussian", "binomial", "poisson"}, fam, err) || !getd(a, "tol", tol, err, 0, HUGE_VAL) ||
+      !getd(a, "maxit", mx, err, 1, 2147483647.0) || !getv(a, "b", b0, err, false, true) ||
+      !getm(a, "W", W, err, false, true) || (W.r == 0 && !getv(a, "w", w, err))) {
+    return false;
+  }
+  const std::size_t n = static_cast<std::size_t>(X.r), p = static_cast<std::size_t>(X.c);
+  if (y.size() != n || off.size() != n || (W.r == 0 && w.size() != n) || (W.r != 0 && W.r != X.r) ||
+      (!b0.empty() && b0.size() != p)) {
+    err = "`y`, `w`, `off`, `W` and `b` must match `X`.";
+    return false;
+  }
+  const int fm = fam == "gaussian" ? 0 : fam == "binomial" ? 1 : 2, maxit = static_cast<int>(mx);
+  const std::vector<double> xr = rows(X);
+  out = list();
+  sgk::Srf f;
+  if (W.r != 0) {
+    Mat B(W.c, static_cast<int>(p), kutil::nan());
+    for (int r = 0; r < W.c; ++r) {
+      sgk::srfit(xr, n, p, y.data(), &W.v[static_cast<std::size_t>(r) * n], off.data(), fm, tol, maxit, &b0, f);
+      if (f.conv) {
+        for (std::size_t j = 0; j < p; ++j) B(r, static_cast<int>(j)) = f.b[j];
+      }
+    }
+    out.add("B", mnode(B));
+    return true;
+  }
+  sgk::srfit(xr, n, p, y.data(), w.data(), off.data(), fm, tol, maxit, b0.empty() ? nullptr : &b0, f);
+  out.add("b", vec(f.b));
+  out.add("conv", lgl(f.conv));
+  out.add("iter", ival(f.it));
+  if (f.hasAi) {
+    Mat Ai(static_cast<int>(p), static_cast<int>(p));
+    Ai.v = f.Ai;
+    out.add("Ai", mnode(Ai));
+  } else {
+    out.add("Ai", Node());
+  }
+  out.add("mu", vec(f.mu));
+  return true;
+}
+
+// .srinv(): the inverse Ai of A, NULL when A is not positive definite.
+bool k_sginv(const Node &a, Node &out, std::string &err) {
+  Mat A;
+  if (!getm(a, "A", A, err)) return false;
+  if (A.r != A.c) {
+    err = "`A` must be a square matrix.";
+    return false;
+  }
+  std::vector<double> Ai;
+  out = list();
+  if (sgk::srinv(A.v, static_cast<std::size_t>(A.r), Ai)) {
+    Mat m(A.r, A.r);
+    m.v = Ai;
+    out.add("Ai", mnode(m));
+  } else {
+    out.add("Ai", Node());
+  }
+  return true;
+}
+
+// .sgvar(): U (n x k), the unit pi of each row and the stratum h of each
+// unit (from 1), the units nh and the factor fac of each stratum, adj.
+bool k_sgvar(const Node &a, Node &out, std::string &err) {
+  Mat U;
+  std::vector<double> pi, h;
+  sgk::Srp u;
+  if (!getm(a, "U", U, err) || !getv(a, "pi", pi, err) || !getv(a, "h", h, err) || !getv(a, "nh", u.nh, err) ||
+      !getv(a, "fac", u.fac, err) || !getb(a, "adj", u.adj, err)) {
+    return false;
+  }
+  const std::size_t P = h.size(), H = u.nh.size();
+  bool ok = pi.size() == static_cast<std::size_t>(U.r) && u.fac.size() == H;
+  for (double v : pi) ok = ok && v >= 1 && v <= static_cast<double>(P);
+  for (double v : h) ok = ok && v >= 1 && v <= static_cast<double>(H);
+  if (!ok) {
+    err = "`pi`, `h`, `nh` and `fac` must describe the rows of `U`.";
+    return false;
+  }
+  for (double v : pi) u.pi.push_back(static_cast<int>(v) - 1);
+  for (double v : h) u.h.push_back(static_cast<int>(v) - 1);
+  const std::size_t k = static_cast<std::size_t>(U.c);
+  Mat V(U.c, U.c);
+  V.v = sgk::sgvar(rows(U), static_cast<std::size_t>(U.r), k, u);
+  out = mnode(V);
   return true;
 }
 
