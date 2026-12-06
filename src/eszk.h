@@ -977,6 +977,106 @@ bool k_etsfk(const Node &a, Node &out, std::string &err) {
   return true;
 }
 
+// .eftpm(): the truncated product P-value of each row of pm at tau, with
+// R's choose() and its scalar total in double.
+bool k_evtpk(const Node &a, Node &out, std::string &err) {
+  Mat pm;
+  double tau = 0;
+  if (!getm(a, "pm", pm, err) || !getd(a, "tau", tau, err, 0, 1)) return false;
+  const int k = pm.c;
+  std::vector<double> comb(static_cast<std::size_t>(pm.r));
+  for (int i = 0; i < pm.r; ++i) {
+    std::vector<double> lg;
+    bool zero = false;
+    for (int c = 0; c < k; ++c) {
+      const double v = pm(i, c);
+      if (v <= tau) {
+        zero = zero || v == 0;
+        lg.push_back(std::log(v));
+      }
+    }
+    if (lg.empty() || zero) {
+      comb[static_cast<std::size_t>(i)] = lg.empty() ? 1 : 0;
+      continue;
+    }
+    const double lw = eslsum(lg);
+    double tot = 0;
+    for (int j = 1; j <= k; ++j) {
+      // choose(k, j) of R: the product, rounded to a whole number
+      const int jj = k - j < j ? k - j : j;
+      double ch = jj == 0 ? 1 : k;
+      for (int h = 2; h <= jj; ++h) ch *= static_cast<double>(k - h + 1) / h;
+      const double cf = std::nearbyint(ch) * std::pow(1 - tau, k - j);
+      if (lw <= j * std::log(tau)) {
+        const double q = j * std::log(tau) - lw;
+        std::vector<double> tm(static_cast<std::size_t>(j));
+        for (int s = 0; s < j; ++s) {
+          tm[static_cast<std::size_t>(s)] = std::exp(lw + (s == 0 ? 0.0 : s * std::log(q)) - std::lgamma(s + 1.0));
+        }
+        tot = tot + cf * eslsum(tm);
+      } else {
+        tot = tot + cf * std::pow(tau, j);
+      }
+    }
+    comb[static_cast<std::size_t>(i)] = std::fmin(1.0, tot);
+  }
+  out = list();
+  out.add("comb", vec(comb));
+  return true;
+}
+
+// rank() of R, the mean rank on ties.
+inline std::vector<double> esrank(const std::vector<double> &x) {
+  const std::size_t n = x.size();
+  std::vector<std::size_t> o(n);
+  for (std::size_t i = 0; i < n; ++i) o[i] = i;
+  std::stable_sort(o.begin(), o.end(), [&x](std::size_t a, std::size_t b) { return x[a] < x[b]; });
+  std::vector<double> r(n);
+  for (std::size_t i = 0; i < n;) {
+    std::size_t j = i;
+    while (j + 1 < n && x[o[j + 1]] == x[o[i]]) ++j;
+    const double v = static_cast<double>(i + j + 2) / 2;
+    for (std::size_t h = i; h <= j; ++h) r[o[h]] = v;
+    i = j + 1;
+  }
+  return r;
+}
+
+// .efrank(): for j = ncol(y), ..., 2 the ranks of the first j groups in
+// each block (row): the rank sum of group j, its mean and variance, z.
+bool k_evrkk(const Node &a, Node &out, std::string &err) {
+  Mat y;
+  if (!getm(a, "y", y, err)) return false;
+  std::vector<double> st, mn, va, zs;
+  for (int j = y.c; j >= 2; --j) {
+    std::vector<double> sa, am, rv;
+    for (int i = 0; i < y.r; ++i) {
+      std::vector<double> row(static_cast<std::size_t>(j));
+      for (int c = 0; c < j; ++c) row[static_cast<std::size_t>(c)] = y(i, c);
+      const std::vector<double> rk = esrank(row);
+      long double sm = 0;
+      for (double r : rk) sm += r;
+      const double m = static_cast<double>(sm / j);
+      long double s2 = 0;
+      for (double r : rk) s2 += (r - m) * (r - m);
+      sa.push_back(rk[static_cast<std::size_t>(j) - 1]);
+      am.push_back(m);
+      rv.push_back(static_cast<double>(s2) / j);
+    }
+    const double s = eslsum(sa), m = eslsum(am), v = eslsum(rv);
+    st.push_back(s);
+    mn.push_back(m);
+    va.push_back(v);
+    zs.push_back((s - m) / std::sqrt(v));
+  }
+  out = list();
+  out.add("stat", vec(st));
+  out.add("mean", vec(mn));
+  out.add("var", vec(va));
+  out.add("z", vec(zs));
+  return true;
+}
+
 }  // namespace svk
 
 #endif
