@@ -104,11 +104,7 @@
 #' x being ceiling(nb F(x)): equal values share a bin.
 #' @noRd
 .j2bins <- function(x, w, nb) {
-  u <- sort(unique(x))
-  k <- match(x, u)
-  cw <- cumsum(rowsum(w, k)[, 1L])
-  b <- pmin(nb, pmax(1, ceiling(nb * cw / cw[[length(cw)]] - 1e-9)))
-  as.integer(b[k])
+  .j2k("bins", x = as.double(x), w = as.double(w), nb = nb)[["b"]]
 }
 
 #' Leniency groups 1 (most lenient) to q of the decision-makers within
@@ -116,30 +112,12 @@
 #' are ordered by release rate (largest first; equal rates by label) and
 #' the one in position p has group ceiling(q p / J). Cells with fewer
 #' than minj decision-makers have none (NA). dm and cell are codes.
-#' Returns the group of each case, the cells without groups and the
-#' number of decision-maker by cell units grouped.
+#' Returns the group of each case and the cells without groups.
 #' @noRd
 .j2len <- function(dm, rel, cell, w, q, minj) {
-  nd <- max(dm)
-  u <- (cell - 1) * nd + dm
-  uc <- sort(unique(u))
-  k <- match(u, uc)
-  ws <- rowsum(w, k)[, 1L]
-  rs <- rowsum(w * rel, k)[, 1L]
-  ucell <- (uc - 1) %/% nd + 1
-  udm <- (uc - 1) %% nd + 1
-  g <- rep(NA_integer_, length(uc))
-  bad <- integer(0)
-  for (cc in sort(unique(ucell))) {
-    i <- which(ucell == cc & ws > 0)
-    if (length(i) < minj) {
-      bad <- c(bad, cc)
-      next
-    }
-    o <- i[order(-rs[i] / ws[i], udm[i])]
-    g[o] <- as.integer(ceiling(q * seq_along(o) / length(o) - 1e-9))
-  }
-  list(g = g[k], bad = bad, nu = sum(!is.na(g)))
+  o <- .j2k("len", dm = dm, rel = as.double(rel), cell = cell,
+            w = as.double(w), q = q, minj = minj)
+  list(g = o[["g"]], bad = o[["bad"]])
 }
 
 #' The leniency group of each case for fn: `len` when given (labels,
@@ -164,65 +142,20 @@
   list(code = z[["g"]], lev = lev, ncell = length(z[["bad"]]), made = TRUE)
 }
 
-#' How many times each unit (codes 1..G, each within one stratum) is
-#' drawn when the units of every stratum are resampled with replacement,
-#' as many as the stratum holds: the unit drawn by the uniform u is the
-#' floor(u G_s) + 1 th of its stratum in code order. ustr: the stratum of
-#' each unit; u: G uniforms, taken stratum by stratum.
-#' @noRd
-.j2bc <- function(ustr, u) {
-  cnt <- integer(length(ustr))
-  o <- order(ustr, seq_along(ustr))
-  pos <- 0L
-  for (s in unique(ustr[o])) {
-    i <- o[ustr[o] == s]
-    gs <- length(i)
-    d <- pmin(gs, floor(u[pos + seq_len(gs)] * gs) + 1)
-    cnt[i] <- tabulate(d, gs)
-    pos <- pos + gs
-  }
-  cnt
-}
-
-#' The resampling units of a cluster bootstrap: decision-makers within
-#' strata. Returns the unit of each case and the stratum of each unit.
-#' @noRd
-.j2unit <- function(dm, cell) {
-  nd <- max(dm)
-  u <- (cell - 1) * nd + dm
-  uc <- sort(unique(u))
-  list(unit = match(u, uc), ustr = as.integer((uc - 1) %/% nd + 1))
-}
-
 #' Percentile interval of the rows of the replicate matrix b (a column
 #' per replicate): quantiles of type 7 of the finite values at (1 -
 #' level) / 2 and 1 - (1 - level) / 2; NA with fewer than two.
 #' @noRd
 .j2ci <- function(b, level) {
-  a <- (1 - level) / 2
-  t(apply(b, 1L, function(v) {
-    v <- v[is.finite(v)]
-    if (length(v) < 2L) {
-      return(c(NA_real_, NA_real_))
-    }
-    stats::quantile(v, c(a, 1 - a), names = FALSE, type = 7)
-  }))
+  o <- .j2k("ci", b = as.double(b), nr = nrow(b), level = level)
+  cbind(o[["lo"]], o[["hi"]])
 }
 
 #' The value at x of the piecewise linear function through (xs, ys), xs
 #' increasing; NA outside its range (within 1e-12 of an end: the end).
 #' @noRd
 .j2at <- function(xs, ys, x) {
-  n <- length(xs)
-  if (is.na(x) || x < xs[[1L]] - 1e-12 || x > xs[[n]] + 1e-12) {
-    return(NA_real_)
-  }
-  x <- min(max(x, xs[[1L]]), xs[[n]])
-  j <- findInterval(x, xs, rightmost.closed = TRUE)
-  if (j >= n) {
-    return(ys[[n]])
-  }
-  ys[[j]] + (ys[[j + 1L]] - ys[[j]]) * (x - xs[[j]]) / (xs[[j + 1L]] - xs[[j]])
+  .j2k("at", xs = as.double(xs), ys = as.double(ys), x = as.double(x))[["v"]]
 }
 
 #' The smallest x at which the piecewise linear function through (xs,
@@ -230,17 +163,8 @@
 #' rising to v; NA when it never does.
 #' @noRd
 .j2inv <- function(xs, ys, v, down = TRUE) {
-  hit <- if (down) ys <= v + 1e-12 else ys >= v - 1e-12
-  j <- which(hit)[1L]
-  if (is.na(j)) {
-    return(NA_real_)
-  }
-  if (j == 1L) {
-    return(xs[[1L]])
-  }
-  d <- ys[[j]] - ys[[j - 1L]]
-  f <- min(1, max(0, (v - ys[[j - 1L]]) / d))
-  xs[[j - 1L]] + f * (xs[[j]] - xs[[j - 1L]])
+  .j2k("inv", xs = as.double(xs), ys = as.double(ys), v = as.double(v),
+       down = down)[["v"]]
 }
 
 #' The seed of a function that draws: `seed` checked, or drawn from R's
@@ -318,12 +242,9 @@
   if (is.null(d[["dm"]])) {
     .ckstop(fn, "`dm` must be given for intervals (`nboot` above 0)")
   }
-  u <- .j2unit(d[["dm"]], d[["cell"]])
-  each <- .j2each(nboot, seed)
-  g <- length(u[["ustr"]])
-  vapply(each, function(e) {
-    d[["w"]] * .j2bc(u[["ustr"]], cunif(g, e))[u[["unit"]]]
-  }, numeric(length(d[["w"]])))
+  w <- .j2k("bw", dm = d[["dm"]], cell = d[["cell"]],
+            w = as.double(d[["w"]]), nboot = nboot, seed = seed)[["w"]]
+  matrix(w, length(d[["w"]]), nboot)
 }
 
 #' The largest x at which the non-decreasing piecewise linear function
@@ -331,16 +252,7 @@
 #' crossing to the next knot; NA when ys starts above v.
 #' @noRd
 .j2last <- function(xs, ys, v) {
-  k <- which(ys <= v + 1e-12)
-  if (!length(k) || k[[1L]] != 1L) {
-    return(NA_real_)
-  }
-  k <- max(k)
-  n <- length(xs)
-  if (k == n) {
-    return(xs[[n]])
-  }
-  xs[[k]] + (xs[[k + 1L]] - xs[[k]]) * (v - ys[[k]]) / (ys[[k + 1L]] - ys[[k]])
+  .j2k("last", xs = as.double(xs), ys = as.double(ys), v = as.double(v))[["v"]]
 }
 
 #' The reference group: `ref` (a label of lev) or the group with the
@@ -365,3 +277,8 @@
   r[!is.finite(r)] <- -1
   which.max(r)
 }
+
+#' The kernel of the helpers above, op one of "bins", "len", "at",
+#' "inv", "last", "ci" and "bw" (src/jd2.h).
+#' @noRd
+.j2k <- function(op, ...) .Call(C_clab_r_svk, "jdgk", list(op = op, ...))

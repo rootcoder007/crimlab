@@ -17,6 +17,7 @@
 #include "hwf.h"
 #include "its.h"
 #include "jkn.h"
+#include "jd2.h"
 #include "svk.h"
 
 namespace svk {
@@ -831,6 +832,53 @@ bool k_jackcl(const Node &a, Node &out, std::string &) {
   out.add("l", vec(o.l));
   out.add("w", vec(o.w));
   out.add("util", vec(o.ut));
+  return true;
+}
+
+// The helpers of R/jdg2.R (src/jd2.h), by op: "bins", "len", "at", "inv",
+// "last", "ci" (b an nr x nb matrix of draws by row) and "bw".
+bool k_jdgk(const Node &a, Node &out, std::string &) {
+  const std::string op = a.at("op")->s[0];
+  auto ints = [&](const char *nm) {
+    std::vector<int> v;
+    for (double e : a.at(nm)->d) v.push_back(static_cast<int>(e));
+    return v;
+  };
+  auto dv = [&](const char *nm) -> const V & { return a.at(nm)->d; };
+  if (op == "bins") {
+    const std::vector<int> b = jdg::bins(dv("x"), dv("w"), static_cast<int>(dv("nb")[0]));
+    out.add("b", ivec(V(b.begin(), b.end())));
+  } else if (op == "len") {
+    std::vector<int> g, bad;
+    jdg::len(ints("dm"), dv("rel"), ints("cell"), dv("w"), static_cast<int>(dv("q")[0]),
+             static_cast<int>(dv("minj")[0]), g, bad);
+    V gv(g.size());
+    for (std::size_t i = 0; i < g.size(); ++i) gv[i] = g[i] > 0 ? g[i] : NAN;
+    out.add("g", ivec(gv));
+    out.add("bad", ivec(V(bad.begin(), bad.end())));
+  } else if (op == "at") {
+    out.add("v", num(jdg::at(dv("xs"), dv("ys"), dv("x")[0])));
+  } else if (op == "inv") {
+    out.add("v", num(jdg::inv(dv("xs"), dv("ys"), dv("v")[0], dv("down")[0] != 0)));
+  } else if (op == "last") {
+    out.add("v", num(jdg::last(dv("xs"), dv("ys"), dv("v")[0])));
+  } else if (op == "ci") {
+    const V &b = dv("b");
+    const std::size_t nr = static_cast<std::size_t>(dv("nr")[0]), nc = nr ? b.size() / nr : 0;
+    V lo(nr), hi(nr);
+    for (std::size_t i = 0; i < nr; ++i) {
+      V r(nc);
+      for (std::size_t j = 0; j < nc; ++j) r[j] = b[i + j * nr];
+      jdg::ci(r, dv("level")[0], lo[i], hi[i]);
+    }
+    out.add("lo", vec(lo));
+    out.add("hi", vec(hi));
+  } else {
+    const std::vector<V> w = jdg::bw(ints("dm"), ints("cell"), dv("w"), dv("nboot")[0], dv("seed")[0]);
+    V f;
+    for (const V &e : w) f.insert(f.end(), e.begin(), e.end());
+    out.add("w", vec(f));
+  }
   return true;
 }
 
