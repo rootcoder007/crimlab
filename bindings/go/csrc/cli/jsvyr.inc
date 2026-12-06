@@ -989,69 +989,11 @@ bool svyglr(Ctx &c, Val &out) {
   return true;
 }
 
-// The cells of svystd(): the totals and rates of the levels (na) by the
-// groups (ng), column-major, with the weights w (.ssfit()).
-struct Ssf {
-  std::vector<double> num, den, rate, S, R, cnt;
-  std::vector<char> ren;
-  int hole = -1, nocell = -1;
-};
-
-inline void ssfit(const std::vector<int> &a, const std::vector<int> &g, const std::vector<double> &y,
-                  const std::vector<double> &x, const double *w, const std::vector<double> &sh, std::size_t ng,
-                  bool stop, Ssf &f) {
-  const std::size_t na = sh.size(), nc = na * ng;
-  f = Ssf();
-  f.num.assign(nc, 0.0);
-  f.den.assign(nc, 0.0);
-  f.cnt.assign(nc, 0.0);
-  for (std::size_t i = 0; i < a.size(); ++i) {
-    if (a[i] < 0) continue;
-    const std::size_t k = sat<std::size_t>(g[i]) * na + sat<std::size_t>(a[i]);
-    f.num[k] += w[i] * y[i];
-    f.den[k] += w[i] * x[i];
-    f.cnt[k] += 1.0;
-  }
-  f.S.assign(nc, 0.0);
-  f.rate.assign(nc, 0.0);
-  f.R.assign(ng, 0.0);
-  f.ren.assign(ng, 0);
-  for (std::size_t j = 0; j < ng; ++j) {
-    double cs = 0;
-    for (std::size_t i = 0; i < na; ++i) {
-      const std::size_t k = j * na + i;
-      const bool hole = f.den[k] == 0 && sh[i] > 0;
-      if (hole && f.hole < 0) f.hole = sat<int>(k);
-      if (hole) f.ren[j] = 1;
-      f.S[k] = hole ? 0.0 : sh[i];
-      cs += f.S[k];
-    }
-    if (cs <= 0 && f.nocell < 0) f.nocell = sat<int>(j);
-    double r = 0;
-    for (std::size_t i = 0; i < na; ++i) {
-      const std::size_t k = j * na + i;
-      f.S[k] /= cs;
-      f.rate[k] = f.den[k] == 0 ? 0.0 : f.num[k] / f.den[k];
-      r += f.S[k] * f.rate[k];
-    }
-    f.R[j] = stop && f.ren[j] ? NA : r;
-  }
-}
-
-// .sscmp(): the rates, then the differences from and the ratios to r0.
-inline std::vector<double> sscmp(const std::vector<double> &R, std::size_t r0) {
-  std::vector<double> v = R;
-  for (std::size_t k = 0; k < R.size(); ++k) {
-    if (k != r0) v.push_back(R[k] - R[r0]);
-  }
-  for (std::size_t k = 0; k < R.size(); ++k) {
-    if (k != r0) v.push_back(R[k] / R[r0]);
-  }
-  for (double &e : v) {
-    if (!std::isfinite(e)) e = NA;
-  }
-  return v;
-}
+// .ssfit(), .sscmp() and .sstay() of svystd() are sgk.h (src/sgk.h).
+using sgk::Ssf;
+using sgk::sscmp;
+using sgk::ssfit;
+using sgk::ssu;
 
 bool svystd(Ctx &c, Val &out) {
   int em = 0, lonely = 0;
@@ -1160,27 +1102,11 @@ bool svystd(Ctx &c, Val &out) {
   if (f.nocell >= 0) {
     return ckstop(c, "group %s has no cell with a denominator", glev[sat<std::size_t>(f.nocell)].c_str());
   }
-  const std::vector<double> th0 = sscmp(f.R, r0);
+  const std::vector<double> th0 = sscmp(f.R, r0, true);
   const std::size_t ns = th0.size(), nc = ng - 1;
   std::vector<double> var(ns, NA), dfv(ns, NA);
   if (!rp) {
-    std::vector<double> U(n * ns, 0.0);
-    for (std::size_t i = 0; i < n; ++i) {
-      if (!keep[i]) continue;
-      const std::size_t gi = sat<std::size_t>(g[i]), k = gi * na + sat<std::size_t>(a[i]);
-      U[i * ns + gi] = f.den[k] == 0 ? 0.0 : f.S[k] * w[i] * (y[i] - f.rate[k] * x[i]) / f.den[k];
-    }
-    for (std::size_t i = 0; i < n; ++i) {
-      std::size_t j = 0;
-      const double zr = U[i * ns + r0];
-      for (std::size_t k = 0; k < ng; ++k) {
-        if (k == r0) continue;
-        const double zk = U[i * ns + k];
-        U[i * ns + ng + j] = zk - zr;
-        U[i * ns + ng + nc + j] = (zk - zr * (f.R[k] / f.R[r0])) / f.R[r0];
-        ++j;
-      }
-    }
+    const std::vector<double> U = ssu(a, g, y, x, w.data(), f, na, ng, r0);
     // the diagonal alone is needed: one column at a time
     for (std::size_t j = 0; j < ns; ++j) {
       std::vector<double> u(n);
@@ -1193,7 +1119,7 @@ bool svystd(Ctx &c, Val &out) {
     for (std::size_t r = 0; r < o.R; ++r) {
       Ssf fr;
       ssfit(a, g, y, x, o.W.data() + r * n, sh, ng, em == 0, fr);
-      const std::vector<double> th = sscmp(fr.R, r0);
+      const std::vector<double> th = sscmp(fr.R, r0, true);
       for (std::size_t j = 0; j < ns; ++j) TH[r * ns + j] = th[j];
     }
     for (std::size_t j = 0; j < ns; ++j) {

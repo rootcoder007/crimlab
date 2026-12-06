@@ -354,6 +354,103 @@ inline void srvar(const std::vector<double> &th, std::size_t k, const std::vecto
   }
 }
 
+// .ssfit() of svystd(): the cells of the levels (na, the shares sh) by
+// the groups (ng), column-major, with the weights w: a and g the level
+// and group of each row from 0 (a < 0: a row left out); num, den, rate,
+// S, R, cnt; ren, the groups with an empty cell (R NA there when stop);
+// hole, the first empty cell, and nocell, the first group with no cell
+// (-1 for none). The column sums in long double as colSums().
+struct Ssf {
+  std::vector<double> num, den, rate, S, R, cnt;
+  std::vector<char> ren;
+  int hole = -1, nocell = -1;
+};
+
+inline void ssfit(const std::vector<int> &a, const std::vector<int> &g, const std::vector<double> &y,
+                  const std::vector<double> &x, const double *w, const std::vector<double> &sh, std::size_t ng,
+                  bool stop, Ssf &f) {
+  const std::size_t na = sh.size(), nc = na * ng;
+  f = Ssf();
+  f.num.assign(nc, 0.0);
+  f.den.assign(nc, 0.0);
+  f.cnt.assign(nc, 0.0);
+  for (std::size_t i = 0; i < a.size(); ++i) {
+    if (a[i] < 0) continue;
+    const std::size_t k = static_cast<std::size_t>(g[i]) * na + static_cast<std::size_t>(a[i]);
+    f.num[k] += w[i] * y[i];
+    f.den[k] += w[i] * x[i];
+    f.cnt[k] += 1.0;
+  }
+  f.S.assign(nc, 0.0);
+  f.rate.assign(nc, 0.0);
+  f.R.assign(ng, 0.0);
+  f.ren.assign(ng, 0);
+  for (std::size_t j = 0; j < ng; ++j) {
+    long double cs = 0;
+    for (std::size_t i = 0; i < na; ++i) {
+      const std::size_t k = j * na + i;
+      const bool hole = f.den[k] == 0 && sh[i] > 0;
+      if (hole && f.hole < 0) f.hole = static_cast<int>(k);
+      if (hole) f.ren[j] = 1;
+      f.S[k] = hole ? 0.0 : sh[i];
+      cs += f.S[k];
+    }
+    if (cs <= 0 && f.nocell < 0) f.nocell = static_cast<int>(j);
+    long double r = 0;
+    for (std::size_t i = 0; i < na; ++i) {
+      const std::size_t k = j * na + i;
+      f.S[k] /= static_cast<double>(cs);
+      f.rate[k] = f.den[k] == 0 ? 0.0 : f.num[k] / f.den[k];
+      r += f.S[k] * f.rate[k];
+    }
+    f.R[j] = stop && f.ren[j] ? sgk::na() : static_cast<double>(r);
+  }
+}
+
+// .sscmp(): the rates, then the differences from and the ratios to r0;
+// fin: NA where not finite (a replicate).
+inline std::vector<double> sscmp(const std::vector<double> &R, std::size_t r0, bool fin) {
+  std::vector<double> v = R;
+  for (std::size_t k = 0; k < R.size(); ++k) {
+    if (k != r0) v.push_back(R[k] - R[r0]);
+  }
+  for (std::size_t k = 0; k < R.size(); ++k) {
+    if (k != r0) v.push_back(R[k] / R[r0]);
+  }
+  if (fin) {
+    for (double &e : v) {
+      if (!std::isfinite(e)) e = na();
+    }
+  }
+  return v;
+}
+
+// .sstay(): the influence values U (n rows by the rates, differences and
+// ratios, row-major) of svystd() for the design variance.
+inline std::vector<double> ssu(const std::vector<int> &a, const std::vector<int> &g, const std::vector<double> &y,
+                               const std::vector<double> &x, const double *w, const Ssf &f, std::size_t na,
+                               std::size_t ng, std::size_t r0) {
+  const std::size_t n = a.size(), nc = ng - 1, ns = ng + 2 * nc;
+  std::vector<double> U(n * ns, 0.0);
+  for (std::size_t i = 0; i < n; ++i) {
+    if (a[i] < 0) continue;
+    const std::size_t gi = static_cast<std::size_t>(g[i]), k = gi * na + static_cast<std::size_t>(a[i]);
+    U[i * ns + gi] = f.den[k] == 0 ? 0.0 : f.S[k] * w[i] * (y[i] - f.rate[k] * x[i]) / f.den[k];
+  }
+  for (std::size_t i = 0; i < n; ++i) {
+    std::size_t j = 0;
+    const double zr = U[i * ns + r0];
+    for (std::size_t k = 0; k < ng; ++k) {
+      if (k == r0) continue;
+      const double zk = U[i * ns + k];
+      U[i * ns + ng + j] = zk - zr;
+      U[i * ns + ng + nc + j] = (zk - zr * (f.R[k] / f.R[r0])) / f.R[r0];
+      ++j;
+    }
+  }
+  return U;
+}
+
 }  // namespace sgk
 
 #endif
