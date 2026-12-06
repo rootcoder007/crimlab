@@ -1639,89 +1639,9 @@ bool cfrst(Ctx &c, Val &out) {
 
 namespace pq {
 
-struct Ht {
-  std::vector<double> col, cut, left, right, n, gain;
-};
-
-// .pqhsp()
-inline void hsp(const std::vector<double> &g, const std::vector<double> &x, int nx, int p, const std::vector<int> &ix,
-                int mn, double cc, double nt, double &bv, int &bj, double &bc) {
-  const int n = sat<int>(ix.size());
-  std::vector<double> gi;
-  for (int i : ix) gi.push_back(g[sz(i)]);
-  const double m = mean(gi);
-  for (double &e : gi) e -= m;
-  double s0 = 0, ss = 0;
-  for (double e : gi) {
-    s0 += e;
-    ss += e * e;
-  }
-  const double par = s0 * s0 / n / nt - cc * (ss / (n - 1));
-  bv = -HUGE_VAL;
-  bj = -1;
-  bc = NA;
-  if (n < 2 * mn) return;
-  for (int j = 0; j < p; ++j) {
-    std::vector<int> o(sz(n));
-    for (int i = 0; i < n; ++i) o[sz(i)] = i;
-    std::stable_sort(o.begin(), o.end(), [&](int a, int b) {
-      return x[sz(j) * sz(nx) + sz(ix[sz(a)])] < x[sz(j) * sz(nx) + sz(ix[sz(b)])];
-    });
-    double tg = 0, tg2 = 0;
-    for (int i = 0; i < n; ++i) {
-      tg += gi[sz(o[sz(i)])];
-      tg2 += gi[sz(o[sz(i)])] * gi[sz(o[sz(i)])];
-    }
-    double s1 = 0, s2 = 0, vb = -HUGE_VAL;
-    int kb = -1;
-    for (int k = 1; k < n; ++k) {
-      const double e = gi[sz(o[sz(k - 1)])];
-      s1 += e;
-      s2 += e * e;
-      const double xl = x[sz(j) * sz(nx) + sz(ix[sz(o[sz(k - 1)])])], xr = x[sz(j) * sz(nx) + sz(ix[sz(o[sz(k)])])];
-      const int nr = n - k;
-      if (k < mn || nr < mn || !(xl < xr)) continue;
-      const double t1 = tg - s1, t2 = tg2 - s2;
-      const double v = (s1 * s1 / k + t1 * t1 / nr) / nt -
-                       cc * ((s2 - s1 * s1 / k) / (k - 1) + (t2 - t1 * t1 / nr) / (nr - 1));
-      if (v > vb) {
-        vb = v;
-        kb = k;
-      }
-    }
-    if (kb > 0 && vb - par > bv) {
-      bv = vb - par;
-      bj = j;
-      bc = x[sz(j) * sz(nx) + sz(ix[sz(o[sz(kb - 1)])])];
-    }
-  }
-}
-
-inline int hgrow(const std::vector<double> &g, const std::vector<double> &x, int nx, int p,
-                 const std::vector<int> &ix, int dep, int mn, double cc, double nt, Ht &t) {
-  const int id = sat<int>(t.col.size());
-  double v = -HUGE_VAL, cut = NA;
-  int j = -1;
-  if (dep > 0) hsp(g, x, nx, p, ix, mn, cc, nt, v, j, cut);
-  t.col.push_back(NA);
-  t.cut.push_back(NA);
-  t.left.push_back(NA);
-  t.right.push_back(NA);
-  t.n.push_back(static_cast<double>(ix.size()));
-  t.gain.push_back(NA);
-  if (v > 0) {
-    std::vector<int> lo, hi;
-    for (int i : ix) (x[sz(j) * sz(nx) + sz(i)] <= cut ? lo : hi).push_back(i);
-    t.col[sz(id)] = j + 1;
-    t.cut[sz(id)] = cut;
-    t.gain[sz(id)] = v;
-    const int l = hgrow(g, x, nx, p, lo, dep - 1, mn, cc, nt, t);
-    t.left[sz(id)] = l + 1;
-    const int r = hgrow(g, x, nx, p, hi, dep - 1, mn, cc, nt, t);
-    t.right[sz(id)] = r + 1;
-  }
-  return id;
-}
+// the honest tree of src/pqh.h
+using pqh::Ht;
+using pqh::hgrow;
 
 }  // namespace pq
 

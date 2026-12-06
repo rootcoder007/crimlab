@@ -74,6 +74,7 @@
 #include "igk.h"
 #include "json.h"
 #include "kutil.h"
+#include "pqh.h"
 #include "qn.h"
 #include "rast.h"
 #include "rsfk.h"

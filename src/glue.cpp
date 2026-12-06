@@ -526,6 +526,9 @@ SEXP C_clab_r_cartps(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP)
 // The causal forest of cfrst() (bcfr.cpp).
 SEXP C_clab_r_cfrfit(SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_cfrprd(SEXP, SEXP);
+// The honest causal tree of ctrhon() (bcfr.cpp).
+SEXP C_clab_r_pqhgrow(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_pqhleaf(SEXP, SEXP, SEXP, SEXP, SEXP);
 // The environmental-crime family (benv.cpp).
 SEXP C_clab_r_lmdix(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_fepnl(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
@@ -1066,6 +1069,8 @@ static const R_CallMethodDef calls[] = {
     {"C_clab_r_cartps", fn<&C_clab_r_cartps>(), 10},
     {"C_clab_r_cfrfit", fn<&C_clab_r_cfrfit>(), 4},
     {"C_clab_r_cfrprd", fn<&C_clab_r_cfrprd>(), 2},
+    {"C_clab_r_pqhgrow", fn<&C_clab_r_pqhgrow>(), 7},
+    {"C_clab_r_pqhleaf", fn<&C_clab_r_pqhleaf>(), 5},
     {"C_clab_r_lmdix", fn<&C_clab_r_lmdix>(), 9},
     {"C_clab_r_fepnl", fn<&C_clab_r_fepnl>(), 9},
     {"C_clab_r_gmmpnl", fn<&C_clab_r_gmmpnl>(), 22},
