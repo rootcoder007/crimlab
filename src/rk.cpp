@@ -19,6 +19,7 @@
 #include "jkn.h"
 #include "jd2.h"
 #include "lds.h"
+#include "lqt.h"
 #include "svk.h"
 
 namespace svk {
@@ -982,6 +983,26 @@ bool k_ldsk(const Node &a, Node &out, std::string &) {
   rp.dim = {static_cast<int>(nb), 2};
   out.add("rep", rp);
   out.add("st", rsout(r, sn->d));
+  return true;
+}
+
+// locqt() (src/lqt.h): n the counts (nr x nc), base 0 table, 1 pop, 2
+// ref with pr their values; ci 0 delta, 1 exact.
+bool k_lqtk(const Node &a, Node &out, std::string &) {
+  const Node *nn = a.at("n");
+  const int nr = nn->dim[0], nc = nn->dim[1];
+  const lqt::Lq L = lqt::lq(nn->d, nr, nc, static_cast<int>(a.at("base")->d[0]), a.at("pr")->d,
+                            static_cast<int>(a.at("ci")->d[0]), a.at("level")->d[0]);
+  auto m = [&](const V &x) {
+    Node o = vec(x);
+    o.dim = {nr, nc};
+    return o;
+  };
+  out.add("e", m(L.e));
+  out.add("lq", m(L.lq));
+  out.add("s", m(L.s));
+  out.add("lo", m(L.lo));
+  out.add("hi", m(L.hi));
   return true;
 }
 

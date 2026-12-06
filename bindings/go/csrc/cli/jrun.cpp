@@ -67,6 +67,7 @@
 #include "jkn.h"
 #include "jd2.h"
 #include "lds.h"
+#include "lqt.h"
 #include "lan.h"
 #include "ptwkt.h"
 #include "svgmap.h"

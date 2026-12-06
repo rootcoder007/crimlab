@@ -218,85 +218,25 @@ bool locqt(Ctx& c, Val& out) {
   const int nr = sat<int>(rn.size()), nc = sat<int>(cn.size());
   const std::size_t nn = n.size();
   if (!(sumv(n) > 0)) return ckstop(c, "there are no events");
-  std::vector<double> ri(sat<std::size_t>(nr), 0.0), cj(sat<std::size_t>(nc), 0.0);
-  double tot = 0;
-  for (int j = 0; j < nc; ++j) {
-    for (int i = 0; i < nr; ++i) {
-      const double x = at2(n, nr, i, j);
-      ri[sat<std::size_t>(i)] += x;
-      cj[sat<std::size_t>(j)] += x;
-    }
-  }
-  tot = sumv(n);
-  Mat e(nn), v(nn), bt(nn), q(nn);
-  std::string base = "table";
+  std::vector<double> pr;
+  int base = 0;
   if (c.has("pop")) {
-    std::vector<double> p;
-    CK(lqper(c, c["pop"], rn, "pop", "area", p));
-    const double sp = sumv(p);
-    base = "pop";
-    for (int j = 0; j < nc; ++j) {
-      for (int i = 0; i < nr; ++i) {
-        const std::size_t u = sat<std::size_t>(i + nr * j);
-        q[u] = p[sat<std::size_t>(i)] / sp;
-        e[u] = cj[sat<std::size_t>(j)] * q[u];
-        v[u] = 1 / n[u] - 1 / cj[sat<std::size_t>(j)];
-        bt[u] = cj[sat<std::size_t>(j)];
-      }
-    }
+    CK(lqper(c, c["pop"], rn, "pop", "area", pr));
+    base = 1;
   } else if (c.has("ref")) {
-    std::vector<double> r;
-    CK(lqper(c, c["ref"], cn, "ref", "type", r));
-    const double sr = sumv(r);
-    bool known = sr <= 1 + 1e-8;
-    for (double x : r) known = known && x <= 1;
-    base = "ref";
-    for (int j = 0; j < nc; ++j) {
-      const double vr = known ? 0 : 1 / r[sat<std::size_t>(j)] - 1 / sr;
-      for (int i = 0; i < nr; ++i) {
-        const std::size_t u = sat<std::size_t>(i + nr * j);
-        q[u] = r[sat<std::size_t>(j)] / sr;
-        e[u] = ri[sat<std::size_t>(i)] * q[u];
-        v[u] = 1 / n[u] - 1 / ri[sat<std::size_t>(i)] + vr;
-        bt[u] = ri[sat<std::size_t>(i)];
-      }
-    }
-  } else {
-    for (int j = 0; j < nc; ++j) {
-      for (int i = 0; i < nr; ++i) {
-        const std::size_t u = sat<std::size_t>(i + nr * j);
-        const double rr = ri[sat<std::size_t>(i)], cc = cj[sat<std::size_t>(j)];
-        q[u] = cc / tot;
-        e[u] = rr * q[u];
-        v[u] = 1 / n[u] - 1 / rr - 1 / cc - 1 / tot + 2 * n[u] / (rr * cc);
-        bt[u] = rr;
-      }
+    CK(lqper(c, c["ref"], cn, "ref", "type", pr));
+    base = 2;
+  }
+  // src/lqt.h, shared with the R package
+  const lqt::Lq L = lqt::lq(n, nr, nc, base, pr, ci, lv);
+  const Mat &e = L.e;
+  Mat lq(L.lq), s(L.s), lo(L.lo), hi(L.hi);
+  for (Mat *m : {&lq, &s, &lo, &hi}) {
+    for (double &x : *m) {
+      if (std::isnan(x)) x = NA;
     }
   }
-  const double a = 1 - lv, z = qnorm(1 - a / 2);
-  Mat lq(nn), s(nn), lo(nn), hi(nn);
-  for (std::size_t u = 0; u < nn; ++u) {
-    lq[u] = n[u] / e[u];
-    if (!std::isfinite(lq[u])) lq[u] = NA;
-    s[u] = std::sqrt(std::max(v[u], 0.0));
-    if (std::isnan(v[u])) s[u] = NA;
-    if (std::isnan(lq[u]) || n[u] == 0) s[u] = NA;
-    if (std::isnan(lq[u])) {
-      lo[u] = hi[u] = NA;
-    } else if (ci == 0) {
-      if (n[u] == 0) {
-        lo[u] = 0;
-        hi[u] = -std::log(a / 2) / e[u];
-      } else {
-        lo[u] = lq[u] * std::exp(-z * s[u]);
-        hi[u] = lq[u] * std::exp(z * s[u]);
-      }
-    } else {
-      const double m = bt[u], x = n[u];
-      lo[u] = (x > 0 ? clab_qbeta(a / 2, x, m - x + 1, 1) : 0) / q[u];
-      hi[u] = (x < m ? clab_qbeta(1 - a / 2, x + 1, m - x, 1) : 1) / q[u];
-    }
-  }
+  const std::string base_s = base == 1 ? "pop" : base == 2 ? "ref" : "table";
   std::vector<std::string> ta, tt;
   std::vector<double> tn, te, tl, ts, tlo, thi;
   std::vector<int> sm;
@@ -329,7 +269,7 @@ bool locqt(Ctx& c, Val& out) {
   put(out, "lq", vmat(lq, nr, nc));
   put(out, "n", vmat(n, nr, nc));
   put(out, "miss", vnum(miss));
-  put(out, "base", vstr(base));
+  put(out, "base", vstr(base_s));
   put(out, "ci", vstr(ci == 0 ? "delta" : "exact"));
   put(out, "level", vnum(lv));
   return true;

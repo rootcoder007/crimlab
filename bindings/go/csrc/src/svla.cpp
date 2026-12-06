@@ -1020,6 +1020,7 @@ const Fn table[] = {
     {"jackcl", "", k_jackcl},
     {"jdgk", "", k_jdgk},
     {"ldsk", "", k_ldsk},
+    {"lqtk", "", k_lqtk},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 
