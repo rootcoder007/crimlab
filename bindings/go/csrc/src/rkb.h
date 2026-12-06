@@ -292,6 +292,197 @@ bool k_mdsspp(const Node &a, Node &out, std::string &) {
   return true;
 }
 
+namespace {
+
+// The plug-in estimates of medpth() for one pair (.mdpsi() and .mdcde()):
+// the state of .mdplug(), arrays G x K x S column-major.
+struct Md {
+  int G = 0, K = 0, S = 0;
+  std::vector<double> W, mu, pm, Was, Pas, Ws, y, w;
+  std::vector<int> a, m, s;
+  double N = 0;
+  std::vector<std::string> la, lm, ls, ms;
+  double &at(std::vector<double> &v, int g, int k, int t) { return v[static_cast<std::size_t>(g + G * (k + K * t))]; }
+  double ga(const std::vector<double> &v, int g, int k, int t) const {
+    return v[static_cast<std::size_t>(g + G * (k + K * t))];
+  }
+  double g2(const std::vector<double> &v, int g, int t) const { return v[static_cast<std::size_t>(g + G * t)]; }
+};
+
+struct Ef {
+  double est = NAN;
+  std::vector<double> phi;
+};
+
+Ef mdna(const Md &z) {
+  Ef e;
+  e.phi.assign(z.y.size(), NAN);
+  return e;
+}
+
+Ef mdpsi(Md &z, int g, int h) {
+  std::vector<double> th(static_cast<std::size_t>(z.S));
+  bool na = false;
+  for (int k = 0; k < z.S; ++k) {
+    if (z.g2(z.Was, h, k) <= 0 || z.g2(z.Was, g, k) <= 0) {
+      th[k] = NAN;
+    } else {
+      long double t = 0;
+      for (int j = 0; j < z.K; ++j) {
+        const double p = z.ga(z.pm, h, j, k);
+        if (p > 0) t += z.ga(z.mu, g, j, k) * p;
+      }
+      th[k] = static_cast<double>(t);
+    }
+    na = na || std::isnan(th[k]);
+  }
+  if (na) {
+    for (int k = 0; k < z.S; ++k) {
+      for (int j = 0; j < z.K; ++j) {
+        const double p = z.ga(z.pm, h, j, k);
+        if (z.g2(z.Was, h, k) <= 0 || ((p > 0 || std::isnan(p)) && z.ga(z.W, g, j, k) <= 0)) {
+          z.ms.push_back("a = " + z.la[g] + ", m = " + z.lm[j] + ", x = " + z.ls[k]);
+        }
+      }
+    }
+    return mdna(z);
+  }
+  long double P = 0;
+  for (int k = 0; k < z.S; ++k) P += z.Ws[k] / z.N * th[k];
+  Ef e;
+  e.est = static_cast<double>(P);
+  e.phi.resize(z.y.size());
+  for (std::size_t i = 0; i < z.y.size(); ++i) {
+    const int m = z.m[i], t = z.s[i];
+    const double ma = z.ga(z.mu, g, m, t);
+    const double f = z.a[i] == g ? z.ga(z.pm, h, m, t) / (z.g2(z.Pas, g, t) * z.ga(z.pm, g, m, t)) * (z.y[i] - ma) : 0;
+    const double t2 = z.a[i] == h ? 1 / z.g2(z.Pas, h, t) * (ma - th[t]) : 0;
+    e.phi[i] = f + t2 + th[t] - e.est;
+  }
+  return e;
+}
+
+Ef mdcde(Md &z, int g, int h, int j) {
+  bool ok = true;
+  for (int k = 0; k < z.S; ++k) {
+    if (!(z.ga(z.W, g, j, k) > 0 && z.ga(z.W, h, j, k) > 0)) {
+      ok = false;
+      z.ms.push_back("a = " + z.la[g] + " or " + z.la[h] + ", m = " + z.lm[j] + ", x = " + z.ls[k]);
+    }
+  }
+  if (!ok) return mdna(z);
+  std::vector<double> dk(static_cast<std::size_t>(z.S));
+  long double e0 = 0;
+  for (int k = 0; k < z.S; ++k) {
+    dk[k] = z.ga(z.mu, g, j, k) - z.ga(z.mu, h, j, k);
+    e0 += z.Ws[k] / z.N * dk[k];
+  }
+  Ef e;
+  e.est = static_cast<double>(e0);
+  e.phi.resize(z.y.size());
+  auto f = [&](int q, std::size_t i) {
+    const int t = z.s[i];
+    return z.a[i] == q && z.m[i] == j ? 1 / (z.g2(z.Pas, q, t) * z.ga(z.pm, q, j, t)) * (z.y[i] - z.ga(z.mu, q, j, t))
+                                      : 0.0;
+  };
+  for (std::size_t i = 0; i < z.y.size(); ++i) e.phi[i] = f(g, i) - f(h, i) + dk[z.s[i]] - e.est;
+  return e;
+}
+
+Ef mddf(const Ef &u, const Ef &v) {
+  Ef e;
+  e.est = u.est - v.est;
+  e.phi.resize(u.phi.size());
+  for (std::size_t i = 0; i < u.phi.size(); ++i) e.phi[i] = u.phi[i] - v.phi[i];
+  return e;
+}
+
+}  // namespace
+
+// medpth(est = "plug"): the effects of each group against r and their
+// standard errors, the cells and the cells no one is in (.mdplug(),
+// .mdpsi(), .mdcde() of R/medpth.R); a, m and s are codes from 1.
+bool k_mdplug(const Node &a, Node &out, std::string &) {
+  Md z;
+  z.la = a.at("la")->s;
+  z.lm = a.at("lm")->s;
+  z.ls = a.at("ls")->s;
+  z.G = static_cast<int>(z.la.size());
+  z.K = static_cast<int>(z.lm.size());
+  z.S = static_cast<int>(z.ls.size());
+  z.y = a.at("y")->d;
+  z.w = a.at("w")->d;
+  for (double e : a.at("a")->d) z.a.push_back(static_cast<int>(e) - 1);
+  for (double e : a.at("m")->d) z.m.push_back(static_cast<int>(e) - 1);
+  for (double e : a.at("s")->d) z.s.push_back(static_cast<int>(e) - 1);
+  const int r = static_cast<int>(a.at("r")->d[0]) - 1;
+  const std::size_t n = z.y.size(), C = static_cast<std::size_t>(z.G * z.K * z.S);
+  // rowsum() of w and w * y by cell, in the order of the cases
+  z.W.assign(C, 0.0);
+  std::vector<double> Sy(C, 0.0);
+  for (std::size_t i = 0; i < n; ++i) {
+    z.at(z.W, z.a[i], z.m[i], z.s[i]) += z.w[i];
+    z.at(Sy, z.a[i], z.m[i], z.s[i]) += z.w[i] * z.y[i];
+  }
+  long double N = 0;
+  for (double e : z.w) N += e;
+  z.N = static_cast<double>(N);
+  z.mu.resize(C);
+  for (std::size_t c = 0; c < C; ++c) z.mu[c] = Sy[c] / z.W[c];
+  z.Was.assign(static_cast<std::size_t>(z.G * z.S), 0.0);
+  for (int t = 0; t < z.S; ++t) {
+    for (int g = 0; g < z.G; ++g) {
+      long double v = 0;
+      for (int k = 0; k < z.K; ++k) v += z.ga(z.W, g, k, t);
+      z.Was[static_cast<std::size_t>(g + z.G * t)] = static_cast<double>(v);
+    }
+  }
+  z.Ws.resize(static_cast<std::size_t>(z.S));
+  z.Pas.resize(z.Was.size());
+  for (int t = 0; t < z.S; ++t) {
+    long double v = 0;
+    for (int g = 0; g < z.G; ++g) v += z.g2(z.Was, g, t);
+    z.Ws[t] = static_cast<double>(v);
+    for (int g = 0; g < z.G; ++g) z.Pas[static_cast<std::size_t>(g + z.G * t)] = z.g2(z.Was, g, t) / z.Ws[t];
+  }
+  z.pm.resize(C);
+  for (int t = 0; t < z.S; ++t) {
+    for (int k = 0; k < z.K; ++k) {
+      for (int g = 0; g < z.G; ++g) z.at(z.pm, g, k, t) = z.ga(z.W, g, k, t) / z.g2(z.Was, g, t);
+    }
+  }
+  const std::vector<double> &mv = a.at("mvj") ? a.at("mvj")->d : std::vector<double>();
+  std::vector<double> est, se;
+  for (int g = 0; g < z.G; ++g) {
+    if (g == r) continue;
+    const Ef p11 = mdpsi(z, g, g), p10 = mdpsi(z, g, r), p01 = mdpsi(z, r, g), p00 = mdpsi(z, r, r);
+    std::vector<Ef> e = {mddf(p11, p00), mddf(p10, p00), mddf(p11, p10), mddf(p11, p01), mddf(p01, p00)};
+    e.push_back(mddf(e[3], e[1]));
+    for (double j : mv) e.push_back(mdcde(z, g, r, static_cast<int>(j) - 1));
+    for (const Ef &u : e) {
+      est.push_back(u.est);
+      long double q = 0;
+      for (std::size_t i = 0; i < n; ++i) {
+        const double v = std::sqrt(z.w[i]) * u.phi[i] / z.N;
+        q += v * v;
+      }
+      se.push_back(std::sqrt(static_cast<double>(q)));
+    }
+  }
+  auto arr = [&](const std::vector<double> &v) {
+    Node x = vec(v);
+    x.dim = {z.G, z.K, z.S};
+    return x;
+  };
+  out.add("est", vec(est));
+  out.add("se", vec(se));
+  out.add("W", arr(z.W));
+  out.add("mu", arr(z.mu));
+  out.add("pm", arr(z.pm));
+  out.add("ms", strs(z.ms));
+  return true;
+}
+
 }  // namespace svk
 
 #endif

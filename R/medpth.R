@@ -337,51 +337,20 @@ print.medpth <- function(x, digits = 4, ...) {
 #' Mediation formula on cells with its efficient influence function.
 #' @noRd
 .mdplug <- function(d, warn) {
-  a <- as.integer(d$a)
-  m <- as.integer(d$m)
-  s <- as.integer(d$s)
-  w <- d$w
-  y <- d$y
-  N <- sum(w)
-  G <- nlevels(d$a)
-  K <- nlevels(d$m)
-  S <- nlevels(d$s)
-  W <- array(0, c(G, K, S))
-  Sy <- W
-  cid <- a + G * (m - 1L) + G * K * (s - 1L)
-  tw <- rowsum(cbind(w, w * y), cid)
-  W[as.integer(rownames(tw))] <- tw[, 1L]
-  Sy[as.integer(rownames(tw))] <- tw[, 2L]
-  mu <- Sy / W
-  Was <- apply(W, c(1L, 3L), sum)
-  Ws <- colSums(Was)
-  Pas <- sweep(Was, 2L, Ws, "/")
-  pm <- sweep(W, c(1L, 3L), Was, "/")
-  ms <- new.env()
-  ms$v <- character(0)
-  z <- environment()
-  psi <- function(g, h) .mdpsi(g, h, z)
-  cde <- function(g, h, j) .mdcde(g, h, j, z)
-  r <- d$r
-  out <- .mdrows(d, function(g) {
-    p11 <- psi(g, g)
-    p10 <- psi(g, r)
-    p01 <- psi(r, g)
-    p00 <- psi(r, r)
-    df <- function(u, v) list(est = u$est - v$est, phi = u$phi - v$phi)
-    e <- list(te = df(p11, p00), nde0 = df(p10, p00), nie1 = df(p11, p10),
-              nde1 = df(p11, p01), nie0 = df(p01, p00))
-    e$int <- df(e$nde1, e$nde0)
-    for (v in d$mv) e[[length(e) + 1L]] <- cde(g, r, match(v, levels(d$m)))
-    list(est = vapply(e, `[[`, 0, "est"),
-         P = vapply(e, function(u) sqrt(w) * u$phi / N, numeric(length(y))))
-  })
-  if (warn && length(ms$v)) {
+  z <- .Call(C_clab_r_svk, "mdplug", list(
+    y = d$y, w = d$w, a = as.numeric(d$a), m = as.numeric(d$m),
+    s = as.numeric(d$s), r = d$r, la = levels(d$a), lm = levels(d$m),
+    ls = levels(d$s), mvj = as.numeric(match(d$mv, levels(d$m)))
+  ))
+  out <- .mdrows(d)
+  out$est <- z$est
+  out$se <- z$se
+  if (warn && length(z$ms)) {
     warning(sprintf(
       "medpth: no one in the cells %s: the effects that need them are NA",
-      toString(unique(ms$v))), call. = FALSE)
+      toString(unique(z$ms))), call. = FALSE)
   }
-  out$cells <- .mdcell(W, mu, pm, d)
+  out$cells <- .mdcell(z$W, z$mu, z$pm, d)
   out
 }
 
@@ -397,101 +366,21 @@ print.medpth <- function(x, digits = 4, ...) {
   )
 }
 
-#' The mean of the outcome in group `g` with the mediator distributed as in
-#' group `h`, within the cells, and its influence function; `z` is the
-#' frame of .mdplug(). Empty cells are recorded in `z$ms$v` and give NA.
-#' @keywords internal
-#' @noRd
-.mdpsi <- function(g, h, z) {
-  S <- z$S
-  K <- z$K
-  W <- z$W
-  pm <- z$pm
-  Was <- z$Was
-  mu <- z$mu
-  d <- z$d
-  ms <- z$ms
-  y <- z$y
-  a <- z$a
-  m <- z$m
-  s <- z$s
-  th <- vapply(seq_len(S), function(k) {
-    p <- pm[h, , k]
-    if (Was[h, k] <= 0 || Was[g, k] <= 0) return(NA_real_)
-    u <- p > 0
-    sum(mu[g, u, k] * p[u])
-  }, 0)
-  if (anyNA(th) || any(is.nan(th))) {
-    for (k in seq_len(S)) {
-      p <- pm[h, , k]
-      e <- which((p > 0 | is.nan(p)) & W[g, , k] <= 0)
-      if (Was[h, k] <= 0) e <- seq_len(K)
-      for (j in e) {
-        ms$v <- c(ms$v, sprintf("a = %s, m = %s, x = %s",
-                                 levels(d$a)[g], levels(d$m)[j],
-                                 levels(d$s)[k]))
-      }
-    }
-    return(list(est = NA_real_, phi = rep(NA_real_, length(y))))
-  }
-  P <- sum(z$Ws / z$N * th)
-  ma <- mu[cbind(g, m, s)]
-  phi <- (a == g) * pm[cbind(h, m, s)] / (z$Pas[cbind(g, s)] *
-                                            pm[cbind(g, m, s)]) *
-    (y - ma)
-  phi[a != g] <- 0
-  t2 <- (a == h) / z$Pas[cbind(h, s)] * (ma - th[s])
-  t2[a != h] <- 0
-  list(est = P, phi = phi + t2 + th[s] - P)
-}
-
-#' The controlled direct effect of group `g` against `h` at mediator level
-#' `j`, within the cells, and its influence function; `z` is the frame of
-#' .mdplug(). Empty cells are recorded in `z$ms$v` and give NA.
-#' @keywords internal
-#' @noRd
-.mdcde <- function(g, h, j, z) {
-  W <- z$W
-  mu <- z$mu
-  d <- z$d
-  ms <- z$ms
-  y <- z$y
-  a <- z$a
-  m <- z$m
-  s <- z$s
-  ok <- W[g, j, ] > 0 & W[h, j, ] > 0
-  if (!all(ok)) {
-    for (k in which(!ok)) {
-      ms$v <- c(ms$v, sprintf("a = %s or %s, m = %s, x = %s",
-                               levels(d$a)[g], levels(d$a)[h],
-                               levels(d$m)[j], levels(d$s)[k]))
-    }
-    return(list(est = NA_real_, phi = rep(NA_real_, length(y))))
-  }
-  dk <- mu[g, j, ] - mu[h, j, ]
-  e <- sum(z$Ws / z$N * dk)
-  f <- function(q) {
-    v <- (a == q & m == j) / (z$Pas[cbind(q, s)] * z$pm[cbind(q, j, s)]) *
-      (y - mu[cbind(q, j, s)])
-    v[!(a == q & m == j)] <- 0
-    v
-  }
-  list(est = e, phi = f(g) - f(h) + dk[s] - e)
-}
-
 #' Effects of each non-reference group from fun(g) -> list(est, P);
-#' se = sqrt(colSums(P^2)).
+#' se = sqrt(colSums(P^2)); the labels alone when fun is NULL.
 #' @noRd
-.mdrows <- function(d, fun) {
+.mdrows <- function(d, fun = NULL) {
   G <- setdiff(seq_len(nlevels(d$a)), d$r)
   nm <- c("te", "nde0", "nie1", "nde1", "nie0", "int")
   est <- se <- numeric(0)
   lab <- NULL
   for (g in G) {
-    u <- fun(g)
-    P <- matrix(u$P, ncol = length(u$est))
-    est <- c(est, unname(u$est))
-    se <- c(se, sqrt(colSums(P^2)))
+    if (!is.null(fun)) {
+      u <- fun(g)
+      P <- matrix(u$P, ncol = length(u$est))
+      est <- c(est, unname(u$est))
+      se <- c(se, sqrt(colSums(P^2)))
+    }
     lab <- rbind(lab, data.frame(
       group = levels(d$a)[g], effect = c(nm, rep("cde", length(d$mv))),
       mval = c(rep(NA, 6L), as.character(d$mv)), stringsAsFactors = FALSE
