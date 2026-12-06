@@ -3571,4 +3571,382 @@ bool k_runst(const Node &a, Node &out, std::string &err) {
   return true;
 }
 
+// ---- rvwtim(), entcmp(), dmvar() (R/rvw.R) ---------------------------
+
+namespace {
+
+std::size_t rvabv(const std::vector<double> &ct, double x) {
+  std::size_t k = 0;
+  for (double v : ct) k += x > v;
+  return k;
+}
+
+// .sdcp(): the share k / n and its exact limits, NaN of no cases
+void rvcp3(double k, double n, double lv, double &s, double &lo, double &hi) {
+  s = n > 0 ? k / n : kutil::nan();
+  rvk::cp(k, n, lv, lo, hi);
+}
+
+// median() of v: the middle value, or mean() of the middle two
+double rvmed(std::vector<double> v) {
+  const std::size_t m = v.size();
+  if (m == 0) return kutil::nan();
+  std::sort(v.begin(), v.end());
+  if (m % 2) return v[m / 2];
+  const double x = v[m / 2 - 1], y = v[m / 2];
+  long double s = (static_cast<long double>(x) + y) / 2;
+  if (std::isfinite(static_cast<double>(s))) s += ((x - s) + (y - s)) / 2;
+  return static_cast<double>(s);
+}
+
+// .dmchi(): Pearson's chi-square that k of n is one rate (m, stat, df, p,
+// low; NaN but m when m < 2 or the rate is 0 or 1)
+void rvchi(const std::vector<double> &n, const std::vector<double> &k, double *o) {
+  const std::size_t m = n.size();
+  long double tot = 0.0L, tk = 0.0L;
+  for (std::size_t j = 0; j < m; ++j) {
+    tot += n[j];
+    tk += k[j];
+  }
+  o[0] = static_cast<double>(m);
+  o[1] = o[2] = o[3] = o[4] = kutil::nan();
+  if (m < 2) return;
+  const double p = static_cast<double>(tk) / static_cast<double>(tot);
+  if (p == 0 || p == 1) return;
+  long double st = 0.0L;
+  double low = 0;
+  for (int side = 0; side < 2; ++side) {
+    for (std::size_t j = 0; j < m; ++j) {
+      const double e = side == 0 ? n[j] * p : n[j] * (1 - p), ob = side == 0 ? k[j] : n[j] - k[j];
+      st += (ob - e) * (ob - e) / e;
+      low += e < 5;
+    }
+  }
+  o[1] = static_cast<double>(st);
+  o[2] = static_cast<double>(m) - 1;
+  o[3] = clab_pchisq(o[1], o[2], 0);
+  o[4] = low;
+}
+
+std::vector<double> rvarg(const Node &a, const char *nm) {
+  const Node *p = a.at(nm);
+  return p ? p->d : std::vector<double>();
+}
+
+std::vector<std::string> rvlev(const Node &a) {
+  const Node *p = a.at("lev");
+  return p ? p->s : std::vector<std::string>();
+}
+
+}  // namespace
+
+std::vector<std::string> rvbnd(const std::vector<double> &ct, bool top) {
+  auto f = [](double x) {
+    char b[40];
+    std::snprintf(b, sizeof b, "%.15g", x);
+    return std::string(b);
+  };
+  std::vector<std::string> r;
+  r.push_back((top ? "over 0 to " : "up to ") + f(ct[0]));
+  for (std::size_t j = 1; j < ct.size(); ++j) r.push_back("over " + f(ct[j - 1]) + " to " + f(ct[j]));
+  r.push_back("over " + f(ct.back()) + (top ? " to under 100" : ""));
+  return r;
+}
+
+Rvw rvwtm(const std::vector<double> &days, const std::vector<double> &first, double due,
+          const std::vector<double> &ct, const std::vector<double> &code, std::size_t ng, double lv) {
+  Rvw o;
+  const std::size_t nb = ct.size() + 1, n = days.size();
+  for (std::size_t k = 0; k < ng; ++k) {
+    std::vector<double> nn(nb, 0.0), rv(nb, 0.0), fr;
+    double tn = 0, tr = 0, past = 0, pn = 0, late = 0;
+    for (std::size_t i = 0; i < n; ++i) {
+      if (k + 1 != ng && code[i] != static_cast<double>(k)) continue;
+      const std::size_t b = rvabv(ct, days[i]);
+      const bool r = !std::isnan(first[i]);
+      nn[b] += 1;
+      rv[b] += r;
+      tn += 1;
+      tr += r;
+      past += days[i] > due;
+      pn += days[i] > due && !r;
+      late += r && first[i] > due;
+      if (r) fr.push_back(first[i]);
+    }
+    for (std::size_t b = 0; b < nb; ++b) {
+      double s, lo, hi;
+      rvcp3(nn[b] - rv[b], nn[b], lv, s, lo, hi);
+      o.n.push_back(nn[b]);
+      o.rev.push_back(rv[b]);
+      o.sh.push_back(s);
+      o.lo.push_back(lo);
+      o.hi.push_back(hi);
+    }
+    double s, lo, hi;
+    rvcp3(pn, past, lv, s, lo, hi);
+    o.sn.push_back(tn);
+    o.sr.push_back(tr);
+    o.sp.push_back(past);
+    o.spn.push_back(pn);
+    o.ss.push_back(s);
+    o.sl.push_back(lo);
+    o.sh2.push_back(hi);
+    o.late.push_back(late);
+    o.med.push_back(rvmed(fr));
+  }
+  return o;
+}
+
+Ent entcm(const std::vector<double> &miss, const std::vector<double> &days, const std::vector<double> &hours,
+          const std::vector<double> &ref, const std::vector<double> &ct, const std::vector<double> &code,
+          std::size_t ng, double lv) {
+  Ent o;
+  const std::size_t nb = ct.size() + 3, n = miss.size();
+  const bool hd = !days.empty();
+  for (std::size_t k = 0; k < ng; ++k) {
+    std::vector<double> nn(nb, 0.0);
+    double tot = 0, none = 0, all = 0, half = 0, most = 0, net = 0;
+    long double md = 0.0L, dd = 0.0L;
+    for (std::size_t i = 0; i < n; ++i) {
+      if (k + 1 != ng && code[i] != static_cast<double>(k)) continue;
+      nn[miss[i] == 0 ? 0 : miss[i] == 100 ? nb - 1 : 1 + rvabv(ct, miss[i])] += 1;
+      tot += 1;
+      none += miss[i] == 0;
+      all += miss[i] == 100;
+      half += miss[i] >= 50;
+      if (hd) {
+        md += miss[i] * days[i];
+        dd += days[i];
+      }
+      if (!ref.empty()) {
+        most += ref[i] > 50;
+        net += miss[i] > ref[i];
+      }
+    }
+    for (std::size_t b = 0; b < nb; ++b) {
+      o.n.push_back(nn[b]);
+      o.sh.push_back(nn[b] / tot);
+    }
+    double s, lo, hi;
+    rvcp3(all, tot, lv, s, lo, hi);
+    o.sn.push_back(tot);
+    o.none.push_back(none);
+    o.all.push_back(all);
+    o.ss.push_back(s);
+    o.sl.push_back(lo);
+    o.sh2.push_back(hi);
+    o.half.push_back(half);
+    o.md.push_back(static_cast<double>(md));
+    o.dd.push_back(static_cast<double>(dd));
+    if (!ref.empty()) {
+      o.rn.push_back(tot);
+      o.most.push_back(most);
+      o.net.push_back(net);
+    }
+  }
+  if (!hours.empty()) {
+    const std::vector<double> hc = {0.5, 1, 2, 3};
+    o.hn.assign(5, 0.0);
+    for (std::size_t i = 0; i < n; ++i) {
+      if (miss[i] > 0 && !std::isnan(hours[i])) o.hn[rvabv(hc, hours[i])] += 1;
+    }
+  }
+  return o;
+}
+
+Dmv dmvr(const std::vector<double> &code, const std::vector<double> &hit, std::size_t m, double nmin, double lv) {
+  Dmv o;
+  o.n.assign(m, 0.0);
+  o.k.assign(m, 0.0);
+  double tk = 0;
+  for (std::size_t i = 0; i < code.size(); ++i) {
+    const std::size_t j = static_cast<std::size_t>(code[i]);
+    o.n[j] += 1;
+    if (hit[i] != 0) {
+      o.k[j] += 1;
+      tk += 1;
+    }
+  }
+  std::vector<double> bn, bk;
+  for (std::size_t j = 0; j < m; ++j) {
+    double s, lo, hi;
+    rvcp3(o.k[j], o.n[j], lv, s, lo, hi);
+    o.rate.push_back(s);
+    o.lo.push_back(lo);
+    o.hi.push_back(hi);
+    o.share.push_back(o.k[j] / tk);
+    if (o.n[j] >= nmin) {
+      bn.push_back(o.n[j]);
+      bk.push_back(o.k[j]);
+    }
+  }
+  rvchi(o.n, o.k, o.tst[0]);
+  rvchi(bn, bk, o.tst[1]);
+  for (std::size_t i = 0; i < m; ++i) {
+    std::vector<double> xn, xk;
+    for (std::size_t j = 0; j < m; ++j) {
+      if (j != i) {
+        xn.push_back(o.n[j]);
+        xk.push_back(o.k[j]);
+      }
+    }
+    double r[5];
+    rvchi(xn, xk, r);
+    o.ds.push_back(r[1]);
+    o.df.push_back(r[2]);
+    o.dp.push_back(r[3]);
+  }
+  return o;
+}
+
+// rvwtim(): the stays by group and band of length, the shares never
+// reviewed with their exact intervals, and the review times.
+bool k_rvwtm(const Node &a, Node &out, std::string &err) {
+  double due = 0, lv = 0;
+  const double inf = std::numeric_limits<double>::infinity();
+  if (!getd(a, "due", due, err, 0, inf) || !getd(a, "level", lv, err, 0, 1)) return false;
+  const std::vector<double> days = rvarg(a, "days"), first = rvarg(a, "first"), ct = rvarg(a, "cuts"),
+                            g = rvarg(a, "g");
+  const std::vector<std::string> lev = rvlev(a);
+  if (first.size() != days.size() || g.size() != days.size() || ct.empty() || lev.empty()) {
+    err = "`days`, `first` and `g` must agree in size.";
+    return false;
+  }
+  const Rvw o = rvwtm(days, first, due, ct, g, lev.size(), lv);
+  const std::vector<std::string> lab = rvbnd(ct, false);
+  std::vector<std::string> cg, cb;
+  std::vector<double> nv;
+  for (std::size_t k = 0; k < lev.size(); ++k) {
+    for (const std::string &b : lab) {
+      cg.push_back(lev[k]);
+      cb.push_back(b);
+    }
+  }
+  for (std::size_t i = 0; i < o.n.size(); ++i) nv.push_back(o.n[i] - o.rev[i]);
+  Node c = list(), s = list();
+  c.df = s.df = true;
+  c.add("group", strs(cg));
+  c.add("band", strs(cb));
+  c.add("n", ivec(o.n));
+  c.add("rev", ivec(o.rev));
+  c.add("never", ivec(nv));
+  c.add("share", vec(o.sh));
+  c.add("lo", vec(o.lo));
+  c.add("hi", vec(o.hi));
+  s.add("group", strs(lev));
+  s.add("n", ivec(o.sn));
+  s.add("rev", ivec(o.sr));
+  s.add("past", ivec(o.sp));
+  s.add("pastnever", ivec(o.spn));
+  s.add("share", vec(o.ss));
+  s.add("lo", vec(o.sl));
+  s.add("hi", vec(o.sh2));
+  s.add("late", ivec(o.late));
+  s.add("med", vec(o.med));
+  out.add("cov", c);
+  out.add("sum", s);
+  return true;
+}
+
+// entcmp(): the stays by group and band of the share of days missed, the
+// share that missed every day with its exact interval, the sums for the
+// share of all days missed, and the hours and refusal tables.
+bool k_entcm(const Node &a, Node &out, std::string &err) {
+  double lv = 0;
+  if (!getd(a, "level", lv, err, 0, 1)) return false;
+  const std::vector<double> miss = rvarg(a, "miss"), days = rvarg(a, "days"), hours = rvarg(a, "hours"),
+                            ref = rvarg(a, "ref"), ct = rvarg(a, "cuts"), g = rvarg(a, "g");
+  const std::vector<std::string> lev = rvlev(a);
+  const std::size_t n = miss.size();
+  if (g.size() != n || ct.empty() || lev.empty() || (has(a, "days") && days.size() != n) ||
+      (has(a, "hours") && hours.size() != n) || (has(a, "ref") && ref.size() != n)) {
+    err = "`miss`, `days`, `hours`, `ref` and `g` must agree in size.";
+    return false;
+  }
+  const Ent o = entcm(miss, days, hours, ref, ct, g, lev.size(), lv);
+  std::vector<std::string> lab = rvbnd(ct, true), tg, tb;
+  lab.insert(lab.begin(), "0");
+  lab.push_back("100");
+  for (std::size_t k = 0; k < lev.size(); ++k) {
+    for (const std::string &b : lab) {
+      tg.push_back(lev[k]);
+      tb.push_back(b);
+    }
+  }
+  Node t = list(), s = list();
+  t.df = s.df = true;
+  t.add("group", strs(tg));
+  t.add("band", strs(tb));
+  t.add("n", ivec(o.n));
+  t.add("share", vec(o.sh));
+  s.add("group", strs(lev));
+  s.add("n", ivec(o.sn));
+  s.add("none", ivec(o.none));
+  s.add("all", ivec(o.all));
+  s.add("share", vec(o.ss));
+  s.add("lo", vec(o.sl));
+  s.add("hi", vec(o.sh2));
+  s.add("half", ivec(o.half));
+  out.add("tab", t);
+  out.add("sum", s);
+  out.add("md", vec(o.md));
+  out.add("dd", vec(o.dd));
+  if (!o.hn.empty()) {
+    Node h = list();
+    h.df = true;
+    h.add("band", strs(rvbnd({0.5, 1, 2, 3}, false)));
+    h.add("n", ivec(o.hn));
+    out.add("hrs", h);
+  }
+  if (has(a, "ref")) {
+    Node r = list();
+    r.df = true;
+    r.add("group", strs(lev));
+    r.add("n", ivec(o.rn));
+    r.add("most", ivec(o.most));
+    r.add("net", ivec(o.net));
+    out.add("ref", r);
+  }
+  return true;
+}
+
+// dmvar(): each decision maker's rate with its exact interval and share,
+// the chi-square tests over all and over those with nmin cases or more,
+// and the test with each left out.
+bool k_dmvr(const Node &a, Node &out, std::string &err) {
+  double lv = 0, nmin = 1;
+  const double inf = std::numeric_limits<double>::infinity();
+  if (!getd(a, "nmin", nmin, err, 1, inf) || !getd(a, "level", lv, err, 0, 1)) return false;
+  const std::vector<double> j = rvarg(a, "j"), y = rvarg(a, "y");
+  const std::vector<std::string> lev = rvlev(a);
+  bool ok = y.size() == j.size();
+  for (std::size_t i = 0; ok && i < j.size(); ++i) ok = j[i] >= 0 && j[i] < static_cast<double>(lev.size());
+  if (!ok) {
+    err = "`j` must be codes of `lev`, one per `y`.";
+    return false;
+  }
+  const Dmv o = dmvr(j, y, lev.size(), nmin, lv);
+  Node t = list(), ts = list(), d = list();
+  t.df = ts.df = d.df = true;
+  t.add("dm", strs(lev));
+  t.add("n", ivec(o.n));
+  t.add("k", ivec(o.k));
+  t.add("rate", vec(o.rate));
+  t.add("lo", vec(o.lo));
+  t.add("hi", vec(o.hi));
+  t.add("share", vec(o.share));
+  ts.add("set", strs({"all", "n >= nmin"}));
+  ts.add("m", ivec({o.tst[0][0], o.tst[1][0]}));
+  static const char *const tn[] = {"stat", "df", "p", "low"};
+  for (int c = 1; c < 5; ++c) ts.add(tn[c - 1], vec({o.tst[0][c], o.tst[1][c]}));
+  d.add("dm", strs(lev));
+  d.add("stat", vec(o.ds));
+  d.add("df", vec(o.df));
+  d.add("p", vec(o.dp));
+  out.add("tab", t);
+  out.add("test", ts);
+  out.add("drop", d);
+  return true;
+}
+
 }  // namespace svk

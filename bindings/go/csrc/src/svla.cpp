@@ -1057,6 +1057,10 @@ const Fn table[] = {
     {"rfgini", "off var rgt cnt p", k_rfgini},
     // roemer() (rnd.cpp)
     {"roemer", "y t e? w probs L nboot=0 st? seed?", k_roemer},
+    // rvwtim(), entcmp(), dmvar() (rnd.cpp)
+    {"rvwtm", "days first due cuts g lev level", k_rvwtm},
+    {"entcm", "miss days? hours? ref? cuts g lev level", k_entcm},
+    {"dmvr", "j y lev nmin level", k_dmvr},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 

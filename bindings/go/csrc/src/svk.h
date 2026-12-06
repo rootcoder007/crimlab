@@ -159,6 +159,36 @@ struct Rns {
   double mu = 0, sd = 0, z = 0, pz = 0, pv = 0;
 };
 Rns runst(int type, double n1, double n2, double n, double stat, int alt);
+// rvwtim(), entcmp(), dmvar() (R/rvw.R), shared with cli/jrvw.inc. Rows
+// i carry the group code[i] (0..ng - 2; group ng - 1 is "all"), lv is
+// the level; the per-band columns run band within group.
+// rvbnd(): the names of the bands the cuts ct part (.sdband()).
+std::vector<std::string> rvbnd(const std::vector<double> &ct, bool top);
+struct Rvw {
+  std::vector<double> n, rev, sh, lo, hi;                       // cov
+  std::vector<double> sn, sr, sp, spn, ss, sl, sh2, late, med;  // sum
+};
+Rvw rvwtm(const std::vector<double> &days, const std::vector<double> &first, double due,
+          const std::vector<double> &ct, const std::vector<double> &code, std::size_t ng, double lv);
+// entcmp(): dayshr is md / (100 dd), left to the caller (0 / 0 is NaN);
+// hn the counts of hours in their five bands when hours is not empty,
+// the ref columns when ref is not empty.
+struct Ent {
+  std::vector<double> n, sh;                                    // tab
+  std::vector<double> sn, none, all, ss, sl, sh2, half, md, dd;  // sum
+  std::vector<double> hn, rn, most, net;
+};
+Ent entcm(const std::vector<double> &miss, const std::vector<double> &days, const std::vector<double> &hours,
+          const std::vector<double> &ref, const std::vector<double> &ct, const std::vector<double> &code,
+          std::size_t ng, double lv);
+// dmvar(): decision maker code[i] (0..m - 1), hit[i] the decision is
+// `out`; tst the rows "all" and "n >= nmin" (m, stat, df, p, low).
+struct Dmv {
+  std::vector<double> n, k, rate, lo, hi, share;
+  double tst[2][5];
+  std::vector<double> ds, df, dp;
+};
+Dmv dmvr(const std::vector<double> &code, const std::vector<double> &hit, std::size_t m, double nmin, double lv);
 
 // The kernel table: R name, arguments in R's order (space separated:
 // "name" required, "name?" NULL by default, "name=v" with the default v,
@@ -227,7 +257,7 @@ bool emfit(const Mat &Y, int D, int mi, double tol, const double *xp, const doub
   X(erlcyc) X(erlinf) X(erlrel) X(erlisa)                                                                \
   X(rszi) X(rscm) X(rsnm) X(rsnl) X(rsmx) X(rsgp) X(rstf)                                                \
   X(rsgf) X(rseb)                                                                                        \
-  X(qdes) X(qdesv) X(rndtk) X(qntlp) X(qntbt) X(snnear) X(runst) X(rtpq) X(rvstat) X(rvipcw) X(rkrlx) X(rkece) X(rkauc) X(rkslm) X(rkhinv) X(rkroc) X(rkeqth) X(rkfair) X(eqbase) X(cstcut) X(rkpct) X(cnftab) X(snap) X(qmlfit) X(qntan) X(qsamp) X(pqrate) X(rciso) X(rcmap) X(rcours) X(rdplt) X(rddplt) X(rfwalk) X(rfprx) X(rfgini) X(roemer) X(rotcov)
+  X(qdes) X(qdesv) X(rndtk) X(qntlp) X(qntbt) X(snnear) X(runst) X(rtpq) X(rvstat) X(rvipcw) X(rkrlx) X(rkece) X(rkauc) X(rkslm) X(rkhinv) X(rkroc) X(rkeqth) X(rkfair) X(eqbase) X(cstcut) X(rkpct) X(cnftab) X(snap) X(qmlfit) X(qntan) X(qsamp) X(pqrate) X(rciso) X(rcmap) X(rcours) X(rdplt) X(rddplt) X(rfwalk) X(rfprx) X(rfgini) X(roemer) X(rotcov) X(rvwtm) X(entcm) X(dmvr)
 SVK_ALL(SVK_DECL)
 #undef SVK_DECL
 
