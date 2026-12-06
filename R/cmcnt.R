@@ -126,20 +126,11 @@ cmcnt <- function(a, b, cell, ang = seq(-30, 30, by = 3), maxs = 10,
   ttr <- .cknum(ttr, "ttr", fn, min = 0)
   minv <- .cknum(minv, "minv", fn, min = 0, max = 1)
   if (minv == 0) .ckstop(fn, "`minv` must be in (0, 1]")
-  nr <- floor(nrow(a) / cell)
-  nc <- floor(ncol(a) / cell)
-  bs <- lapply(ang, function(t) .cmrot(b, t))
-  out <- vector("list", nr * nc)
-  k <- 0L
-  for (cj in seq_len(nc)) {
-    for (ci in seq_len(nr)) {
-      k <- k + 1L
-      ri <- (ci - 1L) * cell + seq_len(cell)
-      cc <- (cj - 1L) * cell + seq_len(cell)
-      out[[k]] <- c(ci, cj, .cmbest(a[ri, cc], ri, cc, bs, ang, maxs, minv))
-    }
-  }
-  m <- do.call(rbind, out)
+  ad <- a
+  storage.mode(ad) <- "double"
+  storage.mode(b) <- "double"
+  m <- .Call(C_clab_r_cmcnt, ad, b, cell, as.double(ang), maxs, minv)
+  if (is.null(m)) stop("missing value where TRUE/FALSE needed", call. = FALSE)
   d <- data.frame(row = m[, 1L], col = m[, 2L], ccf = m[, 3L],
                   ang = m[, 4L], dx = m[, 5L], dy = m[, 6L])
   hi <- !is.na(d$ccf) & d$ccf >= tccf
@@ -186,64 +177,6 @@ plot.cmcnt <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
 #' b rotated by t degrees about its centre, bilinear, NA outside.
 #' @noRd
 .cmrot <- function(b, t) {
-  if (t %% 360 == 0) {
-    return(b)
-  }
-  nr <- nrow(b)
-  nc <- ncol(b)
-  ci <- (nr + 1) / 2
-  cj <- (nc + 1) / 2
-  th <- t * pi / 180
-  ii <- rep(seq_len(nr), nc) - ci
-  jj <- rep(seq_len(nc), each = nr) - cj
-  sx <- cos(th) * jj + sin(th) * ii + cj
-  sy <- -sin(th) * jj + cos(th) * ii + ci
-  x0 <- floor(sx)
-  y0 <- floor(sy)
-  fx <- sx - x0
-  fy <- sy - y0
-  at <- function(y, x) {
-    v <- rep(NA_real_, length(x))
-    w <- x >= 1 & x <= nc & y >= 1 & y <= nr
-    v[w] <- b[cbind(y[w], x[w])]
-    v
-  }
-  # a source exactly on the last row or column needs no neighbour beyond it
-  x1 <- ifelse(fx == 0, x0, x0 + 1)
-  y1 <- ifelse(fy == 0, y0, y0 + 1)
-  v <- (1 - fx) * (1 - fy) * at(y0, x0) + fx * (1 - fy) * at(y0, x1) +
-    (1 - fx) * fy * at(y1, x0) + fx * fy * at(y1, x1)
-  matrix(v, nr, nc)
-}
-
-#' The best angle and shift of one cell: ccf, angle, dx, dy.
-#' @noRd
-.cmbest <- function(ca, ri, cc, bs, ang, maxs, minv) {
-  va <- !is.na(ca)
-  n <- length(ca)
-  best <- c(NA_real_, NA_real_, NA_real_, NA_real_)
-  if (sum(va) < minv * n) {
-    return(best)
-  }
-  nr <- nrow(bs[[1L]])
-  nc <- ncol(bs[[1L]])
-  for (t in seq_along(ang)) {
-    for (dy in -maxs:maxs) {
-      r2 <- ri + dy
-      if (r2[1L] < 1 || r2[length(r2)] > nr) next
-      for (dx in -maxs:maxs) {
-        c2 <- cc + dx
-        if (c2[1L] < 1 || c2[length(c2)] > nc) next
-        pb <- bs[[t]][r2, c2]
-        w <- va & !is.na(pb)
-        if (sum(w) < minv * n) next
-        x <- ca[w]
-        y <- pb[w]
-        if (stats::var(x) == 0 || stats::var(y) == 0) next
-        r <- stats::cor(x, y)
-        if (is.na(best[1L]) || r > best[1L]) best <- c(r, ang[t], dx, dy)
-      }
-    }
-  }
-  best
+  storage.mode(b) <- "double"
+  .Call(C_clab_r_cmrot, b, as.double(t))
 }

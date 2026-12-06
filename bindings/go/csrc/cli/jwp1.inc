@@ -662,29 +662,10 @@ inline double wmed(std::vector<double> v) {
   return n % 2 ? v[n / 2] : (v[n / 2 - 1] + v[n / 2]) / 2;
 }
 
-// .cmrot(): b rotated by t degrees about its centre, bilinear, NA outside.
+// .cmrot(): b rotated by t degrees about its centre, bilinear, NA outside
+// (src/cmck.h).
 inline std::vector<double> wrot(const std::vector<double> &b, int nr, int nc, double t) {
-  if (std::fmod(t, 360.0) == 0) return b;
-  const double ci = (nr + 1) / 2.0, cj = (nc + 1) / 2.0, th = t * 3.14159265358979323846 / 180;
-  std::vector<double> o(b.size());
-  auto at = [&](double y, double x) {
-    if (x >= 1 && x <= nc && y >= 1 && y <= nr) {
-      return b[static_cast<std::size_t>(y - 1) + static_cast<std::size_t>(nr) * static_cast<std::size_t>(x - 1)];
-    }
-    return static_cast<double>(NA);
-  };
-  for (int j = 1; j <= nc; ++j) {
-    for (int i = 1; i <= nr; ++i) {
-      const double ii = i - ci, jj = j - cj;
-      const double sx = std::cos(th) * jj + std::sin(th) * ii + cj, sy = -std::sin(th) * jj + std::cos(th) * ii + ci;
-      const double x0 = std::floor(sx), y0 = std::floor(sy), fx = sx - x0, fy = sy - y0;
-      const double x1 = fx == 0 ? x0 : x0 + 1, y1 = fy == 0 ? y0 : y0 + 1;
-      o[static_cast<std::size_t>(i - 1) + static_cast<std::size_t>(nr) * (j - 1)] =
-          (1 - fx) * (1 - fy) * at(y0, x0) + fx * (1 - fy) * at(y0, x1) + (1 - fx) * fy * at(y1, x0) +
-          fx * fy * at(y1, x1);
-    }
-  }
-  return o;
+  return cmk::rot(b, nr, nc, t, static_cast<double>(NA));
 }
 
 inline double wcor(const std::vector<double> &x, const std::vector<double> &y) {

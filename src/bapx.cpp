@@ -22,6 +22,7 @@
 #include "cfairk.h"
 #include "cgbak.h"
 #include "cjpk.h"
+#include "cmck.h"
 
 namespace {
 
@@ -677,3 +678,35 @@ SEXP C_clab_r_runlen(SEXP u, SEXP t, SEXP e, SEXP step) {
 }
 
 }  // extern "C"
+
+// .cmrot(): cmk::rot() of the matrix b by t degrees.
+SEXP C_clab_r_cmrot(SEXP b, SEXP t) {
+  const int nr = Rf_nrows(b), nc = Rf_ncols(b);
+  const std::vector<double> o =
+      cmk::rot(std::vector<double>(REAL(b), REAL(b) + XLENGTH(b)), nr, nc, Rf_asReal(t), NA_REAL);
+  SEXP r = PROTECT(Rf_allocMatrix(REALSXP, nr, nc));
+  std::copy(o.begin(), o.end(), REAL(r));
+  UNPROTECT(1);
+  return r;
+}
+
+// cmcnt(): cmk::cells() of a against b rotated by each of ang; the cells
+// x 6 matrix, or NULL where var() of one value would stop in R.
+SEXP C_clab_r_cmcnt(SEXP a, SEXP b, SEXP cell, SEXP ang, SEXP maxs, SEXP minv) {
+  const int nr = Rf_nrows(a), nc = Rf_ncols(a);
+  const std::vector<double> bv(REAL(b), REAL(b) + XLENGTH(b)), av(REAL(ang), REAL(ang) + XLENGTH(ang));
+  std::vector<std::vector<double>> bs;
+  for (double t : av) bs.push_back(cmk::rot(bv, nr, nc, t, NA_REAL));
+  std::vector<double> o;
+  if (!cmk::cells(std::vector<double>(REAL(a), REAL(a) + XLENGTH(a)), nr, nc, Rf_asInteger(cell), bs, av,
+                  Rf_asInteger(maxs), Rf_asReal(minv), NA_REAL, o)) {
+    return R_NilValue;
+  }
+  const int k = static_cast<int>(o.size() / 6);
+  SEXP r = PROTECT(Rf_allocMatrix(REALSXP, k, 6));
+  for (int i = 0; i < k; ++i) {
+    for (int j = 0; j < 6; ++j) REAL(r)[i + j * k] = o[static_cast<std::size_t>(i) * 6 + j];
+  }
+  UNPROTECT(1);
+  return r;
+}
