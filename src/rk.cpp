@@ -482,4 +482,32 @@ bool k_gpdrl(const Node &a, Node &out, std::string &) {
   return true;
 }
 
+// hapmp(): the haplotype frequency of x seen in n (mthd 0 aug, 1 count,
+// 2 Clopper-Pearson upper bound at level), the match probability with
+// theta, its likelihood ratio and -log10 (R/hapmp.R).
+bool k_hapmp(const Node &a, Node &out, std::string &) {
+  const V &x = a.at("x")->d, &n = a.at("n")->d;
+  const int mt = static_cast<int>(a.at("mthd")->d[0]);
+  const double th = a.at("theta")->d[0], lv = a.at("level")->d[0];
+  const std::size_t K = x.size();
+  V p(K), mp(K), lr(K), lg(K);
+  for (std::size_t i = 0; i < K; ++i) {
+    p[i] = mt == 0   ? (x[i] + 1) / (n[i] + 1)
+           : mt == 1 ? x[i] / n[i]
+           : x[i] < n[i] ? clab_qbeta(lv, x[i] + 1, std::fmax(n[i] - x[i], 1), 1)
+                         : 1;
+    mp[i] = th + (1 - th) * p[i];
+    lr[i] = 1 / mp[i];
+    lg[i] = -std::log10(mp[i]);
+  }
+  out.add("x", vec(x));
+  out.add("n", vec(n));
+  out.add("pi", vec(p));
+  out.add("mp", vec(mp));
+  out.add("lr", vec(lr));
+  out.add("log10lr", vec(lg));
+  out.df = true;
+  return true;
+}
+
 }  // namespace svk

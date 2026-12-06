@@ -96,13 +96,11 @@ hapmp <- function(x, n, theta = 0, mthd = c("aug", "count", "cp"),
   if (mthd == "count" && any(x == 0)) {
     .ckstop(nm, "`x` must be above 0 with mthd \"count\"")
   }
-  p <- switch(
-    mthd,
-    aug = (x + 1) / (n + 1),
-    count = x / n,
-    cp = ifelse(x < n, stats::qbeta(level, x + 1, pmax(n - x, 1)), 1)
-  )
-  mp <- theta + (1 - theta) * p
-  data.frame(x = x, n = n, pi = p, mp = mp, lr = 1 / mp,
-             log10lr = -log10(mp))
+  o <- .Call(C_clab_r_svk, "hapmp", list(
+    x = x, n = n, theta = theta, level = level,
+    mthd = match(mthd, c("aug", "count", "cp")) - 1
+  ))
+  o$x <- x
+  o$n <- n
+  o
 }
