@@ -140,6 +140,8 @@ ldasrc <- function(pred, y, grp, eps = 0.01,
     ))
   }
   st <- k()
+  st$disp[is.na(st$disp)] <- NaN
+  st$gaps[is.na(st$gaps)] <- NaN
   near <- st$near
   jb <- st$jb
   ja <- st$ja
@@ -158,6 +160,7 @@ ldasrc <- function(pred, y, grp, eps = 0.01,
     rep <- .fmseed(seed, fn, {
       r <- k(.cbst())
       if (!is.null(r$st)) .cbrs(r$st)
+      r$rep[is.na(r$rep)] <- NaN
       r$rep
     })
     out$boot <- data.frame(
