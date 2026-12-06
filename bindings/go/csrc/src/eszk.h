@@ -1911,6 +1911,35 @@ bool k_fluqk(const Node &a, Node &out, std::string &err) {
   return true;
 }
 
+// .fmpct(): rep (a replicate matrix) and level; by column the standard
+// deviation and the type-7 limits, missing values set aside.
+bool k_fmpck(const Node &a, Node &out, std::string &err) {
+  const Node *rp = a.at("rep");
+  double level = 0;
+  if (!rp || rp->k != Node::NUM || rp->dim.size() != 2 || !getd(a, "level", level, err, 0, 1)) {
+    if (err.empty()) err = "`rep` must be a numeric matrix.";
+    return false;
+  }
+  const auto nr = static_cast<std::size_t>(rp->dim[0]), nc = static_cast<std::size_t>(rp->dim[1]);
+  const double al = (1 - level) / 2;
+  std::vector<double> se(nc), lo(nc), hi(nc), c;
+  for (std::size_t j = 0; j < nc; ++j) {
+    c.clear();
+    for (std::size_t i = 0; i < nr; ++i) {
+      const double x = rp->d[j * nr + i];
+      if (!std::isnan(x)) c.push_back(x);
+    }
+    se[j] = c.size() > 1 ? std::sqrt(esrvar(c)) : NAN;
+    lo[j] = esq7(c, al);
+    hi[j] = esq7(c, 1 - al);
+  }
+  out = list();
+  out.add("se", vec(se));
+  out.add("lo", vec(lo));
+  out.add("hi", vec(hi));
+  return true;
+}
+
 }  // namespace svk
 
 #endif

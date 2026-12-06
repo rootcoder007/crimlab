@@ -182,14 +182,15 @@
 }
 
 #' Percentile interval of the columns of a replicate matrix, with the
-#' replicates' standard deviation and the normal p from it.
+#' replicates' standard deviation (src/eszk.h) and the normal p from it.
 #' @noRd
 .fmpct <- function(est, rep, level) {
-  a <- (1 - level) / 2
-  se <- apply(rep, 2L, stats::sd, na.rm = TRUE)
-  q <- apply(rep, 2L, stats::quantile, probs = c(a, 1 - a), na.rm = TRUE,
-             names = FALSE, type = 7)
-  data.frame(est = est, se = se, lo = q[1L, ], hi = q[2L, ],
+  r <- .Call(C_clab_r_svk, "fmpck",
+             list(rep = as.matrix(rep) + 0, level = level))
+  nm <- colnames(rep)
+  se <- stats::setNames(r$se, nm)
+  data.frame(est = est, se = se, lo = stats::setNames(r$lo, nm),
+             hi = stats::setNames(r$hi, nm),
              p = 2 * stats::pnorm(-abs(est / se)))
 }
 
