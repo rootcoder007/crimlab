@@ -254,37 +254,20 @@ rndtst <- function(
     .ckstop(f, "`alt = \"abs\"` is for `stat = \"diff\"` or `\"rank\"`")
   }
   if (stat == "ratio") return(.trlrat(y, tr, b, block, alt, level, f))
-  # note: "abs" changes the p-value only; its interval is the two-sided one
-  ia <- if (alt == "abs") "two.sided" else alt
   exact <- prod(choose(b$m, b$n1)) <= nperm
-  if (exact) {
-    seed <- NA_real_
-    z <- .trlenum(b)
-  } else {
-    seed <- .xpseed(seed, f)
-    z <- .trlmc(b, nperm, seed)
-  }
-  w <- .trlwts(b, n)
-  v <- if (stat == "diff") y else .trlrk(y, b$c)
-  a <- .trlT(z, v, w)
-  t0 <- .trlT(tr == 1, v, w)
-  cc <- if (exact) 0 else 1
-  p <- .trlp(a, t0, max(abs(v)), cc, alt)
-  ci <- if (stat == "diff") {
-    .trlcid(a, .trlT(z, tr, w), colSums(z != (tr == 1)) == 0, t0, ia,
-            level, cc)
-  } else {
-    .trlcir(y, tr, b$c, z, w, ia, level, cc)
-  }
+  seed <- if (exact) NA_real_ else .xpseed(seed, f)
+  r <- .Call(C_clab_r_svk, "rndtk",
+             list(y = y, tr = tr, cd = b$c, stat = stat, alt = alt,
+                  level = level, nperm = nperm, seed = seed, exact = exact))
   des <- if (length(b$m) == 1L) "complete" else if (all(b$m == 2L)) {
     "paired"
   } else {
     "blocked"
   }
-  list(tab = data.frame(est = .trlT(tr == 1, y, w), stat = t0, p = p,
-                        lo = ci[[1L]], hi = ci[[2L]]),
+  list(tab = data.frame(est = r$est, stat = r$stat, p = r$p, lo = r$lo,
+                        hi = r$hi),
        design = des, stat = stat, alt = alt, level = level, exact = exact,
-       nassign = ncol(z), seed = seed, dist = a)
+       nassign = r$nassign, seed = seed, dist = r$dist)
 }
 
 #' Latin and Graeco-Latin squares
@@ -949,133 +932,6 @@ rctanc <- function(
     })
   }
   list(c = cd, m = m, n1 = n1)
-}
-
-# Every assignment that keeps each block's number of treated: an N x M
-# logical matrix, block 1's choice varying fastest, each block's choices
-# in the order of combn().
-.trlenum <- function(b) {
-  ix <- lapply(seq_along(b$m), function(k) which(b$c == k))
-  cm <- lapply(seq_along(b$m), function(k) {
-    utils::combn(b$m[[k]], b$n1[[k]])
-  })
-  g <- expand.grid(lapply(cm, function(x) seq_len(ncol(x))))
-  z <- matrix(FALSE, length(b$c), nrow(g))
-  for (k in seq_along(ix)) {
-    r <- ix[[k]][cm[[k]][, g[[k]]]]
-    z[cbind(r, rep(seq_len(nrow(g)), each = b$n1[[k]]))] <- TRUE
-  }
-  z
-}
-
-# nperm assignments drawn: in draw j, in each block, the units with the
-# n1 smallest of the uniforms (j - 1) N + 1 to j N of cunif(N nperm, seed)
-# (ties by position).
-.trlmc <- function(b, nperm, seed) {
-  n <- length(b$c)
-  u <- matrix(cunif(n * nperm, seed), n)
-  z <- matrix(FALSE, n, nperm)
-  for (k in seq_along(b$m)) {
-    ib <- which(b$c == k)
-    ub <- u[ib, , drop = FALSE]
-    o <- order(col(ub), ub)
-    r <- (o - 1L) %% length(ib) + 1L
-    pick <- rep(seq_along(ib) <= b$n1[[k]], nperm)
-    zb <- matrix(FALSE, length(ib), nperm)
-    zb[cbind(r[pick], rep(seq_len(nperm), each = b$n1[[k]]))] <- TRUE
-    z[ib, ] <- zb
-  }
-  z
-}
-
-# The weights of T(): a = w1 + w0 and w0, with w1 = m_b / (N n1_b) and
-# w0 = m_b / (N n0_b), so that T(z, v) = sum(z a v) - sum(w0 v).
-.trlwts <- function(b, n) {
-  m <- b$m[b$c]
-  w0 <- m / (n * (m - b$n1[b$c]))
-  list(a = m / (n * b$n1[b$c]) + w0, w0 = w0)
-}
-
-# T() of each column of z (a logical matrix or vector) for the values v.
-.trlT <- function(z, v, w) {
-  colSums(as.matrix(z) * (w$a * v)) - sum(w$w0 * v)
-}
-
-# The aligned ranks: the ranks over all units of v less its block's mean
-# (the plain ranks with one block).
-.trlrk <- function(v, cd) {
-  if (all(cd == 1L)) {
-    return(rank(v))
-  }
-  mu <- vapply(seq_len(max(cd)), function(k) sum(v[cd == k]), 0) /
-    tabulate(cd)
-  rank(v - mu[cd])
-}
-
-# The one-sided p-values c(greater, less) of t0 among a (cc = 1: a drawn,
-# the observed counted once more); without alt, else the p-value of alt.
-.trlp <- function(a, t0, vmax, cc, alt = NULL) {
-  tol <- 1e-9 * (abs(t0) + vmax)
-  m <- length(a) + cc
-  p <- c((cc + sum(a >= t0 - tol)) / m, (cc + sum(a <= t0 + tol)) / m)
-  if (is.null(alt)) {
-    return(p)
-  }
-  if (alt == "abs") {
-    return((cc + sum(abs(a) >= abs(t0) - tol)) / m)
-  }
-  switch(alt, greater = p[[1L]], less = p[[2L]], min(1, 2 * min(p)))
-}
-
-# The share of each tail of the interval.
-.trlal <- function(alt, level) {
-  if (alt == "two.sided") (1 - level) / 2 else 1 - level
-}
-
-# The interval of the difference in means: the ends are order statistics
-# of (a - t0) / (b - 1) over the assignments other than the observed one.
-.trlcid <- function(a, bb, same, t0, alt, level, cc) {
-  al <- .trlal(alt, level)
-  d <- sort((a[!same] - t0) / (bb[!same] - 1))
-  j <- floor(al * (length(a) + cc) - cc - sum(same)) + 1
-  lo <- if (j <= 0) -Inf else d[[j]]
-  hi <- if (j <= 0) Inf else d[[length(d) + 1L - j]]
-  c(if (alt == "less") -Inf else lo, if (alt == "greater") Inf else hi)
-}
-
-# The interval of the aligned-rank statistic, by bisection.
-.trlcir <- function(y, tr, cd, z, w, alt, level, cc) {
-  al <- .trlal(alt, level)
-  r <- max(y) - min(y)
-  h <- 2 * (if (r > 0) r else 1)
-  pk <- function(d, k) {
-    v <- .trlrk(y - d * tr, cd)
-    .trlp(.trlT(z, v, w), .trlT(tr == 1, v, w), max(abs(v)), cc)[[k]]
-  }
-  lo <- if (alt == "less") {
-    -Inf
-  } else {
-    .trlbis(function(d) pk(d, 1L) > al, -h, h, -Inf)
-  }
-  hi <- if (alt == "greater") {
-    Inf
-  } else {
-    .trlbis(function(d) pk(d, 2L) <= al, -h, h, Inf)
-  }
-  c(lo, hi)
-}
-
-# Where ok() turns from FALSE to TRUE between a and b, by 60 bisections;
-# out when it does not (ok(a) already, or not ok(b)).
-.trlbis <- function(ok, a, b, out) {
-  if (ok(a) || !ok(b)) {
-    return(out)
-  }
-  for (i in seq_len(60L)) {
-    m <- (a + b) / 2
-    if (ok(m)) b <- m else a <- m
-  }
-  (a + b) / 2
 }
 
 # An order with a Graeco-Latin square built here.

@@ -1,17 +1,22 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
-// Randomisation lists (crimlab.h, rndalc()): simple randomisation, or
+// Randomisation lists (crimlab.h, rndalc()), and below the randomisation
+// test of rndtst() (svk.h): simple randomisation, or
 // permuted blocks whose sizes are drawn from a list, stratum by stratum
 // (Rosenberger and Lachin 2016, ch. 3). One xorshift64* stream (kutil.h)
 // for the whole list: a draw of an arm or of a block size, then a
 // Fisher-Yates shuffle of the block. Work: O(n).
+#include <algorithm>
 #include <climits>
+#include <cmath>
 #include <cstddef>
+#include <string>
 #include <vector>
 
 #include "crimlab.h"
 #include "kutil.h"
+#include "svk.h"
 
 extern "C" int clab_rndalc(int ns, const int *cnt, int k, const int *ratio, const int *blk, int nb,
                            unsigned int seed, int *arm, int *bno) CLAB_TRY {
@@ -69,3 +74,256 @@ extern "C" int clab_rndalc(int ns, const int *cnt, int k, const int *ratio, cons
   return CLAB_OK;
 }
 CLAB_CATCH(CLAB_ENOMEM)
+
+// The randomisation test of rndtst() (R/trl.R) for stat "diff" or "rank".
+// R's sum() and colSums() add in long double; kutil::ksum gives that sum
+// to within one rounding on every machine.
+namespace {
+
+double tsum(const std::vector<double> &x) {
+  kutil::ksum s;
+  for (double e : x) s.add(e);
+  return s.val();
+}
+
+// The blocks: codes c from 1, sizes m, treated n1, the weights a, w0 of
+// T(): a = w1 + w0, w1 = m_b / (N n1_b), w0 = m_b / (N n0_b), so that
+// T(z, v) = sum(z a v) - sum(w0 v).
+struct Tblk {
+  std::vector<int> c;
+  std::vector<double> m, n1, a, w0;
+};
+
+// T() of column j of the n-row 0/1 matrix z for the values v.
+double tstat(const std::vector<char> &z, std::size_t j, const std::vector<double> &v, const Tblk &b) {
+  const std::size_t n = v.size();
+  std::vector<double> s(n), t(n);
+  for (std::size_t i = 0; i < n; ++i) {
+    s[i] = (z[j * n + i] ? 1.0 : 0.0) * (b.a[i] * v[i]);
+    t[i] = b.w0[i] * v[i];
+  }
+  return tsum(s) - tsum(t);
+}
+
+std::vector<double> tstats(const std::vector<char> &z, std::size_t mt, const std::vector<double> &v, const Tblk &b) {
+  std::vector<double> o(mt);
+  for (std::size_t j = 0; j < mt; ++j) o[j] = tstat(z, j, v, b);
+  return o;
+}
+
+// The aligned ranks: the midranks of v less its block's mean (the plain
+// midranks with one block).
+std::vector<double> trank(const std::vector<double> &v, const Tblk &b) {
+  std::vector<double> e = v, r(v.size());
+  if (b.m.size() > 1) {
+    std::vector<double> mu(b.m.size());
+    for (std::size_t k = 0; k < b.m.size(); ++k) {
+      std::vector<double> s;
+      for (std::size_t i = 0; i < v.size(); ++i) {
+        if (b.c[i] == static_cast<int>(k) + 1) s.push_back(v[i]);
+      }
+      mu[k] = tsum(s) / b.m[k];
+    }
+    for (std::size_t i = 0; i < v.size(); ++i) e[i] = v[i] - mu[static_cast<std::size_t>(b.c[i] - 1)];
+  }
+  clab_midrk(e.data(), static_cast<int>(e.size()), r.data());
+  return r;
+}
+
+double maxabs(const std::vector<double> &v) {
+  double m = 0;
+  for (double x : v) m = std::max(m, std::fabs(x));
+  return m;
+}
+
+// The one-sided p-values (greater, less) of t0 among a (cc = 1: a drawn,
+// the observed counted once more).
+void tpval(const std::vector<double> &a, double t0, double vmax, double cc, double &pg, double &pl) {
+  const double tol = 1e-9 * (std::fabs(t0) + vmax), m = static_cast<double>(a.size()) + cc;
+  double kg = 0, kl = 0;
+  for (double x : a) {
+    kg += x >= t0 - tol;
+    kl += x <= t0 + tol;
+  }
+  pg = (cc + kg) / m;
+  pl = (cc + kl) / m;
+}
+
+// Every assignment that keeps each block's number of treated, block 1's
+// choice varying fastest, each block's choices in the order of combn().
+std::vector<char> tenum(const Tblk &b, std::size_t &mt) {
+  const std::size_t n = b.c.size(), nb = b.m.size();
+  std::vector<std::vector<std::size_t>> ix(nb);
+  for (std::size_t i = 0; i < n; ++i) ix[static_cast<std::size_t>(b.c[i] - 1)].push_back(i);
+  std::vector<std::vector<std::vector<std::size_t>>> cm(nb);
+  for (std::size_t k = 0; k < nb; ++k) {
+    const std::size_t mk = ix[k].size(), r = static_cast<std::size_t>(b.n1[k]);
+    std::vector<std::size_t> s(r);
+    for (std::size_t q = 0; q < r; ++q) s[q] = q;
+    for (;;) {
+      cm[k].push_back(s);
+      std::size_t q = r;
+      while (q > 0 && s[q - 1] == mk - r + q - 1) --q;
+      if (q == 0) break;
+      ++s[q - 1];
+      for (std::size_t u = q; u < r; ++u) s[u] = s[u - 1] + 1;
+    }
+  }
+  mt = 1;
+  for (const auto &x : cm) mt *= x.size();
+  std::vector<char> z(n * mt, 0);
+  std::vector<std::size_t> at(nb, 0);
+  for (std::size_t j = 0; j < mt; ++j) {
+    for (std::size_t k = 0; k < nb; ++k) {
+      for (std::size_t q : cm[k][at[k]]) z[j * n + ix[k][q]] = 1;
+    }
+    for (std::size_t k = 0; k < nb; ++k) {
+      if (++at[k] < cm[k].size()) break;
+      at[k] = 0;
+    }
+  }
+  return z;
+}
+
+// np assignments drawn: in draw j, in each block, the units with the n1
+// smallest of the uniforms j n to (j + 1) n - 1 of clab_unif() (ties by
+// position).
+std::vector<char> tdraw(const Tblk &b, std::size_t np, double seed) {
+  const std::size_t n = b.c.size();
+  std::vector<double> u(n * np);
+  clab_unif(seed, static_cast<int>(n * np), u.data());
+  std::vector<char> z(n * np, 0);
+  std::vector<std::vector<std::size_t>> ix(b.m.size());
+  for (std::size_t i = 0; i < n; ++i) ix[static_cast<std::size_t>(b.c[i] - 1)].push_back(i);
+  for (std::size_t j = 0; j < np; ++j) {
+    for (std::size_t k = 0; k < ix.size(); ++k) {
+      std::vector<std::size_t> o = ix[k];
+      std::stable_sort(o.begin(), o.end(), [&](std::size_t x, std::size_t y) { return u[j * n + x] < u[j * n + y]; });
+      for (std::size_t q = 0; q < static_cast<std::size_t>(b.n1[k]); ++q) z[j * n + o[q]] = 1;
+    }
+  }
+  return z;
+}
+
+// Where ok() turns from false to true between a and b, by 60 bisections;
+// out when it does not.
+template <class F>
+double tbis(F ok, double a, double b, double out) {
+  if (ok(a) || !ok(b)) return out;
+  for (int i = 0; i < 60; ++i) {
+    const double m = (a + b) / 2;
+    if (ok(m))
+      b = m;
+    else
+      a = m;
+  }
+  return (a + b) / 2;
+}
+
+}  // namespace
+
+namespace svk {
+
+// rndtst() with stat "diff" or "rank": y, tr (0 or 1), cd (block codes
+// from 1), exact (every assignment) or nperm drawn from seed.
+bool k_rndtk(const Node &a, Node &out, std::string &err) {
+  std::vector<double> y, tr, cd;
+  std::string st, al;
+  double level = 0, np = 0, seed = 0;
+  bool exact = false;
+  if (!getv(a, "y", y, err) || !getv(a, "tr", tr, err) || !getv(a, "cd", cd, err) ||
+      !getch(a, "stat", {"diff", "rank"}, st, err) || !getch(a, "alt", {"two.sided", "greater", "less", "abs"}, al, err) ||
+      !getd(a, "level", level, err, 0, 1) || !getd(a, "nperm", np, err, 1, 1e6) || !getb(a, "exact", exact, err) ||
+      (!exact && !getd(a, "seed", seed, err, 0, 2147483647.0))) {
+    return false;
+  }
+  const std::size_t n = y.size();
+  if (tr.size() != n || cd.size() != n) {
+    err = "`tr` and `cd` must have one value per value of `y`.";
+    return false;
+  }
+  Tblk b;
+  for (double x : cd) {
+    const std::size_t k = static_cast<std::size_t>(x);
+    if (!(x >= 1 && x == std::floor(x) && x <= static_cast<double>(n))) {
+      err = "`cd` must hold block codes from 1.";
+      return false;
+    }
+    if (b.m.size() < k) b.m.resize(k, 0), b.n1.resize(k, 0);
+    b.c.push_back(static_cast<int>(k));
+  }
+  for (std::size_t i = 0; i < n; ++i) {
+    b.m[static_cast<std::size_t>(b.c[i] - 1)] += 1;
+    b.n1[static_cast<std::size_t>(b.c[i] - 1)] += tr[i];
+  }
+  const double dn = static_cast<double>(n);
+  for (std::size_t i = 0; i < n; ++i) {
+    const std::size_t k = static_cast<std::size_t>(b.c[i] - 1);
+    b.w0.push_back(b.m[k] / (dn * (b.m[k] - b.n1[k])));
+    b.a.push_back(b.m[k] / (dn * b.n1[k]) + b.w0.back());
+  }
+  std::size_t mt = static_cast<std::size_t>(np);
+  const std::vector<char> z = exact ? tenum(b, mt) : tdraw(b, mt, seed);
+  std::vector<char> obs(n);
+  for (std::size_t i = 0; i < n; ++i) obs[i] = tr[i] == 1;
+  const std::vector<double> v = st == "diff" ? y : trank(y, b), d = tstats(z, mt, v, b);
+  const double t0 = tstat(obs, 0, v, b), cc = exact ? 0 : 1;
+  double pg = 0, pl = 0, p = 0;
+  tpval(d, t0, maxabs(v), cc, pg, pl);
+  if (al == "abs") {
+    const double tol = 1e-9 * (std::fabs(t0) + maxabs(v));
+    double k = 0;
+    for (double x : d) k += std::fabs(x) >= std::fabs(t0) - tol;
+    p = (cc + k) / (static_cast<double>(d.size()) + cc);
+    al = "two.sided";  // the interval of "abs" is the two-sided one
+  } else {
+    p = al == "greater" ? pg : (al == "less" ? pl : std::min(1.0, 2 * std::min(pg, pl)));
+  }
+  const double an = al == "two.sided" ? (1 - level) / 2 : 1 - level, inf = HUGE_VAL;
+  double lo = 0, hi = 0;
+  if (st == "diff") {
+    // the ends are order statistics of (a - t0) / (b - 1) over the
+    // assignments other than the observed one
+    const std::vector<double> bb = tstats(z, mt, tr, b);
+    std::vector<double> e;
+    double ns = 0;
+    for (std::size_t j = 0; j < mt; ++j) {
+      bool same = true;
+      for (std::size_t i = 0; i < n && same; ++i) same = (z[j * n + i] != 0) == (obs[i] != 0);
+      if (same)
+        ns += 1;
+      else
+        e.push_back((d[j] - t0) / (bb[j] - 1));
+    }
+    std::sort(e.begin(), e.end());
+    const double jj = std::floor(an * (static_cast<double>(mt) + cc) - cc - ns) + 1;
+    lo = jj <= 0 ? -inf : e[static_cast<std::size_t>(jj) - 1];
+    hi = jj <= 0 ? inf : e[e.size() - static_cast<std::size_t>(jj)];
+  } else {
+    // the aligned-rank statistic, by bisection
+    const double r = *std::max_element(y.begin(), y.end()) - *std::min_element(y.begin(), y.end());
+    const double h = 2 * (r > 0 ? r : 1);
+    auto pk = [&](double dd, bool up) {
+      std::vector<double> w(n);
+      for (std::size_t i = 0; i < n; ++i) w[i] = y[i] - dd * tr[i];
+      const std::vector<double> vv = trank(w, b);
+      double g = 0, l = 0;
+      tpval(tstats(z, mt, vv, b), tstat(obs, 0, vv, b), maxabs(vv), cc, g, l);
+      return up ? g : l;
+    };
+    if (al != "less") lo = tbis([&](double x) { return pk(x, true) > an; }, -h, h, -inf);
+    if (al != "greater") hi = tbis([&](double x) { return pk(x, false) <= an; }, -h, h, inf);
+  }
+  if (al == "less") lo = -inf;
+  if (al == "greater") hi = inf;
+  out.add("est", num(tstat(obs, 0, y, b)));
+  out.add("stat", num(t0));
+  out.add("p", num(p));
+  out.add("lo", num(lo));
+  out.add("hi", num(hi));
+  out.add("nassign", ivec({static_cast<double>(mt)}));
+  out.add("dist", vec(d));
+  return true;
+}
+
+}  // namespace svk

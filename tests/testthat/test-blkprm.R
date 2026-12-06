@@ -177,8 +177,8 @@ test_that("blkprm() tests in aligned ranks", {
   st <- bp_enum(v, d$t, d$b, TRUE)
   tol <- 1e-9 * (abs(k$est) + max(v))
   expect_equal(k$p, mean(abs(st) >= abs(k$est) - tol), tolerance = 1e-15)
-  # the ends by bisection, as rndtst()'s R code finds them (wt-trl
-  # .trlcir: agreement to 1.8e-15 in a standalone run of the kernel)
+  # the ends by bisection, as rndtst() finds them (the rank interval
+  # of its kernel: agreement to 1.8e-15 in a standalone run)
   expect_equal(unname(k$ci), c(-2.7000000000000002, 1.3000000000000003),
                tolerance = 1e-12)
   expect_equal(unname(k$pone), c(251, 111) / 360, tolerance = 1e-15)

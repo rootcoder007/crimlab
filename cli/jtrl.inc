@@ -6,6 +6,8 @@
 // order of operations as the R code; R's sum() and colSums() add in long
 // double, which nsum() matches. The uniforms are clab_unif(), the kernel
 // of cunif(); the logistic fit is clab_lgtreg(), the kernel of lgtreg().
+// The randomisation test of rndtst() is the kernel of the R package
+// (src/rnd.cpp).
 
 namespace vr {
 
@@ -73,13 +75,6 @@ inline bool trllab(Ctx& c, const Val& o, const char* nm, std::size_t n, std::vec
   return true;
 }
 
-// The midranks of x.
-inline std::vector<double> trlrank(const std::vector<double>& x) {
-  std::vector<double> r(x.size());
-  clab_midrk(x.data(), sat<int>(x.size()), r.data());
-  return r;
-}
-
 // sum(), in the precision of R's.
 inline double trlsum(const std::vector<double>& x) { return nsum(x.data(), x.size()); }
 
@@ -88,156 +83,14 @@ inline double trlsum(const std::vector<double>& x) { return nsum(x.data(), x.siz
 struct Trlb {
   std::vector<int> c;         // codes from 1
   std::vector<double> m, n1;  // sizes and treated per block
-  std::vector<double> a, w0;  // the weights of T()
   std::size_t nb = 0;
 };
-
-// T() of the assignment z (column j of an n-row 0/1 matrix) for v.
-inline double trlT(const std::vector<char>& z, std::size_t j, const std::vector<double>& v, const Trlb& b) {
-  const std::size_t n = v.size();
-  std::vector<double> s(n), t(n);
-  for (std::size_t i = 0; i < n; ++i) {
-    s[i] = (z[j * n + i] ? 1.0 : 0.0) * (b.a[i] * v[i]);
-    t[i] = b.w0[i] * v[i];
-  }
-  return trlsum(s) - trlsum(t);
-}
-inline std::vector<double> trlTs(const std::vector<char>& z, std::size_t m, const std::vector<double>& v,
-                                 const Trlb& b) {
-  std::vector<double> o(m);
-  for (std::size_t j = 0; j < m; ++j) o[j] = trlT(z, j, v, b);
-  return o;
-}
-
-// The aligned ranks of v.
-inline std::vector<double> trlrk(const std::vector<double>& v, const Trlb& b) {
-  if (b.nb == 1) return trlrank(v);
-  std::vector<double> mu(b.nb), e(v.size());
-  for (std::size_t k = 0; k < b.nb; ++k) {
-    std::vector<double> s;
-    for (std::size_t i = 0; i < v.size(); ++i) {
-      if (b.c[i] == sat<int>(k) + 1) s.push_back(v[i]);
-    }
-    mu[k] = trlsum(s) / b.m[k];
-  }
-  for (std::size_t i = 0; i < v.size(); ++i) e[i] = v[i] - mu[sat<std::size_t>(b.c[i] - 1)];
-  return trlrank(e);
-}
-
-// .trlp(): the one-sided p-values (greater, less).
-inline void trlp(const std::vector<double>& a, double t0, double vmax, double cc, double& pg, double& pl) {
-  const double tol = 1e-9 * (std::fabs(t0) + vmax);
-  const double m = static_cast<double>(a.size()) + cc;
-  double kg = 0, kl = 0;
-  for (double x : a) {
-    kg += x >= t0 - tol;
-    kl += x <= t0 + tol;
-  }
-  pg = (cc + kg) / m;
-  pl = (cc + kl) / m;
-}
-inline double trlmaxabs(const std::vector<double>& v) {
-  double m = 0;
-  for (double x : v) m = std::max(m, std::fabs(x));
-  return m;
-}
 
 // choose(n, k) of whole numbers.
 inline double trlchoose(double n, double k) {
   double r = 1;
   for (double i = 1; i <= k; ++i) r = r * (n - k + i) / i;
   return std::round(r);
-}
-
-// .trlenum(): every assignment, block 1's choice fastest, each block's
-// choices in the order of combn().
-inline std::vector<char> trlenum(const Trlb& b, std::size_t& mt) {
-  const std::size_t n = b.c.size();
-  std::vector<std::vector<std::size_t>> ix(b.nb);
-  for (std::size_t i = 0; i < n; ++i) ix[sat<std::size_t>(b.c[i] - 1)].push_back(i);
-  std::vector<std::vector<std::vector<std::size_t>>> cm(b.nb);
-  for (std::size_t k = 0; k < b.nb; ++k) {
-    const std::size_t mk = ix[k].size(), r = sat<std::size_t>(b.n1[k]);
-    std::vector<std::size_t> s(r);
-    for (std::size_t q = 0; q < r; ++q) s[q] = q;
-    for (;;) {
-      cm[k].push_back(s);
-      std::size_t q = r;
-      while (q > 0 && s[q - 1] == mk - r + q - 1) --q;
-      if (q == 0) break;
-      ++s[q - 1];
-      for (std::size_t u = q; u < r; ++u) s[u] = s[u - 1] + 1;
-    }
-  }
-  mt = 1;
-  for (const auto& x : cm) mt *= x.size();
-  std::vector<char> z(n * mt, 0);
-  std::vector<std::size_t> at(b.nb, 0);
-  for (std::size_t j = 0; j < mt; ++j) {
-    for (std::size_t k = 0; k < b.nb; ++k) {
-      for (std::size_t q : cm[k][at[k]]) z[j * n + ix[k][q]] = 1;
-    }
-    for (std::size_t k = 0; k < b.nb; ++k) {
-      if (++at[k] < cm[k].size()) break;
-      at[k] = 0;
-    }
-  }
-  return z;
-}
-
-// .trlmc(): in draw j, in each block, the units with the n1 smallest of
-// the uniforms j n to (j + 1) n - 1 (ties by position).
-inline std::vector<char> trlmc(const Trlb& b, std::size_t np, double seed) {
-  const std::size_t n = b.c.size();
-  std::vector<double> u(n * np);
-  clab_unif(seed, sat<int>(n * np), u.data());
-  std::vector<char> z(n * np, 0);
-  std::vector<std::vector<std::size_t>> ix(b.nb);
-  for (std::size_t i = 0; i < n; ++i) ix[sat<std::size_t>(b.c[i] - 1)].push_back(i);
-  for (std::size_t j = 0; j < np; ++j) {
-    for (std::size_t k = 0; k < b.nb; ++k) {
-      std::vector<std::size_t> o = ix[k];
-      std::stable_sort(o.begin(), o.end(), [&](std::size_t x, std::size_t y) { return u[j * n + x] < u[j * n + y]; });
-      for (std::size_t q = 0; q < sat<std::size_t>(b.n1[k]); ++q) z[j * n + o[q]] = 1;
-    }
-  }
-  return z;
-}
-
-inline double trlal(int alt, double level) { return alt == 0 ? (1 - level) / 2 : 1 - level; }
-
-// .trlcid(): the ends are order statistics of (a - t0) / (b - 1).
-inline void trlcid(const std::vector<double>& a, const std::vector<double>& bb, const std::vector<char>& same,
-                   double t0, int alt, double level, double cc, double& lo, double& hi) {
-  const double al = trlal(alt, level);
-  std::vector<double> d;
-  double ns = 0;
-  for (std::size_t j = 0; j < a.size(); ++j) {
-    if (same[j])
-      ns += 1;
-    else
-      d.push_back((a[j] - t0) / (bb[j] - 1));
-  }
-  std::sort(d.begin(), d.end());
-  const double jj = std::floor(al * (static_cast<double>(a.size()) + cc) - cc - ns) + 1;
-  lo = jj <= 0 ? -Inf : d[sat<std::size_t>(jj) - 1];
-  hi = jj <= 0 ? Inf : d[d.size() - sat<std::size_t>(jj)];
-  if (alt == 2) lo = -Inf;
-  if (alt == 1) hi = Inf;
-}
-
-// .trlbis(): where ok() turns from false to true, by 60 bisections.
-template <class F>
-inline double trlbis(F ok, double a, double b, double out) {
-  if (ok(a) || !ok(b)) return out;
-  for (int i = 0; i < 60; ++i) {
-    const double m = (a + b) / 2;
-    if (ok(m))
-      b = m;
-    else
-      a = m;
-  }
-  return (a + b) / 2;
 }
 
 // rndtst(stat = "ratio"): matched pairs with a 0/1 outcome, the exact
@@ -333,84 +186,36 @@ bool rndtst(Ctx& c, Val& out) {
   for (std::size_t k = 0; k < b.nb; ++k) tot *= trlchoose(b.m[k], b.n1[k]);
   const bool exact = tot <= np[0];
   double seed = NA;
-  std::size_t mt = 0;
-  std::vector<char> z;
-  if (exact) {
-    z = trlenum(b, mt);
-  } else {
-    CK(trlseed(c, seed));
-    mt = sat<std::size_t>(np[0]);
-    z = trlmc(b, mt, seed);
-  }
-  const double dn = static_cast<double>(n);
-  b.a.resize(n);
-  b.w0.resize(n);
-  for (std::size_t i = 0; i < n; ++i) {
-    const std::size_t k = sat<std::size_t>(b.c[i] - 1);
-    b.w0[i] = b.m[k] / (dn * (b.m[k] - b.n1[k]));
-    b.a[i] = b.m[k] / (dn * b.n1[k]) + b.w0[i];
-  }
-  std::vector<char> obs(n);
-  for (std::size_t i = 0; i < n; ++i) obs[i] = tr[i] == 1;
-  const std::vector<double> v = st == 0 ? yv.v : trlrk(yv.v, b);
-  const std::vector<double> a = trlTs(z, mt, v, b);
-  const double t0 = trlT(obs, 0, v, b), cc = exact ? 0 : 1;
-  double pg = 0, pl = 0;
-  trlp(a, t0, trlmaxabs(v), cc, pg, pl);
-  bool ab = false;
-  double p = alt == 1 ? pg : (alt == 2 ? pl : std::min(1.0, 2 * std::min(pg, pl)));
-  if (alt == 3) {
-    const double tol = 1e-9 * (std::fabs(t0) + trlmaxabs(v));
-    double k = 0;
-    for (double x : a) k += std::fabs(x) >= std::fabs(t0) - tol;
-    p = (cc + k) / (static_cast<double>(a.size()) + cc);
-    ab = true;
-    alt = 0;  // the interval of "abs" is the two-sided one
-  }
-  double lo = 0, hi = 0;
-  if (st == 0) {
-    std::vector<char> same(mt);
-    for (std::size_t j = 0; j < mt; ++j) {
-      bool s = true;
-      for (std::size_t i = 0; i < n; ++i) s = s && (z[j * n + i] != 0) == (obs[i] != 0);
-      same[j] = s;
-    }
-    trlcid(a, trlTs(z, mt, tr, b), same, t0, alt, level, cc, lo, hi);
-  } else {
-    const double al = trlal(alt, level);
-    const double r = *std::max_element(yv.v.begin(), yv.v.end()) - *std::min_element(yv.v.begin(), yv.v.end());
-    const double h = 2 * (r > 0 ? r : 1);
-    auto pk = [&](double d, int k) {
-      std::vector<double> w(n);
-      for (std::size_t i = 0; i < n; ++i) w[i] = yv.v[i] - d * tr[i];
-      const std::vector<double> vv = trlrk(w, b);
-      double g = 0, l = 0;
-      trlp(trlTs(z, mt, vv, b), trlT(obs, 0, vv, b), trlmaxabs(vv), cc, g, l);
-      return k == 1 ? g : l;
-    };
-    lo = alt == 2 ? -Inf : trlbis([&](double d) { return pk(d, 1) > al; }, -h, h, -Inf);
-    hi = alt == 1 ? Inf : trlbis([&](double d) { return pk(d, 2) <= al; }, -h, h, Inf);
-  }
+  if (!exact) CK(trlseed(c, seed));
+  // the test itself is the kernel of the R package (src/rnd.cpp)
+  static const char *const sn[] = {"diff", "rank"}, *const an[] = {"two.sided", "greater", "less", "abs"};
+  std::vector<double> cd(b.c.begin(), b.c.end());
+  svk::Node a = svk::list(), r;
+  a.add("y", svk::vec(yv.v));
+  a.add("tr", svk::vec(tr));
+  a.add("cd", svk::vec(cd));
+  a.add("stat", svk::str(sn[st]));
+  a.add("alt", svk::str(an[alt]));
+  a.add("level", svk::num(level));
+  a.add("nperm", svk::num(np[0]));
+  a.add("seed", svk::num(seed));
+  a.add("exact", svk::lgl(exact));
+  std::string err;
+  if (!svk::run("rndtk", a, r, err)) return c.fail("%s", err.empty() ? "interrupted." : err.c_str());
   bool pair = true;
   for (double mk : b.m) pair = pair && mk == 2;
   Frame f;
-  const double est = trlT(obs, 0, yv.v, b);
-  f.num("est", &est, 1);
-  f.num("stat", &t0, 1);
-  f.num("p", &p, 1);
-  f.num("lo", &lo, 1);
-  f.num("hi", &hi, 1);
-  static const char *const sn[] = {"diff", "rank"}, *const an[] = {"two.sided", "greater", "less"};
+  for (const char *k : {"est", "stat", "p", "lo", "hi"}) f.num(k, &r.at(k)->d[0], 1);
   out = vobj();
   put(out, "tab", f.o);
   put(out, "design", vstr(b.nb == 1 ? "complete" : (pair ? "paired" : "blocked")));
   put(out, "stat", vstr(sn[st]));
-  put(out, "alt", vstr(ab ? "abs" : an[alt]));
+  put(out, "alt", vstr(an[alt]));
   put(out, "level", vnum(level));
   put(out, "exact", vbool(exact));
-  put(out, "nassign", vnum(static_cast<double>(mt)));
+  put(out, "nassign", vnum(r.at("nassign")->d[0]));
   put(out, "seed", vnum(seed));
-  put(out, "dist", vnums(a));
+  put(out, "dist", vnums(r.at("dist")->d));
   return true;
 }
 
