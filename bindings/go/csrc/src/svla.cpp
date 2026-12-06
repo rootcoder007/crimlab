@@ -1029,6 +1029,9 @@ const Fn table[] = {
     {"rcmap", "v method link coef? lo? prob?", k_rcmap},
     // rcours() (lrpk.cpp)
     {"rcours", "X w b t act lo hi step cost maxcomb", k_rcours},
+    // plot.rdloc(), plot.rddens() (rdd.cpp)
+    {"rdplt", "y r cut h kern nb=20", k_rdplt},
+    {"rddplt", "r cut b h ng=40", k_rddplt},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 
