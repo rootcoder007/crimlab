@@ -525,6 +525,7 @@ SEXP C_clab_r_svmp(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_mlpfit(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_mlpp(SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_bartfx(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_bartcr(SEXP, SEXP);
 SEXP C_clab_r_cartps(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 // The causal forest of cfrst() (bcfr.cpp).
 SEXP C_clab_r_cfrfit(SEXP, SEXP, SEXP, SEXP);
@@ -1070,6 +1071,7 @@ static const R_CallMethodDef calls[] = {
     {"C_clab_r_mlpfit", fn<&C_clab_r_mlpfit>(), 7},
     {"C_clab_r_mlpp", fn<&C_clab_r_mlpp>(), 5},
     {"C_clab_r_bartfx", fn<&C_clab_r_bartfx>(), 7},
+    {"C_clab_r_bartcr", fn<&C_clab_r_bartcr>(), 2},
     {"C_clab_r_cartps", fn<&C_clab_r_cartps>(), 10},
     {"C_clab_r_cfrfit", fn<&C_clab_r_cfrfit>(), 4},
     {"C_clab_r_cfrprd", fn<&C_clab_r_cfrprd>(), 2},

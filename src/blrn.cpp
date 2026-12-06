@@ -79,6 +79,34 @@ inline std::vector<int> z0(SEXP x) {
 
 extern "C" {
 
+// .bartcr(): the class probabilities of bartfx(fam = "multinom") from the
+// K - 1 continuation-ratio draws q (matrices of one shape): class j is q[j]
+// times what the classes before it left, the last class what is left.
+// Each result keeps the attributes of its draw matrix (the last those of
+// q[K - 1]); names are lev.
+SEXP C_clab_r_bartcr(SEXP q, SEXP lev) {
+  const R_xlen_t K = XLENGTH(lev), n = XLENGTH(VECTOR_ELT(q, 0));
+  SEXP p = PROTECT(Rf_allocVector(VECSXP, K));
+  std::vector<double> rest(static_cast<std::size_t>(n), 1.0);
+  for (R_xlen_t j = 0; j + 1 < K; ++j) {
+    SEXP qj = VECTOR_ELT(q, j);
+    SEXP pj = Rf_duplicate(qj);
+    SET_VECTOR_ELT(p, j, pj);
+    const double *a = REAL(qj);
+    double *b = REAL(pj);
+    for (R_xlen_t i = 0; i < n; ++i) {
+      b[i] = a[i] * rest[static_cast<std::size_t>(i)];
+      rest[static_cast<std::size_t>(i)] = rest[static_cast<std::size_t>(i)] * (1 - a[i]);
+    }
+  }
+  SEXP pk = Rf_duplicate(VECTOR_ELT(q, K - 2));
+  SET_VECTOR_ELT(p, K - 1, pk);
+  std::copy(rest.begin(), rest.end(), REAL(pk));
+  Rf_setAttrib(p, R_NamesSymbol, lev);
+  UNPROTECT(1);
+  return p;
+}
+
 // x: double matrix; ncat: the levels of each column; reg: flag; y: the
 // classes 0..K-1 (integer) or the outcome (double); ctl: minsplit, minb,
 // maxdepth, maxcat; fold: NULL or integers 0..nf-1
