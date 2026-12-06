@@ -199,6 +199,186 @@ bool k_erlq(const Node &a, Node &out, std::string &err) {
   return true;
 }
 
+// erlstf()'s search: lam mu th (one per period) t by (1 sl, 2 pw, 3 wq,
+// 4 pab) tgt cmax, checked in R; per period the least servers c meeting
+// the target and the n x 7 matrix of erk::erl1() there; at (from 1) the
+// first period no c up to cmax meets, else 0; beta the Halfin-Whitt
+// beta of tgt (by pw; bisection of 1 / (1 + b pnorm(b) / dnorm(b)) on
+// [0, 40]).
+bool k_erlsrch(const Node &a, Node &out, std::string &err) {
+  std::vector<double> lam, mu, th;
+  double t = 0, by = 0, tgt = 0, cmax = 0;
+  if (!getv(a, "lam", lam, err) || !getv(a, "mu", mu, err) || !getv(a, "th", th, err) ||
+      !getd(a, "t", t, err, 0, HUGE_VAL) || !getd(a, "by", by, err, 1, 4) ||
+      !getd(a, "tgt", tgt, err, -HUGE_VAL, HUGE_VAL) || !getd(a, "cmax", cmax, err, 1, HUGE_VAL)) {
+    return false;
+  }
+  const std::size_t n = lam.size();
+  static const int col[] = {4, 1, 2, 5};
+  const int k = static_cast<int>(by);
+  std::vector<double> cs(n, NAN);
+  Mat m(static_cast<int>(n), 7, NAN);
+  int at = 0;
+  for (std::size_t i = 0; i < n && !at; ++i) {
+    double cc = th[i] == 0 ? std::floor(lam[i] / mu[i]) + 1 : 1;
+    for (;;) {
+      if (cc > cmax) {
+        at = static_cast<int>(i) + 1;
+        break;
+      }
+      const std::array<double, 7> v = erk::erl1(lam[i], mu[i], cc, t, th[i]);
+      const double x = v[static_cast<std::size_t>(col[k - 1])];
+      if (k == 1 ? x >= tgt : x <= tgt) {
+        cs[i] = cc;
+        for (int j = 0; j < 7; ++j) m(static_cast<int>(i), j) = v[static_cast<std::size_t>(j)];
+        break;
+      }
+      cc = cc + 1;
+    }
+  }
+  double beta = NAN;
+  if (k == 2) {
+    double lo = 0, hi = 40;
+    while (hi - lo > 1e-12) {
+      const double md = (lo + hi) / 2;
+      const double f = 1 / (1 + md * pnorm(md) / dnorm(md));
+      if (f > tgt) lo = md; else hi = md;
+    }
+    beta = (lo + hi) / 2;
+  }
+  out = list();
+  out.add("c", vec(cs));
+  out.add("r", mnode(m));
+  out.add("at", ival(at));
+  out.add("beta", num(beta));
+  return true;
+}
+
+// .erllag(): lam mu plen lag (mean, max, mix, inf), checked in R; the
+// effective arrival rates of lagged SIPP over one cycle of periods.
+bool k_erllag(const Node &a, Node &out, std::string &err) {
+  std::vector<double> l;
+  double mu = 0, plen = 0;
+  std::string lag;
+  if (!getv(a, "lam", l, err) || !getd(a, "mu", mu, err, 0, HUGE_VAL) ||
+      !getd(a, "plen", plen, err, 0, HUGE_VAL) || !getch(a, "lag", {"mean", "max", "mix", "inf"}, lag, err)) {
+    return false;
+  }
+  const std::size_t n = l.size();
+  const double dn = static_cast<double>(n);
+  std::vector<double> o(n);
+  if (lag == "inf") {
+    // .erlexpl(): the mean of the infinite-server load over each period
+    const double e = std::exp(-mu * plen);
+    double m = 0;
+    for (std::size_t i = 0; i < n; ++i) m = l[i] / mu + (m - l[i] / mu) * e;
+    m = m / (1 - std::exp(-mu * dn * plen));
+    for (std::size_t i = 0; i < n; ++i) {
+      o[i] = mu * (l[i] / mu + (m - l[i] / mu) * (1 - e) / (mu * plen));
+      m = l[i] / mu + (m - l[i] / mu) * e;
+    }
+  } else {
+    // .erlcumf(): the integral from 0 of the cyclic step function of l
+    std::vector<double> cum(n + 1, 0.0);
+    long double c = 0;
+    for (std::size_t i = 0; i < n; ++i) {
+      c += l[i] * plen;
+      cum[i + 1] = static_cast<double>(c);
+    }
+    const double tl = dn * plen;
+    const auto f = [&](double x) {
+      const double kk = std::floor(x / tl), r = x - kk * tl;
+      const double j = std::min(std::floor(r / plen), dn - 1);
+      const std::size_t ji = static_cast<std::size_t>(j);
+      return kk * cum[n] + cum[ji] + (r - j * plen) * l[ji];
+    };
+    for (std::size_t i = 0; i < n; ++i) {
+      const double si = static_cast<double>(i) * plen - 1 / mu;
+      const double mean = (f(si + plen) - f(si)) / plen;
+      if (lag == "mean") {
+        o[i] = mean;
+        continue;
+      }
+      std::vector<double> v;
+      const double j1 = std::ceil((si + plen) / plen) - 1;
+      for (double j = std::floor(si / plen); j <= j1; j += 1) {
+        double r = std::fmod(j, dn);
+        if (r < 0) r += dn;
+        v.push_back(l[static_cast<std::size_t>(r)]);
+      }
+      bool up = v.size() > 1;
+      for (std::size_t q = 1; up && q < v.size(); ++q) up = v[q] - v[q - 1] > 0;
+      o[i] = lag == "mix" && up ? mean : *std::max_element(v.begin(), v.end());
+    }
+  }
+  out = vec(o);
+  return true;
+}
+
+// .erltv(): lam mu cs plen nstep, checked in R; P(delay) over one cycle
+// of the M_t/M/c_t queue in its periodic regime (erk::erlrk() from an
+// empty system until the day repeats): t, pd, and each period's pmax
+// and pavg.
+bool k_erltv(const Node &a, Node &out, std::string &err) {
+  std::vector<double> lam, cs;
+  double mu = 0, plen = 0, ns = 0;
+  if (!getv(a, "lam", lam, err) || !getv(a, "cs", cs, err) || !getd(a, "mu", mu, err, 0, HUGE_VAL) ||
+      !getd(a, "plen", plen, err, 0, HUGE_VAL) || !getd(a, "nstep", ns, err, 4, 1e4)) {
+    return false;
+  }
+  const std::size_t n = lam.size(), nstep = static_cast<std::size_t>(ns);
+  const double ml = *std::max_element(lam.begin(), lam.end()), mc = *std::max_element(cs.begin(), cs.end());
+  const double top = std::ceil(mc + ml / mu + 10 * std::sqrt(ml / mu + 1) + 20);
+  erk::Rk r;
+  if (!erk::erlrk(lam, mu, cs, plen, static_cast<int>(nstep), static_cast<std::size_t>(top), {}, 0, r)) {
+    err = msg("the rates are too large for the transient solver.");
+    return false;
+  }
+  std::vector<double> tt(n * nstep), pmax(n), pavg(n);
+  for (std::size_t i = 0; i < n; ++i) {
+    double mx = -HUGE_VAL;
+    long double s = 0;
+    for (std::size_t j = 0; j < nstep; ++j) {
+      tt[i * nstep + j] = static_cast<double>(i) * plen + static_cast<double>(j) * plen / ns;
+      mx = std::max(mx, r.pd[i * nstep + j]);
+      s += r.pd[i * nstep + j];
+    }
+    pmax[i] = mx;
+    pavg[i] = static_cast<double>(s / nstep);
+  }
+  out = list();
+  out.add("t", vec(tt));
+  out.add("pd", vec(r.pd));
+  out.add("pmax", vec(pmax));
+  out.add("pavg", vec(pavg));
+  return true;
+}
+
+// .erlrk() for erltr(): lam mu cs plen nstep top p0 days; pd, lq (the
+// points of each period), pde, lqe, big.
+bool k_erlrk(const Node &a, Node &out, std::string &err) {
+  std::vector<double> lam, cs, p0;
+  double mu = 0, plen = 0, ns = 0, top = 0, days = 0;
+  if (!getv(a, "lam", lam, err) || !getv(a, "cs", cs, err) || !getd(a, "mu", mu, err, 0, HUGE_VAL) ||
+      !getd(a, "plen", plen, err, 0, HUGE_VAL) || !getd(a, "nstep", ns, err, 1, HUGE_VAL) ||
+      !getd(a, "top", top, err, 1, HUGE_VAL) || !getv(a, "p0", p0, err) || !getd(a, "days", days, err, 1, HUGE_VAL)) {
+    return false;
+  }
+  erk::Rk r;
+  if (!erk::erlrk(lam, mu, cs, plen, static_cast<int>(ns), static_cast<std::size_t>(top), p0,
+                  static_cast<int>(days), r)) {
+    err = msg("the rates are too large for the transient solver.");
+    return false;
+  }
+  out = list();
+  out.add("pd", vec(r.pd));
+  out.add("lq", vec(r.lq));
+  out.add("pde", vec(r.pde));
+  out.add("lqe", vec(r.lqe));
+  out.add("big", num(r.big));
+  return true;
+}
+
 }  // namespace svk
 
 #endif
