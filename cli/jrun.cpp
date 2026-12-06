@@ -69,6 +69,7 @@
 #include "lds.h"
 #include "lqt.h"
 #include "lrc.h"
+#include "lrd.h"
 #include "lan.h"
 #include "ptwkt.h"
 #include "svgmap.h"

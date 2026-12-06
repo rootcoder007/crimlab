@@ -563,39 +563,25 @@ bool lrdec(Ctx &c, Val &out) {
   CK(cknumd(c, "astar", 0.01, as, 0, 1));
   const double a = al[0], s = as[0];
   if (!(a > 0 && a < s && s < 1)) return ckstop(c, "`alpha` and `astar` must satisfy 0 < alpha < astar < 1");
-  const std::size_t n = lr.size();
-  std::vector<double> p(n), po(n), e1(n), e2(n), e3(n);
-  Strs dec(n);
-  for (std::size_t i = 0; i < n; ++i) {
-    p[i] = pr[pr.n() == 1 ? 0 : i];
-    po[i] = std::isinf(lr[i]) ? 1 : p[i] * lr[i] / (p[i] * lr[i] + 1 - p[i]);
-    e1[i] = po[i];
-    e2[i] = 1 - a;
-    e3[i] = (1 - s) * po[i] + 1 - po[i];
-    dec[i] = (e2[i] >= e3[i] && e2[i] >= e1[i]) ? "inc" : e3[i] >= e1[i] ? "excl" : "id";
-  }
+  Nv rl;
+  const bool hr = c.has("rl");
+  if (hr) CK(cknum(c, c["rl"], "rl", rl, true, -HUGE_VAL, HUGE_VAL, true));
+  const lrd::Dc r = lrd::dec(lr, pr.v, a, s, hr ? rl[0] : NAN);
+  Strs dec;
+  for (int d : r.dec) dec.push_back(d == 0 ? "inc" : d == 1 ? "excl" : "id");
   Frame fr;
   fr.num("lr", lr);
-  fr.num("prior", p);
-  fr.num("post", po);
-  fr.num("eu1", e1);
-  fr.num("eu2", e2);
-  fr.num("eu3", e3);
+  fr.num("prior", r.p);
+  fr.num("post", r.po);
+  fr.num("eu1", r.e1);
+  fr.num("eu2", r.e2);
+  fr.num("eu3", r.e3);
   fr.str("dec", dec);
-  if (c.has("rl")) {
-    Nv rl;
-    CK(cknum(c, c["rl"], "rl", rl, true, -HUGE_VAL, HUGE_VAL, true));
-    std::vector<double> lm(n);
-    std::vector<int> act(n);
-    for (std::size_t i = 0; i < n; ++i) {
-      lm[i] = rl[0] * (1 - p[i]) / p[i];
-      act[i] = p[i] / (1 - p[i]) * lr[i] > rl[0];
-    }
-    fr.num("lrmin", lm);
-    fr.add("act", lgls(act));
+  if (hr) {
+    fr.num("lrmin", r.lm);
+    fr.add("act", lgls(r.act));
   }
-  const double lo = a / s;
-  std::vector<double> cut = lo <= 1 - a ? std::vector<double>{lo, 1 - a, NA} : std::vector<double>{NA, NA, 1 / (1 + s)};
+  const std::vector<double> &cut = r.cut;
   out = vobj();
   put(out, "tab", fr.o);
   put(out, "cut", named({"lo", "hi", "mid"}, cut));

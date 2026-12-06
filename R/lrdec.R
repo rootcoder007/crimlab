@@ -112,24 +112,18 @@ lrdec <- function(lr, prior, rl = NULL, alpha = 0.001, astar = 0.01) {
   if (!(alpha > 0 && alpha < astar && astar < 1)) {
     .ckstop(nm, "`alpha` and `astar` must satisfy 0 < alpha < astar < 1")
   }
-  prior <- rep_len(prior, length(lr))
-  post <- ifelse(is.infinite(lr), 1, prior * lr / (prior * lr + 1 - prior))
-  eu <- cbind(post, rep(1 - alpha, length(post)), (1 - astar) * post + 1 - post)
-  # ties: inconclusive, then exclusion, then identification
-  dec <- c("inc", "excl", "id")[max.col(eu[, c(2L, 3L, 1L), drop = FALSE],
-                                        "first")]
-  tab <- data.frame(lr = lr, prior = prior, post = post, eu1 = eu[, 1L],
-                    eu2 = eu[, 2L], eu3 = eu[, 3L], dec = dec)
+  if (!is.null(rl)) rl <- .cknum(rl, "rl", nm, positive = TRUE)
+  k <- .Call(C_clab_r_svk, "lrdk", list(
+    lr = lr, prior = as.double(prior), alpha = as.double(alpha),
+    astar = as.double(astar), rl = as.double(rl)
+  ))
+  tab <- data.frame(lr = lr, prior = rep_len(prior, length(lr)),
+                    post = k[["post"]], eu1 = k[["eu1"]], eu2 = k[["eu2"]],
+                    eu3 = k[["eu3"]], dec = c("inc", "excl", "id")[k[["dec"]]])
   if (!is.null(rl)) {
-    rl <- .cknum(rl, "rl", nm, positive = TRUE)
-    tab[["lrmin"]] <- rl * (1 - prior) / prior
-    tab[["act"]] <- prior / (1 - prior) * lr > rl
+    tab[["lrmin"]] <- k[["lrmin"]]
+    tab[["act"]] <- k[["act"]]
   }
-  lo <- alpha / astar
-  cut <- if (lo <= 1 - alpha) {
-    c(lo = lo, hi = 1 - alpha, mid = NA)
-  } else {
-    c(lo = NA, hi = NA, mid = 1 / (1 + astar))
-  }
+  cut <- stats::setNames(k[["cut"]], c("lo", "hi", "mid"))
   structure(list(tab = tab, cut = cut), class = "lrdec")
 }

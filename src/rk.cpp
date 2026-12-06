@@ -21,6 +21,7 @@
 #include "lds.h"
 #include "lqt.h"
 #include "lrc.h"
+#include "lrd.h"
 #include "svk.h"
 
 namespace svk {
@@ -1034,6 +1035,27 @@ bool k_lrcek(const Node &a, Node &out, std::string &) {
   out.add("u", un);
   out.add("est", vec(mu));
   out.add("se", vec(se));
+  return true;
+}
+
+// lrdec() (src/lrd.h): rl NaN for none. dec 1 inc, 2 excl, 3 id.
+bool k_lrdk(const Node &a, Node &out, std::string &) {
+  const double rl = a.at("rl")->d.empty() ? NAN : a.at("rl")->d[0];
+  const lrd::Dc r = lrd::dec(a.at("lr")->d, a.at("prior")->d, a.at("alpha")->d[0], a.at("astar")->d[0], rl);
+  V dc(r.dec.begin(), r.dec.end());
+  for (double &x : dc) x += 1;
+  out.add("post", vec(r.po));
+  out.add("eu1", vec(r.e1));
+  out.add("eu2", vec(r.e2));
+  out.add("eu3", vec(r.e3));
+  out.add("dec", ivec(dc));
+  if (!std::isnan(rl)) {
+    Node ac = vec(V(r.act.begin(), r.act.end()));
+    ac.k = Node::LGL;
+    out.add("lrmin", vec(r.lm));
+    out.add("act", ac);
+  }
+  out.add("cut", vec(r.cut));
   return true;
 }
 
