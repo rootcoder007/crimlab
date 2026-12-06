@@ -61,6 +61,7 @@
 #include "crimlab.h"
 #include "crimesch.h"
 #include "hlm.h"
+#include "lan.h"
 #include "ptwkt.h"
 #include "svgmap.h"
 #include "cyq.h"

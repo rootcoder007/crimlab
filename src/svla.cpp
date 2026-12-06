@@ -996,6 +996,12 @@ const Fn table[] = {
     {"erlisa", "lam? interp=step lbar? ra? mu tgt=0.2 plen=1 pat? cyc=24 ph=0 nrec=288 nint=48 maxit=50 tol? eval=exact svc? patd? rel=exh room? tau=0 nrep=20 ncyc=3 nwarm=1 level=0.95 seed=42", k_erlisa},
     {"qdes", "lam? interp=step lbar? ra? mu s svc? pat? patd? rel=exh room? tau=0 cyc=24 ph=0 plen=1 nrec=288 nrep=20 ncyc=3 nwarm=1 level=0.95 seed=42 trace=FALSE", k_qdes},
     {"qdesv", "lam? interp=step lbar? ra? mu s cv2=0,0.5,1,2,4 law=gamma pat? patd? rel=exh room? tau=0 cyc=24 ph=0 plen=1 nrec=288 nrep=20 ncyc=3 nwarm=1 level=0.95 seed=42", k_qdesv},
+    // goprob(), acatlg(), lmspd() and bayord() (lan.h); R checks the arguments
+    {"lanml", "x1 yc M pv fam psd maxit chains? iter? warm? seed? level? v0? eps? nl? sc?", k_lanml},
+    {"lanvc", "th x1", k_lanvc},
+    {"lanpg", "th v pv J fam x1 ref level z? dr? nsim? seed?", k_lanpg},
+    {"lanlm", "y x1 i j w", k_lanlm},
+    {"landg", "x p", k_landg},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 
