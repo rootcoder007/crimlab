@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
-// Kernels of R/esta.R on the svk table (the arithmetic is esak.h, shared
-// with cli/jesta.inc); included by rsfk.cpp. R checks the arguments.
+// Kernels of R/esta.R and R/estb.R on the svk table (the arithmetic
+// shared with cli/jesta.inc and cli/jestb.inc is in esak.h and estk.h);
+// included by rsfk.cpp. R checks the arguments.
 #ifndef CLAB_ESZK_H
 #define CLAB_ESZK_H
 
@@ -11,6 +12,7 @@
 #include <vector>
 
 #include "esak.h"
+#include "estk.h"
 #include "svk.h"
 
 namespace svk {
@@ -737,6 +739,88 @@ bool k_esnbk(const Node &a, Node &out, std::string &err) {
   out.add("llp", num(llp));
   out.add("iter", ival(it));
   out.add("conv", lgl(cv));
+  return true;
+}
+
+// .ebbsp() (estk::esbsp()): x, lo, hi, nseg; the basis matrix.
+bool k_ebbsk(const Node &a, Node &out, std::string &err) {
+  std::vector<double> x;
+  double lo = 0, hi = 0, ns = 0;
+  if (!getv(a, "x", x, err, true) || !getd(a, "lo", lo, err, -HUGE_VAL, HUGE_VAL) ||
+      !getd(a, "hi", hi, err, -HUGE_VAL, HUGE_VAL) || !getd(a, "nseg", ns, err, 1, 1e6)) {
+    return false;
+  }
+  const estk::Esm b = estk::esbsp(x, lo, hi, static_cast<int>(ns));
+  Mat m(static_cast<int>(b.nr), static_cast<int>(b.nc));
+  m.v = b.v;
+  out = mnode(m);
+  return true;
+}
+
+// .eb1st() (estk::eb1st()): size (0 equal), ms, nclus, u; sel (from 1)
+// and pi1.
+bool k_eb1sk(const Node &a, Node &out, std::string &err) {
+  std::vector<double> ms, u, p1;
+  double size = 0, nc = 0;
+  if (!getd(a, "size", size, err, 0, 1) || !getv(a, "ms", ms, err) || !getd(a, "nclus", nc, err, 1, HUGE_VAL) ||
+      !getv(a, "u", u, err)) {
+    return false;
+  }
+  std::vector<std::size_t> sel;
+  estk::eb1st(static_cast<int>(size), ms, nc, u.data(), ms.size(), sel, p1);
+  std::vector<double> s;
+  for (std::size_t i : sel) s.push_back(static_cast<double>(i) + 1);
+  out = list();
+  out.add("sel", ivec(s));
+  out.add("pi1", vec(p1));
+  return true;
+}
+
+// jdgdsp() after its counts (.ebjtab(), .ebgap()): n, o, e, vs of each
+// judge, z, the codes jc and gc (from 1; hg false: no groups) and d.
+bool k_ebjdk(const Node &a, Node &out, std::string &err) {
+  std::vector<double> nr, o, e, vs, jc, gc, d;
+  double z = 0;
+  bool hg = false;
+  if (!getv(a, "n", nr, err) || !getv(a, "o", o, err) || !getv(a, "e", e, err) || !getv(a, "vs", vs, err) ||
+      !getd(a, "z", z, err, -HUGE_VAL, HUGE_VAL) || !getv(a, "jc", jc, err) || !getv(a, "gc", gc, err) ||
+      !getv(a, "d", d, err) || !getb(a, "hg", hg, err)) {
+    return false;
+  }
+  const estk::Ebj r = estk::ebjtab(nr, o, e, vs, z);
+  out = list();
+  out.add("rate", vec(r.rate));
+  out.add("lo", vec(r.lo));
+  out.add("hi", vec(r.hi));
+  out.add("ex", vec(r.ex));
+  out.add("eff", vec(r.eff));
+  out.add("se", vec(r.se));
+  out.add("b", vec(r.b));
+  out.add("shr", vec(r.shr));
+  out.add("tau2", num(r.tau2));
+  out.add("sdnet", num(std::sqrt(r.tau2)));
+  out.add("sdraw", num(r.sdraw));
+  out.add("range", num(r.range));
+  out.add("rangeshr", num(r.rshr));
+  if (hg) {
+    std::vector<int> j(jc.size()), g(jc.size());
+    for (std::size_t i = 0; i < jc.size(); ++i) {
+      j[i] = static_cast<int>(jc[i]) - 1;
+      g[i] = gc[i] == 1 ? 0 : 1;
+    }
+    const estk::Ebg p = estk::ebgap(j, g, d, nr.size());
+    out.add("n1", ivec(p.n1));
+    out.add("n2", ivec(p.n2));
+    out.add("r1", vec(p.r1));
+    out.add("r2", vec(p.r2));
+    out.add("gap", vec(p.gap));
+    out.add("gse", vec(p.se));
+    out.add("q", num(p.test.q));
+    out.add("df", num(p.test.df));
+    out.add("p", num(p.test.p));
+    out.add("htau2", num(p.test.tau2));
+    out.add("pooled", num(p.test.pooled));
+  }
   return true;
 }
 
