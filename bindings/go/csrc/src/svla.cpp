@@ -1045,6 +1045,11 @@ const Fn table[] = {
     {"trlbng", "r a", k_trlbng},
     {"trlchi", "a", k_trlchi},
     {"ttcpk", "d vf vl dt thr", k_ttcpk},
+    {"vdsk", "jd lat lon tz tm ok zen morn drop", k_vdsk},
+    {"vdor", "day night r code dark z? clus? zq nosp", k_vdor},
+    {"vdpk", "jd", k_vdpk},
+    {"vdsn", "jd lat lon zen", k_vdsn},
+    {"vdlk", "x y cl?", k_vdlk},
     // snapln() (lnn.cpp)
     {"snnear", "px py ax ay bx by ln", k_snnear},
 };
