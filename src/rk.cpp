@@ -1059,4 +1059,49 @@ bool k_lrdk(const Node &a, Node &out, std::string &) {
   return true;
 }
 
+// .bartsm() (R/lrnbart.R): d the draws by rows; per column the mean, sd
+// and type-7 quantiles at (1 - level) / 2 and 1 - (1 - level) / 2.
+bool k_bartsk(const Node &a, Node &out, std::string &) {
+  const Node *d = a.at("d");
+  const std::size_t n = static_cast<std::size_t>(d->dim[0]), m = static_cast<std::size_t>(d->dim[1]);
+  const double q = (1 - a.at("level")->d[0]) / 2;
+  V es(m), sd(m), lo(m), hi(m);
+  for (std::size_t j = 0; j < m; ++j) {
+    const V c(d->d.begin() + static_cast<std::ptrdiff_t>(j * n), d->d.begin() + static_cast<std::ptrdiff_t>((j + 1) * n));
+    long double s = 0;
+    for (double e : c) s += e;
+    es[j] = static_cast<double>(s / static_cast<long double>(n));
+    sd[j] = std::sqrt(hwf::var(c));
+    lo[j] = quant(c, q);
+    hi[j] = quant(c, 1 - q);
+  }
+  out.add("est", vec(es));
+  out.add("sd", vec(sd));
+  out.add("lo", vec(lo));
+  out.add("hi", vec(hi));
+  out.df = true;
+  return true;
+}
+
+// .bartvp() (R/lrnbart.R): vc the splits, draws by rows; the mean over the
+// rows of each column's share of the row sum (0 for a row of no split).
+bool k_bartvk(const Node &a, Node &out, std::string &) {
+  const Node *v = a.at("vc");
+  const std::size_t n = static_cast<std::size_t>(v->dim[0]), m = static_cast<std::size_t>(v->dim[1]);
+  V rs(n);
+  for (std::size_t i = 0; i < n; ++i) {
+    long double s = 0;
+    for (std::size_t j = 0; j < m; ++j) s += v->d[j * n + i];
+    rs[i] = static_cast<double>(s);
+  }
+  V vp(m);
+  for (std::size_t j = 0; j < m; ++j) {
+    long double s = 0;
+    for (std::size_t i = 0; i < n; ++i) s += v->d[j * n + i] / (rs[i] > 0 ? rs[i] : 1);
+    vp[j] = static_cast<double>(s / static_cast<long double>(n));
+  }
+  out = vec(vp);
+  return true;
+}
+
 }  // namespace svk

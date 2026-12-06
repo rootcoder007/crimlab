@@ -266,10 +266,7 @@ print.bartfx <- function(x, digits = 4L, ...) {
 #' equal-tailed quantiles (type 7) at `level`.
 #' @noRd
 .bartsm <- function(d, level) {
-  a <- (1 - level) / 2
-  data.frame(est = colMeans(d), sd = apply(d, 2L, stats::sd),
-             lo = apply(d, 2L, stats::quantile, a, names = FALSE),
-             hi = apply(d, 2L, stats::quantile, 1 - a, names = FALSE))
+  .Call(C_clab_r_svk, "bartsk", list(d = d, level = level))
 }
 
 #' The splits on each column per kept draw (draws by columns).
@@ -283,8 +280,9 @@ print.bartfx <- function(x, digits = 4L, ...) {
 #' kept draws of each column's share of the splits (0 for a draw of no split).
 #' @noRd
 .bartvp <- function(vc) {
-  s <- rowSums(vc)
-  colMeans(vc / ifelse(s > 0, s, 1))
+  v <- .Call(C_clab_r_svk, "bartvk", list(vc = vc))
+  names(v) <- colnames(vc)
+  v
 }
 
 #' The prior and move settings of bartfx() for the core: base, power, k,
