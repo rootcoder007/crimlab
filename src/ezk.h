@@ -8,6 +8,7 @@
 #define CLAB_EZK_H
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <numeric>
 #include <string>
@@ -159,6 +160,42 @@ bool k_erlpri(const Node &a, Node &out, std::string &err) {
   out.add("wq", vec(wq));
   out.add("pw", num(pw));
   out.add("wfcfs", num(pw / (c * mu - sl)));
+  return true;
+}
+
+// .erl1() of R/erlq.R: lam mu c t th; the seven values of erk::erl1().
+bool k_erl1(const Node &a, Node &out, std::string &err) {
+  double lam = 0, mu = 0, c = 0, t = 0, th = 0;
+  if (!getd(a, "lam", lam, err, 0, HUGE_VAL) || !getd(a, "mu", mu, err, 0, HUGE_VAL) ||
+      !getd(a, "c", c, err, 0, HUGE_VAL) || !getd(a, "t", t, err, 0, HUGE_VAL) ||
+      !getd(a, "th", th, err, 0, HUGE_VAL)) {
+    return false;
+  }
+  const std::array<double, 7> r = erk::erl1(lam, mu, c, t, th);
+  out = vec(std::vector<double>(r.begin(), r.end()));
+  return true;
+}
+
+// erlq(): lam mu c (one per period) t th (one per period, 0 for Erlang
+// C), checked in R; the n x 7 matrix of erk::erl1() by period.
+bool k_erlq(const Node &a, Node &out, std::string &err) {
+  std::vector<double> lam, mu, c, th;
+  double t = 0;
+  if (!getv(a, "lam", lam, err) || !getv(a, "mu", mu, err) || !getv(a, "c", c, err) ||
+      !getd(a, "t", t, err, 0, HUGE_VAL) || !getv(a, "th", th, err)) {
+    return false;
+  }
+  const std::size_t n = lam.size();
+  if (mu.size() != n || c.size() != n || th.size() != n) {
+    err = msg("`mu`, `c` and `th` must have one value per period.");
+    return false;
+  }
+  Mat m(static_cast<int>(n), 7);
+  for (std::size_t i = 0; i < n; ++i) {
+    const std::array<double, 7> r = erk::erl1(lam[i], mu[i], c[i], t, th[i]);
+    for (int j = 0; j < 7; ++j) m(static_cast<int>(i), j) = r[static_cast<std::size_t>(j)];
+  }
+  out = mnode(m);
   return true;
 }
 

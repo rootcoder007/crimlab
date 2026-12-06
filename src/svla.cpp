@@ -1002,6 +1002,8 @@ const Fn table[] = {
     {"erlcost", "lam mu cs cw on cmax", k_erlcost},
     {"erlmap", "lbar ra mu tgt np plen days", k_erlmap},
     {"erlpri", "lam mu c", k_erlpri},
+    {"erl1", "lam mu c t th", k_erl1},
+    {"erlq", "lam mu c t th", k_erlq},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 

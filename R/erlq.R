@@ -162,18 +162,20 @@ erlq <- function(lam, mu = 1, c, t = 0, pat = NULL) {
   fn <- "erlq"
   a <- .erlin(lam, mu, c, t, pat, fn)
   n <- length(a$lam)
-  r <- matrix(NA_real_, n, 7L)
-  for (i in seq_len(n)) {
-    th <- if (is.null(pat)) 0 else 1 / a$pat[i]
-    if (th == 0 && a$lam[i] / a$mu[i] >= a$c[i]) {
-      .ckstop(fn, paste("in period %d the load `lam / mu` = %s is not below",
-                        "`c` = %s: the queue grows without bound (give",
-                        "`pat` for callers who hang up)"),
-              i, format(a$lam[i] / a$mu[i], digits = 15),
-              format(a$c[i], digits = 15))
-    }
-    r[i, ] <- .erl1(a$lam[i], a$mu[i], a$c[i], a$t, th)
+  th <- if (is.null(pat)) numeric(n) else 1 / a$pat
+  bad <- which(th == 0 & a$lam / a$mu >= a$c)
+  if (length(bad)) {
+    i <- bad[1L]
+    .ckstop(fn, paste("in period %d the load `lam / mu` = %s is not below",
+                      "`c` = %s: the queue grows without bound (give",
+                      "`pat` for callers who hang up)"),
+            i, format(a$lam[i] / a$mu[i], digits = 15),
+            format(a$c[i], digits = 15))
   }
+  r <- .Call(C_clab_r_svk, "erlq", list(lam = as.double(a$lam),
+                                        mu = as.double(a$mu),
+                                        c = as.double(a$c), t = a$t,
+                                        th = th))
   ld <- a$lam / a$mu
   tab <- data.frame(per = a$per, lam = a$lam, mu = a$mu, c = a$c,
                     load = ld, occ = ld / a$c, pb = r[, 1L], pw = r[, 2L],
@@ -223,76 +225,8 @@ print.erlq <- function(x, ...) {
 }
 
 #' One period: Erlang B, P(wait), Wq, Lq, SL(t), P(abandon) and the
-#' truncation point; theta = 0 for Erlang C.
+#' truncation point; theta = 0 for Erlang C (erk::erl1() in C++).
 #' @noRd
 .erl1 <- function(lam, mu, c, t, th) {
-  a <- lam / mu
-  b <- 1
-  for (k in seq_len(c)) b <- a * b / (k + a * b)
-  if (lam == 0) return(c(b, 0, 0, 0, 1, 0, 0))
-  if (th == 0) {
-    pw <- c * b / (c - a * (1 - b))
-    g <- c * mu - lam
-    wq <- pw / g
-    return(c(b, pw, wq, lam * wq, 1 - pw * exp(-g * t), 0, 0))
-  }
-  p <- .erlpi(lam, mu, c, th)
-  k <- seq_along(p) - 1L
-  pw <- sum(p[k >= c])
-  lq <- sum(((k - c) * p)[k > c])
-  sl <- sum(p[k < c]) + sum(p[k >= c] * .erlsla(c, mu, th, t,
-                                                 length(p) - c - 1L))
-  c(b, pw, lq / lam, lq, sl, th * lq / lam, length(p) - 1L)
-}
-
-#' The stationary law pi_0..pi_K of the Erlang A chain, normalised; K the
-#' first state past c whose log term is 40 below the largest while the
-#' terms fall.
-#' @noRd
-.erlpi <- function(lam, mu, c, th) {
-  lt <- 0
-  l <- 0
-  mx <- 0
-  k <- 0
-  repeat {
-    k <- k + 1
-    d <- min(k, c) * mu + max(k - c, 0) * th
-    l <- l + log(lam) - log(d)
-    lt[k + 1] <- l
-    mx <- max(mx, l)
-    if (k > c && d > lam && l < mx - 40) break
-  }
-  p <- exp(lt - mx)
-  p / sum(p)
-}
-
-#' For j = 0..J, P(T_j <= t, T_j < tau): the prefactors times the
-#' distribution functions of sums of Exp(c mu + (i + 1) theta), i = 0..j,
-#' from one uniformisation.
-#' @noRd
-.erlsla <- function(c, mu, th, t, J) {
-  i <- 0:J
-  r <- c * mu + i * th
-  q <- r + th
-  pre <- exp(cumsum(log(r) - log(q)))
-  if (t == 0) return(0 * pre)
-  lb <- q[J + 1L] * t
-  # stage probabilities 0..J+1 (J+1 absorbing), Poisson-weighted sums
-  v <- c(1, rep(0, J + 1L))
-  f <- 0 * v
-  mv <- c(q / q[J + 1L], 0)
-  tot <- 0
-  n <- 0
-  repeat {
-    w <- exp(-lb + n * log(lb) - lgamma(n + 1))
-    f <- f + w * v
-    tot <- tot + w
-    if (tot >= 1 - 1e-15 || (n > lb && w < 1e-300)) break
-    mvv <- mv * v
-    v <- v - mvv + c(0, mvv[-(J + 2L)])
-    n <- n + 1
-  }
-  # P(stage >= j + 1) for j = 0..J
-  g <- rev(cumsum(rev(f)))[-1L]
-  pre * pmin(g, 1)
+  .Call(C_clab_r_svk, "erl1", list(lam = lam, mu = mu, c = c, t = t, th = th))
 }
