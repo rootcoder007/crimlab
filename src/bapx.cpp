@@ -24,6 +24,7 @@
 #include "cjpk.h"
 #include "cmck.h"
 #include "cmprkk.h"
+#include "cnfk.h"
 
 namespace {
 
