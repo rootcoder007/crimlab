@@ -1043,6 +1043,7 @@ const Fn table[] = {
     {"fmpck", "rep level", k_fmpck},
     {"frpxk", "P pu? x", k_frpxk},
     {"dbprk", "m n", k_dbprk},
+    {"frsek", "x same diff lo", k_frsek},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 

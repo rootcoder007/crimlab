@@ -2008,6 +2008,29 @@ bool k_dbprk(const Node &a, Node &out, std::string &err) {
   return true;
 }
 
+// frstat(mthd = "emp"): x, same, diff and lo (dir = "high"); by x the
+// shares of same at or below it and of diff at or above it (reversed
+// for "low").
+bool k_frsek(const Node &a, Node &out, std::string &err) {
+  std::vector<double> x, s, d;
+  bool lo = false;
+  if (!getv(a, "x", x, err) || !getv(a, "same", s, err) || !getv(a, "diff", d, err) || !getb(a, "lo", lo, err)) {
+    return false;
+  }
+  std::vector<double> pe(x.size()), pi(x.size());
+  for (std::size_t i = 0; i < x.size(); ++i) {
+    long double cs = 0, cd = 0;  // mean() of a logical: the sum over n
+    for (double v : s) cs += lo ? v <= x[i] : v >= x[i];
+    for (double v : d) cd += lo ? v >= x[i] : v <= x[i];
+    pe[i] = static_cast<double>(cs / static_cast<long double>(s.size()));
+    pi[i] = static_cast<double>(cd / static_cast<long double>(d.size()));
+  }
+  out = list();
+  out.add("pex", vec(pe));
+  out.add("pid", vec(pi));
+  return true;
+}
+
 }  // namespace svk
 
 #endif

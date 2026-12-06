@@ -90,8 +90,11 @@ frstat <- function(x, same, diff, mthd = c("emp", "gauss"),
   }
   lo <- dir == "high"
   if (mthd == "emp") {
-    pex <- vapply(x, function(u) mean(if (lo) same <= u else same >= u), 0)
-    pid <- vapply(x, function(u) mean(if (lo) diff >= u else diff <= u), 0)
+    r <- .Call(C_clab_r_svk, "frsek",
+               list(x = as.double(x), same = as.double(same),
+                    diff = as.double(diff), lo = lo))
+    pex <- r$pex
+    pid <- r$pid
   } else {
     ss <- stats::sd(same)
     sd0 <- stats::sd(diff)
