@@ -1071,6 +1071,8 @@ const Fn table[] = {
     {"shfp", "xb nb xa na", k_shfp},
     // shmin() (rnd.cpp)
     {"shmn", "d len ok", k_shmn},
+    // slwin() (rnd.cpp)
+    {"slwk", "x w a b l s spf? k? kper", k_slwk},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 

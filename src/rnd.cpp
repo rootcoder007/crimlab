@@ -4484,4 +4484,83 @@ bool k_shmn(const Node &a, Node &out, std::string &err) {
   return true;
 }
 
+// ---- slwin() (R/slwin.R) ----------------------------------------------
+
+// .slw(): the windows of length l from a to b, steps s apart (the last
+// ends at b), with the count n of positions x in each, the sum of their
+// weights w and its mean, and, with spf, the predicted count, the
+// empirical Bayes estimate with overdispersion k (per unit length when
+// kper), the excess and its coefficient of variation.
+bool k_slwk(const Node &a, Node &out, std::string &err) {
+  double lb = 0, ub = 0, l = 0, s = 0, spf = 0, k = 0;
+  bool kper = false;
+  const double inf = std::numeric_limits<double>::infinity();
+  const bool hs = has(a, "spf");
+  if (!getd(a, "a", lb, err, -inf, inf) || !getd(a, "b", ub, err, -inf, inf) || !getd(a, "l", l, err, 0, inf) ||
+      !getd(a, "s", s, err, 0, inf) || !getb(a, "kper", kper, err) ||
+      (hs && (!getd(a, "spf", spf, err, 0, inf) || !getd(a, "k", k, err, 0, inf)))) {
+    return false;
+  }
+  const std::vector<double> x = rvarg(a, "x"), w = rvarg(a, "w");
+  if (w.size() != x.size()) {
+    err = "`x` and `w` must agree in size.";
+    return false;
+  }
+  const double e = 1e-9 * (ub - lb);
+  std::vector<double> lo;
+  if (l >= ub - lb - e) {
+    lo.push_back(lb);
+  } else {
+    const double nf = std::floor((ub - lb) / s);
+    for (double j = 0; j <= nf; j += 1) {
+      const double z = lb + s * j;
+      if (z + l < ub - e) lo.push_back(z);
+    }
+    lo.push_back(ub - l);
+  }
+  const double nan = kutil::nan();
+  std::vector<double> len, hi, n, sm, mn, p, eb, ex, cv;
+  for (double z : lo) {
+    const double h = std::min(z + l, ub), ln = h - z;
+    double c = 0;
+    long double t = 0;
+    for (std::size_t i = 0; i < x.size(); ++i) {
+      if (x[i] >= z && x[i] <= h) {
+        c += 1;
+        t += w[i];
+      }
+    }
+    len.push_back(ln);
+    hi.push_back(h);
+    n.push_back(c);
+    sm.push_back(static_cast<double>(t));
+    mn.push_back(c > 0 ? sm.back() / c : nan);
+    if (!hs) {
+      p.push_back(nan);
+      eb.push_back(nan);
+      ex.push_back(nan);
+      cv.push_back(nan);
+    } else {
+      const double kk = kper ? k / ln : k, pp = spf * ln, v = 1 / (1 + kk * pp), e2 = v * pp + (1 - v) * c,
+                   x2 = e2 - pp;
+      p.push_back(pp);
+      eb.push_back(e2);
+      ex.push_back(x2);
+      cv.push_back(x2 > 0 ? std::sqrt((1 - v) * e2) / x2 : nan);
+    }
+  }
+  out.df = true;
+  out.add("len", vec(len));
+  out.add("lo", vec(lo));
+  out.add("hi", vec(hi));
+  out.add("n", vec(n));
+  out.add("sum", vec(sm));
+  out.add("mean", vec(mn));
+  out.add("pred", vec(p));
+  out.add("eb", vec(eb));
+  out.add("excess", vec(ex));
+  out.add("cv", vec(cv));
+  return true;
+}
+
 }  // namespace svk
