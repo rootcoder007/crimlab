@@ -419,4 +419,3 @@ plot.itsreg <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
   o[["harm"]] <- harm
   o
 }
-

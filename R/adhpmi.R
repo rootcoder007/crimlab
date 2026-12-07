@@ -235,4 +235,3 @@ adhpmi <- function(temp, dt = 1, ldt = NULL, udt = Inf, req = NULL,
   }
   list(tc = tc, tg = tg)
 }
-

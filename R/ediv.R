@@ -161,4 +161,3 @@ plot.ediv <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
                  nperm = nperm, minseg = minseg, alpha = alpha),
             class = "ediv")
 }
-

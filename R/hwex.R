@@ -114,4 +114,3 @@ hwex <- function(geno, nsim = 10000, seed = NULL, narm = FALSE) {
   out[["mthd"]] <- c("mono", "exact", "perm")[out[["mthd"]]]
   list(tab = out, seed = seed)
 }
-

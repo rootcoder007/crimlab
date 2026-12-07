@@ -137,4 +137,3 @@ lrperf <- function(same, diff, p0 = 0.5, k = c(10, 100, 1000),
             auclo = a[[2L]], auchi = a[[3L]], eer = r[["eer"]])
   list(stat = stat, rme = rme, det = det, bound = bound, cal = cal)
 }
-

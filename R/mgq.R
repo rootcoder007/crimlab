@@ -120,4 +120,3 @@ print.mgq <- function(x, ...) {
   print(format(d, digits = 4), row.names = FALSE)
   invisible(x)
 }
-

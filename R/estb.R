@@ -1086,14 +1086,7 @@ jdgdsp <- function(
   m <- .Call(C_clab_r_jdcmh, j[["code"]], s[["code"]], d,
              length(j[["lev"]]), length(s[["lev"]]), nperm,
              if (nperm > 0) seed else 0)
-  if (m[["df"]] == 0) {
-    warning(
-      "jdgdsp: the test has 0 degrees of freedom: no stratum holds two ",
-      "decision makers who made both decisions (decision makers nested in ",
-      "strata, or a decision constant within each stratum), so q, df and p ",
-      "are not computed.", call. = FALSE
-    )
-  }
+  if (m[["df"]] == 0) .jdwarn()
   # the judges, the spread and the gaps of the groups: src/estk.h
   r <- .Call(C_clab_r_svk, "ebjdk",
              list(n = m[["n"]], o = m[["o"]], e = m[["e"]], vs = m[["vs"]],
@@ -1104,13 +1097,7 @@ jdgdsp <- function(
   gp <- if (!is.null(g)) .jdgap(r, j)
   out <- list(
     judges = jt[["tab"]],
-    test = data.frame(q = m[["q"]], df = m[["df"]],
-                      p = if (m[["df"]] > 0) {
-                        stats::pchisq(m[["q"]], m[["df"]], lower.tail = FALSE)
-                      } else {
-                        NA_real_
-                      },
-                      pperm = m[["pperm"]], nperm = nperm),
+    test = .jdtest(m, nperm),
     spread = jt[["spread"]],
     gap = gp[["tab"]],
     gaptest = gp[["test"]],
@@ -1486,4 +1473,27 @@ jdgdsp <- function(
                         r1 = r$r1, r2 = r$r2, gap = r$gap, se = r$gse),
        test = data.frame(q = r$q, df = r$df, p = r$p, tau2 = r$htau2,
                          pooled = r$pooled))
+}
+
+#' The test of jdgdsp() from the counts m of the kernel jdcmh.
+#' @noRd
+.jdtest <- function(m, nperm) {
+  data.frame(q = m[["q"]], df = m[["df"]],
+             p = if (m[["df"]] > 0) {
+               stats::pchisq(m[["q"]], m[["df"]], lower.tail = FALSE)
+             } else {
+               NA_real_
+             },
+             pperm = m[["pperm"]], nperm = nperm)
+}
+
+#' The warning of jdgdsp() when its test has no degrees of freedom.
+#' @noRd
+.jdwarn <- function() {
+  warning(
+    "jdgdsp: the test has 0 degrees of freedom: no stratum holds two ",
+    "decision makers who made both decisions (decision makers nested in ",
+    "strata, or a decision constant within each stratum), so q, df and p ",
+    "are not computed.", call. = FALSE
+  )
 }

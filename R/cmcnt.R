@@ -173,4 +173,3 @@ plot.cmcnt <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
                  border = "#636363")
   invisible(d)
 }
-

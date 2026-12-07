@@ -161,4 +161,3 @@ ewacc <- function(x, p1, p2, a1, level = 0.95, narm = FALSE) {
   if (any(v$p1 + v$p2 > 1 + 1e-12)) .ckstop(fn, "`p1 + p2` must be at most 1")
   c(list(x = x), v)
 }
-

@@ -149,4 +149,3 @@ print.jdgbal <- function(x, ...) {
   cat("p-values by tenth:", x[["hist"]], "\n")
   invisible(x)
 }
-

@@ -183,4 +183,3 @@ print.lckbox <- function(x, ...) {
   .cktxt(nm, "parts", fn)
   parts / sum(parts)
 }
-
