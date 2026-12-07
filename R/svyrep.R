@@ -751,11 +751,7 @@ print.svyrep <- function(x, ...) {
   se <- e[["se"]]
   tq <- suppressWarnings(stats::qt(1 - a / 2, e[["df"]]))
   lim <- if (ci == "logit") {
-    # the logit interval (svypci(method = "logit") computes it in C++)
-    in01 <- !is.na(th) & th > 0 & th < 1
-    lg <- ifelse(in01, log(th / (1 - th)), NA_real_)
-    h <- tq * se / (th * (1 - th))
-    l <- list(1 / (1 + exp(-(lg - h))), 1 / (1 + exp(-(lg + h))))
+    l <- .svyint("logit", th, se, NA, tq, a)
     pt <- !is.na(se) & se == 0
     l[[1L]][pt] <- th[pt]
     l[[2L]][pt] <- th[pt]
