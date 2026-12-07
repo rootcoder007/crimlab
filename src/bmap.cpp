@@ -209,16 +209,15 @@ SEXP C_clab_r_dagbd(SEXP fc, SEXP tc, SEXP nn, SEXP xi, SEXP yi, SEXP adj, SEXP 
   const bool ok = dgk::paths(g, x, y, ps);
   SEXP v[7];
   for (int k = 2; k < 7; ++k) v[k] = R_NilValue;
+  // Rf_ScalarLogical() hands out R's shared TRUE and FALSE: never written to
   v[0] = Rf_ScalarLogical(!ok);
-  v[1] = Rf_ScalarLogical(FALSE);
-  PROTECT(v[0]);
-  PROTECT(v[1]);
+  bool big = false;
   const auto ivec = [](const dgk::Iv &a) {
     SEXP r = Rf_allocVector(INTSXP, static_cast<R_xlen_t>(a.size()));
     for (std::size_t i = 0; i < a.size(); ++i) INTEGER(r)[i] = a[i] + 1;
     return r;
   };
-  int np = 2;
+  int np = 0;
   if (ok && !Rf_isNull(adj)) {
     const dgk::Iv z(INTEGER(adj), INTEGER(adj) + XLENGTH(adj));
     dgk::Iv dl;
@@ -248,9 +247,10 @@ SEXP C_clab_r_dagbd(SEXP fc, SEXP tc, SEXP nn, SEXP xi, SEXP yi, SEXP adj, SEXP 
       for (std::size_t i = 0; i < found.size(); ++i) SET_VECTOR_ELT(v[6], static_cast<R_xlen_t>(i), ivec(found[i]));
       ++np;
     } else {
-      LOGICAL(v[1])[0] = TRUE;
+      big = true;
     }
   }
+  v[1] = Rf_ScalarLogical(big);
   static const char *const nms[] = {"over", "big", "valid", "open", "arw", "desc", "sets"};
   SEXP out = lst(7, nms, v);
   UNPROTECT(np);
