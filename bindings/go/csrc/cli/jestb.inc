@@ -486,12 +486,6 @@ inline Val eshet(const Ebh &h) {
   return f.o;
 }
 
-}  // namespace vr
-namespace jd2 {
-inline void len(const std::vector<int> &dm, const std::vector<double> &rel, const std::vector<int> &cell,
-                const std::vector<double> &w, int q, int minj, std::vector<int> &g, int &nbad);
-}  // namespace jd2
-namespace vr {
 
 bool jdgdsp(Ctx &c, Val &out) {
   Lab j, s, g;
@@ -570,7 +564,7 @@ bool jdgdsp(Ctx &c, Val &out) {
   }
   put(out, "seed", nperm > 0 ? vnum(seed) : Val());
   if (c.has("q")) {
-    // .ebleni(): leniency groups by the rule of cntrct() (jd2::len()) with
+    // .ebleni(): leniency groups by the rule of cntrct() (jdg::len() of src/jd2.h) with
     // one weight per case and cells of q decision makers at least
     Nv qv;
     CK(cknumd(c, "q", 5, qv, 2, 1e6, false, true));
@@ -582,8 +576,8 @@ bool jdgdsp(Ctx &c, Val &out) {
       cl[i] = s.code[i] + 1;
       rel[i] = d[i];
     }
-    int nbad = 0;
-    jd2::len(dm, rel, cl, w1, qq, qq, gl, nbad);
+    std::vector<int> bad;
+    ::jdg::len(dm, rel, cl, w1, qq, qq, gl, bad);
     // one row per stratum and judge, in that order
     std::vector<long long> k(n);
     for (std::size_t i = 0; i < n; ++i) k[i] = static_cast<long long>(s.code[i]) * static_cast<long long>(nj) + j.code[i];
