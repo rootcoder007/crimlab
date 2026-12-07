@@ -116,42 +116,6 @@ inline double lch(double a, double b) {
   return std::lgamma(a + 1) - std::lgamma(b + 1) - std::lgamma(a - b + 1);
 }
 
-inline void rtab(double n1, double n2, std::vector<double> &r, std::vector<double> &p) {
-  const double n = n1 + n2, lt = lch(n, n1);
-  const double top = 2 * std::fmin(n1, n2) + (n1 != n2 ? 1 : 0);
-  r.clear();
-  p.clear();
-  for (double x = 2; x <= top; x += 1) {
-    const double k = std::floor(x / 2);
-    double q;
-    if (std::fmod(x, 2) == 0) {
-      q = 2 * std::exp(lch(n1 - 1, k - 1) + lch(n2 - 1, k - 1) - lt);
-    } else {
-      q = std::exp(lch(n1 - 1, k) + lch(n2 - 1, k - 1) - lt) + std::exp(lch(n1 - 1, k - 1) + lch(n2 - 1, k) - lt);
-    }
-    r.push_back(x);
-    p.push_back(q);
-  }
-}
-
-inline void rtud(std::size_t m, std::vector<double> &r, std::vector<double> &p) {
-  p.assign(1, 1.0);
-  for (std::size_t j = 3; j <= m; ++j) {
-    std::vector<double> q(j - 1);
-    const double dj = static_cast<double>(j);
-    for (std::size_t i = 0; i + 1 < j; ++i) {
-      const double rr = static_cast<double>(i + 1);
-      const double a = i < p.size() ? p[i] : 0.0;
-      const double b = i >= 1 && i - 1 < p.size() ? p[i - 1] : 0.0;
-      const double cc = i >= 2 && i - 2 < p.size() ? p[i - 2] : 0.0;
-      q[i] = (rr * a + 2 * b + (dj - rr) * cc) / dj;
-    }
-    p = q;
-  }
-  r.clear();
-  for (std::size_t i = 0; i < p.size(); ++i) r.push_back(static_cast<double>(i + 1));
-}
-
 bool runtst(Ctx &c, Val &out) {
   int type = 0, alt = 0;
   CK(choice(c, "type", {"ab", "ud"}, type));
@@ -243,41 +207,10 @@ bool runtst(Ctx &c, Val &out) {
   }
   double r = 1;
   for (std::size_t i = 1; i < s.size(); ++i) r += s[i] != s[i - 1] ? 1 : 0;
-  std::vector<double> dr, dp;
-  double n, mu, v;
-  if (type == 0) {
-    n = n1 + n2;
-    rtab(n1, n2, dr, dp);
-    mu = 1 + 2 * n1 * n2 / n;
-    v = 2 * n1 * n2 * (2 * n1 * n2 - n) / (n * n * (n - 1));
-  } else {
-    n = static_cast<double>(s.size()) + 1;
-    rtud(s.size() + 1, dr, dp);
-    mu = (2 * n - 1) / 3;
-    v = n == 3 ? 2.0 / 9 : (16 * n - 29) / 90;
-  }
-  const double sd = std::sqrt(v);
-  std::vector<double> tl, tg;
-  for (std::size_t i = 0; i < dr.size(); ++i) {
-    if (dr[i] <= r) tl.push_back(dp[i]);
-    if (dr[i] >= r) tg.push_back(dp[i]);
-  }
-  const double pl = lsum(tl), pg = lsum(tg);
-  const double zl = (r + 0.5 - mu) / sd, zg = (r - 0.5 - mu) / sd;
-  double p, z, pz;
-  if (alt == 1) {
-    p = pl;
-    z = zl;
-    pz = clab_pnorm(zl);
-  } else if (alt == 2) {
-    p = pg;
-    z = zg;
-    pz = clab_pnorm(-zg);
-  } else {
-    p = std::fmin(1, 2 * std::fmin(pl, pg));
-    z = r < mu ? zl : zg;
-    pz = std::fmin(1, 2 * std::fmin(clab_pnorm(zl), clab_pnorm(-zg)));
-  }
+  const double n = type == 0 ? n1 + n2 : static_cast<double>(s.size()) + 1;
+  const svk::Rns ro = svk::runst(type, n1, n2, n, r, alt);
+  const std::vector<double> &dr = ro.r, &dp = ro.p;
+  const double mu = ro.mu, sd = ro.sd, z = ro.z, pz = ro.pz, p = ro.pv;
   static const char *const an[] = {"two", "less", "greater"};
   Frame d;
   d.num("r", dr);

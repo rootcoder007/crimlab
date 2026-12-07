@@ -137,21 +137,17 @@ ratetc <- function(pri, y = NULL, d = NULL, m1 = NULL, m0 = NULL,
   n <- length(g)
   pri <- .pqvec(pri, "pri", fn, n)
   if (n < 4L) .ckstop(fn, "at least four rows are needed, got %d", n)
-  e <- .pqrate(g, pri, q)
-  se <- rep(NA_real_, length(e))
-  if (nboot > 1) {
-    h <- n %/% 2L
-    b <- .clseed(seed, vapply(seq_len(nboot), function(r) {
-      i <- sample.int(n, h)
-      .pqrate(g[i], pri[i], q)
-    }, e))
-    se <- apply(b, 1L, stats::sd)
-  }
+  k <- .Call(C_clab_r_svk, "pqrate", list(g = as.double(g),
+                                           s = as.double(pri), q = q,
+                                           nboot = nboot, seed = seed))
+  e <- k$est
+  se <- k$se
+  se[is.nan(se)] <- NA_real_
   ci <- .pqci(c("autoc", "qini", rep("toc", length(q))), e, se, lv,
               rep(c(TRUE, FALSE), c(2L, length(q))))
   toc <- cbind(q = q, ci[-(1:2), 2:5])
   rownames(toc) <- NULL
-  structure(list(est = ci[1:2, ], toc = toc, ate = mean(g), n = n,
+  structure(list(est = ci[1:2, ], toc = toc, ate = k$ate, n = n,
                  nboot = nboot, level = lv), class = "ratetc")
 }
 
@@ -181,26 +177,4 @@ plot.ratetc <- function(x, ...) {
   }
   graphics::abline(h = 0, lty = 3)
   invisible(x)
-}
-
-# AUTOC, Qini and the TOC at the shares q, from effect scores g and
-# priorities s; tied priorities share the mean of their scores.
-.pqrate <- function(g, s, q) {
-  n <- length(g)
-  o <- order(s, decreasing = TRUE)
-  g <- g[o]
-  s <- s[o]
-  if (anyDuplicated(s)) {
-    len <- rle(s)$lengths
-    id <- rep(seq_along(len), len)
-    g <- rep(as.vector(rowsum(g, id)) / len, len)
-  }
-  cs <- cumsum(g)
-  i <- seq_len(n)
-  ate <- cs[n] / n
-  toc <- cs / i - ate
-  nq <- q * n
-  k <- floor(nq + 1e-9)
-  num <- c(0, cs)[k + 1L] + (nq - k) * g[pmin(k + 1L, n)]
-  c(mean(toc), sum(i / n * toc) / n, num / nq - ate)
 }

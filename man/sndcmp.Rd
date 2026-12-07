@@ -135,15 +135,15 @@ the robustness weights from the remainder \eqn{R = y - T - S},
 \deqn{\rho_t = B\Big(\frac{|R_t|}{6\, \mathrm{median}|R|}\Big), \qquad
   B(u) = (1 - u^2)^2 \ (u < 1),}{rho_t = B(|R_t| / (6 median|R|)), B(u)
   = (1 - u^2)^2 for u < 1 and 0 otherwise,}
-and runs the inner loop again with them. The arithmetic follows the
-authors' program step by step (the thresholds 0.001 and 0.999 of the
-weights, the fits at every \code{jump}-th point joined by straight lines,
-the running sums of the moving averages), so the components equal
-those of \code{\link[stats:stl]{stats::stl()}} to rounding error. As there, the defaults are
-\eqn{n_l} the least odd number from \eqn{n_p}, \eqn{n_t} the least odd
-number from \eqn{1.5 n_p / (1 - 1.5 / n_s)}, \eqn{n_i = 2} and \eqn{n_o
-= 0}, or \eqn{n_i = 1} and \eqn{n_o = 15} with \code{robust}, jumps of a
-tenth of each span, and spans raised to 3 and to the next odd number.
+and runs the inner loop again with them. The fit is that of the
+authors' program as \code{\link[stats:stl]{stats::stl()}} runs it (the thresholds 0.001 and
+0.999 of the weights, the fits at every \code{jump}-th point joined by
+straight lines, the running sums of the moving averages). As there,
+the defaults are \eqn{n_l} the least odd number from \eqn{n_p},
+\eqn{n_t} the least odd number from \eqn{1.5 n_p / (1 - 1.5 / n_s)},
+\eqn{n_i = 2} and \eqn{n_o = 0}, or \eqn{n_i = 1} and \eqn{n_o = 15}
+with \code{robust}, jumps of a tenth of each span, and spans raised to 3
+and to the next odd number.
 \code{ns = "periodic"} makes the seasonal part the same in every
 cycle: the cycle-subseries are smoothed with a span of \eqn{10 n + 1}
 and degree 0 and the seasonal values of each season replaced by their

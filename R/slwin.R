@@ -203,28 +203,7 @@ plot.slwin <- function(x, ...) {
 #' Windows of one length and their measures.
 #' @noRd
 .slw <- function(x, w, a, b, l, s, spf, k, kper) {
-  e <- 1e-9 * (b - a)
-  if (l >= b - a - e) {
-    lo <- a
-  } else {
-    lo <- a + s * (0:floor((b - a) / s))
-    lo <- c(lo[lo + l < b - e], b - l)
-  }
-  hi <- pmin(lo + l, b)
-  len <- hi - lo
-  n <- vapply(seq_along(lo), function(i) sum(x >= lo[i] & x <= hi[i]), 1)
-  sm <- vapply(seq_along(lo), function(i) sum(w[x >= lo[i] & x <= hi[i]]), 1)
-  mn <- ifelse(n > 0, sm / n, NA_real_)
-  if (is.null(spf)) {
-    p <- eb <- ex <- cvv <- rep(NA_real_, length(lo))
-  } else {
-    kk <- if (kper) k / len else k
-    p <- spf * len
-    v <- 1 / (1 + kk * p)
-    eb <- v * p + (1 - v) * n
-    ex <- eb - p
-    cvv <- ifelse(ex > 0, sqrt((1 - v) * eb) / ex, NA_real_)
-  }
-  data.frame(len = len, lo = lo, hi = hi, n = n, sum = sm, mean = mn,
-             pred = p, eb = eb, excess = ex, cv = cvv)
+  .Call(C_clab_r_svk, "slwk",
+        list(x = x, w = w, a = a, b = b, l = l, s = s, spf = spf,
+             k = if (!is.null(spf)) k, kper = isTRUE(as.logical(kper))))
 }

@@ -50276,17 +50276,17 @@ S\\\),
 \$\$\\rho\_t \= B\\Big\(\\frac\{\|R\_t\|\}\{6\\\, \\mathrm\{median\}\|R\|\}\\Big\)\,
 \\qquad B\(u\) \= \(1 \- u\^2\)\^2 \\ \(u \< 1\)\,\$\$
 
-and runs the inner loop again with them. The arithmetic follows the authors' program step
-by step (the thresholds 0.001 and 0.999 of the weights, the fits at every `jump`-th point
-joined by straight lines, the running sums of the moving averages), so the components equal
-those of `stats::stl()` to rounding error. As there, the defaults are \\\(n\_l\\\) the
-least odd number from \\\(n\_p\\\), \\\(n\_t\\\) the least odd number from \\\(1\.5 n\_p \/
-\(1 \- 1\.5 \/ n\_s\)\\\), \\\(n\_i \= 2\\\) and \\\(n\_o \= 0\\\), or \\\(n\_i \= 1\\\)
-and \\\(n\_o \= 15\\\) with `robust`, jumps of a tenth of each span, and spans raised to 3
-and to the next odd number. `ns = "periodic"` makes the seasonal part the same in every
-cycle: the cycle-subseries are smoothed with a span of \\\(10 n \+ 1\\\) and degree 0 and
-the seasonal values of each season replaced by their mean. With `type = "mult"` the
-logarithm of the series is decomposed and the parts are returned as factors.
+and runs the inner loop again with them. The fit is that of the authors' program as
+`stats::stl()` runs it (the thresholds 0.001 and 0.999 of the weights, the fits at every
+`jump`-th point joined by straight lines, the running sums of the moving averages). As
+there, the defaults are \\\(n\_l\\\) the least odd number from \\\(n\_p\\\), \\\(n\_t\\\)
+the least odd number from \\\(1\.5 n\_p \/ \(1 \- 1\.5 \/ n\_s\)\\\), \\\(n\_i \= 2\\\) and
+\\\(n\_o \= 0\\\), or \\\(n\_i \= 1\\\) and \\\(n\_o \= 15\\\) with `robust`, jumps of a
+tenth of each span, and spans raised to 3 and to the next odd number. `ns = "periodic"`
+makes the seasonal part the same in every cycle: the cycle-subseries are smoothed with a
+span of \\\(10 n \+ 1\\\) and degree 0 and the seasonal values of each season replaced by
+their mean. With `type = "mult"` the logarithm of the series is decomposed and the parts
+are returned as factors.
 
 **Strength** (Wang, Smith and Hyndman 2006): with the variances taken over the periods that
 have every part,
@@ -52916,9 +52916,8 @@ policy's cost minus that of `maxutil`. When a group lacks an outcome, `pol` and 
 ### Algorithm
 
 For \\\(V\\\) distinct scores in all, the search evaluates \\\(O\(V\)\\\) windows, each in
-\\\(O\(V\)\\\) time: \\\(O\(V\^2\)\\\) per value of \\\(\\delta\\\): about a second in R
-for a few hundred distinct scores and eleven gaps, growing with the square (the command
-line and Python run the same search compiled); round the scores to coarsen it.
+\\\(O\(V\)\\\) time: \\\(O\(V\^2\)\\\) per value of \\\(\\delta\\\), run compiled in R, the
+command line and Python alike; round the scores to coarsen it.
 
 ### Assumptions and what the curve means
 

@@ -242,94 +242,6 @@ print.cstcut <- function(x, digits = 4, ...) {
   .cknum(ratio, what, fn, positive = TRUE)
 }
 
-#' The candidate cuts of scores s (distinct values u, sorted) with outcomes
-#' y and case weights w: for cut 0 (-Inf) and each u_j with positive
-#' weight, the weighted counts of the rule "flag when score > cut".
-#' @noRd
-.rkpath <- function(j, m, y, w) {
-  pos <- tabulate(j[y == 1L], m)
-  neg <- tabulate(j[y == 0L], m)
-  if (!is.null(w)) {
-    pos <- as.vector(tapply(c(w[y == 1L], rep(0, m)),
-                            c(j[y == 1L], seq_len(m)), sum))
-    neg <- as.vector(tapply(c(w[y == 0L], rep(0, m)),
-                            c(j[y == 0L], seq_len(m)), sum))
-  }
-  tp <- sum(pos) - c(0, cumsum(pos))
-  fp <- sum(neg) - c(0, cumsum(neg))
-  list(tp = tp, fp = fp, fn = sum(pos) - tp, tn = sum(neg) - fp,
-       can = c(TRUE, pos + neg > 0))
-}
-
-#' The index (from 1 = the cut -Inf) of the chosen cut on a path p, and
-#' 1 when the cap changed the choice; NA when no candidate qualifies. With
-#' ties the highest cut.
-#' @noRd
-.rkpick <- function(p, u, mthd, ratio, cap) {
-  n <- p$tp[1L] + p$fp[1L]
-  use <- (p$tp + p$fp) / n
-  ok <- p$can
-  if (!is.null(cap)) {
-    ok <- ok & use <= cap
-  }
-  if (mthd == "cap") {
-    return(c(which(ok)[1L], 0L))
-  }
-  if (mthd == "bayes") {
-    # the rule "score > 1 / (1 + ratio)" is that of the largest score at
-    # or below it; with a cap it fails, the next cut that meets the cap
-    k <- sum(u <= 1 / (1 + ratio)) + 1L
-    if (is.null(cap) || use[k] <= cap) {
-      return(c(k, 0L))
-    }
-    return(c(which(ok & seq_along(ok) > k)[1L], 1L))
-  }
-  crit <- if (mthd == "ratio") {
-    abs(log(p$fp / p$fn) - log(ratio))
-  } else {
-    p$fp + ratio * p$fn
-  }
-  last <- function(set) {
-    set <- set & is.finite(crit)
-    if (!any(set)) {
-      return(NA_integer_)
-    }
-    k <- which(set)
-    k[max(which(crit[k] == min(crit[k])))]
-  }
-  i <- last(ok)
-  c(i, as.integer(!is.na(i) && i != last(p$can)))
-}
-
-#' The statistics of the rule at counts tp, fp, tn, fn (vectors over
-#' groups): use, tpr, fpr, ppv, npv, the share fp / (fp + fn), the share
-#' fp / (fp + tp) and the loss (fp + ratio fn) / n.
-#' @noRd
-.rkrule <- function(tp, fp, tn, fn, r) {
-  n <- tp + fp + tn + fn
-  cbind(
-    use = (tp + fp) / n, tpr = tp / (tp + fn), fpr = fp / (fp + tn),
-    ppv = tp / (tp + fp), npv = tn / (tn + fn), fpfn = fp / (fp + fn),
-    fpt = fp / (fp + tp), loss = (fp + r * fn) / n
-  )
-}
-
-#' The counts of the rule "score > cut" for all cases and by group, with
-#' case weights w: a matrix with rows "all" and the groups.
-#' @noRd
-.rkcnt <- function(s, y, g, cut, w = rep(1, length(s))) {
-  f <- s > cut
-  one <- function(i) {
-    c(tp = sum(w[i & f & y == 1L]), fp = sum(w[i & f & y == 0L]),
-      tn = sum(w[i & !f & y == 0L]), fn = sum(w[i & !f & y == 1L]))
-  }
-  r <- rbind(one(rep(TRUE, length(s))))
-  if (nlevels(g) > 1L) {
-    r <- rbind(r, t(vapply(levels(g), function(l) one(g == l), numeric(4))))
-  }
-  r
-}
-
 #' The checked arguments of cstcut().
 #' @noRd
 .rkcuta <- function(score, y, ratio, cap, grp, level, nboot, fn) {
@@ -352,100 +264,26 @@ print.cstcut <- function(x, digits = 4, ...) {
 #' The computation of cstcut() from its checked arguments.
 #' @noRd
 .rkcutr <- function(a, seed, fn) {
-  s <- a$s
-  y <- a$y
-  r <- a$r
-  cap <- a$cap
-  g <- a$g
-  mthd <- a$mthd
   nb <- a$nb
-  n <- length(s)
-  u <- sort(unique(s))
-  j <- match(s, u)
-  cuts <- c(-Inf, u)
-  r1 <- if (is.null(r)) 1 else r
-  cb <- if (is.null(r)) NaN else 1 / (1 + r)
-  val <- function(i) if (mthd == "bayes" && i[2L] == 0L) cb else cuts[i[1L]]
-  p <- .rkpath(j, length(u), y, NULL)
-  i <- .rkpick(p, u, mthd, r, cap)
-  if (is.na(i[1L])) {
+  st <- if (nb > 0L && is.null(seed)) .cbst()
+  if (nb > 0L && !is.null(seed)) seed <- .ckseed(seed, "seed", fn)
+  k <- .Call(C_clab_r_svk, "cstcut",
+             list(s = as.double(a$s), y = as.double(a$y),
+                  g = as.double(as.integer(a$g)), gl = levels(a$g),
+                  md = match(a$mthd, c("cap", "ratio", "cost", "bayes")) - 1,
+                  r = a$r, cap = a$cap, z = a$z, nboot = nb,
+                  st = if (length(st) > 1L) st,
+                  seed = if (nb > 0L) {
+                    if (length(st) == 1L) st else seed
+                  }))
+  if (isTRUE(k$none)) {
     .ckstop(fn, "no cut leaves both false positives and false negatives")
   }
-  st <- function(cnt) .rkrule(cnt[, 1L], cnt[, 2L], cnt[, 3L], cnt[, 4L], r1)
-  cnt <- .rkcnt(s, y, g, val(i))
-  gl <- c("all", if (nlevels(g) > 1L) levels(g))
-  od <- function(m) {
-    k <- c("fpfn", "fpt")
-    m[, k] <- m[, k] / (1 - m[, k])
-    m
-  }
-  fr <- function(m) {
-    data.frame(group = gl, m, stringsAsFactors = FALSE, row.names = NULL)
-  }
-  bs <- list(lim = NULL, cl = c(NaN, NaN))
-  if (nb > 0L) bs <- .rkcbt(environment(), seed, fn)
-  lim <- bs$lim
-  cl <- bs$cl
-  pth <- .rkpth(cuts, p, n, r1, cap)
+  if (!is.null(k$st)) .cbrs(as.integer(k$st))
   list(
-    cut = val(i), cutlo = cl[1L], cuthi = cl[2L], capped = i[2L] == 1L,
-    bayes = cb,
-    tab = cbind(fr(cbind(n = rowSums(cnt), cnt)), od(st(cnt))),
-    lo = lim[[1L]], hi = lim[[2L]], path = pth, mthd = mthd,
-    ratio = if (is.null(r)) NaN else r,
-    cap = if (is.null(cap)) NaN else cap, level = NA_real_, nboot = nb
-  )
-}
-
-#' The bootstrap of .rkcutr(): the percentile limits `lim` of the table
-#' and the order-statistic limits `cl` of the cut; `z` is the frame of
-#' .rkcutr().
-#' @keywords internal
-#' @noRd
-.rkcbt <- function(z, seed, fn) {
-  n <- z$n
-  j <- z$j
-  u <- z$u
-  y <- z$y
-  s <- z$s
-  g <- z$g
-  gl <- z$gl
-  val <- z$val
-  st <- z$st
-  bt <- .rksd(seed, fn, vapply(seq_len(z$nb), function(b) {
-    w <- tabulate(sample.int(n, n, TRUE), n)
-    ib <- .rkpick(.rkpath(j, length(u), y, w), u, z$mthd, z$r, z$cap)
-    if (is.na(ib[1L])) {
-      return(rep(NaN, 1L + 8L * length(gl)))
-    }
-    c(val(ib), st(.rkcnt(s, y, g, val(ib), w)))
-  }, numeric(1L + 8L * length(gl))))
-  q <- .rkpct(bt[-1L, , drop = FALSE], z$a$z)
-  lim <- lapply(1:2, function(k) {
-    m <- matrix(q[, k], length(gl), 8L)
-    colnames(m) <- colnames(st(z$cnt))
-    z$fr(z$od(m))
-  })
-  # the cut moves over the scores (and -Inf): its limits are order
-  # statistics of the replicates
-  cl <- c(NaN, NaN)
-  cv <- bt[1L, !is.nan(bt[1L, ])]
-  al <- stats::pnorm(-z$a$z)
-  if (length(cv)) {
-    cl <- stats::quantile(cv, c(al, 1 - al), names = FALSE, type = 1)
-  }
-  list(lim = lim, cl = cl)
-}
-
-#' The path of .rkcutr(): the counts, share flagged, ratio of false
-#' positives to false negatives and loss at each cut `cuts`.
-#' @keywords internal
-#' @noRd
-.rkpth <- function(cuts, p, n, r1, cap) {
-  data.frame(
-    cut = cuts, tp = p$tp, fp = p$fp, tn = p$tn, fn = p$fn,
-    use = (p$tp + p$fp) / n, fpfn = p$fp / p$fn,
-    loss = (p$fp + r1 * p$fn) / n,
-    ok = if (is.null(cap)) TRUE else (p$tp + p$fp) / n <= cap
+    cut = k$cut, cutlo = k$cutlo, cuthi = k$cuthi, capped = k$capped,
+    bayes = k$bayes, tab = k$tab, lo = k$lo, hi = k$hi, path = k$path,
+    mthd = a$mthd, ratio = if (is.null(a$r)) NaN else a$r,
+    cap = if (is.null(a$cap)) NaN else a$cap, level = NA_real_, nboot = nb
   )
 }

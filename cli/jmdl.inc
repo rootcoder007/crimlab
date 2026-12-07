@@ -390,166 +390,8 @@ struct Lv : mnv::Lvd {
 };
 
 // ---- qntreg() ----
+// The simplex of .qntlp() is svk::qlp() of the R package (src/qrfor.cpp).
 
-struct Lp {
-  Vec b, r;
-  Ix h;
-  int iter = 0;
-  bool uniq = true, ok = false;
-};
-// .qntlp(): the exact minimiser of sum_i rho_tau(y_i - x_i'b) by the
-// simplex method of qntreg()'s help; ok false when X is not of full
-// column rank or the steps do not end.
-inline Lp qlp(const Vec &X, std::size_t n, std::size_t p, const Vec &y, double tau, const Ix *h0) {
-  Lp o;
-  if (n == 0 || p == 0) return o;
-  Ix h;
-  if (h0 != nullptr) {
-    h = *h0;
-  } else {
-    // the first p independent rows: the columns of X'
-    Vec xt(n * p);
-    for (std::size_t i = 0; i < n; ++i) {
-      for (std::size_t m = 0; m < p; ++m) xt[i * p + m] = X[m * n + i];
-    }
-    Ix bad;
-    std::vector<Vec> qv;
-    for (std::size_t i = 0; i < n && h.size() < p; ++i) {
-      Vec v(xt.begin() + sat<std::ptrdiff_t>(i * p), xt.begin() + sat<std::ptrdiff_t>((i + 1) * p));
-      double n0 = 0.0, n1 = 0.0;
-      for (double e : v) n0 += e * e;
-      for (int pass = 0; pass < 2; ++pass) {
-        for (const Vec &u : qv) {
-          double dd = 0.0;
-          for (std::size_t m = 0; m < p; ++m) dd += u[m] * v[m];
-          for (std::size_t m = 0; m < p; ++m) v[m] -= dd * u[m];
-        }
-      }
-      for (double e : v) n1 += e * e;
-      if (n0 == 0.0 || !(std::sqrt(n1) > 1e-7 * std::sqrt(n0))) continue;
-      for (double &e : v) e /= std::sqrt(n1);
-      qv.push_back(v);
-      h.push_back(i);
-    }
-    if (h.size() < p) return o;
-  }
-  double ym = 1.0;
-  for (double v : y) ym = std::fabs(v) > ym ? std::fabs(v) : ym;
-  const double tol = 1e-10 * ym;
-  Vec cs(p, 0.0);
-  for (std::size_t m = 0; m < p; ++m) {
-    for (std::size_t i = 0; i < n; ++i) cs[m] += X[m * n + i];
-    cs[m] *= 1 - tau;
-  }
-  Vec a(n, 1.0), r(n), b(p), Xh(p * p), Bi, ah(p), v(p), g(n);
-  std::vector<char> inh(n, 0);
-  bool bland = false;
-  const std::size_t cap = 50 * n + 1000;
-  for (std::size_t it = 0; it < cap; ++it) {
-    for (std::size_t k = 0; k < p; ++k) {
-      for (std::size_t m = 0; m < p; ++m) Xh[m * p + k] = X[m * n + h[k]];
-    }
-    if (!ginv(Xh, p, Bi)) return o;
-    for (std::size_t m = 0; m < p; ++m) {
-      b[m] = 0.0;
-      for (std::size_t k = 0; k < p; ++k) b[m] += Bi[k * p + m] * y[h[k]];
-    }
-    for (std::size_t i = 0; i < n; ++i) {
-      double f = 0.0;
-      for (std::size_t m = 0; m < p; ++m) f += X[m * n + i] * b[m];
-      r[i] = y[i] - f;
-    }
-    std::fill(inh.begin(), inh.end(), char(0));
-    for (std::size_t k = 0; k < p; ++k) {
-      r[h[k]] = 0.0;
-      inh[h[k]] = 1;
-    }
-    for (std::size_t i = 0; i < n; ++i) {
-      if (r[i] > tol) a[i] = 1.0;
-      if (r[i] < -tol) a[i] = 0.0;
-      if (inh[i]) a[i] = 0.0;
-    }
-    double vmax = -HUGE_VAL;
-    for (std::size_t k = 0; k < p; ++k) {
-      double s = 0.0;
-      for (std::size_t m = 0; m < p; ++m) {
-        double xa = 0.0;
-        for (std::size_t i = 0; i < n; ++i) xa += X[m * n + i] * a[i];
-        s += Bi[k * p + m] * (cs[m] - xa);
-      }
-      ah[k] = s;
-      v[k] = -s > s - 1 ? -s : s - 1;
-      vmax = v[k] > vmax ? v[k] : vmax;
-    }
-    if (vmax <= 1e-10) {
-      o.b = b;
-      o.h = h;
-      o.r = r;
-      o.iter = sat<int>(it);
-      o.uniq = true;
-      for (std::size_t k = 0; k < p; ++k) o.uniq = o.uniq && (ah[k] < 1 - ah[k] ? ah[k] : 1 - ah[k]) > 1e-8;
-      o.ok = true;
-      return o;
-    }
-    // .qntpiv()
-    std::size_t l = 0;
-    if (bland) {
-      bool first = true;
-      for (std::size_t k = 0; k < p; ++k) {
-        if (v[k] > 1e-10 && (first || h[k] < h[l])) {
-          l = k;
-          first = false;
-        }
-      }
-    } else {
-      for (std::size_t k = 1; k < p; ++k) {
-        if (v[k] > v[l]) l = k;
-      }
-    }
-    const bool up = ah[l] > 1;
-    double gmax = 0.0;
-    for (std::size_t i = 0; i < n; ++i) {
-      double f = 0.0;
-      for (std::size_t m = 0; m < p; ++m) f += X[m * n + i] * Bi[l * p + m];
-      g[i] = inh[i] ? 0.0 : (up ? -f : f);
-      gmax = std::fabs(g[i]) > gmax ? std::fabs(g[i]) : gmax;
-    }
-    Ix cand;
-    Vec t;
-    for (std::size_t i = 0; i < n; ++i) {
-      if ((2 * a[i] - 1) * g[i] > 1e-9 * gmax) {
-        cand.push_back(i);
-        const double q = r[i] / g[i];
-        t.push_back(q > 0 ? q : 0.0);
-      }
-    }
-    Ix ord(cand.size());
-    for (std::size_t u = 0; u < ord.size(); ++u) ord[u] = u;
-    std::sort(ord.begin(), ord.end(), [&](std::size_t x1, std::size_t x2) {
-      return t[x1] < t[x2] || (t[x1] == t[x2] && cand[x1] < cand[x2]);
-    });
-    double cum = up ? 1 - ah[l] : ah[l];
-    std::size_t kk = ord.size();
-    for (std::size_t u = 0; u < ord.size(); ++u) {
-      cum += std::fabs(g[cand[ord[u]]]);
-      if (cum >= -1e-10) {
-        kk = u;
-        break;
-      }
-    }
-    if (kk == ord.size()) return o;
-    for (std::size_t u = 0; u < kk; ++u) a[cand[ord[u]]] = 1 - a[cand[ord[u]]];
-    bland = t[ord[kk]] <= 0;
-    a[h[l]] = up ? 1.0 : 0.0;
-    h[l] = cand[ord[kk]];
-  }
-  return o;
-}
-inline double qrho(const Vec &r, double tau) {
-  double s = 0.0;
-  for (double e : r) s += e * (tau - (e < 0 ? 1.0 : 0.0));
-  return s;
-}
 // .qntbw(): the bandwidth of Hall and Sheather.
 inline double qbw(double tau, std::size_t n) {
   const double x0 = clab_qnorm(tau), f0 = std::exp(-x0 * x0 / 2) / std::sqrt(2 * 3.14159265358979323846);
@@ -1239,14 +1081,13 @@ bool qntreg(Ctx &c, Val &out) {
   std::vector<int> uq(m);
   Ix h;
   for (std::size_t i = 0; i < m; ++i) {
-    const Lp k = qlp(Xs, n, p, ys, tau[i], i == 0 ? nullptr : &h);
-    const Lp k0 = qlp(w, n, 1, ys, tau[i], nullptr);
+    const svk::Qlp k = svk::qlp(Xs, n, p, ys, tau[i], h), k0 = svk::qlp(w, n, 1, ys, tau[i], Ix());
     if (!k.ok || !k0.ok) return ckstop(c, "the simplex did not end at tau %s", qfmt(tau[i]).c_str());
     h = k.h;
     std::copy(k.b.begin(), k.b.end(), B.begin() + sat<std::ptrdiff_t>(i * p));
     std::copy(k.r.begin(), k.r.end(), R.begin() + sat<std::ptrdiff_t>(i * n));
-    obj[i] = qrho(k.r, tau[i]);
-    obj0[i] = qrho(k0.r, tau[i]);
+    obj[i] = svk::qrho(k.r, tau[i]);
+    obj0[i] = svk::qrho(k0.r, tau[i]);
     iters[i] = k.iter;
     uq[i] = k.uniq ? 1 : 0;
   }
@@ -1290,7 +1131,7 @@ bool qntreg(Ctx &c, Val &out) {
       Ix hb;
       bool ok = true;
       for (std::size_t i = 0; i < m && ok; ++i) {
-        const Lp k = qlp(Xb, nn, p, yb, tau[i], i == 0 ? nullptr : &hb);
+        const svk::Qlp k = svk::qlp(Xb, nn, p, yb, tau[i], hb);
         ok = k.ok;
         if (ok) {
           hb = k.h;
@@ -1348,7 +1189,7 @@ bool qntreg(Ctx &c, Val &out) {
           for (double &x : hi[i]) x *= sp;
         }
       } else {
-        const Lp kh = qlp(Xs, n, p, ys, tau[i] + hh, nullptr), kl = qlp(Xs, n, p, ys, tau[i] - hh, nullptr);
+        const svk::Qlp kh = svk::qlp(Xs, n, p, ys, tau[i] + hh, Ix()), kl = svk::qlp(Xs, n, p, ys, tau[i] - hh, Ix());
         if (kh.ok && kl.ok) {
           Vec F(p * p, 0.0), Lf2;
           for (std::size_t r = 0; r < n; ++r) {

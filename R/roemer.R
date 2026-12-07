@@ -112,25 +112,27 @@ roemer <- function(y, type, effort = NULL, probs = seq(0.1, 0.9, 0.1),
   k <- !bad
   d <- list(y = y[k], t = droplevels(ty[k]), e = e[k], w = w[k])
   if (nlevels(d$t) < 2L) .ckstop(fn, "`type` must hold at least two types")
-  q <- .rmq(d, probs)
-  st <- .rmsum(q)
-  out <- list(q = data.frame(prob = probs, q, range = st$range,
-                             low = st$low, check.names = FALSE,
+  st <- if (nboot > 0 && is.null(seed)) .cbst()
+  if (nboot > 0 && !is.null(seed)) seed <- .ckseed(seed, "seed", fn)
+  k <- .Call(C_clab_r_svk, "roemer",
+             list(y = as.double(d$y), t = as.double(as.integer(d$t)),
+                  e = if (!is.null(d$e)) as.double(d$e), w = as.double(d$w),
+                  probs = probs, L = nlevels(d$t), nboot = nboot,
+                  st = if (length(st) > 1L) st,
+                  seed = if (nboot > 0) {
+                    if (length(st) == 1L) st else seed
+                  }))
+  if (!is.null(k$st)) .cbrs(as.integer(k$st))
+  q <- k$q
+  dimnames(q) <- list(NULL, levels(d$t))
+  out <- list(q = data.frame(prob = probs, q, range = k$range,
+                             low = k$low, check.names = FALSE,
                              row.names = NULL),
-              sum = c(iop = st$iop, value = st$value),
+              sum = c(iop = k$iop, value = k$value),
               n = c(table(d$t)), ndrop = sum(bad))
   if (nboot > 0) {
-    ix <- split(seq_along(d$y), d$t)
-    rep <- .fmseed(seed, fn, t(vapply(seq_len(nboot), function(r) {
-      i <- unlist(lapply(ix, function(v) {
-        v[sample.int(length(v), replace = TRUE)]
-      }))
-      s <- .rmsum(.rmq(list(y = d$y[i], t = d$t[i], e = d$e[i],
-                            w = d$w[i]), probs))
-      c(s$iop, s$value)
-    }, numeric(2L))))
     out$boot <- data.frame(stat = c("iop", "value"),
-                           .fmpct(c(st$iop, st$value), rep, level))
+                           .fmpct(c(k$iop, k$value), k$rep, level))
   }
   structure(out, class = "roemer")
 }
@@ -142,35 +144,4 @@ print.roemer <- function(x, digits = 4, ...) {
               format(x$sum[["value"]], digits = digits)))
   print(x$q, digits = digits, row.names = FALSE)
   invisible(x)
-}
-
-#' Weighted type-1 quantile of v at p.
-#' @noRd
-.rmwq <- function(v, w, p) {
-  o <- order(v)
-  cw <- cumsum(w[o]) / sum(w)
-  v[o][vapply(p, function(z) which(cw >= z - 1e-12)[1L], 1L)]
-}
-
-#' q_tau(pi): a probs x types matrix.
-#' @noRd
-.rmq <- function(d, probs) {
-  v <- vapply(levels(d$t), function(l) {
-    k <- d$t == l
-    if (is.null(d$e)) return(.rmwq(d$y[k], d$w[k], probs))
-    eq <- .rmwq(d$e[k], d$w[k], probs)
-    vapply(eq, function(z) {
-      j <- d$e[k] == z
-      sum(d$w[k][j] * d$y[k][j]) / sum(d$w[k][j])
-    }, 0)
-  }, numeric(length(probs)))
-  matrix(v, length(probs), dimnames = list(NULL, levels(d$t)))
-}
-
-#' Range, low, iop and value from the quantile matrix.
-#' @noRd
-.rmsum <- function(q) {
-  rg <- apply(q, 1L, function(v) max(v) - min(v))
-  lw <- apply(q, 1L, min)
-  list(range = rg, low = lw, iop = mean(rg), value = mean(lw))
 }

@@ -416,6 +416,21 @@ rng::rng(int seed) {
   mti = 624;
 }
 
+rng rng::big(double seed) {
+  if (std::fabs(seed) <= 2147483647.0) return rng(static_cast<int>(seed));
+  double r = std::fmod(seed, 2147483648.0);
+  if (r < 0) r += 2147483648.0;
+  rng lo(static_cast<int>(r));
+  const rng hi(-static_cast<int>(std::floor(seed / 2147483648.0)));
+  const std::uint32_t na = 0x80000000u;
+  for (int j = 0; j < 624; ++j) {
+    const std::uint32_t a = lo.mt[j], b = hi.mt[(j + 1) % 624], w = a ^ b;
+    lo.mt[j] = (a == na || b == na || w == na) ? 1u : w;
+  }
+  lo.mti = 624;
+  return lo;
+}
+
 double rng::unif() {
   static const std::uint32_t mag[2] = {0x0u, 0x9908b0dfu};
   std::uint32_t y;
@@ -1148,6 +1163,68 @@ const Fn table[] = {
     // mlvlgt() (rkc.h)
     {"mlvfit", "par x y w g ng z lw", k_mlvfit},
     {"mlvstp", "a g", k_mlvstp},
+    // rndtst() (rnd.cpp)
+    {"rndtk", "y tr cd stat alt level nperm seed? exact", k_rndtk},
+    // qntreg() (qrfor.cpp)
+    {"qntlp", "X y w? tau chain=TRUE", k_qntlp},
+    {"qntbt", "X y tau g? nboot seed", k_qntbt},
+    {"qntan", "X y R tau se", k_qntan},
+    // snapln() (lnn.cpp)
+    {"snnear", "px py ax ay bx by ln", k_snnear},
+    {"runst", "type n1 n2 n stat alt", k_runst},
+    {"rtpq", "x g lev p tgt? type a", k_rtpq},
+    {"rvstat", "s y w g glev s2? alt? prob bins cut? cuts? cost z level", k_rvstat},
+    {"rvipcw", "t e w at", k_rvipcw},
+    {"rkrlx", "x m w imax cmax", k_rkrlx},
+    {"rkece", "z y p", k_rkece},
+    {"rkauc", "z y", k_rkauc},
+    {"rkslm", "x y size cmax imax c0 lgt wpos ex fold?", k_rkslm},
+    {"rkhinv", "fp tp up t", k_rkhinv},
+    {"rkroc", "fp tp", k_rkroc},
+    {"rkeqth", "s y? g gl tg? crit cut ratio", k_rkeqth},
+    {"rkfair", "s y g gl crit ratio grid?", k_rkfair},
+    {"eqbase", "y g gl w pred? pred2? target? ref?", k_eqbase},
+    {"cstcut", "s y g gl md r? cap? z nboot st? seed?", k_cstcut},
+    {"rkpct", "m z", k_rkpct},
+    {"cnftab", "tab k l z b nboot lev glev st? seed?", k_cnftab},
+    {"snap", "px py vx vy vl nl maxd", k_snap},
+    // qmlfit() (erlcyc.cpp)
+    {"qmlfit", "na nc t tb level=0.95", k_qmlfit},
+    {"qsamp", "at st c=1", k_qsamp},
+    // rotcov() (erlcyc.cpp)
+    {"rotcov", "pat len start off size need?", k_rotcov},
+    // ratetc() (rnd.cpp)
+    {"pqrate", "g s q nboot=0 seed=1", k_pqrate},
+    // rcalib() (lrpk.cpp)
+    {"rciso", "s y w", k_rciso},
+    {"rcmap", "v method link coef? lo? prob?", k_rcmap},
+    // rcours() (lrpk.cpp)
+    {"rcours", "X w b t act lo hi step cost maxcomb", k_rcours},
+    // plot.rdloc(), plot.rddens() (rdd.cpp)
+    {"rdplt", "y r cut h kern nb=20", k_rdplt},
+    {"rddplt", "r cut b h ng=40", k_rddplt},
+    // rfcls() (rfijv.cpp)
+    {"rfwalk", "off var cut lft rgt cat? cs? ncat? x k? w? K=0", k_rfwalk},
+    {"rfprx", "nd inb?", k_rfprx},
+    {"rfgini", "off var rgt cnt p", k_rfgini},
+    // roemer() (rnd.cpp)
+    {"roemer", "y t e? w probs L nboot=0 st? seed?", k_roemer},
+    // rvwtim(), entcmp(), dmvar() (rnd.cpp)
+    {"rvwtm", "days first due cuts g lev level", k_rvwtm},
+    {"entcm", "miss days? hours? ref? cuts g lev level", k_entcm},
+    {"dmvr", "j y lev nmin level", k_dmvr},
+    // safbc() (rnd.cpp)
+    {"sfbc", "ben cost i? y? red?", k_sfbc},
+    // scrlr() (rnd.cpp)
+    {"scrl", "x s d mthd bw?", k_scrl},
+    // semilr() (rnd.cpp)
+    {"semk", "p cnt m0 u d pc theta", k_semk},
+    // shfpr() (rnd.cpp)
+    {"shfp", "xb nb xa na", k_shfp},
+    // shmin() (rnd.cpp)
+    {"shmn", "d len ok", k_shmn},
+    // slwin() (rnd.cpp)
+    {"slwk", "x w a b l s spf? k? kper", k_slwk},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 

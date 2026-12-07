@@ -131,7 +131,6 @@ pwr2s <- function(delta, sd, n1 = NULL, n2 = n1, alpha = 0.05, power = NULL,
     if (test == "t" && n1 + n2 < 3) {
       .ckstop(fn, "a t test needs `n1 + n2` of at least 3")
     }
-    nn <- matrix(c(n1, n2), nrow(g), 2L, byrow = TRUE)
   } else {
     power <- .cknum(power, "power", fn)
     ratio <- .cknum(ratio, "ratio", fn, positive = TRUE)
@@ -141,14 +140,12 @@ pwr2s <- function(delta, sd, n1 = NULL, n2 = n1, alpha = 0.05, power = NULL,
     if (any(g$delta == 0)) {
       .ckstop(fn, "no sample size gives power at `delta` = 0")
     }
-    nn <- t(vapply(seq_len(nrow(g)), function(i) {
-      .p2n(g$delta[i], sd, g$alpha[i], power, ratio, alt, test, fn)
-    }, c(0, 0)))
   }
-  o <- .p2pw(g$delta, sd, nn[, 1L], nn[, 2L], g$alpha, alt, test)
-  r <- data.frame(delta = g$delta, sd = sd, n1 = nn[, 1L], n2 = nn[, 2L],
-                  alpha = g$alpha, se = o$se, crit = o$crit,
-                  dcrit = o$crit * o$se, power = o$pw, beta = 1 - o$pw)
+  o <- .p2pw(g$delta, sd, n1, n2, g$alpha, alt, test, power, ratio)
+  r <- data.frame(delta = g$delta, sd = sd, n1 = o[, 1L], n2 = o[, 2L],
+                  alpha = g$alpha, se = o[, 3L], crit = o[, 4L],
+                  dcrit = o[, 4L] * o[, 3L], power = o[, 5L],
+                  beta = 1 - o[, 5L])
   structure(r, class = c("pwr2s", "data.frame"), alt = alt, test = test)
 }
 
@@ -168,7 +165,7 @@ plot.pwr2s <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
             length.out = 201L)
   av <- unique(x$alpha)
   ys <- lapply(av, function(a) {
-    .p2pw(dg, x$sd[1L], x$n1[1L], x$n2[1L], a, alt, test)$pw
+    .p2pw(dg, x$sd[1L], x$n1[1L], x$n2[1L], a, alt, test)[, 5L]
   })
   names(ys) <- paste("alpha =", format(av))
   d <- .plines(dg, ys, .pmain(main, "Power against the true difference"),
@@ -177,42 +174,19 @@ plot.pwr2s <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
   invisible(d)
 }
 
-#' Power of the z or t test at delta: se, critical value, power.
+#' The sizes n1, n2, the standard error, the critical value and the power
+#' of each difference d (src/pwa.cpp); n1 NULL: the smallest n1 that
+#' reaches `power`.
 #' @noRd
-.p2pw <- function(d, sd, n1, n2, a, alt, test) {
-  se <- sd * sqrt(1 / n1 + 1 / n2)
-  q <- if (alt == "two.sided") 1 - a / 2 else 1 - a
-  dl <- d / se
-  if (test == "z") {
-    cr <- stats::qnorm(q)
-    up <- stats::pnorm(dl - cr)
-    lo <- stats::pnorm(-dl - cr)
-  } else {
-    nu <- n1 + n2 - 2
-    cr <- stats::qt(q, nu)
-    up <- stats::pt(cr, nu, dl, lower.tail = FALSE)
-    lo <- stats::pt(-cr, nu, dl)
+.p2pw <- function(d, sd, n1, n2, a, alt, test, power = NA_real_, ratio = 1) {
+  m <- length(d)
+  if (!is.null(n1)) {
+    n1 <- rep_len(as.double(n1), m)
+    n2 <- rep_len(as.double(n2), m)
   }
-  pw <- switch(alt, two.sided = up + lo, greater = up, less = lo)
-  list(se = se, crit = cr, pw = pw)
-}
-
-#' The smallest n1 (n2 = ceiling(ratio n1)) with power at least pw.
-#' @noRd
-.p2n <- function(d, sd, a, pw, r, alt, test, fn) {
-  f <- function(k) {
-    .p2pw(d, sd, k, max(1, ceiling(r * k)), a, alt, test)$pw >= pw
-  }
-  lo <- 1
-  hi <- 2
-  while (!f(hi)) {
-    lo <- hi
-    hi <- 2 * hi
-    if (hi > 1e7) .ckstop(fn, "no sample size up to 1e7 reaches `power`")
-  }
-  while (hi - lo > 1) {
-    m <- floor((lo + hi) / 2)
-    if (f(m)) hi <- m else lo <- m
-  }
-  c(hi, max(1, ceiling(r * hi)))
+  o <- .Call(C_clab_r_pwr2s, as.double(d), as.double(sd), n1, n2,
+             rep_len(as.double(a), m), as.double(power), as.double(ratio),
+             match(alt, c("two.sided", "greater", "less")) - 1L,
+             match(test, c("z", "t")) - 1L)
+  matrix(o, m, 5L)
 }

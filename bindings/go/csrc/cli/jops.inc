@@ -918,44 +918,6 @@ bool ptstaf(Ctx &c, Val &out) {
 
 // --------------------------------------------------------------- shmin
 
-// .shfeas(): a feasible y (y_{-1} = 0 first) for total s, or false.
-inline bool shfeas(const std::vector<double> &d, int len, const std::vector<char> &ok, double s,
-                   std::vector<double> &y) {
-  const int tt = static_cast<int>(d.size()), nv = tt + 1;
-  struct E {
-    int a, b;
-    double w;
-  };
-  std::vector<E> e;
-  for (int h = 0; h < tt; ++h) {
-    const bool lo = h >= len - 1;
-    e.push_back({h + 1, lo ? h - len + 1 : h - len + tt + 1, -(lo ? d[static_cast<std::size_t>(h)] : d[static_cast<std::size_t>(h)] - s)});
-  }
-  for (int i = 1; i <= tt; ++i) e.push_back({i, i - 1, 0});
-  for (int j = 0; j < tt; ++j) {
-    if (!ok[static_cast<std::size_t>(j)]) e.push_back({j, j + 1, 0});
-  }
-  e.push_back({tt, 0, -s});
-  e.push_back({0, tt, s});
-  std::vector<double> dist(static_cast<std::size_t>(nv), 0.0);
-  for (int k = 0; k <= nv; ++k) {
-    bool ch = false;
-    for (const E &x : e) {
-      const double v = dist[static_cast<std::size_t>(x.a)] + x.w;
-      if (v < dist[static_cast<std::size_t>(x.b)]) {
-        dist[static_cast<std::size_t>(x.b)] = v;
-        ch = true;
-      }
-    }
-    if (!ch) {
-      y.assign(dist.size(), 0.0);
-      for (std::size_t i = 0; i < dist.size(); ++i) y[i] = dist[i] - dist[0];
-      return true;
-    }
-  }
-  return false;
-}
-
 bool shmin(Ctx &c, Val &out) {
   Nv dm, ln, st, sr;
   CK(cknum(c, c["dem"], "dem", dm, false, 0));
@@ -991,41 +953,12 @@ bool shmin(Ctx &c, Val &out) {
   }
   const bool hs = c.has("srf");
   if (hs) CK(cknum(c, c["srf"], "srf", sr, true, -HUGE_VAL, HUGE_VAL, true));
-  double sd = 0, md = 0;
-  for (int h = 0; h < tt; ++h) {
-    bool cv = false;
-    for (int k = 0; k < len; ++k) cv = cv || ok[static_cast<std::size_t>(((h - k) % tt + tt) % tt)];
-    if (d[static_cast<std::size_t>(h)] > 0 && !cv) return ckstop(c, "hour %d has demand but no allowed start covers it", h);
-  }
-  for (double x : d) {
-    sd += x;
-    md = std::max(md, x);
-  }
-  const double lb = std::max(md, std::ceil(sd / len));
-  double lo = lb, hi = sd;
-  std::vector<double> y, ym;
-  shfeas(d, len, ok, hi, y);
-  while (lo < hi) {
-    const double m = std::floor((lo + hi) / 2);
-    if (!shfeas(d, len, ok, m, ym)) {
-      lo = m + 1;
-    } else {
-      hi = m;
-      y = ym;
-    }
-  }
-  std::vector<double> x(static_cast<std::size_t>(tt)), cov(static_cast<std::size_t>(tt)), sur(static_cast<std::size_t>(tt));
-  double tot = 0;
-  for (int j = 0; j < tt; ++j) {
-    x[static_cast<std::size_t>(j)] = y[static_cast<std::size_t>(j + 1)] - y[static_cast<std::size_t>(j)];
-    tot += x[static_cast<std::size_t>(j)];
-  }
-  for (int h = 0; h < tt; ++h) {
-    double v = 0;
-    for (int k = 0; k < len; ++k) v += x[static_cast<std::size_t>(((h - k) % tt + tt) % tt)];
-    cov[static_cast<std::size_t>(h)] = v;
-    sur[static_cast<std::size_t>(h)] = v - d[static_cast<std::size_t>(h)];
-  }
+  const svk::Shm o = svk::shmn(d, len, ok);
+  if (o.bad >= 0) return ckstop(c, "hour %d has demand but no allowed start covers it", static_cast<int>(o.bad));
+  const std::vector<double> &x = o.x, &cov = o.cov;
+  const double tot = o.tot, lb = o.lb;
+  std::vector<double> sur(static_cast<std::size_t>(tt));
+  for (int h = 0; h < tt; ++h) sur[static_cast<std::size_t>(h)] = cov[static_cast<std::size_t>(h)] - d[static_cast<std::size_t>(h)];
   Val xv;
   for (int j = 0; j < tt; ++j) put(xv, std::to_string(j).c_str(), vnum(x[static_cast<std::size_t>(j)]));
   put(out, "x", xv);
@@ -1290,48 +1223,7 @@ bool howprf(Ctx &c, Val &out) {
 
 // --------------------------------------------------------------- rtpct
 
-// R's qbinom(): the least k with pbinom(k) >= p (1 - 64 eps), by bisection.
-inline double qbinom(double p, double n, double pr) {
-  const double t = p * (1 - 64 * std::numeric_limits<double>::epsilon());
-  double lo = 0, hi = n;
-  if (clab_pbinom(0, n, pr, 1) >= t) return 0;
-  while (hi - lo > 1) {
-    const double m = std::floor((lo + hi) / 2);
-    if (clab_pbinom(m, n, pr, 1) >= t) {
-      hi = m;
-    } else {
-      lo = m;
-    }
-  }
-  return hi;
-}
-
-// quantile() of type 7 or 1 of sorted v.
-inline double rquant(const std::vector<double> &v, double p, int type) {
-  const double n = static_cast<double>(v.size());
-  if (type == 7) {
-    const double index = 1 + std::max(n - 1, 0.0) * p;
-    const double lo = std::floor(index), hi = std::ceil(index);
-    double q = v[static_cast<std::size_t>(lo) - 1];
-    const double xh = v[static_cast<std::size_t>(hi) - 1];
-    if (index > lo && xh != q) {
-      const double h = index - lo;
-      q = (1 - h) * q + h * xh;
-    }
-    return q;
-  }
-  const double fuzz = 4 * std::numeric_limits<double>::epsilon();
-  const double nppm = n * p;
-  const double j = std::floor(nppm * (1 + fuzz));
-  const bool h = nppm > j;
-  // x padded as c(x1, x1, x, xn, xn): element j + 2 (from 1) is x_(j), x_(0) = x1
-  auto at = [&](double k) {
-    if (k < 1) return v.front();
-    if (k > n) return v.back();
-    return v[static_cast<std::size_t>(k) - 1];
-  };
-  return h ? at(j + 1) : at(j);
-}
+using svk::rquant;
 
 bool rtpct(Ctx &c, Val &out) {
   Dv xd;
@@ -1421,26 +1313,26 @@ bool rtpct(Ctx &c, Val &out) {
     std::sort(v.begin(), v.end());
     const double m = static_cast<double>(v.size());
     for (double p : pp.v) {
-      const double l = qbinom(a / 2, m, p), u = qbinom(1 - a / 2, m, p) + 1;
+      const svk::Rtq r = svk::rtq(v, p, type, a);
       rg.push_back(k);
       rp.push_back(p);
       rn.push_back(m);
-      rq.push_back(rquant(v, p, type));
-      rlo.push_back(l >= 1 ? v[static_cast<std::size_t>(l) - 1] : NA);
-      rhi.push_back(u <= m ? v[static_cast<std::size_t>(u) - 1] : NA);
-      rl.push_back(l);
-      ru.push_back(u);
-      rc.push_back(clab_pbinom(u - 1, m, p, 1) - (l >= 1 ? clab_pbinom(l - 1, m, p, 1) : 0));
+      rq.push_back(r.q);
+      rlo.push_back(std::isnan(r.lo) ? NA : r.lo);
+      rhi.push_back(std::isnan(r.hi) ? NA : r.hi);
+      rl.push_back(r.l);
+      ru.push_back(r.u);
+      rc.push_back(r.cover);
     }
     if (ht) {
-      double kk = 0;
-      for (double y : v) kk += y <= tg[0] ? 1 : 0;
+      double kk, lo, hi;
+      svk::rtshr(v, tg[0], a, kk, lo, hi);
       tg2.push_back(k);
       tn.push_back(m);
       tk.push_back(kk);
       ts.push_back(kk / m);
-      tlo.push_back(kk == 0 ? 0 : clab_qbeta(a / 2, kk, m - kk + 1, 1));
-      thi.push_back(kk == m ? 1 : clab_qbeta(1 - a / 2, kk + 1, m - kk, 1));
+      tlo.push_back(lo);
+      thi.push_back(hi);
     }
   }
   Val tab;

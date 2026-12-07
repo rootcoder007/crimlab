@@ -945,6 +945,65 @@ double clab_qt(double p, double n, int lower) CLAB_TRY {
   return neg ? -t : t;
 } CLAB_CATCH(kutil::nan())
 
+// The noncentral t distribution function: algorithm AS 243 (Lenth 1989)
+// as R's pnt() codes it, so pt(ncp = ) is R's.
+double clab_pnt(double t, double df, double ncp, int lower) CLAB_TRY {
+  if (ncp == 0) return clab_pt(t, df, lower);
+  if (!std::isfinite(t)) return (t < 0) == (lower != 0) ? 0 : 1;
+  bool neg = false;
+  double tt = t, del = ncp;
+  if (t < 0) {
+    if (ncp > 40 && !lower) return 1;
+    if (ncp > 40) return 0;
+    neg = true;
+    tt = -t;
+    del = -ncp;
+  }
+  if (df > 4e5 || del * del > 2 * 0.693147180559945309417 * 1021) {
+    const double s = 1 / (4 * df);
+    const double z = (tt * (1 - s) - del) / std::sqrt(1 + tt * tt * 2 * s);
+    return ((lower != 0) != neg) ? clab_pnorm(z) : clab_pnorm(-z);
+  }
+  double x = t * t;
+  x = x / (x + df);
+  double tnc = 0;
+  if (x > 0) {
+    const double lambda = del * del;
+    double p = 0.5 * std::exp(-0.5 * lambda);
+    if (p == 0) return ((lower != 0) != neg) ? 0 : 1;
+    double q = 0.797884560802865355879892119869 * p * del;
+    double s = 0.5 - p;
+    if (s < 1e-7) s = -0.5 * std::expm1(-0.5 * lambda);
+    double a = 0.5;
+    const double b = 0.5 * df;
+    const double rxb = std::pow(1 - x, b);
+    const double albeta = 0.572364942924700087071713675677 + std::lgamma(b) - std::lgamma(0.5 + b);
+    double xodd = clab_pbeta(x, a, b, 1);
+    double godd = 2 * rxb * std::exp(a * std::log(x) - albeta);
+    tnc = b * x;
+    double xeven = tnc < 2.220446049250313e-16 ? tnc : 1 - rxb;
+    double geven = tnc * rxb;
+    tnc = p * xodd + q * xeven;
+    for (int it = 1; it <= 1000; ++it) {
+      a += 1;
+      xodd -= godd;
+      xeven -= geven;
+      godd *= x * (a + b - 1) / a;
+      geven *= x * (a + b - 0.5) / (a + 0.5);
+      p *= lambda / (2 * it);
+      q *= lambda / (2 * it + 1);
+      tnc += p * xodd + q * xeven;
+      s -= p;
+      if (s < -1e-10) break;
+      if (s <= 0 && it > 1) break;
+      if (std::fabs(2 * s * (xodd - godd)) < 1e-12) break;
+    }
+  }
+  tnc += clab_pnorm(-del);
+  tnc = std::min(tnc, 1.0);
+  return ((lower != 0) != neg) ? tnc : 1 - tnc;
+} CLAB_CATCH(kutil::nan())
+
 double clab_pf(double x, double m, double n, int lower) CLAB_TRY {
   if (std::isnan(x) || std::isnan(m) || std::isnan(n) || m <= 0 || n <= 0) return qnan;
   if (x <= 0) return lower ? 0 : 1;

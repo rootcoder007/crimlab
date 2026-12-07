@@ -178,49 +178,6 @@ print.runtst <- function(x, ...) {
   invisible(x)
 }
 
-#' log C(a, b) from log-gamma, -Inf outside 0..a
-#' @noRd
-.rtlch <- function(a, b) {
-  o <- rep(-Inf, max(length(a), length(b)))
-  a <- rep_len(a, length(o))
-  b <- rep_len(b, length(o))
-  k <- b >= 0 & b <= a
-  o[k] <- lgamma(a[k] + 1) - lgamma(b[k] + 1) - lgamma(a[k] - b[k] + 1)
-  o
-}
-
-#' the exact distribution of the runs of n1 and n2 symbols
-#' @noRd
-.rtab <- function(n1, n2) {
-  n <- n1 + n2
-  r <- seq(2, 2 * min(n1, n2) + (n1 != n2))
-  lt <- .rtlch(n, n1)
-  k <- r %/% 2
-  p <- ifelse(
-    r %% 2 == 0,
-    2 * exp(.rtlch(n1 - 1, k - 1) + .rtlch(n2 - 1, k - 1) - lt),
-    exp(.rtlch(n1 - 1, k) + .rtlch(n2 - 1, k - 1) - lt) +
-      exp(.rtlch(n1 - 1, k - 1) + .rtlch(n2 - 1, k) - lt)
-  )
-  data.frame(r = r, prob = p)
-}
-
-#' the exact distribution of the runs up and down of m values
-#' @noRd
-.rtud <- function(m) {
-  p <- 1
-  if (m > 2) {
-    for (j in 3:m) {
-      r <- seq_len(j - 1)
-      a <- c(p, 0)
-      b <- c(0, p)
-      cc <- c(0, 0, p)[r]
-      p <- (r * a + 2 * b + (j - r) * cc) / j
-    }
-  }
-  data.frame(r = seq_len(m - 1), prob = p)
-}
-
 #' the sequence as types: a (logical, type 2 TRUE), n1, n2, lab, thr
 #' @noRd
 .rtseq <- function(x, thr, type, narm, fn) {
@@ -272,43 +229,18 @@ print.runtst <- function(x, ...) {
 #' runtst() from here on, split off to keep it short.
 #' @noRd
 .runtst2 <- function(thr, type, alt, s, r) {
-  if (type == "ab") {
-    n1 <- s$n1
-    n2 <- s$n2
-    n <- n1 + n2
-    dist <- .rtab(n1, n2)
-    mu <- 1 + 2 * n1 * n2 / n
-    v <- 2 * n1 * n2 * (2 * n1 * n2 - n) / (n^2 * (n - 1))
-  } else {
-    n1 <- NA_real_
-    n2 <- NA_real_
-    n <- length(s$a) + 1
-    dist <- .rtud(n)
-    mu <- (2 * n - 1) / 3
-    v <- if (n == 3) 2 / 9 else (16 * n - 29) / 90
-  }
-  sd <- sqrt(v)
-  pl <- sum(dist$prob[dist$r <= r])
-  pg <- sum(dist$prob[dist$r >= r])
-  zl <- (r + 0.5 - mu) / sd
-  zg <- (r - 0.5 - mu) / sd
-  if (alt == "less") {
-    p <- pl
-    z <- zl
-    pz <- stats::pnorm(zl)
-  } else if (alt == "greater") {
-    p <- pg
-    z <- zg
-    pz <- stats::pnorm(zg, lower.tail = FALSE)
-  } else {
-    p <- min(1, 2 * min(pl, pg))
-    z <- if (r < mu) zl else zg
-    pz <- min(1, 2 * min(stats::pnorm(zl), stats::pnorm(zg,
-                                                         lower.tail = FALSE)))
-  }
+  ab <- type == "ab"
+  n1 <- if (ab) s$n1 else NA_real_
+  n2 <- if (ab) s$n2 else NA_real_
+  n <- if (ab) n1 + n2 else length(s$a) + 1
+  k <- .Call(C_clab_r_svk, "runst",
+             list(type = if (ab) 0 else 1, n1 = if (ab) n1 else 0,
+                  n2 = if (ab) n2 else 0, n = n, stat = r,
+                  alt = match(alt, c("two", "less", "greater")) - 1))
   structure(list(stat = r, n1 = n1, n2 = n2, n = n, lab = s$lab,
-                 thr = s$thr, mean = mu, sd = sd, z = z, pz = pz, p = min(p, 1),
-                 dist = dist, type = type, alt = alt), class = "runtst")
+                 thr = s$thr, mean = k$mean, sd = k$sd, z = k$z, pz = k$pz,
+                 p = k$p, dist = k$dist, type = type, alt = alt),
+            class = "runtst")
 }
 
 #' .rtseq() for type "ud": the signs of the non-zero differences.

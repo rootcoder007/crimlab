@@ -92,6 +92,9 @@ struct rng {
   int mti = 624;
   double aa = 0, aaa = 0, s = 0, s2 = 0, dd = 0, q0 = 0, b = 0, si = 0, c = 0;
   explicit rng(int seed);
+  // .clseed(): a seed up to 2^53 in magnitude; past 2147483647 the state
+  // of the low 31 bits XORed with that of minus the high bits, one word on
+  static rng big(double seed);
   double unif();
   double norm();
   double expo();
@@ -119,9 +122,98 @@ double qnorm(double p);
 double dnorm(double x, bool lg = false);
 double pgamma(double x, double shape, double rate);
 double qgamma(double p, double shape, double rate);
+// The linear quantile regression of qntreg() (qrfor.cpp): the exact
+// minimiser b of sum_i rho_tau(y_i - x_i'b) over the n x p X (column-major)
+// by the simplex method of its help, from the basis h0 (rows from 0) or,
+// empty, the first p independent rows; ok false when X is not of full
+// column rank or the steps do not end. qrho(): sum_i rho_tau(r_i).
+struct Qlp {
+  std::vector<double> b, r;
+  std::vector<std::size_t> h;
+  int iter = 0;
+  bool uniq = true, ok = false;
+};
+Qlp qlp(const std::vector<double> &X, std::size_t n, std::size_t p, const std::vector<double> &y, double tau,
+        const std::vector<std::size_t> &h0);
+double qrho(const std::vector<double> &r, double tau);
 // stats::quantile(type = 7) and the sample standard deviation.
 double quant(std::vector<double> x, double p);
 double sdv(const double *x, int n, int step = 1);
+// rtpct(): R's qbinom() and quantile(type = 1 or 7) of sorted v; the
+// percentile p of sorted v with its distribution-free interval at 1 - a
+// (lo, hi NaN out of range, order statistics l and u, coverage); and the
+// count k of v within tgt with its exact limits.
+double rqbinom(double p, double n, double pr);
+double rquant(const std::vector<double> &v, double p, int type);
+struct Rtq {
+  double q = 0, lo = 0, hi = 0, l = 0, u = 0, cover = 0;
+};
+Rtq rtq(const std::vector<double> &v, double p, int type, double a);
+void rtshr(const std::vector<double> &v, double tgt, double a, double &k, double &lo, double &hi);
+// runtst(): the exact distribution r, p of the runs (type 0: of n1 and
+// n2 symbols, n = n1 + n2; 1: up and down of n values) and, for the
+// statistic stat, mu, sd, the normal z and pz and the exact p-value pv
+// (alt 0 two-sided, 1 less, 2 greater).
+struct Rns {
+  std::vector<double> r, p;
+  double mu = 0, sd = 0, z = 0, pz = 0, pv = 0;
+};
+Rns runst(int type, double n1, double n2, double n, double stat, int alt);
+// rvwtim(), entcmp(), dmvar() (R/rvw.R), shared with cli/jrvw.inc. Rows
+// i carry the group code[i] (0..ng - 2; group ng - 1 is "all"), lv is
+// the level; the per-band columns run band within group.
+// rvbnd(): the names of the bands the cuts ct part (.sdband()).
+std::vector<std::string> rvbnd(const std::vector<double> &ct, bool top);
+struct Rvw {
+  std::vector<double> n, rev, sh, lo, hi;                       // cov
+  std::vector<double> sn, sr, sp, spn, ss, sl, sh2, late, med;  // sum
+};
+Rvw rvwtm(const std::vector<double> &days, const std::vector<double> &first, double due,
+          const std::vector<double> &ct, const std::vector<double> &code, std::size_t ng, double lv);
+// entcmp(): dayshr is md / (100 dd), left to the caller (0 / 0 is NaN);
+// hn the counts of hours in their five bands when hours is not empty,
+// the ref columns when ref is not empty.
+struct Ent {
+  std::vector<double> n, sh;                                    // tab
+  std::vector<double> sn, none, all, ss, sl, sh2, half, md, dd;  // sum
+  std::vector<double> hn, rn, most, net;
+};
+Ent entcm(const std::vector<double> &miss, const std::vector<double> &days, const std::vector<double> &hours,
+          const std::vector<double> &ref, const std::vector<double> &ct, const std::vector<double> &code,
+          std::size_t ng, double lv);
+// dmvar(): decision maker code[i] (0..m - 1), hit[i] the decision is
+// `out`; tst the rows "all" and "n >= nmin" (m, stat, df, p, low).
+struct Dmv {
+  std::vector<double> n, k, rate, lo, hi, share;
+  double tst[2][5];
+  std::vector<double> ds, df, dp;
+};
+Dmv dmvr(const std::vector<double> &code, const std::vector<double> &hit, std::size_t m, double nmin, double lv);
+// safbc(): the present values pv of the benefits b (with interest i over
+// y years when hi), net present values, benefit-cost ratios, cost per
+// unit of reduction (red empty: NaN), the ranks by net present value and
+// the incremental ranks of the projects with a ratio above 1 (NaN: none).
+struct Sfb {
+  std::vector<double> pv, npv, bcr, ce, rn, ri;
+};
+Sfb sfbc(const std::vector<double> &b, const std::vector<double> &k, bool hi, double i, double y,
+         const std::vector<double> &red);
+// semilr(): the likelihood of one marker under one account: p the
+// frequencies of the alleles seen and, last, of those not seen, cnt their
+// counts in the reference profiles, m0 in the account's profiles, u the
+// unknown contributors, dd the drop-out, pc the drop-in, th theta.
+double semk(const std::vector<double> &p, const std::vector<double> &cnt, const std::vector<double> &m0, int u,
+            double dd, double pc, double th);
+// shmin(): the fewest shifts of len hours that cover the demand d with
+// starts at the hours ok allows: bad the first hour with demand that no
+// allowed start covers (-1: none, and then the rest), x the shifts at
+// each start, cov the staff at each hour, tot the shifts, lb the bound.
+struct Shm {
+  long bad = -1;
+  std::vector<double> x, cov;
+  double lb = 0, tot = 0;
+};
+Shm shmn(const std::vector<double> &d, int len, const std::vector<char> &ok);
 
 // The kernel table: R name, arguments in R's order (space separated:
 // "name" required, "name?" NULL by default, "name=v" with the default v,
@@ -199,9 +291,22 @@ bool emfit(const Mat &Y, int D, int mi, double tol, const double *xp, const doub
   X(mrspr) X(pqmc1) X(pqmccv) X(mdsspp) X(mdplug) X(w6erc) X(mgq) X(ncex) X(ncsim) X(ncpll) X(pxpop) X(pexcs) \
   X(pkc) X(pkpeak) X(pkbelow) X(pvcnt) X(acnt) X(smhd) X(shball) X(phex) X(pcohrow) X(calsh) X(crcper) X(crcpop) \
   X(gbx) X(gbout) X(pqfit) X(pqpred) X(pqaipw) X(pqsv) X(pqmn) X(pppik) X(ppdraw) X(prepri) X(ptintv) X(ptstaf) \
-  X(mnlp) X(mnlinf) X(mnlfit) X(mnlhalf) X(mnlame) X(mnlprb) X(mlvfit) X(mlvstp)
+  X(mnlp) X(mnlinf) X(mnlfit) X(mnlhalf) X(mnlame) X(mnlprb) X(mlvfit) X(mlvstp) X(rndtk) X(qntlp) X(qntbt) X(snnear) \
+  X(runst) X(rtpq) X(rvstat) X(rvipcw) X(rkrlx) X(rkece) X(rkauc) X(rkslm) X(rkhinv) X(rkroc) X(rkeqth) X(rkfair) \
+  X(eqbase) X(cstcut) X(rkpct) X(cnftab) X(snap) X(qmlfit) X(qntan) X(qsamp) X(pqrate) X(rciso) X(rcmap) X(rcours) \
+  X(rdplt) X(rddplt) X(rfwalk) X(rfprx) X(rfgini) X(roemer) X(rotcov) X(rvwtm) X(entcm) X(dmvr) X(sfbc) X(scrl) \
+  X(semk) X(shfp) X(shmn) X(slwk)
 SVK_ALL(SVK_DECL)
 #undef SVK_DECL
+
+// The queue of qsamp() (erlcyc.cpp): per customer the start u, departure
+// d, server sv (from 1), wait wq and time in the system w; the sample path
+// (pt, pn); the horizon h and the averages of the R function.
+struct Qs {
+  std::vector<double> u, d, sv, wq, w, pt, pn;
+  double h = 0, mwq = 0, mw = 0, lq = 0, l = 0, lam = 0, util = 0, pwait = 0, wqmax = 0;
+};
+Qs qsmp(const std::vector<double> &at, const std::vector<double> &st, double c);
 
 // smacf() with cons, p or nstart and smunf() with type, pen or xs (smx.cpp):
 // the existing kernels pass to these when one of the options is used.

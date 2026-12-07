@@ -251,17 +251,20 @@ cnftab <- function(y, pred, grp = NULL, loss = NULL, base = 1, level = 0.95,
   tabs <- lapply(split(seq_len(n), g), function(i) {
     unclass(table(yf[i], pf[i], dnn = c("actual", "forecast")))
   })
-  bts <- if (nb > 0L) {
-    .rksd(seed, fn, lapply(tabs, .rkbt, l = l, nboot = nb))
-  }
-  r <- lapply(seq_along(tabs), function(j) {
-    .rkcnf1(tabs[[j]], l, z, lev, names(tabs)[j], bts[[j]])
-  })
-  bind <- function(w) do.call(rbind, lapply(r, `[[`, w))
+  st <- if (nb > 0L && is.null(seed)) .cbst()
+  if (nb > 0L && !is.null(seed)) seed <- .ckseed(seed, "seed", fn)
+  r <- .Call(C_clab_r_svk, "cnftab",
+             list(tab = as.double(unlist(tabs, use.names = FALSE)),
+                  k = length(lev), l = as.double(l), z = z, b = b, nboot = nb,
+                  lev = lev, glev = names(tabs),
+                  st = if (length(st) > 1L) st,
+                  seed = if (nb > 0L) {
+                    if (length(st) == 1L) st else seed
+                  }))
+  if (!is.null(r$st)) .cbrs(as.integer(r$st))
   out <- list(
     tab = if (is.null(grp)) tabs[[1L]] else tabs,
-    cls = bind("cls"), pair = bind("pair"), sum = bind("sum"),
-    dif = if (length(tabs) > 1L) .rkdif(tabs, b, z, lev, bts),
+    cls = r$cls, pair = r$pair, sum = r$sum, dif = r$dif,
     lev = lev, base = levels(g)[b],
     ci = if (nb > 0L) "bootstrap" else "wilson", level = level, nboot = nb
   )
@@ -299,31 +302,6 @@ print.cnftab <- function(x, digits = 4, ...) {
   }
   cat(sprintf("Intervals: %s, level %s\n", x$ci, format(x$level)))
   invisible(x)
-}
-
-#' Wilson score limits of x / m at normal quantile z: a two-column matrix
-#' (lo, hi), NaN where m is 0.
-#' @noRd
-.rkwil <- function(x, m, z) {
-  ctr <- (x + z^2 / 2) / (m + z^2)
-  h <- z / (m + z^2) * sqrt(x * (m - x) / m + z^2 / 4)
-  r <- cbind(lo = pmax(0, ctr - h), hi = pmin(1, ctr + h))
-  r[m == 0, ] <- NaN
-  r
-}
-
-#' Newcombe's hybrid score limits of x1 / m1 - x2 / m2 (method 10).
-#' @noRd
-.rknwc <- function(x1, m1, x2, m2, z) {
-  a <- .rkwil(x1, m1, z)
-  b <- .rkwil(x2, m2, z)
-  p1 <- x1 / m1
-  p2 <- x2 / m2
-  d <- p1 - p2
-  cbind(
-    lo = d - sqrt((p1 - a[, 1L])^2 + (b[, 2L] - p2)^2),
-    hi = d + sqrt((a[, 2L] - p1)^2 + (p2 - b[, 1L])^2)
-  )
 }
 
 #' The level of an interval, strictly between 0 and 1, as the normal
@@ -430,14 +408,7 @@ print.cnftab <- function(x, digits = 4, ...) {
 #' of m; NaN for a row without one.
 #' @noRd
 .rkpct <- function(m, z) {
-  a <- stats::pnorm(-z)
-  r <- t(apply(m, 1L, function(v) {
-    v <- v[is.finite(v)]
-    if (!length(v)) {
-      return(c(NaN, NaN))
-    }
-    stats::quantile(v, c(a, 1 - a), names = FALSE, type = 7)
-  }))
+  r <- .Call(C_clab_r_svk, "rkpct", list(m = m, z = z))$r
   colnames(r) <- c("lo", "hi")
   r
 }
@@ -461,127 +432,4 @@ print.cnftab <- function(x, digits = 4, ...) {
     .ckstop(fn, "`loss` must have a positive entry")
   }
   l
-}
-
-#' The statistics of one K x K table of counts n (rows the outcome,
-#' columns the forecast) as one vector: base, use, cacc, facc and skill by
-#' class, then for each pair a < b the share n_ab / (n_ab + n_ba), then
-#' acc, loss, lossk and skill.
-#' @noRd
-.rkstat <- function(n, l, pr) {
-  tot <- sum(n)
-  rs <- rowSums(n)
-  cs <- colSums(n)
-  d <- diag(n)
-  facc <- d / cs
-  nab <- n[pr]
-  nba <- n[pr[, 2:1, drop = FALSE]]
-  ls <- sum(n * l) / tot
-  lk <- min(colSums(rs * l)) / tot
-  c(rs / tot, cs / tot, d / rs, facc, 1 - (1 - facc) / (1 - rs / tot),
-    nab / (nab + nba), sum(d) / tot, ls, lk, 1 - ls / lk)
-}
-
-#' The class pairs a < b as a two-column index matrix.
-#' @noRd
-.rkpair <- function(k) {
-  if (k < 2L) {
-    return(matrix(0L, 0L, 2L))
-  }
-  t(utils::combn(k, 2L))
-}
-
-#' One group's tables for cnftab(): cls, pair and sum, with Wilson limits
-#' (bt NULL) or percentile limits from the replicates bt (statistics by row).
-#' @noRd
-.rkcnf1 <- function(n, l, z, lev, g, bt) {
-  k <- nrow(n)
-  pr <- .rkpair(k)
-  np <- nrow(pr)
-  s <- .rkstat(n, l, pr)
-  tot <- sum(n)
-  rs <- rowSums(n)
-  cs <- colSums(n)
-  d <- diag(n)
-  nab <- n[pr]
-  nba <- n[pr[, 2:1, drop = FALSE]]
-  nan <- cbind(lo = NaN, hi = NaN)
-  if (is.null(bt)) {
-    ci <- rbind(
-      .rkwil(rs, tot, z), .rkwil(cs, tot, z), .rkwil(d, rs, z),
-      .rkwil(d, cs, z), nan[rep(1L, k), , drop = FALSE],
-      .rkwil(nab, nab + nba, z), .rkwil(sum(d), tot, z),
-      nan[rep(1L, 3L), , drop = FALSE]
-    )
-  } else {
-    ci <- .rkpct(bt, z)
-  }
-  i <- function(j) (j - 1L) * k + seq_len(k)
-  cl <- data.frame(
-    group = g, class = lev, n = rs, nf = cs,
-    base = s[i(1L)], baselo = ci[i(1L), 1L], basehi = ci[i(1L), 2L],
-    use = s[i(2L)], uselo = ci[i(2L), 1L], usehi = ci[i(2L), 2L],
-    cacc = s[i(3L)], cacclo = ci[i(3L), 1L], cacchi = ci[i(3L), 2L],
-    facc = s[i(4L)], facclo = ci[i(4L), 1L], facchi = ci[i(4L), 2L],
-    cerr = 1 - s[i(3L)], ferr = 1 - s[i(4L)], fpt = (cs - d) / d,
-    skill = s[i(5L)], skilllo = ci[i(5L), 1L], skillhi = ci[i(5L), 2L],
-    stringsAsFactors = FALSE, row.names = NULL
-  )
-  j <- 5L * k + seq_len(np)
-  od <- function(p) p / (1 - p)
-  pa <- data.frame(
-    group = rep(g, np), a = lev[pr[, 1L]], b = lev[pr[, 2L]], nab = nab,
-    nba = nba, ratio = nab / nba, lo = od(ci[j, 1L]), hi = od(ci[j, 2L]),
-    stringsAsFactors = FALSE, row.names = NULL
-  )
-  e <- 5L * k + np
-  sm <- data.frame(
-    group = g, n = tot, acc = s[e + 1L], acclo = ci[e + 1L, 1L],
-    acchi = ci[e + 1L, 2L], err = 1 - s[e + 1L], loss = s[e + 2L],
-    losslo = ci[e + 2L, 1L], losshi = ci[e + 2L, 2L], lossk = s[e + 3L],
-    skill = s[e + 4L], skilllo = ci[e + 4L, 1L], skillhi = ci[e + 4L, 2L],
-    stringsAsFactors = FALSE, row.names = NULL
-  )
-  list(cls = cl, pair = pa, sum = sm)
-}
-
-#' Bootstrap replicates of .rkstat() for one table: nboot multinomial
-#' draws of its cells (a resample of its rows with replacement), one
-#' column per replicate.
-#' @noRd
-.rkbt <- function(n, l, nboot) {
-  pr <- .rkpair(nrow(n))
-  dr <- stats::rmultinom(nboot, sum(n), as.vector(n))
-  apply(dr, 2L, function(v) .rkstat(matrix(v, nrow(n)), l, pr))
-}
-
-#' The differences of base, use, cacc and facc between each group and the
-#' base group: Newcombe limits (bts NULL) or percentile limits.
-#' @noRd
-.rkdif <- function(tabs, b, z, lev, bts) {
-  k <- length(lev)
-  cnt <- function(n) {
-    list(
-      x = c(rowSums(n), colSums(n), diag(n), diag(n)),
-      m = c(rep(sum(n), 2L * k), rowSums(n), colSums(n))
-    )
-  }
-  r0 <- cnt(tabs[[b]])
-  out <- lapply(setdiff(seq_along(tabs), b), function(g) {
-    r <- cnt(tabs[[g]])
-    ci <- if (is.null(bts)) {
-      .rknwc(r$x, r$m, r0$x, r0$m, z)
-    } else {
-      i <- seq_len(4L * k)
-      .rkpct(bts[[g]][i, , drop = FALSE] - bts[[b]][i, , drop = FALSE], z)
-    }
-    data.frame(
-      group = names(tabs)[g],
-      stat = rep(c("base", "use", "cacc", "facc"), each = k),
-      class = rep(lev, 4L), est = r$x / r$m - r0$x / r0$m,
-      lo = ci[, 1L], hi = ci[, 2L], stringsAsFactors = FALSE,
-      row.names = NULL
-    )
-  })
-  do.call(rbind, out)
 }

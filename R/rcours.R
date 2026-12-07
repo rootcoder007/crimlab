@@ -119,17 +119,22 @@ rcours <- function(x, w, b = 0, t = 0, act = NULL, lo = NULL, hi = NULL,
     .fmlab(grp, nrow(X), "grp", fn)
   }
   if (anyNA(g)) .ckstop(fn, "`grp` must have no missing labels")
-  s <- drop(b + X %*% w)
-  D <- matrix(0, nrow(X), p, dimnames = list(NULL, colnames(X)))
-  cs <- numeric(nrow(X))
-  for (i in which(s > t)) {
-    r <- .rcone(X[i, ], w, s[i] - t, A, lo, hi, step, cost, maxcomb, fn)
-    cs[i] <- r$cost
-    D[i, ] <- r$d
+  k <- .Call(C_clab_r_svk, "rcours",
+             list(X = X, w = as.double(w), b = b, t = t, act = as.double(A),
+                  lo = as.double(lo), hi = as.double(hi),
+                  step = as.double(step), cost = as.double(cost),
+                  maxcomb = maxcomb))
+  if (k$nc > 0) {
+    .ckstop(fn, "%s step combinations for one person exceed `maxcomb`",
+            format(k$nc))
   }
+  s <- k$s
+  cs <- k$cost
+  D <- k$D
+  dimnames(D) <- list(NULL, colnames(X))
   tab <- data.frame(group = as.character(g), score = s, flag = s > t,
-                    feasible = is.finite(cs), cost = cs,
-                    new = drop(b + (X + D) %*% w), row.names = NULL)
+                    feasible = is.finite(cs), cost = cs, new = k$new,
+                    row.names = NULL)
   structure(list(tab = tab, delta = D, sum = .rcsum(tab, g)),
             class = "rcours")
 }
@@ -178,44 +183,6 @@ print.rcours <- function(x, digits = 4, ...) {
     .ckstop(fn, "`act` names no feature: %s", toString(act))
   }
   seq_len(p) %in% k
-}
-
-#' The least-cost change for one person needing a reduction of gap.
-#' @noRd
-.rcone <- function(x, w, gap, A, lo, hi, step, cost, maxcomb, fn) {
-  rate <- abs(w)
-  room <- pmax(0, ifelse(w > 0, x - lo, hi - x))
-  use <- A & rate > 0 & room > 0
-  ci <- which(use & step == 0)
-  si <- which(use & step > 0)
-  kmax <- pmin(floor(room[si] / step[si] + 1e-9),
-               ceiling(gap / (rate[si] * step[si]) - 1e-9))
-  nc <- prod(kmax + 1)
-  if (nc > maxcomb) {
-    .ckstop(fn, "%s step combinations for one person exceed `maxcomb`",
-            format(nc))
-  }
-  ks <- if (length(si)) {
-    as.matrix(expand.grid(lapply(kmax, function(k) 0:k)))
-  } else {
-    matrix(0, 1L, 0L)
-  }
-  best <- list(cost = Inf, d = rep(0, length(x)))
-  o <- ci[order(cost[ci] / rate[ci])]
-  for (r in seq_len(nrow(ks))) {
-    d <- rep(0, length(x))
-    d[si] <- ks[r, ] * step[si]
-    left <- gap - sum(d[si] * rate[si])
-    for (j in o) {
-      if (left <= 0) break
-      d[j] <- min(room[j], left / rate[j])
-      left <- left - d[j] * rate[j]
-    }
-    if (left > 1e-12 * max(1, gap)) next
-    cc <- sum(cost * d)
-    if (cc < best$cost) best <- list(cost = cc, d = -sign(w) * d)
-  }
-  best
 }
 
 #' Summary by group.

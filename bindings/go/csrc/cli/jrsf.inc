@@ -578,22 +578,21 @@ bool safbc(Ctx &c, Val &out) {
   const std::size_t m = b.n();
   CK(numv(c, "cost", k, -HUGE_VAL, true));
   if (k.n() != m) return ckstop(c, "`cost` must have one value per value of `ben`, %d", static_cast<int>(m));
-  std::vector<double> pv = b.v;
+  double iv = 0, yv = 0;
   if (c.has("i")) {
     Nv i, y;
     CK(cknum(c, c["i"], "i", i, true, 0));
     if (!c.has("y")) return ckstop(c, "`y` is needed with `i`");
     CK(cknum(c, c["y"], "y", y, true, -HUGE_VAL, HUGE_VAL, true));
-    for (double &z : pv) {
-      z = i[0] == 0 ? z * y[0] : z * (std::pow(1 + i[0], y[0]) - 1) / (i[0] * std::pow(1 + i[0], y[0]));
-    }
+    iv = i[0];
+    yv = y[0];
   }
-  std::vector<double> ce(m, nan());
+  std::vector<double> rv;
   if (c.has("red")) {
     Nv r;
     CK(numv(c, "red", r, -HUGE_VAL, true));
     if (r.n() != m) return ckstop(c, "`red` must have one value per project, %d", static_cast<int>(m));
-    for (std::size_t j = 0; j < m; ++j) ce[j] = k[j] / r[j];
+    rv = r.v;
   }
   std::vector<std::string> p = seqlab(m);
   if (c.has("proj")) {
@@ -602,44 +601,15 @@ bool safbc(Ctx &c, Val &out) {
     if (q != m) return ckstop(c, "`proj` must name each project, %d", static_cast<int>(m));
     for (std::size_t j = 0; j < m; ++j) lab(o.t == Val::ARR ? o.a[j] : o, p[j]);
   }
-  std::vector<double> npv(m), bcr(m), rn(m), ri(m, nan());
-  for (std::size_t j = 0; j < m; ++j) {
-    npv[j] = pv[j] - k[j];
-    bcr[j] = pv[j] / k[j];
-  }
-  std::vector<std::size_t> o(m);
-  for (std::size_t j = 0; j < m; ++j) o[j] = j;
-  std::stable_sort(o.begin(), o.end(), [&](std::size_t a, std::size_t z) { return npv[a] > npv[z]; });
-  for (std::size_t j = 0; j < m; ++j) rn[o[j]] = static_cast<double>(j + 1);
-  std::vector<std::size_t> left;
-  for (std::size_t j = 0; j < m; ++j) {
-    if (bcr[j] > 1) left.push_back(j);
-  }
-  std::stable_sort(left.begin(), left.end(), [&](std::size_t a, std::size_t z) { return k[a] < k[z]; });
-  double r = 1;
-  while (!left.empty()) {
-    std::size_t cur = left[0];
-    for (std::size_t q = 1; q < left.size(); ++q) {
-      const std::size_t h = left[q];
-      const double dc = k[h] - k[cur];
-      if (dc == 0) {
-        if (pv[h] > pv[cur]) cur = h;
-      } else if ((pv[h] - pv[cur]) / dc > 1) {
-        cur = h;
-      }
-    }
-    ri[cur] = r;
-    r += 1;
-    left.erase(std::find(left.begin(), left.end(), cur));
-  }
+  const svk::Sfb s = svk::sfbc(b.v, k.v, c.has("i"), iv, yv, rv);
   put(out, "proj", vstrs(p));
-  put(out, "pvb", col(pv));
+  put(out, "pvb", col(s.pv));
   put(out, "cost", col(k.v));
-  put(out, "npv", col(npv));
-  put(out, "bcr", col(bcr));
-  put(out, "ceff", col(ce));
-  put(out, "rnpv", col(rn));
-  put(out, "rinc", col(ri));
+  put(out, "npv", col(s.npv));
+  put(out, "bcr", col(s.bcr));
+  put(out, "ceff", col(s.ce));
+  put(out, "rnpv", col(s.rn));
+  put(out, "rinc", col(s.ri));
   return true;
 }
 

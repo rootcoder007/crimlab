@@ -1105,10 +1105,8 @@ def fairfr(score: Any, y: Any = None, grp: Any = None, crit: Any = "fpr", ratio:
     **Algorithm**
 
     For :math:`V` distinct scores in all, the search evaluates :math:`O(V)` windows,
-    each in :math:`O(V)` time: :math:`O(V^2)` per value of :math:`\delta`: about a
-    second in R for a few hundred distinct scores and eleven gaps, growing with the
-    square (the command line and Python run the same search compiled); round the scores
-    to coarsen it.
+    each in :math:`O(V)` time: :math:`O(V^2)` per value of :math:`\delta`, run compiled
+    in R, the command line and Python alike; round the scores to coarsen it.
 
     **Assumptions and what the curve means**
 

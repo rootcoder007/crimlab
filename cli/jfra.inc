@@ -1674,43 +1674,7 @@ inline bool scmk(Ctx &c, const Strs &e, const Fq &f, int fi, const Ref &r, const
   if (std::pow(ng, u) > 2e6) {
     return ckstop(c, "too many genotype combinations at marker %s (%.0f)", l.c_str(), std::pow(ng, u));
   }
-  std::size_t ncmb = 1;
-  for (int i = 0; i < u; ++i) ncmb *= gs.size();
-  tot = 0;
-  std::vector<std::size_t> ix(sat<std::size_t>(u), 0);
-  for (std::size_t rr = 0; rr < ncmb; ++rr) {
-    std::size_t q = rr;
-    for (int i = 0; i < u; ++i) {
-      ix[sat<std::size_t>(i)] = q % gs.size();
-      q /= gs.size();
-    }
-    std::vector<double> cn(cnt), m(m0);
-    double n = lsum(cnt), pg = 1, nh = 0;
-    for (int i = 0; i < u; ++i) {
-      const auto &g = gs[ix[sat<std::size_t>(i)]];
-      nh += g[0] != g[1];
-      for (int k = 0; k < 2; ++k) {
-        const std::size_t al = sat<std::size_t>(g[sat<std::size_t>(k)]);
-        pg = pg * (cn[al] * th + (1 - th) * p[al]) / (1 + (n - 1) * th);
-        cn[al] += 1;
-        n += 1;
-        m[al] += 1;
-      }
-    }
-    pg *= std::pow(2.0, nh);
-    std::vector<double> t;
-    bool din = false;
-    std::vector<double> dv;
-    for (std::size_t j = 0; j < e.size(); ++j) {
-      if (m[j] > 0) t.push_back(1 - std::pow(dd, m[j]));
-      else {
-        din = true;
-        dv.push_back(pc * p[j]);
-      }
-    }
-    const double pe = lprod(t) * (m[qi] > 0 ? std::pow(dd, m[qi]) : 1);
-    tot += pg * pe * (din ? lprod(dv) : 1 - pc);
-  }
+  tot = svk::semk(p, cnt, m0, u, dd, pc, th);
   return true;
 }
 

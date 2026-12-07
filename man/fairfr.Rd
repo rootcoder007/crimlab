@@ -129,9 +129,8 @@ of \code{maxutil}. When a group lacks an outcome, \code{pol} and \code{tot} are
 
 For \eqn{V} distinct scores in all, the search evaluates
 \eqn{O(V)} windows, each in \eqn{O(V)} time: \eqn{O(V^2)} per value of
-\eqn{\delta}{d}: about a second in R for a few hundred distinct
-scores and eleven gaps, growing with the square (the command line and
-Python run the same search compiled); round the scores to coarsen it.
+\eqn{\delta}{d}, run compiled in R, the command line and Python
+alike; round the scores to coarsen it.
 }
 
 \section{Assumptions and what the curve means}{

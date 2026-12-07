@@ -97,33 +97,14 @@ qsamp <- function(at, st, c = 1) {
   if (any(diff(at) < 0)) {
     .ckstop(fn, "`at` must not decrease: sort the log by arrival time")
   }
-  fr <- rep(-Inf, c)
-  u <- d <- numeric(m)
-  sv <- integer(m)
-  for (i in seq_len(m)) {
-    k <- which.min(fr)
-    u[i] <- max(at[i], fr[k])
-    d[i] <- u[i] + st[i]
-    fr[k] <- d[i]
-    sv[i] <- k
-  }
-  wq <- u - at
-  w <- wq + st
-  h <- max(d) - at[1]
-  ev <- c(d, at)
-  o <- order(ev, rep(1:2, each = m))
-  nt <- cumsum(rep(c(-1, 1), each = m)[o])
+  q <- .Call(C_clab_r_svk, "qsamp", list(at = at, st = st, c = c))
   tab <- data.frame(n = seq_len(m), a = at, s = st,
-                    t = c(diff(at), NA), u = u, d = d, wq = wq, w = w,
-                    srv = sv)
-  structure(list(tab = tab, path = data.frame(t = c(at[1], ev[o]),
-                                              n = c(0, nt)),
-                 wq = mean(wq), w = mean(w),
-                 lq = if (h > 0) sum(wq) / h else 0,
-                 l = if (h > 0) sum(w) / h else 0,
-                 lam = if (h > 0) m / h else NA_real_,
-                 util = if (h > 0) sum(st) / (c * h) else 0,
-                 pwait = mean(wq > 0), wqmax = max(wq), h = h, c = c),
+                    t = c(diff(at), NA), u = q$u, d = q$d, wq = q$wq,
+                    w = q$w, srv = q$srv)
+  structure(list(tab = tab, path = data.frame(t = q$pt, n = q$pn),
+                 wq = q$mwq, w = q$mw, lq = q$lq, l = q$l,
+                 lam = if (q$h > 0) q$lam else NA_real_, util = q$util,
+                 pwait = q$pwait, wqmax = q$wqmax, h = q$h, c = c),
             class = "qsamp")
 }
 

@@ -86,18 +86,13 @@ shfpr <- function(xb, nb, xa, na, level = 0.9) {
   if (any(xb > a$nb) || any(a$xa > a$na)) {
     .ckstop(fn, "target collisions must not exceed all collisions")
   }
-  pb <- xb / a$nb
-  pa <- a$xa / a$na
-  d <- pa - pb
-  nz <- d != 0
-  if (!any(nz)) .ckstop(fn, "every difference is zero: no test")
-  rk <- rep(NA_real_, n)
-  rk[nz] <- rank(abs(d[nz]))
-  tp <- sum(rk[nz & d > 0])
-  p <- .srexact(rk[nz], tp)
-  structure(list(tab = data.frame(pb = pb, pa = pa, d = d, rank = rk),
-                 dbar = mean(d), tplus = tp, nstar = sum(nz), p = p,
-                 sig = p <= 1 - level, level = level), class = "shfpr")
+  k <- .Call(C_clab_r_svk, "shfp", list(xb = xb, nb = a$nb, xa = a$xa,
+                                        na = a$na))
+  if (k$code == 1L) .ckstop(fn, "every difference is zero: no test")
+  structure(list(tab = data.frame(pb = k$pb, pa = k$pa, d = k$d,
+                                  rank = k$rank),
+                 dbar = k$dbar, tplus = k$tplus, nstar = k$nstar, p = k$p,
+                 sig = k$p <= 1 - level, level = level), class = "shfpr")
 }
 
 #' @export
@@ -108,21 +103,4 @@ print.shfpr <- function(x, ...) {
       format(x$p, digits = 3), if (x$sig) " (significant)" else
         " (not significant)", " at ", 100 * x$level, "%\n", sep = "")
   invisible(x)
-}
-
-#' Exact two-sided p-value of T+ given (mid)ranks r.
-#' @noRd
-.srexact <- function(r, t) {
-  h <- as.integer(round(2 * r))
-  f <- c(1, numeric(sum(h)))
-  for (v in h) {
-    g <- f
-    s <- seq.int(v + 1L, length(f))
-    g[s] <- g[s] + f[s - v]
-    f <- g / 2
-  }
-  k <- as.integer(round(2 * t))
-  up <- sum(f[(k + 1L):length(f)])
-  lo <- sum(f[1:(k + 1L)])
-  min(1, 2 * min(up, lo))
 }

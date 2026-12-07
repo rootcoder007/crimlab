@@ -456,159 +456,31 @@ plot.qntreg <- function(x, ..., term = NULL, main = NULL, col = NULL,
   list(y = y, X = X, w = w, Xs = X * w, ys = y * w, g = g)
 }
 
-#' The exact minimiser of sum_i rho_tau(y_i - x_i'b) by the simplex method
-#' described in qntreg(): b, the basis h, the residuals r, the steps iter,
-#' and uniq (no dual value at a bound). NULL when X is not of full column
-#' rank, or (never seen) the steps do not end.
-#' @noRd
-.qntlp <- function(X, y, tau, h = NULL) {
-  n <- nrow(X)
-  p <- ncol(X)
-  if (is.null(h)) {
-    q <- qr(t(X))
-    if (q$rank < p) return(NULL)
-    h <- q$pivot[seq_len(p)]
-  }
-  tol <- 1e-10 * max(1, max(abs(y)))
-  cs <- (1 - tau) * colSums(X)
-  a <- rep(1, n)
-  bland <- FALSE
-  for (it in seq_len(50L * n + 1000L)) {
-    Bi <- tryCatch(solve(X[h, , drop = FALSE]), error = function(e) NULL)
-    if (is.null(Bi)) return(NULL)
-    b <- drop(Bi %*% y[h])
-    r <- y - drop(X %*% b)
-    r[h] <- 0
-    a[r > tol] <- 1
-    a[r < -tol] <- 0
-    a[h] <- 0
-    ah <- drop(crossprod(Bi, cs - drop(crossprod(X, a))))
-    v <- pmax(-ah, ah - 1)
-    if (max(v) <= 1e-10) {
-      return(list(b = b, h = h, r = r, iter = it - 1L,
-                  uniq = all(pmin(ah, 1 - ah) > 1e-8)))
-    }
-    s <- .qntpiv(X, Bi, r, a, ah, v, h, bland)
-    if (is.null(s)) return(NULL)
-    a[s$pass] <- 1 - a[s$pass]
-    a[h[[s$l]]] <- s$al
-    h[[s$l]] <- s$ent
-    bland <- s$deg
-  }
-  NULL
-}
-
-#' One pivot of .qntlp(): the leaving position l (the dual value furthest
-#' outside the unit interval; after a step of length 0 the lowest row
-#' among those outside, against cycling), its new status al, the rows
-#' passed (pass), the entering row ent, and deg, whether the step had
-#' length 0.
-#' @noRd
-.qntpiv <- function(X, Bi, r, a, ah, v, h, bland) {
-  out <- which(v > 1e-10)
-  l <- if (bland) out[[which.min(h[out])]] else which.max(v)
-  up <- ah[[l]] > 1
-  g <- drop(X %*% Bi[, l]) * if (up) -1 else 1
-  g[h] <- 0
-  cand <- which((2 * a - 1) * g > 1e-9 * max(abs(g)))
-  t <- pmax(r[cand] / g[cand], 0)
-  o <- order(t, cand)
-  cum <- (if (up) 1 - ah[[l]] else ah[[l]]) + cumsum(abs(g[cand[o]]))
-  k <- which(cum >= -1e-10)[1L]
-  if (is.na(k)) return(NULL)
-  list(l = l, al = as.numeric(up), pass = cand[o[seq_len(k - 1L)]],
-       ent = cand[o[[k]]], deg = t[o[[k]]] <= 0)
-}
-
-#' The check function summed.
-#' @noRd
-.qntrho <- function(r, tau) sum(r * (tau - (r < 0)))
-
 #' The fits at every tau (each started from the basis of the one before):
 #' B (p x m), the objectives, those of the intercept alone, the steps and
 #' uniqueness, and the residuals R (n x m) of the rows times their
 #' weights.
 #' @noRd
 .qntfit <- function(d, tau, f) {
-  m <- length(tau)
-  p <- ncol(d$X)
-  B <- matrix(0, p, m)
-  R <- matrix(0, length(d$y), m)
-  obj <- obj0 <- it <- numeric(m)
-  uq <- logical(m)
-  h <- NULL
-  for (i in seq_len(m)) {
-    k <- .qntlp(d$Xs, d$ys, tau[[i]], h)
-    k0 <- .qntlp(matrix(d$w), d$ys, tau[[i]])
-    if (is.null(k) || is.null(k0)) {
-      .ckstop(f, "the simplex did not end at tau %s", .qntft(tau[[i]]))
-    }
-    h <- k$h
-    B[, i] <- k$b
-    R[, i] <- k$r
-    obj[[i]] <- .qntrho(k$r, tau[[i]])
-    obj0[[i]] <- .qntrho(k0$r, tau[[i]])
-    it[[i]] <- k$iter
-    uq[[i]] <- k$uniq
+  k <- .Call(C_clab_r_svk, "qntlp", list(X = d$Xs, y = d$ys, w = d$w,
+                                          tau = tau))
+  if (k$bad > 0) {
+    .ckstop(f, "the simplex did not end at tau %s", .qntft(tau[[k$bad]]))
   }
-  list(B = B, R = R, obj = obj, obj0 = obj0, iter = it, uniq = uq)
-}
-
-#' The bandwidth of Hall and Sheather (1988) at tau for n rows, halved
-#' until tau +- h is inside (0, 1).
-#' @noRd
-.qntbw <- function(tau, n) {
-  x0 <- stats::qnorm(tau)
-  h <- n^(-1 / 3) * stats::qnorm(0.975)^(2 / 3) *
-    (1.5 * stats::dnorm(x0)^2 / (2 * x0^2 + 1))^(1 / 3)
-  while (tau - h <= 0 || tau + h >= 1) h <- h / 2
-  h
-}
-
-#' The matrix H^-1 of the sandwich at tau: s(tau) (X'X)^-1 with the
-#' sparsity from the residuals r ("iid"), or (X'FX)^-1 with the densities
-#' from the fits at tau +- h ("nid"); NULL when it cannot be found.
-#' @noRd
-.qnthi <- function(d, tau, r, xxi, se) {
-  n <- length(r)
-  h <- .qntbw(tau, n)
-  if (se == "iid") {
-    e <- r[abs(r) >= sqrt(.Machine$double.eps)]
-    if (length(e) < 2L) return(NULL)
-    q <- stats::quantile(e, c(tau - h, tau + h), names = FALSE, type = 7)
-    return((q[[2L]] - q[[1L]]) / (2 * h) * xxi)
-  }
-  hi <- .qntlp(d$Xs, d$ys, tau + h)
-  lo <- .qntlp(d$Xs, d$ys, tau - h)
-  if (is.null(hi) || is.null(lo)) return(NULL)
-  dy <- drop(d$Xs %*% (hi$b - lo$b))
-  fi <- pmax(0, 2 * h / (dy - sqrt(.Machine$double.eps)))
-  L <- tryCatch(chol(crossprod(sqrt(fi) * d$Xs)), error = function(e) NULL)
-  if (is.null(L)) NULL else chol2inv(L)
+  k
 }
 
 #' The joint covariance of the coefficients at every tau by the "iid" or
 #' "nid" formula: block (i, j) is (min(tau_i, tau_j) - tau_i tau_j) Hi^-1
-#' X'X Hj^-1; NA where an H^-1 cannot be found, with a note.
+#' X'X Hj^-1 (the kernel qntan, src/qrfor.cpp, with the bandwidth of Hall
+#' and Sheather 1988); NA where an H^-1 cannot be found, with a note.
 #' @noRd
 .qntan <- function(d, tau, ft, se) {
-  m <- length(tau)
-  p <- ncol(d$X)
-  J <- crossprod(d$Xs)
-  xxi <- chol2inv(chol(J))
-  hi <- lapply(seq_len(m), function(i) {
-    .qnthi(d, tau[[i]], ft$R[, i], xxi, se)
-  })
-  v <- matrix(NA_real_, m * p, m * p)
-  for (i in seq_len(m)) {
-    for (j in seq_len(m)) {
-      if (is.null(hi[[i]]) || is.null(hi[[j]])) next
-      om <- min(tau[[i]], tau[[j]]) - tau[[i]] * tau[[j]]
-      v[(i - 1L) * p + seq_len(p), (j - 1L) * p + seq_len(p)] <-
-        om * hi[[i]] %*% J %*% hi[[j]]
-    }
-  }
-  bad <- vapply(hi, is.null, NA)
+  k <- .Call(C_clab_r_svk, "qntan", list(X = d$Xs, y = d$ys, R = ft$R,
+                                          tau = tau, se = se))
+  v <- k$v
+  v[is.nan(v)] <- NA_real_
+  bad <- k$bad
   list(v = v, notes = if (any(bad)) sprintf(paste0(
     "tau %s: no standard errors (the density at the quantile cannot be ",
     "estimated from these rows); try `se = \"boot\"`"
@@ -620,31 +492,9 @@ plot.qntreg <- function(x, ..., term = NULL, main = NULL, col = NULL,
 #' whose design is not of full rank are left out.
 #' @noRd
 .qntbt <- function(d, tau, nboot, seed, f) {
-  n <- length(d$y)
-  rows <- if (is.null(d$g)) {
-    as.list(seq_len(n))
-  } else {
-    unname(split(seq_len(n), d$g))
-  }
-  G <- length(rows)
-  u <- cunif(nboot * G, seed)
-  p <- ncol(d$X)
-  est <- matrix(NA_real_, nboot, p * length(tau))
-  for (r in seq_len(nboot)) {
-    pick <- pmin(floor(u[(r - 1L) * G + seq_len(G)] * G) + 1, G)
-    i <- unlist(rows[pick], use.names = FALSE)
-    X <- d$Xs[i, , drop = FALSE]
-    y <- d$ys[i]
-    h <- NULL
-    b <- NULL
-    for (t in tau) {
-      k <- .qntlp(X, y, t, h)
-      if (is.null(k)) break
-      h <- k$h
-      b <- c(b, k$b)
-    }
-    if (length(b) == ncol(est)) est[r, ] <- b
-  }
+  a <- list(X = d$Xs, y = d$ys, tau = tau, nboot = nboot, seed = seed)
+  a$g <- d$g
+  est <- .Call(C_clab_r_svk, "qntbt", a)$est
   ok <- !is.na(est[, 1L])
   if (sum(ok) < 2L) {
     .ckstop(f, "fewer than two bootstrap samples have a design of full rank")

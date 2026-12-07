@@ -123,24 +123,33 @@ semilr <- function(alle, freq, ref = NULL, hp = NULL, nc, hd = NULL, d = 0.1,
     pr[[k]] <- .cknum(pr[[k]], k, nm, min = 0, max = 1)
     if (pr[[k]] == 1) .ckstop(nm, "`%s` must be below 1", k)
   }
-  lk <- t(vapply(names(f), function(l) {
+  ins <- unlist(lapply(names(f), function(l) {
     e <- unique(aa[la == l])
     bad <- setdiff(e, names(f[[l]]))
     if (length(bad)) {
       .ckstop(nm, "allele %s at marker %s is not in `freq`", bad[1L], l)
     }
-    c(.scmk(e, f[[l]], ref, hp, nc, pr, l, nm),
-      .scmk(e, f[[l]], ref, hd, nc, pr, l, nm))
-  }, numeric(2)))
+    list(.scmk(e, f[[l]], ref, hp, nc, l, nm),
+         .scmk(e, f[[l]], ref, hd, nc, l, nm))
+  }), recursive = FALSE)
+  pick <- function(k) lapply(ins, `[[`, k)
+  tot <- .Call(C_clab_r_svk, "semk",
+               list(p = pick("p"), cnt = pick("cnt"), m0 = pick("m0"),
+                    u = vapply(ins, `[[`, 0, "u"), d = pr[["d"]],
+                    pc = pr[["pc"]], theta = pr[["theta"]]))$tot
+  lk <- matrix(tot, ncol = 2L, byrow = TRUE, dimnames = list(names(f), NULL))
   l10 <- log10(lk[, 1L]) - log10(lk[, 2L])
   list(lr = 10^sum(l10), log10lr = sum(l10),
        locus = data.frame(locus = names(f), lp = lk[, 1L], ld = lk[, 2L],
                           log10lr = l10, row.names = NULL))
 }
 
-#' The likelihood of one marker under one account.
+#' The counts of one marker under one account, for the kernel: `p` the
+#' frequencies of the alleles seen and, last, of those not seen, `cnt`
+#' their counts in the reference profiles, `m0` in the account's profiles,
+#' `u` the unknown contributors.
 #' @noRd
-.scmk <- function(e, f, ref, ids, nc, pr, l, fn) {
+.scmk <- function(e, f, ref, ids, nc, l, fn) {
   # note: the alleles not seen are one allele named "\r", which no label is
   a <- c(e, "\r")
   p <- c(f[e], max(0, 1 - sum(f[e])))
@@ -154,32 +163,9 @@ semilr <- function(alle, freq, ref = NULL, hp = NULL, nc, hd = NULL, d = 0.1,
   m0 <- stats::setNames(numeric(length(a)), a)
   for (id in ids) for (x in mp(.frgt(ref, id, l, fn))) m0[[x]] <- m0[[x]] + 1
   u <- nc - length(ids)
-  gs <- .frgts(length(a))
-  ng <- nrow(gs)
+  ng <- length(a) * (length(a) + 1) / 2
   if (ng^u > 2e6) {
     .ckstop(fn, "too many genotype combinations at marker %s (%.0f)", l, ng^u)
   }
-  cmb <- if (u == 0L) {
-    matrix(0L, 1L, 0L)
-  } else {
-    as.matrix(expand.grid(rep(list(seq_len(ng)), u)))
-  }
-  dd <- pr[["d"]]
-  tot <- 0
-  for (r in seq_len(nrow(cmb))) {
-    al <- a[as.vector(t(gs[cmb[r, ], , drop = FALSE]))]
-    pg <- .frsf(al, p, cnt, pr[["theta"]]) *
-      2^sum(gs[cmb[r, ], 1L] != gs[cmb[r, ], 2L])
-    m <- m0
-    for (x in al) m[[x]] <- m[[x]] + 1
-    me <- m[e]
-    pe <- prod(1 - dd^me[me > 0]) * if (m[["\r"]] > 0) dd^m[["\r"]] else 1
-    din <- if (any(me == 0)) {
-      prod(pr[["pc"]] * p[e[me == 0]])
-    } else {
-      1 - pr[["pc"]]
-    }
-    tot <- tot + pg * pe * din
-  }
-  tot
+  list(p = unname(p), cnt = unname(cnt), m0 = unname(m0), u = u)
 }

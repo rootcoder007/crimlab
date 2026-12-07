@@ -48,15 +48,15 @@
 #' \deqn{\rho_t = B\Big(\frac{|R_t|}{6\, \mathrm{median}|R|}\Big), \qquad
 #'   B(u) = (1 - u^2)^2 \ (u < 1),}{rho_t = B(|R_t| / (6 median|R|)), B(u)
 #'   = (1 - u^2)^2 for u < 1 and 0 otherwise,}
-#' and runs the inner loop again with them. The arithmetic follows the
-#' authors' program step by step (the thresholds 0.001 and 0.999 of the
-#' weights, the fits at every `jump`-th point joined by straight lines,
-#' the running sums of the moving averages), so the components equal
-#' those of [stats::stl()] to rounding error. As there, the defaults are
-#' \eqn{n_l} the least odd number from \eqn{n_p}, \eqn{n_t} the least odd
-#' number from \eqn{1.5 n_p / (1 - 1.5 / n_s)}, \eqn{n_i = 2} and \eqn{n_o
-#' = 0}, or \eqn{n_i = 1} and \eqn{n_o = 15} with `robust`, jumps of a
-#' tenth of each span, and spans raised to 3 and to the next odd number.
+#' and runs the inner loop again with them. The fit is that of the
+#' authors' program as [stats::stl()] runs it (the thresholds 0.001 and
+#' 0.999 of the weights, the fits at every `jump`-th point joined by
+#' straight lines, the running sums of the moving averages). As there,
+#' the defaults are \eqn{n_l} the least odd number from \eqn{n_p},
+#' \eqn{n_t} the least odd number from \eqn{1.5 n_p / (1 - 1.5 / n_s)},
+#' \eqn{n_i = 2} and \eqn{n_o = 0}, or \eqn{n_i = 1} and \eqn{n_o = 15}
+#' with `robust`, jumps of a tenth of each span, and spans raised to 3
+#' and to the next odd number.
 #' `ns = "periodic"` makes the seasonal part the same in every
 #' cycle: the cycle-subseries are smoothed with a span of \eqn{10 n + 1}
 #' and degree 0 and the seasonal values of each season replaced by their
@@ -351,310 +351,19 @@ plot.sndcmp <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
     tjump = jp[2L], ljump = jp[3L])
 }
 
-#' The sum of each row of a matrix, its columns added one at a time in
-#' their order: the order in which the authors' program adds the terms,
-#' which rowSums() does not keep.
-#' @noRd
-.sdsum <- function(m) {
-  a <- numeric(nrow(m))
-  for (k in seq_len(ncol(m))) a <- a + m[, k]
-  a
-}
-
-#' Loess at the points xs of the series y (positions 1..n) over the
-#' windows nl..nr (one width), span len, degree deg, robustness weights
-#' rw or NULL: the authors' routine "est". NA where every weight is 0.
-#' @noRd
-.sdest <- function(y, len, deg, xs, nl, nr, rw) {
-  n <- length(y)
-  j <- outer(nl, 0:(nr[1L] - nl[1L]), `+`)
-  h <- pmax(xs - nl, nr - xs)
-  if (len > n) h <- h + (len - n) %/% 2
-  r <- abs(j - xs)
-  u <- r / h
-  u <- u * u * u
-  w <- 1 - u
-  w <- w * w * w
-  w[r <= h * 0.001] <- 1
-  w[r > h * 0.999] <- 0
-  if (!is.null(rw)) w <- rw[j] * w
-  a <- .sdsum(w)
-  ok <- a > 0
-  w <- w / a
-  if (deg > 0) {
-    m <- .sdsum(w * j)
-    b <- xs - m
-    d <- j - m
-    cc <- .sdsum(w * (d * d))
-    k <- which(ok & h > 0 & sqrt(cc) > (n - 1) * 0.001)
-    if (length(k)) {
-      w[k, ] <- w[k, , drop = FALSE] *
-        ((b[k] / cc[k]) * d[k, , drop = FALSE] + 1)
-    }
-  }
-  ys <- .sdsum(w * y[j])
-  ys[!ok] <- NA_real_
-  ys
-}
-
-#' Loess smoothing of a series at every `jump`-th point, the rest by
-#' straight lines between them: the authors' routine "ess".
-#' @noRd
-.sdess <- function(y, len, deg, jump, rw) {
-  n <- length(y)
-  if (n < 2L) return(y)
-  nj <- min(jump, n - 1)
-  at <- seq(1, n, by = nj)
-  if (len >= n) {
-    nl <- rep(1, length(at))
-  } else {
-    nl <- pmin(pmax(at - (len + 1) %/% 2 + 1, 1), n - len + 1)
-  }
-  nr <- if (len >= n) rep(n, length(at)) else nl + len - 1
-  ys <- numeric(n)
-  e <- .sdest(y, len, deg, at, nl, nr, rw)
-  ys[at] <- ifelse(is.na(e), y[at], e)
-  if (nj == 1) return(ys)
-  k <- at[length(at)]
-  if (length(at) > 1L) {
-    a <- at[-length(at)]
-    d <- (ys[a + nj] - ys[a]) / nj
-    for (s in seq_len(nj - 1)) ys[a + s] <- ys[a] + d * s
-  }
-  if (k != n) {
-    # the last point, over the window of the last fitted one
-    m <- length(at)
-    e <- .sdest(y, len, deg, n, nl[m], nr[m], rw)
-    ys[n] <- if (is.na(e)) y[n] else e
-    if (k != n - 1) {
-      s <- seq_len(n - k - 1)
-      ys[k + s] <- ys[k] + (ys[n] - ys[k]) / (n - k) * s
-    }
-  }
-  ys
-}
-
-#' The smoothed cycle-subseries, each extended by one period at both
-#' ends (n + 2 np values): the authors' routine "ss".
-#' @noRd
-.sdss <- function(y, np, ns, deg, jump, rw) {
-  n <- length(y)
-  out <- numeric(n + 2 * np)
-  for (j in seq_len(np)) {
-    i <- seq(j, n, by = np)
-    k <- length(i)
-    w3 <- if (!is.null(rw)) rw[i]
-    mid <- .sdess(y[i], ns, deg, jump, w3)
-    lo <- .sdest(y[i], ns, deg, 0, 1, min(ns, k), w3)
-    hi <- .sdest(y[i], ns, deg, k + 1, max(1, k - ns + 1), k, w3)
-    if (is.na(lo)) lo <- mid[1L]
-    if (is.na(hi)) hi <- mid[k]
-    out[seq(j, by = np, length.out = k + 2L)] <- c(lo, mid, hi)
-  }
-  out
-}
-
-#' The moving average of length len by a running sum, as the authors'
-#' routine "ma" adds and drops one term at a time.
-#' @noRd
-.sdma <- function(x, len) {
-  m <- length(x) - len + 1
-  out <- numeric(m)
-  v <- 0
-  for (i in seq_len(len)) v <- v + x[i]
-  out[1L] <- v / len
-  for (j in seq_len(m - 1)) {
-    v <- v + (x[len + j] - x[j])
-    out[j + 1L] <- v / len
-  }
-  out
-}
-
-#' The authors' partial sort (Singleton's quicksort, stopped where the
-#' order statistics at `ind` are settled), step for step as their
-#' program runs it: the values of `a` rearranged. The program passes the
-#' two middle positions in decreasing order for an even n, for which the
-#' routine was not written, and the value it then leaves at the lower
-#' one is not always that order statistic; the same steps here give the
-#' same robustness weights as stats::stl().
-#' @noRd
-.sdpsort <- function(a, ind) {
-  n <- length(a)
-  if (n < 2L) return(a)
-  sk <- list(il = integer(32L), iu = integer(32L), indl = integer(32L),
-             indu = integer(32L))
-  jl <- 1L
-  ju <- length(ind)
-  i <- 1L
-  j <- n
-  m <- 1L
-  sk$indl[1L] <- 1L
-  sk$indu[1L] <- ju
-  st <- if (i < j) 2L else 1L
-  repeat {
-    if (st == 1L) {
-      # the next stretch on the stack
-      m <- m - 1L
-      if (m < 1L) return(a)
-      i <- sk$il[m]
-      j <- sk$iu[m]
-      jl <- sk$indl[m]
-      ju <- sk$indu[m]
-      if (jl <= ju) st <- if (j - i > 10L) 2L else 3L
-    } else if (st == 2L) {
-      # split the stretch i..j about the median of three
-      a <- .sdmed3(a, i, j)
-      q <- .sdpart(a, i, j, a[(i + j) %/% 2L])
-      a <- q$a
-      q <- .sdpush(sk, m, i, j, q$k, q$l, jl, ju, ind)
-      sk <- q$sk
-      i <- q$i
-      j <- q$j
-      jl <- q$jl
-      ju <- q$ju
-      m <- m + 1L
-      st <- if (jl > ju) 1L else if (j - i > 10L) 2L else 3L
-    } else if (i == 1L) {
-      st <- if (i < j) 2L else 1L
-    } else {
-      # a short stretch: insertion sort
-      a <- .sdins(a, i, j)
-      st <- 1L
-    }
-  }
-}
-
-#' The median of three of .sdpsort(): a\[i\], a\[(i + j) %/% 2\] and a\[j\]
-#' ordered in place, the median in the middle.
-#' @keywords internal
-#' @noRd
-.sdmed3 <- function(a, i, j) {
-  ij <- (i + j) %/% 2L
-  t <- a[ij]
-  if (a[i] > t) {
-    a[ij] <- a[i]
-    a[i] <- t
-    t <- a[ij]
-  }
-  if (a[j] < t) {
-    a[ij] <- a[j]
-    a[j] <- t
-    t <- a[ij]
-    if (a[i] > t) {
-      a[ij] <- a[i]
-      a[i] <- t
-    }
-  }
-  a
-}
-
-#' The split of .sdpsort() of the stretch i..j about `t`: the values
-#' exchanged in place, and where the two scans met (`k`, `l`).
-#' @keywords internal
-#' @noRd
-.sdpart <- function(a, i, j, t) {
-  k <- i
-  l <- j
-  repeat {
-    l <- l - 1L
-    if (a[l] <= t) {
-      tt <- a[l]
-      repeat {
-        k <- k + 1L
-        if (a[k] >= t) break
-      }
-      if (k > l) break
-      a[l] <- a[k]
-      a[k] <- tt
-    }
-  }
-  list(a = a, k = k, l = l)
-}
-
-#' The stack step of .sdpsort() after a split at `k`, `l`: the larger side
-#' of i..j pushed at `m` with its share jl..ju of the wanted order
-#' statistics `ind`, the smaller side kept as the stretch.
-#' @keywords internal
-#' @noRd
-.sdpush <- function(sk, m, i, j, k, l, jl, ju, ind) {
-  sk$indl[m] <- jl
-  sk$indu[m] <- ju
-  if (l - i <= j - k) {
-    sk$il[m] <- k
-    sk$iu[m] <- j
-    j <- l
-    while (jl <= ju && ind[ju] > j) ju <- ju - 1L
-    if (jl <= ju) sk$indl[m] <- ju + 1L
-  } else {
-    sk$il[m] <- i
-    sk$iu[m] <- l
-    i <- k
-    while (jl <= ju && ind[jl] < i) jl <- jl + 1L
-    if (jl <= ju) sk$indu[m] <- jl - 1L
-  }
-  list(sk = sk, i = i, j = j, jl = jl, ju = ju)
-}
-
-#' The insertion sort of .sdpsort() of a short stretch from `i` to `j`.
-#' @keywords internal
-#' @noRd
-.sdins <- function(a, i, j) {
-  while (i < j) {
-    t <- a[i + 1L]
-    if (a[i] > t) {
-      k <- i
-      repeat {
-        a[k + 1L] <- a[k]
-        k <- k - 1L
-        if (t >= a[k]) break
-      }
-      a[k + 1L] <- t
-    }
-    i <- i + 1L
-  }
-  a
-}
-
-#' The robustness weights from the fit: bisquare of the residual over six
-#' times the median absolute residual (the mean of the two middle values
-#' as .sdpsort() leaves them).
-#' @noRd
-.sdrw <- function(y, fit) {
-  n <- length(y)
-  r <- abs(y - fit)
-  m <- n %/% 2L + 1L
-  s <- .sdpsort(r, c(m, n - m + 1L))
-  cm <- (s[m] + s[n - m + 1L]) * 3
-  u <- r / cm
-  w <- 1 - u * u
-  w <- w * w
-  w[r <= cm * 0.001] <- 1
-  w[r > cm * 0.999] <- 0
-  w
-}
-
-#' STL: the inner loop ni times within the outer loop no + 1 times.
+#' STL by stats::stl(), which runs the authors' program, with the
+#' parameters of .sdpar(): the trend, the seasonal part and the
+#' robustness weights (all 1 without the outer loop).
 #' @noRd
 .sdstl <- function(y, p, periodic) {
-  n <- length(y)
-  np <- p[["np"]]
-  tr <- numeric(n)
-  se <- numeric(n)
-  rw <- NULL
-  for (k in 0:p[["no"]]) {
-    for (it in seq_len(p[["ni"]])) {
-      cs <- .sdss(y - tr, np, p[["ns"]], p[["sdeg"]], p[["sjump"]], rw)
-      lp <- .sdma(.sdma(.sdma(cs, np), np), 3)
-      lp <- .sdess(lp, p[["nl"]], p[["ldeg"]], p[["ljump"]], NULL)
-      se <- cs[np + seq_len(n)] - lp
-      tr <- .sdess(y - se, p[["nt"]], p[["tdeg"]], p[["tjump"]], rw)
-    }
-    if (k < p[["no"]]) rw <- .sdrw(y, tr + se)
-  }
-  if (is.null(rw)) rw <- rep(1, n)
-  if (periodic) {
-    pos <- (seq_len(n) - 1) %% np + 1
-    se <- vapply(seq_len(np), function(k) mean(se[pos == k]), 0)[pos]
-  }
-  list(trend = tr, seasonal = se, rw = rw)
+  z <- stats::stl(stats::ts(y, frequency = p[["np"]]),
+                  if (periodic) "periodic" else p[["ns"]],
+                  s.degree = p[["sdeg"]], t.window = p[["nt"]],
+                  t.degree = p[["tdeg"]], l.window = p[["nl"]],
+                  l.degree = p[["ldeg"]], s.jump = p[["sjump"]],
+                  t.jump = p[["tjump"]], l.jump = p[["ljump"]],
+                  inner = p[["ni"]], outer = p[["no"]])
+  s <- z$time.series
+  list(trend = as.numeric(s[, "trend"]),
+       seasonal = as.numeric(s[, "seasonal"]), rw = z$weights)
 }

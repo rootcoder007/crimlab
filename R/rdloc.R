@@ -370,17 +370,6 @@ print.rddens <- function(x, ...) {
 #' @export
 summary.rddens <- function(object, ...) object[["tab"]]
 
-#' The kernel weights of u = distance / h: 0 outside (-1, 1).
-#' @noRd
-.rdkw <- function(u, kern) {
-  switch(
-    kern,
-    tri = pmax(1 - abs(u), 0),
-    uni = ifelse(abs(u) <= 1, 0.5, 0),
-    epa = pmax(0.75 * (1 - u^2), 0)
-  )
-}
-
 #' One local polynomial fit of order p at 0 of the centred running
 #' variable rv with bandwidth h: the jump in y (sharp) or its ratio to the
 #' jump in tv (fuzzy, the treatment instrumented by the side), and its

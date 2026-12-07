@@ -309,48 +309,22 @@ plot.rcalib <- function(x, bins = 10, main = NULL, col = NULL, pal = NULL,
   cf
 }
 
-#' pool adjacent violators over the distinct scores: the blocks
+#' pool adjacent violators over the distinct scores (src/lrpk.cpp): the blocks
 #' @noRd
 .rciso <- function(s, y, w) {
-  u <- sort(unique(s[w > 0]))
-  k <- match(s, u)
-  ok <- w > 0
-  sw <- as.numeric(tapply(w[ok], k[ok], sum))
-  sy <- as.numeric(tapply(w[ok] * y[ok], k[ok], sum))
-  sn <- as.numeric(tapply(rep(1, sum(ok)), k[ok], sum))
-  # a stack of blocks: first distinct score, weight, weighted sum, rows
-  lo <- bw <- by <- bn <- numeric(length(u))
-  top <- 0L
-  for (j in seq_along(u)) {
-    top <- top + 1L
-    lo[top] <- u[j]
-    bw[top] <- sw[j]
-    by[top] <- sy[j]
-    bn[top] <- sn[j]
-    while (top > 1L && by[top - 1L] / bw[top - 1L] >= by[top] / bw[top]) {
-      bw[top - 1L] <- bw[top - 1L] + bw[top]
-      by[top - 1L] <- by[top - 1L] + by[top]
-      bn[top - 1L] <- bn[top - 1L] + bn[top]
-      top <- top - 1L
-    }
-  }
-  i <- seq_len(top)
-  data.frame(lo = lo[i], prob = by[i] / bw[i], n = bn[i])
+  k <- .Call(C_clab_r_svk, "rciso", list(s = s, y = y, w = as.double(w)))
+  data.frame(lo = k$lo, prob = k$prob, n = k$n)
 }
 
-#' the fitted map at scores v
+#' The calibrated chances of the scores v under the fit r (src/lrpk.cpp).
 #' @noRd
 .rcmap <- function(r, v) {
-  if (r$method == "isotonic") {
-    k <- findInterval(v, r$knots$lo)
-    return(r$knots$prob[pmax(k, 1L)])
-  }
-  cf <- r$coef
-  if (r$method == "platt") {
-    h <- if (r$link == "logit") stats::qlogis(v) else v
-    return(stats::plogis(cf[["a"]] + cf[["b"]] * h))
-  }
-  stats::plogis(cf[["c"]] + cf[["a"]] * log(v) - cf[["b"]] * log1p(-v))
+  m <- match(r$method, c("platt", "isotonic", "beta")) - 1L
+  .Call(C_clab_r_svk, "rcmap",
+        list(v = as.double(v), method = m,
+             link = match(r$link, c("logit", "identity")) - 1L,
+             coef = if (!is.null(r$coef)) unname(as.double(r$coef)),
+             lo = r$knots$lo, prob = r$knots$prob))$p
 }
 
 #' Brier, log loss, calibration intercept and slope of forecasts p

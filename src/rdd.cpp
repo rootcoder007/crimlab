@@ -10,11 +10,15 @@
 #include <cstdint>
 #include <cmath>
 #include <cstddef>
+#include <algorithm>
+#include <limits>
+#include <string>
 #include <vector>
 
 #include "crimlab.h"
 #include "kutil.h"
 #include "pev.h"
+#include "svk.h"
 
 namespace {
 
@@ -376,3 +380,217 @@ int clab_rdfit(const double *y, const double *r, const double *t, int n, double 
 } CLAB_CATCH(CLAB_ENOMEM)
 
 }  // extern "C"
+
+// --- the data of plot.rdloc() and plot.rddens() ----------------------------
+
+namespace svk {
+namespace rdp {
+
+const double qnan = std::numeric_limits<double>::quiet_NaN();
+
+// sum() and mean() as R takes them (long double, mean in two passes)
+double lsum(const std::vector<double> &x) {
+  long double s = 0;
+  for (double v : x) s += v;
+  return static_cast<double>(s);
+}
+double lmean(const std::vector<double> &x) {
+  const long double n = static_cast<long double>(x.size());
+  long double s = 0;
+  for (double v : x) s += v;
+  s /= n;
+  if (std::isfinite(static_cast<double>(s))) {
+    long double t = 0;
+    for (double v : x) t += v - s;
+    s += t / n;
+  }
+  return static_cast<double>(s);
+}
+
+// seq(a, b, length.out = n)
+std::vector<double> seqn(double a, double b, int n) {
+  std::vector<double> e(static_cast<std::size_t>(n));
+  if (n > 2 && a == b) {
+    std::fill(e.begin(), e.end(), a);
+    return e;
+  }
+  const double by = (b - a) / (n - 1);
+  e[0] = a;
+  for (int i = 1; i < n - 1; ++i) e[static_cast<std::size_t>(i)] = a + i * by;
+  if (n > 1) e[static_cast<std::size_t>(n - 1)] = b;
+  return e;
+}
+
+// The weighted least-squares line y = a + b u: (a, b), NaN when the
+// weights rest on fewer than two distinct values of u.
+void wls(const std::vector<double> &u, const std::vector<double> &y, const std::vector<double> &w, double *ab) {
+  const std::size_t n = u.size();
+  std::vector<double> t(n);
+  const double s0 = lsum(w);
+  for (std::size_t i = 0; i < n; ++i) t[i] = w[i] * u[i];
+  const double s1 = lsum(t);
+  for (std::size_t i = 0; i < n; ++i) t[i] = w[i] * (u[i] * u[i]);
+  const double s2 = lsum(t);
+  for (std::size_t i = 0; i < n; ++i) t[i] = w[i] * y[i];
+  const double t0 = lsum(t);
+  for (std::size_t i = 0; i < n; ++i) t[i] = w[i] * u[i] * y[i];
+  const double t1 = lsum(t);
+  const double dn = s0 * s2 - s1 * s1;
+  if (dn <= 1e-12 * s0 * s2) {
+    ab[0] = ab[1] = qnan;
+    return;
+  }
+  ab[0] = (s2 * t0 - s1 * t1) / dn;
+  ab[1] = (s0 * t1 - s1 * t0) / dn;
+}
+
+// The means of y in nb equal bins of u over [l0, l1], the empty bins left
+// out: midpoints x, means y, rows n and the side sd, appended.
+void bin(const std::vector<double> &u, const std::vector<double> &y, double l0, double l1, int nb, double sd,
+         std::vector<double> &x, std::vector<double> &my, std::vector<double> &nn, std::vector<double> &sv) {
+  if (l1 <= l0) {
+    x.push_back(l0);
+    my.push_back(lmean(y));
+    nn.push_back(static_cast<double>(y.size()));
+    sv.push_back(sd);
+    return;
+  }
+  const std::vector<double> e = seqn(l0, l1, nb + 1);
+  std::vector<std::vector<double>> g(static_cast<std::size_t>(nb));
+  for (std::size_t i = 0; i < u.size(); ++i) {
+    std::size_t k = static_cast<std::size_t>(std::upper_bound(e.begin(), e.end(), u[i]) - e.begin());
+    k = std::min<std::size_t>(std::max<std::size_t>(k, 1), static_cast<std::size_t>(nb));
+    g[k - 1].push_back(y[i]);
+  }
+  for (std::size_t k = 0; k < g.size(); ++k) {
+    if (g[k].empty()) continue;
+    x.push_back((e[k + 1] + e[k]) / 2);
+    my.push_back(lmean(g[k]));
+    nn.push_back(static_cast<double>(g[k].size()));
+    sv.push_back(sd);
+  }
+}
+
+double kw(double v, int kern) {
+  if (kern == 0) return std::fmax(1 - std::fabs(v), 0);
+  if (kern == 1) return std::fabs(v) <= 1 ? 0.5 : 0;
+  return std::fmax(0.75 * (1 - v * v), 0);
+}
+
+}  // namespace rdp
+
+// plot.rdloc(): the outcome's means in nb bins on each side of the cutoff
+// and the local-linear line of each side over the rows the kernel weighs.
+bool k_rdplt(const Node &a, Node &out, std::string &err) {
+  std::vector<double> y, r;
+  double cut = 0, h = 0, kern = 0, nb = 20;
+  if (!getv(a, "y", y, err) || !getv(a, "r", r, err) || !getd(a, "cut", cut, err, -HUGE_VAL, HUGE_VAL) ||
+      !getd(a, "h", h, err, 0, HUGE_VAL) || !getd(a, "kern", kern, err, 0, 2) || !getd(a, "nb", nb, err, 1, 1e6)) {
+    return false;
+  }
+  const std::size_t n = r.size();
+  std::vector<double> u(n), ul, yl, ur, yr;
+  double mn = HUGE_VAL, mx = -HUGE_VAL;
+  for (std::size_t i = 0; i < n; ++i) {
+    u[i] = r[i] - cut;
+    mn = std::fmin(mn, u[i]);
+    mx = std::fmax(mx, u[i]);
+    (u[i] < 0 ? ul : ur).push_back(u[i]);
+    (u[i] < 0 ? yl : yr).push_back(y[i]);
+  }
+  std::vector<double> bx, by, bn, bs;
+  rdp::bin(ul, yl, mn, 0, static_cast<int>(nb), 0, bx, by, bn, bs);
+  rdp::bin(ur, yr, 0, mx, static_cast<int>(nb), 1, bx, by, bn, bs);
+  for (double &v : bx) v = v + cut;
+  std::vector<double> fx, fy;
+  for (int s = 0; s < 2; ++s) {
+    std::vector<double> us, ys, ws;
+    double lo = HUGE_VAL, hi = -HUGE_VAL;
+    for (std::size_t i = 0; i < n; ++i) {
+      const double w = rdp::kw(u[i] / h, static_cast<int>(kern));
+      if (!(w > 0) || (u[i] < 0) != (s == 0)) continue;
+      us.push_back(u[i]);
+      ys.push_back(y[i]);
+      ws.push_back(w);
+      lo = std::fmin(lo, u[i]);
+      hi = std::fmax(hi, u[i]);
+    }
+    double ab[2];
+    rdp::wls(us, ys, ws, ab);
+    const double e[2] = {s == 0 ? lo : 0, s == 0 ? 0 : hi};
+    for (double v : e) {
+      fx.push_back(cut + v);
+      fy.push_back(ab[0] + ab[1] * v);
+    }
+  }
+  out.add("bx", vec(bx));
+  out.add("by", vec(by));
+  out.add("bn", ivec(bn));
+  out.add("bs", ivec(bs));
+  out.add("fx", vec(fx));
+  out.add("fy", vec(fy));
+  return true;
+}
+
+// plot.rddens(): McCrary's first-step histogram (the share of the rows in
+// each bin of width b, over b, at the bins' midpoints) and the
+// local-linear smooth of the heights on each side, triangle kernel of
+// bandwidth h, at ng points; side 0 below the cutoff, 1 from it on.
+bool k_rddplt(const Node &a, Node &out, std::string &err) {
+  std::vector<double> r;
+  double cut = 0, b = 0, h = 0, ng = 40;
+  if (!getv(a, "r", r, err) || !getd(a, "cut", cut, err, -HUGE_VAL, HUGE_VAL) || !getd(a, "b", b, err, 0, HUGE_VAL) ||
+      !getd(a, "h", h, err, 0, HUGE_VAL) || !getd(a, "ng", ng, err, 1, 1e6)) {
+    return false;
+  }
+  const std::size_t n = r.size();
+  std::vector<double> j(n);
+  double lo = HUGE_VAL, hi = -HUGE_VAL;
+  for (std::size_t i = 0; i < n; ++i) {
+    j[i] = std::floor((r[i] - cut) / b);
+    lo = std::fmin(lo, j[i]);
+    hi = std::fmax(hi, j[i]);
+  }
+  const std::size_t m = static_cast<std::size_t>(static_cast<int>(hi - lo + 1));
+  std::vector<double> x(m), cnt(m, 0), bh(m), sd(m);
+  for (std::size_t i = 0; i < n; ++i) cnt[static_cast<std::size_t>(static_cast<int>(j[i] - lo + 1)) - 1] += 1;
+  for (std::size_t k = 0; k < m; ++k) {
+    x[k] = (lo + static_cast<double>(k + 1) - 1) * b + b / 2 + cut;
+    bh[k] = cnt[k] / (static_cast<double>(n) * b);
+    sd[k] = x[k] < cut ? 0 : 1;
+  }
+  std::vector<double> fx, fy, fs;
+  for (int s = 0; s < 2; ++s) {
+    std::vector<double> xs, ys;
+    for (std::size_t k = 0; k < m; ++k) {
+      if (sd[k] != s) continue;
+      xs.push_back(x[k] - cut);
+      ys.push_back(bh[k]);
+    }
+    if (xs.empty()) continue;
+    const double mn = *std::min_element(xs.begin(), xs.end()), mx = *std::max_element(xs.begin(), xs.end());
+    const std::vector<double> g = rdp::seqn(s == 0 ? mn : 0, s == 0 ? 0 : mx, static_cast<int>(ng));
+    std::vector<double> d(xs.size()), w(xs.size());
+    for (double g0 : g) {
+      for (std::size_t k = 0; k < xs.size(); ++k) {
+        d[k] = xs[k] - g0;
+        w[k] = std::fmax(1 - std::fabs((xs[k] - g0) / h), 0);
+      }
+      double ab[2];
+      rdp::wls(d, ys, w, ab);
+      if (!std::isfinite(ab[0])) continue;
+      fx.push_back(g0 + cut);
+      fy.push_back(ab[0]);
+      fs.push_back(s);
+    }
+  }
+  out.add("bx", vec(x));
+  out.add("by", vec(bh));
+  out.add("bs", ivec(sd));
+  out.add("fx", vec(fx));
+  out.add("fy", vec(fy));
+  out.add("fs", ivec(fs));
+  return true;
+}
+
+}  // namespace svk

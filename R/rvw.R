@@ -90,31 +90,11 @@ rvwtim <- function(days, first, due, by = NULL, cuts = NULL, level = 0.95) {
   if (is.null(cuts)) cuts <- due
   .sdcuts(cuts, fn, Inf)
   g <- .sdgrp(by, n, fn)
-  a <- 1 - .sdlev(level, fn)
-  first <- as.numeric(first)
-  rev <- !is.na(first)
-  lab <- .sdband(cuts)
-  bnd <- 1L + rowSums(outer(days, cuts, ">"))
-  cov <- do.call(rbind, lapply(g$lev, function(k) {
-    s <- g$all(k)
-    nn <- tabulate(bnd[s], length(lab))
-    rv <- tabulate(bnd[s & rev], length(lab))
-    ci <- .sdcp(nn - rv, nn, a)
-    data.frame(group = k, band = lab, n = nn, rev = rv, never = nn - rv,
-               share = ci$share, lo = ci$lo, hi = ci$hi,
-               stringsAsFactors = FALSE)
-  }))
-  sm <- do.call(rbind, lapply(g$lev, function(k) {
-    s <- g$all(k)
-    past <- s & days > due
-    ci <- .sdcp(sum(past & !rev), sum(past), a)
-    data.frame(group = k, n = sum(s), rev = sum(s & rev), past = sum(past),
-               pastnever = sum(past & !rev), share = ci$share, lo = ci$lo,
-               hi = ci$hi, late = sum(s & rev & first > due, na.rm = TRUE),
-               med = if (any(s & rev)) stats::median(first[s & rev]) else
-                 NA_real_, stringsAsFactors = FALSE)
-  }))
-  list(cov = cov, sum = sm, due = due, level = level)
+  .sdlev(level, fn)
+  k <- .Call(C_clab_r_svk, "rvwtm",
+             list(days = days, first = as.numeric(first), due = due,
+                  cuts = cuts, g = g$code, lev = g$lev, level = level))
+  list(cov = k$cov, sum = k$sum, due = due, level = level)
 }
 
 #' Days on which an entitlement was missed
@@ -199,30 +179,19 @@ entcmp <- function(miss, days = NULL, by = NULL, hours = NULL, ref = NULL,
   if (!is.null(days) && .sdnum(days, "days", fn) != n) .sdlen("days", fn)
   .sdcuts(cuts, fn, 100)
   g <- .sdgrp(by, n, fn)
-  a <- 1 - .sdlev(level, fn)
-  lab <- c("0", .sdband(cuts, 100), "100")
-  bnd <- 2L + rowSums(outer(miss, cuts, ">"))
-  bnd[miss == 0] <- 1L
-  bnd[miss == 100] <- length(lab)
-  tab <- do.call(rbind, lapply(g$lev, function(k) {
-    s <- g$all(k)
-    nn <- tabulate(bnd[s], length(lab))
-    data.frame(group = k, band = lab, n = nn, share = nn / sum(s),
-               stringsAsFactors = FALSE)
-  }))
-  sm <- do.call(rbind, lapply(g$lev, function(k) {
-    s <- g$all(k)
-    ci <- .sdcp(sum(s & miss == 100), sum(s), a)
-    data.frame(group = k, n = sum(s), none = sum(s & miss == 0),
-               all = sum(s & miss == 100), share = ci$share, lo = ci$lo,
-               hi = ci$hi, half = sum(s & miss >= 50),
-               dayshr = if (is.null(days)) NA_real_ else
-                 sum(miss[s] * days[s]) / (100 * sum(days[s])),
-               stringsAsFactors = FALSE)
-  }))
-  out <- list(tab = tab, sum = sm)
-  if (!is.null(hours)) out$hrs <- .enthrs(hours, miss, n)
-  if (!is.null(ref)) out$ref <- .entref(ref, miss, n, g)
+  .sdlev(level, fn)
+  .entck(hours, ref, n)
+  k <- .Call(C_clab_r_svk, "entcm",
+             list(miss = miss, days = days,
+                  hours = if (!is.null(hours)) as.numeric(hours), ref = ref,
+                  cuts = cuts, g = g$code, lev = g$lev, level = level))
+  sm <- k$sum
+  sm$dayshr <- if (is.null(days)) NA_real_ else k$md / (100 * k$dd)
+  out <- list(tab = k$tab, sum = sm)
+  if (!is.null(hours)) {
+    out$hrs <- cbind(k$hrs, share = k$hrs$n / sum(k$hrs$n))
+  }
+  if (!is.null(ref)) out$ref <- k$ref
   out$level <- level
   out
 }
@@ -309,23 +278,12 @@ dmvar <- function(dec, dm, out, nmin = 5, level = 0.95) {
   dec <- as.character(dec)
   dm <- as.character(dm)
   lev <- unique(dm)
-  a <- 1 - .sdlev(level, "dmvar")
-  j <- match(dm, lev)
-  nn <- tabulate(j, length(lev))
-  kk <- tabulate(j[dec == as.character(out)], length(lev))
-  ci <- .sdcp(kk, nn, a)
-  tab <- data.frame(dm = lev, n = nn, k = kk, rate = ci$share, lo = ci$lo,
-                    hi = ci$hi, share = kk / sum(kk),
-                    stringsAsFactors = FALSE)
-  big <- nn >= nmin
-  test <- cbind(set = c("all", "n >= nmin"),
-                rbind(.dmchi(nn, kk), .dmchi(nn[big], kk[big])),
-                stringsAsFactors = FALSE)
-  drop <- do.call(rbind, lapply(seq_along(lev), function(i) {
-    cbind(dm = lev[i], .dmchi(nn[-i], kk[-i])[c("stat", "df", "p")],
-          stringsAsFactors = FALSE)
-  }))
-  list(tab = tab, test = test, drop = drop, out = as.character(out),
+  .sdlev(level, "dmvar")
+  k <- .Call(C_clab_r_svk, "dmvr",
+             list(j = match(dm, lev) - 1,
+                  y = as.numeric(dec == as.character(out)), lev = lev,
+                  nmin = nmin, level = level))
+  list(tab = k$tab, test = k$test, drop = k$drop, out = as.character(out),
        level = level)
 }
 
@@ -381,69 +339,35 @@ dmvar <- function(dec, dm, out, nmin = 5, level = 0.95) {
   level
 }
 
-#' the groups in the order they appear, then "all"
+#' the groups in the order they appear, then "all", and each stay's group
+#' code from 0 (the last group, "all", holds every stay)
 #' @noRd
 .sdgrp <- function(by, n, fn) {
   if (is.null(by)) {
-    return(list(lev = "all", all = function(k) rep(TRUE, n)))
+    return(list(lev = "all", code = numeric(n)))
   }
   if (length(by) != n || anyNA(by) || !is.atomic(by)) {
     stop(fn, ": `by` must have one label per stay and no missing value.",
          call. = FALSE)
   }
   by <- as.character(by)
-  list(lev = c(unique(by), "all"),
-       all = function(k) if (k == "all") rep(TRUE, n) else by == k)
+  lev <- unique(by)
+  list(lev = c(lev, "all"), code = match(by, lev) - 1)
 }
 
-#' the names of the bands the cuts part: up to the first, between, over the
-#' last (or, with `top`, over the last and under `top`)
+#' the checks of `hours` and `ref` of entcmp()
 #' @noRd
-.sdband <- function(cuts, top = NULL) {
-  f <- sprintf("%.15g", cuts)
-  k <- length(f)
-  c(if (is.null(top)) paste("up to", f[1L]) else paste("over 0 to", f[1L]),
-    if (k > 1L) paste("over", f[-k], "to", f[-1L]),
-    if (is.null(top)) paste("over", f[k]) else
-      paste("over", f[k], "to under", top))
-}
-
-#' k of n: the share and its Clopper-Pearson limits (NA of no cases)
-#' @noRd
-.sdcp <- function(k, n, a) {
-  lo <- suppressWarnings(ifelse(k > 0, stats::qbeta(a / 2, k, n - k + 1), 0))
-  hi <- suppressWarnings(ifelse(k < n, stats::qbeta(1 - a / 2, k + 1, n - k),
-                                1))
-  z <- n == 0
-  list(share = ifelse(z, NA_real_, k / n), lo = ifelse(z, NA_real_, lo),
-       hi = ifelse(z, NA_real_, hi))
-}
-
-#' the stays that missed, by the hours they received on the days they missed
-#' @noRd
-.enthrs <- function(hours, miss, n) {
-  if (length(hours) != n || !(is.numeric(hours) || all(is.na(hours))) ||
-        any(hours < 0, na.rm = TRUE)) {
+.entck <- function(hours, ref, n) {
+  if (!is.null(hours) && (length(hours) != n ||
+                            !(is.numeric(hours) || all(is.na(hours))) ||
+                            any(hours < 0, na.rm = TRUE))) {
     stop("entcmp: `hours` must be numbers from 0 (NA: none missed), one ",
          "per stay.", call. = FALSE)
   }
-  hc <- c(0.5, 1, 2, 3)
-  s <- miss > 0 & !is.na(hours)
-  nn <- tabulate(1L + rowSums(outer(as.numeric(hours)[s], hc, ">")), 5L)
-  data.frame(band = .sdband(hc), n = nn, share = nn / sum(s),
-             stringsAsFactors = FALSE)
-}
-
-#' refusals: the stays that refused most days, and those that missed on more
-#' days than they refused
-#' @noRd
-.entref <- function(ref, miss, n, g) {
-  if (.sdpct(ref, "ref", "entcmp") != n) .sdlen("ref", "entcmp")
-  do.call(rbind, lapply(g$lev, function(k) {
-    s <- g$all(k)
-    data.frame(group = k, n = sum(s), most = sum(s & ref > 50),
-               net = sum(s & miss > ref), stringsAsFactors = FALSE)
-  }))
+  if (!is.null(ref) && .sdpct(ref, "ref", "entcmp") != n) {
+    .sdlen("ref", "entcmp")
+  }
+  invisible(NULL)
 }
 
 #' the checks of dmvar()
@@ -468,21 +392,4 @@ dmvar <- function(dec, dm, out, nmin = 5, level = 0.95) {
     stop("dmvar: `nmin` must be one whole number from 1.", call. = FALSE)
   }
   invisible(NULL)
-}
-
-#' Pearson's chi-square that k of n is one rate over the decision makers
-#' @noRd
-.dmchi <- function(n, k) {
-  m <- length(n)
-  tot <- sum(n)
-  p <- sum(k) / tot
-  if (m < 2L || p == 0 || p == 1) {
-    return(data.frame(m = m, stat = NA_real_, df = NA_real_, p = NA_real_,
-                      low = NA_real_))
-  }
-  e <- c(n * p, n * (1 - p))
-  st <- sum((c(k, n - k) - e)^2 / e)
-  data.frame(m = m, stat = st, df = as.numeric(m - 1),
-             p = stats::pchisq(st, m - 1, lower.tail = FALSE),
-             low = as.numeric(sum(e < 5)))
 }

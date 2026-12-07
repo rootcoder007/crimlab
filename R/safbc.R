@@ -87,15 +87,13 @@ safbc <- function(ben, cost, i = NULL, y = NULL, red = NULL, proj = NULL) {
     .cknum(i, "i", fn, min = 0)
     if (is.null(y)) .ckstop(fn, "`y` is needed with `i`")
     .cknum(y, "y", fn, positive = TRUE)
-    b <- if (i == 0) b * y else b * ((1 + i)^y - 1) / (i * (1 + i)^y)
   }
-  ce <- rep(NA_real_, m)
+  r <- NULL
   if (!is.null(red)) {
     r <- as.vector(.cknum(red, "red", fn, scalar = FALSE, positive = TRUE))
     if (length(r) != m) {
       .ckstop(fn, "`red` must have one value per project, %d", m)
     }
-    ce <- k / r
   }
   p <- if (is.null(proj)) {
     as.character(seq_len(m))
@@ -103,11 +101,12 @@ safbc <- function(ben, cost, i = NULL, y = NULL, red = NULL, proj = NULL) {
     if (length(proj) != m) .ckstop(fn, "`proj` must name each project, %d", m)
     as.character(proj)
   }
-  npv <- b - k
-  bcr <- b / k
-  rn <- rank(-npv, ties.method = "first")
-  ri <- rep(NA_integer_, m)
-  .safbc2(b, k, ce, r, p, npv, bcr, rn, ri)
+  o <- .Call(C_clab_r_svk, "sfbc",
+             list(ben = b, cost = k, i = i, y = if (!is.null(i)) y, red = r))
+  structure(data.frame(proj = p, pvb = o$pvb, cost = k, npv = o$npv,
+                       bcr = o$bcr, ceff = o$ceff, rnpv = o$rnpv,
+                       rinc = o$rinc, stringsAsFactors = FALSE),
+            class = c("safbc", "data.frame"))
 }
 
 #' @export
@@ -120,30 +119,4 @@ plot.safbc <- function(x, ...) {
   graphics::abline(0, 1, lty = 2, untf = TRUE)
   graphics::text(x$cost[o], x$pvb[o], x$proj[o], pos = 4, cex = 0.8)
   invisible(x)
-}
-
-#' safbc() from here on, split off to keep it short.
-#' @noRd
-.safbc2 <- function(b, k, ce, r, p, npv, bcr, rn, ri) {
-  left <- which(bcr > 1)
-  left <- left[order(k[left], left)]
-  r <- 1L
-  while (length(left)) {
-    cur <- left[1L]
-    for (h in left[-1L]) {
-      dc <- k[h] - k[cur]
-      if (dc == 0) {
-        if (b[h] > b[cur]) cur <- h
-      } else if ((b[h] - b[cur]) / dc > 1) {
-        cur <- h
-      }
-    }
-    ri[cur] <- r
-    r <- r + 1L
-    left <- setdiff(left, cur)
-  }
-  structure(data.frame(proj = p, pvb = b, cost = k, npv = npv, bcr = bcr,
-                       ceff = ce, rnpv = rn, rinc = ri,
-                       stringsAsFactors = FALSE),
-            class = c("safbc", "data.frame"))
 }

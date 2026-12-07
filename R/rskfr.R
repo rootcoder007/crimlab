@@ -73,9 +73,8 @@
 #' @section Algorithm:
 #' For \eqn{V} distinct scores in all, the search evaluates
 #' \eqn{O(V)} windows, each in \eqn{O(V)} time: \eqn{O(V^2)} per value of
-#' \eqn{\delta}{d}: about a second in R for a few hundred distinct
-#' scores and eleven gaps, growing with the square (the command line and
-#' Python run the same search compiled); round the scores to coarsen it.
+#' \eqn{\delta}{d}, run compiled in R, the command line and Python
+#' alike; round the scores to coarsen it.
 #'
 #' @section Assumptions and what the curve means:
 #' The score is fixed; only the cuts move. The costs and rates are those
@@ -157,22 +156,14 @@ fairfr <- function(score, y = NULL, grp = NULL,
   if (!is.null(grid)) {
     grid <- .cknum(grid, "grid", fn, scalar = FALSE, min = 0, max = 1)
   }
-  g <- a$g
-  ix <- split(seq_len(a$n), g)
-  ps <- lapply(ix, function(i) {
-    p <- .rkgp(a$s[i], a$y[i], crit)
-    p$cv <- p$fp + ratio * (p$np - p$tp)
-    p
-  })
-  d0 <- .rkfrrow(ps, ix, 1, ratio, crit, a, g)[[1L]]$gap
-  dl <- if (is.null(grid)) seq(0, d0, length.out = 11L) else grid
-  dl <- unique(c(dl, d0))
-  rows <- lapply(dl, function(d) .rkfrrow(ps, ix, d, ratio, crit, a, g))
-  front <- do.call(rbind, lapply(rows, `[[`, 1L))
-  front$unc <- dl == d0
-  pl <- .rkpol(a, ix, ratio)
-  out <- list(front = front, rule = do.call(rbind, lapply(rows, `[[`, 2L)),
-              pol = pl$pol, tot = pl$tot, crit = crit, ratio = ratio)
+  r <- .Call(C_clab_r_svk, "rkfair",
+             list(s = as.double(a$s), y = as.double(a$y),
+                  g = as.double(as.integer(a$g)), gl = levels(a$g),
+                  crit = match(crit, c("fpr", "tpr", "use")) - 1,
+                  ratio = as.double(ratio),
+                  grid = if (!is.null(grid)) as.double(grid)))
+  out <- list(front = r$front, rule = r$rule, pol = r$pol, tot = r$tot,
+              crit = crit, ratio = ratio)
   class(out) <- "fairfr"
   out
 }
@@ -189,124 +180,4 @@ print.fairfr <- function(x, digits = 4, ...) {
     print(x$tot, digits = digits, row.names = FALSE)
   }
   invisible(x)
-}
-
-#' A position as a reference count k, rounded to the nearest whole count
-#' when within rounding error of it.
-#' @noRd
-.rkrk <- function(k, m) {
-  if (abs(k - round(k)) < 1e-9 * max(1, m)) round(k) else k
-}
-
-#' The best rule of one group (path p with vertex costs cv) whose rate
-#' lies in \[lo, hi\]: the cost FP + ratio FN at the candidate positions (the
-#' first point at rate lo, the vertices after it, the last point at rate
-#' hi), the first least. Returns tau and the cost.
-#' @noRd
-.rkbest <- function(p, lo, hi, ratio) {
-  m <- p$mr
-  ta <- .rktau(p, .rkrk(lo * m, m), TRUE)
-  tb <- .rktau(p, .rkrk(hi * m, m), FALSE)
-  v <- seq_along(p$rr) - 1L
-  iv <- v > ta & v < tb
-  ce <- function(t) {
-    r <- .rkrq(p, t)
-    r[["fp"]] + ratio * (p$np - r[["tp"]])
-  }
-  tau <- c(ta, v[iv], tb)
-  cst <- c(ce(ta), p$cv[iv], ce(tb))
-  k <- which.min(cst)
-  c(tau = tau[k], cost = cst[k])
-}
-
-#' The least total cost over groups when every group's rate lies in
-#' \[a, a + d\], over the candidate values of a; returns a and each group's
-#' tau.
-#' @noRd
-.rkfr1 <- function(ps, d, ratio) {
-  if (d >= 1) {
-    b <- vapply(ps, .rkbest, numeric(2), lo = 0, hi = 1, ratio = ratio)
-    return(list(a = 0, tau = b[1L, ], cost = sum(b[2L, ])))
-  }
-  rv <- unlist(lapply(ps, function(p) p$rr / p$mr))
-  a <- sort(unique(c(0, 1 - d, rv, rv - d)))
-  a <- a[a >= 0 & a <= 1 - d]
-  f <- vapply(a, function(x) {
-    sum(vapply(ps, function(p) .rkbest(p, x, x + d, ratio)[[2L]], 0))
-  }, 0)
-  k <- which.min(f)
-  b <- vapply(ps, .rkbest, numeric(2), lo = a[k], hi = a[k] + d,
-              ratio = ratio)
-  list(a = a[k], tau = b[1L, ], cost = sum(b[2L, ]))
-}
-
-#' One row of the frontier and its rule, at gap d.
-#' @noRd
-.rkfrrow <- function(ps, ix, d, ratio, crit, a, g) {
-  r <- .rkfr1(ps, if (d >= 1) 1 else d, ratio)
-  v <- t(mapply(.rkrq, ps, r$tau))
-  np <- vapply(ps, `[[`, 0, "np")
-  nn <- vapply(ps, `[[`, 0, "nn")
-  ng <- lengths(ix)
-  tp <- v[, "tp"]
-  fp <- v[, "fp"]
-  rt <- switch(crit, fpr = fp / nn, tpr = tp / np, use = (tp + fp) / ng)
-  fnn <- sum(np - tp)
-  list(
-    data.frame(delta = d, gap = max(rt) - min(rt),
-               loss = (sum(fp) + ratio * fnn) / a$n,
-               acc = 1 - (sum(fp) + fnn) / a$n),
-    data.frame(delta = d, group = levels(g), cut = v[, "t"], q = v[, "q"],
-               rate = rt, use = (tp + fp) / ng, tpr = tp / np,
-               fpr = fp / nn, ppv = tp / (tp + fp),
-               stringsAsFactors = FALSE, row.names = NULL)
-  )
-}
-
-#' The five policies of Barocas, Hardt and Narayanan (2023, sec. 3.11)
-#' by group and in total: NULL when a group lacks an outcome.
-#' @noRd
-.rkpol <- function(a, ix, ratio) {
-  y <- a$y
-  if (!all(vapply(ix, function(i) length(unique(y[i])) == 2L, TRUE))) {
-    return(list(pol = NULL, tot = NULL))
-  }
-  s <- a$s
-  g <- a$g
-  rs <- lapply(ix, function(i) .rkroc(.rkgp(s[i], y[i], "use")))
-  own <- vapply(rs, function(r) {
-    r$cut[which.min(r$fp + ratio * (r$np - r$tp))]
-  }, 0)
-  u <- c(sort(unique(s), decreasing = TRUE), -Inf)
-  cs <- vapply(u, function(t) {
-    sum((s > t) * (1 - y)) + ratio * sum((s <= t) * y)
-  }, 0)
-  pu <- lapply(ix, function(i) {
-    p <- .rkgp(s[i], y[i], "use")
-    p$cv <- p$fp + ratio * (p$np - p$tp)
-    p
-  })
-  r0 <- .rkfr1(pu, 0, ratio)
-  par <- t(mapply(.rkrq, pu, r0$tau))
-  hp <- function(cr) {
-    .rkmix(rs, .rkhpp(rs, cr, ratio)$mix, ix, s, levels(g))$p
-  }
-  gi <- as.integer(g)
-  ps <- list(
-    maxutil = as.numeric(s > own[gi]),
-    single = as.numeric(s > u[which.min(cs)]),
-    parity = .rkprq(s, par[gi, "t"], par[gi, "q"]), opp = hp("opp"),
-    odds = hp("odds")
-  )
-  pol <- do.call(rbind, lapply(names(ps), function(k) {
-    tb <- .rkgtw(y, ps[[k]], g)
-    data.frame(policy = k, tb[, c("group", "use", "tpr", "fpr", "ppv")],
-               stringsAsFactors = FALSE)
-  }))
-  ls <- vapply(ps, function(p) {
-    (sum(p * (1 - y)) + ratio * sum((1 - p) * y)) / length(y)
-  }, 0)
-  list(pol = pol, tot = data.frame(policy = names(ps), loss = unname(ls),
-                                   diff = unname(ls - ls[[1L]]),
-                                   stringsAsFactors = FALSE))
 }

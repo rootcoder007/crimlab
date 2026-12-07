@@ -4280,6 +4280,8 @@ double clab_pnchisq(double x, double df, double ncp, int lower);
 double clab_ncpq(double st, double df, double q);
 double clab_pt(double x, double df, int lower);
 double clab_qt(double p, double df, int lower);
+/* The noncentral t with noncentrality ncp, as R's pt(ncp = ). */
+double clab_pnt(double t, double df, double ncp, int lower);
 double clab_pf(double x, double df1, double df2, int lower);
 double clab_qf(double p, double df1, double df2, int lower);
 /* The noncentral F with noncentrality ncp (Inf: all mass at infinity). */
@@ -5132,6 +5134,16 @@ int clab_blkprmz(const double *y, const int *d, const int *blk, int n, int nb, i
  * fcrit, power (NaN from df2 on when n is NaN). */
 int clab_pwranv(int k, int m, const double *n, const double *f, double alpha, double power,
                 double *out);
+
+/* The power of the two-sample test of a difference (pwr2s): m rows, each
+ * a difference d[i] and an alpha a[i] in (0, 1), the common sd > 0, and
+ * the group sizes n1[i], n2[i] or, with n1 NULL, the smallest n1 (doubled
+ * from 2, then the bracket halved) whose power is at least power, n2 =
+ * max(1, ceil(ratio n1)); CLAB_EDOM when no n1 up to 1e7 reaches it. alt 0
+ * two-sided, 1 greater, 2 less; test 0 z, 1 t (noncentral t, df n1 + n2 -
+ * 2). Out: m x 5, column-major: n1, n2, se, crit, power. */
+int clab_pwr2s(int m, const double *d, double sd, const double *n1, const double *n2, const double *a,
+               double power, double ratio, int alt, int test, double *out);
 
 /* Power by simulation (pwrsim): m designs of a two-arm trial, n0[c]
  * controls and n1[c] treated (each at least 2) and effect eff[c]. fam 0:

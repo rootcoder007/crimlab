@@ -105,21 +105,11 @@ rtpct <- function(x, p = c(0.5, 0.9), tgt = NULL, grp = NULL, type = 7,
   x <- x[!bad]
   g <- g[!bad]
   if (!length(x)) .ckstop(fn, "there are no times")
-  lv <- .eblab(g, "grp", fn)[["lev"]]
-  a <- 1 - level
-  rows <- list()
-  trow <- list()
-  for (k in lv) {
-    v <- sort(x[g == k])
-    rows[[k]] <- .rtq(v, k, p, type, a)
-    if (!is.null(tgt)) trow[[k]] <- .rtshr(v, k, tgt, a)
-  }
-  tab <- do.call(rbind, unname(rows))
-  r <- list(tab = tab)
-  if (!is.null(tgt)) {
-    r$tgt <- do.call(rbind, unname(trow))
-    r$time <- tgt
-  }
+  gr <- .eblab(g, "grp", fn)
+  r <- .Call(C_clab_r_svk, "rtpq",
+             list(x = x, g = as.double(gr[["code"]]), lev = gr[["lev"]],
+                  p = p, tgt = tgt, type = type, a = 1 - level))
+  if (!is.null(tgt)) r$time <- tgt
   r$type <- type
   .rtpct2(level, bad, r)
 }
@@ -135,33 +125,6 @@ print.rtpct <- function(x, ...) {
     print(format(x[["tgt"]], digits = 4), row.names = FALSE)
   }
   invisible(x)
-}
-
-#' Percentiles of the sorted times v of group k with their intervals.
-#' @noRd
-.rtq <- function(v, k, p, type, a) {
-  m <- length(v)
-  q <- stats::quantile(v, p, type = type, names = FALSE)
-  l <- stats::qbinom(a / 2, m, p)
-  u <- stats::qbinom(1 - a / 2, m, p) + 1
-  cov <- stats::pbinom(u - 1, m, p) - stats::pbinom(l - 1, m, p)
-  lo <- ifelse(l >= 1, v[pmax(l, 1)], NA_real_)
-  hi <- ifelse(u <= m, v[pmin(u, m)], NA_real_)
-  data.frame(grp = k, p = p, n = m, q = q, lo = lo, hi = hi, l = l, u = u,
-             cover = cov, stringsAsFactors = FALSE)
-}
-
-#' The share of the times v within tgt, with its Clopper-Pearson limits.
-#' @noRd
-.rtshr <- function(v, k, tgt, a) {
-  m <- length(v)
-  kk <- sum(v <= tgt)
-  data.frame(
-    grp = k, n = m, k = kk, share = kk / m,
-    lo = if (kk == 0) 0 else stats::qbeta(a / 2, kk, m - kk + 1),
-    hi = if (kk == m) 1 else stats::qbeta(1 - a / 2, kk + 1, m - kk),
-    stringsAsFactors = FALSE
-  )
 }
 
 #' Numbers from 0 that may be missing (NA allowed, nothing else).
