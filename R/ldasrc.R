@@ -119,12 +119,7 @@ ldasrc <- function(pred, y, grp, eps = 0.01,
   disp <- .ckmarg("disp", fn)
   eps <- .cknum(eps, "eps", fn, min = 0)
   cut <- .cknum(cut, "cut", fn)
-  cn <- names(cost)
-  cost <- .cknum(cost, "cost", fn, scalar = FALSE, min = 0)
-  if (length(cost) != 2L) .ckstop(fn, "`cost` must be two numbers")
-  if (!is.null(cn) && setequal(cn, c("fp", "fn"))) {
-    cost <- cost[match(c("fp", "fn"), cn)]
-  }
+  cost <- .ldcost(cost, fn)
   nboot <- .fmnb(nboot, fn)
   level <- .fmlev(level, fn)
   d <- .ldin(pred, y, grp, base, .ckflag(narm, "narm", fn), fn)
@@ -156,19 +151,7 @@ ldasrc <- function(pred, y, grp, eps = 0.01,
   out <- list(tab = tab, best = nm[jb], alt = nm[ja], range = rg,
               gaps = st$gaps, base = levels(d$g)[d$b], n = length(d$y),
               ndrop = d$ndrop)
-  if (nboot > 0 && !is.na(ja)) {
-    rep <- .fmseed(seed, fn, {
-      r <- k(.cbst())
-      if (!is.null(r$st)) .cbrs(r$st)
-      r$rep[is.na(r$rep)] <- NaN
-      r$rep
-    })
-    out$boot <- data.frame(
-      stat = c("dloss", "ddisp"),
-      .fmpct(c(st$loss[ja] - st$loss[jb], st$disp[ja] - st$disp[jb]), rep,
-             level)
-    )
-  }
+  if (nboot > 0 && !is.na(ja)) out$boot <- .ldboot(k, st, seed, level, fn)
   structure(out, class = "ldasrc")
 }
 
@@ -199,4 +182,37 @@ print.ldasrc <- function(x, digits = 4, ...) {
   if (nlevels(g) < 2L) .ckstop(fn, "`grp` must hold at least two groups")
   list(y = y[!bad], P = P[!bad, , drop = FALSE], g = g,
        b = .fmref(base, levels(g), "base", fn), ndrop = sum(bad))
+}
+
+#' The costs of a false positive and a false negative of ldasrc(), in that
+#' order (named fp and fn in either order).
+#' @noRd
+.ldcost <- function(cost, fn) {
+  cn <- names(cost)
+  cost <- .cknum(cost, "cost", fn, scalar = FALSE, min = 0)
+  if (length(cost) != 2L) .ckstop(fn, "`cost` must be two numbers")
+  if (!is.null(cn) && setequal(cn, c("fp", "fn"))) {
+    cost <- cost[match(c("fp", "fn"), cn)]
+  }
+  cost
+}
+
+#' The bootstrap of ldasrc(): the kernel k run on R's stream from seed,
+#' the percentile intervals of the differences in loss and disparity
+#' between the alternative and the best model of st.
+#' @noRd
+.ldboot <- function(k, st, seed, level, fn) {
+  jb <- st$jb
+  ja <- st$ja
+  rep <- .fmseed(seed, fn, {
+    r <- k(.cbst())
+    if (!is.null(r$st)) .cbrs(r$st)
+    r$rep[is.na(r$rep)] <- NaN
+    r$rep
+  })
+  data.frame(
+    stat = c("dloss", "ddisp"),
+    .fmpct(c(st$loss[ja] - st$loss[jb], st$disp[ja] - st$disp[jb]), rep,
+           level)
+  )
 }

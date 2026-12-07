@@ -93,25 +93,11 @@ roemer <- function(y, type, effort = NULL, probs = seq(0.1, 0.9, 0.1),
                    w = NULL, nboot = 0, seed = NULL, level = 0.95,
                    narm = FALSE) {
   fn <- "roemer"
-  n <- length(y)
-  if (!n) .ckstop(fn, "`y` must have at least one value")
-  y <- .fmnum(y, n, "y", fn)
-  ty <- .fmlab(type, n, "type", fn)
-  e <- if (is.null(effort)) NULL else .fmnum(effort, n, "effort", fn)
-  w <- .fmw(w, n, fn)
-  probs <- .cknum(probs, "probs", fn, scalar = FALSE, min = 0, max = 1)
-  if (any(probs <= 0)) .ckstop(fn, "`probs` must be above 0")
-  nboot <- .fmnb(nboot, fn)
-  level <- .fmlev(level, fn)
-  bad <- is.na(y) | is.na(ty) | is.na(w) | (if (is.null(e)) FALSE else
-    is.na(e))
-  if (any(bad) && !.ckflag(narm, "narm", fn)) {
-    .ckstop(fn, "%d cases have missing values: `narm = TRUE` drops them",
-            sum(bad))
-  }
-  k <- !bad
-  d <- list(y = y[k], t = droplevels(ty[k]), e = e[k], w = w[k])
-  if (nlevels(d$t) < 2L) .ckstop(fn, "`type` must hold at least two types")
+  d <- .rmdat(y, type, effort, w, probs, nboot, level, narm, fn)
+  bad <- d$bad
+  probs <- d$probs
+  nboot <- d$nboot
+  level <- d$level
   st <- if (nboot > 0 && is.null(seed)) .cbst()
   if (nboot > 0 && !is.null(seed)) seed <- .ckseed(seed, "seed", fn)
   k <- .Call(C_clab_r_svk, "roemer",
@@ -144,4 +130,33 @@ print.roemer <- function(x, digits = 4, ...) {
               format(x$sum[["value"]], digits = digits)))
   print(x$q, digits = digits, row.names = FALSE)
   invisible(x)
+}
+
+#' The arguments of roemer() checked, in its order: y, the types t (two at
+#' least), the effort e (NULL when none) and the weights w of the complete
+#' cases, probs, nboot, level, and bad, the cases dropped (refused unless
+#' narm).
+#' @noRd
+.rmdat <- function(y, type, effort, w, probs, nboot, level, narm, fn) {
+  n <- length(y)
+  if (!n) .ckstop(fn, "`y` must have at least one value")
+  y <- .fmnum(y, n, "y", fn)
+  ty <- .fmlab(type, n, "type", fn)
+  e <- if (is.null(effort)) NULL else .fmnum(effort, n, "effort", fn)
+  w <- .fmw(w, n, fn)
+  probs <- .cknum(probs, "probs", fn, scalar = FALSE, min = 0, max = 1)
+  if (any(probs <= 0)) .ckstop(fn, "`probs` must be above 0")
+  nboot <- .fmnb(nboot, fn)
+  level <- .fmlev(level, fn)
+  bad <- is.na(y) | is.na(ty) | is.na(w)
+  if (!is.null(e)) bad <- bad | is.na(e)
+  if (any(bad) && !.ckflag(narm, "narm", fn)) {
+    .ckstop(fn, "%d cases have missing values: `narm = TRUE` drops them",
+            sum(bad))
+  }
+  k <- !bad
+  d <- list(y = y[k], t = droplevels(ty[k]), e = e[k], w = w[k], bad = bad,
+            probs = probs, nboot = nboot, level = level)
+  if (nlevels(d$t) < 2L) .ckstop(fn, "`type` must hold at least two types")
+  d
 }

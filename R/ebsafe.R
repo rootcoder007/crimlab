@@ -129,38 +129,11 @@
 ebsafe <- function(obs, pred, k, site = NULL, year = NULL, after = NULL,
                    level = 0.95) {
   fn <- "ebsafe"
-  obs <- as.vector(.cknum(obs, "obs", fn, scalar = FALSE, min = 0))
-  m <- length(obs)
-  pred <- as.vector(.cknum(pred, "pred", fn, scalar = FALSE,
-                           positive = TRUE))
-  if (length(pred) != m) {
-    .ckstop(fn, "`pred` must have one value per value of `obs`, %d", m)
-  }
-  k <- as.vector(.cknum(k, "k", fn, scalar = FALSE, min = 0))
-  if (!length(k) %in% c(1L, m)) {
-    .ckstop(fn, "`k` must be one number or one per row, %d", m)
-  }
-  k <- rep_len(k, m)
-  .eblev(level, fn)
-  s <- if (is.null(site)) {
-    as.character(seq_len(m))
-  } else {
-    l <- .eblab(site, "site", fn, m)
-    l$lev[l$code]
-  }
-  yr <- if (is.null(year)) seq_len(m) else
-    as.vector(.cknum(year, "year", fn, scalar = FALSE))
-  if (length(yr) != m) {
-    .ckstop(fn, "`year` must have one value per row, %d", m)
-  }
-  af <- if (is.null(after)) rep(FALSE, m) else after
-  if (!is.logical(af) || length(af) != m || anyNA(af)) {
-    .ckstop(fn, "`after` must be TRUE or FALSE for each row, %d", m)
-  }
-  lev <- sort(unique(s), method = "radix")
+  a <- .ebsck(obs, pred, k, site, year, after, level, fn)
+  lev <- sort(unique(a$s), method = "radix")
   ba <- !is.null(after)
-  e <- .Call(C_clab_r_ebsafe, match(s, lev), length(lev), as.double(yr), af,
-             as.double(obs), as.double(pred), as.double(k), ba)
+  e <- .Call(C_clab_r_ebsafe, match(a$s, lev), length(lev), as.double(a$yr),
+             a$af, as.double(a$obs), as.double(a$pred), as.double(a$k), ba)
   u <- lev[e$at]
   switch(e$err + 1L, NULL,
          .ckstop(fn, "`k` must be the same on every row of site %s", u),
@@ -198,4 +171,41 @@ print.ebsafe <- function(x, ...) {
         format(x$chg, digits = 3), "% change\n", sep = "")
   }
   invisible(x)
+}
+
+#' The arguments of ebsafe() checked: obs, pred, k (one per row), the site
+#' labels s, the years yr and the flags af.
+#' @noRd
+.ebsck <- function(obs, pred, k, site, year, after, level, fn) {
+  obs <- as.vector(.cknum(obs, "obs", fn, scalar = FALSE, min = 0))
+  m <- length(obs)
+  pred <- as.vector(.cknum(pred, "pred", fn, scalar = FALSE,
+                           positive = TRUE))
+  if (length(pred) != m) {
+    .ckstop(fn, "`pred` must have one value per value of `obs`, %d", m)
+  }
+  k <- as.vector(.cknum(k, "k", fn, scalar = FALSE, min = 0))
+  if (!length(k) %in% c(1L, m)) {
+    .ckstop(fn, "`k` must be one number or one per row, %d", m)
+  }
+  .eblev(level, fn)
+  s <- if (is.null(site)) {
+    as.character(seq_len(m))
+  } else {
+    l <- .eblab(site, "site", fn, m)
+    l$lev[l$code]
+  }
+  yr <- if (is.null(year)) {
+    seq_len(m)
+  } else {
+    as.vector(.cknum(year, "year", fn, scalar = FALSE))
+  }
+  if (length(yr) != m) {
+    .ckstop(fn, "`year` must have one value per row, %d", m)
+  }
+  af <- if (is.null(after)) rep(FALSE, m) else after
+  if (!is.logical(af) || length(af) != m || anyNA(af)) {
+    .ckstop(fn, "`after` must be TRUE or FALSE for each row, %d", m)
+  }
+  list(obs = obs, pred = pred, k = rep_len(k, m), s = s, yr = yr, af = af)
 }

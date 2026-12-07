@@ -213,17 +213,7 @@ erlstf <- function(lam, mu = 1, tgt = 0.8, t = 0,
   } else {
     .cknum(cmax, "cmax", fn, min = 1, whole = TRUE)
   }
-  n <- length(a$lam)
-  th <- if (is.null(pat)) numeric(n) else 1 / a$pat
-  v <- .Call(C_clab_r_svk, "erlsrch",
-             list(lam = as.double(a$lam), mu = as.double(a$mu), th = th,
-                  t = a$t, by = match(by, c("sl", "pw", "wq", "pab")),
-                  tgt = tgt, cmax = cmax))
-  if (v$at > 0L) {
-    .ckstop(fn, paste("no number of servers up to `cmax` = %s meets",
-                      "the target in period %d"),
-            format(cmax, digits = 15), v$at)
-  }
+  v <- .erlsr(a, pat, by, tgt, cmax, fn)
   cs <- v$c
   r <- v$r
   b <- v$beta
@@ -300,4 +290,21 @@ print.erlstf <- function(x, ...) {
     .ckstop(fn, "`by = \"pab\"` needs `pat`, the mean patience")
   }
   tgt
+}
+
+#' The least servers per period of erlstf() (the kernel erlsrch), or its
+#' refusal when none up to cmax meets the target.
+#' @noRd
+.erlsr <- function(a, pat, by, tgt, cmax, fn) {
+  th <- if (is.null(pat)) numeric(length(a$lam)) else 1 / a$pat
+  v <- .Call(C_clab_r_svk, "erlsrch",
+             list(lam = as.double(a$lam), mu = as.double(a$mu), th = th,
+                  t = a$t, by = match(by, c("sl", "pw", "wq", "pab")),
+                  tgt = tgt, cmax = cmax))
+  if (v$at > 0L) {
+    .ckstop(fn, paste("no number of servers up to `cmax` = %s meets",
+                      "the target in period %d"),
+            format(cmax, digits = 15), v$at)
+  }
+  v
 }

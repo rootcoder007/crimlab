@@ -66,19 +66,6 @@ pngrd <- function(file) {
   structure(.Call(C_clab_r_pngrd, .imraw(file, "pngrd")), class = "pngrd")
 }
 
-#' The bytes of the one existing file `file`, for pngrd() and pnmrd().
-#' @noRd
-.imraw <- function(file, fn) {
-  if (!is.character(file) || length(file) != 1L || is.na(file)) {
-    .ckstop(fn, "`file` must be one path")
-  }
-  .ckpath(file, fn)
-  if (!file.exists(file) || dir.exists(file)) {
-    .ckstop(fn, "`file` (%s) does not exist", file)
-  }
-  readBin(file, "raw", file.size(file))
-}
-
 #' @rdname pngrd
 #' @param x A `"pngrd"` object.
 #' @inheritParams print.cclab
@@ -98,4 +85,17 @@ plot.pngrd <- function(x, ...) {
   .pck(x, "pngrd", "img")
   .shimg(x$img, ...)
   invisible(x)
+}
+
+#' The bytes of the one existing file `file`, for pngrd() and pnmrd().
+#' @noRd
+.imraw <- function(file, fn) {
+  if (!is.character(file) || length(file) != 1L || is.na(file)) {
+    .ckstop(fn, "`file` must be one path")
+  }
+  .ckpath(file, fn)
+  if (!file.exists(file) || dir.exists(file)) {
+    .ckstop(fn, "`file` (%s) does not exist", file)
+  }
+  readBin(file, "raw", file.size(file))
 }

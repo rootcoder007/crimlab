@@ -1075,20 +1075,13 @@ jdgdsp <- function(
   if (!is.null(q)) {
     q <- .cknum(q, "q", fn, min = 2, max = 1e6, whole = TRUE)
   }
-  j <- .eblab(judge, "judge", fn)
-  n <- length(j[["code"]])
-  d <- .ebbin(d, n, fn)
-  s <- if (is.null(strata)) list(code = rep(1L, n), lev = "all") else
-    .eblab(strata, "strata", fn, n)
-  g <- if (!is.null(grp)) .eblab(grp, "grp", fn, n)
-  if (!is.null(g) && length(g[["lev"]]) != 2L) {
-    .ckstop(fn, "`grp` must hold exactly two groups")
-  }
-  nperm <- .cknum(nperm, "nperm", fn, min = 0, max = 1e6, whole = TRUE)
-  if (nperm > 0) {
-    seed <- .xpseed(seed, fn)
-  }
-  .eblev(level, fn)
+  a <- .jdck(judge, d, strata, grp, nperm, seed, level, fn)
+  j <- a$j
+  d <- a$d
+  s <- a$s
+  g <- a$g
+  nperm <- a$nperm
+  seed <- a$seed
   # the counts, the statistic and its permutation p-value: src/estk.h
   m <- .Call(C_clab_r_jdcmh, j[["code"]], s[["code"]], d,
              length(j[["lev"]]), length(s[["lev"]]), nperm,
@@ -1107,19 +1100,8 @@ jdgdsp <- function(
                   z = stats::qnorm(1 - (1 - level) / 2), jc = j[["code"]],
                   gc = if (is.null(g)) 0 else g[["code"]], d = d,
                   hg = !is.null(g)))
-  jt <- list(
-    tab = data.frame(judge = j[["lev"]], n = m[["n"]], d = m[["o"]],
-                     rate = r$rate, lo = r$lo, hi = r$hi, exp = r$ex,
-                     eff = r$eff, se = r$se, b = r$b, shr = r$shr),
-    spread = data.frame(tau2 = r$tau2, sdnet = r$sdnet, sdraw = r$sdraw,
-                        range = r$range, rangeshr = r$rangeshr)
-  )
-  gp <- if (!is.null(g)) {
-    list(tab = data.frame(judge = j[["lev"]], n1 = r$n1, n2 = r$n2,
-                          r1 = r$r1, r2 = r$r2, gap = r$gap, se = r$gse),
-         test = data.frame(q = r$q, df = r$df, p = r$p, tau2 = r$htau2,
-                           pooled = r$pooled))
-  }
+  jt <- .jdtab(r, m, j)
+  gp <- if (!is.null(g)) .jdgap(r, j)
   out <- list(
     judges = jt[["tab"]],
     test = data.frame(q = m[["q"]], df = m[["df"]],
@@ -1395,7 +1377,7 @@ jdgdsp <- function(
 
 #' The same check under the name of the callers of R/esta.R's family.
 #' @noRd
-.eslev <- .eblev
+.eslev <- function(level, fn) .eblev(level, fn)
 
 #' TRUE when the values of y that are not missing lie exactly on a line.
 #' @noRd
@@ -1458,4 +1440,50 @@ jdgdsp <- function(
     .ckstop(fn, "`d` must be 0 or 1 (or TRUE or FALSE), one per case")
   }
   as.integer(d)
+}
+
+#' The arguments of jdgdsp() checked: the judges j, the decisions d, the
+#' strata s, the groups g (NULL or two), nperm and its seed.
+#' @noRd
+.jdck <- function(judge, d, strata, grp, nperm, seed, level, fn) {
+  j <- .eblab(judge, "judge", fn)
+  n <- length(j[["code"]])
+  d <- .ebbin(d, n, fn)
+  s <- if (is.null(strata)) {
+    list(code = rep(1L, n), lev = "all")
+  } else {
+    .eblab(strata, "strata", fn, n)
+  }
+  g <- if (!is.null(grp)) .eblab(grp, "grp", fn, n)
+  if (!is.null(g) && length(g[["lev"]]) != 2L) {
+    .ckstop(fn, "`grp` must hold exactly two groups")
+  }
+  nperm <- .cknum(nperm, "nperm", fn, min = 0, max = 1e6, whole = TRUE)
+  if (nperm > 0) {
+    seed <- .xpseed(seed, fn)
+  }
+  .eblev(level, fn)
+  list(j = j, d = d, s = s, g = g, nperm = nperm, seed = seed)
+}
+
+#' The judges and the spread of jdgdsp() from the kernel ebjdk (r) and the
+#' counts m.
+#' @noRd
+.jdtab <- function(r, m, j) {
+  list(
+    tab = data.frame(judge = j[["lev"]], n = m[["n"]], d = m[["o"]],
+                     rate = r$rate, lo = r$lo, hi = r$hi, exp = r$ex,
+                     eff = r$eff, se = r$se, b = r$b, shr = r$shr),
+    spread = data.frame(tau2 = r$tau2, sdnet = r$sdnet, sdraw = r$sdraw,
+                        range = r$range, rangeshr = r$rangeshr)
+  )
+}
+
+#' The gaps of the two groups of jdgdsp() and their test.
+#' @noRd
+.jdgap <- function(r, j) {
+  list(tab = data.frame(judge = j[["lev"]], n1 = r$n1, n2 = r$n2,
+                        r1 = r$r1, r2 = r$r2, gap = r$gap, se = r$gse),
+       test = data.frame(q = r$q, df = r$df, p = r$p, tau2 = r$htau2,
+                         pooled = r$pooled))
 }

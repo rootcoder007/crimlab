@@ -413,15 +413,9 @@ rndnum <- function(
       "last digits a double does not hold"
     ), max(x[k]), dp)
   }
-  if (is.null(by)) {
-    gn <- NA_character_
-    gi <- rep(1L, sum(k))
-  } else {
-    f <- factor(g[k])
-    o <- order(levels(f), method = "radix")
-    gn <- levels(f)[o]
-    gi <- order(o)[as.integer(f)]
-  }
+  gs <- .fatgi(g[k], is.null(by))
+  gn <- gs$gn
+  gi <- gs$gi
   G <- length(gn)
   M <- length(mult)
   r <- .Call(C_clab_r_svk, "fatdk",
@@ -432,22 +426,7 @@ rndnum <- function(
   rr <- data.frame(group = rep(gn, each = M), mult = rep(mult, G), n = n,
                    k = r$k, share = r$k / n,
                    exp = rep(1 / (mult * 10^dp), G), p = r$p)
-  ll <- if (!is.null(lim)) {
-    # the density test (rddens()) on the log amounts of each group
-    d <- lapply(split(x[k], gi), function(v) {
-      if (length(v) >= 10L) {
-        tryCatch(rddens(log(v), cut = log(lim))[["tab"]],
-                 error = function(e) NULL)
-      }
-    })
-    pk <- function(nm) {
-      vapply(d, function(t) if (is.null(t)) NA_real_ else t[[nm]], 0,
-             USE.NAMES = FALSE)
-    }
-    data.frame(group = gn, lim = lim, w = w, below = r$below,
-               above = r$above, p = r$pl, theta = pk("theta"),
-               se = pk("se"), pd = pk("p"))
-  }
+  ll <- if (!is.null(lim)) .fatlim(x[k], gi, gn, lim, w, r)
   list(round = rr, lim = ll)
 }
 
@@ -595,4 +574,36 @@ ssdup <- function(data, same, diff = NULL) {
     data[rows[o], , drop = FALSE],
     check.names = FALSE
   )
+}
+
+#' The groups of rndnum(): their names gn in radix order (NA without by)
+#' and the group of each amount gi (from 1).
+#' @noRd
+.fatgi <- function(g, none) {
+  if (none) {
+    return(list(gn = NA_character_, gi = rep(1L, length(g))))
+  }
+  f <- factor(g)
+  o <- order(levels(f), method = "radix")
+  list(gn = levels(f)[o], gi = order(o)[as.integer(f)])
+}
+
+#' The threshold table of rndnum(): the counts below and above lim of the
+#' kernel (r) and the density test (rddens()) on the log amounts x of each
+#' group gi.
+#' @noRd
+.fatlim <- function(x, gi, gn, lim, w, r) {
+  d <- lapply(split(x, gi), function(v) {
+    if (length(v) >= 10L) {
+      tryCatch(rddens(log(v), cut = log(lim))[["tab"]],
+               error = function(e) NULL)
+    }
+  })
+  pk <- function(nm) {
+    vapply(d, function(t) if (is.null(t)) NA_real_ else t[[nm]], 0,
+           USE.NAMES = FALSE)
+  }
+  data.frame(group = gn, lim = lim, w = w, below = r$below,
+             above = r$above, p = r$pl, theta = pk("theta"),
+             se = pk("se"), pd = pk("p"))
 }

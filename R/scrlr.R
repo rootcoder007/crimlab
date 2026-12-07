@@ -139,23 +139,11 @@ scrlr <- function(x, same, diff, mthd = c("logit", "gauss", "kde"),
                   bw = NULL, level = 0.95) {
   nm <- "scrlr"
   mthd <- .ckmarg("mthd", nm)
-  x <- .cknum(x, "x", nm, scalar = FALSE)
-  same <- .cknum(same, "same", nm, scalar = FALSE)
-  diff <- .cknum(diff, "diff", nm, scalar = FALSE)
-  if (length(same) < 2L || length(diff) < 2L) {
-    .ckstop(nm, "`same` and `diff` must have at least two scores each")
-  }
-  level <- .cknum(level, "level", nm, min = 0, max = 1)
-  if (level == 0 || level == 1) .ckstop(nm, "`level` must be in (0, 1)")
-  if (stats::var(c(same, diff)) == 0) {
-    .ckstop(nm, "the calibration scores do not vary")
-  }
-  z <- stats::qnorm((1 + level) / 2)
-  if (mthd == "logit" && (min(same) >= max(diff) || max(same) <= min(diff))) {
-    .ckstop(nm, paste0("the same-source and different-source scores are ",
-                       "separated: logistic regression has no finite fit; ",
-                       "use mthd = \"gauss\""))
-  }
+  a <- .scrck(x, same, diff, level, mthd, nm)
+  x <- a$x
+  same <- a$same
+  diff <- a$diff
+  z <- stats::qnorm((1 + a$level) / 2)
   if (mthd == "kde") bw <- .sckbw(bw, same, diff, nm)
   k <- .Call(C_clab_r_svk, "scrl",
              list(x = as.vector(x), s = as.vector(same), d = as.vector(diff),
@@ -201,4 +189,27 @@ scrlr <- function(x, same, diff, mthd = c("logit", "gauss", "kde"),
   bw <- .cknum(bw, "bw", fn, scalar = FALSE, positive = TRUE)
   if (!length(bw) %in% 1:2) .ckstop(fn, "`bw` must be one or two numbers")
   rep_len(bw, 2L)
+}
+
+#' The arguments of scrlr() checked: x, the calibration scores same and
+#' diff (two each, varying, not separated for the logistic fit) and level.
+#' @noRd
+.scrck <- function(x, same, diff, level, mthd, nm) {
+  x <- .cknum(x, "x", nm, scalar = FALSE)
+  same <- .cknum(same, "same", nm, scalar = FALSE)
+  diff <- .cknum(diff, "diff", nm, scalar = FALSE)
+  if (length(same) < 2L || length(diff) < 2L) {
+    .ckstop(nm, "`same` and `diff` must have at least two scores each")
+  }
+  level <- .cknum(level, "level", nm, min = 0, max = 1)
+  if (level == 0 || level == 1) .ckstop(nm, "`level` must be in (0, 1)")
+  if (stats::var(c(same, diff)) == 0) {
+    .ckstop(nm, "the calibration scores do not vary")
+  }
+  if (mthd == "logit" && (min(same) >= max(diff) || max(same) <= min(diff))) {
+    .ckstop(nm, paste0("the same-source and different-source scores are ",
+                       "separated: logistic regression has no finite fit; ",
+                       "use mthd = \"gauss\""))
+  }
+  list(x = x, same = same, diff = diff, level = level)
 }

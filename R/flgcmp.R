@@ -154,13 +154,9 @@ flgcmp <- function(a, b, y, top = c(0.01, 0.05, 0.1, 0.25), obs = NULL,
   n <- length(a)
   a <- .j2v(a, "a", fn, n)
   b <- .j2v(b, "b", fn, n)
-  y <- .j2ym(y, fn, n)
-  if (ncol(y) != 1L) .ckstop(fn, "`y` must be one outcome")
-  y <- y[, 1L]
-  o <- if (is.null(obs)) !is.na(y) else .j2b(obs, "obs", fn, n)
-  if (anyNA(o) || any(o & is.na(y))) {
-    .ckstop(fn, "`obs` must be TRUE or FALSE, and `y` known where it is TRUE")
-  }
+  yo <- .flgyo(y, obs, fn, n)
+  y <- yo$y
+  o <- yo$o
   w <- .j2wt(w, fn, n)
   top <- .cknum(top, "top", fn, scalar = FALSE, max = 1, positive = TRUE)
   mo <- .j2more(more, fn, n)
@@ -186,20 +182,9 @@ flgcmp <- function(a, b, y, top = c(0.01, 0.05, 0.1, 0.25), obs = NULL,
       match(st, sort(unique(st), method = "radix")),
     ea = if (nperm > 0) .j2each(nperm, seed)
   ))
-  # a share of no weight is 0 / 0, NaN
-  tb <- r$tab
-  tb[is.na(tb)] <- NaN
-  tab <- data.frame(top = top, tb[, 1:9, drop = FALSE],
-                    matrix(as.integer(tb[, 10:12]), ncol = 3L))
-  names(tab) <- c("top", "na", "nb", "nab", "ovl", "both", "aonly", "bonly",
-                  "a", "b", "oboth", "oaonly", "obonly")
-  sy <- r$sys
-  sy[, 1:4][is.na(sy[, 1:4])] <- NaN
-  G <- length(gs)
-  sys <- data.frame(top = rep(top, each = G), grp = rep(gs, length(top)),
-                    n = sy[, 1L], k = ncol(sc), all = sy[, 2L],
-                    indep = sy[, 3L], ratio = sy[, 4L], p = sy[, 5L])
-  structure(list(tab = tab, sys = sys, n = sum(keep), ndrop = sum(!keep),
+  tt <- .flgout(r, top, gs, ncol(sc))
+  structure(list(tab = tt$tab, sys = tt$sys, n = sum(keep),
+                 ndrop = sum(!keep),
                  seed = if (nperm > 0) seed),
             class = "flgcmp")
 }
@@ -232,4 +217,37 @@ print.flgcmp <- function(x, ...) {
   }
   if (any(is.infinite(more))) .ckstop(fn, "`more` must be finite")
   matrix(as.numeric(more), n)
+}
+
+#' The outcome y of flgcmp() (one column) and whether it was observed, o.
+#' @noRd
+.flgyo <- function(y, obs, fn, n) {
+  y <- .j2ym(y, fn, n)
+  if (ncol(y) != 1L) .ckstop(fn, "`y` must be one outcome")
+  y <- y[, 1L]
+  o <- if (is.null(obs)) !is.na(y) else .j2b(obs, "obs", fn, n)
+  if (anyNA(o) || any(o & is.na(y))) {
+    .ckstop(fn, "`obs` must be TRUE or FALSE, and `y` known where it is TRUE")
+  }
+  list(y = y, o = o)
+}
+
+#' The tables of flgcmp() from the kernel flgck (r): tab per top share and
+#' sys per top share and group (gs), k scores.
+#' @noRd
+.flgout <- function(r, top, gs, k) {
+  # a share of no weight is 0 / 0, NaN
+  tb <- r$tab
+  tb[is.na(tb)] <- NaN
+  tab <- data.frame(top = top, tb[, 1:9, drop = FALSE],
+                    matrix(as.integer(tb[, 10:12]), ncol = 3L))
+  names(tab) <- c("top", "na", "nb", "nab", "ovl", "both", "aonly", "bonly",
+                  "a", "b", "oboth", "oaonly", "obonly")
+  sy <- r$sys
+  sy[, 1:4][is.na(sy[, 1:4])] <- NaN
+  G <- length(gs)
+  sys <- data.frame(top = rep(top, each = G), grp = rep(gs, length(top)),
+                    n = sy[, 1L], k = k, all = sy[, 2L],
+                    indep = sy[, 3L], ratio = sy[, 4L], p = sy[, 5L])
+  list(tab = tab, sys = sys)
 }

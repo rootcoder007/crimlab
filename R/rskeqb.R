@@ -147,17 +147,9 @@ eqbase <- function(y, grp, target = NULL, ref = NULL, w = NULL, pred = NULL,
   } else {
     .rkscr(.cknum(w, "w", fn, scalar = FALSE, positive = TRUE), "w", fn, n)
   }
-  if (!is.null(target) && !is.null(ref)) {
-    .ckstop(fn, "give `target` or `ref`, not both")
-  }
-  if (!is.null(target)) target <- .cknum(target, "target", fn)
-  k <- NULL
-  if (!is.null(ref)) {
-    k <- if (length(ref) == 1L) match(as.character(ref), levels(g)) else NA
-    if (is.na(k)) {
-      .ckstop(fn, "`ref` must be the label of one group")
-    }
-  }
+  tr <- .eqtr(target, ref, g, fn)
+  target <- tr$target
+  k <- tr$k
   p1 <- if (!is.null(pred)) .rkbin(pred, "pred", fn, n)
   p2 <- if (!is.null(pred2)) .rkbin(pred2, "pred2", fn, n)
   r <- .Call(C_clab_r_svk, "eqbase",
@@ -196,4 +188,22 @@ print.eqbase <- function(x, digits = 4, ...) {
     }
   }
   invisible(x)
+}
+
+#' The target of eqbase(): the target rate (checked) or the code k of the
+#' reference group, at most one of them.
+#' @noRd
+.eqtr <- function(target, ref, g, fn) {
+  if (!is.null(target) && !is.null(ref)) {
+    .ckstop(fn, "give `target` or `ref`, not both")
+  }
+  if (!is.null(target)) target <- .cknum(target, "target", fn)
+  k <- NULL
+  if (!is.null(ref)) {
+    k <- if (length(ref) == 1L) match(as.character(ref), levels(g)) else NA
+    if (is.na(k)) {
+      .ckstop(fn, "`ref` must be the label of one group")
+    }
+  }
+  list(target = target, k = k)
 }
