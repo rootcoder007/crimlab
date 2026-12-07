@@ -278,3 +278,10 @@
   ))
   if (f[["ok"]]) f[c("b", "v")]
 }
+
+# from R/hwex.R
+# The log of Levene's probability of a table of genotype codes, less its
+# constant: H log 2 - sum log n_uv! (src/rk.cpp).
+.hwlp <- function(x, y) {
+  .Call(C_clab_r_svk, "hwlp", list(x = as.numeric(x), y = as.numeric(y)))$lp
+}

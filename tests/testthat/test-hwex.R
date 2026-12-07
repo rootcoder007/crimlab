@@ -20,8 +20,7 @@ test_that("hwex gives p = 0.1998 for AA 1, Aa 8, aa 1", {
 
 test_that("Levene's probability counts the pairings of the alleles", {
   # 2 a and 2 b: 3 pairings; {aa, bb} in one, {ab, ab} in two
-  m <- environment(hwex)
-  lp <- function(x, y) get(".hwlp", m)(x, y)
+  lp <- .hwlp
   c0 <- lfactorial(2) + 2 * lfactorial(2) - lfactorial(4)
   expect_equal(exp(c0 + lp(c(1, 2), c(1, 2))), 1 / 3, tolerance = 1e-14)
   expect_equal(exp(c0 + lp(c(1, 1), c(2, 2))), 2 / 3, tolerance = 1e-14)
