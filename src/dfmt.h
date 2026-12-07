@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
-// Shortest round-trip decimal text for a double, without the C library:
+// Shortest round-trip decimal text for a double, and the double nearest a
+// decimal text, without the C library. put():
 // the fewest significant digits that read back as the same double (when
 // two such strings are equally short, the one nearer the double), by the
 // free-format algorithm of Burger and Dybvig (1996,
@@ -13,19 +14,25 @@
 // decimal exponent is from -4 to 15 (0.0001, 1234.5, 1e+16 is not),
 // otherwise d.ddde+XX with at least two exponent digits; "NaN", "Inf",
 // "-Inf"; "0" and "-0".
+//
+// get(): the double nearest the number in a text of JSON's grammar
+// (ties to even), in the same exact arithmetic, so that the text of put(),
+// or of any correct printf, reads back to the last bit even where the C
+// library's strtod() misses it (Windows on arm64).
 #ifndef CLAB_DFMT_H
 #define CLAB_DFMT_H
 
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
 
 namespace dfmt {
 
-// A non-negative integer of up to 48 words of 32 bits (1536 bits: the
-// largest number below is about 2^1130).
+// A non-negative integer of up to 128 words of 32 bits (4096 bits: the
+// largest number below is about 2^3750, in get()).
 struct Big {
-  std::uint32_t w[48] = {};
+  std::uint32_t w[128] = {};
   int n = 0;  // words in use; w[n - 1] != 0 unless n == 0
   void set(std::uint64_t v) noexcept {
     n = 0;
@@ -64,6 +71,24 @@ struct Big {
       n += q;
     }
   }
+  void add(std::uint32_t a) noexcept {
+    for (int i = 0; a; ++i) {
+      if (i == n) w[n++] = 0;
+      const std::uint64_t t = static_cast<std::uint64_t>(w[i]) + a;
+      w[i] = static_cast<std::uint32_t>(t);
+      a = static_cast<std::uint32_t>(t >> 32);
+    }
+  }
+  void shr1() noexcept {  // halved, rounded down
+    for (int i = 0; i < n; ++i) w[i] = (w[i] >> 1) | (i + 1 < n ? w[i + 1] << 31 : 0);
+    trim();
+  }
+  int bits() const noexcept {
+    if (n == 0) return 0;
+    int b = 32 * (n - 1);
+    for (std::uint32_t t = w[n - 1]; t; t >>= 1) ++b;
+    return b;
+  }
   void pow10(int k) noexcept {  // times 10^k
     for (; k >= 9; k -= 9) mul(1000000000U);
     for (; k > 0; --k) mul(10);
@@ -81,7 +106,7 @@ struct Big {
 
 // Sign of (a + b) - c.
 inline int cmpsum(const Big &a, const Big &b, const Big &c) noexcept {
-  std::uint32_t s[49];
+  std::uint32_t s[129];
   const int m = a.n > b.n ? a.n : b.n;
   std::uint64_t k = 0;
   for (int i = 0; i < m; ++i) {
@@ -234,6 +259,100 @@ inline int put(double x, char *out) noexcept {
   }
   *p = '\0';
   return static_cast<int>(p - out);
+}
+
+// The double nearest the number in [b, e), which matches JSON's grammar
+// -?(0|[1-9][0-9]*)(.[0-9]+)?([eE][+-]?[0-9]+)? (the caller checks it).
+// The number is N 10^E for the integer N of its digits; past 780
+// significant digits the rest is a sticky 1 (a tie between two doubles
+// has at most 767), so N stays below 10^781. With the number in
+// [10^(D-1), 10^D), D > 310 overflows and D < -330 is 0, which keeps
+// every integer below under about 2^3750. The quotient
+// q = floor(N 10^E 2^s), with 2^52 <= q < 2^53 or s = 1074 (a
+// subnormal), is the significand; the remainder rounds it, ties to even.
+inline double get(const char *b, const char *e) noexcept {
+  const bool neg = b < e && *b == '-';
+  if (neg) ++b;
+  Big num;
+  int nd = 0, ex = 0;
+  bool frac = false, sticky = false;
+  for (; b < e && *b != 'e' && *b != 'E'; ++b) {
+    if (*b == '.') {
+      frac = true;
+      continue;
+    }
+    const int c = *b - '0';
+    if (nd == 0 && c == 0) {
+      if (frac) --ex;
+      continue;
+    }
+    if (nd < 780) {
+      num.mul(10);
+      num.add(static_cast<std::uint32_t>(c));
+      ++nd;
+      if (frac) --ex;
+    } else {
+      sticky = sticky || c != 0;
+      if (!frac) ++ex;
+    }
+  }
+  if (b < e) {  // the exponent, saturated
+    ++b;
+    const bool en = b < e && *b == '-';
+    if (b < e && (*b == '+' || *b == '-')) ++b;
+    long x = 0;
+    for (; b < e; ++b) x = x < 100000 ? 10 * x + (*b - '0') : x;
+    ex += static_cast<int>(en ? -x : x);
+  }
+  const double sg = neg ? -1.0 : 1.0;
+  if (nd == 0) return sg * 0.0;
+  if (sticky) {
+    num.mul(10);
+    num.add(1);
+    ++nd;
+    --ex;
+  }
+  const int d10 = nd + ex;
+  if (d10 > 310) return sg * HUGE_VAL;
+  if (d10 < -330) return sg * 0.0;
+  Big den;
+  den.set(1);
+  if (ex >= 0) {
+    num.pow10(ex);
+  } else {
+    den.pow10(-ex);
+  }
+  int s = 53 - (num.bits() - den.bits());
+  if (s > 1074) s = 1074;
+  std::uint64_t q;
+  for (;;) {
+    Big a = num, d = den;
+    if (s >= 0) {
+      a.shl(s);
+    } else {
+      d.shl(-s);
+    }
+    Big t = d;
+    t.shl(54);
+    q = 0;
+    for (int i = 54; i >= 0; --i) {
+      if (cmp(a, t) >= 0) {
+        a.sub(t);
+        q |= 1ULL << i;
+      }
+      t.shr1();
+    }
+    if (q >= (1ULL << 53)) {
+      --s;
+    } else if (q < (1ULL << 52) && s < 1074) {
+      ++s;
+    } else {
+      const int h = cmpsum(a, a, d);  // twice the remainder against d
+      if (h > 0 || (h == 0 && (q & 1))) ++q;
+      break;
+    }
+  }
+  return sg * std::ldexp(static_cast<double>(q), -s);
 }
 
 }  // namespace dfmt

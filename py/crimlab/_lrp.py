@@ -98,13 +98,14 @@ def lrprd(mdl: Any, newx: Any, type: Any = None) -> Any:  # noqa: A002
     - *poltr, ctrhon*: per node ``var``, ``cut`` (0 at a leaf), ``lft``, ``rgt``, and ``act`` (0 at a split) or ``est`` (0 at a split).
 
     A matrix is an array of its rows; a one-value vector may be written as that value;
-    ``NA`` is ``null``. Doubles are written with 17 significant digits (R) or the
-    shortest digits that read back the same (the command line), so a model reads back
-    exactly. Every field is checked when a model is read, in the same words in R and on
-    the command line: types, lengths and ranges; each child lies after its node and
-    inside the tree (so a walk ends); a category block lies inside ``cs``; every leaf
-    has a class, an action or a value as its kind needs. A model that fails a check is
-    refused, not walked; a later version of the form is refused with its number.
+    ``NA`` is ``null``. Doubles are written with the shortest digits that read back the
+    same, in R as on the command line, and read as the nearest double, without the C
+    library, so a model reads back exactly on every system. Every field is checked when
+    a model is read, in the same words in R and on the command line: types, lengths and
+    ranges; each child lies after its node and inside the tree (so a walk ends); a
+    category block lies inside ``cs``; every leaf has a class, an action or a value as
+    its kind needs. A model that fails a check is refused, not walked; a later version
+    of the form is refused with its number.
 
     **What it does not do**
 
