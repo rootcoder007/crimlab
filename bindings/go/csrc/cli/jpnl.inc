@@ -542,6 +542,7 @@ bool crcar(Ctx &c, Val &out) {
   put(out, "top", top);
   put(out, "stat", nvec(8, sn, sv));
   put(out, "k", vnum(k));
+  nana(out);
   return true;
 }
 
@@ -3044,6 +3045,7 @@ bool gbtrj(Ctx &c, Val &out) {
                      "those of one.");
   }
   gbout(m, best, a, out);
+  nana(out);
   return true;
 }
 

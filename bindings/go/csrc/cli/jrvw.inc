@@ -154,6 +154,7 @@ bool rvwtim(Ctx &c, Val &out) {
   put(out, "sum", s.o);
   put(out, "due", vnum(due));
   put(out, "level", vnum(lv));
+  nana(out);
   return true;
 }
 
@@ -288,5 +289,6 @@ bool dmvar(Ctx &c, Val &out) {
   put(out, "drop", d.o);
   put(out, "out", vstr(ov));
   put(out, "level", vnum(lv));
+  nana(out);
   return true;
 }

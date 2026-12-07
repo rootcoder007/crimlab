@@ -309,9 +309,19 @@ bool k_rcours(const Node &a, Node &out, std::string &err) {
   Mat X;
   std::vector<double> w, act, lo, hi, step, cost;
   double b = 0, t = 0, mx = 0;
+  // the bounds: -Inf and Inf (no bound) are R's defaults; R checked them
+  auto bnd = [&](const char *nm, std::vector<double> &v) {
+    const Node *e = a.at(nm);
+    if (!e || !(e->k == Node::NUM || e->k == Node::INT || e->k == Node::LGL) || e->d.empty()) {
+      err = msg("`%s` must be a numeric vector.", nm);
+      return false;
+    }
+    v = e->d;
+    return true;
+  };
   if (!getm(a, "X", X, err) || !getv(a, "w", w, err) || !getd(a, "b", b, err, -HUGE_VAL, HUGE_VAL) ||
-      !getd(a, "t", t, err, -HUGE_VAL, HUGE_VAL) || !getv(a, "act", act, err) || !getv(a, "lo", lo, err) ||
-      !getv(a, "hi", hi, err) || !getv(a, "step", step, err) || !getv(a, "cost", cost, err) ||
+      !getd(a, "t", t, err, -HUGE_VAL, HUGE_VAL) || !getv(a, "act", act, err) || !bnd("lo", lo) ||
+      !bnd("hi", hi) || !getv(a, "step", step, err) || !getv(a, "cost", cost, err) ||
       !getd(a, "maxcomb", mx, err, 1, HUGE_VAL)) {
     return false;
   }

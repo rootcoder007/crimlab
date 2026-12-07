@@ -1265,6 +1265,7 @@ bool itsreg(Ctx& c, Val& out) {
   put(out, "at", vauto(d.at));
   put(out, "mthd", vstr(mthd == 0 ? "ols" : mthd == 1 ? "pw" : mthd == 2 ? "poisson" : "quasi"));
   put(out, "level", vnum(lv));
+  nana(out);
   return true;
 }
 
