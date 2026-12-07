@@ -387,29 +387,8 @@ inline bool arow(Ctx &c, const Val &r, const std::string &t, const char *msg, st
   return ckstop(c, msg, t.c_str());
 }
 inline double cell(const Val &r, const char *k, std::size_t i) { return nv(col(col(r, "coef"), k).a[i]); }
-// .axrcs(): x and the k - 2 cubic terms of the restricted cubic spline at
-// the knots t, column-major n x (k - 1); x alone for fewer than 3 knots.
-inline std::vector<double> rcs(const std::vector<double> &x, const std::vector<double> &t, int &nc) {
-  const std::size_t n = x.size(), k = t.size();
-  nc = k < 3 ? 1 : sat<int>(k) - 1;
-  std::vector<double> m(n * zz(nc));
-  std::copy(x.begin(), x.end(), m.begin());
-  if (k < 3) return m;
-  // the cube as R's .axrcs() writes it, a product
-  const auto p = [](double u) {
-    const double v = u > 0 ? u : 0.0;
-    return v * v * v;
-  };
-  const double tk = t[k - 1], tk1 = t[k - 2], d2 = rpow(tk - t[0], 2);
-  for (std::size_t j = 0; j + 2 < k; ++j) {
-    for (std::size_t i = 0; i < n; ++i) {
-      m[(j + 1) * n + i] = (p(x[i] - t[j]) - p(x[i] - tk1) * (tk - t[j]) / (tk - tk1) +
-                            p(x[i] - tk) * (tk1 - t[j]) / (tk - tk1)) /
-                           d2;
-    }
-  }
-  return m;
-}
+// .axrcs() (src/axk.h)
+using axk::rcs;
 // seq(a, b, length.out = n), as R makes it.
 inline std::vector<double> seqn(double a, double b, int n) {
   std::vector<double> s;
@@ -628,21 +607,19 @@ bool ccross(Ctx &c, Val &out) {
     keep(lagv);
   }
   if (!ma.empty() && k > 1) {
-    const std::vector<int> uc = acode(*fc(d, yud[1])).c;
-    const std::vector<double> tv = colv(*fc(d, yud[2]));
-    std::vector<std::vector<double>> s;
-    for (const std::string &v : ma) s.push_back(colv(*fc(d, v)));
-    for (double j = 1; j <= k - 1; ++j) {
-      std::vector<int> ix;
-      CK(ashift(c, uc, tv, -j, ix));
-      for (std::size_t m = 0; m < ma.size(); ++m) {
-        const std::vector<double> mv = colv(*fc(d, ma[m]));
-        for (std::size_t i = 0; i < ix.size(); ++i) s[m][i] += ix[i] < 0 ? NA : mv[zz(ix[i])];
-      }
+    // .axccma() (src/axk.h)
+    std::vector<double> x;
+    for (const std::string &v : ma) {
+      const std::vector<double> cv = colv(*fc(d, v));
+      x.insert(x.end(), cv.begin(), cv.end());
     }
+    const int rc = axk::ccma(acode(*fc(d, yud[1])).c, colv(*fc(d, yud[2])), x, ma.size(), sat<int>(k));
+    if (rc == CLAB_EDOM) return ckstop(c, "a unit has two rows on one day: give one row per unit and day");
+    if (rc != CLAB_OK) return c.fail("%s", clab_strerror(rc));
+    const std::size_t nn = nr(d);
     for (std::size_t m = 0; m < ma.size(); ++m) {
-      for (double &v : s[m]) v /= k;
-      setc(d, ma[m], vnums(s[m]));
+      setc(d, ma[m], vnums(std::vector<double>(x.begin() + static_cast<std::ptrdiff_t>(m * nn),
+                                               x.begin() + static_cast<std::ptrdiff_t>((m + 1) * nn))));
     }
     keep(ma);
   }

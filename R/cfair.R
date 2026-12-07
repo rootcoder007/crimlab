@@ -368,13 +368,8 @@ print.cfair <- function(x, digits = 4, ...) {
 #' Summaries of the differences, overall and by group.
 #' @noRd
 .cfsum <- function(df, g, tgt, tol) {
-  one <- function(x) {
-    x <- x[!is.na(x)]
-    if (!length(x)) return(c(0, NA, NA, NA, NA))
-    c(length(x), mean(x), mean(abs(x)), max(abs(x)), mean(abs(x) > tol))
-  }
-  m <- rbind(one(df), t(vapply(levels(g), function(l) one(df[g == l]),
-                               numeric(5L))))
+  m <- .Call(C_clab_r_cfsum, as.double(df), as.integer(g), nlevels(g),
+             as.double(tol))
   data.frame(group = c("all", levels(g)), n = as.integer(m[, 1L]),
              mean = m[, 2L], meanabs = m[, 3L], maxabs = m[, 4L],
              share = m[, 5L], row.names = NULL)

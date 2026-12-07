@@ -178,4 +178,31 @@ bool k_adbm1(const Node &a, Node &out, std::string &err) {
   return true;
 }
 
+// predict.adbm1(): the votes, one column per class, of the stored trees at
+// the rows of x, each tree adding its alpha in turn.
+bool k_adbvot(const Node &a, Node &out, std::string &err) {
+  Mat x;
+  std::vector<double> off, var, cut, lft, rgt, cls, al;
+  int K = 0;
+  if (!getv(a, "off", off, err) || !getv(a, "var", var, err) || !getv(a, "cut", cut, err) ||
+      !getv(a, "lft", lft, err) || !getv(a, "rgt", rgt, err) || !getv(a, "cls", cls, err) ||
+      !getv(a, "alpha", al, err) || !getm(a, "z", x, err) || !geti(a, "K", K, err, 1)) {
+    return false;
+  }
+  Tr t;
+  t.var.assign(var.begin(), var.end());
+  t.lft.assign(lft.begin(), lft.end());
+  t.rgt.assign(rgt.begin(), rgt.end());
+  t.cls.assign(cls.begin(), cls.end());
+  t.cut = cut;
+  std::vector<double> v(z(x.r) * z(K), 0.0);
+  for (std::size_t m = 0; m < al.size(); ++m) {
+    for (int i = 0; i < x.r; ++i) v[z(walk(t, static_cast<int>(off[m]), x, i)) * z(x.r) + z(i)] += al[m];
+  }
+  Node vm = vec(v);
+  vm.dim = {x.r, K};
+  out.add("votes", vm);
+  return true;
+}
+
 }  // namespace svk

@@ -388,6 +388,16 @@ SEXP C_clab_r_kinidx(SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_patidx(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_pedlr(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_gmixlr(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_adh(SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_adcrv(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_adrate(SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_alfreq(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_bbypost(SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_bbboot(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_blsig(SEXP, SEXP, SEXP);
+SEXP C_clab_r_blsam(SEXP, SEXP);
+SEXP C_clab_r_bnet(SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_cnsamp(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_cmpsc(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_clrsmp(SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_expbnd(SEXP, SEXP, SEXP, SEXP);
@@ -522,6 +532,7 @@ SEXP C_clab_r_svmp(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_mlpfit(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_mlpp(SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_bartfx(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_bartcr(SEXP, SEXP);
 SEXP C_clab_r_cartps(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 // The causal forest of cfrst() (bcfr.cpp).
 SEXP C_clab_r_cfrfit(SEXP, SEXP, SEXP, SEXP);
@@ -548,6 +559,7 @@ SEXP C_clab_r_sdidx(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_wcbx(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP,
                    SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_wystep(SEXP, SEXP);
+SEXP C_clab_r_pqgrp(SEXP, SEXP, SEXP);
 SEXP C_clab_r_knxnr(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_kdsurf(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_dbscn(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
@@ -566,6 +578,7 @@ SEXP C_clab_r_pinpl(SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_arwt(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_bufas(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 // Time, contagion and operations (btm.cpp).
+SEXP C_clab_r_cpelt(SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_hwkfit(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_hwkres(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_hwksim(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
@@ -672,6 +685,37 @@ SEXP C_clab_r_levin(SEXP, SEXP);
 SEXP C_clab_r_hif(SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_concidx(SEXP, SEXP);
 // Exposure and crime (bapx.cpp).
+SEXP C_clab_r_axrcs(SEXP, SEXP);
+SEXP C_clab_r_axlag(SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_axsec(SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_axdraw(SEXP, SEXP, SEXP);
+SEXP C_clab_r_axvark(SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_axvc(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_axindg(SEXP, SEXP);
+SEXP C_clab_r_axinby(SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_axwdshr(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_axcov(SEXP);
+SEXP C_clab_r_axccma(SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_axsmst(SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_axchilds(SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_axsmby(SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_bdq(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_mrgperm(SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_cfsum(SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_cgba(SEXP, SEXP, SEXP);
+SEXP C_clab_r_cjpost(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_cmrot(SEXP, SEXP);
+SEXP C_clab_r_cmcnt(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_crone(SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_cfqg(SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_cfcvp(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_cmlap(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_j2ctr(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_cxev(SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_cxcon1(SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_cxcon0(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_crstn(SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_pqcst(SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_fesep(SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_ppmlfe(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP,
                      SEXP, SEXP, SEXP, SEXP);
@@ -783,6 +827,11 @@ SEXP C_clab_r_dfboot(SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_dfhill(SEXP, SEXP, SEXP);
 // Survey estimates (bsvy.cpp).
 SEXP C_clab_r_svymx(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_kalfl(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_jdcmh(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_ebalc(SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_ebdraw(SEXP, SEXP, SEXP);
+SEXP C_clab_r_splfit(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 // The custody, court and published-table families (bsev.cpp and siblings).
 SEXP C_clab_r_crsev(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_zcomp(SEXP, SEXP, SEXP, SEXP);
@@ -944,6 +993,17 @@ static const R_CallMethodDef calls[] = {
     {"C_clab_r_patidx", fn<&C_clab_r_patidx>(), 8},
     {"C_clab_r_pedlr", fn<&C_clab_r_pedlr>(), 7},
     {"C_clab_r_gmixlr", fn<&C_clab_r_gmixlr>(), 13},
+    {"C_clab_r_adh", fn<&C_clab_r_adh>(), 5},
+    {"C_clab_r_adcrv", fn<&C_clab_r_adcrv>(), 8},
+    {"C_clab_r_adrate", fn<&C_clab_r_adrate>(), 4},
+    {"C_clab_r_alfreq", fn<&C_clab_r_alfreq>(), 7},
+    {"C_clab_r_bbypost", fn<&C_clab_r_bbypost>(), 4},
+    {"C_clab_r_bbboot", fn<&C_clab_r_bbboot>(), 8},
+    {"C_clab_r_blsig", fn<&C_clab_r_blsig>(), 3},
+    {"C_clab_r_blsam", fn<&C_clab_r_blsam>(), 2},
+    {"C_clab_r_bnet", fn<&C_clab_r_bnet>(), 5},
+    {"C_clab_r_cnsamp", fn<&C_clab_r_cnsamp>(), 7},
+    {"C_clab_r_cpelt", fn<&C_clab_r_cpelt>(), 4},
     {"C_clab_r_cmpsc", fn<&C_clab_r_cmpsc>(), 6},
     {"C_clab_r_clrsmp", fn<&C_clab_r_clrsmp>(), 4},
     {"C_clab_r_expbnd", fn<&C_clab_r_expbnd>(), 4},
@@ -1058,6 +1118,7 @@ static const R_CallMethodDef calls[] = {
     {"C_clab_r_mlpfit", fn<&C_clab_r_mlpfit>(), 7},
     {"C_clab_r_mlpp", fn<&C_clab_r_mlpp>(), 5},
     {"C_clab_r_bartfx", fn<&C_clab_r_bartfx>(), 7},
+    {"C_clab_r_bartcr", fn<&C_clab_r_bartcr>(), 2},
     {"C_clab_r_cartps", fn<&C_clab_r_cartps>(), 10},
     {"C_clab_r_cfrfit", fn<&C_clab_r_cfrfit>(), 4},
     {"C_clab_r_cfrprd", fn<&C_clab_r_cfrprd>(), 2},
@@ -1075,6 +1136,7 @@ static const R_CallMethodDef calls[] = {
     {"C_clab_r_sdidx", fn<&C_clab_r_sdidx>(), 7},
     {"C_clab_r_wcbx", fn<&C_clab_r_wcbx>(), 18},
     {"C_clab_r_wystep", fn<&C_clab_r_wystep>(), 2},
+    {"C_clab_r_pqgrp", fn<&C_clab_r_pqgrp>(), 3},
     {"C_clab_r_knxnr", fn<&C_clab_r_knxnr>(), 8},
     {"C_clab_r_kdsurf", fn<&C_clab_r_kdsurf>(), 10},
     {"C_clab_r_dbscn", fn<&C_clab_r_dbscn>(), 6},
@@ -1176,6 +1238,37 @@ static const R_CallMethodDef calls[] = {
     {"C_clab_r_sha256", fn<&C_clab_r_sha256>(), 1},
     {"C_clab_r_json", fn<&C_clab_r_json>(), 1},
     {"C_clab_r_csv", fn<&C_clab_r_csv>(), 1},
+    {"C_clab_r_axrcs", fn<&C_clab_r_axrcs>(), 2},
+    {"C_clab_r_axlag", fn<&C_clab_r_axlag>(), 5},
+    {"C_clab_r_axsec", fn<&C_clab_r_axsec>(), 4},
+    {"C_clab_r_axdraw", fn<&C_clab_r_axdraw>(), 3},
+    {"C_clab_r_axvark", fn<&C_clab_r_axvark>(), 4},
+    {"C_clab_r_axvc", fn<&C_clab_r_axvc>(), 14},
+    {"C_clab_r_axindg", fn<&C_clab_r_axindg>(), 2},
+    {"C_clab_r_axinby", fn<&C_clab_r_axinby>(), 5},
+    {"C_clab_r_axwdshr", fn<&C_clab_r_axwdshr>(), 7},
+    {"C_clab_r_axcov", fn<&C_clab_r_axcov>(), 1},
+    {"C_clab_r_axccma", fn<&C_clab_r_axccma>(), 4},
+    {"C_clab_r_axsmst", fn<&C_clab_r_axsmst>(), 5},
+    {"C_clab_r_axchilds", fn<&C_clab_r_axchilds>(), 5},
+    {"C_clab_r_axsmby", fn<&C_clab_r_axsmby>(), 4},
+    {"C_clab_r_bdq", fn<&C_clab_r_bdq>(), 8},
+    {"C_clab_r_mrgperm", fn<&C_clab_r_mrgperm>(), 4},
+    {"C_clab_r_cfsum", fn<&C_clab_r_cfsum>(), 4},
+    {"C_clab_r_cgba", fn<&C_clab_r_cgba>(), 3},
+    {"C_clab_r_cjpost", fn<&C_clab_r_cjpost>(), 7},
+    {"C_clab_r_cmrot", fn<&C_clab_r_cmrot>(), 2},
+    {"C_clab_r_cmcnt", fn<&C_clab_r_cmcnt>(), 6},
+    {"C_clab_r_crone", fn<&C_clab_r_crone>(), 4},
+    {"C_clab_r_cfqg", fn<&C_clab_r_cfqg>(), 4},
+    {"C_clab_r_cfcvp", fn<&C_clab_r_cfcvp>(), 6},
+    {"C_clab_r_cmlap", fn<&C_clab_r_cmlap>(), 7},
+    {"C_clab_r_j2ctr", fn<&C_clab_r_j2ctr>(), 8},
+    {"C_clab_r_cxev", fn<&C_clab_r_cxev>(), 5},
+    {"C_clab_r_cxcon1", fn<&C_clab_r_cxcon1>(), 4},
+    {"C_clab_r_cxcon0", fn<&C_clab_r_cxcon0>(), 7},
+    {"C_clab_r_crstn", fn<&C_clab_r_crstn>(), 4},
+    {"C_clab_r_pqcst", fn<&C_clab_r_pqcst>(), 4},
     {"C_clab_r_fesep", fn<&C_clab_r_fesep>(), 5},
     {"C_clab_r_ppmlfe", fn<&C_clab_r_ppmlfe>(), 16},
     {"C_clab_r_ivfe", fn<&C_clab_r_ivfe>(), 16},
@@ -1271,6 +1364,11 @@ static const R_CallMethodDef calls[] = {
     {"C_clab_r_dfboot", fn<&C_clab_r_dfboot>(), 4},
     {"C_clab_r_dfhill", fn<&C_clab_r_dfhill>(), 3},
     {"C_clab_r_svymx", fn<&C_clab_r_svymx>(), 11},
+    {"C_clab_r_kalfl", fn<&C_clab_r_kalfl>(), 6},
+    {"C_clab_r_jdcmh", fn<&C_clab_r_jdcmh>(), 7},
+    {"C_clab_r_ebalc", fn<&C_clab_r_ebalc>(), 4},
+    {"C_clab_r_ebdraw", fn<&C_clab_r_ebdraw>(), 3},
+    {"C_clab_r_splfit", fn<&C_clab_r_splfit>(), 8},
     {"C_clab_r_crsev", fn<&C_clab_r_crsev>(), 9},
     {"C_clab_r_zcomp", fn<&C_clab_r_zcomp>(), 4},
     {"C_clab_r_cconc", fn<&C_clab_r_cconc>(), 7},

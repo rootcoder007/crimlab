@@ -9,6 +9,8 @@
 // than one component (R's k-means start), dtamet(method = "ml") (R's
 // optim()). bnet() and abcbf() are not here: bnet() takes arrays whose
 // dimension names JSON does not carry, abcbf() R functions.
+// The arithmetic of adhpmi() is adhk:: (src/adhk.h), of blfeat() frak::
+// (src/frak.h).
 // Included after jsar.inc (Nv, ckstop, cknum, ckarg) and jx.inc.
 
 namespace fb {
@@ -79,35 +81,18 @@ inline double ldbinom(double k, double n, double p) {
 
 // Consignment inspection.
 
-// P(theta > thr | z of n positive); nc < 0 for a large consignment.
-inline double cnh2(double z, double n, double thr, double a, double b, double nc) {
-  if (nc < 0) return clab_pbeta(thr, a + z, b + n - z, 0);
-  double t = thr * nc;
-  if (std::fabs(t - std::nearbyint(t)) < 1e-9 * std::max(1.0, t)) t = std::nearbyint(t);
-  const double m = nc - n;
-  double num = 0, den = 0;
-  for (double y = 0; y <= m; y += 1) {
-    const double p = std::exp(lchoose(m, y) + lbeta(a + z + y, b + n - z + m - y) - lbeta(a + z, b + n - z));
-    den += p;
-    if (z + y > t) num += p;
-  }
-  return std::min(1.0, num / den);
+// .cnh2() and .cnreq() (src/frak.h), with clab's distribution functions
+inline const frak::Cnf &cnf() {
+  static const frak::Cnf f = {[](double x, double a, double b) { return clab_pbeta(x, a, b, 0); },
+                              [](double n, double k) { return lchoose(n, k); },
+                              [](double a, double b) { return lbeta(a, b); }};
+  return f;
 }
-
+inline double cnh2(double z, double n, double thr, double a, double b, double nc) {
+  return frak::cnh2(z, n, thr, a, b, nc, cnf());
+}
 inline double cnreq(double thr, double a, double b, double nc, double prob) {
-  auto f = [&](double m) { return cnh2(m, m, thr, a, b, nc) >= prob; };
-  if (f(0)) return 0;
-  const double top = nc < 0 ? 2147483647.0 : nc;
-  double hi = 1;
-  while (hi < top && !f(hi)) hi = std::min(top, 2 * hi);
-  if (!f(hi)) return NA;
-  double lo = std::floor(hi / 2);
-  while (hi - lo > 1) {
-    const double md = std::floor((lo + hi) / 2);
-    if (f(md)) hi = md;
-    else lo = md;
-  }
-  return hi;
+  return frak::cnreq(thr, a, b, nc, prob, cnf());
 }
 
 bool cnsamp(Ctx &c, Val &out) {
@@ -488,40 +473,6 @@ bool glsmch(Ctx &c, Val &out) {
 
 // Insect age.
 
-// Growth rate on curve cv (grid tg) at length l in phase f.
-inline double adrate(const std::vector<double> &cv, const std::vector<double> &tg, double l, bool &f) {
-  const std::size_t ng = cv.size();
-  std::size_t ip = 0;
-  double mx = 1;
-  for (std::size_t i = 0; i < ng; ++i) {
-    if (cv[i] > cv[ip]) ip = i;
-    mx = std::max(mx, std::fabs(cv[i]));
-  }
-  const double tl = 1e-9 * mx;
-  auto sl = [&](std::size_t i) { return (cv[i + 1] - cv[i]) / (tg[i + 1] - tg[i]); };
-  if (!f && l < cv[ip] - tl) {
-    std::size_t i = 0;
-    for (std::size_t j = 0; j + 1 < ng; ++j) {
-      if (cv[j] <= l && cv[j + 1] > l && j < ip) {
-        i = j;
-        break;
-      }
-    }
-    return sl(i);
-  }
-  const bool fall = ip + 1 < ng && cv[ip + 1] < cv[ip];
-  if (!fall) {
-    // rate 0; the phase stays as it was unless it was already falling
-    return 0;
-  }
-  f = true;
-  if (l >= cv[ip] - tl) return sl(ip);
-  for (std::size_t j = ip; j + 1 < ng; ++j) {
-    if (cv[j] >= l - tl && cv[j + 1] < l - tl) return sl(j);
-  }
-  return 0;
-}
-
 bool adhpmi(Ctx &c, Val &out) {
   int me = 0;
   CK(ckarg(c, "method", {"adh", "curve"}, me));
@@ -539,36 +490,17 @@ bool adhpmi(Ctx &c, Val &out) {
       udt = val1(c["udt"]);
       if (std::isnan(udt) || udt <= ldt) return ckstop(c, "`udt` must be one number above `ldt`");
     }
-    std::vector<double> gb(n), a(n), bf(n);
-    for (std::size_t i = 0; i < n; ++i) gb[i] = std::max(0.0, std::min(tp[n - 1 - i], udt) - ldt);
-    double s = 0;
-    for (std::size_t i = 0; i < n; ++i) {
-      s += gb[i];
-      a[i] = s * dt;
-      bf[i] = (static_cast<double>(i) + 1) * dt;
-    }
+    std::vector<double> rq0, bf(n);
+    for (std::size_t i = 0; i < n; ++i) bf[i] = (static_cast<double>(i) + 1) * dt;
+    Nv rq;
+    if (c.has("req")) CK(cknum(c, c["req"], "req", rq, false, -HUGE_VAL, HUGE_VAL, true));
+    const adhk::Adh ad = adhk::adh(tp.v, dt, ldt, udt, c.has("req") ? rq.v : rq0);
+    const std::vector<double> &a = ad.a;
     Val tab;
     put(tab, "before", vnums(bf));
     put(tab, "adh", vnums(a));
     put(out, "adh", tab);
-    if (!c.has("req")) {
-      put(out, "start", Val());
-      return true;
-    }
-    Nv rq;
-    CK(cknum(c, c["req"], "req", rq, false, -HUGE_VAL, HUGE_VAL, true));
-    std::vector<double> st;
-    for (double r : rq.v) {
-      std::size_t j = 0;
-      while (j < n && !(a[j] >= r)) ++j;
-      if (j == n) {
-        st.push_back(NA);
-        continue;
-      }
-      const double a0 = j > 0 ? a[j - 1] : 0;
-      st.push_back(static_cast<double>(j) * dt + (r - a0) / gb[j]);
-    }
-    put(out, "start", vauto(st));
+    put(out, "start", c.has("req") ? vauto(ad.st) : Val());
     return true;
   }
   bool post = false, pna = true;
@@ -620,46 +552,12 @@ bool adhpmi(Ctx &c, Val &out) {
   }
   Nv y;
   CK(cknum(c, c["y"], "y", y, false));
-  // the curve of each step
-  std::vector<std::vector<double>> cs(n, std::vector<double>(G));
-  for (std::size_t i = 0; i < n; ++i) {
-    std::size_t k1 = 0, k2 = 0;
-    double w = 0;
-    if (K > 1) {
-      std::size_t fi = 0;
-      while (fi < K && tc[fi] <= tp[i]) ++fi;  // findInterval(), at least 1 here
-      k1 = std::min(fi, K - 1) - 1;
-      k2 = k1 + 1;
-      w = (tp[i] - tc[k1]) / (tc[k2] - tc[k1]);
-    }
-    for (std::size_t g = 0; g < G; ++g) cs[i][g] = cv.v[g + G * k1] * (1 - w) + cv.v[g + G * k2] * w;
-  }
-  std::vector<double> len(nm), crit(nm), bf(nm);
-  std::vector<char> fl(nm), ok(nm);
-  for (std::size_t j = 1; j <= nm; ++j) {
-    const std::size_t s = n - j;
-    double l = cs[s][0];
-    bool f = false;
-    for (std::size_t i = s; i < n; ++i) {
-      const double r = adrate(cs[i], tg.v, l, f);
-      l = l + dt * r;
-    }
-    len[j - 1] = l;
-    fl[j - 1] = f;
-    double q = 0;
-    for (double e : y.v) q += (l - e) * (l - e);
-    crit[j - 1] = q;
-    ok[j - 1] = pna || f == post;
-    bf[j - 1] = static_cast<double>(j) * dt;
-  }
-  double st = NA, ln = NA, best = HUGE_VAL;
-  for (std::size_t j = 0; j < nm; ++j) {
-    if (ok[j] && crit[j] < best) {
-      best = crit[j];
-      st = bf[j];
-      ln = len[j];
-    }
-  }
+  const adhk::Crv cr = adhk::curve(tp.v, dt, cv.v, tc.v, tg.v, y.v, pna ? -1 : post ? 1 : 0, nm);
+  std::vector<double> bf(nm);
+  for (std::size_t j = 0; j < nm; ++j) bf[j] = static_cast<double>(j + 1) * dt;
+  const double st = cr.st, ln = cr.ln;
+  const std::vector<double> &len = cr.len, &crit = cr.crit;
+  const std::vector<char> &fl = cr.fl, &ok = cr.ok;
   put(out, "start", vnum(st));
   put(out, "len", vnum(ln));
   Val tab;
@@ -701,43 +599,8 @@ bool blfeat(Ctx &c, Val &out) {
       CK(numd(c, "maxlag", 0, v, 0, HUGE_VAL, false, true));
       L = sat<long>(v);
     }
-    std::vector<double> lg, r, cnt, dd;
-    for (long l = -L; l <= L; ++l) {
-      std::vector<double> x, y;
-      for (long i = 1; i <= na; ++i) {
-        const long j = i - l;
-        if (j < 1 || j > nb) continue;
-        const double ai = a[sat<std::size_t>(i - 1)], bj = b[sat<std::size_t>(j - 1)];
-        if (std::isnan(ai) || std::isnan(bj)) continue;
-        x.push_back(ai);
-        y.push_back(bj);
-      }
-      const std::size_t m = x.size();
-      lg.push_back(static_cast<double>(l));
-      cnt.push_back(static_cast<double>(m));
-      if (m < 3) {
-        r.push_back(NA);
-        dd.push_back(NA);
-        continue;
-      }
-      double mx = 0, my = 0;
-      for (std::size_t i = 0; i < m; ++i) {
-        mx += x[i];
-        my += y[i];
-      }
-      mx /= static_cast<double>(m);
-      my /= static_cast<double>(m);
-      double sxy = 0, sxx = 0, syy = 0, sd = 0;
-      for (std::size_t i = 0; i < m; ++i) {
-        sxy += (x[i] - mx) * (y[i] - my);
-        sxx += (x[i] - mx) * (x[i] - mx);
-        syy += (y[i] - my) * (y[i] - my);
-        sd += (x[i] - y[i]) * (x[i] - y[i]);
-      }
-      const double den = std::sqrt(sxx * syy);
-      r.push_back(den > 0 ? sxy / den : NA);
-      dd.push_back(std::sqrt(sd / static_cast<double>(m)));
-    }
+    const frak::Bls st = frak::blsig(a, b, L);
+    const std::vector<double> &lg = st.lg, &r = st.r, &cnt = st.n, &dd = st.d;
     std::size_t best = r.size();
     for (std::size_t i = 0; i < r.size(); ++i) {
       if (std::isnan(r[i])) continue;
@@ -774,14 +637,9 @@ bool blfeat(Ctx &c, Val &out) {
     }
     if (!ok) return ckstop(c, "`scr` must be a square numeric matrix with no missing values");
     const int p = d[0];
-    std::vector<double> sa(p);
+    const std::vector<double> sa = frak::blsam(s, sat<std::size_t>(p));
     std::vector<std::string> nm;
-    for (int k = 0; k < p; ++k) {
-      double t = 0;
-      for (int i = 0; i < p; ++i) t += s[sat<std::size_t>(i + p * ((i + k) % p))];
-      sa[k] = t / p;
-      nm.push_back(std::to_string(k));
-    }
+    for (int k = 0; k < p; ++k) nm.push_back(std::to_string(k));
     int km = 0;
     for (int k = 1; k < p; ++k) {
       if (sa[k] > sa[km]) km = k;

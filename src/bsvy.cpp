@@ -1,14 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
-// The R entry point of design-based survey estimates (svymx): checks the
+// The R entry points of design-based survey estimates (svymx): checks the
 // design and the analysis variable, forms each domain's estimate and its
-// influence values, and takes their linearisation variance (svy.cpp).
-// Nothing calls back into the R evaluator.
+// influence values, and takes their linearisation variance (svy.cpp); and
+// of the sampling designs, smoother and splines of R/estb.R, which checks
+// their arguments first (estk.h). Nothing calls back into the R evaluator.
 #include <algorithm>
 #include <cmath>
 #include <vector>
 
+#include "bcol.h"
+#include "estk.h"
 #include "pev.h"
 #include "pevr.h"
 #include "rchk.h"
@@ -215,6 +218,187 @@ SEXP C_clab_r_svymx(SEXP y, SEXP w, SEXP strata, SEXP psu, SEXP fpc, SEXP stat, 
   Rf_classgets(out, PROTECT(Rf_mkString("svymx")));
   UNPROTECT(np + 2);
   return out;
+}
+
+// kalfl() after the checks of R/estb.R: y (NA where missing), the
+// variances var (c(eps, eta, zeta); NULL: estimated), tr, the start
+// variance p0 (NA: exact diffuse), h and the normal quantile z:
+// list(states, fc, v, ll, w) of estk::kfrun().
+SEXP C_clab_r_kalfl(SEXP y, SEXP var, SEXP tr, SEXP p0, SEXP h, SEXP z) {
+  clab::who = "kalfl";
+  const std::vector<double> yv(REAL(y), REAL(y) + XLENGTH(y));
+  double v[3] = {0, 0, 0}, y1 = NA_REAL;
+  if (!Rf_isNull(var)) std::copy(REAL(var), REAL(var) + 3, v);
+  for (double e : yv) {
+    if (!std::isnan(e)) {
+      y1 = e;
+      break;
+    }
+  }
+  const bool t = Rf_asLogical(tr) == TRUE;
+  const int nh = Rf_asInteger(h), n = static_cast<int>(yv.size());
+  const estk::Kfo k = estk::kfrun(yv, v, Rf_isNull(var), y1, Rf_asReal(p0), t, static_cast<std::size_t>(nh),
+                                  Rf_asReal(z));
+  static const char *const sn[] = {"t", "y", "pred", "predse", "resid", "filt", "fse",
+                                   "smo", "sse", "slope", "slse", "sslope", "ssse"};
+  static const char *const fn[] = {"h", "fc", "se", "lo", "hi"};
+  static const char *const on[] = {"states", "fc", "v", "ll", "w"};
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, 5));
+  bj::cols st(13, n), fc(5, nh);
+  int *ti = st.itg("t");
+  for (int i = 0; i < n; ++i) ti[i] = i + 1;
+  for (int j = 1; j < (t ? 13 : 9); ++j) std::copy(k.st[j].begin(), k.st[j].end(), st.dbl(sn[j]));
+  ti = fc.itg("h");
+  for (int i = 0; i < nh; ++i) ti[i] = i + 1;
+  for (int j = 1; j < 5; ++j) std::copy(k.fc[j].begin(), k.fc[j].end(), fc.dbl(fn[j]));
+  SET_VECTOR_ELT(out, 0, st.done());
+  SET_VECTOR_ELT(out, 1, fc.done());
+  SEXP vv = Rf_allocVector(REALSXP, 3);
+  SET_VECTOR_ELT(out, 2, vv);
+  std::copy(v, v + 3, REAL(vv));
+  SET_VECTOR_ELT(out, 3, Rf_ScalarReal(k.ll));
+  SET_VECTOR_ELT(out, 4, Rf_ScalarInteger(k.w));
+  SEXP r = clab::nlist(out, on);
+  UNPROTECT(3);
+  return r;
+}
+
+// splfit() of type "ns" or "ps" after the checks of R/estb.R: y, x and
+// newx (NULL: none); the bases nsx and nsnx of "ns" (NULL for "ps"); ps,
+// c(lo, hi, nseg) of "ps" (NULL for "ns"); lambda (NA: by GCV) and level:
+// list(fit, pred, coef, edf, s2, lambda, gcv) of estk::esfit().
+SEXP C_clab_r_splfit(SEXP y, SEXP x, SEXP newx, SEXP nsx, SEXP nsnx, SEXP ps, SEXP lambda, SEXP level) {
+  clab::who = "splfit";
+  auto vec = [](SEXP v) { return std::vector<double>(REAL(v), REAL(v) + XLENGTH(v)); };
+  auto mat = [](SEXP m) {
+    estk::Esm r = estk::esmat(static_cast<std::size_t>(Rf_nrows(m)), static_cast<std::size_t>(Rf_ncols(m)));
+    std::copy(REAL(m), REAL(m) + XLENGTH(m), r.v.begin());
+    return r;
+  };
+  const std::vector<double> yv = vec(y);
+  const bool bs = !Rf_isNull(ps), hn = !Rf_isNull(newx);
+  estk::Esm bx, nb, pen;
+  if (bs) {
+    const double *q = REAL(ps);
+    const int ns = static_cast<int>(q[2]);
+    bx = estk::esbsp(vec(x), q[0], q[1], ns);
+    pen = estk::espen(static_cast<std::size_t>(ns) + 3);
+    if (hn) nb = estk::esbsp(vec(newx), q[0], q[1], ns);
+  } else {
+    bx = mat(nsx);
+    if (hn) nb = mat(nsnx);
+  }
+  double lam = Rf_asReal(lambda);
+  std::vector<double> g[3];
+  estk::Esf f;
+  if (!estk::esfit(bx, bs ? &pen : nullptr, yv, lam, g, f)) {
+    fail("the basis is singular at these `x`: use fewer knots or segments, or a `lambda` above 0.");
+  }
+  const double tq = Rf_qt(1 - (1 - Rf_asReal(level)) / 2, static_cast<double>(yv.size()) - f.edf, 1, 0);
+  static const char *const cn[] = {"fit", "se", "lo", "hi"};
+  // the table of x (and y) with the fit, se, lo and hi at the basis rows b
+  auto tab = [&](SEXP xs, SEXP ys, const estk::Esm &b) {
+    std::vector<double> o[4];
+    estk::esci(b, f, tq, o);
+    bj::cols t(6, static_cast<int>(b.nr));
+    // x recycled to the rows of b, as data.frame() did: the "ns" basis of
+    // one newx has the k - 2 rows cbind() makes of it
+    double *xc = t.dbl("x");
+    for (std::size_t i = 0; i < b.nr; ++i) xc[i] = REAL(xs)[i % static_cast<std::size_t>(XLENGTH(xs))];
+    if (ys != R_NilValue) t.put("y", ys);
+    for (int j = 0; j < 4; ++j) std::copy(o[j].begin(), o[j].end(), t.dbl(cn[j]));
+    SEXP r = t.done();
+    UNPROTECT(1);
+    return r;
+  };
+  static const char *const on[] = {"fit", "pred", "coef", "edf", "s2", "lambda", "gcv"};
+  static const char *const gn[] = {"lambda", "edf", "gcv"};
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, 7));
+  SET_VECTOR_ELT(out, 0, tab(x, y, bx));
+  if (hn) SET_VECTOR_ELT(out, 1, tab(newx, R_NilValue, nb));
+  SEXP cf = Rf_allocVector(REALSXP, static_cast<R_xlen_t>(f.beta.size()));
+  SET_VECTOR_ELT(out, 2, cf);
+  std::copy(f.beta.begin(), f.beta.end(), REAL(cf));
+  SET_VECTOR_ELT(out, 3, Rf_ScalarReal(f.edf));
+  SET_VECTOR_ELT(out, 4, Rf_ScalarReal(f.s2));
+  SET_VECTOR_ELT(out, 5, Rf_ScalarReal(lam));
+  if (!g[0].empty()) {
+    bj::cols t(3, static_cast<int>(g[0].size()));
+    for (int j = 0; j < 3; ++j) std::copy(g[j].begin(), g[j].end(), t.dbl(gn[j]));
+    SET_VECTOR_ELT(out, 6, t.done());
+    UNPROTECT(1);
+  }
+  SEXP r = clab::nlist(out, on);
+  UNPROTECT(1);
+  return r;
+}
+
+// strsmp()'s allocation after the checks of R/estb.R: the weights a, the
+// stratum sizes big, the least sizes lb and n: list(x, k), the real
+// allocation (estk::esalc()) and the whole one (estk::esrnd()).
+SEXP C_clab_r_ebalc(SEXP a, SEXP big, SEXP lb, SEXP n) {
+  clab::who = "strsmp";
+  auto vec = [](SEXP v) {
+    std::vector<double> r(static_cast<std::size_t>(XLENGTH(v)));
+    for (R_xlen_t i = 0; i < XLENGTH(v); ++i) r[static_cast<std::size_t>(i)] = TYPEOF(v) == INTSXP ? INTEGER(v)[i] : REAL(v)[i];
+    return r;
+  };
+  const std::vector<double> bg = vec(big), x = estk::esalc(vec(a), bg, vec(lb), Rf_asReal(n));
+  const std::vector<double> k = estk::esrnd(x, bg, Rf_asReal(n));
+  static const char *const nm[] = {"x", "k"};
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, 2));
+  SET_VECTOR_ELT(out, 0, Rf_allocVector(REALSXP, static_cast<R_xlen_t>(x.size())));
+  SET_VECTOR_ELT(out, 1, Rf_allocVector(REALSXP, static_cast<R_xlen_t>(k.size())));
+  std::copy(x.begin(), x.end(), REAL(VECTOR_ELT(out, 0)));
+  std::copy(k.begin(), k.end(), REAL(VECTOR_ELT(out, 1)));
+  SEXP r = clab::nlist(out, nm);
+  UNPROTECT(1);
+  return r;
+}
+
+// The rows (from 1, in frame order) that strsmp() and clssmp() draw: in
+// each stratum of code (from 1) the k[h] units of least uniform u
+// (estk::esdraw()).
+SEXP C_clab_r_ebdraw(SEXP code, SEXP k, SEXP u) {
+  clab::who = "strsmp";
+  std::vector<int> c(INTEGER(code), INTEGER(code) + XLENGTH(code));
+  for (int &e : c) --e;
+  std::vector<double> kv(static_cast<std::size_t>(XLENGTH(k)));
+  for (R_xlen_t i = 0; i < XLENGTH(k); ++i) kv[static_cast<std::size_t>(i)] = TYPEOF(k) == INTSXP ? INTEGER(k)[i] : REAL(k)[i];
+  const std::vector<std::size_t> o = estk::esdraw(c, kv, REAL(u));
+  SEXP r = Rf_allocVector(INTSXP, static_cast<R_xlen_t>(o.size()));
+  for (std::size_t i = 0; i < o.size(); ++i) INTEGER(r)[i] = static_cast<int>(o[i]) + 1;
+  return r;
+}
+
+// jdgdsp()'s counts, statistic and permutation p-value after the checks
+// of R/estb.R: the judge and stratum codes (from 1) and their numbers of
+// levels, the decisions d (0 or 1), nperm and seed: list(n, o, e, vs, q,
+// df, pperm) of estk::jdcmh().
+SEXP C_clab_r_jdcmh(SEXP jc, SEXP sc, SEXP d, SEXP nj, SEXP ns, SEXP nperm, SEXP seed) {
+  clab::who = "jdgdsp";
+  auto ints = [](SEXP v, int sh) {
+    std::vector<int> r(INTEGER(v), INTEGER(v) + XLENGTH(v));
+    for (int &e : r) e -= sh;
+    return r;
+  };
+  const estk::Jdm m = estk::jdcmh(ints(jc, 1), ints(sc, 1), ints(d, 0), static_cast<std::size_t>(Rf_asInteger(nj)),
+                                  static_cast<std::size_t>(Rf_asInteger(ns)), Rf_asInteger(nperm), Rf_asReal(seed));
+  static const char *const nm[] = {"n", "o", "e", "vs", "q", "df", "pperm"};
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, 7));
+  const std::vector<double> *v[] = {&m.nr, &m.o, &m.e, &m.vs};
+  for (int k = 0; k < 4; ++k) {
+    SEXP x = Rf_allocVector(REALSXP, static_cast<R_xlen_t>(v[k]->size()));
+    SET_VECTOR_ELT(out, k, x);
+    std::copy(v[k]->begin(), v[k]->end(), REAL(x));
+  }
+  SET_VECTOR_ELT(out, 4, Rf_ScalarReal(m.q));
+  // an integer rank, as sum() of the logical pivots kept; 0 as a double
+  SET_VECTOR_ELT(out, 5, m.df > 0 ? Rf_ScalarInteger(static_cast<int>(m.df)) : Rf_ScalarReal(0));
+  SET_VECTOR_ELT(out, 6, Rf_ScalarReal(m.pp));
+  SEXP r = clab::nlist(out, nm);
+  UNPROTECT(1);
+  return r;
 }
 
 }  // extern "C"

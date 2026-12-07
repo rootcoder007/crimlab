@@ -195,12 +195,8 @@ plot.cateq <- function(x, ...) {
 # The group of each row: within each fold, the rows ranked by `tau`
 # (ties share a rank) and cut into q groups of equal size.
 .pqgrp <- function(fn, tau, fold, q) {
-  g <- integer(length(tau))
-  for (k in unique(fold)) {
-    i <- which(fold == k)
-    r <- rank(tau[i], ties.method = "average")
-    g[i] <- as.integer(pmin(q, ceiling(q * r / length(i) - 1e-9)))
-  }
+  # the ranks within each fold and their groups (C_clab_r_pqgrp, src/bwcb.cpp)
+  g <- .Call(C_clab_r_pqgrp, as.double(tau), as.integer(fold), as.double(q))
   if (any(tabulate(g, q) < 2L)) {
     .ckstop(fn, "group %d has fewer than two rows: `tau` has too few %s",
             which(tabulate(g, q) < 2L)[1L],

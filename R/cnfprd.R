@@ -264,21 +264,6 @@ plot.cnfprd <- function(x, main = NULL, col = NULL, pal = NULL, ...) {
   r
 }
 
-#' k-th smallest of v (Inf past the end, -Inf at 0), k from the index t
-#' guarded against representation error, upward (ceiling) or downward
-#' @noRd
-.cfk <- function(t, up) if (up) ceiling(t - 1e-9) else floor(t + 1e-9)
-
-.cfq <- function(v, k) {
-  if (k > length(v)) {
-    return(Inf)
-  }
-  if (k < 1) {
-    return(-Inf)
-  }
-  sort(v, method = "radix")[k]
-}
-
 #' new forecasts checked: p (vector or matrix), m rows, folds from 1
 #' @noRd
 .cfnew <- function(pnew, pcal, cls, fold, n, fn) {
@@ -340,35 +325,24 @@ plot.cnfprd <- function(x, main = NULL, col = NULL, pal = NULL, ...) {
 #' split conformal for a numeric outcome
 #' @noRd
 .cfsplit <- function(pcal, ycal, pnew, a, g) {
-  s <- abs(ycal - pcal)
   lv <- levels(g$cal)
-  q <- ncal <- stats::setNames(numeric(length(lv)), lv)
-  for (h in lv) {
-    v <- s[g$cal == h]
-    ncal[h] <- length(v)
-    q[h] <- .cfq(v, .cfk((length(v) + 1) * (1 - a), TRUE))
-  }
+  k <- .Call(C_clab_r_cfqg, as.double(abs(ycal - pcal)), as.integer(g$cal),
+             length(lv), a)
+  q <- stats::setNames(k[[1L]], lv)
   qq <- unname(q[as.character(g$new)])
   list(type = "split", task = "numeric", lo = pnew - qq, hi = pnew + qq,
-       fit = pnew, q = q, ncal = ncal)
+       fit = pnew, q = q, ncal = stats::setNames(k[[2L]], lv))
 }
 
 #' CV+ for a numeric outcome
 #' @noRd
 .cfcvp <- function(pcal, ycal, pnew, fold, a, g) {
-  s <- abs(ycal - pcal)
   lv <- levels(g$cal)
   ncal <- c(table(g$cal))
-  m <- nrow(pnew)
-  lo <- hi <- numeric(m)
-  for (j in seq_len(m)) {
-    i <- g$cal == g$new[j]
-    mu <- pnew[j, fold[i]]
-    nj <- sum(i)
-    lo[j] <- .cfq(mu - s[i], .cfk(a * (nj + 1), FALSE))
-    hi[j] <- .cfq(mu + s[i], .cfk((1 - a) * (nj + 1), TRUE))
-  }
-  list(type = "cvplus", task = "numeric", lo = lo, hi = hi,
+  r <- .Call(C_clab_r_cfcvp, as.double(abs(ycal - pcal)), as.integer(fold),
+             as.integer(g$cal), as.integer(g$new),
+             matrix(as.double(pnew), nrow(pnew)), a)
+  list(type = "cvplus", task = "numeric", lo = r[[1L]], hi = r[[2L]],
        fit = rowMeans(pnew), q = NULL, ncal = ncal[lv])
 }
 
@@ -393,12 +367,8 @@ plot.cnfprd <- function(x, main = NULL, col = NULL, pal = NULL, ...) {
   K <- length(cn)
   q <- matrix(NA_real_, length(lv), if (bycls) K else 1L,
               dimnames = list(lv, if (bycls) cn else "all"))
-  for (h in lv) {
-    for (k in seq_len(ncol(q))) {
-      v <- s[g$cal == h & (!bycls | yk == k)]
-      q[h, k] <- .cfq(v, .cfk((length(v) + 1) * (1 - a), TRUE))
-    }
-  }
+  cell <- as.integer(g$cal) + if (bycls) (yk - 1L) * length(lv) else 0L
+  q[] <- .Call(C_clab_r_cfqg, as.double(s), cell, length(q), a)[[1L]]
   qn <- q[as.character(g$new), , drop = FALSE]
   if (!bycls) qn <- qn[, rep(1L, K), drop = FALSE]
   set <- (1 - pnew) <= qn

@@ -586,21 +586,9 @@ print.xfrvrf <- function(x, ...) {
 #' which the observed counts, relabelled by p, match the published ones
 #' @noRd
 .mrgperm <- function(obs, pub, labs, tol) {
-  perms <- function(v) {
-    if (length(v) <= 1L) {
-      return(list(v))
-    }
-    unlist(lapply(seq_along(v), function(i) {
-      lapply(perms(v[-i]), function(r) c(v[i], r))
-    }), recursive = FALSE)
-  }
-  for (p in perms(labs)) {
-    r <- stats::setNames(obs, p)[labs]
-    if (!identical(p, labs) && all(abs(r - pub) <= tol)) {
-      return(stats::setNames(p, labs))
-    }
-  }
-  NULL
+  s <- .Call(C_clab_r_mrgperm, as.double(obs), as.double(pub),
+             match(labs, labs), as.double(tol))
+  if (is.null(s)) NULL else stats::setNames(labs[s], labs)
 }
 
 #' relbl(): `x` a vector of labels, `map` named

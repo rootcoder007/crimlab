@@ -143,9 +143,11 @@ strsmp <- function(
   }
   a <- .ebaw(alloc, big, sd, cost, s[["lev"]], fn)
   seed <- .xpseed(seed, fn)
-  x <- .ebalc(a, big, lb, n)
-  k <- .ebrnd(x, big, n)
-  row <- .ebdraw(s[["code"]], k, cunif(tot, seed))
+  # the allocation, real and whole, and the draw: src/estk.h
+  r <- .Call(C_clab_r_ebalc, a, big, lb, n)
+  x <- r[["x"]]
+  k <- r[["k"]]
+  row <- .Call(C_clab_r_ebdraw, s[["code"]], k, cunif(tot, seed))
   h <- s[["code"]][row]
   list(
     alloc = data.frame(
@@ -325,7 +327,7 @@ clssmp <- function(
   mi <- .ebmi(st, big[sel])
   k <- integer(ng)
   k[sel] <- mi
-  row <- .ebdraw(s[["code"]], k, u[-seq_len(ng)])
+  row <- .Call(C_clab_r_ebdraw, s[["code"]], k, u[-seq_len(ng)])
   h <- s[["code"]][row]
   pi1 <- numeric(ng)
   pi1[sel] <- p[["pi1"]]
@@ -602,8 +604,8 @@ kalfl <- function(
   .eblev(level, fn)
   ok <- y[!is.na(y)]
   s2 <- sum((ok - sum(ok) / length(ok))^2) / (length(ok) - 1)
-  # NULL: the exact diffuse start
-  p0 <- if (init == "approx") 1e6 * (if (s2 > 0) s2 else 1)
+  # NA: the exact diffuse start
+  p0 <- if (init == "approx") 1e6 * (if (s2 > 0) s2 else 1) else NA_real_
   ml <- is.null(v)
   # all innovations 0: the likelihood grows without bound as eps goes to 0
   if (ml && all(ok == ok[[1L]])) {
@@ -613,17 +615,14 @@ kalfl <- function(
     .ckstop(fn, paste("`y` must not lie on a straight line when `var` is",
                       "estimated for the trend model"))
   }
-  if (ml) {
-    v <- .ebml(y, tr, ok[[1L]], p0)
-  }
-  f <- .ebkf(y, v, ok[[1L]], p0, tr)
-  sm <- .ebkfs(y, v, tr)
-  z <- stats::qnorm(1 - (1 - level) / 2)
+  # the filter, smoother, forecasts and ML variances: src/estk.h
+  f <- .Call(C_clab_r_kalfl, y, v, tr, p0, h,
+             stats::qnorm(1 - (1 - level) / 2))
   nm <- if (tr) c("eps", "eta", "zeta") else c("eps", "eta")
   list(
-    states = .ebout(y, f, sm, tr),
-    fc = .ebfc(f, v, h, z),
-    par = stats::setNames(v[seq_along(nm)], nm),
+    states = f[["states"]],
+    fc = f[["fc"]],
+    par = stats::setNames(f[["v"]][seq_along(nm)], nm),
     loglik = f[["ll"]],
     aic = -2 * f[["ll"]] + 2 * (length(nm) + f[["w"]]),
     ml = ml,
@@ -1087,9 +1086,11 @@ jdgdsp <- function(
     seed <- .xpseed(seed, fn)
   }
   .eblev(level, fn)
-  m <- .ebjm(j, s, d)
-  st <- .ebcmh(m)
-  if (st[["df"]] == 0) {
+  # the counts, the statistic and its permutation p-value: src/estk.h
+  m <- .Call(C_clab_r_jdcmh, j[["code"]], s[["code"]], d,
+             length(j[["lev"]]), length(s[["lev"]]), nperm,
+             if (nperm > 0) seed else 0)
+  if (m[["df"]] == 0) {
     warning(
       "jdgdsp: the test has 0 degrees of freedom: no stratum holds two ",
       "decision makers who made both decisions (decision makers nested in ",
@@ -1097,13 +1098,17 @@ jdgdsp <- function(
       "are not computed.", call. = FALSE
     )
   }
-  pp <- if (nperm > 0) .ebperm(j, s, d, m, st, nperm, seed) else NA_real_
   jt <- .ebjtab(j[["lev"]], m, level)
   gp <- if (!is.null(g)) .ebgap(j, g, d)
   out <- list(
     judges = jt[["tab"]],
-    test = data.frame(q = st[["q"]], df = st[["df"]], p = st[["p"]],
-                      pperm = pp, nperm = nperm),
+    test = data.frame(q = m[["q"]], df = m[["df"]],
+                      p = if (m[["df"]] > 0) {
+                        stats::pchisq(m[["q"]], m[["df"]], lower.tail = FALSE)
+                      } else {
+                        NA_real_
+                      },
+                      pperm = m[["pperm"]], nperm = nperm),
     spread = jt[["spread"]],
     gap = gp[["tab"]],
     gaptest = gp[["test"]],
@@ -1130,24 +1135,21 @@ jdgdsp <- function(
     }
   }
   .eblev(level, fn)
-  g <- NULL
-  if (type == "ns") {
-    lambda <- 0
-  } else if (is.null(lambda)) {
-    g <- .ebgcv(b, y)
-    lambda <- g[["lambda"]][[which.min(g[["gcv"]])]]
-  }
-  f <- .ebls(b[["x"]], y, b[["pen"]], lambda)
-  tq <- stats::qt(1 - (1 - level) / 2, length(y) - f[["edf"]])
-  nb <- if (!is.null(newx)) .ebbx(newx, b)
+  ps <- type == "ps"
+  if (!ps) lambda <- 0
+  # the basis of "ps", the fit, its GCV grid and intervals: src/estk.h
+  f <- .Call(C_clab_r_splfit, y, x, newx, b[["x"]],
+             if (!ps && !is.null(newx)) cbind(1, .axrcs(newx, b[["knots"]])),
+             if (ps) c(b[["lo"]], b[["hi"]], b[["nseg"]]),
+             if (is.null(lambda)) NA_real_ else lambda, level)
   list(
-    fit = data.frame(x = x, y = y, .ebci(b[["x"]], f, tq)),
-    pred = if (!is.null(newx)) data.frame(x = newx, .ebci(nb, f, tq)),
-    coef = f[["beta"]],
+    fit = f[["fit"]],
+    pred = f[["pred"]],
+    coef = f[["coef"]],
     edf = f[["edf"]],
     sigma = sqrt(f[["s2"]]),
-    lambda = if (type == "ns") NA_real_ else lambda,
-    gcv = g,
+    lambda = if (ps) f[["lambda"]] else NA_real_,
+    gcv = f[["gcv"]],
     knots = b[["knots"]],
     type = type
   )
@@ -1259,57 +1261,6 @@ jdgdsp <- function(
     return(big * sd)
   }
   big * sd / sqrt(.ebper(cost, "cost", lev, fn, pos = TRUE))
-}
-
-#' The real allocation of n in proportion to a, between lb and big.
-#' @noRd
-.ebalc <- function(a, big, lb, n) {
-  x <- numeric(length(a))
-  fix <- logical(length(a))
-  repeat {
-    fr <- !fix
-    w <- a
-    if (sum(w[fr]) <= 0) {
-      w <- as.numeric(big)
-    }
-    x[fr] <- (n - sum(x[fix])) * w[fr] / sum(w[fr])
-    hi <- fr & x > big
-    lo <- fr & x < lb
-    if (any(hi)) {
-      x[hi] <- big[hi]
-      fix <- fix | hi
-    } else if (any(lo)) {
-      x[lo] <- lb[lo]
-      fix <- fix | lo
-    } else {
-      return(x)
-    }
-  }
-}
-
-#' Whole numbers from the real allocation x: the integer parts, the rest
-#' to the largest fractional parts (the first on a tie), never past big.
-#' @noRd
-.ebrnd <- function(x, big, n) {
-  k <- floor(x)
-  r <- n - sum(k)
-  if (r > 0) {
-    fr <- x - k
-    fr[k >= big] <- -1
-    o <- order(-fr)[seq_len(r)]
-    k[o] <- k[o] + 1
-  }
-  k
-}
-
-#' The rows drawn: in each group h (codes), the `k[h]` with the smallest
-#' uniform u, in frame order.
-#' @noRd
-.ebdraw <- function(code, k, u) {
-  o <- order(code, u)
-  start <- cumsum(c(0L, tabulate(code, length(k))))
-  pos <- seq_along(o) - start[code[o]]
-  sort(o[pos <= k[code[o]]])
 }
 
 #' The second stage: list(m) or list(frac) or list() for all units.
@@ -1439,149 +1390,9 @@ jdgdsp <- function(
   invisible(level)
 }
 
-#' One step of the filter from the predicted state s (a1, a2, p11, p12,
-#' p22): the innovation v, its variance f, the filtered state (f1, f2,
-#' q11, q12, q22) and the next predicted state.
+#' The same check under the name of the callers of R/esta.R's family.
 #' @noRd
-.ebkf1 <- function(s, yt, v) {
-  a1 <- s[[1L]]
-  a2 <- s[[2L]]
-  p11 <- s[[3L]]
-  p12 <- s[[4L]]
-  p22 <- s[[5L]]
-  f <- p11 + v[[1L]]
-  if (is.na(yt)) {
-    e <- NA_real_
-    q <- c(a1, a2, p11, p12, p22)
-  } else {
-    e <- yt - a1
-    k1 <- p11 / f
-    k2 <- p12 / f
-    g <- v[[1L]] / f
-    q <- c(a1 + k1 * e, a2 + k2 * e, p11 * g, p12 * g, p22 - k2 * p12)
-  }
-  c(e, f, q, q[[1L]] + q[[2L]], q[[2L]],
-    q[[3L]] + q[[4L]] + q[[4L]] + q[[5L]] + v[[2L]], q[[4L]] + q[[5L]],
-    q[[5L]] + v[[3L]])
-}
-
-#' The filter over y with variances v = c(eps, eta, zeta), from the first
-#' value y1 and prior variance p0: the predicted states a (n + 1 rows),
-#' the filter rows fl (v, f, f1, f2, q11, q12, q22), the log-likelihood
-#' ll and, for the concentrated likelihood, s2 and llc; w, the diffuse
-#' elements counted in the AIC. p0 NULL: the exact diffuse filter.
-#' @noRd
-.ebkf <- function(y, v, y1, p0, tr) {
-  if (is.null(p0)) {
-    return(.ebxf(y, v, tr))
-  }
-  n <- length(y)
-  a <- matrix(0, n + 1L, 5L)
-  fl <- matrix(0, n, 7L)
-  a[1L, ] <- c(y1, 0, p0, 0, if (tr) p0 else 0)
-  d <- if (tr) 2L else 1L
-  seen <- 0L
-  m <- 0L
-  ll <- 0
-  sv <- 0
-  sf <- 0
-  for (t in seq_len(n)) {
-    r <- .ebkf1(a[t, ], y[[t]], v)
-    fl[t, ] <- r[1:7]
-    a[t + 1L, ] <- r[8:12]
-    if (is.na(y[[t]])) next
-    seen <- seen + 1L
-    if (seen <= d) next
-    m <- m + 1L
-    ll <- ll + (log(2 * pi) + log(r[[2L]]) + r[[1L]] * r[[1L]] / r[[2L]])
-    sv <- sv + r[[1L]] * r[[1L]] / r[[2L]]
-    sf <- sf + log(r[[2L]])
-  }
-  s2 <- sv / m
-  list(a = a, fl = fl, ll = -0.5 * ll, s2 = s2,
-       llc = -0.5 * (m * (log(2 * pi) + 1 + log(s2)) + sf), w = 0L)
-}
-
-#' One time of the exact diffuse filter from the time s of .ebdf(): the
-#' row (v, F, filtered level and slope, q11, q12, q22) of .ebkf(), with NA
-#' where it is not defined. dif: a diffuse time (F_inf > 0); done: the
-#' diffuse period over after this time (P_inf of the filtered state 0).
-#' @noRd
-.ebxf1 <- function(s, yt, v, dif, done) {
-  a <- s[["a"]]
-  ps <- s[["ps"]]
-  q <- c(a, ps[[1L]], ps[[2L]], ps[[4L]])
-  if (!is.na(yt)) {
-    # P_* + c2 M M' - g M_*' - M_* g', with the gain g = M / F_inf, M =
-    # P_inf Z' and c2 = F_* / F_inf^2 at a diffuse time; g = M / F, M =
-    # P_* Z' and c2 = 1 / F after (P_* - M M' / F)
-    ms <- ps[1:2]
-    if (dif) {
-      mi <- s[["pd"]][1:2]
-      g <- mi * s[["f1"]]
-      c2 <- -s[["f2"]]
-    } else {
-      mi <- ms
-      g <- ms * s[["w"]]
-      c2 <- s[["w"]]
-    }
-    q <- c(a + g * s[["e"]],
-           ps[[1L]] + c2 * mi[[1L]] * mi[[1L]] - 2 * g[[1L]] * ms[[1L]],
-           ps[[2L]] + c2 * mi[[1L]] * mi[[2L]] - g[[1L]] * ms[[2L]] -
-             g[[2L]] * ms[[1L]],
-           ps[[4L]] + c2 * mi[[2L]] * mi[[2L]] - 2 * g[[2L]] * ms[[2L]])
-  }
-  f <- if (dif) NA_real_ else ps[[1L]] + v[[1L]]
-  e <- if (dif || is.na(yt)) NA_real_ else s[["e"]]
-  # the level is fixed at an observed time; the slope only after d
-  if (!done && is.na(yt)) q[c(1L, 3L)] <- NA_real_
-  if (!done) q[c(2L, 5L)] <- NA_real_
-  c(e, f, q)
-}
-
-#' The filter of .ebkf() from the exact diffuse start (Durbin and Koopman
-#' 2012, sections 5.2 and 7.2.2): the diffuse log-likelihood, its
-#' diffuse times taking -log(F_inf) / 2, and the concentrated one, with
-#' eps out of the m terms after them.
-#' @noRd
-.ebxf <- function(y, v, tr) {
-  st <- .ebdf(y, v, tr)
-  n <- length(y)
-  a <- matrix(NA_real_, n + 1L, 5L)
-  fl <- matrix(NA_real_, n, 7L)
-  d <- if (tr) 2L else 1L
-  seen <- 0L
-  m <- 0L
-  ld <- 0
-  ll <- 0
-  sv <- 0
-  sf <- 0
-  for (t in seq_len(n)) {
-    s <- st[[t]]
-    dif <- seen < d
-    ob <- !is.na(y[[t]])
-    seen <- seen + ob
-    fl[t, ] <- .ebxf1(s, y[[t]], v, dif, seen >= d)
-    if (!dif) a[t, ] <- c(s[["a"]], s[["ps"]][c(1L, 2L, 4L)])
-    if (!ob) next
-    if (dif) {
-      ld <- ld + (log(2 * pi) + log(s[["pd"]][[1L]]))
-      next
-    }
-    m <- m + 1L
-    e2 <- fl[t, 1L] * fl[t, 1L] / fl[t, 2L]
-    ll <- ll + (log(2 * pi) + log(fl[t, 2L]) + e2)
-    sv <- sv + e2
-    sf <- sf + log(fl[t, 2L])
-  }
-  q <- fl[n, 3:7]
-  a[n + 1L, ] <- c(q[[1L]] + q[[2L]], q[[2L]],
-                   q[[3L]] + q[[4L]] + q[[4L]] + q[[5L]] + v[[2L]],
-                   q[[4L]] + q[[5L]], q[[5L]] + v[[3L]])
-  s2 <- sv / m
-  list(a = a, fl = fl, ll = -0.5 * (ld + ll), s2 = s2,
-       llc = -0.5 * (ld + m * (log(2 * pi) + 1 + log(s2)) + sf), w = d)
-}
+.eslev <- .eblev
 
 #' TRUE when the values of y that are not missing lie exactly on a line.
 #' @noRd
@@ -1592,208 +1403,11 @@ jdgdsp <- function(
         (u[[2L]] - u[[1L]]) * (i - i[[1L]]))
 }
 
-#' The concentrated log-likelihood at log10 ratios x.
-#' @noRd
-.ebllc <- function(x, y, tr, y1, p0) {
-  q <- 10^x
-  f <- .ebkf(y, c(1, q[[1L]], if (tr) q[[2L]] else 0), y1, p0, tr)
-  c(f[["llc"]], f[["s2"]])
-}
-
-#' Maximum likelihood variances: the best point of the grid of log10
-#' ratios -6, -5.5, ..., 3, then a compass search from it.
-#' @noRd
-.ebml <- function(y, tr, y1, p0) {
-  gr <- -6 + (0:18) * 0.5
-  pts <- if (tr) cbind(rep(gr, each = 19L), rep(gr, 19L)) else cbind(gr)
-  x <- pts[1L, ]
-  fb <- -Inf
-  for (i in seq_len(nrow(pts))) {
-    fc <- .ebllc(pts[i, ], y, tr, y1, p0)[[1L]]
-    if (isTRUE(fc > fb)) {
-      x <- pts[i, ]
-      fb <- fc
-    }
-  }
-  step <- 0.25
-  while (step >= 1e-7) {
-    r <- .ebcmp(x, fb, step, y, tr, y1, p0)
-    if (!r[["moved"]]) step <- step / 2
-    x <- r[["x"]]
-    fb <- r[["f"]]
-  }
-  q <- 10^x
-  s2 <- .ebllc(x, y, tr, y1, p0)[[2L]]
-  c(s2, s2 * q[[1L]], if (tr) s2 * q[[2L]] else 0)
-}
-
-#' One sweep of the compass search: each ratio up, then down, by step,
-#' kept within -6 to 3; a move is kept when it raises the likelihood.
-#' @noRd
-.ebcmp <- function(x, fb, step, y, tr, y1, p0) {
-  moved <- FALSE
-  for (j in seq_along(x)) {
-    for (sg in c(1, -1)) {
-      c1 <- x
-      c1[[j]] <- min(3, max(-6, x[[j]] + sg * step))
-      if (c1[[j]] == x[[j]]) next
-      fc <- .ebllc(c1, y, tr, y1, p0)[[1L]]
-      if (isTRUE(fc > fb)) {
-        x <- c1
-        fb <- fc
-        moved <- TRUE
-      }
-    }
-  }
-  list(x = x, f = fb, moved = moved)
-}
-
-#' The product of 2 x 2 matrices a b, each c(m11, m21, m12, m22).
-#' @noRd
-.ebmm <- function(a, b) {
-  c(a[[1L]] * b[[1L]] + a[[3L]] * b[[2L]],
-    a[[2L]] * b[[1L]] + a[[4L]] * b[[2L]],
-    a[[1L]] * b[[3L]] + a[[3L]] * b[[4L]],
-    a[[2L]] * b[[3L]] + a[[4L]] * b[[4L]])
-}
-
-#' The transpose of a 2 x 2 matrix.
-#' @noRd
-.ebtt <- function(a) a[c(1L, 3L, 2L, 4L)]
-
-#' The product of a 2 x 2 matrix and a vector.
-#' @noRd
-.ebmv <- function(a, x) {
-  c(a[[1L]] * x[[1L]] + a[[3L]] * x[[2L]],
-    a[[2L]] * x[[1L]] + a[[4L]] * x[[2L]])
-}
-
-#' a' b c for 2 x 2 matrices.
-#' @noRd
-.ebq3 <- function(a, b, c) .ebmm(.ebtt(a), .ebmm(b, c))
-
-#' The exact diffuse filter for the smoother (Durbin and Koopman 2012,
-#' section 5.2): the variance of the initial state is kappa Pi, kappa to
-#' infinity, until the first value (level) or two (trend) fix the state.
-#' Per time: the predicted state a, the parts ps and pd (Pi) of its
-#' variance, the innovation e (0 where y is missing), L0 and L1, w (1 / F
-#' after the diffuse times) and f1, f2 (at an observed diffuse time).
-#' @noRd
-.ebdf <- function(y, v, tr) {
-  tm <- c(1, 0, 1, 1)
-  q <- c(v[[2L]], 0, 0, v[[3L]])
-  a <- c(0, 0)
-  pd <- c(1, 0, 0, if (tr) 1 else 0)
-  ps <- c(0, 0, 0, 0)
-  d <- if (tr) 2L else 1L
-  seen <- 0L
-  out <- vector("list", length(y))
-  for (t in seq_along(y)) {
-    s <- list(a = a, ps = ps, pd = pd, e = 0, w = 0, f1 = 0, f2 = 0,
-              l0 = tm, l1 = c(0, 0, 0, 0))
-    k0 <- c(0, 0)
-    if (!is.na(y[[t]])) {
-      s[["e"]] <- y[[t]] - a[[1L]]
-      if (seen < d) {
-        s[["f1"]] <- 1 / pd[[1L]]
-        s[["f2"]] <- -(ps[[1L]] + v[[1L]]) * s[["f1"]] * s[["f1"]]
-        k0 <- c(pd[[1L]] + pd[[2L]], pd[[2L]]) * s[["f1"]]
-        u <- ps[1:2] * s[["f1"]] + pd[1:2] * s[["f2"]]
-        s[["l1"]] <- c(-(u[[1L]] + u[[2L]]), -u[[2L]], 0, 0)
-        seen <- seen + 1L
-      } else {
-        s[["w"]] <- 1 / (ps[[1L]] + v[[1L]])
-        k0 <- c(ps[[1L]] + ps[[2L]], ps[[2L]]) * s[["w"]]
-      }
-      s[["l0"]] <- c(1 - k0[[1L]], -k0[[2L]], 1, 1)
-    }
-    a <- c(a[[1L]] + a[[2L]], a[[2L]]) + k0 * s[["e"]]
-    tp <- .ebmm(tm, pd)
-    ps <- .ebmm(tp, .ebtt(s[["l1"]])) +
-      .ebmm(.ebmm(tm, ps), .ebtt(s[["l0"]])) + q
-    pd <- if (seen >= d) c(0, 0, 0, 0) else .ebmm(tp, .ebtt(s[["l0"]]))
-    out[[t]] <- s
-  }
-  out
-}
-
-#' The smoothed states and variances, rows (level, its variance, slope,
-#' its variance): the backward recursions of Durbin and Koopman (2012,
-#' sections 4.4 and 5.3) on the exact diffuse filter, which subtract no
-#' two numbers of the size of a large start variance.
-#' @noRd
-.ebkfs <- function(y, v, tr) {
-  st <- .ebdf(y, v, tr)
-  r0 <- c(0, 0)
-  r1 <- c(0, 0)
-  n0 <- c(0, 0, 0, 0)
-  n1 <- n0
-  n2 <- n0
-  out <- matrix(0, length(y), 4L)
-  for (t in rev(seq_along(y))) {
-    s <- st[[t]]
-    l0 <- s[["l0"]]
-    l1 <- s[["l1"]]
-    e <- s[["e"]]
-    r1 <- c(e * s[["f1"]], 0) + .ebmv(.ebtt(l0), r1) + .ebmv(.ebtt(l1), r0)
-    r0 <- c(e * s[["w"]], 0) + .ebmv(.ebtt(l0), r0)
-    n2 <- c(s[["f2"]], 0, 0, 0) + .ebq3(l0, n2, l0) + .ebq3(l0, n1, l1) +
-      .ebq3(l1, .ebtt(n1), l0) + .ebq3(l1, n0, l1)
-    n1 <- c(s[["f1"]], 0, 0, 0) + .ebq3(l0, n1, l0) + .ebq3(l1, n0, l0)
-    n0 <- c(s[["w"]], 0, 0, 0) + .ebq3(l0, n0, l0)
-    ps <- s[["ps"]]
-    pd <- s[["pd"]]
-    m <- s[["a"]] + .ebmv(ps, r0) + .ebmv(pd, r1)
-    c1 <- .ebmm(pd, .ebmm(n1, ps))
-    vv <- ps - .ebmm(ps, .ebmm(n0, ps)) - .ebtt(c1) - c1 -
-      .ebmm(pd, .ebmm(n2, pd))
-    out[t, ] <- c(m[[1L]], vv[[1L]], m[[2L]], vv[[4L]])
-  }
-  out
-}
-
-#' The rows of the states table.
-#' @noRd
-.ebout <- function(y, f, sm, tr) {
-  n <- length(y)
-  fl <- f[["fl"]]
-  rt <- function(v) sqrt(pmax(v, 0))
-  o <- data.frame(t = seq_len(n), y = y, pred = f[["a"]][seq_len(n), 1L],
-                  predse = sqrt(fl[, 2L]), resid = fl[, 1L] / sqrt(fl[, 2L]),
-                  filt = fl[, 3L], fse = rt(fl[, 5L]), smo = sm[, 1L],
-                  sse = rt(sm[, 2L]))
-  if (tr) {
-    o[["slope"]] <- fl[, 4L]
-    o[["slse"]] <- rt(fl[, 7L])
-    o[["sslope"]] <- sm[, 3L]
-    o[["ssse"]] <- rt(sm[, 4L])
-  }
-  o
-}
-
-#' The forecasts h steps ahead from the last predicted state.
-#' @noRd
-.ebfc <- function(f, v, h, z) {
-  s <- f[["a"]][nrow(f[["a"]]), ]
-  fc <- numeric(h)
-  vr <- numeric(h)
-  for (j in seq_len(h)) {
-    fc[[j]] <- s[[1L]]
-    vr[[j]] <- s[[3L]] + v[[1L]]
-    s <- c(s[[1L]] + s[[2L]], s[[2L]],
-           s[[3L]] + s[[4L]] + s[[4L]] + s[[5L]] + v[[2L]], s[[4L]] + s[[5L]],
-           s[[5L]] + v[[3L]])
-  }
-  se <- sqrt(vr)
-  data.frame(h = seq_len(h), fc = fc, se = se, lo = fc - z * se,
-             hi = fc + z * se)
-}
-
 # Helpers of the splines. Sums are by sum() (and the same accumulation on
 # the command line), not by the BLAS, so that both give the same digits.
 
-#' The basis of the fit: x, the design matrix; pen, the penalty (NULL for
-#' "ns"); knots; and for "ps" lo, hi and nseg.
+#' The basis of the fit: knots; for "ns" x, the design matrix; for "ps"
+#' lo, hi and nseg, from which src/estk.h makes the B-splines.
 #' @noRd
 .ebbas <- function(x, type, k, nseg, fn) {
   n <- length(x)
@@ -1806,7 +1420,7 @@ jdgdsp <- function(
     if (anyDuplicated(t)) {
       .ckstop(fn, "`x` has too few distinct values for %d knots", k)
     }
-    return(list(x = cbind(1, .axrcs(x, t)), pen = NULL, knots = t))
+    return(list(x = cbind(1, .axrcs(x, t)), knots = t))
   }
   nseg <- .cknum(nseg, "nseg", fn, min = 1, max = 100, whole = TRUE)
   if (n <= nseg + 3) {
@@ -1818,18 +1432,8 @@ jdgdsp <- function(
   if (lo == hi) {
     .ckstop(fn, "`x` must not be constant")
   }
-  list(x = .ebbsp(x, lo, hi, nseg), pen = .ebpen(nseg + 3L),
-       knots = lo + (0:nseg) * ((hi - lo) / nseg), lo = lo, hi = hi,
+  list(knots = lo + (0:nseg) * ((hi - lo) / nseg), lo = lo, hi = hi,
        nseg = nseg)
-}
-
-#' The basis at new values of x.
-#' @noRd
-.ebbx <- function(x, b) {
-  if (is.null(b[["pen"]])) {
-    return(cbind(1, .axrcs(x, b[["knots"]])))
-  }
-  .ebbsp(x, b[["lo"]], b[["hi"]], b[["nseg"]])
 }
 
 #' The cubic B-splines on nseg equal segments of \[lo, hi\] at x (nseg + 3
@@ -1853,140 +1457,6 @@ jdgdsp <- function(
   b[, seq_len(nseg + 3L), drop = FALSE]
 }
 
-#' The second-difference penalty D'D of p coefficients.
-#' @noRd
-.ebpen <- function(p) {
-  dd <- diff(diag(p), differences = 2L)
-  crossprod(dd)
-}
-
-#' X'X by sum() of the products of columns.
-#' @noRd
-.ebcp <- function(x) {
-  p <- ncol(x)
-  m <- matrix(0, p, p)
-  for (j in seq_len(p)) {
-    for (k in seq_len(j)) {
-      m[j, k] <- sum(x[, j] * x[, k])
-      m[k, j] <- m[j, k]
-    }
-  }
-  m
-}
-
-#' The Cholesky factor L (lower) of a, passing over a pivot at or below
-#' tol times the largest diagonal element (its column left 0): L and
-#' keep, the columns used.
-#' @noRd
-.ebchol <- function(a, tol = 0) {
-  p <- ncol(a)
-  l <- matrix(0, p, p)
-  keep <- logical(p)
-  top <- max(diag(a))
-  for (j in seq_len(p)) {
-    k <- seq_len(j - 1L)
-    s <- a[j, j] - sum(l[j, k] * l[j, k])
-    if (is.na(s) || s <= tol * top) next
-    keep[[j]] <- TRUE
-    l[j, j] <- sqrt(s)
-    for (i in seq_len(p - j) + j) {
-      l[i, j] <- (a[i, j] - sum(l[i, k] * l[j, k])) / l[j, j]
-    }
-  }
-  list(l = l, keep = keep)
-}
-
-#' z with L z = b, rows not kept 0.
-#' @noRd
-.ebfwd <- function(ch, b) {
-  l <- ch[["l"]]
-  z <- numeric(length(b))
-  for (i in which(ch[["keep"]])) {
-    k <- seq_len(i - 1L)
-    z[[i]] <- (b[[i]] - sum(l[i, k] * z[k])) / l[i, i]
-  }
-  z
-}
-
-#' The inverse of L L' (L of full rank).
-#' @noRd
-.ebinv <- function(l) {
-  p <- ncol(l)
-  out <- matrix(0, p, p)
-  ch <- list(l = l, keep = rep(TRUE, p))
-  for (c in seq_len(p)) {
-    z <- .ebfwd(ch, as.numeric(seq_len(p) == c))
-    w <- numeric(p)
-    for (i in rev(seq_len(p))) {
-      k <- seq_len(p - i) + i
-      w[[i]] <- (z[[i]] - sum(l[k, i] * w[k])) / l[i, i]
-    }
-    out[, c] <- w
-  }
-  out
-}
-
-#' x %*% b by columns.
-#' @noRd
-.ebxb <- function(x, b) {
-  out <- numeric(nrow(x))
-  for (j in seq_len(ncol(x))) {
-    out <- out + x[, j] * b[[j]]
-  }
-  out
-}
-
-#' The penalised least-squares fit at lambda.
-#' @noRd
-.ebls <- function(x, y, pen, lambda) {
-  xtx <- .ebcp(x)
-  a <- if (is.null(pen)) xtx else xtx + lambda * pen
-  ch <- .ebchol(a)
-  if (!all(ch[["keep"]])) {
-    .ckstop("splfit", paste("the basis is singular at these `x`: use fewer",
-                            "knots or segments, or a `lambda` above 0"))
-  }
-  ai <- .ebinv(ch[["l"]])
-  xty <- vapply(seq_len(ncol(x)), function(j) sum(x[, j] * y), 0)
-  beta <- .ebxb(ai, xty)
-  fit <- .ebxb(x, beta)
-  rss <- sum((y - fit) * (y - fit))
-  edf <- sum(ai * xtx)
-  list(beta = beta, ai = ai, edf = edf, rss = rss,
-       s2 = rss / (length(y) - edf))
-}
-
-#' The GCV grid of the P-spline.
-#' @noRd
-.ebgcv <- function(b, y) {
-  lam <- 10^(-4 + (0:48) * 0.25)
-  n <- length(y)
-  e <- numeric(49L)
-  g <- numeric(49L)
-  for (i in seq_along(lam)) {
-    f <- .ebls(b[["x"]], y, b[["pen"]], lam[[i]])
-    e[[i]] <- f[["edf"]]
-    g[[i]] <- n * f[["rss"]] / ((n - f[["edf"]]) * (n - f[["edf"]]))
-  }
-  data.frame(lambda = lam, edf = e, gcv = g)
-}
-
-#' The fit, its standard error and interval at the basis rows x.
-#' @noRd
-.ebci <- function(x, f, tq) {
-  fit <- .ebxb(x, f[["beta"]])
-  xa <- matrix(0, nrow(x), ncol(x))
-  for (c in seq_len(ncol(x))) {
-    xa[, c] <- .ebxb(x, f[["ai"]][, c])
-  }
-  h <- numeric(nrow(x))
-  for (c in seq_len(ncol(x))) {
-    h <- h + xa[, c] * x[, c]
-  }
-  se <- sqrt(f[["s2"]] * pmax(h, 0))
-  data.frame(fit = fit, se = se, lo = fit - tq * se, hi = fit + tq * se)
-}
-
 # Helpers of the disparity between judges.
 
 #' 0 or 1 (or TRUE or FALSE), n of them, none missing.
@@ -1998,74 +1468,6 @@ jdgdsp <- function(
     .ckstop(fn, "`d` must be 0 or 1 (or TRUE or FALSE), one per case")
   }
   as.integer(d)
-}
-
-#' The counts of the judges by stratum: cases nn and decisions dd (J x S),
-#' the observed O and expected E decisions and the noise sums vs.
-#' @noRd
-.ebjm <- function(j, s, d) {
-  nj <- length(j[["lev"]])
-  ns <- length(s[["lev"]])
-  ix <- j[["code"]] + (s[["code"]] - 1L) * nj
-  nn <- matrix(tabulate(ix, nj * ns), nj, ns)
-  dd <- matrix(tabulate(ix[d == 1L], nj * ns), nj, ns)
-  tn <- colSums(nn)
-  td <- colSums(dd)
-  ps <- td / tn
-  e <- vapply(seq_len(nj), function(i) sum(nn[i, ] * ps), 0)
-  vs <- vapply(seq_len(nj), function(i) sum(nn[i, ] * ps * (1 - ps)), 0)
-  list(nn = nn, tn = tn, td = td, n = rowSums(nn), o = rowSums(dd), e = e,
-       vs = vs)
-}
-
-#' The generalised Cochran-Mantel-Haenszel statistic of the judges'
-#' decisions within strata, its rank and the factor of V.
-#' @noRd
-.ebcmh <- function(m) {
-  nj <- nrow(m[["nn"]])
-  v <- matrix(0, nj, nj)
-  tn <- m[["tn"]]
-  td <- m[["td"]]
-  for (s in seq_along(tn)) {
-    if (tn[[s]] < 2 || td[[s]] == 0 || td[[s]] == tn[[s]]) next
-    cs <- td[[s]] * (tn[[s]] - td[[s]]) / (tn[[s]] * tn[[s]] * (tn[[s]] - 1))
-    x <- m[["nn"]][, s]
-    v <- v + cs * (tn[[s]] * diag(x, nj) - outer(x, x))
-  }
-  ch <- .ebchol(v, 1e-10)
-  df <- sum(ch[["keep"]])
-  q <- if (df > 0) .ebqf(m[["o"]] - m[["e"]], ch) else NA_real_
-  df <- if (df > 0) df else 0
-  p <- if (df > 0) stats::pchisq(q, df, lower.tail = FALSE) else NA_real_
-  list(q = q, df = df, p = p, ch = ch)
-}
-
-#' u' V^- u from the factor of V.
-#' @noRd
-.ebqf <- function(u, ch) {
-  z <- .ebfwd(ch, u)
-  sum(z * z)
-}
-
-#' The permutation p-value of the statistic, the decisions permuted
-#' within strata, each permutation from a seed of its own.
-#' @noRd
-.ebperm <- function(j, s, d, m, st, nperm, seed) {
-  if (st[["df"]] == 0) {
-    return(NA_real_)
-  }
-  each <- floor(cunif(nperm, seed) * 2^52)
-  o0 <- order(s[["code"]])
-  nj <- length(j[["lev"]])
-  hit <- 0
-  for (i in seq_len(nperm)) {
-    o <- order(s[["code"]], cunif(length(d), each[[i]]))
-    dp <- d
-    dp[o] <- d[o0]
-    q <- .ebqf(tabulate(j[["code"]][dp == 1L], nj) - m[["e"]], st[["ch"]])
-    if (q >= st[["q"]] - 1e-9 * (1 + st[["q"]])) hit <- hit + 1
-  }
-  (1 + hit) / (1 + nperm)
 }
 
 #' The table of the judges and the spread of their effects.

@@ -385,7 +385,7 @@ coxphr <- function(
   fn <- "coxphr"
   ties <- .ckmarg("ties", fn)
   d <- .cxin(time, event, x, strata, clus, start, w, coef, fn)
-  level <- .evlev(level, fn)
+  level <- .axlevel(level, fn)
   maxit <- .cknum(maxit, "maxit", fn, min = 1, whole = TRUE)
   tol <- .cknum(tol, "tol", fn, positive = TRUE)
   if (!is.null(at)) at <- .cknum(at, "at", fn, scalar = FALSE, min = 0)
@@ -433,16 +433,10 @@ print.coxphr <- function(x, ...) {
   invisible(x)
 }
 
-#' One confidence level strictly between 0 and 1.
+#' One confidence level strictly between 0 and 1: .axlevel() of R/apx.R,
+#' under the name the callers outside the apx files use.
 #' @noRd
-.evlev <- function(level, fn) {
-  ok <- is.numeric(level) && length(level) == 1L && is.finite(level) &&
-    level > 0 && level < 1
-  if (!ok) {
-    .ckstop(fn, "`level` must be one number strictly between 0 and 1")
-  }
-  as.numeric(level)
-}
+.evlev <- .axlevel
 
 #' Numbers, one per row (n of them), none missing.
 #' @noRd
@@ -803,28 +797,14 @@ print.coxphr <- function(x, ...) {
 #' @noRd
 .cxev <- function(d, s, b) {
   X <- d[["X"]]
-  p <- ncol(X)
-  eta <- drop(X %*% b)
-  r <- d[["w"]] * exp(eta)
-  pa <- s[["pa"]]
-  pb <- s[["pb"]]
-  v <- cbind(r, r * X, r * X[, pa, drop = FALSE] * X[, pb, drop = FALSE])
-  S <- .cxsum(v, d, s)
-  e <- s[["evr"]]
-  D <- rowsum(v[e, , drop = FALSE], s[["ej"]][e])
-  jj <- s[["jj"]]
-  A <- S[jj, , drop = FALSE] - s[["fr"]] * D[jj, , drop = FALSE]
-  phi <- A[, 1L]
-  m <- A[, 1L + seq_len(p), drop = FALSE] / phi
-  hw <- s[["hw"]]
-  iv <- hw * (A[, -seq_len(p + 1L), drop = FALSE] / phi -
-                m[, pa, drop = FALSE] * m[, pb, drop = FALSE])
-  I <- matrix(0, p, p)
-  I[cbind(pa, pb)] <- colSums(iv)
-  I[cbind(pb, pa)] <- I[cbind(pa, pb)]
-  ll <- sum(d[["w"]][e] * eta[e]) - sum(hw * log(phi))
-  U <- colSums(d[["w"]][e] * X[e, , drop = FALSE]) - colSums(hw * m)
-  list(b = b, ll = ll, U = U, I = I, eta = eta, phi = phi, m = m, iv = iv)
+  f <- .Call(C_clab_r_cxev, X, as.double(b), as.double(d[["w"]]), s,
+             d[["trunc"]])
+  f[["b"]] <- b
+  cn <- colnames(X)
+  names(f[["U"]]) <- cn
+  colnames(f[["m"]]) <- cn
+  colnames(f[["iv"]]) <- cn[s[["pa"]]]
+  f
 }
 
 #' Refuses weights so large that the log partial likelihood at 0 or its
@@ -1014,39 +994,6 @@ print.coxphr <- function(x, ...) {
              p = stats::pchisq(ch, df, lower.tail = FALSE))
 }
 
-#' A binary indexed tree over m positions: add(i, v) adds v at the
-#' positions i, sum(i) gives the totals over positions 1 to i.
-#' @noRd
-.evbit <- function(m) {
-  e <- new.env()
-  e$tr <- numeric(m)
-  add <- function(i, v) {
-    while (length(i)) {
-      if (anyDuplicated(i)) {
-        a <- rowsum(v, i)
-        i <- as.integer(rownames(a))
-        v <- a[, 1L]
-      }
-      e$tr[i] <- e$tr[i] + v
-      i <- i + bitwAnd(i, -i)
-      ok <- i <= m
-      i <- i[ok]
-      v <- v[ok]
-    }
-  }
-  sum <- function(i) {
-    r <- numeric(length(i))
-    a <- i > 0L
-    while (any(a)) {
-      r[a] <- r[a] + e$tr[i[a]]
-      i[a] <- i[a] - bitwAnd(i[a], -i[a])
-      a <- i > 0L
-    }
-    r
-  }
-  list(add = add, sum = sum)
-}
-
 #' For each row of one stratum without late entry, the weight of the
 #' rows it forms a concordant, a discordant and a tied pair with
 #' (columns): a pair is an event and a row with a later time, or with
@@ -1054,50 +1001,8 @@ print.coxphr <- function(x, ...) {
 #' binary indexed tree over the ranks of eta.
 #' @noRd
 .cxcon1 <- function(t, e, eta, w) {
-  n <- length(t)
-  rk <- match(eta, sort(unique(eta)))
-  rows <- split(seq_len(n), match(t, sort(unique(t))))
-  out <- matrix(0, n, 3L)
-  ask <- function(bt, tot, i, up) {
-    lt <- bt$sum(rk[i] - 1L)
-    le <- bt$sum(rk[i])
-    hi <- tot - le
-    cbind(if (up) hi else lt, if (up) lt else hi, le - lt)
-  }
-  # falling time: each event against the rows that outlast it
-  bt <- .evbit(max(rk))
-  tot <- 0
-  for (k in rev(seq_along(rows))) {
-    i <- rows[[k]]
-    ev <- i[e[i] == 1]
-    ce <- i[e[i] != 1]
-    if (length(ce)) {
-      bt$add(rk[ce], w[ce])
-      tot <- tot + sum(w[ce])
-    }
-    if (length(ev)) {
-      out[ev, ] <- out[ev, ] + ask(bt, tot, ev, FALSE)
-      bt$add(rk[ev], w[ev])
-      tot <- tot + sum(w[ev])
-    }
-  }
-  # rising time: each row against the events before it
-  bt <- .evbit(max(rk))
-  tot <- 0
-  for (k in seq_along(rows)) {
-    i <- rows[[k]]
-    ev <- i[e[i] == 1]
-    ce <- i[e[i] != 1]
-    if (length(ev)) {
-      if (tot > 0) out[ev, ] <- out[ev, ] + ask(bt, tot, ev, TRUE)
-      bt$add(rk[ev], w[ev])
-      tot <- tot + sum(w[ev])
-    }
-    if (length(ce) && tot > 0) {
-      out[ce, ] <- out[ce, ] + ask(bt, tot, ce, TRUE)
-    }
-  }
-  out
+  .Call(C_clab_r_cxcon1, as.double(t), as.integer(e), as.double(eta),
+        as.double(w))
 }
 
 #' The same for rows with late entry, every event against every row.
@@ -1105,22 +1010,9 @@ print.coxphr <- function(x, ...) {
 .cxcon0 <- function(d, s, eta) {
   # note: O(events x rows) with late entry; the tree of .cxcon1() with
   # removals at entry would serve truncated data of this size
-  n <- d[["n"]]
-  w <- d[["w"]]
-  out <- matrix(0, n, 3L)
-  for (i in s[["evr"]]) {
-    ti <- d[["t1"]][i]
-    ok <- d[["st"]] == d[["st"]][i] & d[["t0"]] < ti &
-      (d[["t1"]] > ti | (d[["t1"]] == ti & d[["ev"]] == 0))
-    a <- ok & eta < eta[i]
-    b <- ok & eta > eta[i]
-    e <- ok & eta == eta[i]
-    out[i, ] <- out[i, ] + c(sum(w[a]), sum(w[b]), sum(w[e]))
-    out[a, 1L] <- out[a, 1L] + w[i]
-    out[b, 2L] <- out[b, 2L] + w[i]
-    out[e, 3L] <- out[e, 3L] + w[i]
-  }
-  out
+  .Call(C_clab_r_cxcon0, as.double(d[["t0"]]), as.double(d[["t1"]]),
+        as.integer(d[["ev"]]), as.integer(d[["st"]]), as.double(eta),
+        as.double(d[["w"]]), as.integer(s[["evr"]]))
 }
 
 #' Harrell's concordance of the linear predictor with its

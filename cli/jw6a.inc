@@ -495,26 +495,20 @@ bool crstn(Ctx &c, Val &out) {
   std::size_t k = 0;
   while (k < n && !(y[k] > 0)) ++k;
   if (k == n) return ckstop(c, "`y` must have at least one count above 0");
-  double z = y[k], p = static_cast<double>(k + 1), d = 1 / p, q = 0;
-  auto fq = [&]() { return type == 2 ? d * z : (type == 1 ? 1 - a / 2 : 1.0) * z / p; };
-  std::vector<double> fit(n, NAN);
+  std::vector<double> yv(n);
+  for (std::size_t i = 0; i < n; ++i) yv[i] = y[i];
+  const crk::Res R = crk::run(yv.data(), n, k, type, a, b, NAN);
+  const std::vector<double> &fit = R.fit;
+  const double z = R.z, p = R.p, d = R.d;
   long double se = 0;
   std::size_t ne = 0;
   for (std::size_t t = k + 1; t < n; ++t) {
-    fit[t] = fq();
     se += (y[t] - fit[t]) * (y[t] - fit[t]);
     ++ne;
-    q += 1;
-    if (type == 2) d = d + b * ((y[t] > 0 ? 1.0 : 0.0) - d);
-    if (y[t] > 0) {
-      z = z + a * (y[t] - z);
-      if (type != 2) p = p + a * (q - p);
-      q = 0;
-    }
   }
   static const char *tn[] = {"croston", "sba", "tsb"};
   out = vobj();
-  put(out, "fc", unbox(vnums(std::vector<double>(static_cast<std::size_t>(h), fq()))));
+  put(out, "fc", unbox(vnums(std::vector<double>(static_cast<std::size_t>(h), R.fc))));
   put(out, "fit", numsna(fit));
   put(out, "z", vnum(z));
   put(out, "p", type != 2 ? vnum(p) : Val());
@@ -564,55 +558,15 @@ bool cpelt(Ctx &c, Val &out) {
     CK(cknumd(c, "minseg", 1, d, 1, static_cast<double>(n), false, true));
     ms = d[0];
   }
-  std::vector<double> s1(n + 1, 0.0), sq(n + 1, 0.0);
-  for (std::size_t i = 0; i < n; ++i) {
-    const double v = y[i] - mean;
-    s1[i + 1] = s1[i] + v;
-    sq[i + 1] = sq[i] + v * v;
-  }
-  auto cst = [&](std::size_t s, std::size_t t) {
-    const double a = s1[t] - s1[s];
-    return (sq[t] - sq[s] - a * a / static_cast<double>(t - s)) / s2;
-  };
-  std::vector<double> f(n + 1, HUGE_VAL);
-  std::vector<std::size_t> last(n + 1, 0), r{0};
-  f[0] = -pen;
-  for (std::size_t t = 1; t <= n; ++t) {
-    bool any = false;
-    for (std::size_t s : r) {
-      if (static_cast<double>(t - s) < ms) continue;
-      const double v = f[s] + cst(s, t) + pen;
-      if (!any || v < f[t]) {
-        f[t] = v;
-        last[t] = s;
-        any = true;
-      }
-    }
-    if (!any) continue;
-    std::vector<std::size_t> k;
-    for (std::size_t s : r) {
-      if (static_cast<double>(t - s) < ms || f[s] + cst(s, t) <= f[t]) k.push_back(s);
-    }
-    if (static_cast<double>(t) <= static_cast<double>(n) - ms) k.push_back(t);
-    r.swap(k);
-  }
-  if (!std::isfinite(f[n])) return ckstop(c, "no segmentation with `minseg`");
-  std::vector<double> cp;
-  for (std::size_t t = n; t > 0;) {
-    const std::size_t s = last[t];
-    if (s > 0) cp.insert(cp.begin(), static_cast<double>(s));
-    t = s;
-  }
+  const peltk::Pelt pr = peltk::pelt(y.v, pen, s2, ms);
+  if (!std::isfinite(pr.cost)) return ckstop(c, "no segmentation with `minseg`");
+  std::vector<double> cp(pr.cp.begin(), pr.cp.end());
   std::vector<double> st{1}, en, nn, mn;
   for (double e : cp) st.push_back(e + 1);
   for (double e : cp) en.push_back(e);
   en.push_back(static_cast<double>(n));
-  for (std::size_t i = 0; i < st.size(); ++i) {
-    long double s = 0;
-    for (std::size_t j = static_cast<std::size_t>(st[i]) - 1; j < static_cast<std::size_t>(en[i]); ++j) s += y[j];
-    nn.push_back(en[i] - st[i] + 1);
-    mn.push_back(static_cast<double>(s / nn.back()));
-  }
+  for (std::size_t i = 0; i < st.size(); ++i) nn.push_back(en[i] - st[i] + 1);
+  mn = pr.mn;
   Frame fr;
   fr.num("start", st);
   fr.num("end", en);
@@ -621,7 +575,7 @@ bool cpelt(Ctx &c, Val &out) {
   out = vobj();
   put(out, "cpts", unbox(vnums(cp)));
   put(out, "seg", fr.o);
-  put(out, "cost", vnum(f[n]));
+  put(out, "cost", vnum(pr.cost));
   put(out, "pen", vnum(pen));
   put(out, "s2", vnum(s2));
   put(out, "minseg", vnum(ms));

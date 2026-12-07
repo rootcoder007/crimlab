@@ -136,24 +136,10 @@ inline bool tf(const Val &o, bool &b) {
   return true;
 }
 // R's %% of doubles (myfmod of src/main/arithmetic.c).
-inline double rmod(double x, double y) {
-  const double q = x / y;
-  const long double t = static_cast<long double>(x) - std::floor(q) * static_cast<long double>(y);
-  return static_cast<double>(t - std::floor(t / y) * y);
-}
+inline double rmod(double x, double y) { return axk::rmod(x, y); }
 // mean() and sum() of doubles as R computes them: in long double, the
 // mean with its second pass.
-inline double lmean(const std::vector<double> &x) {
-  long double s = 0.0;
-  for (double v : x) s += v;
-  s /= static_cast<long double>(x.size());
-  if (std::isfinite(static_cast<double>(s))) {
-    long double t = 0.0;
-    for (double v : x) t += v - s;
-    s += t / static_cast<long double>(x.size());
-  }
-  return static_cast<double>(s);
-}
+using axk::lmean;
 inline double lsum(const std::vector<double> &x) {
   long double s = 0.0;
   for (double v : x) s += v;
@@ -162,39 +148,7 @@ inline double lsum(const std::vector<double> &x) {
 // cov() of the columns of x (nr x p, column-major) over the rows ok, as
 // R's stats computes it (cov.c): long double means with the second pass,
 // long double sums of the products, divided by the rows less one.
-inline std::vector<double> rcov(const std::vector<double> &x, std::size_t n, int p, const std::vector<char> &ok) {
-  const std::size_t sp = zz(p);
-  long double nobs = 0;
-  for (char k : ok) nobs += k ? 1 : 0;
-  std::vector<double> xm(sp), v(sp * sp);
-  for (std::size_t i = 0; i < sp; ++i) {
-    const double *xx = &x[i * n];
-    long double sum = 0.0;
-    for (std::size_t k = 0; k < n; ++k) {
-      if (ok[k]) sum += xx[k];
-    }
-    long double tmp = sum / nobs;
-    if (std::isfinite(static_cast<double>(tmp))) {
-      sum = 0.0;
-      for (std::size_t k = 0; k < n; ++k) {
-        if (ok[k]) sum += xx[k] - tmp;
-      }
-      tmp = tmp + sum / nobs;
-    }
-    xm[i] = static_cast<double>(tmp);
-  }
-  for (std::size_t i = 0; i < sp; ++i) {
-    for (std::size_t j = 0; j <= i; ++j) {
-      const double *xx = &x[i * n], *yy = &x[j * n];
-      long double sum = 0.0;
-      for (std::size_t k = 0; k < n; ++k) {
-        if (ok[k]) sum += static_cast<long double>(xx[k] - xm[i]) * (yy[k] - xm[j]);
-      }
-      v[i + j * sp] = v[j + i * sp] = static_cast<double>(sum / (nobs - 1));
-    }
-  }
-  return v;
-}
+using axk::rcov;
 // The warning R gives, prefixed with the function.
 inline void wrn(Ctx &c, const std::string &m) { c.warn.push_back(std::string(c.fn) + ": " + m); }
 
@@ -622,17 +576,6 @@ inline bool acl(Ctx &c, const Val &d, const Cols &clus, Cl &r) {
   }
   return true;
 }
-// .axnest(): each label of column f falls in one label of column cc.
-inline bool nest(const Val &d, const std::string &f, const std::string &cc) {
-  const Val &a = *fc(d, f), &b = *fc(d, cc);
-  std::unordered_map<std::string, std::string> h;
-  for (std::size_t i = 0; i < a.a.size(); ++i) {
-    const std::string l = vlab(b.a[i]);
-    const auto it = h.emplace(vlab(a.a[i]), l);
-    if (!it.second && it.first->second != l) return false;
-  }
-  return true;
-}
 // .axtime()
 inline bool atime(Ctx &c, const Val &d, std::vector<double> &tv, const char *se = "nw") {
   const Nm m = nms(c, {"time"});
@@ -644,43 +587,8 @@ inline bool atime(Ctx &c, const Val &d, std::vector<double> &tv, const char *se 
   tv = colv(a);
   return true;
 }
-// .axnwlag(): the bandwidth of Newey and West (1994) for the Bartlett
-// kernel from the rows' scores sco (n x p), the units u (codes, ng of
-// them) and the days tv.
-inline double nwlag(const std::vector<double> &sco, std::size_t n, int p, const std::vector<int> &u, int ng,
-                    const std::vector<double> &tv) {
-  // rowSums() and sum() add in long double
-  std::vector<double> h(n);
-  for (std::size_t i = 0; i < n; ++i) {
-    long double s = 0.0;
-    for (std::size_t j = 0; j < zz(p); ++j) s += sco[j * n + i];
-    h[i] = static_cast<double>(s);
-  }
-  std::vector<int> tab(zz(ng), 0);
-  for (int v : u) ++tab[zz(v)];
-  const double tt = *std::max_element(tab.begin(), tab.end());
-  const int nn = sat<int>(std::floor(4 * std::pow(tt / 100, 2.0 / 9)));
-  // match(paste(u, tv - j), paste(u, tv)): the first row of a unit and day
-  std::map<std::pair<int, double>, std::size_t> key;
-  for (std::size_t i = 0; i < n; ++i) key.emplace(std::make_pair(u[i], tv[i]), i);
-  std::vector<double> sg;
-  for (int j = 0; j <= nn; ++j) {
-    long double s = 0.0;
-    for (std::size_t i = 0; i < n; ++i) {
-      const auto it = key.find(std::make_pair(u[i], tv[i] - j));
-      if (it != key.end()) s += static_cast<long double>(h[i]) * h[it->second];
-    }
-    sg.push_back(static_cast<double>(s));
-  }
-  long double a = 0.0, b = 0.0;
-  for (int j = 1; j <= nn; ++j) {
-    a += static_cast<long double>(j) * sg[zz(j)];
-    b += sg[zz(j)];
-  }
-  const double s1 = 2 * static_cast<double>(a), s0 = sg[0] + 2 * static_cast<double>(b);
-  if (!std::isfinite(s1 / s0)) return 0;
-  return std::floor(1.1447 * std::pow(rpow(s1 / s0, 2), 1.0 / 3) * std::pow(tt, 1.0 / 3));
-}
+// .axnwlag(): axk::nwlag() (src/axk.h).
+using axk::nwlag;
 
 // .axvar(): the variance from the rows' scores as se asks (0 cluster, 1
 // twoway, 2 hc1, 3 nw, 5 quasi, 6 dk), the small-sample factor by ssc (0 G, 1
@@ -695,14 +603,17 @@ struct Vr {
 inline bool avar(Ctx &c, const Val &d, int p, const std::vector<double> &sco, const std::vector<double> &brd, int se,
                  const Cols &clus, const Cols &fe, int ssc, int twc, int psd, double pr, Vr &r) {
   const std::size_t n = nr(d);
+  // .axvark() (src/axk.h) on the labels' codes
   auto kk = [&](const Cols &cls) {
-    double k = p + 1;
+    std::vector<std::vector<int>> fcs, ccs;
+    std::vector<double> nl;
     for (const std::string &f : fe) {
-      bool any = false;
-      for (const std::string &cc : cls) any = any || nest(d, f, cc);
-      if (!any) k += static_cast<double>(acode(*fc(d, f)).n) - 1;
+      Code a = acode(*fc(d, f));
+      nl.push_back(a.n);
+      fcs.push_back(std::move(a.c));
     }
-    return k;
+    for (const std::string &cc : cls) ccs.push_back(acode(*fc(d, cc)).c);
+    return axk::vark(p, fcs, nl, ccs);
   };
   std::vector<int> c1, c2;
   int n1 = 0, n2 = 0, kind = 0, lg = 0;
@@ -747,13 +658,7 @@ inline bool avar(Ctx &c, const Val &d, int p, const std::vector<double> &sco, co
         CK(cknum(c, c["lag"], "lag", q, true, 0, Inf, false, true));
         lg = q[0] > INT_MAX ? INT_MAX : sat<int>(q[0]);
       } else {
-        const std::size_t nt = ut.size();
-        std::vector<double> h(nt * zz(p), 0.0);
-        for (std::size_t i = 0; i < n; ++i) {
-          const std::size_t t = sat<std::size_t>(std::lower_bound(ut.begin(), ut.end(), tv[i]) - ut.begin());
-          for (std::size_t j = 0; j < zz(p); ++j) h[j * nt + t] += sco[j * n + i];
-        }
-        const double l = nwlag(h, nt, p, std::vector<int>(nt, 0), 1, ut);
+        const double l = axk::dklag(sco, n, p, tv);
         lg = l > INT_MAX ? INT_MAX : sat<int>(l);
       }
     }
@@ -768,59 +673,17 @@ inline bool avar(Ctx &c, const Val &d, int p, const std::vector<double> &sco, co
       lg = q[0] > INT_MAX ? INT_MAX : sat<int>(q[0]);
     }
   }
-  const double dn = static_cast<double>(n);
-  auto ff = [&](double gg) { return ssc == 0 ? gg / (gg - 1) : ssc == 1 ? gg / (gg - 1) * (dn - 1) / (dn - k) : 1.0; };
+  // .axvarvc() and the rest (src/axk.h)
   const double gm = *std::min_element(r.g.begin(), r.g.end());
-  auto vcx = [&](int kd, const std::vector<int> &a1, int m1, const std::vector<int> &a2, int m2, double fac,
-                 std::vector<double> &v) {
-    v.assign(zz(p) * zz(p), 0.0);
-    const int rc = clab_vcx(pd(sco), sat<int>(n), p, pd(brd), kd, a1.empty() ? nullptr : a1.data(), m1,
-                            a2.empty() ? nullptr : a2.data(), m2, tv.empty() ? nullptr : tv.data(), lg, fac,
-                            v.data());
-    if (rc == CLAB_EDOM) {
-      c.err = "vcx: the time column has a value that is not finite.";
-      return false;
-    }
-    if (rc != CLAB_OK) {
-      c.err = std::string("vcx: ") + clab_strerror(rc);
-      return false;
-    }
-    return true;
-  };
-  if (se == 1 && twc == 1) {
-    // Cameron, Gelbach and Miller (2011, p. 241): each of the three
-    // components with its own factor, G, H and I (the intersections,
-    // coded as .axcode(paste(c1, c2)) codes them)
-    std::map<std::pair<int, int>, int> h;
-    std::vector<int> c12(n);
-    for (std::size_t i = 0; i < n; ++i) {
-      c12[i] = h.emplace(std::make_pair(c1[i], c2[i]), sat<int>(h.size())).first->second;
-    }
-    const int n12 = sat<int>(h.size());
-    std::vector<double> v1, v2, v3;
-    const std::vector<int> none;
-    CK(vcx(0, c1, n1, none, 0, ff(n1), v1));
-    CK(vcx(0, c2, n2, none, 0, ff(n2), v2));
-    CK(vcx(0, c12, n12, none, 0, ff(n12), v3));
-    r.v.resize(v1.size());
-    for (std::size_t a = 0; a < v1.size(); ++a) r.v[a] = v1[a] + v2[a] - v3[a];
-  } else {
-    CK(vcx(kind, c1, n1, c2, n2, ff(gm), r.v));
+  const int rc = axk::vc(pd(sco), sat<int>(n), p, pd(brd), kind, ssc, twc == 1, psd == 1, c1.empty() ? nullptr : c1.data(),
+                         n1, c2.empty() ? nullptr : c2.data(), n2, tv.empty() ? nullptr : tv.data(), lg, k, gm, r.v);
+  if (rc == CLAB_EDOM) {
+    c.err = "vcx: the time column has a value that is not finite.";
+    return false;
   }
-  if (se == 1 && psd == 1) {
-    // the eigenvalues below 0 set to 0 (Cameron, Gelbach and Miller 2011,
-    // p. 241-242, after Politis 2007)
-    svk::Mat m(p, p), e;
-    m.v = r.v;
-    std::vector<double> ev;
-    svk::eigsym(m, ev, e);
-    for (int a = 0; a < p; ++a) {
-      for (int b = 0; b < p; ++b) {
-        double s = 0.0;
-        for (int l = 0; l < p; ++l) s += e(a, l) * std::max(ev[zz(l)], 0.0) * e(b, l);
-        r.v[zz(b) * zz(p) + zz(a)] = s;
-      }
-    }
+  if (rc != CLAB_OK) {
+    c.err = std::string("vcx: ") + clab_strerror(rc);
+    return false;
   }
   r.lag = se == 3 || se == 6 ? lg : NA;
   return true;
@@ -1888,10 +1751,8 @@ inline int wbin(Ctx &c, const std::vector<double> &dir, double width, double sta
 }
 // .axsec(): the sector (1..nb) of each direction.
 inline double asec(double dir, double width, double start, bool paper) {
-  const double a = rmod(dir - start, 360);
-  if (std::isnan(a)) return NA;
-  const double b = paper ? (a == 0 ? 0 : std::ceil(a / width) - 1) : std::floor(a / width);
-  return std::min(b, std::nearbyint(360 / width) - 1) + 1;
+  const double v = axk::sec(dir, width, start, paper);
+  return std::isnan(v) ? NA : v;
 }
 
 bool windiv(Ctx &c, Val &out) {
@@ -2106,31 +1967,17 @@ bool invby(Ctx &c, const std::vector<double> &up, int sg, int rule, Val &out) {
   std::sort(ls.begin(), ls.end());
   ls.erase(std::unique(ls.begin(), ls.end()), ls.end());
   const std::size_t ng = num ? lv.size() : ls.size();
-  std::vector<std::vector<double>> u(ng);
+  std::vector<int> kc(n);
   for (std::size_t i = 0; i < n; ++i) {
-    const std::size_t k =
-        num ? sat<std::size_t>(std::lower_bound(lv.begin(), lv.end(), gv[i]) - lv.begin())
-            : sat<std::size_t>(std::lower_bound(ls.begin(), ls.end(), gs[i]) - ls.begin());
-    if (std::isfinite(up[i])) u[k].push_back(up[i]);
+    kc[i] = num ? sat<int>(std::lower_bound(lv.begin(), lv.end(), gv[i]) - lv.begin())
+                : sat<int>(std::lower_bound(ls.begin(), ls.end(), gs[i]) - ls.begin());
   }
-  std::vector<double> nn(ng), df(ng);
-  std::vector<int> inv(ng);
-  for (std::size_t k = 0; k < ng; ++k) {
-    nn[k] = static_cast<double>(u[k].size());
-    if (u[k].empty()) {
-      df[k] = NAN;
-      inv[k] = INT_MIN;
-      continue;
-    }
-    const double m = lmean(u[k]);
-    bool all = true, any = false;
-    for (double x : u[k]) {
-      all = all && x > 0;
-      any = any || x > 0;
-    }
-    df[k] = sg == 0 ? m : -m;
-    inv[k] = rule == 0 ? all : (rule == 1 ? any : m > 0);
-  }
+  // .axinby() (src/axk.h)
+  std::vector<int> ni, inv;
+  std::vector<double> df;
+  axk::inby(kc, up, sat<int>(ng), sg, rule, ni, df, inv);
+  const std::vector<double> nn(ni.begin(), ni.end());
+  for (int &v : inv) v = v < 0 ? INT_MIN : v;
   Frame f;
   if (num) f.num("by", lv);
   else f.str("by", ls);
@@ -2338,36 +2185,18 @@ bool smkiv(Ctx &c, Val &out) {
   if (!pm.empty()) {
     std::vector<double> pv;
     CK(amat(c, d, pm, pv));
-    std::unordered_map<std::string, std::vector<double>> bg;
-    std::unordered_map<std::string, int> nk;
-    for (std::size_t i = 0; i < n; ++i) {
-      int &m = nk[key[i]];
-      if (pl[i] == 0) {
-        ++m;
-        bg[key[i]].push_back(pv[i]);
-      }
-    }
-    for (const auto &kv : nk) {
-      if (kv.second < 2) {
-        return ckstop(c, "a place and season has fewer than two days without a plume for its background");
-      }
-    }
-    std::unordered_map<std::string, std::array<double, 3>> st;
-    for (auto &kv : bg) {
-      std::vector<double> &v = kv.second;
-      std::vector<char> ok(v.size(), 1);
-      const double mu = lmean(v), sd = std::sqrt(rcov(v, v.size(), 1, ok)[0]);
-      std::vector<double> s = v;
-      std::sort(s.begin(), s.end());
-      const std::size_t h = (s.size() + 1) / 2;
-      const double md = s.size() % 2 ? s[h - 1] : lmean({s[h - 1], s[h]});
-      st[kv.first] = {mu, sd, md};
+    // .axsmpm() (src/axk.h) on the keys coded in order of appearance
+    std::unordered_map<std::string, int> kc;
+    std::vector<int> g(n);
+    for (std::size_t i = 0; i < n; ++i) g[i] = kc.emplace(key[i], sat<int>(kc.size())).first->second;
+    std::vector<int> nk, hv;
+    std::vector<double> mu, md;
+    axk::smst(g, sat<int>(kc.size()), pv, pl, z, nk, mu, md, hv);
+    for (int m : nk) {
+      if (m < 2) return ckstop(c, "a place and season has fewer than two days without a plume for its background");
     }
     std::vector<double> hi(n), sm(n), bgv(n), spm(n);
-    for (std::size_t i = 0; i < n; ++i) {
-      const auto &s = st[key[i]];
-      hi[i] = pl[i] == 1 && pv[i] > s[0] + z * s[1] ? 1 : 0;
-    }
+    for (std::size_t i = 0; i < n; ++i) hi[i] = hv[i] < 0 ? NA : hv[i];
     sm = pl;
     if (adj == 1) sm = hi;
     if (adj == 2) {
@@ -2383,8 +2212,7 @@ bool smkiv(Ctx &c, Val &out) {
       }
     }
     for (std::size_t i = 0; i < n; ++i) {
-      const auto &s = st[key[i]];
-      bgv[i] = cf == 0 ? s[0] : s[2];
+      bgv[i] = cf == 0 ? mu[i] : md[i];
       const double v = pv[i] - bgv[i];
       spm[i] = sm[i] == 1 ? (0 > v ? 0.0 : v) : 0.0;
     }

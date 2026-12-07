@@ -4,18 +4,13 @@
 // strsmp(), clssmp(), kalfl(), splfit() and jdgdsp() (R/estb.R) for
 // clab_jrun(), with the checks of R/estb.R and R/ckx.R in their order and
 // words and the arithmetic in the order R does it: a sum() of R adds in
-// long double, as lsum() does here; the draws come from clab_unif(), the
+// long double, as estk::lsum() does; the draws come from clab_unif(), the
 // generator of cunif(). In R a seed left out is drawn from R's generator;
 // outside R there is none, so a function that draws needs `seed`.
 
 namespace vr {
 
-// sum() of R: the doubles added in long double.
-inline double lsum(const std::vector<double> &x) {
-  long double s = 0;
-  for (double e : x) s += e;
-  return static_cast<double>(s);
-}
+using namespace estk;
 
 // .eslab(): labels as codes from 0 by their sorted distinct values; n:
 // the length they must have (0: any, at least one).
@@ -83,85 +78,6 @@ inline std::vector<double> estab(const std::vector<int> &code, std::size_t g) {
   std::vector<double> n(g, 0.0);
   for (int k : code) n[sat<std::size_t>(k)] += 1;
   return n;
-}
-
-// .esdraw(): in each group, the k[g] units with the smallest uniform u,
-// as rows from 0 in frame order.
-inline std::vector<std::size_t> esdraw(const std::vector<int> &code, const std::vector<double> &k, const double *u) {
-  const std::size_t n = code.size();
-  std::vector<std::size_t> o(n), out;
-  for (std::size_t i = 0; i < n; ++i) o[i] = i;
-  std::stable_sort(o.begin(), o.end(), [&](std::size_t a, std::size_t b) {
-    return code[a] < code[b] || (code[a] == code[b] && u[a] < u[b]);
-  });
-  double pos = 0;
-  for (std::size_t q = 0; q < n; ++q) {
-    pos = q > 0 && code[o[q]] == code[o[q - 1]] ? pos + 1 : 1;
-    if (pos <= k[sat<std::size_t>(code[o[q]])]) out.push_back(o[q]);
-  }
-  std::sort(out.begin(), out.end());
-  return out;
-}
-
-// .esalc(): the real allocation of n in proportion to a, between lb and big.
-inline std::vector<double> esalc(const std::vector<double> &a, const std::vector<double> &big,
-                                 const std::vector<double> &lb, double n) {
-  const std::size_t g = a.size();
-  std::vector<double> x(g, 0.0);
-  std::vector<char> fix(g, 0);
-  for (;;) {
-    std::vector<double> wf, xf;
-    for (std::size_t h = 0; h < g; ++h) {
-      if (fix[h]) xf.push_back(x[h]);
-      else wf.push_back(a[h]);
-    }
-    bool bg = !(lsum(wf) > 0);
-    if (bg) {
-      wf.clear();
-      for (std::size_t h = 0; h < g; ++h) {
-        if (!fix[h]) wf.push_back(big[h]);
-      }
-    }
-    const double rem = n - lsum(xf), sw = lsum(wf);
-    for (std::size_t h = 0; h < g; ++h) {
-      if (!fix[h]) x[h] = rem * (bg ? big[h] : a[h]) / sw;
-    }
-    bool any = false;
-    for (std::size_t h = 0; h < g; ++h) {
-      if (!fix[h] && x[h] > big[h]) {
-        x[h] = big[h];
-        fix[h] = 1;
-        any = true;
-      }
-    }
-    if (any) continue;
-    for (std::size_t h = 0; h < g; ++h) {
-      if (!fix[h] && x[h] < lb[h]) {
-        x[h] = lb[h];
-        fix[h] = 1;
-        any = true;
-      }
-    }
-    if (!any) return x;
-  }
-}
-
-// .esrnd(): the integer parts, the rest to the largest fractional parts.
-inline std::vector<double> esrnd(const std::vector<double> &x, const std::vector<double> &big, double n) {
-  const std::size_t g = x.size();
-  std::vector<double> k(g), fr(g);
-  for (std::size_t h = 0; h < g; ++h) k[h] = std::floor(x[h]);
-  const double r = n - lsum(k);
-  if (r > 0) {
-    std::vector<std::size_t> o(g);
-    for (std::size_t h = 0; h < g; ++h) {
-      fr[h] = k[h] >= big[h] ? -1 : x[h] - k[h];
-      o[h] = h;
-    }
-    std::stable_sort(o.begin(), o.end(), [&](std::size_t a, std::size_t b) { return -fr[a] < -fr[b]; });
-    for (std::size_t q = 0; q < g && static_cast<double>(q) < r; ++q) k[o[q]] = k[o[q]] + 1;
-  }
-  return k;
 }
 
 bool strsmp(Ctx &c, Val &out) {
@@ -365,286 +281,6 @@ bool clssmp(Ctx &c, Val &out) {
   return true;
 }
 
-// The filter of kalfl(): a, the predicted states (a1, a2, p11, p12, p22)
-// of times 1 to n + 1; fl, per time (v, f, f1, f2, q11, q12, q22); the
-// log-likelihood and the concentrated one; w, the diffuse elements of the
-// AIC. p0 NA: the exact diffuse filter, esxf().
-struct Esk {
-  std::vector<double> a, fl;
-  double ll = 0, s2 = 0, llc = 0;
-  int w = 0;
-};
-
-constexpr double estpi = 2 * 3.141592653589793;
-
-inline Esk esxf(const std::vector<double> &y, const double *v, bool tr);
-
-inline Esk eskf(const std::vector<double> &y, const double *v, double y1, double p0, bool tr) {
-  if (std::isnan(p0)) return esxf(y, v, tr);
-  const std::size_t n = y.size();
-  Esk k;
-  k.a.assign((n + 1) * 5, 0.0);
-  k.fl.assign(n * 7, 0.0);
-  k.a[0] = y1;
-  k.a[2] = p0;
-  k.a[4] = tr ? p0 : 0;
-  const int d = tr ? 2 : 1;
-  int seen = 0, m = 0;
-  double ll = 0, sv = 0, sf = 0;
-  for (std::size_t t = 0; t < n; ++t) {
-    const double *s = &k.a[t * 5];
-    const double a1 = s[0], a2 = s[1], p11 = s[2], p12 = s[3], p22 = s[4];
-    const double f = p11 + v[0];
-    double e = NA, q[5] = {a1, a2, p11, p12, p22};
-    if (!std::isnan(y[t])) {
-      e = y[t] - a1;
-      const double k1 = p11 / f, k2 = p12 / f, g = v[0] / f;
-      q[0] = a1 + k1 * e;
-      q[1] = a2 + k2 * e;
-      q[2] = p11 * g;
-      q[3] = p12 * g;
-      q[4] = p22 - k2 * p12;
-    }
-    double *r = &k.fl[t * 7];
-    r[0] = e;
-    r[1] = f;
-    for (int j = 0; j < 5; ++j) r[2 + j] = q[j];
-    double *nx = &k.a[(t + 1) * 5];
-    nx[0] = q[0] + q[1];
-    nx[1] = q[1];
-    nx[2] = q[2] + q[3] + q[3] + q[4] + v[1];
-    nx[3] = q[3] + q[4];
-    nx[4] = q[4] + v[2];
-    if (std::isnan(y[t])) continue;
-    if (++seen <= d) continue;
-    ++m;
-    ll = ll + (std::log(estpi) + std::log(f) + e * e / f);
-    sv = sv + e * e / f;
-    sf = sf + std::log(f);
-  }
-  k.ll = -0.5 * ll;
-  k.s2 = sv / m;
-  k.llc = -0.5 * (m * (std::log(estpi) + 1 + std::log(k.s2)) + sf);
-  return k;
-}
-
-// .esllc(): the concentrated log-likelihood at log10 ratios x, and s2.
-inline double esllc(const double *x, const std::vector<double> &y, bool tr, double y1, double p0, double &s2) {
-  const double v[3] = {1, std::pow(10.0, x[0]), tr ? std::pow(10.0, x[1]) : 0};
-  const Esk k = eskf(y, v, y1, p0, tr);
-  s2 = k.s2;
-  return k.llc;
-}
-
-// .esml(): the grid, then the compass search.
-inline void esml(const std::vector<double> &y, bool tr, double y1, double p0, double *v) {
-  const int np = tr ? 2 : 1;
-  double x[2] = {-6, -6}, fb = -HUGE_VAL, s2 = 0;
-  for (int i = 0; i < (tr ? 361 : 19); ++i) {
-    const double pt[2] = {-6 + (tr ? i / 19 : i) * 0.5, -6 + (i % 19) * 0.5};
-    const double fc = esllc(pt, y, tr, y1, p0, s2);
-    if (fc > fb) {
-      x[0] = pt[0];
-      x[1] = pt[1];
-      fb = fc;
-    }
-  }
-  double step = 0.25;
-  while (step >= 1e-7) {
-    bool moved = false;
-    for (int j = 0; j < np; ++j) {
-      for (double sg : {1.0, -1.0}) {
-        double c1[2] = {x[0], x[1]};
-        c1[j] = std::fmin(3, std::fmax(-6, x[j] + sg * step));
-        if (c1[j] == x[j]) continue;
-        const double fc = esllc(c1, y, tr, y1, p0, s2);
-        if (fc > fb) {
-          x[0] = c1[0];
-          x[1] = c1[1];
-          fb = fc;
-          moved = true;
-        }
-      }
-    }
-    if (!moved) step = step / 2;
-  }
-  esllc(x, y, tr, y1, p0, s2);
-  v[0] = s2;
-  v[1] = s2 * std::pow(10.0, x[0]);
-  v[2] = tr ? s2 * std::pow(10.0, x[1]) : 0;
-}
-
-// .ebmm(), .ebtt(), .ebmv() and .ebq3(): 2 x 2 matrices as (m11, m21,
-// m12, m22).
-using Es2 = std::array<double, 4>;
-using Esv = std::array<double, 2>;
-inline Es2 esmm(const Es2 &a, const Es2 &b) {
-  return {a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3],
-          a[1] * b[2] + a[3] * b[3]};
-}
-inline Es2 estt(const Es2 &a) { return {a[0], a[2], a[1], a[3]}; }
-inline Esv esmv(const Es2 &a, const Esv &x) { return {a[0] * x[0] + a[2] * x[1], a[1] * x[0] + a[3] * x[1]}; }
-inline Es2 esq3(const Es2 &a, const Es2 &b, const Es2 &c) { return esmm(estt(a), esmm(b, c)); }
-inline Es2 esadd(const Es2 &a, const Es2 &b) { return {a[0] + b[0], a[1] + b[1], a[2] + b[2], a[3] + b[3]}; }
-inline Es2 essub(const Es2 &a, const Es2 &b) { return {a[0] - b[0], a[1] - b[1], a[2] - b[2], a[3] - b[3]}; }
-inline Esv esadd(const Esv &a, const Esv &b) { return {a[0] + b[0], a[1] + b[1]}; }
-
-// .ebdf(): one time of the exact diffuse filter.
-struct Esd {
-  Esv a;
-  Es2 ps, pd, l0, l1;
-  double e = 0, w = 0, f1 = 0, f2 = 0;
-};
-
-inline std::vector<Esd> esdf(const std::vector<double> &y, const double *v, bool tr) {
-  const Es2 tm = {1, 0, 1, 1}, q = {v[1], 0, 0, v[2]}, z4 = {0, 0, 0, 0};
-  Esv a = {0, 0};
-  Es2 pd = {1, 0, 0, tr ? 1.0 : 0.0}, ps = z4;
-  const int d = tr ? 2 : 1;
-  int seen = 0;
-  std::vector<Esd> out(y.size());
-  for (std::size_t t = 0; t < y.size(); ++t) {
-    Esd &s = out[t];
-    s.a = a;
-    s.ps = ps;
-    s.pd = pd;
-    s.l0 = tm;
-    s.l1 = z4;
-    Esv k0 = {0, 0};
-    if (!std::isnan(y[t])) {
-      s.e = y[t] - a[0];
-      if (seen < d) {
-        s.f1 = 1 / pd[0];
-        s.f2 = -(ps[0] + v[0]) * s.f1 * s.f1;
-        k0 = {(pd[0] + pd[1]) * s.f1, pd[1] * s.f1};
-        const Esv u = {ps[0] * s.f1 + pd[0] * s.f2, ps[1] * s.f1 + pd[1] * s.f2};
-        s.l1 = {-(u[0] + u[1]), -u[1], 0, 0};
-        ++seen;
-      } else {
-        s.w = 1 / (ps[0] + v[0]);
-        k0 = {(ps[0] + ps[1]) * s.w, ps[1] * s.w};
-      }
-      s.l0 = {1 - k0[0], -k0[1], 1, 1};
-    }
-    a = {a[0] + a[1] + k0[0] * s.e, a[1] + k0[1] * s.e};
-    const Es2 tp = esmm(tm, pd);
-    ps = esadd(esadd(esmm(tp, estt(s.l1)), esmm(esmm(tm, ps), estt(s.l0))), q);
-    pd = seen >= d ? z4 : esmm(tp, estt(s.l0));
-  }
-  return out;
-}
-
-// .ebxf1(): one time of the exact diffuse filter, the row of eskf() with
-// NA where it is not defined.
-inline void esxf1(const Esd &s, double yt, const double *v, bool dif, bool done, double *r) {
-  const Esv &a = s.a;
-  const Es2 &ps = s.ps;
-  double q[5] = {a[0], a[1], ps[0], ps[1], ps[3]};
-  if (!std::isnan(yt)) {
-    // P_* + c2 M M' - g M_*' - M_* g' (see .ebxf1())
-    const Esv ms = {ps[0], ps[1]};
-    Esv mi = ms, g;
-    double c2;
-    if (dif) {
-      mi = {s.pd[0], s.pd[1]};
-      g = {mi[0] * s.f1, mi[1] * s.f1};
-      c2 = -s.f2;
-    } else {
-      g = {ms[0] * s.w, ms[1] * s.w};
-      c2 = s.w;
-    }
-    q[0] = a[0] + g[0] * s.e;
-    q[1] = a[1] + g[1] * s.e;
-    q[2] = ps[0] + c2 * mi[0] * mi[0] - 2 * g[0] * ms[0];
-    q[3] = ps[1] + c2 * mi[0] * mi[1] - g[0] * ms[1] - g[1] * ms[0];
-    q[4] = ps[3] + c2 * mi[1] * mi[1] - 2 * g[1] * ms[1];
-  }
-  r[0] = dif || std::isnan(yt) ? NA : s.e;
-  r[1] = dif ? NA : ps[0] + v[0];
-  // the level is fixed at an observed time; the slope only after d
-  if (!done && std::isnan(yt)) q[0] = q[2] = NA;
-  if (!done) q[1] = q[4] = NA;
-  for (int j = 0; j < 5; ++j) r[2 + j] = q[j];
-}
-
-// .ebxf(): the filter of eskf() from the exact diffuse start, with the
-// diffuse log-likelihood.
-inline Esk esxf(const std::vector<double> &y, const double *v, bool tr) {
-  const std::vector<Esd> st = esdf(y, v, tr);
-  const std::size_t n = y.size();
-  Esk k;
-  k.a.assign((n + 1) * 5, NA);
-  k.fl.assign(n * 7, NA);
-  const int d = tr ? 2 : 1;
-  int seen = 0, m = 0;
-  double ld = 0, ll = 0, sv = 0, sf = 0;
-  for (std::size_t t = 0; t < n; ++t) {
-    const Esd &s = st[t];
-    const bool dif = seen < d, ob = !std::isnan(y[t]);
-    seen += ob;
-    double *r = &k.fl[t * 7];
-    esxf1(s, y[t], v, dif, seen >= d, r);
-    if (!dif) {
-      double *at = &k.a[t * 5];
-      at[0] = s.a[0];
-      at[1] = s.a[1];
-      at[2] = s.ps[0];
-      at[3] = s.ps[1];
-      at[4] = s.ps[3];
-    }
-    if (!ob) continue;
-    if (dif) {
-      ld = ld + (std::log(estpi) + std::log(s.pd[0]));
-      continue;
-    }
-    ++m;
-    const double e2 = r[0] * r[0] / r[1];
-    ll = ll + (std::log(estpi) + std::log(r[1]) + e2);
-    sv = sv + e2;
-    sf = sf + std::log(r[1]);
-  }
-  const double *q = &k.fl[(n - 1) * 7 + 2];
-  double *nx = &k.a[n * 5];
-  nx[0] = q[0] + q[1];
-  nx[1] = q[1];
-  nx[2] = q[2] + q[3] + q[3] + q[4] + v[1];
-  nx[3] = q[3] + q[4];
-  nx[4] = q[4] + v[2];
-  k.s2 = sv / m;
-  k.ll = -0.5 * (ld + ll);
-  k.llc = -0.5 * (ld + m * (std::log(estpi) + 1 + std::log(k.s2)) + sf);
-  k.w = d;
-  return k;
-}
-
-// .ebkfs(): the smoothed states and variances, per time (level, its
-// variance, slope, its variance).
-inline std::vector<double> eskfs(const std::vector<double> &y, const double *v, bool tr) {
-  const std::vector<Esd> st = esdf(y, v, tr);
-  const std::size_t n = y.size();
-  Esv r0 = {0, 0}, r1 = {0, 0};
-  Es2 n0 = {0, 0, 0, 0}, n1 = n0, n2 = n0;
-  std::vector<double> sm(n * 4);
-  for (std::size_t t = n; t-- > 0;) {
-    const Esd &s = st[t];
-    const Es2 &l0 = s.l0, &l1 = s.l1;
-    r1 = esadd(esadd(Esv{s.e * s.f1, 0}, esmv(estt(l0), r1)), esmv(estt(l1), r0));
-    r0 = esadd(Esv{s.e * s.w, 0}, esmv(estt(l0), r0));
-    n2 = esadd(esadd(esadd(esadd(Es2{s.f2, 0, 0, 0}, esq3(l0, n2, l0)), esq3(l0, n1, l1)), esq3(l1, estt(n1), l0)),
-               esq3(l1, n0, l1));
-    n1 = esadd(esadd(Es2{s.f1, 0, 0, 0}, esq3(l0, n1, l0)), esq3(l1, n0, l0));
-    n0 = esadd(Es2{s.w, 0, 0, 0}, esq3(l0, n0, l0));
-    const Esv m = esadd(esadd(s.a, esmv(s.ps, r0)), esmv(s.pd, r1));
-    const Es2 c1 = esmm(s.pd, esmm(n1, s.ps));
-    const Es2 vv = essub(essub(essub(essub(s.ps, esmm(s.ps, esmm(n0, s.ps))), estt(c1)), c1), esmm(s.pd, esmm(n2, s.pd)));
-    sm[t * 4] = m[0];
-    sm[t * 4 + 1] = vv[0];
-    sm[t * 4 + 2] = m[1];
-    sm[t * 4 + 3] = vv[3];
-  }
-  return sm;
-}
-
 bool kalfl(Ctx &c, Val &out) {
   static const char *const md[] = {"level", "trend"}, *const ini[] = {"exact", "approx"};
   int mo = 0, in = 0;
@@ -707,67 +343,13 @@ bool kalfl(Ctx &c, Val &out) {
   std::vector<double> dv;
   for (double e : ok) dv.push_back((e - mu) * (e - mu));
   const double s2 = lsum(dv) / (static_cast<double>(ok.size()) - 1), p0 = in == 1 ? 1e6 * (s2 > 0 ? s2 : 1) : NA;
-  if (ml) esml(y, tr, ok[0], p0, v);
-  const Esk k = eskf(y, v, ok[0], p0, tr);
-  const std::size_t n = y.size();
-  const std::vector<double> sm = eskfs(y, v, tr);
-  auto rt = [](double x) { return std::isnan(x) ? NA : std::sqrt(std::fmax(x, 0.0)); };
-  std::vector<double> tt, pr, ps, rs, fi, fs, so, ss, sl, sls, ssl, ssls;
-  for (std::size_t t = 0; t < n; ++t) {
-    const double *fl = &k.fl[t * 7];
-    tt.push_back(static_cast<double>(t) + 1);
-    pr.push_back(k.a[t * 5]);
-    ps.push_back(std::isnan(fl[1]) ? NA : std::sqrt(fl[1]));
-    rs.push_back(std::isnan(fl[0]) ? NA : fl[0] / std::sqrt(fl[1]));
-    fi.push_back(fl[2]);
-    fs.push_back(rt(fl[4]));
-    so.push_back(sm[t * 4]);
-    ss.push_back(rt(sm[t * 4 + 1]));
-    sl.push_back(fl[3]);
-    sls.push_back(rt(fl[6]));
-    ssl.push_back(sm[t * 4 + 2]);
-    ssls.push_back(rt(sm[t * 4 + 3]));
-  }
-  Frame fst;
-  fst.num("t", tt);
-  fst.num("y", y);
-  fst.num("pred", pr);
-  fst.num("predse", ps);
-  fst.num("resid", rs);
-  fst.num("filt", fi);
-  fst.num("fse", fs);
-  fst.num("smo", so);
-  fst.num("sse", ss);
-  if (tr) {
-    fst.num("slope", sl);
-    fst.num("slse", sls);
-    fst.num("sslope", ssl);
-    fst.num("ssse", ssls);
-  }
-  // the forecasts
-  const double z = clab_qnorm(1 - (1 - level) / 2);
-  double st[5];
-  for (int j = 0; j < 5; ++j) st[j] = k.a[n * 5 + j];
-  std::vector<double> hh, fv, se, lo, hi;
-  for (std::size_t j = 0; j < h; ++j) {
-    const double m = st[0], s = std::sqrt(st[2] + v[0]);
-    hh.push_back(static_cast<double>(j) + 1);
-    fv.push_back(m);
-    se.push_back(s);
-    lo.push_back(m - z * s);
-    hi.push_back(m + z * s);
-    const double a1 = st[0] + st[1], p11 = st[2] + st[3] + st[3] + st[4] + v[1], p12 = st[3] + st[4];
-    st[0] = a1;
-    st[2] = p11;
-    st[3] = p12;
-    st[4] = st[4] + v[2];
-  }
-  Frame ff;
-  ff.num("h", hh);
-  ff.num("fc", fv);
-  ff.num("se", se);
-  ff.num("lo", lo);
-  ff.num("hi", hi);
+  const estk::Kfo k = estk::kfrun(y, v, ml, ok[0], p0, tr, h, clab_qnorm(1 - (1 - level) / 2));
+  static const char *const sn[] = {"t", "y", "pred", "predse", "resid", "filt", "fse",
+                                   "smo", "sse", "slope", "slse", "sslope", "ssse"};
+  static const char *const fn[] = {"h", "fc", "se", "lo", "hi"};
+  Frame fst, ff;
+  for (int j = 0; j < (tr ? 13 : 9); ++j) fst.num(sn[j], k.st[j]);
+  for (int j = 0; j < 5; ++j) ff.num(fn[j], k.fc[j]);
   const std::vector<std::string> pn = tr ? std::vector<std::string>{"eps", "eta", "zeta"}
                                          : std::vector<std::string>{"eps", "eta"};
   out = vobj();
@@ -779,45 +361,6 @@ bool kalfl(Ctx &c, Val &out) {
   put(out, "ml", vbool(ml));
   put(out, "model", vstr(md[mo]));
   return true;
-}
-
-// The splines. A matrix is column-major, nr x nc.
-struct Esm {
-  std::vector<double> v;
-  std::size_t nr = 0, nc = 0;
-  double &at(std::size_t i, std::size_t j) { return v[j * nr + i]; }
-  double at(std::size_t i, std::size_t j) const { return v[j * nr + i]; }
-};
-inline Esm esmat(std::size_t nr, std::size_t nc) {
-  Esm m;
-  m.nr = nr;
-  m.nc = nc;
-  m.v.assign(nr * nc, 0.0);
-  return m;
-}
-
-// .esbsp(): the cubic B-splines on nseg equal segments of [lo, hi] at x.
-inline Esm esbsp(const std::vector<double> &x, double lo, double hi, int nseg) {
-  const double dx = (hi - lo) / nseg;
-  const std::size_t nk = sat<std::size_t>(nseg) + 7, nb = nk - 1, n = x.size();
-  std::vector<double> tk(nk);
-  for (std::size_t j = 0; j < nk; ++j) tk[j] = lo + (static_cast<double>(j) + 1 - 4) * dx;
-  Esm b = esmat(n, nb);
-  for (std::size_t i = 0; i < n; ++i) {
-    const std::size_t iv = sat<std::size_t>(std::upper_bound(tk.begin(), tk.end(), x[i]) - tk.begin());
-    if (iv >= 1 && iv <= nb) b.at(i, iv - 1) = 1;
-  }
-  for (std::size_t d = 1; d <= 3; ++d) {
-    for (std::size_t j = 0; j + d < nb; ++j) {
-      for (std::size_t i = 0; i < n; ++i) {
-        b.at(i, j) = (x[i] - tk[j]) / (tk[j + d] - tk[j]) * b.at(i, j) +
-                     (tk[j + d + 1] - x[i]) / (tk[j + d + 1] - tk[j + 1]) * b.at(i, j + 1);
-      }
-    }
-  }
-  b.nc = sat<std::size_t>(nseg) + 3;
-  b.v.resize(n * b.nc);
-  return b;
 }
 
 // .esbas(): the design matrix, the penalty (empty for "ns") and the knots.
@@ -867,143 +410,21 @@ inline bool esbas(Ctx &c, const std::vector<double> &x, bool ps, Esb &b) {
   b.hi = *std::max_element(x.begin(), x.end());
   if (b.lo == b.hi) return ckstop(c, "`x` must not be constant");
   b.x = esbsp(x, b.lo, b.hi, b.nseg);
-  const std::size_t p = sat<std::size_t>(b.nseg) + 3;
-  b.pen = esmat(p, p);
-  for (std::size_t r = 0; r + 2 < p; ++r) {
-    const double dr[3] = {1, -2, 1};
-    for (int i = 0; i < 3; ++i) {
-      for (int j = 0; j < 3; ++j) b.pen.at(r + sat<std::size_t>(i), r + sat<std::size_t>(j)) += dr[i] * dr[j];
-    }
-  }
+  b.pen = espen(sat<std::size_t>(b.nseg) + 3);
   const double dx = (b.hi - b.lo) / b.nseg;
   for (int j = 0; j <= b.nseg; ++j) b.knots.push_back(b.lo + j * dx);
   return true;
 }
 
-// .eschol(): the Cholesky factor, passing over a pivot at or below tol
-// times the largest diagonal element.
-inline Esm eschol(const Esm &a, double tol, std::vector<char> &keep) {
-  const std::size_t p = a.nc;
-  Esm l = esmat(p, p);
-  keep.assign(p, 0);
-  double top = -HUGE_VAL;
-  for (std::size_t j = 0; j < p; ++j) top = std::fmax(top, a.at(j, j));
-  for (std::size_t j = 0; j < p; ++j) {
-    long double s0 = 0;
-    for (std::size_t k = 0; k < j; ++k) s0 += l.at(j, k) * l.at(j, k);
-    const double s = a.at(j, j) - static_cast<double>(s0);
-    if (!(s > tol * top)) continue;
-    keep[j] = 1;
-    l.at(j, j) = std::sqrt(s);
-    for (std::size_t i = j + 1; i < p; ++i) {
-      long double t = 0;
-      for (std::size_t k = 0; k < j; ++k) t += l.at(i, k) * l.at(j, k);
-      l.at(i, j) = (a.at(i, j) - static_cast<double>(t)) / l.at(j, j);
-    }
-  }
-  return l;
-}
-
-// .esfwd(): z with L z = b, the rows not kept 0.
-inline std::vector<double> esfwd(const Esm &l, const std::vector<char> &keep, const std::vector<double> &b) {
-  std::vector<double> z(b.size(), 0.0);
-  for (std::size_t i = 0; i < b.size(); ++i) {
-    if (!keep[i]) continue;
-    long double s = 0;
-    for (std::size_t k = 0; k < i; ++k) s += l.at(i, k) * z[k];
-    z[i] = (b[i] - static_cast<double>(s)) / l.at(i, i);
-  }
-  return z;
-}
-
-// .esxb(): x %*% b by columns.
-inline std::vector<double> esxb(const Esm &x, const double *b) {
-  std::vector<double> o(x.nr, 0.0);
-  for (std::size_t j = 0; j < x.nc; ++j) {
-    for (std::size_t i = 0; i < x.nr; ++i) o[i] = o[i] + x.at(i, j) * b[j];
-  }
-  return o;
-}
-
-struct Esf {
-  std::vector<double> beta;
-  Esm ai;
-  double edf = 0, rss = 0, s2 = 0;
-};
-
-// .esls(): the penalised least-squares fit at lambda.
-inline bool esls(Ctx &c, const Esb &b, const std::vector<double> &y, double lambda, Esf &f) {
-  const Esm &x = b.x;
-  const std::size_t p = x.nc, n = x.nr;
-  Esm xtx = esmat(p, p);
-  for (std::size_t j = 0; j < p; ++j) {
-    for (std::size_t k = 0; k <= j; ++k) {
-      long double s = 0;
-      for (std::size_t i = 0; i < n; ++i) s += x.at(i, j) * x.at(i, k);
-      xtx.at(j, k) = static_cast<double>(s);
-      xtx.at(k, j) = xtx.at(j, k);
-    }
-  }
-  Esm a = xtx;
-  if (b.ps) {
-    for (std::size_t i = 0; i < p * p; ++i) a.v[i] = xtx.v[i] + lambda * b.pen.v[i];
-  }
-  std::vector<char> keep;
-  const Esm l = eschol(a, 0, keep);
-  for (char e : keep) {
-    if (!e) {
-      return ckstop(c, "the basis is singular at these `x`: use fewer knots or segments, or a `lambda` above 0");
-    }
-  }
-  f.ai = esmat(p, p);
-  for (std::size_t col = 0; col < p; ++col) {
-    std::vector<double> e(p, 0.0), w(p, 0.0);
-    e[col] = 1;
-    const std::vector<double> z = esfwd(l, keep, e);
-    for (std::size_t i = p; i-- > 0;) {
-      long double s = 0;
-      for (std::size_t k = i + 1; k < p; ++k) s += l.at(k, i) * w[k];
-      w[i] = (z[i] - static_cast<double>(s)) / l.at(i, i);
-    }
-    for (std::size_t i = 0; i < p; ++i) f.ai.at(i, col) = w[i];
-  }
-  std::vector<double> xty(p);
-  for (std::size_t j = 0; j < p; ++j) {
-    long double s = 0;
-    for (std::size_t i = 0; i < n; ++i) s += x.at(i, j) * y[i];
-    xty[j] = static_cast<double>(s);
-  }
-  f.beta = esxb(f.ai, xty.data());
-  const std::vector<double> fit = esxb(x, f.beta.data());
-  long double rs = 0, ed = 0;
-  for (std::size_t i = 0; i < n; ++i) rs += (y[i] - fit[i]) * (y[i] - fit[i]);
-  for (std::size_t i = 0; i < p * p; ++i) ed += f.ai.v[i] * xtx.v[i];
-  f.rss = static_cast<double>(rs);
-  f.edf = static_cast<double>(ed);
-  f.s2 = f.rss / (static_cast<double>(n) - f.edf);
-  return true;
-}
-
-// .esci(): the fit, its standard error and interval at the rows of x.
-inline Val esci(const Esm &x, const Esf &f, double tq, const std::vector<double> *xs, const std::vector<double> *ys) {
-  const std::vector<double> fit = esxb(x, f.beta.data());
-  std::vector<double> h(x.nr, 0.0), se(x.nr), lo(x.nr), hi(x.nr);
-  for (std::size_t col = 0; col < x.nc; ++col) {
-    const std::vector<double> xa = esxb(x, &f.ai.v[col * f.ai.nr]);
-    for (std::size_t i = 0; i < x.nr; ++i) h[i] = h[i] + xa[i] * x.at(i, col);
-  }
-  for (std::size_t i = 0; i < x.nr; ++i) {
-    se[i] = std::sqrt(f.s2 * std::fmax(h[i], 0.0));
-    lo[i] = fit[i] - tq * se[i];
-    hi[i] = fit[i] + tq * se[i];
-  }
+// The fit table of esci(): x (and y) with fit, se, lo and hi.
+inline Val esfr(const Esm &x, const Esf &f, double tq, const std::vector<double> *xs, const std::vector<double> *ys) {
+  std::vector<double> o[4];
+  esci(x, f, tq, o);
   Frame fr;
   fr.num("x", *xs);
   if (ys != nullptr) fr.num("y", *ys);
-  fr.num("fit", fit);
-  fr.num("se", se);
-  fr.num("lo", lo);
-  fr.num("hi", hi);
+  static const char *const nm[] = {"fit", "se", "lo", "hi"};
+  for (int j = 0; j < 4; ++j) fr.num(nm[j], o[j]);
   return fr.o;
 }
 
@@ -1037,34 +458,26 @@ bool splfit(Ctx &c, Val &out) {
   if (!(level > 0 && level < 1)) return ckstop(c, "`level` must be one number in (0, 1)");
   const double n = static_cast<double>(yv.n());
   Val gcv;
-  if (type == 0) {
-    lambda = 0;
-  } else if (!hl) {
-    std::vector<double> lam, ed, gv;
-    std::size_t best = 0;
-    for (int i = 0; i < 49; ++i) {
-      lam.push_back(std::pow(10.0, -4 + i * 0.25));
-      Esf f;
-      CK(esls(c, b, yv.v, lam.back(), f));
-      ed.push_back(f.edf);
-      gv.push_back(n * f.rss / ((n - f.edf) * (n - f.edf)));
-      if (gv.back() < gv[best]) best = sat<std::size_t>(i);
-    }
-    lambda = lam[best];
+  std::vector<double> g[3];
+  if (type == 0) lambda = 0;
+  if (type == 1 && !hl) lambda = NA;
+  Esf f;
+  if (!esfit(b.x, b.ps ? &b.pen : nullptr, yv.v, lambda, g, f)) {
+    return ckstop(c, "the basis is singular at these `x`: use fewer knots or segments, or a `lambda` above 0");
+  }
+  if (!g[0].empty()) {
     Frame fg;
-    fg.num("lambda", lam);
-    fg.num("edf", ed);
-    fg.num("gcv", gv);
+    fg.num("lambda", g[0]);
+    fg.num("edf", g[1]);
+    fg.num("gcv", g[2]);
     gcv = fg.o;
   }
-  Esf f;
-  CK(esls(c, b, yv.v, lambda, f));
   const double tq = clab_qt(1 - (1 - level) / 2, n - f.edf, 1);
   out = vobj();
-  put(out, "fit", esci(b.x, f, tq, &xv.v, &yv.v));
+  put(out, "fit", esfr(b.x, f, tq, &xv.v, &yv.v));
   if (hn) {
     const Esm nb = b.ps ? esbsp(nx.v, b.lo, b.hi, b.nseg) : esns(nx.v, b.knots);
-    put(out, "pred", esci(nb, f, tq, &nx.v, nullptr));
+    put(out, "pred", esfr(nb, f, tq, &nx.v, nullptr));
   } else {
     put(out, "pred", Val());
   }
@@ -1084,12 +497,6 @@ const char *const jdg0 =
     "(decision makers nested in strata, or a decision constant within each stratum), so q, df and p are not computed.";
 
 // jdgdsp(): the generalised Cochran-Mantel-Haenszel statistic u' V^- u.
-inline double esqf(const Esm &l, const std::vector<char> &keep, const std::vector<double> &u) {
-  const std::vector<double> z = esfwd(l, keep, u);
-  long double s = 0;
-  for (double e : z) s += e * e;
-  return static_cast<double>(s);
-}
 
 // .eshet(): Cochran's heterogeneity statistic of the gaps g of variances vv.
 inline Val eshet(const std::vector<double> &g, const std::vector<double> &vv) {
@@ -1149,75 +556,11 @@ bool jdgdsp(Ctx &c, Val &out) {
   if (nperm > 0) CK(ax::xseed(c, seed));
   const double level = c.has("level") ? val1(c["level"]) : 0.95;
   if (!(level > 0 && level < 1)) return ckstop(c, "`level` must be one number in (0, 1)");
-  const std::size_t ns = s.lev.size();
-  Esm nn = esmat(nj, ns), dd = esmat(nj, ns);
-  for (std::size_t i = 0; i < n; ++i) {
-    nn.at(sat<std::size_t>(j.code[i]), sat<std::size_t>(s.code[i])) += 1;
-    if (d[i] == 1) dd.at(sat<std::size_t>(j.code[i]), sat<std::size_t>(s.code[i])) += 1;
-  }
-  std::vector<double> tn(ns, 0.0), td(ns, 0.0), ps(ns), nr(nj, 0.0), o(nj, 0.0), e(nj), vs(nj);
-  for (std::size_t t = 0; t < ns; ++t) {
-    for (std::size_t i = 0; i < nj; ++i) {
-      tn[t] += nn.at(i, t);
-      td[t] += dd.at(i, t);
-      nr[i] += nn.at(i, t);
-      o[i] += dd.at(i, t);
-    }
-    ps[t] = td[t] / tn[t];
-  }
-  for (std::size_t i = 0; i < nj; ++i) {
-    long double a = 0, b = 0;
-    for (std::size_t t = 0; t < ns; ++t) {
-      a += nn.at(i, t) * ps[t];
-      b += nn.at(i, t) * ps[t] * (1 - ps[t]);
-    }
-    e[i] = static_cast<double>(a);
-    vs[i] = static_cast<double>(b);
-  }
-  // the statistic
-  Esm v = esmat(nj, nj);
-  for (std::size_t t = 0; t < ns; ++t) {
-    if (tn[t] < 2 || td[t] == 0 || td[t] == tn[t]) continue;
-    const double cs = td[t] * (tn[t] - td[t]) / (tn[t] * tn[t] * (tn[t] - 1));
-    for (std::size_t kk = 0; kk < nj; ++kk) {
-      for (std::size_t i = 0; i < nj; ++i) {
-        const double xi = nn.at(i, t), xk = nn.at(kk, t);
-        v.at(i, kk) = v.at(i, kk) + cs * ((i == kk ? tn[t] * xi : 0.0) - xi * xk);
-      }
-    }
-  }
-  std::vector<char> keep;
-  const Esm l = eschol(v, 1e-10, keep);
-  double df = 0;
-  for (char k : keep) df += k;
-  std::vector<double> u(nj);
-  for (std::size_t i = 0; i < nj; ++i) u[i] = o[i] - e[i];
-  const double qs = df > 0 ? esqf(l, keep, u) : NA;
+  const Jdm m = jdcmh(j.code, s.code, d, nj, s.lev.size(), nperm, seed);
+  const std::vector<double> &nr = m.nr, &o = m.o, &e = m.e, &vs = m.vs;
+  const double qs = m.q, df = m.df, pp = m.pp;
   if (df == 0) c.warn.push_back(std::string(c.fn) + ": " + jdg0);
   const double p = df > 0 ? clab_pchisq(qs, df, 0) : NA;
-  double pp = NA;
-  if (nperm > 0 && df > 0) {
-    std::vector<double> each(sat<std::size_t>(nperm)), uu(n);
-    clab_unif(static_cast<double>(seed), nperm, each.data());
-    std::vector<std::size_t> o0(n), oo(n);
-    for (std::size_t i = 0; i < n; ++i) o0[i] = i;
-    std::stable_sort(o0.begin(), o0.end(), [&](std::size_t a, std::size_t b) { return s.code[a] < s.code[b]; });
-    double hit = 0;
-    std::vector<int> dp(n);
-    for (int r = 0; r < nperm; ++r) {
-      clab_unif(std::floor(each[sat<std::size_t>(r)] * 4503599627370496.0), sat<int>(n), uu.data());
-      for (std::size_t i = 0; i < n; ++i) oo[i] = i;
-      std::stable_sort(oo.begin(), oo.end(), [&](std::size_t a, std::size_t b) {
-        return s.code[a] < s.code[b] || (s.code[a] == s.code[b] && uu[a] < uu[b]);
-      });
-      for (std::size_t i = 0; i < n; ++i) dp[oo[i]] = d[o0[i]];
-      std::vector<double> up(nj, 0.0);
-      for (std::size_t i = 0; i < n; ++i) up[sat<std::size_t>(j.code[i])] += dp[i];
-      for (std::size_t i = 0; i < nj; ++i) up[i] = up[i] - e[i];
-      if (esqf(l, keep, up) >= qs - 1e-9 * (1 + qs)) hit += 1;
-    }
-    pp = (1 + hit) / (1 + nperm);
-  }
   // the judges and the spread
   const double z = clab_qnorm(1 - (1 - level) / 2);
   std::vector<double> rate(nj), lo(nj), hi(nj), ex(nj), eff(nj), vj(nj), se(nj), bb(nj, 1.0), shr(nj), sh(nj), e2(nj);

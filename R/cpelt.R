@@ -84,28 +84,18 @@ cpelt <- function(y, pen = NULL, s2 = NULL, minseg = 1) {
   pen <- if (is.null(pen)) 2 * log(n) else .cknum(pen, "pen", fn, min = 0)
   s2 <- .pelts2(y, s2, fn)
   minseg <- .cknum(minseg, "minseg", fn, min = 1, max = n, whole = TRUE)
-  yc <- y - mean(y)
-  s1 <- c(0, cumsum(yc))
-  sq <- c(0, cumsum(yc^2))
-  cst <- function(s, t) {
-    (sq[t + 1] - sq[s + 1] - (s1[t + 1] - s1[s + 1])^2 / (t - s)) / s2
-  }
-  f <- c(-pen, rep(Inf, n))
-  last <- integer(n + 1)
-  r <- 0L
-  for (t in seq_len(n)) {
-    ok <- r[t - r >= minseg]
-    if (!length(ok)) next
-    v <- f[ok + 1] + cst(ok, t) + pen
-    i <- which.min(v)
-    f[t + 1] <- v[i]
-    last[t + 1] <- ok[i]
-    # note: candidates still too close to t stay; the rest are pruned
-    keep <- (t - r < minseg) | (c(f[r + 1] + cst(r, t)) <= f[t + 1])
-    r <- c(r[keep], if (t <= n - minseg) t)
-  }
-  cp <- integer(0)
-  .pelt2(y, pen, s2, minseg, n, f, last, i, cp)
+  # the search, the change points and the segment means: peltk::pelt()
+  # (src/peltk.h)
+  r <- .Call(C_clab_r_cpelt, as.double(y), as.double(pen), as.double(s2),
+             as.double(minseg))
+  cp <- r$cpts
+  st <- c(1L, cp + 1L)
+  en <- c(cp, n)
+  structure(list(cpts = cp, seg = data.frame(start = st, end = en,
+                                             n = en - st + 1L, mean = r$mean),
+                 cost = r$cost, pen = pen, s2 = s2, minseg = minseg,
+                 y = y),
+            class = "cpelt")
 }
 
 #' @export
@@ -153,23 +143,4 @@ plot.cpelt <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
   if (is.na(s2) || s2 <= 0) s2 <- stats::var(y)
   if (is.na(s2) || s2 <= 0) s2 <- 1
   s2
-}
-
-#' cpelt() from here on, split off to keep it short.
-#' @noRd
-.pelt2 <- function(y, pen, s2, minseg, n, f, last, i, cp) {
-  t <- n
-  while (t > 0) {
-    s <- last[t + 1]
-    if (s > 0) cp <- c(s, cp)
-    t <- s
-  }
-  st <- c(1L, cp + 1L)
-  en <- c(cp, n)
-  mn <- vapply(seq_along(st), function(i) mean(y[st[i]:en[i]]), 0)
-  structure(list(cpts = cp, seg = data.frame(start = st, end = en,
-                                             n = en - st + 1L, mean = mn),
-                 cost = f[n + 1], pen = pen, s2 = s2, minseg = minseg,
-                 y = y),
-            class = "cpelt")
 }

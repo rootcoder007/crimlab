@@ -1028,12 +1028,13 @@ ppmlcf <- function(
   }
   ssc <- .ckmarg("ssc", f)
   d <- .axdat(data, f)
-  a <- .axcfck(d, y, endo, inst, x, fe, expo, clus, level, tol, maxit, f)
+  a <- .axgmck(d, y, endo, inst, x, fe, expo, clus, "cluster", level, tol,
+              maxit, f, nofe = FALSE)
   clus <- a$clus
   level <- a$level
   tol <- a$tol
   maxit <- a$maxit
-  rw <- .axcfrows(d, y, fe, expo, f)
+  rw <- .axgmrows(d, y, fe, expo, f)
   d <- rw$d
   cl <- .axcl(d, clus, f)
   tm <- c(endo, x, if (how == "cf") paste0("vhat:", endo))
@@ -2441,15 +2442,6 @@ summary.expjn <- function(object, ...) {
   x[sort(q$pivot[-seq_len(q$rank)])]
 }
 
-#' Whether each level of f falls in one level of c (the effect is nested
-#' in the clusters).
-#' @noRd
-.axnest <- function(f, c) {
-  u <- unique(data.frame(a = as.character(f), b = as.character(c),
-                         stringsAsFactors = FALSE))
-  !anyDuplicated(u$a)
-}
-
 #' A time column as numbers (numbers or dates).
 #' @noRd
 .axtime <- function(d, time, fn, se = "nw") {
@@ -2476,28 +2468,15 @@ summary.expjn <- function(object, ...) {
     # the model-based (X~'WX~)^-1 times the Pearson dispersion
     k <- .axvark(character(), p, fe, d)
     psi <- r$st[7L] / (n - k)
-    v <- r$brd * psi
-    return(list(v = v, g = n, lag = NA_integer_, k = k, psi = psi))
+    return(list(v = r$brd * psi, g = n, lag = NA_integer_, k = k, psi = psi))
   }
   cl <- .axvarcl(r, d, se, clus, time, lag, fe, fn, p)
-  g <- cl$g
-  k <- cl$k
-  gm <- min(g)
-  fac <- switch(
-    ssc,
-    G = gm / (gm - 1),
-    nk = gm / (gm - 1) * (n - 1) / (n - k),
-    none = 1
-  )
-  v <- .axvarvc(r, se, twc, ssc, cl, fac, n, k)
-  if (se == "twoway" && psd == "eig") {
-    # the eigenvalues below 0 set to 0 (Cameron, Gelbach and Miller 2011,
-    # p. 241-242, after Politis 2007)
-    e <- eigen(v, symmetric = TRUE)
-    v <- e$vectors %*% (pmax(e$values, 0) * t(e$vectors))
-  }
-  list(v = v, g = g, lag = if (se %in% c("nw", "dk")) cl$lg else NA_integer_,
-       k = k)
+  v <- .Call(C_clab_r_axvc, r$sco, r$brd, cl$kind,
+             match(ssc, c("G", "nk", "none")) - 1L, twc == "each",
+             psd == "eig", cl$c1, cl$n1, cl$c2, cl$n2,
+             cl$tv, as.integer(cl$lg), cl$k, min(cl$g))
+  list(v = v, g = cl$g, lag = if (se %in% c("nw", "dk")) cl$lg else NA_integer_,
+       k = cl$k)
 }
 
 #' The Newey-West (1994) bandwidth for the Bartlett kernel, without
@@ -2511,19 +2490,7 @@ summary.expjn <- function(object, ...) {
 #' p. 635).
 #' @noRd
 .axnwlag <- function(sco, u, tv) {
-  h <- rowSums(sco)
-  tt <- max(tabulate(u + 1L))
-  nn <- floor(4 * (tt / 100)^(2 / 9))
-  key <- paste(u, tv)
-  sg <- vapply(0:nn, function(j) {
-    i <- match(paste(u, tv - j), key)
-    sum(h * h[i], na.rm = TRUE)
-  }, 1)
-  j <- seq_len(nn)
-  s1 <- 2 * sum(j * sg[-1L])
-  s0 <- sg[1L] + 2 * sum(sg[-1L])
-  if (!is.finite(s1 / s0)) return(0)
-  floor(1.1447 * ((s1 / s0)^2)^(1 / 3) * tt^(1 / 3))
+  .Call(C_clab_r_axlag, as.double(sco), nrow(sco), as.integer(u), as.double(tv), FALSE)
 }
 
 #' The default lag of Driscoll and Kraay's variance: the bandwidth of
@@ -2531,9 +2498,7 @@ summary.expjn <- function(object, ...) {
 #' each time.
 #' @noRd
 .axdklag <- function(sco, tv) {
-  ut <- sort(unique(tv))
-  h <- rowsum(sco, match(tv, ut), reorder = TRUE)
-  .axnwlag(h, integer(length(ut)), ut)
+  .Call(C_clab_r_axlag, as.double(sco), nrow(sco), NULL, as.double(tv), TRUE)
 }
 
 #' The cluster bootstrap: nboot draws of the clusters of column cl from R's
@@ -2701,9 +2666,10 @@ summary.expjn <- function(object, ...) {
 #' b draws of the clusters from R's generator as it stands: g x b counts.
 #' @noRd
 .axdraw1 <- function(g, b) {
-  vapply(seq_len(b), function(i) {
-    tabulate(sample.int(g, g, replace = TRUE), g)
-  }, integer(g))
+  r <- .Call(C_clab_r_axdraw, as.integer(g), as.integer(b), .cbst())
+  if (!is.null(r$st)) .cbrs(r$st)
+  # vapply() of one cluster gives a vector
+  if (g == 1L) as.vector(r$m) else r$m
 }
 
 #' The bootstrap draws, how often each of g clusters is drawn in each of b
@@ -2739,13 +2705,7 @@ summary.expjn <- function(object, ...) {
 #' The sector (1..nb) of each direction, by the kernel's edges.
 #' @noRd
 .axsec <- function(dir, width, start, edges) {
-  a <- (dir - start) %% 360
-  b <- if (edges == "paper") {
-    ifelse(a == 0, 0, ceiling(a / width) - 1)
-  } else {
-    floor(a / width)
-  }
-  pmin(b, round(360 / width) - 1) + 1
+  .Call(C_clab_r_axsec, as.double(dir), as.double(width), as.double(start), edges == "paper")
 }
 
 #' The checks of ppmlfe()'s columns and numbers, in their order: the
@@ -2852,7 +2812,7 @@ summary.expjn <- function(object, ...) {
         f
       )$beta
     }, f)
-    v <- stats::cov(b$draws, use = "complete.obs")
+    v <- .axvcov(list(draws = b$draws))
     sev <- b$se
     g <- b$g
     lg <- NA_integer_
@@ -2924,7 +2884,7 @@ summary.expjn <- function(object, ...) {
       .axivfit(d[rows, , drop = FALSE], y, endo, inst, x, fe, as.numeric(w),
                list(c1 = NULL, n1 = 0L, c2 = NULL, n2 = 0L), tol, f)$beta
     }, f)
-    v <- stats::cov(b$draws, use = "complete.obs")
+    v <- .axvcov(list(draws = b$draws))
     sev <- b$se
     g <- b$g
     lg <- NA_integer_
@@ -2988,56 +2948,6 @@ summary.expjn <- function(object, ...) {
     }))
   }
   fstab
-}
-
-#' The checks of ppmlcf()'s columns and numbers, in their order: the
-#' cluster column (the first fixed effect by default), the level, tol and
-#' maxit, and that the instruments are enough and apart from the regressors.
-#' @noRd
-.axcfck <- function(d, y, endo, inst, x, fe, expo, clus, level, tol, maxit,
-                    f) {
-  .axcols(d, y, "y", f, n = 1L)
-  .axcols(d, endo, "endo", f)
-  .axcols(d, inst, "inst", f)
-  .axcols(d, x, "x", f, null = TRUE)
-  .axcols(d, fe, "fe", f, n = 1:2)
-  .axcols(d, expo, "expo", f, n = 1L, null = TRUE)
-  if (is.null(clus)) clus <- fe[1L]
-  .axcols(d, clus, "clus", f, n = 1L)
-  level <- .axlevel(level, f)
-  tol <- .cknum(tol, "tol", f, positive = TRUE)
-  maxit <- .cknum(maxit, "maxit", f, min = 1, max = .Machine$integer.max,
-                   whole = TRUE)
-  if (length(inst) < length(endo)) {
-    .ckstop(
-      f,
-      "`inst` must give at least as many instruments as `endo` has columns"
-    )
-  }
-  if (length(intersect(c(endo, x), inst))) {
-    .ckstop(f, "a column cannot be both a regressor and an excluded instrument")
-  }
-  list(clus = clus, level = level, tol = tol, maxit = maxit)
-}
-
-#' The rows ppmlcf() fits: the counts checked, the rows separated by the
-#' effects left out, the log exposure as the offset:
-#' list(d, k the rows kept, yv the counts kept, off).
-#' @noRd
-.axcfrows <- function(d, y, fe, expo, f) {
-  yv <- .axmat(d, y, f)[, 1L]
-  if (any(yv < 0)) .ckstop(f, "column `%s` must hold counts, at least 0", y)
-  if (!any(yv > 0)) .ckstop(f, "column `%s` is all 0", y)
-  k <- .axsep(yv, d, fe, f)
-  d <- d[k, , drop = FALSE]
-  yv <- yv[k]
-  off <- NULL
-  if (!is.null(expo)) {
-    e <- .axmat(d, expo, f)[, 1L]
-    if (any(e <= 0)) .ckstop(f, "column `%s` must be positive", expo)
-    off <- log(e)
-  }
-  list(d = d, k = k, yv = yv, off = off)
 }
 
 #' ppmlcf() with se = "naive": the first stage by .axivfit(), its
@@ -3142,7 +3052,7 @@ summary.expjn <- function(object, ...) {
 
 #' The result of ppmlcf() with the bootstrap (.axcfboot()): the table of
 #' the full-sample fit with the draws' standard errors and the rate ratios;
-#' rw the rows of .axcfrows().
+#' rw the rows of .axgmrows().
 #' @noRd
 .axcfbres <- function(b, tm, endo, q, rw, cl, how, se, fe, clus, level) {
   sev <- apply(b$dr, 2L, stats::sd, na.rm = TRUE)
@@ -3157,18 +3067,19 @@ summary.expjn <- function(object, ...) {
   )
 }
 
-#' The checks of expgmm()'s columns and numbers, in their order: the
-#' cluster column for se = "cluster" (the first fixed effect by default),
-#' the level, tol and maxit, and that the instruments are enough and apart
-#' from the regressors.
+#' The checks of expgmm()'s and ppmlcf()'s columns and numbers, in their
+#' order: the cluster column for se = "cluster" (the first fixed effect by
+#' default), the level, tol and maxit, and that the instruments are enough
+#' and apart from the regressors. ppmlcf() passes se = "cluster" and
+#' nofe = FALSE, as its fe are required and its errors always clustered.
 #' @noRd
 .axgmck <- function(d, y, endo, inst, x, fe, expo, clus, se, level, tol,
-                    maxit, f) {
+                    maxit, f, nofe = TRUE) {
   .axcols(d, y, "y", f, n = 1L)
   .axcols(d, endo, "endo", f)
   .axcols(d, inst, "inst", f)
   .axcols(d, x, "x", f, null = TRUE)
-  .axcols(d, fe, "fe", f, n = 1:2, null = TRUE)
+  .axcols(d, fe, "fe", f, n = 1:2, null = nofe)
   .axcols(d, expo, "expo", f, n = 1L, null = TRUE)
   if (se == "cluster") {
     if (is.null(clus)) clus <- fe[1L]
@@ -3195,8 +3106,8 @@ summary.expjn <- function(object, ...) {
   list(clus = clus, level = level, tol = tol, maxit = maxit)
 }
 
-#' The rows expgmm() fits: the counts checked, with effects the rows they
-#' separate left out, the log exposure as the offset:
+#' The rows expgmm() and ppmlcf() fit: the counts checked, with effects the
+#' rows they separate left out, the log exposure as the offset:
 #' list(d, k the rows kept, yv the counts kept, off).
 #' @noRd
 .axgmrows <- function(d, y, fe, expo, f) {
@@ -3398,17 +3309,10 @@ summary.expjn <- function(object, ...) {
     edges = edges
   )
   lev <- if (is.null(area)) NULL else sort(unique(area))
-  m <- rowsum(ifelse(is.na(full), 0, full), gk$c, reorder = TRUE) /
-    as.numeric(tabulate(gk$c[ok] + 1L, gk$n))
-  if (!is.null(lev)) {
-    ai <- match(area, lev)
-    mm <- matrix(0, nrow(m), ncol(m) * length(lev))
-    for (r in seq_len(nrow(m))) {
-      mm[r, (ai[r] - 1L) * ncol(m) + seq_len(ncol(m))] <- m[r, ]
-    }
-    colnames(mm) <- paste0(rep(colnames(full), length(lev)), ":",
-                           rep(lev, each = ncol(m)))
-    m <- mm
+  m <- .Call(C_clab_r_axwdshr, as.double(full), nrow(full), gk$c, ok, gk$n,
+             if (is.null(lev)) NULL else match(area, lev), length(lev))
+  colnames(m) <- if (is.null(lev)) colnames(full) else {
+    paste0(rep(colnames(full), length(lev)), ":", rep(lev, each = ncol(full)))
   }
   rownames(m) <- gl
   attr(m, "dir") <- vdir
@@ -3822,13 +3726,9 @@ summary.expjn <- function(object, ...) {
 #' nested in a cluster column of cls.
 #' @noRd
 .axvark <- function(cls, p, fe, d) {
-  k <- p + 1
-  for (f in fe) {
-    if (!any(vapply(cls, function(cc) .axnest(d[[f]], d[[cc]]), NA))) {
-      k <- k + length(unique(d[[f]])) - 1
-    }
-  }
-  k
+  cd <- function(v) .axcode(as.character(d[[v]]))$c
+  .Call(C_clab_r_axvark, p, lapply(fe, cd),
+        vapply(fe, function(v) length(unique(d[[v]])), 1L), lapply(cls, cd))
 }
 
 #' The clusters of .axvar(): their codes for se = "cluster" or "twoway",
@@ -3871,41 +3771,6 @@ summary.expjn <- function(object, ...) {
        tv = tv, lg = lg)
 }
 
-#' The sandwich of .axvar() with the clusters cl: each two-way component
-#' with its own factor (twc = "each"), or all with fac.
-#' @noRd
-.axvarvc <- function(r, se, twc, ssc, cl, fac, n, k) {
-  if (se == "twoway" && twc == "each") {
-    # Cameron, Gelbach and Miller (2011, p. 241): each of the three
-    # components with its own factor, G, H and I (the intersections)
-    c12 <- .axcode(paste(cl$c1, cl$c2))
-    f1 <- function(gg) {
-      switch(ssc, G = gg / (gg - 1),
-             nk = gg / (gg - 1) * (n - 1) / (n - k), none = 1)
-    }
-    one <- function(cc, nc) {
-      .Call(C_clab_r_vcx, r$sco, r$brd, 0L, cc, nc, NULL, 0L, NULL, 0L,
-            f1(nc))
-    }
-    v <- one(cl$c1, cl$n1) + one(cl$c2, cl$n2) - one(c12$c, c12$n)
-  } else {
-    v <- .Call(
-      C_clab_r_vcx,
-      r$sco,
-      r$brd,
-      cl$kind,
-      cl$c1,
-      cl$n1,
-      cl$c2,
-      cl$n2,
-      cl$tv,
-      as.integer(cl$lg),
-      fac
-    )
-  }
-  v
-}
-
 #' The check of invsn()'s temperatures.
 #' @noRd
 .axinck <- function(tlow, tup, f) {
@@ -3937,24 +3802,12 @@ summary.expjn <- function(object, ...) {
   }
   if (!is.null(brk)) .axinbrk(brk, f)
   g <- sort(unique(by))
-  k <- match(by, g)
-  ok <- is.finite(up)
-  s <- vapply(seq_along(g), function(j) {
-    u <- up[k == j & ok]
-    if (!length(u)) return(c(NA_real_, NA_real_))
-    c(mean(u), switch(rule, all = all(u > 0), any = any(u > 0),
-                      mean = mean(u) > 0))
-  }, numeric(2))
-  r <- data.frame(by = g, n = tabulate(k[ok], length(g)),
-                  diff = if (sign == "upper") s[1L, ] else -s[1L, ],
-                  inv = as.integer(s[2L, ]))
+  s <- .Call(C_clab_r_axinby, match(by, g), as.double(up), length(g),
+             match(sign, c("upper", "ground")) - 1L,
+             match(rule, c("all", "any", "mean")) - 1L)
+  r <- data.frame(by = g, n = s$n, diff = s$diff, inv = s$inv)
   if (!is.null(brk)) r$bin <- .axcut(r$diff, brk)
-  h <- r$n > 0
-  attr(r, "diag") <- data.frame(
-    n = sum(h), zero = if (any(h)) mean(r$inv[h] == 0L) else NA_real_,
-    min = if (any(h)) min(r$diff[h]) else NA_real_,
-    max = if (any(h)) max(r$diff[h]) else NA_real_
-  )
+  attr(r, "diag") <- data.frame(s$dg)
   r
 }
 
@@ -3962,12 +3815,7 @@ summary.expjn <- function(object, ...) {
 #' share of them without an inversion and the support of the difference dv.
 #' @noRd
 .axindg <- function(up, dv) {
-  ok <- is.finite(up)
-  data.frame(
-    n = sum(ok), zero = if (any(ok)) mean(up[ok] <= 0) else NA_real_,
-    min = if (any(ok)) min(dv[ok]) else NA_real_,
-    max = if (any(ok)) max(dv[ok]) else NA_real_
-  )
+  data.frame(.Call(C_clab_r_axindg, as.double(up), as.double(dv)))
 }
 
 #' The checks of plcday()'s columns, estimator, shifts and days, in their

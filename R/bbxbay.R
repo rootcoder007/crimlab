@@ -103,7 +103,6 @@ bbxbay <- function(truth, call, examiner = NULL, level = 0.95, ngrid = 100,
   level <- .xpopen(level, "level", fn)
   ngrid <- .cknum(ngrid, "ngrid", fn, min = 20, max = 2000, whole = TRUE)
   cs <- sort(unique(d$c), method = "radix")
-  g <- .bbygrid(ngrid)
   rows <- list()
   for (tv in c(TRUE, FALSE)) {
     k <- d$t == tv
@@ -111,7 +110,9 @@ bbxbay <- function(truth, call, examiner = NULL, level = 0.95, ngrid = 100,
     nj <- table(e)
     for (cc in cs) {
       yj <- table(factor(e[d$c[k] == cc], levels = names(nj)))
-      f <- .bbypost(as.vector(yj), as.vector(nj), g, level)
+      # the grid and the posterior: frak::bbpost() (src/frak.h)
+      f <- .Call(C_clab_r_bbypost, as.double(yj), as.double(nj),
+                 as.integer(ngrid), as.double(level))
       rows[[length(rows) + 1L]] <- data.frame(
         truth = if (tv) "mated" else "nonmated", call = cc, x = sum(yj),
         n = sum(nj), nexam = length(nj), raw = sum(yj) / sum(nj),
@@ -122,49 +123,4 @@ bbxbay <- function(truth, call, examiner = NULL, level = 0.95, ngrid = 100,
   tab <- do.call(rbind, rows)
   rownames(tab) <- NULL
   list(tab = tab, level = level, ngrid = ngrid)
-}
-
-#' The grid: logit(mu) and log(kappa) midpoints with log prior weights.
-#' @noRd
-.bbygrid <- function(m) {
-  lr <- stats::qlogis(c(1e-7, 1 - 1e-7))
-  h <- diff(lr) / m
-  t <- lr[1L] + h * (seq_len(m) - 0.5)
-  mu <- stats::plogis(t)
-  kr <- log(c(1e-3, 1e6))
-  lk <- kr[1L] + diff(kr) / m * (seq_len(m) - 0.5)
-  ka <- exp(lk)
-  list(t = t, h = h, mu = mu, lwm = log(mu) + log1p(-mu), ka = ka,
-       lwk = lk - 2 * log1p(ka))
-}
-
-#' Posterior median, mean and HPD interval of mu on the grid.
-#' @noRd
-.bbypost <- function(y, n, g, level) {
-  pr <- paste(y, n)
-  u <- !duplicated(pr)
-  mult <- as.vector(table(factor(pr, levels = pr[u])))
-  y <- y[u]
-  n <- n[u]
-  m <- length(g$mu)
-  lp <- matrix(0, m, m)
-  for (l in seq_len(m)) {
-    a <- g$mu * g$ka[l]
-    b <- (1 - g$mu) * g$ka[l]
-    ll <- outer(a, y, "+")
-    lq <- outer(b, n - y, "+")
-    z <- (lbeta(ll, lq) - lbeta(a, b)) %*% mult
-    lp[, l] <- z + g$lwm + g$lwk[l]
-  }
-  pm <- rowSums(exp(lp - max(lp)))
-  pm <- pm / sum(pm)
-  cu <- cumsum(pm)
-  i <- which(cu >= 0.5)[1L]
-  fr <- (0.5 - (cu[i] - pm[i])) / pm[i]
-  med <- stats::plogis(g$t[i] - g$h / 2 + fr * g$h)
-  o <- order(pm, decreasing = TRUE)
-  top <- o[seq_len(which(cumsum(pm[o]) >= level)[1L])]
-  c(est = med, mean = sum(pm * g$mu),
-    lo = stats::plogis(g$t[min(top)] - g$h / 2),
-    hi = stats::plogis(g$t[max(top)] + g$h / 2))
 }

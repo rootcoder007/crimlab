@@ -146,8 +146,8 @@ cnsamp <- function(z, n, thr = 0.95, a = 1, b = 1, loss = c(1, 1),
   n <- .cknum(n, "n", fn, min = 0, whole = TRUE)
   z <- .cknum(z, "z", fn, min = 0, whole = TRUE)
   if (z > n) .ckstop(fn, "`z` must be at most `n`")
-  thr <- .cnopen(thr, "thr", fn)
-  prob <- .cnopen(prob, "prob", fn)
+  thr <- .xpopen(thr, "thr", fn)
+  prob <- .xpopen(prob, "prob", fn)
   a <- .cknum(a, "a", fn, positive = TRUE)
   b <- .cknum(b, "b", fn, positive = TRUE)
   loss <- .cknum(loss, "loss", fn, scalar = FALSE, positive = TRUE)
@@ -156,8 +156,13 @@ cnsamp <- function(z, n, thr = 0.95, a = 1, b = 1, loss = c(1, 1),
     nc <- .cknum(nc, "nc", fn, min = 1, max = 1e6, whole = TRUE)
     if (nc < n) .ckstop(fn, "`nc` must be at least `n`")
   }
-  p0 <- .cnh2(0, 0, thr, a, b, nc)
-  p1 <- .cnh2(z, n, thr, a, b, nc)
+  # the prior and posterior P(theta > thr) and the sample needed:
+  # frak::cnh2() and frak::cnreq() (src/frak.h)
+  r <- .Call(C_clab_r_cnsamp, as.double(z), as.double(n), as.double(thr),
+             as.double(a), as.double(b), if (is.null(nc)) -1 else as.double(nc),
+             as.double(prob))
+  p0 <- r[1L]
+  p1 <- r[2L]
   el0 <- c(d1 = p0 * loss[1L], d2 = (1 - p0) * loss[2L])
   el <- c(d1 = p1 * loss[1L], d2 = (1 - p1) * loss[2L])
   dc <- function(e) if (e[["d2"]] < e[["d1"]]) "d2" else "d1"
@@ -165,55 +170,6 @@ cnsamp <- function(z, n, thr = 0.95, a = 1, b = 1, loss = c(1, 1),
     prior = c(h1 = 1 - p0, h2 = p0), post = c(h1 = 1 - p1, h2 = p1),
     el0 = el0, el = el, dec0 = dc(el0), dec = dc(el),
     evpi = min(el), vsi = min(el0) - min(el),
-    nreq = .cnreq(thr, a, b, nc, prob)
+    nreq = r[3L]
   )
-}
-
-#' One number strictly between 0 and 1.
-#' @noRd
-.cnopen <- function(x, what, fn) {
-  x <- .cknum(x, what, fn)
-  if (x <= 0 || x >= 1) {
-    .ckstop(fn, "`%s` must be one number strictly between 0 and 1", what)
-  }
-  x
-}
-
-#' P(theta > thr | z of n positive) under Beta(a, b); finite consignment of
-#' nc units through the beta-binomial count of positives not inspected.
-#' @noRd
-.cnh2 <- function(z, n, thr, a, b, nc) {
-  if (is.null(nc)) {
-    return(stats::pbeta(thr, a + z, b + n - z, lower.tail = FALSE))
-  }
-  t <- thr * nc
-  if (abs(t - round(t)) < 1e-9 * max(1, t)) t <- round(t)
-  m <- nc - n
-  y <- 0:m
-  lp <- lchoose(m, y) + lbeta(a + z + y, b + n - z + m - y) -
-    lbeta(a + z, b + n - z)
-  p <- exp(lp)
-  min(1, sum(p[z + y > t]) / sum(p))
-}
-
-#' Smallest m >= 0 with P(H2 | m of m positive) >= prob: doubling, then
-#' bisection on whole numbers (the probability increases with m).
-#' @noRd
-.cnreq <- function(thr, a, b, nc, prob) {
-  f <- function(m) .cnh2(m, m, thr, a, b, nc) >= prob
-  if (f(0)) {
-    return(0)
-  }
-  top <- if (is.null(nc)) 2^31 - 1 else nc
-  hi <- 1
-  while (hi < top && !f(hi)) hi <- min(top, 2 * hi)
-  if (!f(hi)) {
-    return(NA_real_)
-  }
-  lo <- floor(hi / 2)
-  while (hi - lo > 1) {
-    md <- floor((lo + hi) / 2)
-    if (f(md)) hi <- md else lo <- md
-  }
-  hi
 }

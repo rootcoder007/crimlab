@@ -563,82 +563,9 @@ bool snpkin(Ctx &c, Val &out) {
 
 // ---- bbxbay() ----------------------------------------------------------
 
-inline double wplogis(double x) { return 1 / (1 + std::exp(-x)); }
-
-// .bbypost(): posterior median, mean and HPD ends of mu on the grid.
+// .bbypost() (src/frak.h)
 inline void wbbpost(const std::vector<double> &y, const std::vector<double> &n, int m, double level, double *o) {
-  std::vector<std::string> key;
-  std::vector<double> uy, un, mu;
-  for (std::size_t j = 0; j < y.size(); ++j) {
-    const std::string k = std::to_string(y[j]) + " " + std::to_string(n[j]);
-    std::size_t u = 0;
-    while (u < key.size() && key[u] != k) ++u;
-    if (u == key.size()) {
-      key.push_back(k);
-      uy.push_back(y[j]);
-      un.push_back(n[j]);
-      mu.push_back(0);
-    }
-    mu[u] += 1;
-  }
-  // the ends as R's qlogis(c(1e-7, 1 - 1e-7)) computes them: p / (1 - p)
-  // with p = 1 - 1e-7 rounded (log((1 - 1e-7) / 1e-7) is 1e-10 apart)
-  const double p1 = 1 - 1e-7, lr0 = std::log(1e-7 / (1 - 1e-7)), lr1 = std::log(p1 / (1 - p1)), h = (lr1 - lr0) / m;
-  const double kr0 = std::log(1e-3), kr1 = std::log(1e6);
-  std::vector<double> t(m), mv(m), lwm(m), ka(m), lwk(m);
-  for (int i = 0; i < m; ++i) {
-    t[i] = lr0 + h * (i + 0.5);
-    mv[i] = wplogis(t[i]);
-    lwm[i] = std::log(mv[i]) + std::log1p(-mv[i]);
-    const double lk = kr0 + (kr1 - kr0) / m * (i + 0.5);
-    ka[i] = std::exp(lk);
-    lwk[i] = lk - 2 * std::log1p(ka[i]);
-  }
-  std::vector<double> lp(static_cast<std::size_t>(m) * m);
-  double mx = -Inf;
-  for (int l = 0; l < m; ++l) {
-    for (int i = 0; i < m; ++i) {
-      const double a = mv[i] * ka[l], b = (1 - mv[i]) * ka[l], lb = wlbeta(a, b);
-      double z = 0;
-      for (std::size_t u = 0; u < uy.size(); ++u) z += (wlbeta(a + uy[u], b + un[u] - uy[u]) - lb) * mu[u];
-      const double v = z + lwm[i] + lwk[l];
-      lp[static_cast<std::size_t>(l) * m + i] = v;
-      mx = std::max(mx, v);
-    }
-  }
-  std::vector<double> pm(m, 0.0);
-  for (int i = 0; i < m; ++i) {
-    for (int l = 0; l < m; ++l) pm[i] += std::exp(lp[static_cast<std::size_t>(l) * m + i] - mx);
-  }
-  double tot = 0;
-  for (double v : pm) tot += v;
-  for (double &v : pm) v /= tot;
-  double cu = 0, me = 0;
-  int im = m - 1;
-  for (int i = 0; i < m; ++i) {
-    cu += pm[i];
-    if (cu >= 0.5) {
-      im = i;
-      break;
-    }
-  }
-  const double fr = (0.5 - (cu - pm[im])) / pm[im];
-  for (int i = 0; i < m; ++i) me += pm[i] * mv[i];
-  std::vector<int> od(m);
-  for (int i = 0; i < m; ++i) od[i] = i;
-  std::stable_sort(od.begin(), od.end(), [&](int i, int j) { return pm[i] > pm[j]; });
-  double cs = 0;
-  int lo = m, hi = -1;
-  for (int k = 0; k < m; ++k) {
-    cs += pm[od[k]];
-    lo = std::min(lo, od[k]);
-    hi = std::max(hi, od[k]);
-    if (cs >= level) break;
-  }
-  o[0] = wplogis(t[im] - h / 2 + fr * h);
-  o[1] = me;
-  o[2] = wplogis(t[lo] - h / 2);
-  o[3] = wplogis(t[hi] + h / 2);
+  frak::bbpost(y, n, m, level, [](double a, double b) { return wlbeta(a, b); }, o);
 }
 
 bool bbxbay(Ctx &c, Val &out) {
@@ -735,29 +662,10 @@ inline double wmed(std::vector<double> v) {
   return n % 2 ? v[n / 2] : (v[n / 2 - 1] + v[n / 2]) / 2;
 }
 
-// .cmrot(): b rotated by t degrees about its centre, bilinear, NA outside.
+// .cmrot(): b rotated by t degrees about its centre, bilinear, NA outside
+// (src/cmck.h).
 inline std::vector<double> wrot(const std::vector<double> &b, int nr, int nc, double t) {
-  if (std::fmod(t, 360.0) == 0) return b;
-  const double ci = (nr + 1) / 2.0, cj = (nc + 1) / 2.0, th = t * 3.14159265358979323846 / 180;
-  std::vector<double> o(b.size());
-  auto at = [&](double y, double x) {
-    if (x >= 1 && x <= nc && y >= 1 && y <= nr) {
-      return b[static_cast<std::size_t>(y - 1) + static_cast<std::size_t>(nr) * static_cast<std::size_t>(x - 1)];
-    }
-    return static_cast<double>(NA);
-  };
-  for (int j = 1; j <= nc; ++j) {
-    for (int i = 1; i <= nr; ++i) {
-      const double ii = i - ci, jj = j - cj;
-      const double sx = std::cos(th) * jj + std::sin(th) * ii + cj, sy = -std::sin(th) * jj + std::cos(th) * ii + ci;
-      const double x0 = std::floor(sx), y0 = std::floor(sy), fx = sx - x0, fy = sy - y0;
-      const double x1 = fx == 0 ? x0 : x0 + 1, y1 = fy == 0 ? y0 : y0 + 1;
-      o[static_cast<std::size_t>(i - 1) + static_cast<std::size_t>(nr) * (j - 1)] =
-          (1 - fx) * (1 - fy) * at(y0, x0) + fx * (1 - fy) * at(y0, x1) + (1 - fx) * fy * at(y1, x0) +
-          fx * fy * at(y1, x1);
-    }
-  }
-  return o;
+  return cmk::rot(b, nr, nc, t, static_cast<double>(NA));
 }
 
 inline double wcor(const std::vector<double> &x, const std::vector<double> &y) {

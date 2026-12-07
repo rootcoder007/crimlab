@@ -50,16 +50,7 @@ predict.bartfx <- function(object, newx, draws = FALSE, ...) {
 #' K - 1 matrices, draws by rows): a list of K matrices named by class
 #' @noRd
 .bartcr <- function(q, lev) {
-  K <- length(lev)
-  rest <- 1
-  p <- vector("list", K)
-  for (j in seq_len(K - 1L)) {
-    p[[j]] <- q[[j]] * rest
-    rest <- rest * (1 - q[[j]])
-  }
-  p[[K]] <- rest
-  names(p) <- lev
-  p
+  .Call(C_clab_r_bartcr, lapply(q, function(m) m * 1), lev)
 }
 
 #' bartfx(fam = "multinom"): K - 1 binary fits on the nested rows

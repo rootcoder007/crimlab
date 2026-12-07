@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "crimlab.h"
+#include "peltk.h"
 #include "kutil.h"
 #include "rchk.h"
 #include "spin.h"
@@ -1303,6 +1304,25 @@ SEXP C_clab_r_sthwk(SEXP times, SEXP x, SEXP y, SEXP hor, SEXP win, SEXP par, SE
                        {"lam", Rf_isNull(at) ? R_NilValue : dvec(p, ql.data(), static_cast<int>(ql.size()))}});
   Rf_classgets(out, p(Rf_mkString("sthwk")));
   return out;
+}
+
+// cpelt() after the checks of R/cpelt.R: y, pen, s2 and minseg:
+// list(cost, cpts, mean) of peltk::pelt(), the change points as integers.
+SEXP C_clab_r_cpelt(SEXP y, SEXP pen, SEXP s2, SEXP ms) {
+  const peltk::Pelt o = peltk::pelt(std::vector<double>(REAL(y), REAL(y) + XLENGTH(y)), Rf_asReal(pen), Rf_asReal(s2),
+                                    Rf_asReal(ms));
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, 3));
+  SET_VECTOR_ELT(out, 0, Rf_ScalarReal(o.cost));
+  SEXP cp = Rf_allocVector(INTSXP, static_cast<R_xlen_t>(o.cp.size()));
+  SET_VECTOR_ELT(out, 1, cp);
+  for (std::size_t i = 0; i < o.cp.size(); ++i) INTEGER(cp)[i] = static_cast<int>(o.cp[i]);
+  SEXP mn = Rf_allocVector(REALSXP, static_cast<R_xlen_t>(o.mn.size()));
+  SET_VECTOR_ELT(out, 2, mn);
+  for (std::size_t i = 0; i < o.mn.size(); ++i) REAL(mn)[i] = o.mn[i];
+  static const char *const nm[] = {"cost", "cpts", "mean"};
+  SEXP r = clab::nlist(out, nm);
+  UNPROTECT(1);
+  return r;
 }
 
 }  // extern "C"

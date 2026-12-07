@@ -395,22 +395,9 @@ print.cntmix <- function(x, ...) {
 #' a very low value.
 #' @noRd
 .cmlap <- function(par, y, X, g, w, fam, off = 0) {
-  p <- ncol(X)
-  s2 <- exp(2 * par[p + 1L])
-  th <- if (fam == "nb") exp(par[p + 2L]) else NA
-  eta0 <- drop(X %*% par[seq_len(p)]) + off
-  u <- rep(0, max(g))
-  for (it in 1:200) {
-    d <- .cmll(y, eta0 + u[g], th)
-    gr <- drop(rowsum(w * d$d1, g)) - u / s2
-    h <- drop(rowsum(w * d$d2, g)) - 1 / s2
-    u <- u - pmax(pmin(gr / h, 1), -1)
-    if (!all(is.finite(u)) || max(abs(gr)) < 1e-10) break
-  }
-  d <- .cmll(y, eta0 + u[g], th)
-  h <- drop(rowsum(w * d$d2, g)) - 1 / s2
-  ll <- sum(w * d$l) + sum(-u^2 / (2 * s2) - 0.5 * log(s2) - 0.5 * log(-h))
-  if (is.finite(ll)) ll else -1e300
+  .Call(C_clab_r_cmlap, as.double(par), as.double(y),
+        matrix(as.double(X), nrow(X)), as.integer(g), as.double(w),
+        fam == "nb", as.double(off))
 }
 
 #' BFGS on the outer parameters, then the Hessian.

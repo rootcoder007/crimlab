@@ -13,45 +13,11 @@ namespace fra {
 
 using Strs = std::vector<std::string>;
 
-// R's sum() of doubles: added in long double.
-inline double lsum(const std::vector<double> &x) {
-  long double s = 0;
-  for (double e : x) s += e;
-  return static_cast<double>(s);
-}
-
-inline double lprod(const std::vector<double> &x) {
-  long double s = 1;
-  for (double e : x) s *= e;
-  return static_cast<double>(s);
-}
-
-// mean() of R: long double sum, then the correction pass
-inline double rmean(const std::vector<double> &x) {
-  const long double n = static_cast<long double>(x.size());
-  long double s = 0;
-  for (double e : x) s += e;
-  s /= n;
-  if (std::isfinite(static_cast<double>(s))) {
-    long double t = 0;
-    for (double e : x) t += e - s;
-    s += t / n;
-  }
-  return static_cast<double>(s);
-}
-
-// quantile(x, p, type = 7, names = FALSE) of the values that are not NaN
-inline double q7(std::vector<double> x, double p) {
-  x.erase(std::remove_if(x.begin(), x.end(), [](double v) { return std::isnan(v); }), x.end());
-  if (x.empty()) return NA;
-  std::sort(x.begin(), x.end());
-  const double ix = 1 + static_cast<double>(x.size() - 1) * p;
-  const double lo = std::floor(ix), hi = std::ceil(ix);
-  const double a = x[static_cast<std::size_t>(lo) - 1], b = x[static_cast<std::size_t>(hi) - 1];
-  const double h = ix - lo;
-  if (ix > lo && b != a) return (1 - h) * a + h * b;
-  return a;
-}
+// sum(), prod(), mean() and quantile(type = 7) of R (src/frak.h)
+using frak::lprod;
+using frak::lsum;
+using frak::q7;
+using frak::rmean;
 
 // the uniforms of cunif(n, seed)
 inline std::vector<double> unif(double seed, std::size_t n) {
@@ -1192,21 +1158,12 @@ bool bbxerr(Ctx &c, Val &out) {
     for (std::size_t i = 0; i < b.ex.size(); ++i) {
       rows[static_cast<std::size_t>(std::lower_bound(ex.begin(), ex.end(), b.ex[i]) - ex.begin())].push_back(i);
     }
-    const std::vector<double> u = unif(sd, nbt * k);
-    std::vector<double> r0(nbt), r1(nbt);
-    for (std::size_t s = 0; s < nbt; ++s) {
-      std::vector<std::size_t> ix;
-      for (std::size_t j = 0; j < k; ++j) {
-        const std::size_t pk = static_cast<std::size_t>(std::floor(u[s * k + j] * static_cast<double>(k)));
-        ix.insert(ix.end(), rows[pk].begin(), rows[pk].end());
-      }
-      double bx[2], bn[2];
-      bbrt(b, ix, pos, neg, inc, bx, bn);
-      r0[s] = bx[0] / bn[0];
-      r1[s] = bx[1] / bn[1];
-    }
-    rate.num("blo", std::vector<double>{q7(r0, al / 2), q7(r1, al / 2)});
-    rate.num("bhi", std::vector<double>{q7(r0, 1 - al / 2), q7(r1, 1 - al / 2)});
+    std::vector<int> cd(b.cl.size());
+    for (std::size_t i = 0; i < cd.size(); ++i) cd[i] = b.cl[i] == pos ? 1 : b.cl[i] == neg ? 2 : 0;
+    double bq[4];
+    frak::bbboot(b.t, cd, rows, unif(sd, nbt * k), nbt, al, inc, bq);
+    rate.num("blo", std::vector<double>{bq[0], bq[1]});
+    rate.num("bhi", std::vector<double>{bq[2], bq[3]});
     seed = vnum(sd);
   }
   Frame lr;
@@ -1929,13 +1886,6 @@ bool semilr(Ctx &c, Val &out) {
   return true;
 }
 
-// .afmp()
-inline double afmp(double p, double q, bool hom, double th) {
-  const double d = (1 + th) * (1 + 2 * th);
-  if (hom) return (2 * th + (1 - th) * p) * (3 * th + (1 - th) * p) / d;
-  return 2 * (th + (1 - th) * p) * (th + (1 - th) * q) / d;
-}
-
 bool alfreq(Ctx &c, Val &out) {
   const Val &po = c["prof"], &co = c["cnt"];
   CK(df(c, po, {"locus", "a1", "a2"}, "prof"));
@@ -1966,11 +1916,7 @@ bool alfreq(Ctx &c, Val &out) {
   unsigned int sd = 0;
   CK(ax::xseed(c, sd));
   const double a = av[0];
-  struct Cat {
-    std::vector<double> al, p;
-    bool hom = false;
-  };
-  std::vector<Cat> cats;
+  std::vector<frak::Afc> cats;
   for (std::size_t j = 0; j < pl.size(); ++j) {
     Strs al;
     std::vector<double> nn;
@@ -1990,7 +1936,7 @@ bool alfreq(Ctx &c, Val &out) {
       }
     }
     if (lsum(nn) == 0) return ckstop(c, "marker %s has no count in `cnt`", pl[j].c_str());
-    Cat z;
+    frak::Afc z;
     z.hom = g1[j] == g2[j];
     std::vector<double> rest;
     for (const std::string &v : pa) {
@@ -2005,37 +1951,12 @@ bool alfreq(Ctx &c, Val &out) {
     cats.push_back(z);
   }
   std::size_t tc = 0;
-  for (const Cat &z : cats) tc += z.al.size();
-  const std::size_t nsim = static_cast<std::size_t>(ns[0]), nl = cats.size();
-  const std::vector<double> u = unif(sd, nsim * tc);
-  std::vector<std::vector<double>> mpl(nl, std::vector<double>(nsim));
-  for (std::size_t s = 0; s < nsim; ++s) {
-    std::size_t off = s * tc;
-    for (std::size_t j = 0; j < nl; ++j) {
-      const Cat &z = cats[j];
-      std::vector<double> gv(z.al.size());
-      long double gs = 0;
-      for (std::size_t r2 = 0; r2 < gv.size(); ++r2) {
-        gv[r2] = clab_qgamma(u[off + r2], z.al[r2], 1);
-        gs += gv[r2];
-      }
-      off += gv.size();
-      const double sum = static_cast<double>(gs);
-      mpl[j][s] = afmp(gv[0] / sum, z.hom ? 0 : gv[1] / sum, z.hom, th[0]);
-    }
-  }
-  std::vector<double> tot(nsim), pt(nl), lm(nl), lu(nl);
-  for (std::size_t s = 0; s < nsim; ++s) {
-    std::vector<double> t(nl);
-    for (std::size_t j = 0; j < nl; ++j) t[j] = mpl[j][s];
-    tot[s] = lprod(t);
-  }
-  for (std::size_t j = 0; j < nl; ++j) {
-    pt[j] = afmp(cats[j].p[0], cats[j].hom ? 0 : cats[j].p[1], cats[j].hom, th[0]);
-    lm[j] = rmean(mpl[j]);
-    lu[j] = q7(mpl[j], qv[0]);
-  }
-  const double mp = lprod(pt), up = q7(tot, qv[0]);
+  for (const frak::Afc &z : cats) tc += z.al.size();
+  const std::size_t nsim = static_cast<std::size_t>(ns[0]);
+  const frak::Afr r =
+      frak::alfreq(cats, unif(sd, nsim * tc), nsim, th[0], qv[0], [](double p, double a) { return clab_qgamma(p, a, 1); });
+  const std::vector<double> &pt = r.pt, &lm = r.lm, &lu = r.lu;
+  const double mp = r.mp, up = r.up;
   Frame f;
   f.str("locus", pl);
   f.str("a1", g1);
@@ -2045,7 +1966,7 @@ bool alfreq(Ctx &c, Val &out) {
   f.num("up", lu);
   out = vobj();
   put(out, "mp", vnum(mp));
-  put(out, "mean", vnum(rmean(tot)));
+  put(out, "mean", vnum(r.mean));
   put(out, "up", vnum(up));
   put(out, "log10lr", vnum(-std::log10(mp)));
   put(out, "log10lo", vnum(-std::log10(up)));

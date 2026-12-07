@@ -98,13 +98,10 @@ cgba <- function(trt, cmp, yrs, level = 0.95) {
   y <- as.vector(.cknum(yrs, "yrs", fn, scalar = FALSE, positive = TRUE))
   if (length(y) != 4L) .ckstop(fn, "`yrs` must be four numbers: tb, ta, cb, ca")
   .eblev(level, fn)
-  cb <- vapply(t$pb, function(p) sum(k$xb * (p / k$pb) * (y[1] / y[3])), 1)
-  ca <- vapply(t$pa, function(p) sum(k$xa * (p / k$pa) * (y[2] / y[4])), 1)
-  if (any(cb <= 0) || any(ca <= 0)) {
+  g <- .Call(C_clab_r_cgba, t, k, as.double(y))
+  if (any(g$cb <= 0) || any(g$ca <= 0)) {
     .ckstop(fn, "the comparison sites have no collisions in a period")
   }
-  r <- ca / cb
-  ex <- t$xb * r
   ok <- t$xb > 0 & t$xa > 0
   if (!all(ok)) {
     warning(sprintf(paste("cgba: %d treated site(s) with no collisions in a",
@@ -112,18 +109,14 @@ cgba <- function(trt, cmp, yrs, level = 0.95) {
             call. = FALSE)
   }
   if (!any(ok)) .ckstop(fn, "no treated site has collisions in both periods")
-  or <- ifelse(ok, t$xa / ex, NA_real_)
-  lr <- log(or)
-  s2 <- ifelse(ok, 1 / t$xb + 1 / t$xa + 1 / cb + 1 / ca, NA_real_)
-  w <- 1 / s2
-  sw <- sum(w[ok])
-  rr <- sum(w[ok] * lr[ok]) / sw
+  sw <- g$sw
+  rr <- g$rr
   o <- exp(rr)
   eff <- 100 * (1 - o)
   se <- 100 * o / sqrt(sw)
   z <- stats::qnorm(1 - (1 - level) / 2)
-  tab <- data.frame(xb = t$xb, xa = t$xa, cb = cb, ca = ca, r = r, exa = ex,
-                    or = or, lor = lr, s2 = s2, w = w)
+  tab <- data.frame(xb = t$xb, xa = t$xa, cb = g$cb, ca = g$ca, r = g$r,
+                    exa = g$ex, or = g$or, lor = g$lr, s2 = g$s2, w = g$w)
   structure(list(tab = tab, or = o, lor = rr, eff = eff, se = se,
                  z = eff / se, lo = exp(rr - z / sqrt(sw)),
                  hi = exp(rr + z / sqrt(sw)), sw = sw, used = sum(ok),

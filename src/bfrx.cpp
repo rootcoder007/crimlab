@@ -6,15 +6,19 @@
 // of the checks and the arithmetic are frx:: (frx.h) and the kernels.
 // Every C++ object is gone before an error is raised: a refusal from frx
 // is copied to a buffer and raised once its scope has closed.
+#include <algorithm>
 #include <climits>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <Rmath.h>
 #include <initializer_list>
 #include <string>
 #include <vector>
 
 #include "crimlab.h"
+#include "adhk.h"
+#include "frak.h"
 #include "frx.h"
 #include "rchk.h"
 
@@ -75,6 +79,9 @@ SEXP reals(const std::vector<double> &v) {
   for (std::size_t i = 0; i < v.size(); ++i) REAL(s)[i] = v[i];
   return s;
 }
+
+// a double vector as std::vector
+std::vector<double> dv(SEXP x) { return std::vector<double>(REAL(x), REAL(x) + XLENGTH(x)); }
 
 SEXP classed(SEXP x, const char *cl) {
   SEXP c = PROTECT(Rf_mkString(cl));
@@ -387,6 +394,209 @@ SEXP C_clab_r_cmpsc(SEXP a, SEXP b, SEXP len, SEXP npeaks, SEXP tx, SEXP full) {
   clab::nlist(out, on);
   UNPROTECT(9);
   return classed(out, "cmpsc");
+}
+
+// adhpmi(method = "adh") after the checks of R/adhpmi.R: list(a, st) of
+// adhk::adh().
+SEXP C_clab_r_adh(SEXP tp, SEXP dt, SEXP ldt, SEXP udt, SEXP req) {
+  const adhk::Adh r = adhk::adh(dv(tp), Rf_asReal(dt), Rf_asReal(ldt), Rf_asReal(udt), dv(req));
+  static const char *const nm[] = {"a", "st"};
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, 2));
+  SET_VECTOR_ELT(out, 0, reals(r.a));
+  SET_VECTOR_ELT(out, 1, reals(r.st));
+  SEXP x = clab::nlist(out, nm);
+  UNPROTECT(1);
+  return x;
+}
+
+// adhpmi(method = "curve") after the checks of R/adhpmi.R: list(len, fl,
+// crit, ok, st, ln) of adhk::curve(); post is -1 for NA.
+SEXP C_clab_r_adcrv(SEXP tp, SEXP dt, SEXP cv, SEXP tc, SEXP tg, SEXP y, SEXP post, SEXP nm) {
+  const adhk::Crv r = adhk::curve(dv(tp), Rf_asReal(dt), dv(cv), dv(tc), dv(tg), dv(y), Rf_asInteger(post),
+                                  static_cast<std::size_t>(Rf_asInteger(nm)));
+  static const char *const nms[] = {"len", "fl", "crit", "ok", "st", "ln"};
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, 6));
+  SET_VECTOR_ELT(out, 0, reals(r.len));
+  SET_VECTOR_ELT(out, 2, reals(r.crit));
+  const std::vector<char> *b[] = {&r.fl, &r.ok};
+  for (int k = 0; k < 2; ++k) {
+    SEXP l = Rf_allocVector(LGLSXP, static_cast<R_xlen_t>(b[k]->size()));
+    SET_VECTOR_ELT(out, k == 0 ? 1 : 3, l);
+    for (std::size_t i = 0; i < b[k]->size(); ++i) LOGICAL(l)[i] = (*b[k])[i] ? 1 : 0;
+  }
+  SET_VECTOR_ELT(out, 4, Rf_ScalarReal(r.st));
+  SET_VECTOR_ELT(out, 5, Rf_ScalarReal(r.ln));
+  SEXP x = clab::nlist(out, nms);
+  UNPROTECT(1);
+  return x;
+}
+
+// .adrate() of R/adhpmi.R: list(r, f) of adhk::rate() on curve cv, grid
+// tg, length l and phase f.
+SEXP C_clab_r_adrate(SEXP cv, SEXP tg, SEXP l, SEXP f) {
+  bool ph = Rf_asLogical(f) == 1;
+  const double r = adhk::rate(dv(cv), dv(tg), Rf_asReal(l), ph);
+  static const char *const nm[] = {"r", "f"};
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, 2));
+  SET_VECTOR_ELT(out, 0, Rf_ScalarReal(r));
+  SET_VECTOR_ELT(out, 1, Rf_ScalarLogical(ph ? 1 : 0));
+  SEXP x = clab::nlist(out, nm);
+  UNPROTECT(1);
+  return x;
+}
+
+// alfreq() after the checks of R/alfreq.R: by marker the Dirichlet
+// parameters al, the frequencies p and hom; the uniforms of cunif(), nsim,
+// theta and q: list(pt, lm, lu, mp, mean, up) of frak::alfreq(), with R's
+// qgamma().
+SEXP C_clab_r_alfreq(SEXP al, SEXP p, SEXP hom, SEXP u, SEXP nsim, SEXP th, SEXP q) {
+  std::vector<frak::Afc> cats(static_cast<std::size_t>(XLENGTH(al)));
+  for (R_xlen_t j = 0; j < XLENGTH(al); ++j) {
+    frak::Afc &z = cats[static_cast<std::size_t>(j)];
+    z.al = dv(VECTOR_ELT(al, j));
+    z.p = dv(VECTOR_ELT(p, j));
+    z.hom = LOGICAL(hom)[j] == 1;
+  }
+  const frak::Afr r = frak::alfreq(cats, dv(u), static_cast<std::size_t>(Rf_asInteger(nsim)), Rf_asReal(th),
+                                   Rf_asReal(q), [](double x, double a) { return Rf_qgamma(x, a, 1, 1, 0); });
+  static const char *const nm[] = {"pt", "lm", "lu", "mp", "mean", "up"};
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, 6));
+  SET_VECTOR_ELT(out, 0, reals(r.pt));
+  SET_VECTOR_ELT(out, 1, reals(r.lm));
+  SET_VECTOR_ELT(out, 2, reals(r.lu));
+  SET_VECTOR_ELT(out, 3, Rf_ScalarReal(r.mp));
+  SET_VECTOR_ELT(out, 4, Rf_ScalarReal(r.mean));
+  SET_VECTOR_ELT(out, 5, Rf_ScalarReal(r.up));
+  SEXP x = clab::nlist(out, nm);
+  UNPROTECT(1);
+  return x;
+}
+
+// .bbypost() of bbxbay(): the counts y of n by examiner, the grid size m
+// and level: c(est, mean, lo, hi) of frak::bbpost(), with R's lbeta().
+SEXP C_clab_r_bbypost(SEXP y, SEXP n, SEXP m, SEXP level) {
+  static const char *const nm[] = {"est", "mean", "lo", "hi"};
+  double o[4];
+  frak::bbpost(dv(y), dv(n), Rf_asInteger(m), Rf_asReal(level), [](double a, double b) { return Rf_lbeta(a, b); }, o);
+  SEXP r = PROTECT(Rf_allocVector(REALSXP, 4));
+  SEXP s = PROTECT(Rf_allocVector(STRSXP, 4));
+  for (int k = 0; k < 4; ++k) {
+    REAL(r)[k] = o[k];
+    SET_STRING_ELT(s, k, Rf_mkChar(nm[k]));
+  }
+  Rf_setAttrib(r, R_NamesSymbol, s);
+  UNPROTECT(2);
+  return r;
+}
+
+// .bbboot() of bbxerr(): truth (1 mated), the call coded 1 (pos), 2 (neg)
+// or 0, the examiner codes (from 1, of k sorted examiners), the uniforms
+// of cunif(), nboot, al and inc (0 exclude, 1 include, 2 error): the 2 by
+// 2 matrix (fpr, fnr by lower, upper) of frak::bbboot().
+SEXP C_clab_r_bbboot(SEXP t, SEXP cd, SEXP ex, SEXP k, SEXP u, SEXP nboot, SEXP al, SEXP inc) {
+  std::vector<std::vector<std::size_t>> rows(static_cast<std::size_t>(Rf_asInteger(k)));
+  for (R_xlen_t i = 0; i < XLENGTH(ex); ++i) rows[static_cast<std::size_t>(INTEGER(ex)[i] - 1)].push_back(static_cast<std::size_t>(i));
+  double o[4];
+  frak::bbboot(std::vector<int>(INTEGER(t), INTEGER(t) + XLENGTH(t)), std::vector<int>(INTEGER(cd), INTEGER(cd) + XLENGTH(cd)),
+               rows, dv(u), static_cast<std::size_t>(Rf_asInteger(nboot)), Rf_asReal(al), Rf_asInteger(inc), o);
+  SEXP r = PROTECT(Rf_allocMatrix(REALSXP, 2, 2));
+  std::copy(o, o + 4, REAL(r));
+  UNPROTECT(1);
+  return r;
+}
+
+// .blsig() of blfeat(): the signatures a and b and the largest shift L:
+// the 3 by 2L + 1 matrix of correlation, pairs and root mean squared
+// difference by shift of frak::blsig().
+SEXP C_clab_r_blsig(SEXP a, SEXP b, SEXP L) {
+  const frak::Bls o = frak::blsig(dv(a), dv(b), Rf_asInteger(L));
+  const int nl = static_cast<int>(o.r.size());
+  SEXP r = PROTECT(Rf_allocMatrix(REALSXP, 3, nl));
+  for (int k = 0; k < nl; ++k) {
+    const std::size_t z = static_cast<std::size_t>(k);
+    REAL(r)[3 * k] = o.r[z], REAL(r)[3 * k + 1] = o.n[z], REAL(r)[3 * k + 2] = o.d[z];
+  }
+  UNPROTECT(1);
+  return r;
+}
+
+// .blsam() of blfeat(): the p by p scores (as doubles): frak::blsam().
+SEXP C_clab_r_blsam(SEXP s, SEXP p) { return reals(frak::blsam(dv(s), static_cast<std::size_t>(Rf_asInteger(p)))); }
+
+// bnet() after the checks of R/bnet.R: the numbers of states ns by node,
+// each node's table (its states first, then its parents', column-major)
+// with the nodes (from 1) of its dimensions, and the state (from 1) each
+// node is observed in (0 when not). The
+// joint table is enumerated with the first node varying fastest, each cell
+// the product of the tables in node order; list(marg, pe) gives the
+// marginals over the cells that fit the evidence and P(evidence) (1
+// without evidence), each sum in long double as sum() of R.
+SEXP C_clab_r_bnet(SEXP ns, SEXP tab, SEXP dims, SEXP es, SEXP hasev) {
+  const R_xlen_t nn = XLENGTH(ns);
+  const int *k = INTEGER(ns), *e = INTEGER(es);
+  std::size_t n = 1;
+  for (R_xlen_t v = 0; v < nn; ++v) n *= static_cast<std::size_t>(k[v]);
+  std::vector<int> st(static_cast<std::size_t>(nn));
+  std::vector<long double> mg;
+  std::vector<std::size_t> off(static_cast<std::size_t>(nn));
+  for (R_xlen_t v = 0; v < nn; ++v) {
+    off[static_cast<std::size_t>(v)] = mg.size();
+    mg.resize(mg.size() + static_cast<std::size_t>(k[v]), 0.0L);
+  }
+  long double pe = 0;
+  for (std::size_t r = 0; r < n; ++r) {
+    std::size_t q = r;
+    bool keep = true;
+    for (R_xlen_t v = 0; v < nn; ++v) {
+      st[static_cast<std::size_t>(v)] = static_cast<int>(q % static_cast<std::size_t>(k[v]));
+      q /= static_cast<std::size_t>(k[v]);
+      if (e[v] != 0 && st[static_cast<std::size_t>(v)] + 1 != e[v]) keep = false;
+    }
+    if (!keep) continue;
+    double p = 1;
+    for (R_xlen_t v = 0; v < nn; ++v) {
+      const int *d = INTEGER(VECTOR_ELT(dims, v));
+      std::size_t li = 0, mul = 1;
+      for (R_xlen_t j = 0; j < XLENGTH(VECTOR_ELT(dims, v)); ++j) {
+        li += static_cast<std::size_t>(st[static_cast<std::size_t>(d[j] - 1)]) * mul;
+        mul *= static_cast<std::size_t>(k[d[j] - 1]);
+      }
+      p = p * REAL(VECTOR_ELT(tab, v))[li];
+    }
+    pe += p;
+    for (R_xlen_t v = 0; v < nn; ++v) mg[off[static_cast<std::size_t>(v)] + static_cast<std::size_t>(st[static_cast<std::size_t>(v)])] += p;
+  }
+  const double pv = Rf_asLogical(hasev) == 1 ? static_cast<double>(pe) : 1.0;
+  SEXP m = PROTECT(Rf_allocVector(VECSXP, nn));
+  for (R_xlen_t v = 0; v < nn; ++v) {
+    SEXP x = Rf_allocVector(REALSXP, k[v]);
+    SET_VECTOR_ELT(m, v, x);
+    for (int s2 = 0; s2 < k[v]; ++s2) REAL(x)[s2] = static_cast<double>(mg[off[static_cast<std::size_t>(v)] + static_cast<std::size_t>(s2)]) / pv;
+  }
+  static const char *const nm[] = {"marg", "pe"};
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, 2));
+  SET_VECTOR_ELT(out, 0, m);
+  SET_VECTOR_ELT(out, 1, Rf_ScalarReal(pv));
+  SEXP r = clab::nlist(out, nm);
+  UNPROTECT(2);
+  return r;
+}
+
+// cnsamp() after the checks of R/cnsamp.R: z, n, thr, a, b, nc (-1 for
+// NULL) and prob: c(p0, p1, nreq), the prior and posterior P(theta > thr)
+// and the required sample of frak::cnh2() and frak::cnreq(), with R's
+// pbeta(), lchoose() and lbeta().
+SEXP C_clab_r_cnsamp(SEXP z, SEXP n, SEXP thr, SEXP a, SEXP b, SEXP nc, SEXP prob) {
+  static const frak::Cnf F = {[](double x, double p, double q) { return Rf_pbeta(x, p, q, 0, 0); },
+                              [](double m, double k) { return Rf_lchoose(m, k); },
+                              [](double p, double q) { return Rf_lbeta(p, q); }};
+  const double t = Rf_asReal(thr), al = Rf_asReal(a), be = Rf_asReal(b), c = Rf_asReal(nc);
+  SEXP r = PROTECT(Rf_allocVector(REALSXP, 3));
+  REAL(r)[0] = frak::cnh2(0, 0, t, al, be, c, F);
+  REAL(r)[1] = frak::cnh2(Rf_asReal(z), Rf_asReal(n), t, al, be, c, F);
+  REAL(r)[2] = frak::cnreq(t, al, be, c, Rf_asReal(prob), F);
+  UNPROTECT(1);
+  return r;
 }
 
 }  // extern "C"

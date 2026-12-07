@@ -183,11 +183,17 @@ adhpmi <- function(temp, dt = 1, ldt = NULL, udt = Inf, req = NULL,
   }
   g <- .adcck(curv, tc, tg, temp, fn)
   y <- .cknum(y, "y", fn, scalar = FALSE)
-  structure(.adcurve(temp, dt, g, y, post, n), class = "adhpmi")
+  r <- .Call(C_clab_r_adcrv, as.double(temp), as.double(dt), as.double(curv),
+             as.double(g$tc), as.double(g$tg), as.double(y),
+             if (is.na(post)) -1L else as.integer(post), as.integer(n))
+  structure(list(start = r$st, len = r$ln,
+                 prof = data.frame(before = seq_len(n) * dt, len = r$len,
+                                   post = r$fl, crit = r$crit, ok = r$ok)),
+            class = "adhpmi")
 }
 
 #' Accumulated degree hours backwards from collection and the times at
-#' which the required amounts are reached.
+#' which the required amounts are reached (adhk::adh(), src/adhk.h).
 #' @noRd
 .adh <- function(temp, dt, ldt, udt, req, fn) {
   if (is.null(ldt)) .ckstop(fn, "`ldt` must be given for method = \"adh\"")
@@ -195,27 +201,18 @@ adhpmi <- function(temp, dt = 1, ldt = NULL, udt = Inf, req = NULL,
   if (!is.numeric(udt) || length(udt) != 1L || is.na(udt) || udt <= ldt) {
     .ckstop(fn, "`udt` must be one number above `ldt`")
   }
-  gi <- pmax(0, pmin(temp, udt) - ldt)
   n <- length(temp)
-  gb <- rev(gi)
-  a <- cumsum(gb) * dt
-  st <- NULL
   if (!is.null(req)) {
     req <- .cknum(req, "req", fn, scalar = FALSE, positive = TRUE)
-    st <- vapply(req, function(r) {
-      j <- which(a >= r)[1L]
-      if (is.na(j)) {
-        return(NA_real_)
-      }
-      a0 <- if (j > 1L) a[j - 1L] else 0
-      (j - 1) * dt + (r - a0) / gb[j]
-    }, 0)
   }
-  list(adh = data.frame(before = seq_len(n) * dt, adh = a), start = st)
+  r <- .Call(C_clab_r_adh, as.double(temp), as.double(dt), as.double(ldt),
+             as.double(udt), as.double(req))
+  list(adh = data.frame(before = seq_len(n) * dt, adh = r$a),
+       start = if (!is.null(req)) r$st)
 }
 
-#' The checked growth curves of adhpmi(): the curve of every temperature of
-#' the series on the grid (one row per step), interpolated in temperature.
+#' The checks of the growth curves of adhpmi(); the interpolation in
+#' temperature is adhk::curve() (src/adhk.h).
 #' @noRd
 .adcck <- function(curv, tc, tg, temp, fn) {
   if (is.null(curv) || is.null(tc) || is.null(tg)) {
@@ -236,82 +233,11 @@ adhpmi <- function(temp, dt = 1, ldt = NULL, udt = Inf, req = NULL,
     .ckstop(fn, "every temperature must lie within `tc` (%s to %s)",
             format(tc[1L]), format(tc[length(tc)]))
   }
-  # curve of each step: weights of the two neighbouring columns
-  k <- if (length(tc) == 1L) {
-    rep(1L, length(temp))
-  } else {
-    pmin(findInterval(temp, tc), length(tc) - 1L)
-  }
-  w <- if (length(tc) == 1L) {
-    rep(0, length(temp))
-  } else {
-    (temp - tc[k]) / (tc[k + 1L] - tc[k])
-  }
-  k2 <- pmin(k + 1L, length(tc))
-  cs <- t(curv[, k, drop = FALSE]) * (1 - w) + t(curv[, k2, drop = FALSE]) * w
-  list(cs = unname(cs), tg = tg)
+  list(tc = tc, tg = tg)
 }
 
-#' Growth rate on curve c (grid tg) at length l in phase f (FALSE rising,
-#' TRUE falling): the slope and the new phase.
+#' Growth rate on curve c (grid tg) at length l in phase f: list(r, f).
 #' @noRd
 .adrate <- function(c, tg, l, f) {
-  ng <- length(c)
-  ip <- which.max(c)
-  sl <- diff(c) / diff(tg)
-  # note: a length within rounding of the maximum has reached it
-  tl <- 1e-9 * max(abs(c), 1)
-  if (!f && l < c[ip] - tl) {
-    i <- which(c[-ng] <= l & c[-1L] > l & seq_len(ng - 1L) < ip)[1L]
-    if (is.na(i)) i <- 1L
-    return(list(r = sl[i], f = FALSE))
-  }
-  fall <- ip < ng && c[ip + 1L] < c[ip]
-  if (!f && !fall) {
-    return(list(r = 0, f = FALSE))
-  }
-  if (!fall) {
-    return(list(r = 0, f = TRUE))
-  }
-  idx <- seq.int(ip, ng - 1L)
-  if (l >= c[ip] - tl) {
-    return(list(r = sl[ip], f = TRUE))
-  }
-  i <- idx[c[idx] >= l - tl & c[idx + 1L] < l - tl][1L]
-  list(r = if (is.na(i)) 0 else sl[i], f = TRUE)
-}
-
-#' The reconstructed length at collection for each candidate start and the
-#' least-squares start.
-#' @noRd
-.adcurve <- function(temp, dt, g, y, post, nmax) {
-  nt <- length(temp)
-  js <- seq_len(nmax)
-  len <- numeric(nmax)
-  fl <- logical(nmax)
-  for (j in js) {
-    s <- nt - j + 1L
-    l <- g$cs[s, 1L]
-    f <- FALSE
-    for (i in s:nt) {
-      q <- .adrate(g$cs[i, ], g$tg, l, f)
-      l <- l + dt * q$r
-      f <- q$f
-    }
-    len[j] <- l
-    fl[j] <- f
-  }
-  crit <- vapply(len, function(l) sum((l - y)^2), 0)
-  ok <- if (is.na(post)) rep(TRUE, nmax) else fl == post
-  b <- js * dt
-  st <- NA_real_
-  ln <- NA_real_
-  if (any(ok)) {
-    i <- which(ok)[which.min(crit[ok])]
-    st <- b[i]
-    ln <- len[i]
-  }
-  list(start = st, len = ln,
-       prof = data.frame(before = b, len = len, post = fl, crit = crit,
-                         ok = ok))
+  .Call(C_clab_r_adrate, as.double(c), as.double(tg), as.double(l), as.logical(f))
 }

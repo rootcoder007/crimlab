@@ -92,29 +92,14 @@ crstn <- function(y, a = 0.1, b = a, type = c("croston", "sba", "tsb"),
   if (!length(f)) .ckstop(fn, "`y` must have at least one count above 0")
   n <- length(y)
   k <- f[1]
-  z <- y[k]
-  p <- k
-  d <- 1 / k
-  q <- 0
-  fq <- function() {
-    if (type == "tsb") d * z else (if (type == "sba") 1 - a / 2 else 1) *
-      z / p
-  }
-  fit <- rep(NA_real_, n)
-  if (k < n) {
-    for (t in (k + 1):n) {
-      fit[t] <- fq()
-      q <- q + 1
-      if (type == "tsb") d <- d + b * ((y[t] > 0) - d)
-      if (y[t] > 0) {
-        z <- z + a * (y[t] - z)
-        if (type != "tsb") p <- p + a * (q - p)
-        q <- 0
-      }
-    }
-  }
+  o <- .Call(C_clab_r_crstn, as.double(y),
+             match(type, c("croston", "sba", "tsb")) - 1L, a, b)
+  fit <- o[[1L]]
+  z <- o[[2L]]
+  p <- o[[3L]]
+  d <- o[[4L]]
   e <- y - fit
-  structure(list(fc = rep(fq(), h), fit = fit, z = z,
+  structure(list(fc = rep(o[[5L]], h), fit = fit, z = z,
                  p = if (type != "tsb") p, d = if (type == "tsb") d,
                  mse = if (k < n) mean(e^2, na.rm = TRUE) else NA_real_,
                  type = type, a = a, b = b),

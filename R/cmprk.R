@@ -215,7 +215,7 @@ cmprk <- function(time, cause, grp = NULL, cens = 0, w = NULL,
                   level = 0.95) {
   fn <- "cmprk"
   d <- .crin(time, cause, grp, cens, w, fn)
-  level <- .evlev(level, fn)
+  level <- .axlevel(level, fn)
   z <- stats::qnorm(1 - (1 - level) / 2)
   nc <- length(d[["clev"]])
   cif <- tot <- vector("list", length(d[["glev"]]))
@@ -363,27 +363,8 @@ plot.cmprk <- function(x, stack = FALSE, ..., main = NULL, col = NULL,
 #' variances.
 #' @noRd
 .crone <- function(t, k, nc, w) {
-  tm <- sort(unique(t))
-  J <- length(tm)
-  j <- match(t, tm)
-  nr <- sum(w) - c(0, cumsum(.evtab(j, w, J))[-J])
-  dk <- matrix(0, J, nc)
-  for (c in seq_len(nc)) dk[, c] <- .evtab(j[k == c], w[k == c], J)
-  dj <- rowSums(dk)
-  S <- cumprod(1 - dj / nr)
-  Sm <- c(1, S[-J])
-  ci <- apply(Sm * dk / nr, 2L, cumsum)
-  dim(ci) <- c(J, nc)
-  a <- ifelse(nr > dj, dj / (nr * (nr - dj)), 0)
-  V <- ci
-  for (c in seq_len(nc)) {
-    f <- ci[, c]
-    b <- Sm * dk[, c] / nr^2
-    cc <- Sm^2 * dk[, c] * (nr - dk[, c]) / nr^3
-    V[, c] <- f^2 * cumsum(a) - 2 * f * cumsum(f * a) + cumsum(f^2 * a) -
-      2 * f * cumsum(b) + 2 * cumsum(f * b) + cumsum(cc)
-  }
-  list(time = tm, nr = nr, dk = dk, F = ci, V = pmax(V, 0))
+  .Call(C_clab_r_crone, as.double(t), as.integer(k), as.integer(nc),
+        as.double(w))
 }
 
 #' The rows of `cif` of one group.
