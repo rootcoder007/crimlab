@@ -5,6 +5,8 @@
 #include "svgmap.h"
 
 #include <cmath>
+#include <cstdio>
+#include <cstdlib>
 #include <string>
 
 #include "ptwkt.h"
@@ -27,6 +29,15 @@ std::string esc(const std::string &s) {
   return r;
 }
 
+// a screen coordinate to 15 significant digits: log and tan of another libm
+// (MSVC on arm64) can differ in the last bit, and the 16th and 17th digits of
+// a position on a 256-unit map are far below anything drawn
+std::string px(double x) {
+  char buf[40];
+  std::snprintf(buf, sizeof buf, "%.15g", x);
+  return ptwkt::num(std::strtod(buf, nullptr));
+}
+
 } // namespace
 
 pt merc(double lon, double lat) {
@@ -43,8 +54,8 @@ std::string html(const double *lon, const double *lat, std::size_t n,
   for (std::size_t i = 0; i < n; ++i) {
     if (!std::isfinite(lon[i]) || !std::isfinite(lat[i])) continue;
     const pt m = merc(lon[i], lat[i]);
-    circles += "<circle class=\"pt\" data-x=\"" + ptwkt::num(m.x) +
-               "\" data-y=\"" + ptwkt::num(m.y) + "\" data-lon=\"" +
+    circles += "<circle class=\"pt\" data-x=\"" + px(m.x) +
+               "\" data-y=\"" + px(m.y) + "\" data-lon=\"" +
                ptwkt::num(lon[i]) + "\" data-lat=\"" + ptwkt::num(lat[i]) +
                "\"></circle>";
     ++kept;

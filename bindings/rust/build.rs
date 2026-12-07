@@ -77,7 +77,10 @@ fn main() {
     if b.get_compiler().is_like_msvc() {
         b.flag("/std:c++17").flag("/EHsc").flag("/bigobj");
     } else {
-        b.flag("-std=c++17");
+        // no fused multiply-add where the source has a product and a sum, as
+        // the command line and the R package build: the results then match
+        // the R reference on arm64 and macOS as on x86-64
+        b.flag("-std=c++17").flag("-ffp-contract=off");
     }
     b.compile("crimlab");
     // dlopen() and the threads: outside libc in glibc before 2.34

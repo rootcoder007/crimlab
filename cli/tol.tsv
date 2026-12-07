@@ -148,3 +148,13 @@ ediv:p	0	0.051	one of the 19 permutations has a statistic equal to the observed 
 rcalib	1e-9	1e-15	the Platt and beta fits are IRLS to a tolerance; R iterates in R and this in C++, so the coefficients agree to about 1e-11 and what follows from them a little less
 nbmix	1e-5	1e-9	fitted by EM to a tolerance: another libm or fused multiply-adds stop it a step or two earlier or later (23 or 25 iterations), so the estimates agree to about 2e-6 and the log-likelihood to rounding
 nbmix:iter	1	0	the iteration count itself is where that stop falls
+fmreg	1e-12	1e-12	a coefficient near zero differs by up to 6e-14 with another libm or fused multiply-adds (macOS, Windows)
+grfsim	1e-12	1e-13	values near zero differ by up to 4e-15 across platforms
+mfccx	1e-12	1e-12	cepstral coefficients near zero differ by up to 9e-14 through the FFT and log of another libm
+spgrm	1e-12	1e-11	spectrogram cells near zero differ by up to 1.4e-12 through the FFT of another libm
+phcorr	1e-12	1e-13	correlations of about 1e-15 (zero up to rounding) differ in sign across platforms; up to 5e-15 apart
+gamfit	1e-6	1e-9	fitted by penalised iteration to a tolerance: another libm stops it at another step, so estimates agree to about 7e-8
+krrfit	1e-5	1e-9	the kernel matrix is ill-conditioned: rounding of another libm moves the solution by up to 2e-6 relative
+svrfit	1e-6	1e-9	the dual is solved to eps 1e-10; another libm takes another path to the same optimum
+tpsreg	1e-8	1e-9	lambda is chosen by GCV over a search (n = 150): FreeBSD 15.1 libm puts it at a nearby point, so the fit differs by up to 2e-10 relative
+svrfit:iter	1	0	the count of solver steps to reach eps differs with rounding (541 or 546)

@@ -23,6 +23,18 @@ bad=0
 # than 128 KiB (a long signal, a large matrix) is refused by Linux
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
+# pr: a text written as is, through a builtin. Where printf is not a
+# builtin (ksh and mksh: OpenBSD, T2) the long cases (a signal, a large
+# matrix) passed to /usr/bin/printf exceed the system's argument limit;
+# those shells have print, a builtin. A here-document is no way round it:
+# some of these shells do not pass UTF-8 through one unchanged.
+if [ "$(command -v printf)" = printf ]; then
+  pr() { printf '%s' "$1"; }
+elif [ "$(command -v print 2>/dev/null)" = print ]; then
+  pr() { print -rn -- "$1"; }
+else
+  pr() { printf '%s' "$1"; }
+fi
 ck() { # name, got, want, function, arguments
   n=$((n + 1))
   # the same text is the same result; the comparison below is for numbers
@@ -32,7 +44,7 @@ ck() { # name, got, want, function, arguments
   # the bounds of tol.tsv: the function's row, and its rows function:key
   # for the numbers under a key (a row with a fifth field only for the
   # arguments that hold that text, and then before one without)
-  printf '%s' "$2" > "$tmp/a"; printf '%s' "$3" > "$tmp/b"; printf '%s' "${5-}" > "$tmp/g"
+  pr "$2" > "$tmp/a"; pr "$3" > "$tmp/b"; pr "${5-}" > "$tmp/g"
   if ! awk -F '\t' -v f="${4-}" -v t="$tmp" '
     function slurp(p,  s, l, k) { s = ""; k = 0; while ((getline l < p) > 0) s = s (k++ ? "\n" : "") l; close(p); return s }
     BEGIN { a = slurp(t "/a"); b = slurp(t "/b"); args = slurp(t "/g") }
@@ -94,11 +106,11 @@ while IFS="$tab" read -r f j w; do
   case $w in
   '!'*) # a refusal: the message R gives, on standard error
     # a refusal of several lines: its line breaks are \n in the case
-    got=$(printf '%s' "$j" | "$c" "$f" -j -f - 2>&1 >/dev/null |
+    got=$(pr "$j" | "$c" "$f" -j -f - 2>&1 >/dev/null |
       awk 'NR > 1 { printf "\\n" } { printf "%s", $0 }')
     eq "$f $j" "$got" "${w#!}"
     ;;
-  *) ck "$f $j" "$(printf '%s' "$j" | "$c" "$f" -j -f -)" "$w" "$f" "$j" ;;
+  *) ck "$f $j" "$(pr "$j" | "$c" "$f" -j -f -)" "$w" "$f" "$j" ;;
   esac
 done < "$here/test.tsv"
 # testf.tsv: the cases that read the files of vp/, run in this folder as
@@ -114,7 +126,7 @@ while IFS="$tab" read -r f j w; do
   case $f in
   '#'*) continue ;;
   esac
-  ck "$f $j" "$(printf '%s' "$j" | "$cf" "$f" -j -f -)" "$w" "$f" "$j"
+  ck "$f $j" "$(pr "$j" | "$cf" "$f" -j -f -)" "$w" "$f" "$j"
 done < "$here/testf.tsv"
 # mtord: the file's text in place of its path (the WebAssembly build has no
 # file system) gives what the path gives

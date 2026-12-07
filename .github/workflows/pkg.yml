@@ -249,6 +249,11 @@ jobs:
       - run: test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
       - run: go vet ./...
       - name: tests, with the table of cli/test.tsv
+        # no fused multiply-add, as the command line and the R package build,
+        # so arm64 and macOS match the R reference to its 1e-12; cgo refuses
+        # this flag in a #cgo line, not in the environment
+        env:
+          CGO_CXXFLAGS: -O2 -ffp-contract=off
         run: go test -count=1 ./...
 
   npm:
