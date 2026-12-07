@@ -1758,6 +1758,7 @@ bool ctrhon(Ctx &c, Val &out) {
   put(out, "names", unbox(vstrs(nm)));
   put(out, "level", vnum(lv));
   put(out, "mdl", pqmdl("ctrhon", nm, t.col, t.cut, t.left, t.right, e2, false));
+  nana(out);
   return true;
 }
 

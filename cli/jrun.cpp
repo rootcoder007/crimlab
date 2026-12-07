@@ -169,6 +169,13 @@ Val vnums(const double *x, std::size_t n) {
   return v;
 }
 Val vnums(const std::vector<double> &x) { return vnums(x.data(), x.size()); }
+// Every NaN of a result as R's NA: for the functions whose R side passes
+// the NaN of a shared kernel on as NA (src/svk.h), where the kernel itself
+// cannot tell the two apart.
+void nana(Val &v) {
+  if (v.t == Val::NUM && std::isnan(v.n)) v.n = NA;
+  for (Val &e : v.a) nana(e);
+}
 // An unnamed vector outside a data frame: one value is that value.
 Val unbox(Val v) {
   if (v.t == Val::ARR && v.a.size() == 1) return v.a[0];
