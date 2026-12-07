@@ -144,6 +144,23 @@ SEXP C_clab_r_json(SEXP txt) {
   return r;
 }
 
+// The shortest text of each double that reads back as it (dfmt.h): the
+// numbers of the models of lrmdl() and frmdl(), the same bytes whatever
+// the C library's printf.
+//' @noRd
+SEXP C_clab_r_dfmt(SEXP x) {
+  if (TYPEOF(x) != REALSXP) clab::fail("the numbers must be doubles.");
+  const R_xlen_t n = XLENGTH(x);
+  SEXP o = PROTECT(Rf_allocVector(STRSXP, n));
+  char b[32];
+  for (R_xlen_t i = 0; i < n; ++i) {
+    const int k = dfmt::put(REAL(x)[i], b);
+    SET_STRING_ELT(o, i, Rf_mkCharLen(b, k));
+  }
+  UNPROTECT(1);
+  return o;
+}
+
 }  // extern "C"
 
 extern "C" {

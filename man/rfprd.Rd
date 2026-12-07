@@ -81,8 +81,9 @@ leaf values); for "rfcls", \code{cat} (-1 for a numeric split, else the
 start of the split's block in \code{cs}), \code{cs} (0 or 1), \code{rgt} (the right
 child; the left one is the next node) and \code{lc} (the class of a leaf,
 from 0). A one-value vector may be written as that value. Doubles are
-written with 17 significant digits (R) or the shortest digits that read
-back the same (the command line), so the model reads back exactly.
+written with the shortest digits that read back the same, in R as on
+the command line, and read as the nearest double, without the C
+library, so the model reads back exactly on every system.
 Every index is checked when a model is read: each child lies after its
 node and inside its tree, so a walk ends; a model that fails a check is
 refused, not walked. A later version of the form is refused with its number.
