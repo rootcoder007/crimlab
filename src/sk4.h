@@ -193,7 +193,10 @@ bool k_vdor(const Node &a, Node &out, std::string &err) {
     // a term that is constant or aliased in these stops is left out
     const std::vector<int> kp = vdk::keep(x, m, k0);
     vdk::Mat xk;
-    for (int j : kp) xk.insert(xk.end(), x.begin() + m * j, x.begin() + m * (j + 1));
+    for (int j : kp) {
+      const std::ptrdiff_t a = static_cast<std::ptrdiff_t>(m) * j, b = a + m;
+      xk.insert(xk.end(), x.begin() + a, x.begin() + b);
+    }
     bn[static_cast<std::size_t>(g)] = m;
     const auto di = std::find(kp.begin(), kp.end(), 1);
     std::vector<double> yv(static_cast<std::size_t>(m)), b;
