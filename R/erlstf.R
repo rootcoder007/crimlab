@@ -214,14 +214,19 @@ erlstf <- function(lam, mu = 1, tgt = 0.8, t = 0,
     .cknum(cmax, "cmax", fn, min = 1, whole = TRUE)
   }
   n <- length(a$lam)
-  cs <- numeric(n)
-  r <- matrix(NA_real_, n, 7L)
-  for (i in seq_len(n)) {
-    v <- .erlsrch(a, i, pat, by, tgt, cmax, fn)
-    cs[i] <- v[[1L]]
-    r[i, ] <- v[[2L]]
+  th <- if (is.null(pat)) numeric(n) else 1 / a$pat
+  v <- .Call(C_clab_r_svk, "erlsrch",
+             list(lam = as.double(a$lam), mu = as.double(a$mu), th = th,
+                  t = a$t, by = match(by, c("sl", "pw", "wq", "pab")),
+                  tgt = tgt, cmax = cmax))
+  if (v$at > 0L) {
+    .ckstop(fn, paste("no number of servers up to `cmax` = %s meets",
+                      "the target in period %d"),
+            format(cmax, digits = 15), v$at)
   }
-  b <- if (by == "pw") .erlhw(tgt) else NA_real_
+  cs <- v$c
+  r <- v$r
+  b <- v$beta
   tab <- data.frame(per = a$per, lam = lam0, leff = a$lam, mu = a$mu,
                     c = cs, load = ld,
                     occ = ld / cs, pb = r[, 1L], pw = r[, 2L], wq = r[, 3L],
@@ -263,67 +268,12 @@ print.erlstf <- function(x, ...) {
     .ckstop(fn, "`lag` needs one service rate `mu` for all periods")
   }
   plen <- .cknum(plen, "plen", fn, positive = TRUE)
-  mu <- a$mu[1L]
-  l <- a$lam
-  n <- length(l)
-  f <- .erlcumf(l, plen)
-  s <- (seq_len(n) - 1) * plen - 1 / mu
-  if (lag == "mean") {
-    return((f(s + plen) - f(s)) / plen)
-  }
-  if (lag %in% c("max", "mix")) {
-    return(vapply(seq_len(n), function(i) {
-      j <- floor(s[i] / plen):(ceiling((s[i] + plen) / plen) - 1)
-      v <- l[j %% n + 1]
-      up <- length(v) > 1L && all(diff(v) > 0)
-      if (lag == "mix" && up) (f(s[i] + plen) - f(s[i])) / plen else max(v)
-    }, 0))
-  }
-  .erlexpl(l, mu, plen)
-}
-
-#' The transient M_t/M/c_t queue, the R form of cyq::fwd (src/cyq.h), the
-#' one engine of erlcyc() and, with steps, of erlstf(tv = TRUE),
-#' erlcmp() and erltr(): the Kolmogorov forward equations of the number
-#' in system (states 0..top, no arrivals at top) by fourth-order
-#' Runge-Kutta, nstep points a period, each split in sub steps so that h
-#' times twice the largest rate of the chain is at most 1 (inside the
-#' stability region of the method). From p0 (NULL: an empty system) the
-#' day is repeated `cycles` times, or with cycles NULL until the state at
-#' the start of a day changes by less than 1e-10 (at most 200 days, then
-#' one more recorded). Returns, for the recorded day, P(N >= c) and Lq at
-#' the nstep points of each period (`pd`, `lq`: nstep x periods), at the
-#' end of each period (`pde`, `lqe`), and the largest P(N = top) seen.
-#' @noRd
-.erlrk <- function(lam, mu, cs, plen, nstep, top, p0 = NULL, cycles = NULL) {
-  sub <- max(1, ceiling(2 * (max(lam) + max(cs) * mu) * plen / nstep))
-  e <- list(lam = lam, mu = mu, cs = cs, k = 0:top, top = top, nstep = nstep,
-            sub = sub, h = plen / nstep / sub)
-  big <- 0
-  p <- if (is.null(p0)) c(1, rep(0, top)) else p0
-  if (is.null(cycles)) {
-    for (cy in seq_len(200)) {
-      q <- .erlrun(p, FALSE, e)
-      big <- max(big, q$big)
-      p1 <- q$p
-      done <- max(abs(p1 - p)) < 1e-10
-      p <- p1
-      if (done) break
-    }
-  } else {
-    for (cy in seq_len(cycles - 1)) {
-      q <- .erlrun(p, FALSE, e)
-      big <- max(big, q$big)
-      p <- q$p
-    }
-  }
-  r <- .erlrun(p, TRUE, e)
-  r$big <- max(big, r$big)
-  r
+  .Call(C_clab_r_svk, "erllag", list(lam = as.double(a$lam), mu = a$mu[1L],
+                                       plen = plen, lag = lag))
 }
 
 #' The probability of delay over one cycle of the M_t/M/c_t queue in its
-#' periodic regime (.erlrk() from an empty system until the day repeats).
+#' periodic regime (erk::erlrk() from an empty system until the day repeats).
 #' Returns the curve and each period's maximum and mean.
 #' @noRd
 .erltv <- function(lam, mu, cs, plen, nstep, fn) {
@@ -332,14 +282,10 @@ print.erlstf <- function(x, ...) {
   }
   plen <- .cknum(plen, "plen", fn, positive = TRUE)
   nstep <- .cknum(nstep, "nstep", fn, min = 4, max = 1e4, whole = TRUE)
-  mu <- mu[1L]
-  n <- length(lam)
-  top <- ceiling(max(cs) + max(lam) / mu + 10 * sqrt(max(lam) / mu + 1) + 20)
-  r <- .erlrk(lam, mu, cs, plen, nstep, top)
-  tt <- rep((seq_len(n) - 1) * plen, each = nstep) +
-    rep(seq_len(nstep) - 1, n) * plen / nstep
-  list(curve = data.frame(t = tt, pd = as.vector(r$pd)),
-       pmax = apply(r$pd, 2, max), pavg = colMeans(r$pd))
+  r <- .Call(C_clab_r_svk, "erltv", list(lam = as.double(lam), mu = mu[1L],
+                                         cs = as.double(cs), plen = plen,
+                                         nstep = nstep))
+  list(curve = data.frame(t = r$t, pd = r$pd), pmax = r$pmax, pavg = r$pavg)
 }
 
 #' The target checked for its measure.
@@ -354,120 +300,4 @@ print.erlstf <- function(x, ...) {
     .ckstop(fn, "`by = \"pab\"` needs `pat`, the mean patience")
   }
   tgt
-}
-
-#' The least servers of period i meeting the target, and the measures.
-#' @noRd
-.erlsrch <- function(a, i, pat, by, tgt, cmax, fn) {
-  k <- match(by, c("sl", "pw", "wq", "pab"))
-  col <- c(5L, 2L, 3L, 6L)[k]
-  th <- if (is.null(pat)) 0 else 1 / a$pat[i]
-  cc <- if (th == 0) floor(a$lam[i] / a$mu[i]) + 1 else 1
-  repeat {
-    if (cc > cmax) {
-      .ckstop(fn, paste("no number of servers up to `cmax` = %s meets",
-                        "the target in period %d"),
-              format(cmax, digits = 15), i)
-    }
-    v <- .erl1(a$lam[i], a$mu[i], cc, a$t, th)
-    if (if (k == 1L) v[col] >= tgt else v[col] <= tgt) break
-    cc <- cc + 1
-  }
-  list(cc, v)
-}
-
-#' The Halfin-Whitt beta of a probability of waiting a: bisection of
-#' 1 / (1 + b pnorm(b) / dnorm(b)) = a on \[0, 40\].
-#' @noRd
-.erlhw <- function(a) {
-  lo <- 0
-  hi <- 40
-  while (hi - lo > 1e-12) {
-    m <- (lo + hi) / 2
-    f <- 1 / (1 + m * stats::pnorm(m) / stats::dnorm(m))
-    if (f > a) lo <- m else hi <- m
-  }
-  (lo + hi) / 2
-}
-
-#' The integral from 0 to x of the cyclic step function of the rates l
-#' over periods of length plen (.erllag()).
-#' @noRd
-.erlcumf <- function(l, plen) {
-  n <- length(l)
-  cum <- c(0, cumsum(l * plen))
-  tl <- n * plen
-  function(x) {
-    k <- floor(x / tl)
-    r <- x - k * tl
-    j <- pmin(floor(r / plen), n - 1)
-    k * cum[n + 1L] + cum[j + 1L] + (r - j * plen) * l[j + 1L]
-  }
-}
-
-#' The exponential lag of .erllag(): the mean of the infinite-server load
-#' over each period, from the periodic steady state.
-#' @noRd
-.erlexpl <- function(l, mu, plen) {
-  n <- length(l)
-  e <- exp(-mu * plen)
-  m <- 0
-  for (i in seq_len(n)) m <- l[i] / mu + (m - l[i] / mu) * e
-  m <- m / (1 - exp(-mu * n * plen))
-  out <- numeric(n)
-  for (i in seq_len(n)) {
-    out[i] <- mu * (l[i] / mu + (m - l[i] / mu) * (1 - e) / (mu * plen))
-    m <- l[i] / mu + (m - l[i] / mu) * e
-  }
-  out
-}
-
-#' The right-hand side of the forward equations of .erlrk(): births at
-#' rate l, deaths at min(k, c) mu, truncated at top.
-#' @noRd
-.erlrhs <- function(p, l, c, e) {
-  k <- e$k
-  top <- e$top
-  d <- pmin(k, c) * e$mu * p
-  b <- l * p
-  b[top + 1L] <- 0
-  q <- -b - d
-  q[-1L] <- q[-1L] + b[-(top + 1L)]
-  q[-(top + 1L)] <- q[-(top + 1L)] + d[-1L]
-  q
-}
-
-#' One cycle of .erlrk() from p by fourth-order Runge-Kutta steps; with rec
-#' the probability of delay and queue length at each step and period end.
-#' @noRd
-.erlrun <- function(p, rec, e) {
-  n <- length(e$lam)
-  k <- e$k
-  h <- e$h
-  bg <- 0
-  pd <- lq <- matrix(NA_real_, e$nstep, n)
-  pde <- lqe <- numeric(n)
-  for (i in seq_len(n)) {
-    l <- e$lam[i]
-    c <- e$cs[i]
-    for (j in seq_len(e$nstep)) {
-      if (rec) {
-        pd[j, i] <- sum(p[k >= c])
-        lq[j, i] <- sum(pmax(k - c, 0) * p)
-      }
-      for (u in seq_len(e$sub)) {
-        k1 <- .erlrhs(p, l, c, e)
-        k2 <- .erlrhs(p + h / 2 * k1, l, c, e)
-        k3 <- .erlrhs(p + h / 2 * k2, l, c, e)
-        k4 <- .erlrhs(p + h * k3, l, c, e)
-        p <- p + h / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
-        bg <- max(bg, p[e$top + 1L])
-      }
-    }
-    if (rec) {
-      pde[i] <- sum(p[k >= c])
-      lqe[i] <- sum(pmax(k - c, 0) * p)
-    }
-  }
-  list(p = p, pd = pd, lq = lq, pde = pde, lqe = lqe, big = bg)
 }

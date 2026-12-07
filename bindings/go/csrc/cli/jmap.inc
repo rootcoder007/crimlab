@@ -530,72 +530,9 @@ bool dagbd(Ctx &c, const ax::Cols &nodes, const std::vector<int> &fc, const std:
     if (!(mk >= 0 && mk <= 10 && mk == std::floor(mk))) return c.fail("`maxk` must be a whole number from 0 to 10.");
   }
   if (!ha && !fd) return c.fail("`x` and `y` need `adj` or `find = TRUE`.");
-  const std::size_t nn = nodes.size();
-  std::vector<std::vector<int>> ch(nn), pa(nn), nb(nn), de(nn);
-  for (std::size_t i = 0; i < fc.size(); ++i) {
-    ch[zz(fc[i])].push_back(tc[i]);
-    pa[zz(tc[i])].push_back(fc[i]);
-  }
-  const auto uniq = [](std::vector<int> &v) {
-    std::sort(v.begin(), v.end());
-    v.erase(std::unique(v.begin(), v.end()), v.end());
-  };
-  for (std::size_t v = 0; v < nn; ++v) {
-    uniq(ch[v]);
-    uniq(pa[v]);
-    nb[v] = ch[v];
-    nb[v].insert(nb[v].end(), pa[v].begin(), pa[v].end());
-    uniq(nb[v]);
-  }
-  for (std::size_t v = 0; v < nn; ++v) {
-    std::vector<int> q = ch[v];
-    std::vector<char> seen(nn, 0);
-    for (std::size_t h = 0; h < q.size(); ++h) {
-      const int w = q[h];
-      if (seen[zz(w)]) continue;
-      seen[zz(w)] = 1;
-      de[v].push_back(w);
-      q.insert(q.end(), ch[zz(w)].begin(), ch[zz(w)].end());
-    }
-    uniq(de[v]);
-  }
-  const auto in = [](const std::vector<int> &v, int k) { return std::find(v.begin(), v.end(), k) != v.end(); };
+  const dgk::G g = dgk::graph(fc, tc, nodes.size());
   std::vector<std::vector<int>> ps;
-  std::vector<int> p{xi};
-  bool over = false;
-  std::function<void()> dfs = [&]() {
-    const int v = p.back();
-    if (v == yi) {
-      ps.push_back(p);
-      over = over || ps.size() > 10000;
-      return;
-    }
-    for (int w : nb[zz(v)]) {
-      if (over) return;
-      if (in(p, w)) continue;
-      p.push_back(w);
-      dfs();
-      p.pop_back();
-    }
-  };
-  for (int w : pa[zz(xi)]) {
-    if (over) break;
-    p.push_back(w);
-    dfs();
-    p.pop_back();
-  }
-  if (over) return c.fail("the graph has more than 10000 back-door paths from `x` to `y`.");
-  const auto blk = [&](const std::vector<int> &q, const std::vector<int> &s) {
-    for (std::size_t i = 1; i + 1 < q.size(); ++i) {
-      const int v = q[i];
-      const bool cl = in(ch[zz(q[i - 1])], v) && in(ch[zz(q[i + 1])], v);
-      bool dz = false;
-      for (int d : de[zz(v)]) dz = dz || in(s, d);
-      if (cl && !in(s, v) && !dz) return true;
-      if (!cl && in(s, v)) return true;
-    }
-    return false;
-  };
+  if (!dgk::paths(g, xi, yi, ps)) return c.fail("the graph has more than 10000 back-door paths from `x` to `y`.");
   const auto lab = [&](const std::vector<int> &s) {
     ax::Cols l;
     for (int k : s) l.push_back(nodes[zz(k)]);
@@ -604,54 +541,24 @@ bool dagbd(Ctx &c, const ax::Cols &nodes, const std::vector<int> &fc, const std:
   if (ha) {
     ax::Cols op, dl;
     for (const auto &q : ps) {
-      if (blk(q, z)) continue;
+      if (dgk::blk(g, q, z)) continue;
       std::string t = nodes[zz(q[0])];
-      for (std::size_t i = 0; i + 1 < q.size(); ++i) t += (in(ch[zz(q[i])], q[i + 1]) ? " -> " : " <- ") + nodes[zz(q[i + 1])];
+      for (std::size_t i = 0; i + 1 < q.size(); ++i) {
+        t += (dgk::in(g.ch[zz(q[i])], q[i + 1]) ? " -> " : " <- ") + nodes[zz(q[i + 1])];
+      }
       op.push_back(t);
     }
     for (int k : z) {
-      if (in(de[zz(xi)], k)) dl.push_back(nodes[zz(k)]);
+      if (dgk::in(g.de[zz(xi)], k)) dl.push_back(nodes[zz(k)]);
     }
     put(out, "valid", vbool(dl.empty() && op.empty()));
     put(out, "open", unbox(vstrs(op)));
     put(out, "desc", unbox(vstrs(dl)));
   }
   if (fd) {
-    std::vector<int> cand;
-    for (std::size_t v = 0; v < nn; ++v) {
-      const int k = sat<int>(v);
-      if (k != xi && k != yi && !in(de[zz(xi)], k)) cand.push_back(k);
-    }
-    const std::size_t nc = cand.size(), km = std::min(nc, static_cast<std::size_t>(mk));
-    double tot = 0, cb = 1;
-    for (std::size_t k = 0; k <= km; ++k) {
-      if (k > 0) cb = cb * static_cast<double>(nc - k + 1) / static_cast<double>(k);
-      tot += cb;
-    }
-    if (tot > 1e5) return c.fail("more than 100000 candidate sets: lower `maxk`.");
     std::vector<std::vector<int>> found;
-    for (std::size_t k = 0; k <= km; ++k) {
-      std::vector<std::size_t> ix(k);
-      for (std::size_t i = 0; i < k; ++i) ix[i] = i;
-      for (;;) {
-        std::vector<int> s;
-        for (std::size_t i : ix) s.push_back(cand[i]);
-        bool sup = false;
-        for (const auto &t : found) {
-          bool all = true;
-          for (int v : t) all = all && in(s, v);
-          sup = sup || all;
-        }
-        bool ok = !sup;
-        for (std::size_t i = 0; ok && i < ps.size(); ++i) ok = blk(ps[i], s);
-        if (ok) found.push_back(s);
-        // the next combination in lexicographic order, as combn()
-        std::size_t i = k;
-        while (i > 0 && ix[i - 1] == nc - k + i - 1) --i;
-        if (i == 0) break;
-        ++ix[i - 1];
-        for (std::size_t j = i; j < k; ++j) ix[j] = ix[j - 1] + 1;
-      }
+    if (!dgk::find(g, ps, xi, yi, static_cast<int>(mk), found)) {
+      return c.fail("more than 100000 candidate sets: lower `maxk`.");
     }
     Val sl = varr();
     for (const auto &s : found) sl.a.push_back(lab(s));

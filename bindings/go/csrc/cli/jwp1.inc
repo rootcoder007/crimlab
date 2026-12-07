@@ -88,69 +88,13 @@ bool detcrv(Ctx &c, Val &out) {
   std::vector<double> s, d;
   CK(wscores(c, "same", 1, s));
   CK(wscores(c, "diff", 1, d));
-  std::vector<double> u(s);
-  u.insert(u.end(), d.begin(), d.end());
-  std::sort(u.begin(), u.end());
-  u.erase(std::unique(u.begin(), u.end()), u.end());
-  std::vector<double> ss(s), sd(d);
-  std::sort(ss.begin(), ss.end());
-  std::sort(sd.begin(), sd.end());
-  const double ns = static_cast<double>(s.size()), nd = static_cast<double>(d.size());
-  const std::size_t m = u.size() + 1;
-  std::vector<double> thr(m), pf(m), pm(m), pr(m), rc(m), ca(m), cb(m);
-  for (std::size_t k = 0; k < m; ++k) {
-    thr[k] = k == 0 ? -Inf : u[k - 1];
-    const double a = k == 0 ? 0 : static_cast<double>(std::upper_bound(ss.begin(), ss.end(), thr[k]) - ss.begin());
-    const double b = k == 0 ? 0 : static_cast<double>(std::upper_bound(sd.begin(), sd.end(), thr[k]) - sd.begin());
-    ca[k] = a;
-    cb[k] = nd - b;
-    pm[k] = a / ns;
-    pf[k] = 1 - b / nd;
-    const double tp = ns * (1 - pm[k]), fp = nd * pf[k];
-    pr[k] = tp + fp > 0 ? tp / (tp + fp) : NA;
-    rc[k] = 1 - pm[k];
+  const frx::Det r = frx::detc(s, d);
+  const std::vector<double> &thr = r.thr, &pf = r.pf, &pm = r.pm, &rc = r.rc, &hx = r.hx, &hy = r.hy;
+  std::vector<double> pr(r.pr);
+  for (double &e : pr) {
+    if (std::isnan(e)) e = NA;
   }
-  // the lower convex hull by the monotone chain, points by pfa then pmiss;
-  // the turns are taken on the counts behind the rates (cb / nd, ca / ns):
-  // whole numbers, whose products are exact, so a point on an edge is
-  // collinear on every machine (with the rounded rates a fused multiply-add
-  // kept it on some)
-  std::vector<std::size_t> o(m);
-  for (std::size_t k = 0; k < m; ++k) o[k] = k;
-  std::stable_sort(o.begin(), o.end(), [&](std::size_t i, std::size_t j) {
-    return cb[i] < cb[j] || (cb[i] == cb[j] && ca[i] < ca[j]);
-  });
-  std::vector<std::size_t> hv;
-  for (std::size_t i : o) {
-    while (hv.size() >= 2) {
-      const std::size_t q = hv[hv.size() - 1], r = hv[hv.size() - 2];
-      const double cr = (cb[q] - cb[r]) * (ca[i] - ca[r]) - (ca[q] - ca[r]) * (cb[i] - cb[r]);
-      if (cr > 0) break;
-      hv.pop_back();
-    }
-    hv.push_back(i);
-  }
-  // the chain ends with the vertical edge up from (1, 0) when the lowest
-  // scores are same source: that end is not on the lower hull
-  while (hv.size() >= 2 && cb[hv[hv.size() - 1]] == cb[hv[hv.size() - 2]]) hv.pop_back();
-  std::vector<double> hx, hy;
-  for (std::size_t i : hv) {
-    hx.push_back(pf[i]);
-    hy.push_back(pm[i]);
-  }
-  double eer = hx.back();
-  for (std::size_t k = 0; k < hx.size(); ++k) {
-    const double dk = hy[k] - hx[k];
-    if (dk <= 0) {
-      if (k == 0 || dk == 0) {
-        eer = hx[k];
-      } else {
-        const double dp = hy[k - 1] - hx[k - 1], l = dp / (dp - dk);
-        eer = hx[k - 1] + l * (hx[k] - hx[k - 1]);
-      }
-      break;
-    }
-  }
+  const double eer = r.eer;
   Frame f;
   f.num("thr", thr);
   f.num("pfa", pf);

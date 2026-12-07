@@ -114,6 +114,17 @@ double gvnl(const std::vector<double> &y, double mu, double s, double xi);
 // differences; st 4 when the maxima are constant.
 void gpfit(const std::vector<double> &y, int ty, Fit &f);
 
+// curepl(): the residuals y - mu in the order of x (stable), their
+// cumulative sums cum and cumulative squares s2 (in long double, as R's
+// cumsum()), the band sd, -z sd and z sd, with the drift line removed
+// from cum when adj; out flags cum outside the band.
+struct Cure {
+  std::vector<double> x, res, cum, s2, sd, lo, hi;
+  std::vector<int> out;
+};
+void cure(const std::vector<double> &y, const std::vector<double> &mu, const std::vector<double> &x, double z,
+          bool adj, Cure &r);
+
 }  // namespace rsk
 
 #endif

@@ -599,4 +599,31 @@ SEXP C_clab_r_cnsamp(SEXP z, SEXP n, SEXP thr, SEXP a, SEXP b, SEXP nc, SEXP pro
   return r;
 }
 
+// detcrv() after its checks (frx::detc()): the finite scores same and
+// diff; list(thr, pfa, pmiss, prec, rec, hpfa, hpmiss, eer).
+SEXP C_clab_r_detcrv(SEXP same, SEXP diff) {
+  const frx::Det r = frx::detc(std::vector<double>(REAL(same), REAL(same) + XLENGTH(same)),
+                               std::vector<double>(REAL(diff), REAL(diff) + XLENGTH(diff)));
+  const std::vector<double> *v[] = {&r.thr, &r.pf, &r.pm, &r.pr, &r.rc, &r.hx, &r.hy};
+  static const char *const nm[] = {"thr", "pfa", "pmiss", "prec", "rec", "hpfa", "hpmiss", "eer"};
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, 8));
+  SEXP nms = PROTECT(Rf_allocVector(STRSXP, 8));
+  for (int k = 0; k < 8; ++k) {
+    SET_STRING_ELT(nms, k, Rf_mkChar(nm[k]));
+    if (k == 7) {
+      SET_VECTOR_ELT(out, k, Rf_ScalarReal(std::isnan(r.eer) ? NA_REAL : r.eer));
+      continue;
+    }
+    SEXP x = Rf_allocVector(REALSXP, static_cast<R_xlen_t>(v[k]->size()));
+    SET_VECTOR_ELT(out, k, x);
+    for (std::size_t i = 0; i < v[k]->size(); ++i) {
+      const double e = (*v[k])[i];
+      REAL(x)[i] = k == 3 && std::isnan(e) ? NA_REAL : e;
+    }
+  }
+  Rf_setAttrib(out, R_NamesSymbol, nms);
+  UNPROTECT(2);
+  return out;
+}
+
 }  // extern "C"

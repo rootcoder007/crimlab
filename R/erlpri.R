@@ -71,14 +71,11 @@ erlpri <- function(lam, mu, c) {
     .ckstop(fn, "the load `sum(lam) / mu` = %s is not below `c` = %s",
             format(a, digits = 15), format(c, digits = 15))
   }
-  pw <- .erl1(sum(l), mu, c, 0, 0)[2L]
-  sg <- cumsum(l) / (c * mu)
-  s0 <- c(0, sg[-length(sg)])
-  wq <- pw / (c * mu * (1 - s0) * (1 - sg))
+  r <- .Call(C_clab_r_svk, "erlpri", list(lam = l, mu = mu, c = c))
   cl <- if (!is.null(nm)) nm else as.character(seq_along(l))
-  structure(list(tab = data.frame(cls = cl, lam = l, sig = sg, wq = wq,
+  structure(list(tab = data.frame(cls = cl, lam = l, sig = r$sig, wq = r$wq,
                                   stringsAsFactors = FALSE),
-                 pw = pw, wfcfs = pw / (c * mu - sum(l))),
+                 pw = r$pw, wfcfs = r$wfcfs),
             class = "erlpri")
 }
 

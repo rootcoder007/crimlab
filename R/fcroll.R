@@ -82,28 +82,29 @@ fcroll <- function(y, per, h = per,
   h <- .cknum(h, "h", fn, min = 1, whole = TRUE)
   mthd <- .fcmth(mthd, per, fn)
   orig <- .fcorig(length(y), per, n0, step, "hw" %in% mthd, fn)
-  e <- array(NA_real_, c(length(mthd), h, length(orig)))
-  sc <- numeric(length(orig))
-  for (o in seq_along(orig)) {
-    tt <- orig[o]
-    x <- y[seq_len(tt)]
-    kk <- seq_len(min(h, length(y) - tt))
-    sc[o] <- if (tt > per) mean(abs(diff(x, lag = per))) else NA_real_
-    for (j in seq_along(mthd)) {
-      e[j, kk, o] <- y[tt + kk] - .fcone(x, per, kk, mthd[j])
-    }
+  hw <- if ("hw" %in% mthd) {
+    vapply(orig, function(tt) {
+      kk <- seq_len(min(h, length(y) - tt))
+      c(hwfc(y[seq_len(tt)], per, h = max(kk))$fc$fit[kk],
+        rep(NA_real_, h - length(kk)))
+    }, numeric(h))
   }
-  rows <- list()
-  for (j in seq_along(mthd)) {
-    for (k in seq_len(h)) {
-      rows[[length(rows) + 1L]] <- .fcsc(mthd[j], k, e[j, k, ], sc)
-    }
+  ms <- c("naive", "snaive", "smean", "drift", "hw")
+  r <- .Call(C_clab_r_svk, "fcrlk",
+             list(y = y, per = per, h = h, mt = match(mthd, ms),
+                  orig = orig, hw = if (!is.null(hw)) as.vector(hw)))$r
+  # mean() of no errors is NaN
+  r[r[, 1L] == 0, 2:4] <- NaN
+  nm <- length(mthd)
+  sc <- function(i, mt, k) {
+    data.frame(mthd = mt, h = k,
+               n = as.integer(r[i, 1L]), me = r[i, 2L], mae = r[i, 3L],
+               rmse = r[i, 4L], mase = r[i, 5L], stringsAsFactors = FALSE)
   }
-  all <- do.call(rbind, lapply(seq_along(mthd), function(j) {
-    .fcsc(mthd[j], NA_real_, as.vector(e[j, , ]), rep(sc, each = h))
-  }))
-  structure(list(tab = do.call(rbind, rows), all = all, orig = orig,
-                 per = per), class = "fcroll")
+  structure(list(tab = sc(seq_len(nm * h), rep(mthd, each = h),
+                          rep(seq_len(h), nm)),
+                 all = sc(nm * h + seq_len(nm), mthd, rep(NA_real_, nm)),
+                 orig = orig, per = per), class = "fcroll")
 }
 
 #' @export
@@ -140,31 +141,4 @@ print.fcroll <- function(x, ...) {
   step <- .cknum(step, "step", fn, min = 1, whole = TRUE)
   if (n0 >= n) .ckstop(fn, "`n0` must be below the length of `y`, %d", n)
   seq(n0, n - 1, by = step)
-}
-
-#' One method's forecasts at horizons kk from the series x.
-#' @noRd
-.fcone <- function(x, m, kk, mt) {
-  tt <- length(x)
-  switch(mt,
-    naive = rep(x[tt], length(kk)),
-    snaive = x[tt + kk - m * ceiling(kk / m)],
-    smean = vapply(kk, function(k) {
-      pos <- (tt + k - 1) %% m
-      mean(x[(seq_len(tt) - 1) %% m == pos])
-    }, 0),
-    drift = x[tt] + kk * (x[tt] - x[1L]) / (tt - 1),
-    hw = hwfc(x, m, h = max(kk))$fc$fit[kk]
-  )
-}
-
-#' The scores of the errors e (NA where no actual value), scales sc.
-#' @noRd
-.fcsc <- function(mt, k, e, sc) {
-  ok <- !is.na(e)
-  s <- ok & !is.na(sc) & sc > 0
-  data.frame(mthd = mt, h = k, n = sum(ok), me = mean(e[ok]),
-             mae = mean(abs(e[ok])), rmse = sqrt(mean(e[ok]^2)),
-             mase = if (any(s)) mean(abs(e[s]) / sc[s]) else NA_real_,
-             stringsAsFactors = FALSE)
 }

@@ -105,28 +105,8 @@ ediv <- function(x, sig = 0.05, nperm = 199, minseg = 30, alpha = 1,
   }
   seed <- .xpseed(seed, fn)
   d <- as.matrix(stats::dist(z))^alpha
-  sg <- c(1, tt)
-  found <- data.frame(cpt = integer(0), q = numeric(0), p = numeric(0))
-  tst <- 0
-  repeat {
-    bs <- .edbest(d, sg, minseg)
-    if (is.na(bs[1])) {
-      found[nrow(found) + 1L, ] <- list(NA_integer_, NA_real_, NA_real_)
-      break
-    }
-    # note: one stream per test, seeds seed, seed + 1, ... (mod 2^31 - 1)
-    u <- cunif(nperm * tt, (seed + tst) %% .Machine$integer.max)
-    tst <- tst + 1
-    ge <- 0
-    for (r in seq_len(nperm)) {
-      pm <- .edperm(sg, u[(r - 1) * tt + seq_len(tt)])
-      ge <- ge + (.edbest(d[pm, pm], sg, minseg)[2] >= bs[2])
-    }
-    p <- (1 + ge) / (nperm + 1)
-    found[nrow(found) + 1L, ] <- list(as.integer(bs[1]), bs[2], p)
-    if (p > sig) break
-    sg <- sort(c(sg, bs[1], bs[1] + 1))
-  }
+  r <- .Call(C_clab_r_ediv, d, minseg, nperm, sig, seed)
+  found <- data.frame(cpt = as.integer(r$cpt), q = r$q, p = r$p)
   cp <- sort(found$cpt[found$p <= sig & !is.na(found$p)])
   .ediv2(x, sig, nperm, minseg, alpha, seed, tt, found, cp)
 }
@@ -182,42 +162,16 @@ plot.ediv <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
             class = "ediv")
 }
 
-#' The best split over all segments: c(tau, Q), or NA when none fits.
-#' Segments are the pairs (sg\[1\], sg\[2\]), (sg\[3\], sg\[4\]), ...
+#' The best split over all segments: c(tau, Q), or NA when none fits
+#' (C++, src/edk.h). Segments are the pairs (sg\[1\], sg\[2\]),
+#' (sg\[3\], sg\[4\]), ...
 #' @noRd
 .edbest <- function(d, sg, ms) {
-  cs <- rbind(0, apply(d, 2L, cumsum))
-  best <- c(NA_real_, -Inf)
-  for (g in seq_len(length(sg) / 2)) {
-    a <- sg[2 * g - 1]
-    b <- sg[2 * g]
-    if (b - a + 1 < 2 * ms) next
-    wx <- 0
-    for (tau in a:(b - ms)) {
-      if (tau > a) wx <- wx + cs[tau, tau] - cs[a, tau]
-      n <- tau - a + 1
-      if (n < ms) next
-      kp <- (tau + 1):b
-      bxy <- cumsum(cs[tau + 1, kp] - cs[a, kp])
-      wy <- cumsum(cs[cbind(kp, kp)] - cs[tau + 1, kp])
-      m <- kp - tau
-      ok <- m >= ms
-      q <- n * m / (n + m) * (2 * bxy / (n * m) - wx / choose(n, 2) -
-                                wy / choose(m, 2))
-      q <- q[ok]
-      if (length(q) && max(q) > best[2]) best <- c(tau, max(q))
-    }
-  }
-  best
+  storage.mode(d) <- "double"
+  .Call(C_clab_r_edbest, d, as.double(sg), as.double(ms))
 }
 
-#' A permutation within each segment from uniforms u (order of u).
+#' A permutation within each segment from uniforms u (order of u; C++,
+#' src/edk.h).
 #' @noRd
-.edperm <- function(sg, u) {
-  pm <- seq_along(u)
-  for (g in seq_len(length(sg) / 2)) {
-    i <- sg[2 * g - 1]:sg[2 * g]
-    pm[i] <- i[order(u[i])]
-  }
-  pm
-}
+.edperm <- function(sg, u) .Call(C_clab_r_edperm, as.double(sg), as.double(u))

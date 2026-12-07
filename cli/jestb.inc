@@ -203,30 +203,7 @@ bool clssmp(Ctx &c, Val &out) {
   const std::size_t m = sat<std::size_t>(nc);
   std::vector<std::size_t> sel;
   std::vector<double> p1;
-  if (size == 0) {
-    std::vector<std::size_t> o(ng);
-    for (std::size_t i = 0; i < ng; ++i) o[i] = i;
-    std::stable_sort(o.begin(), o.end(), [&](std::size_t a, std::size_t b) { return u[a] < u[b]; });
-    sel.assign(o.begin(), o.begin() + sat<std::ptrdiff_t>(m));
-    std::sort(sel.begin(), sel.end());
-    p1.assign(m, nc / static_cast<double>(ng));
-  } else {
-    const double t = lsum(ms), k = t / nc, r = u[0] * k;
-    std::vector<double> cs(ng);
-    long double acc = 0;
-    for (std::size_t i = 0; i < ng; ++i) {
-      acc += ms[i];
-      cs[i] = static_cast<double>(acc);
-    }
-    for (std::size_t j = 0; j < m; ++j) {
-      const double pt = r + static_cast<double>(j) * k;
-      // a point rounded up to the total would fall past the last cluster
-      const std::size_t i =
-          std::min(sat<std::size_t>(std::upper_bound(cs.begin(), cs.end(), pt) - cs.begin()), ng - 1);
-      sel.push_back(i);
-      p1.push_back(nc * ms[i] / t);
-    }
-  }
+  eb1st(size, ms, nc, u.data(), ng, sel, p1);
   std::vector<double> kk(ng, 0.0), pi1(ng, 0.0), mi;
   for (std::size_t j = 0; j < m; ++j) {
     const double b = big[sel[j]];
@@ -499,29 +476,13 @@ const char *const jdg0 =
 // jdgdsp(): the generalised Cochran-Mantel-Haenszel statistic u' V^- u.
 
 // .eshet(): Cochran's heterogeneity statistic of the gaps g of variances vv.
-inline Val eshet(const std::vector<double> &g, const std::vector<double> &vv) {
+inline Val eshet(const Ebh &h) {
   Frame f;
-  const std::size_t k = g.size();
-  if (k < 1) {
-    for (const char *nm : {"q", "df", "p", "tau2", "pooled"}) f.num(nm, {std::strcmp(nm, "df") ? NA : 0.0});
-    return f.o;
-  }
-  std::vector<double> w, wg, ww;
-  for (std::size_t i = 0; i < k; ++i) {
-    w.push_back(1 / vv[i]);
-    wg.push_back(w[i] * g[i]);
-    ww.push_back(w[i] * w[i]);
-  }
-  const double sw = lsum(w), gb = lsum(wg) / sw;
-  std::vector<double> qd;
-  for (std::size_t i = 0; i < k; ++i) qd.push_back(w[i] * (g[i] - gb) * (g[i] - gb));
-  const double q = lsum(qd), df = static_cast<double>(k) - 1;
-  const bool ok = df > 0;
-  f.num("q", {ok ? q : NA});
-  f.num("df", {df});
-  f.num("p", {ok ? clab_pchisq(q, df, 0) : NA});
-  f.num("tau2", {ok ? std::fmax(0.0, (q - df) / (sw - lsum(ww) / sw)) : NA});
-  f.num("pooled", {gb});
+  f.num("q", {h.q});
+  f.num("df", {h.df});
+  f.num("p", {h.p});
+  f.num("tau2", {h.tau2});
+  f.num("pooled", {h.pooled});
   return f.o;
 }
 
@@ -562,85 +523,47 @@ bool jdgdsp(Ctx &c, Val &out) {
   if (df == 0) c.warn.push_back(std::string(c.fn) + ": " + jdg0);
   const double p = df > 0 ? clab_pchisq(qs, df, 0) : NA;
   // the judges and the spread
-  const double z = clab_qnorm(1 - (1 - level) / 2);
-  std::vector<double> rate(nj), lo(nj), hi(nj), ex(nj), eff(nj), vj(nj), se(nj), bb(nj, 1.0), shr(nj), sh(nj), e2(nj);
-  for (std::size_t i = 0; i < nj; ++i) {
-    const double m = nr[i], r = o[i] / m;
-    const double mid = r + z * z / (2 * m), half = z * std::sqrt(r * (1 - r) / m + z * z / (4 * m * m));
-    rate[i] = r;
-    lo[i] = (mid - half) / (1 + z * z / m);
-    hi[i] = (mid + half) / (1 + z * z / m);
-    ex[i] = e[i] / m;
-    eff[i] = (o[i] - e[i]) / m;
-    vj[i] = vs[i] / (m * m);
-    se[i] = std::sqrt(vj[i]);
-    e2[i] = eff[i] * eff[i];
-  }
-  const double dn = static_cast<double>(nj), tau2 = std::fmax(0.0, lsum(e2) / dn - lsum(vj) / dn);
-  for (std::size_t i = 0; i < nj; ++i) {
-    if (vj[i] + tau2 > 0) bb[i] = vj[i] / (vj[i] + tau2);
-    sh[i] = (1 - bb[i]) * eff[i];
-    shr[i] = e[i] / nr[i] + sh[i];
-  }
+  const Ebj r = ebjtab(nr, o, e, vs, clab_qnorm(1 - (1 - level) / 2));
   Frame fj, ft, fs;
   fj.str("judge", j.lev);
   fj.num("n", nr);
   fj.num("d", o);
-  fj.num("rate", rate);
-  fj.num("lo", lo);
-  fj.num("hi", hi);
-  fj.num("exp", ex);
-  fj.num("eff", eff);
-  fj.num("se", se);
-  fj.num("b", bb);
-  fj.num("shr", shr);
+  fj.num("rate", r.rate);
+  fj.num("lo", r.lo);
+  fj.num("hi", r.hi);
+  fj.num("exp", r.ex);
+  fj.num("eff", r.eff);
+  fj.num("se", r.se);
+  fj.num("b", r.b);
+  fj.num("shr", r.shr);
   ft.num("q", {qs});
   ft.num("df", {df});
   ft.num("p", {p});
   ft.num("pperm", {pp});
   ft.num("nperm", {static_cast<double>(nperm)});
-  fs.num("tau2", {tau2});
-  fs.num("sdnet", {std::sqrt(tau2)});
-  fs.num("sdraw", {std::sqrt(lsum(e2) / dn)});
-  fs.num("range", {*std::max_element(eff.begin(), eff.end()) - *std::min_element(eff.begin(), eff.end())});
-  fs.num("rangeshr", {*std::max_element(sh.begin(), sh.end()) - *std::min_element(sh.begin(), sh.end())});
+  fs.num("tau2", {r.tau2});
+  fs.num("sdnet", {std::sqrt(r.tau2)});
+  fs.num("sdraw", {r.sdraw});
+  fs.num("range", {r.range});
+  fs.num("rangeshr", {r.rshr});
   out = vobj();
   put(out, "judges", fj.o);
   put(out, "test", ft.o);
   put(out, "spread", fs.o);
   if (hg) {
-    std::vector<double> n1(nj, 0.0), n2(nj, 0.0), x1(nj, 0.0), x2(nj, 0.0), r1(nj), r2(nj), gap(nj), sg(nj), gk, vk;
-    for (std::size_t i = 0; i < n; ++i) {
-      const std::size_t k = sat<std::size_t>(j.code[i]);
-      if (g.code[i] == 0) {
-        n1[k] += 1;
-        x1[k] += d[i];
-      } else {
-        n2[k] += 1;
-        x2[k] += d[i];
-      }
-    }
-    for (std::size_t i = 0; i < nj; ++i) {
-      r1[i] = n1[i] == 0 ? NA : x1[i] / n1[i];
-      r2[i] = n2[i] == 0 ? NA : x2[i] / n2[i];
-      const double vv = std::isnan(r1[i]) || std::isnan(r2[i]) ? NA : r1[i] * (1 - r1[i]) / n1[i] + r2[i] * (1 - r2[i]) / n2[i];
-      gap[i] = std::isnan(r1[i]) || std::isnan(r2[i]) ? NA : r2[i] - r1[i];
-      sg[i] = std::isnan(vv) ? NA : std::sqrt(vv);
-      if (!std::isnan(vv) && vv > 0) {
-        gk.push_back(gap[i]);
-        vk.push_back(vv);
-      }
-    }
+    std::vector<int> gc(n);
+    for (std::size_t i = 0; i < n; ++i) gc[i] = g.code[i] == 0 ? 0 : 1;
+    const Ebg gp = ebgap(j.code, gc, d, nj);
     Frame fg;
     fg.str("judge", j.lev);
-    fg.num("n1", n1);
-    fg.num("n2", n2);
-    fg.num("r1", r1);
-    fg.num("r2", r2);
-    fg.num("gap", gap);
-    fg.num("se", sg);
+    fg.num("n1", gp.n1);
+    fg.num("n2", gp.n2);
+    fg.num("r1", gp.r1);
+    fg.num("r2", gp.r2);
+    fg.num("gap", gp.gap);
+    fg.num("se", gp.se);
     put(out, "gap", fg.o);
-    put(out, "gaptest", eshet(gk, vk));
+    put(out, "gaptest", eshet(gp.test));
   } else {
     put(out, "gap", Val());
     put(out, "gaptest", Val());

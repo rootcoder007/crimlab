@@ -173,10 +173,32 @@ flgcmp <- function(a, b, y, top = c(0.01, 0.05, 0.1, 0.25), obs = NULL,
   d <- list(a = a[keep], b = b[keep], y = ifelse(o, y, 0)[keep],
             o = o[keep], w = w[keep])
   if (sum(d[["w"]]) <= 0) .ckstop(fn, "`w` must have a positive total")
-  tab <- do.call(rbind, lapply(top, function(q) .j2flg(d, q)))
   sc <- cbind(d[["a"]], d[["b"]], mo[keep, , drop = FALSE])
-  sys <- .j2sys(sc, d[["w"]], top, if (!is.null(gl)) gl[keep],
-                if (!is.null(st)) st[keep], nperm, seed)
+  gl <- if (!is.null(gl)) gl[keep]
+  st <- if (!is.null(st)) st[keep]
+  gs <- c("all", if (!is.null(gl)) sort(unique(gl), method = "radix"))
+  m <- length(d[["w"]])
+  r <- .Call(C_clab_r_svk, "flgck", list(
+    sc = sc, y = d[["y"]], o = as.double(d[["o"]]), w = d[["w"]], top = top,
+    g = if (is.null(gl)) rep(0, m) else match(gl, gs[-1L]),
+    ng = length(gs) - 1L,
+    st = if (is.null(st)) rep(1L, m) else
+      match(st, sort(unique(st), method = "radix")),
+    ea = if (nperm > 0) .j2each(nperm, seed)
+  ))
+  # a share of no weight is 0 / 0, NaN
+  tb <- r$tab
+  tb[is.na(tb)] <- NaN
+  tab <- data.frame(top = top, tb[, 1:8, drop = FALSE],
+                    matrix(as.integer(tb[, 9:11]), ncol = 3L))
+  names(tab) <- c("top", "na", "nb", "nab", "ovl", "both", "aonly", "bonly",
+                  "a", "b", "oboth", "oaonly", "obonly")
+  sy <- r$sys
+  sy[, 1:4][is.na(sy[, 1:4])] <- NaN
+  G <- length(gs)
+  sys <- data.frame(top = rep(top, each = G), grp = rep(gs, length(top)),
+                    n = sy[, 1L], k = ncol(sc), all = sy[, 2L],
+                    indep = sy[, 3L], ratio = sy[, 4L], p = sy[, 5L])
   structure(list(tab = tab, sys = sys, n = sum(keep), ndrop = sum(!keep),
                  seed = if (nperm > 0) seed),
             class = "flgcmp")
@@ -210,74 +232,4 @@ print.flgcmp <- function(x, ...) {
   }
   if (any(is.infinite(more))) .ckstop(fn, "`more` must be finite")
   matrix(as.numeric(more), n)
-}
-
-#' The table sys of flgcmp(): flagged by all systems against independence.
-#' @noRd
-.j2sys <- function(sc, w, top, gl, st, nperm, seed) {
-  n <- nrow(sc)
-  k <- ncol(sc)
-  gs <- c("all", if (!is.null(gl)) sort(unique(gl), method = "radix"))
-  ing <- lapply(gs, function(g) if (g == "all") rep(TRUE, n) else gl == g)
-  stc <- if (is.null(st)) rep(1L, n) else
-    match(st, sort(unique(st), method = "radix"))
-  o0 <- order(stc)
-  ea <- if (nperm > 0) .j2each(nperm, seed)
-  out <- lapply(top, function(q) {
-    f <- vapply(seq_len(k), function(j) .j2top(sc[, j], w, q), logical(n))
-    f <- matrix(f, n)
-    sh <- function(f) {
-      vapply(ing, function(i) sum(w[i & rowSums(f) == k]) / sum(w[i]), 0)
-    }
-    al <- sh(f)
-    ind <- vapply(ing, function(i) {
-      prod(colSums(w[i] * f[i, , drop = FALSE]) / sum(w[i]))
-    }, 0)
-    p <- rep(NA_real_, length(gs))
-    if (nperm > 0) {
-      hit <- numeric(length(gs))
-      for (e in ea) {
-        u <- cunif(k * n, e)
-        fp <- f
-        for (j in seq_len(k)) {
-          oo <- order(stc, u[(j - 1L) * n + seq_len(n)])
-          fp[oo, j] <- f[o0, j]
-        }
-        hit <- hit + (sh(fp) >= al - 1e-9)
-      }
-      p <- (1 + hit) / (1 + nperm)
-    }
-    data.frame(top = q, grp = gs,
-               n = vapply(ing, function(i) sum(w[i]), 0), k = k, all = al,
-               indep = ind, ratio = al / ind, p = p)
-  })
-  do.call(rbind, out)
-}
-
-#' The cases a score flags at the top share q: those at or above the
-#' largest value whose upper tail holds q of the weight.
-#' @noRd
-.j2top <- function(s, w, q) {
-  u <- sort(unique(s), decreasing = TRUE)
-  cw <- cumsum(rowsum(w, match(s, u))[, 1L])
-  j <- which(cw >= q * cw[[length(cw)]] - 1e-9 * cw[[length(cw)]])[1L]
-  s >= u[[j]]
-}
-
-#' One row of flgcmp() for the top share q.
-#' @noRd
-.j2flg <- function(d, q) {
-  fa <- .j2top(d[["a"]], d[["w"]], q)
-  fb <- .j2top(d[["b"]], d[["w"]], q)
-  w <- d[["w"]]
-  ow <- w * d[["o"]]
-  rate <- function(s) sum(ow[s] * d[["y"]][s]) / sum(ow[s])
-  cnt <- function(s) sum(d[["o"]][s] & w[s] > 0)
-  data.frame(
-    top = q, na = sum(w[fa]), nb = sum(w[fb]), nab = sum(w[fa & fb]),
-    ovl = sum(w[fa & fb]) / sum(w[fa]),
-    both = rate(fa & fb), aonly = rate(fa & !fb), bonly = rate(fb & !fa),
-    a = rate(fa), b = rate(fb),
-    oboth = cnt(fa & fb), oaonly = cnt(fa & !fb), obonly = cnt(fb & !fa)
-  )
 }

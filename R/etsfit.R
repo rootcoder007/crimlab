@@ -259,42 +259,13 @@ plot.etsfit <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
 #' p = c(alpha, beta, gamma, phi); s0 the m seasonal starts.
 #' @noRd
 .etsrun <- function(y, m, e, t, s, p, l0, b0, s0) {
-  n <- length(y)
-  a <- p[1]
-  bt <- p[2]
-  g <- p[3]
-  ph <- if (t == "N") 0 else p[4]
-  l <- l0
-  b <- if (t == "N") 0 else b0
-  sv <- s0
-  fit <- res <- numeric(n)
-  lr <- 0
-  for (i in seq_len(n)) {
-    j <- (i - 1) %% m + 1
-    bb <- l + ph * b
-    sm <- if (s == "N") 0 else sv[j]
-    mu <- if (s == "M") bb * sm else bb + sm
-    mul <- e == "M" || s == "M"
-    if (!is.finite(mu) || (mul && (mu <= 0 || bb <= 0))) {
-      return(list(m2l = Inf))
-    }
-    ep <- if (e == "A") y[i] - mu else (y[i] - mu) / mu
-    # .etscand() never pairs additive errors with a multiplicative season
-    q <- if (e == "A") 1 else
-      (if (s == "A") bb + sm else bb)
-    fit[i] <- mu
-    res[i] <- ep
-    if (e == "M") lr <- lr + log(abs(mu))
-    l <- bb + a * q * ep
-    if (t != "N") b <- ph * b + bt * q * ep
-    if (s == "A") sv[j] <- sm + g * (if (e == "A") ep else (bb + sm) * ep)
-    if (s == "M") {
-      sv[j] <- sm * (1 + g * ep)
-    }
+  r <- .Call(C_clab_r_svk, "etsrk",
+             list(y = y, m = m, e = e, t = t, s = s, p = as.numeric(p),
+                  l0 = l0, b0 = b0, s0 = as.numeric(s0)))
+  if (!r$ok) {
+    return(list(m2l = Inf))
   }
-  s2 <- max(sum(res^2) / n, 1e-300)
-  list(m2l = n * log(2 * pi * s2) + n + 2 * lr, fit = fit, res = res,
-       s2 = s2, l = l, b = b, s = sv)
+  r[-1L]
 }
 
 #' Fit one ETS model by maximum likelihood.
@@ -336,54 +307,16 @@ plot.etsfit <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
        last = list(l = r$l, b = r$b, s = r$s))
 }
 
-#' One step of the recursion from states st with innovation ep: list of
-#' the value and the new states.
-#' @noRd
-.etsstep <- function(f, st, j, ep) {
-  ph <- if (f$t == "N") 0 else f$par[["phi"]]
-  bb <- st$l + ph * st$b
-  sm <- if (f$s == "N") 0 else st$s[j]
-  mu <- if (f$s == "M") bb * sm else bb + sm
-  yv <- if (f$e == "A") mu + ep else mu * (1 + ep)
-  q <- if (f$e == "A") 1 else
-    (if (f$s == "A") bb + sm else bb)
-  st$l <- bb + f$par[["alpha"]] * q * ep
-  if (f$t != "N") st$b <- ph * st$b + f$par[["beta"]] * q * ep
-  g <- f$par[["gamma"]]
-  if (f$s == "A") st$s[j] <- sm + g * (if (f$e == "A") ep else (bb + sm) * ep)
-  if (f$s == "M") {
-    st$s[j] <- sm * (1 + g * ep)
-  }
-  list(y = yv, st = st)
-}
-
 #' Mean forecasts and simulated intervals.
 #' @noRd
 .etsfc <- function(f, h, level, nsim, seed) {
-  n <- length(f$fit)
-  js <- (n + seq_len(h) - 1) %% f$m + 1
-  st <- f$last
-  mn <- numeric(h)
-  for (i in seq_len(h)) {
-    r <- .etsstep(f, st, js[i], 0)
-    mn[i] <- r$y
-    st <- r$st
-  }
-  u <- cunif(nsim * h, seed)
-  z <- stats::qnorm(u) * sqrt(f$sigma2)
-  sim <- matrix(NA_real_, nsim, h)
-  for (k in seq_len(nsim)) {
-    st <- f$last
-    for (i in seq_len(h)) {
-      r <- .etsstep(f, st, js[i], z[(k - 1) * h + i])
-      sim[k, i] <- r$y
-      st <- r$st
-    }
-  }
-  a <- (1 - level) / 2
-  q <- apply(sim, 2, stats::quantile, probs = c(a, 1 - a), type = 7,
-             names = FALSE, na.rm = TRUE)
-  data.frame(h = seq_len(h), mean = mn, lo = q[1, ], hi = q[2, ])
+  z <- stats::qnorm(cunif(nsim * h, seed)) * sqrt(f$sigma2)
+  r <- .Call(C_clab_r_svk, "etsfk",
+             list(e = f$e, t = f$t, s = f$s, par = as.numeric(f$par),
+                  m = f$m, n = length(f$fit), l = f$last$l, b = f$last$b,
+                  sv = as.numeric(f$last$s), h = h, level = level, z = z,
+                  nsim = nsim))
+  data.frame(h = seq_len(h), mean = r$mean, lo = r$lo, hi = r$hi)
 }
 
 #' The starting states of .etsfit1(): by .hwstart() with a season, else a

@@ -2,7 +2,7 @@
 // Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // The arithmetic of kalfl(), splfit(), strsmp(), clssmp() and jdgdsp()
-// (R/estb.R), shared by the R package (src/bsvy.cpp) and clab_jrun()
+// (R/estb.R), shared by the R package (src/bsvy.cpp, src/eszk.h) and clab_jrun()
 // (cli/jestb.inc), which check the arguments in R's words first. The
 // operations run in the order R ran them, so the digits are R's: a sum()
 // of R adds in long double, as lsum() does. Header only.
@@ -718,6 +718,158 @@ inline Jdm jdcmh(const std::vector<int> &jc, const std::vector<int> &sc, const s
   }
   m.pp = (1 + hit) / (1 + nperm);
   return m;
+}
+
+// .eb1st(): the first stage of clssmp(): size 0 (equal) the nc of the ng
+// clusters with the smallest u, in frame order; else systematic PPS on the
+// sizes ms from the start u[0]. sel from 0, p1 their inclusion chances.
+inline void eb1st(int size, const std::vector<double> &ms, double nc, const double *u, std::size_t ng,
+                  std::vector<std::size_t> &sel, std::vector<double> &p1) {
+  const std::size_t m = static_cast<std::size_t>(nc);
+  sel.clear();
+  p1.clear();
+  if (size == 0) {
+    std::vector<std::size_t> o(ng);
+    for (std::size_t i = 0; i < ng; ++i) o[i] = i;
+    std::stable_sort(o.begin(), o.end(), [&](std::size_t a, std::size_t b) { return u[a] < u[b]; });
+    sel.assign(o.begin(), o.begin() + static_cast<std::ptrdiff_t>(m));
+    std::sort(sel.begin(), sel.end());
+    p1.assign(m, nc / static_cast<double>(ng));
+    return;
+  }
+  const double t = lsum(ms), k = t / nc, r = u[0] * k;
+  std::vector<double> cs(ng);
+  long double acc = 0;
+  for (std::size_t i = 0; i < ng; ++i) {
+    acc += ms[i];
+    cs[i] = static_cast<double>(acc);
+  }
+  for (std::size_t j = 0; j < m; ++j) {
+    const double pt = r + static_cast<double>(j) * k;
+    // a point rounded up to the total would fall past the last cluster
+    const std::size_t i =
+        std::min(static_cast<std::size_t>(std::upper_bound(cs.begin(), cs.end(), pt) - cs.begin()), ng - 1);
+    sel.push_back(i);
+    p1.push_back(nc * ms[i] / t);
+  }
+}
+
+// .ebhet(): Cochran's heterogeneity statistic of the gaps g of variances
+// vv: q, df, p, tau2 (NA without two gaps) and the pooled gap (NA, and df
+// 0, without one).
+struct Ebh {
+  double q = NA, df = 0, p = NA, tau2 = NA, pooled = NA;
+};
+inline Ebh ebhet(const std::vector<double> &g, const std::vector<double> &vv) {
+  Ebh h;
+  const std::size_t k = g.size();
+  if (k < 1) return h;
+  std::vector<double> w, wg, ww, qd;
+  for (std::size_t i = 0; i < k; ++i) {
+    w.push_back(1 / vv[i]);
+    wg.push_back(w[i] * g[i]);
+    ww.push_back(w[i] * w[i]);
+  }
+  const double sw = lsum(w), gb = lsum(wg) / sw;
+  for (std::size_t i = 0; i < k; ++i) qd.push_back(w[i] * (g[i] - gb) * (g[i] - gb));
+  const double q = lsum(qd), df = static_cast<double>(k) - 1;
+  h.df = df;
+  h.pooled = gb;
+  if (df > 0) {
+    h.q = q;
+    h.p = clab_pchisq(q, df, 0);
+    h.tau2 = std::fmax(0.0, (q - df) / (sw - lsum(ww) / sw));
+  }
+  return h;
+}
+
+// .ebjtab(): each judge's rate with its Wilson limits at z, expected rate,
+// effect, its standard error, shrinkage factor and shrunken rate, from the
+// counts nr, decisions o, expected e and variances vs; and the spread.
+struct Ebj {
+  std::vector<double> rate, lo, hi, ex, eff, se, b, shr;
+  double tau2 = 0, sdraw = 0, range = 0, rshr = 0;
+};
+inline Ebj ebjtab(const std::vector<double> &nr, const std::vector<double> &o, const std::vector<double> &e,
+                  const std::vector<double> &vs, double z) {
+  const std::size_t nj = nr.size();
+  Ebj r;
+  std::vector<double> vj(nj), e2(nj), sh(nj);
+  r.rate.resize(nj);
+  r.lo.resize(nj);
+  r.hi.resize(nj);
+  r.ex.resize(nj);
+  r.eff.resize(nj);
+  r.se.resize(nj);
+  r.b.assign(nj, 1.0);
+  r.shr.resize(nj);
+  for (std::size_t i = 0; i < nj; ++i) {
+    const double m = nr[i], q = o[i] / m;
+    const double mid = q + z * z / (2 * m), half = z * std::sqrt(q * (1 - q) / m + z * z / (4 * m * m));
+    r.rate[i] = q;
+    r.lo[i] = (mid - half) / (1 + z * z / m);
+    r.hi[i] = (mid + half) / (1 + z * z / m);
+    r.ex[i] = e[i] / m;
+    r.eff[i] = (o[i] - e[i]) / m;
+    vj[i] = vs[i] / (m * m);
+    r.se[i] = std::sqrt(vj[i]);
+    e2[i] = r.eff[i] * r.eff[i];
+  }
+  const double dn = static_cast<double>(nj);
+  r.tau2 = std::fmax(0.0, lsum(e2) / dn - lsum(vj) / dn);
+  for (std::size_t i = 0; i < nj; ++i) {
+    if (vj[i] + r.tau2 > 0) r.b[i] = vj[i] / (vj[i] + r.tau2);
+    sh[i] = (1 - r.b[i]) * r.eff[i];
+    r.shr[i] = e[i] / nr[i] + sh[i];
+  }
+  r.sdraw = std::sqrt(lsum(e2) / dn);
+  r.range = *std::max_element(r.eff.begin(), r.eff.end()) - *std::min_element(r.eff.begin(), r.eff.end());
+  r.rshr = *std::max_element(sh.begin(), sh.end()) - *std::min_element(sh.begin(), sh.end());
+  return r;
+}
+
+// .ebgap(): each judge's rates in the two groups (gc 0 and 1; jc from 0),
+// NA without cases, the gap r2 - r1 and its standard error, and Cochran's
+// test of the gaps with a positive variance.
+struct Ebg {
+  std::vector<double> n1, n2, r1, r2, gap, se;
+  Ebh test;
+};
+template <class D>
+inline Ebg ebgap(const std::vector<int> &jc, const std::vector<int> &gc, const std::vector<D> &d, std::size_t nj) {
+  Ebg r;
+  std::vector<double> x1(nj, 0.0), x2(nj, 0.0), gk, vk;
+  r.n1.assign(nj, 0.0);
+  r.n2.assign(nj, 0.0);
+  r.r1.resize(nj);
+  r.r2.resize(nj);
+  r.gap.resize(nj);
+  r.se.resize(nj);
+  for (std::size_t i = 0; i < jc.size(); ++i) {
+    const std::size_t k = static_cast<std::size_t>(jc[i]);
+    if (gc[i] == 0) {
+      r.n1[k] += 1;
+      x1[k] += d[i] == 1;
+    } else {
+      r.n2[k] += 1;
+      x2[k] += d[i] == 1;
+    }
+  }
+  for (std::size_t i = 0; i < nj; ++i) {
+    const double a = r.n1[i] == 0 ? NA : x1[i] / r.n1[i], b = r.n2[i] == 0 ? NA : x2[i] / r.n2[i];
+    const bool na = std::isnan(a) || std::isnan(b);
+    const double vv = na ? NA : a * (1 - a) / r.n1[i] + b * (1 - b) / r.n2[i];
+    r.r1[i] = a;
+    r.r2[i] = b;
+    r.gap[i] = na ? NA : b - a;
+    r.se[i] = std::isnan(vv) ? NA : std::sqrt(vv);
+    if (!std::isnan(vv) && vv > 0) {
+      gk.push_back(r.gap[i]);
+      vk.push_back(vv);
+    }
+  }
+  r.test = ebhet(gk, vk);
+  return r;
 }
 
 }  // namespace estk

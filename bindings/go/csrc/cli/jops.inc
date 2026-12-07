@@ -357,87 +357,10 @@ inline bool erlin(Ctx &c, Erl &e, bool needc) {
   return true;
 }
 
-// .erlpi(): the stationary law of the Erlang A chain.
-inline std::vector<double> erlpi(double lam, double mu, double c, double th) {
-  std::vector<double> lt(1, 0.0);
-  double l = 0, mx = 0;
-  for (double k = 1;; k += 1) {
-    const double d = std::min(k, c) * mu + std::max(k - c, 0.0) * th;
-    l = l + std::log(lam) - std::log(d);
-    lt.push_back(l);
-    mx = std::max(mx, l);
-    if (k > c && d > lam && l < mx - 40) break;
-  }
-  std::vector<double> p(lt.size());
-  double s = 0;
-  for (std::size_t i = 0; i < lt.size(); ++i) {
-    p[i] = std::exp(lt[i] - mx);
-    s += p[i];
-  }
-  for (double &x : p) x /= s;
-  return p;
-}
-
-// .erlsla(): P(T_j <= t, T_j < tau) for j = 0..J.
-inline std::vector<double> erlsla(double c, double mu, double th, double t, std::size_t J) {
-  std::vector<double> r(J + 1), q(J + 1), pre(J + 1);
-  double cs = 0;
-  for (std::size_t i = 0; i <= J; ++i) {
-    r[i] = c * mu + static_cast<double>(i) * th;
-    q[i] = r[i] + th;
-    cs += std::log(r[i]) - std::log(q[i]);
-    pre[i] = std::exp(cs);
-  }
-  if (t == 0) return std::vector<double>(J + 1, 0.0);
-  const double lb = q[J] * t;
-  std::vector<double> v(J + 2, 0.0), f(J + 2, 0.0), mv(J + 2, 0.0), mvv(J + 2);
-  v[0] = 1;
-  for (std::size_t i = 0; i <= J; ++i) mv[i] = q[i] / q[J];
-  double tot = 0;
-  for (double n = 0;; n += 1) {
-    const double w = std::exp(-lb + n * std::log(lb) - std::lgamma(n + 1));
-    for (std::size_t i = 0; i < J + 2; ++i) f[i] = f[i] + w * v[i];
-    tot = tot + w;
-    if (tot >= 1 - 1e-15 || (n > lb && w < 1e-300)) break;
-    for (std::size_t i = 0; i < J + 2; ++i) mvv[i] = mv[i] * v[i];
-    for (std::size_t i = J + 2; i-- > 0;) v[i] = v[i] - mvv[i] + (i > 0 ? mvv[i - 1] : 0.0);
-  }
-  // g_j = sum_{s >= j + 1} f_s
-  std::vector<double> g(J + 1);
-  double acc = 0;
-  for (std::size_t s = J + 2; s-- > 1;) {
-    acc += f[s];
-    g[s - 1] = acc;
-  }
-  for (std::size_t j = 0; j <= J; ++j) g[j] = pre[j] * std::min(g[j], 1.0);
-  return g;
-}
-
-// .erl1(): pb, pw, wq, lq, sl, pab, K.
-inline std::array<double, 7> erl1(double lam, double mu, double c, double t, double th) {
-  const double a = lam / mu;
-  double b = 1;
-  for (double k = 1; k <= c; k += 1) b = a * b / (k + a * b);
-  if (lam == 0) return {b, 0, 0, 0, 1, 0, 0};
-  if (th == 0) {
-    const double pw = c * b / (c - a * (1 - b));
-    const double g = c * mu - lam;
-    const double wq = pw / g;
-    return {b, pw, wq, lam * wq, 1 - pw * std::exp(-g * t), 0, 0};
-  }
-  const std::vector<double> p = erlpi(lam, mu, c, th);
-  const std::size_t K = p.size() - 1, ci = static_cast<std::size_t>(c);
-  double pw = 0, lq = 0, s0 = 0;
-  for (std::size_t k = 0; k <= K; ++k) {
-    if (k >= ci) pw += p[k];
-    if (k > ci) lq += (static_cast<double>(k) - c) * p[k];
-    if (k < ci) s0 += p[k];
-  }
-  const std::vector<double> g = erlsla(c, mu, th, t, K - ci);
-  double s1 = 0;
-  for (std::size_t j = 0; j + ci <= K; ++j) s1 += p[ci + j] * g[j];
-  return {b, pw, lq / lam, lq, s0 + s1, th * lq / lam, static_cast<double>(K)};
-}
+// .erlpi(), .erlsla() and .erl1(), shared with R (src/erk.h).
+using erk::erlpi;
+using erk::erlsla;
+using erk::erl1;
 
 inline Val erltab(const Erl &e, const std::vector<std::array<double, 7>> &r) {
   const std::size_t n = e.lam.size();
@@ -561,49 +484,9 @@ inline bool erllag(Ctx &c, Erl &e, int lg) {
 }
 
 // .erlrk(): the transient M_t/M/c_t queue of erlstf(tv), erlcmp() and
-// erltr(), computed by cyq::fwd (src/cyq.h), the one engine it shares with
-// erlcyc(): Kolmogorov forward equations on 0..top (no arrivals at top) by
-// RK4, nstep points a period, each in sub steps with h times twice the
-// largest rate at most 1. From p0 (empty: an empty system) the day is
-// repeated `cycles` times, or with cycles 0 until the start of a day
-// changes by less than 1e-10 (at most 200, then one more recorded). For
-// the recorded day: P(N >= c) and Lq at the points of each period
-// (period-major), at the end of each period, and the largest P(N = top)
-// seen.
-struct Rk {
-  std::vector<double> pd, lq, pde, lqe;
-  double big = 0;
-};
-inline bool erlrk(const std::vector<double> &lam, double mu, const std::vector<double> &cs, double plen, int nstep,
-                  std::size_t top, const std::vector<double> &p0, int cycles, Rk &out) {
-  const std::size_t n = lam.size();
-  double mc = 0, ml = 0;
-  for (std::size_t i = 0; i < n; ++i) {
-    mc = std::max(mc, cs[i]);
-    ml = std::max(ml, lam[i]);
-  }
-  /* The substep count is a resolution: it rises with the total rate, and past a
-   * hundred thousand it changes no answer the caller can see while the running
-   * time rises without bound. It is also cast to int, so a larger double is
-   * undefined behaviour -- the fuzzer reached that with mu near 1e11 and lam in
-   * the tens, and clamping it there turned the crash into a hang. Refuse the
-   * input instead. */
-  const double subd = std::max(1.0, std::ceil(2 * (ml + mc * mu) * plen / nstep));
-  if (!(subd <= 1e5)) return false;
-  const int sub = static_cast<int>(subd);
-  cyq::Rate r;
-  r.kind = 1;
-  r.g = lam;
-  r.T = plen * static_cast<double>(n);
-  const cyq::Ev e = cyq::fwd(r, mu, 0, cs, static_cast<int>(n) * nstep, static_cast<int>(top), p0, cycles, sub, false);
-  out = Rk();
-  out.pd = e.pd;
-  out.lq = e.lq;
-  out.pde = e.pde;
-  out.lqe = e.lqe;
-  out.big = e.ptop;
-  return true;
-}
+// erltr(), shared with R (src/erk.h).
+using erk::Rk;
+using erk::erlrk;
 
 // .erltv(): P(delay) over one cycle of the M_t/M/c_t queue in its periodic
 // regime (erlrk() from an empty system until the day repeats).
@@ -2439,67 +2322,20 @@ bool ebsafe(Ctx &c, Val &out) {
   }
   const std::vector<std::string> lev = levs(s);
   const char *nm[] = {"pred", "obs", "w", "eb", "var", "last", "vlast", "excess", "pa", "xa", "lam", "vlam"};
-  std::vector<std::vector<double>> cl(12);
-  for (const std::string &u : lev) {
-    std::vector<std::size_t> b, a;
-    for (std::size_t i = 0; i < m; ++i) {
-      if (s[i] != u) continue;
-      (af[i] ? a : b).push_back(i);
-    }
-    std::vector<std::size_t> all = b;
-    all.insert(all.end(), a.begin(), a.end());
-    for (std::size_t i : all) {
-      if (k[i] != k[all[0]]) return ckstop(c, "`k` must be the same on every row of site %s", u.c_str());
-    }
-    if (b.empty() || (ba && a.empty())) return ckstop(c, "site %s needs rows %s", u.c_str(), b.empty() ? "before" : "after");
-    std::stable_sort(b.begin(), b.end(), [&](std::size_t x, std::size_t y) { return yr[x] < yr[y]; });
-    for (const auto *v : {&b, &a}) {
-      for (std::size_t i = 0; i < v->size(); ++i) {
-        for (std::size_t j = 0; j < i; ++j) {
-          if (yr[(*v)[i]] == yr[(*v)[j]]) return ckstop(c, "site %s has a year twice in one period", u.c_str());
-        }
-      }
-    }
-    const double kq = k[all[0]];
-    double p = 0, x = 0, sc = 0;
-    for (std::size_t i : b) {
-      p += pr[i];
-      x += ob[i];
-      sc += pr[i] / pr[b[0]];
-    }
-    const double w = 1 / (1 + kq * p), eb = w * p + (1 - w) * x;
-    const double cy = pr[b.back()] / pr[b[0]];
-    const double last = (w * pr[b[0]] + (1 - w) * x / sc) * cy;
-    double row[12] = {p, x, w, eb, (1 - w) * eb, last, last * (1 - w) * cy / sc, eb - p, 0, 0, 0, 0};
-    if (ba) {
-      double pa = 0, xa = 0;
-      for (std::size_t i : a) {
-        pa += pr[i];
-        xa += ob[i];
-      }
-      const double rr = pa / p;
-      row[8] = pa;
-      row[9] = xa;
-      row[10] = rr * eb;
-      row[11] = rr * eb * rr * (1 - w);
-    }
-    for (int j = 0; j < (ba ? 12 : 8); ++j) cl[static_cast<std::size_t>(j)].push_back(row[j]);
-  }
+  std::vector<int> sc(m);
+  for (std::size_t i = 0; i < m; ++i) sc[i] = static_cast<int>(std::find(lev.begin(), lev.end(), s[i]) - lev.begin());
+  const ebk::Ebs r = ebk::ebsafe(sc, static_cast<int>(lev.size()), yr, af, ob.v, pr.v, k, ba);
+  const char *u = r.at >= 0 ? lev[static_cast<std::size_t>(r.at)].c_str() : "";
+  if (r.err == 1) return ckstop(c, "`k` must be the same on every row of site %s", u);
+  if (r.err == 2) return ckstop(c, "site %s needs rows %s", u, r.bef ? "before" : "after");
+  if (r.err == 3) return ckstop(c, "site %s has a year twice in one period", u);
   Val tab;
   put(tab, "site", vstrs(lev));
-  for (int j = 0; j < (ba ? 12 : 8); ++j) put(tab, nm[j], col(cl[static_cast<std::size_t>(j)]));
+  for (int j = 0; j < (ba ? 12 : 8); ++j) put(tab, nm[j], col(r.col[j]));
   put(out, "tab", tab);
   if (ba) {
-    double lam = 0, v = 0, pi = 0;
-    for (std::size_t i = 0; i < lev.size(); ++i) {
-      lam += cl[10][i];
-      v += cl[11][i];
-      pi += cl[9][i];
-    }
-    if (pi == 0) return ckstop(c, "no collisions were observed after: no index");
-    const double q = 1 + v / (lam * lam), th = (pi / lam) / q;
-    const double o1 = pi / lam;
-    const double sd = std::sqrt(o1 * o1 * (1 / pi + v / (lam * lam))) / q;
+    if (r.err == 4) return ckstop(c, "no collisions were observed after: no index");
+    const double th = r.th, sd = r.sd, lam = r.lam, v = r.v, pi = r.pi;
     const double z = clab_qnorm(1 - (1 - lv) / 2);
     put(out, "theta", vnum(th));
     put(out, "sd", vnum(sd));

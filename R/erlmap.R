@@ -72,17 +72,15 @@ erlmap <- function(lbar, ra, mu, tgt, np = 24, plen = 1, days = 2) {
   np <- .cknum(np, "np", fn, min = 2, whole = TRUE)
   plen <- .cknum(plen, "plen", fn, positive = TRUE)
   days <- .cknum(days, "days", fn, min = 1, whole = TRUE)
-  j <- seq_len(np)
-  sh <- np / (2 * pi) * (cos(2 * pi * (j - 1) / np) - cos(2 * pi * j / np))
-  g <- expand.grid(ra = ra, mu = mu)
-  res <- t(vapply(seq_len(nrow(g)), function(i) {
-    lam <- lbar * (1 + g$ra[i] * sh)
-    s <- vapply(lam / g$mu[i], .w6sipp, 0, tgt = tgt)
-    e <- erltr(lam, g$mu[i], s, plen = plen, tgt = tgt, days = days)
-    c(e$rel, e$pdmax, e$pdavg, sum(s))
-  }, numeric(4)))
-  tab <- data.frame(ra = g$ra, mu = g$mu, rel = res[, 1], pdmax = res[, 2],
-                    pdavg = res[, 3], need = res[, 4])
+  r <- .Call(C_clab_r_svk, "erlmap",
+             list(lbar = lbar, ra = as.double(ra), mu = as.double(mu),
+                  tgt = tgt, np = np, plen = plen, days = days))
+  for (b in r$big[r$big > 1e-8]) {
+    warning("erltr: the truncation `nmax` holds probability ",
+            format(b, digits = 3), ": give a larger `nmax`", call. = FALSE)
+  }
+  tab <- data.frame(ra = r$ra, mu = r$mu, rel = r$rel, pdmax = r$pdmax,
+                    pdavg = r$pdavg, need = r$need)
   structure(list(tab = tab, tgt = tgt, lbar = lbar), class = "erlmap")
 }
 
@@ -124,12 +122,4 @@ plot.erlmap <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
   graphics::title(main = .pmain(main, "Reliability of SIPP staffing", fn),
                   font.main = 2, cex.main = 1.05)
   invisible(d)
-}
-
-#' The smallest stable servers with Erlang C at most tgt (SIPP on delay).
-#' @noRd
-.w6sipp <- function(r, tgt) {
-  s <- max(1, floor(r) + 1)
-  while (.w6erc(r, s) > tgt) s <- s + 1
-  s
 }

@@ -96,20 +96,11 @@ detcrv <- function(same, diff) {
   fn <- "detcrv"
   same <- .cknum(same, "same", fn, scalar = FALSE)
   diff <- .cknum(diff, "diff", fn, scalar = FALSE)
-  ns <- length(same)
-  nd <- length(diff)
-  thr <- c(-Inf, sort(unique(c(same, diff))))
-  ca <- findInterval(thr, sort(same))
-  cd <- findInterval(thr, sort(diff))
-  pm <- ca / ns
-  pf <- 1 - cd / nd
-  tp <- ns * (1 - pm)
-  fp <- nd * pf
-  prec <- ifelse(tp + fp > 0, tp / (tp + fp), NA_real_)
-  h <- .dethull(pf, pm, nd - cd, ca)
-  r <- list(tab = data.frame(thr = thr, pfa = pf, pmiss = pm, prec = prec,
-                             rec = 1 - pm),
-            eer = .deteer(h$pfa, h$pmiss), hull = h, same = same,
+  k <- .Call(C_clab_r_detcrv, as.double(same), as.double(diff))
+  r <- list(tab = data.frame(thr = k$thr, pfa = k$pfa, pmiss = k$pmiss,
+                             prec = k$prec, rec = k$rec),
+            eer = k$eer,
+            hull = data.frame(pfa = k$hpfa, pmiss = k$hpmiss), same = same,
             diff = diff)
   structure(r, class = "detcrv")
 }
@@ -167,44 +158,4 @@ plot.detcrv <- function(x, type = c("det", "hist", "pr"), ..., main = NULL,
                      col = cl[2L])
   }
   invisible(data.frame(pfa = tb$pfa[w], pmiss = tb$pmiss[w]))
-}
-
-#' The lower convex hull of the (pfa, pmiss) points (monotone chain).
-#' @noRd
-.dethull <- function(x, y, cx, cy) {
-  # the turns are taken on the counts behind the rates (cx / nd, cy / ns):
-  # whole numbers, so a point on an edge is collinear exactly, on every
-  # machine (the rates themselves are rounded)
-  o <- order(cx, cy)
-  x <- x[o]
-  y <- y[o]
-  cx <- cx[o]
-  cy <- cy[o]
-  h <- integer(0)
-  for (i in seq_along(x)) {
-    k <- length(h)
-    while (k >= 2L && (cx[h[k]] - cx[h[k - 1L]]) * (cy[i] - cy[h[k - 1L]]) -
-           (cy[h[k]] - cy[h[k - 1L]]) * (cx[i] - cx[h[k - 1L]]) <= 0) {
-      h <- h[-k]
-      k <- k - 1L
-    }
-    h <- c(h, i)
-  }
-  # the chain ends with the vertical edge up from (1, 0) when the lowest
-  # scores are same source: that end is not on the lower hull
-  k <- length(h)
-  while (k >= 2L && cx[h[k]] == cx[h[k - 1L]]) k <- k - 1L
-  data.frame(pfa = x[h[seq_len(k)]], pmiss = y[h[seq_len(k)]])
-}
-
-#' The EER where the hull crosses pmiss = pfa.
-#' @noRd
-.deteer <- function(x, y) {
-  d <- y - x
-  k <- which(d <= 0)[1L]
-  if (k == 1L || d[k] == 0) {
-    return(x[k])
-  }
-  l <- d[k - 1L] / (d[k - 1L] - d[k])
-  x[k - 1L] + l * (x[k] - x[k - 1L])
 }

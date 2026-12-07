@@ -21,11 +21,8 @@ inline bool one(Ctx &c, const char *nm, double def, bool req, double &x, double 
 }
 
 // Erlang C probability of waiting from the Erlang B recursion (.w6erc).
-inline double erc(double r, double cc) {
-  double b = 1;
-  for (double k = 1; k <= cc; ++k) b = r * b / (k + r * b);
-  return b / (1 - r / cc * (1 - b));
-}
+using erk::w6erc;
+inline double erc(double r, double cc) { return w6erc(r, cc); }
 
 bool mgq(Ctx &c, Val &out) {
   double lam, mu, cs2, cc, ca2;
@@ -407,18 +404,9 @@ bool erlcost(Ctx &c, Val &out) {
   const double r = lam / mu, c0 = std::floor(r) + 1;
   double cmax = c0 + 20;
   if (c.has("cmax")) CK(one(c, "cmax", 0, true, cmax, c0, false, true));
-  std::vector<double> cc, l, lq, cost;
-  for (double k = c0; k <= cmax; ++k) {
-    const double q = erc(r, k) * (r / k) / (1 - r / k);
-    cc.push_back(k);
-    lq.push_back(q);
-    l.push_back(q + r);
-    cost.push_back(k * cs + cw * (on == 0 ? q + r : q));
-  }
-  std::size_t i = 0;
-  for (std::size_t j = 1; j < cost.size(); ++j) {
-    if (cost[j] < cost[i]) i = j;
-  }
+  const erk::Cost o = erk::erlcost(r, cmax, cs, cw, on == 1);
+  const std::vector<double> &cc = o.c, &l = o.l, &lq = o.lq, &cost = o.cost;
+  const std::size_t i = o.i;
   if (i + 1 == cost.size() && cost.size() > 1) {
     char b[160];
     std::snprintf(b, sizeof b, "erlcost: the least cost is at `cmax` = %.15g: try a larger `cmax`", cmax);
@@ -746,45 +734,14 @@ bool jackcl(Ctx &c, Val &out) {
 inline void trcore(const std::vector<double> &lam, double mu, const std::vector<double> &c, double plen,
                    std::size_t days, std::size_t nmax, std::vector<double> &pd, std::vector<double> &lq,
                    double &big, std::vector<double> &pt, std::vector<double> &pp, std::vector<double> &pl) {
-  const std::size_t np = lam.size(), N = nmax + 1;
-  const double ml = *std::max_element(lam.begin(), lam.end()), mc = *std::max_element(c.begin(), c.end());
-  const std::size_t m = static_cast<std::size_t>(std::max(1.0, std::ceil(4 * plen * (ml + mc * mu))));
-  const double h = plen / static_cast<double>(m);
-  std::vector<double> p(N, 0.0), lp(N, 0.0);
-  if (lam[0] > 0) {
-    for (std::size_t n = 1; n < N; ++n) {
-      lp[n] = lp[n - 1] + (std::log(lam[0]) - std::log(std::min(static_cast<double>(n), c[0]) * mu));
-    }
-    const double mx = *std::max_element(lp.begin(), lp.end());
-    long double s = 0;
-    for (std::size_t n = 0; n < N; ++n) s += p[n] = std::exp(lp[n] - mx);
-    for (double &e : p) e = static_cast<double>(e / s);
-  } else {
-    p[0] = 1;
-  }
-  // the engine of erlstf(tv): m points a period, one RK4 step each
-  op::Rk r;
-  op::erlrk(lam, mu, c, plen, static_cast<int>(m), nmax, p, static_cast<int>(days), r);
-  pd.assign(np, 0.0);
-  lq.assign(np, 0.0);
-  pt.clear();
-  pp.clear();
-  pl.clear();
-  big = r.big;
-  for (std::size_t j = 0; j < np; ++j) {
-    // period means by the trapezoid rule over the m + 1 points
-    double aa = r.pd[j * m] / 2, ab = r.lq[j * m] / 2;
-    for (std::size_t s = 1; s <= m; ++s) {
-      const double a = s < m ? r.pd[j * m + s] : r.pde[j], b = s < m ? r.lq[j * m + s] : r.lqe[j];
-      aa += s < m ? a : a / 2;
-      ab += s < m ? b : b / 2;
-      pt.push_back(static_cast<double>(j * m + s) * h);
-      pp.push_back(a);
-      pl.push_back(b);
-    }
-    pd[j] = aa / static_cast<double>(m);
-    lq[j] = ab / static_cast<double>(m);
-  }
+  erk::Tr o;
+  erk::erltr(lam, mu, c, plen, static_cast<int>(days), nmax, 0, o);
+  pd = o.pd;
+  lq = o.lq;
+  big = o.big;
+  pt = o.pt;
+  pp = o.pp;
+  pl = o.pl;
 }
 
 // The result of erltr() (.erltrout).
@@ -944,45 +901,6 @@ bool erlmap(Ctx &c, Val &out) {
   return true;
 }
 
-// The best split over all segments (.edbest): {tau, Q}, tau NaN if none.
-inline void edbest(const std::vector<double> &d, std::size_t T, const std::vector<std::size_t> &pm,
-                   const std::vector<std::size_t> &sg, std::size_t ms, double &bt, double &bq) {
-  // cs(i, j) = sum over rows r < i of d[pm r, pm j] (0-based rows, i = 0..T)
-  std::vector<double> cs((T + 1) * T, 0.0);
-  for (std::size_t j = 0; j < T; ++j) {
-    double s = 0;
-    for (std::size_t i = 0; i < T; ++i) {
-      s += d[pm[i] + pm[j] * T];
-      cs[(i + 1) + j * (T + 1)] = s;
-    }
-  }
-  auto C = [&](std::size_t i, std::size_t j) { return cs[i + (j - 1) * (T + 1)]; };  // 1-based column j
-  bt = NAN;
-  bq = -HUGE_VAL;
-  for (std::size_t g = 0; g + 1 < sg.size(); g += 2) {
-    const std::size_t a = sg[g], b = sg[g + 1];
-    if (b - a + 1 < 2 * ms) continue;
-    double wx = 0;
-    for (std::size_t tau = a; tau <= b - ms; ++tau) {
-      if (tau > a) wx += C(tau - 1, tau) - C(a - 1, tau);
-      const double n = static_cast<double>(tau - a + 1);
-      if (n < static_cast<double>(ms)) continue;
-      double bxy = 0, wy = 0;
-      for (std::size_t kp = tau + 1; kp <= b; ++kp) {
-        bxy += C(tau, kp) - C(a - 1, kp);
-        wy += C(kp - 1, kp) - C(tau, kp);
-        const double m = static_cast<double>(kp - tau);
-        if (m < static_cast<double>(ms)) continue;
-        const double q = n * m / (n + m) * (2 * bxy / (n * m) - wx / (n * (n - 1) / 2) - wy / (m * (m - 1) / 2));
-        if (q > bq) {
-          bq = q;
-          bt = static_cast<double>(tau);
-        }
-      }
-    }
-  }
-}
-
 bool ediv(Ctx &c, Val &out) {
   const Val &o = c["x"];
   std::vector<double> z;
@@ -1020,46 +938,8 @@ bool ediv(Ctx &c, Val &out) {
       d[i + j * T] = std::pow(std::sqrt(s), alpha);
     }
   }
-  std::vector<std::size_t> sg{1, T}, id(T);
-  for (std::size_t i = 0; i < T; ++i) id[i] = i;
-  std::vector<double> fc, fq, fp;
-  const std::size_t R = static_cast<std::size_t>(nperm), M = static_cast<std::size_t>(ms);
-  for (std::size_t tst = 0;; ++tst) {
-    double bt, bq;
-    edbest(d, T, id, sg, M, bt, bq);
-    if (std::isnan(bt)) {
-      fc.push_back(NAN);
-      fq.push_back(NAN);
-      fp.push_back(NAN);
-      break;
-    }
-    const double sd = std::fmod(static_cast<double>(seed) + static_cast<double>(tst), 2147483647.0);
-    std::vector<double> u(R * T);
-    clab_unif(sd, sat<int>(R * T), u.data());
-    double ge = 0;
-    for (std::size_t r = 0; r < R; ++r) {
-      std::vector<std::size_t> pm(T);
-      for (std::size_t g = 0; g + 1 < sg.size(); g += 2) {
-        std::vector<std::size_t> ix;
-        for (std::size_t i = sg[g] - 1; i < sg[g + 1]; ++i) ix.push_back(i);
-        std::vector<std::size_t> o2 = ix;
-        std::stable_sort(o2.begin(), o2.end(), [&](std::size_t x, std::size_t y) { return u[r * T + x] < u[r * T + y]; });
-        for (std::size_t q = 0; q < ix.size(); ++q) pm[ix[q]] = o2[q];
-      }
-      double pt, pq;
-      edbest(d, T, pm, sg, M, pt, pq);
-      ge += pq >= bq;
-    }
-    const double p = (1 + ge) / (nperm + 1);
-    fc.push_back(bt);
-    fq.push_back(bq);
-    fp.push_back(p);
-    if (p > sig) break;
-    const std::size_t t0 = static_cast<std::size_t>(bt);
-    sg.push_back(t0);
-    sg.push_back(t0 + 1);
-    std::sort(sg.begin(), sg.end());
-  }
+  const edk::Ed e = edk::run(d, T, ms, nperm, sig, static_cast<double>(seed));
+  const std::vector<double> &fc = e.cpt, &fq = e.q, &fp = e.p;
   std::vector<double> cp;
   for (std::size_t i = 0; i < fc.size(); ++i) {
     if (!std::isnan(fp[i]) && fp[i] <= sig) cp.push_back(fc[i]);

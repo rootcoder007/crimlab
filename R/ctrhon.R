@@ -223,75 +223,22 @@ print.ctrhon <- function(x, ...) {
   invisible(x)
 }
 
-# The best split of the training rows i of a node by the honest
-# criterion: g the effect scores, x the covariates, mn the least rows of
-# a child, cc the variance weight 1 / N_tr + 1 / N_est, nt N_tr. Returns
-# the gain over the node as a leaf (-Inf when no cut is admissible), the
-# column and the cut.
-.pqhsp <- function(g, x, i, mn, cc, nt) {
-  gi <- g[i] - mean(g[i])
-  n <- length(i)
-  sp <- sum(gi^2) / (n - 1)
-  par <- sum(gi)^2 / n / nt - cc * sp
-  best <- list(v = -Inf, j = NA_integer_, cut = NA_real_)
-  if (n < 2L * mn) return(best)
-  k <- seq_len(n - 1L)
-  for (j in seq_len(ncol(x))) {
-    o <- order(x[i, j])
-    xs <- x[i[o], j]
-    gs <- gi[o]
-    s1 <- cumsum(gs)[k]
-    s2 <- cumsum(gs^2)[k]
-    t1 <- sum(gs) - s1
-    t2 <- sum(gs^2) - s2
-    nr <- n - k
-    ok <- k >= mn & nr >= mn & xs[k] < xs[k + 1L]
-    if (!any(ok)) next
-    v <- (s1^2 / k + t1^2 / nr) / nt -
-      cc * ((s2 - s1^2 / k) / (k - 1) + (t2 - t1^2 / nr) / (nr - 1))
-    v[!ok] <- -Inf
-    b <- which.max(v)
-    if (v[b] - par > best$v) {
-      best <- list(v = v[b] - par, j = j, cut = xs[b])
-    }
-  }
-  best
-}
-
-# The tree as a data frame of nodes, children after their parent, grown
-# on the training rows i to depth dep.
+# The tree grown on the training rows i to depth dep, a data frame of
+# nodes, children after their parent (C++, src/pqh.h): g the effect
+# scores, x the covariates, mn the least rows of a child, cc the variance
+# weight 1 / N_tr + 1 / N_est, nt N_tr.
 .pqhgrow <- function(g, x, i, dep, mn, cc, nt) {
-  e <- new.env()
-  e$t <- list()
-  add <- function(i, dep) {
-    id <- length(e$t) + 1L
-    s <- if (dep > 0L) .pqhsp(g, x, i, mn, cc, nt) else list(v = -Inf)
-    e$t[[id]] <- list(node = id, col = NA_integer_, cut = NA_real_,
-                      left = NA_integer_, right = NA_integer_,
-                      n = length(i), gain = NA_real_)
-    if (s$v > 0) {
-      lf <- x[i, s$j] <= s$cut
-      e$t[[id]][c("col", "cut", "gain")] <- list(s$j, s$cut, s$v)
-      e$t[[id]]$left <- add(i[lf], dep - 1L)
-      e$t[[id]]$right <- add(i[!lf], dep - 1L)
-    }
-    id
-  }
-  add(i, dep)
-  do.call(rbind, lapply(e$t, as.data.frame))
+  storage.mode(x) <- "double"
+  as.data.frame(.Call(C_clab_r_pqhgrow, as.double(g), x, as.integer(i),
+                      as.integer(dep), as.integer(mn), as.double(cc),
+                      as.double(nt)))
 }
 
-# The node each row of x reaches in the tree t.
+# The node each row of x reaches in the tree t (C++, src/pqh.h).
 .pqhleaf <- function(t, x) {
-  nd <- rep(1L, nrow(x))
-  repeat {
-    sp <- !is.na(t$col[nd])
-    if (!any(sp)) break
-    i <- which(sp)
-    lf <- x[cbind(i, t$col[nd[i]])] <= t$cut[nd[i]]
-    nd[i] <- ifelse(lf, t$left[nd[i]], t$right[nd[i]])
-  }
-  nd
+  storage.mode(x) <- "double"
+  .Call(C_clab_r_pqhleaf, as.double(t$col), as.double(t$cut),
+        as.double(t$left), as.double(t$right), x)
 }
 
 # The training rows: a logical vector given, or a random share frac.

@@ -11,6 +11,8 @@
 #include <vector>
 
 #include "bcol.h"
+#include "ebk.h"
+#include "edk.h"
 #include "estk.h"
 #include "pev.h"
 #include "pevr.h"
@@ -397,6 +399,86 @@ SEXP C_clab_r_jdcmh(SEXP jc, SEXP sc, SEXP d, SEXP nj, SEXP ns, SEXP nperm, SEXP
   SET_VECTOR_ELT(out, 5, m.df > 0 ? Rf_ScalarInteger(static_cast<int>(m.df)) : Rf_ScalarReal(0));
   SET_VECTOR_ELT(out, 6, Rf_ScalarReal(m.pp));
   SEXP r = clab::nlist(out, nm);
+  UNPROTECT(1);
+  return r;
+}
+
+// ebsafe()'s estimates after the checks of R/ebsafe.R (ebk::ebsafe()):
+// the site codes (from 1) of nl sites, year, after, obs, pred, k (one per
+// row) and ba; list(col, err, at, bef, lam, vlam, pi, theta, sd), col
+// the 8 or 12 columns of the table, at the site (from 1) of a refusal.
+SEXP C_clab_r_ebsafe(SEXP sc, SEXP nl, SEXP yr, SEXP af, SEXP obs, SEXP pred, SEXP k, SEXP ba) {
+  const R_xlen_t m = XLENGTH(sc);
+  std::vector<int> s(INTEGER(sc), INTEGER(sc) + m);
+  for (int &e : s) --e;
+  std::vector<char> a(static_cast<std::size_t>(m));
+  for (R_xlen_t i = 0; i < m; ++i) a[static_cast<std::size_t>(i)] = LOGICAL(af)[i] == TRUE;
+  const auto dv = [](SEXP x) { return std::vector<double>(REAL(x), REAL(x) + XLENGTH(x)); };
+  const bool b = Rf_asLogical(ba) == TRUE;
+  const ebk::Ebs r = ebk::ebsafe(s, Rf_asInteger(nl), dv(yr), a, dv(obs), dv(pred), dv(k), b);
+  const int nc = b ? 12 : 8;
+  SEXP cl = PROTECT(Rf_allocVector(VECSXP, nc));
+  for (int j = 0; j < nc; ++j) {
+    SEXP x = Rf_allocVector(REALSXP, static_cast<R_xlen_t>(r.col[j].size()));
+    SET_VECTOR_ELT(cl, j, x);
+    std::copy(r.col[j].begin(), r.col[j].end(), REAL(x));
+  }
+  static const char *const nm[] = {"col", "err", "at", "bef", "lam", "vlam", "pi", "theta", "sd"};
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, 9));
+  SET_VECTOR_ELT(out, 0, cl);
+  SET_VECTOR_ELT(out, 1, Rf_ScalarInteger(r.err));
+  SET_VECTOR_ELT(out, 2, Rf_ScalarInteger(r.at + 1));
+  SET_VECTOR_ELT(out, 3, Rf_ScalarLogical(r.bef));
+  const double d[] = {r.lam, r.v, r.pi, r.th, r.sd};
+  for (int j = 0; j < 5; ++j) SET_VECTOR_ELT(out, 4 + j, Rf_ScalarReal(d[j]));
+  SEXP res = clab::nlist(out, nm);
+  UNPROTECT(2);
+  return res;
+}
+
+// ediv()'s tests after the checks of R/ediv.R (edk::run()): the T x T
+// distances d (to the power alpha), minseg, nperm, sig and seed;
+// list(cpt, q, p), one entry per test, NA where no split fits.
+SEXP C_clab_r_ediv(SEXP d, SEXP ms, SEXP nperm, SEXP sig, SEXP seed) {
+  const std::size_t T = static_cast<std::size_t>(Rf_nrows(d));
+  const edk::Ed e = edk::run(std::vector<double>(REAL(d), REAL(d) + XLENGTH(d)), T, Rf_asReal(ms),
+                             Rf_asReal(nperm), Rf_asReal(sig), Rf_asReal(seed));
+  static const char *const nm[] = {"cpt", "q", "p"};
+  const std::vector<double> *v[] = {&e.cpt, &e.q, &e.p};
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, 3));
+  for (int k = 0; k < 3; ++k) {
+    SEXP x = Rf_allocVector(REALSXP, static_cast<R_xlen_t>(v[k]->size()));
+    SET_VECTOR_ELT(out, k, x);
+    for (std::size_t i = 0; i < v[k]->size(); ++i) REAL(x)[i] = std::isnan((*v[k])[i]) ? NA_REAL : (*v[k])[i];
+  }
+  SEXP r = clab::nlist(out, nm);
+  UNPROTECT(1);
+  return r;
+}
+
+// .edbest() of ediv(): the distances d, the segments sg and minseg;
+// c(tau, Q), NA and -Inf when no split fits.
+SEXP C_clab_r_edbest(SEXP d, SEXP sg, SEXP ms) {
+  const std::size_t T = static_cast<std::size_t>(Rf_nrows(d));
+  std::vector<std::size_t> id(T);
+  for (std::size_t i = 0; i < T; ++i) id[i] = i;
+  double bt = NAN, bq = 0;
+  edk::best(std::vector<double>(REAL(d), REAL(d) + XLENGTH(d)), T, id,
+            std::vector<double>(REAL(sg), REAL(sg) + XLENGTH(sg)), Rf_asReal(ms), bt, bq);
+  SEXP r = PROTECT(Rf_allocVector(REALSXP, 2));
+  REAL(r)[0] = std::isnan(bt) ? NA_REAL : bt;
+  REAL(r)[1] = bq;
+  UNPROTECT(1);
+  return r;
+}
+
+// .edperm() of ediv(): the segments sg and the uniforms u; the
+// permutation (from 1) within each segment.
+SEXP C_clab_r_edperm(SEXP sg, SEXP u) {
+  const std::size_t T = static_cast<std::size_t>(XLENGTH(u));
+  const std::vector<std::size_t> pm = edk::perm(std::vector<double>(REAL(sg), REAL(sg) + XLENGTH(sg)), REAL(u), T);
+  SEXP r = PROTECT(Rf_allocVector(INTSXP, static_cast<R_xlen_t>(T)));
+  for (std::size_t i = 0; i < T; ++i) INTEGER(r)[i] = static_cast<int>(pm[i]) + 1;
   UNPROTECT(1);
   return r;
 }

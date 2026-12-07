@@ -182,7 +182,7 @@ evfac <- function(p = NULL, y = NULL, trunc = 1, alpha = 0.05,
   ix <- expand.grid(lapply(p, seq_along), KEEP.OUT.ATTRS = FALSE)
   pm <- vapply(seq_len(k), function(j) p[[j]][ix[[j]]], numeric(nrow(ix)))
   pm <- matrix(pm, nrow(ix))
-  comb <- apply(pm, 1L, .eftpm, tau = trunc)
+  comb <- .Call(C_clab_r_svk, "evtpk", list(pm = pm, tau = trunc))$comb
   gl <- lapply(seq_len(k), function(j) g[[j]][ix[[j]]])
   names(gl) <- paste0("g", seq_len(k))
   pl <- as.data.frame(pm)
@@ -224,29 +224,6 @@ plot.evfac <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
          col = col, pal = pal, ref = x$alpha, ...)
 }
 
-#' the truncated product P-value of p at tau (Zaykin et al. 2002)
-#' @noRd
-.eftpm <- function(p, tau) {
-  inc <- p[p <= tau]
-  if (!length(inc)) return(1)
-  if (any(inc == 0)) return(0)
-  k <- length(p)
-  lw <- sum(log(inc))
-  tot <- 0
-  for (j in seq_len(k)) {
-    cf <- choose(k, j) * (1 - tau)^(k - j)
-    if (lw <= j * log(tau)) {
-      q <- j * log(tau) - lw
-      s <- seq_len(j) - 1
-      tm <- exp(lw + ifelse(s == 0, 0, s * log(q)) - lgamma(s + 1))
-      tot <- tot + cf * sum(tm)
-    } else {
-      tot <- tot + cf * tau^j
-    }
-  }
-  min(1, tot)
-}
-
 #' p as a list of vectors of P-values
 #' @noRd
 .efp <- function(p, fn) {
@@ -286,19 +263,12 @@ plot.evfac <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
   if (!all(is.finite(y))) .ckstop(fn, "`y` must be finite")
   nm <- colnames(y)
   if (is.null(nm)) nm <- paste0("g", seq_len(ncol(y)))
-  out <- lapply(rev(seq(2L, ncol(y))), function(j) {
-    a <- t(apply(y[, seq_len(j), drop = FALSE], 1L, rank))
-    am <- rowMeans(a)
-    st <- sum(a[, j])
-    m <- sum(am)
-    v <- sum(rowSums((a - am)^2) / j)
-    z <- (st - m) / sqrt(v)
-    data.frame(fac = paste0(nm[j], " vs ", nm[1L], "..", nm[j]), stat = st,
-               mean = m, var = v, z = z,
-               p = stats::pnorm(z, lower.tail = alt == "less"),
-               stringsAsFactors = FALSE)
-  })
-  r <- do.call(rbind, out)
+  k <- .Call(C_clab_r_svk, "evrkk", list(y = y))
+  j <- rev(seq(2L, ncol(y)))
+  r <- data.frame(fac = paste0(nm[j], " vs ", nm[1L], "..", nm[j]),
+                  stat = k$stat, mean = k$mean, var = k$var, z = k$z,
+                  p = stats::pnorm(k$z, lower.tail = alt == "less"),
+                  stringsAsFactors = FALSE)
   if (any(r$var == 0)) {
     .ckstop(fn, "a factor has no variance: every block is tied")
   }

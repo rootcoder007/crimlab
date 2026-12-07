@@ -108,10 +108,22 @@ erltr <- function(lam, mu, c, plen = 1, tgt = NULL, days = 2,
   } else {
     .cknum(nmax, "nmax", fn, min = max(c), whole = TRUE, max = 1e7)
   }
-  # m steps a period, each one RK4 step of .erlrk() (sub is 1 here)
-  m <- max(1, ceiling(4 * plen * (max(lam) + max(c) * mu)))
-  h <- plen / m
-  .erltr2(lam, mu, c, plen, tgt, days, nmax, np, m, h)
+  r <- .Call(C_clab_r_svk, "erltr",
+             list(lam = as.double(lam), mu = mu, c = as.double(c),
+                  plen = plen, tgt = if (is.null(tgt)) 0 else tgt,
+                  days = days, nmax = nmax))
+  if (r$big > 1e-8) {
+    warning("erltr: the truncation `nmax` holds probability ",
+            format(r$big, digits = 3), ": give a larger `nmax`",
+            call. = FALSE)
+  }
+  tab <- data.frame(per = seq_along(lam), lam = lam, c = c, pd = r$pd,
+                    lq = r$lq, pst = r$pst, ok = r$ok)
+  structure(list(tab = tab, rel = if (is.null(tgt)) NA_real_ else r$rel,
+                 pdmax = r$pdmax, pdavg = r$pdavg,
+                 path = data.frame(t = r$pt, pd = r$pp, lq = r$pl),
+                 tgt = tgt),
+            class = "erltr")
 }
 
 #' @export
@@ -160,49 +172,4 @@ plot.erltr <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
   graphics::title(main = .pmain(main, "Delay through the day", fn),
                   font.main = 2, cex.main = 1.05)
   invisible(p)
-}
-
-#' erltr() from here on, split off to keep it short.
-#' @noRd
-.erltr2 <- function(lam, mu, c, plen, tgt, days, nmax, np, m, h) {
-  n <- 0:nmax
-  # note: start from the stationary law of period 1 on 0..nmax (empty
-  # when lam is 0), which a constant day keeps exactly
-  lp <- c(0, cumsum(log(lam[1]) - log(pmin(n[-1], c[1]) * mu)))
-  p <- if (lam[1] > 0) exp(lp - max(lp)) else c(1, rep(0, nmax))
-  p <- p / sum(p)
-  r <- .erlrk(lam, mu, c, plen, m, nmax, p0 = p, cycles = days)
-  # period means by the trapezoid rule over the m + 1 points of a period
-  e1 <- rbind(r$pd[-1L, , drop = FALSE], r$pde)
-  e2 <- rbind(r$lq[-1L, , drop = FALSE], r$lqe)
-  pd <- (colSums(r$pd) - r$pd[1L, ] / 2 + r$pde / 2) / m
-  lq <- (colSums(r$lq) - r$lq[1L, ] / 2 + r$lqe / 2) / m
-  pt <- seq_len(m * np) * h
-  pp <- as.vector(e1)
-  pl <- as.vector(e2)
-  big <- r$big
-  .erltrout(lam, mu, c, pd, lq, tgt, big, pt, pp, pl)
-}
-
-#' The result of erltr() from its pieces.
-#' @noRd
-.erltrout <- function(lam, mu, c, pd, lq, tgt, big, pt, pp, pl) {
-  if (big > 1e-8) {
-    warning("erltr: the truncation `nmax` holds probability ",
-            format(big, digits = 3), ": give a larger `nmax`",
-            call. = FALSE)
-  }
-  r <- lam / mu
-  pst <- ifelse(r < c, vapply(seq_along(r), function(i) {
-    .w6erc(r[i], c[i])
-  }, 0), 1)
-  ok <- if (is.null(tgt)) rep(NA, length(pd)) else pd <= tgt
-  tab <- data.frame(per = seq_along(lam), lam = lam, c = c, pd = pd,
-                    lq = lq, pst = pst, ok = ok)
-  structure(list(tab = tab, rel = if (is.null(tgt)) NA_real_ else mean(ok),
-                 pdmax = max(pd),
-                 pdavg = if (sum(lam) > 0) sum(lam * pd) / sum(lam) else 0,
-                 path = data.frame(t = pt, pd = pp, lq = pl),
-                 tgt = tgt),
-            class = "erltr")
 }

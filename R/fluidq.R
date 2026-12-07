@@ -81,12 +81,16 @@ fluidq <- function(tb, lam, mu) {
   }
   lam <- rep_len(.cknum(lam, "lam", fn, scalar = FALSE, min = 0), m)
   mu <- rep_len(.cknum(mu, "mu", fn, scalar = FALSE, min = 0), m)
-  tt <- tb[1]
-  qq <- 0
-  q <- 0
-  tot <- 0
-  clr <- NA_real_
-  .fluidq2(tb, lam, mu, m, tt, qq, q, tot, clr)
+  r <- .Call(C_clab_r_svk, "fluqk",
+             list(tb = as.double(tb), lam = as.double(lam),
+                  mu = as.double(mu)))
+  qq <- r$q
+  i <- which.max(qq)
+  structure(list(path = data.frame(t = r$t, a = r$a, d = r$a - qq, q = qq),
+                 tot = r$tot, mean = if (r$n > 0) r$tot / r$n else 0,
+                 qmax = qq[i], tmax = r$t[i], clear = r$clr, qend = r$qend,
+                 n = r$n),
+            class = "fluidq")
 }
 
 #' @export
@@ -130,38 +134,4 @@ plot.fluidq <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
   graphics::title(main = .pmain(main, "Fluid queue", fn), font.main = 2,
                   cex.main = 1.05)
   invisible(p)
-}
-
-#' fluidq() from here on, split off to keep it short.
-#' @noRd
-.fluidq2 <- function(tb, lam, mu, m, tt, qq, q, tot, clr) {
-  for (j in seq_len(m)) {
-    d <- tb[j + 1] - tb[j]
-    s <- lam[j] - mu[j]
-    if (q > 0 && s < 0 && q / -s < d) {
-      te <- q / -s
-      tot <- tot + q * te / 2
-      tt <- c(tt, tb[j] + te)
-      qq <- c(qq, 0)
-      clr <- tb[j] + te
-      q <- 0
-    } else if (q > 0 || s > 0) {
-      q1 <- max(q + s * d, 0)
-      tot <- tot + (q + q1) / 2 * d
-      if (q1 == 0 && q > 0) clr <- tb[j + 1]
-      q <- q1
-    }
-    tt <- c(tt, tb[j + 1])
-    qq <- c(qq, q)
-  }
-  if (q > 0) clr <- NA_real_
-  a <- c(0, cumsum(lam * diff(tb)))
-  av <- stats::approx(tb, a, tt, ties = "ordered")$y
-  n <- a[m + 1]
-  i <- which.max(qq)
-  structure(list(path = data.frame(t = tt, a = av, d = av - qq, q = qq),
-                 tot = tot, mean = if (n > 0) tot / n else 0,
-                 qmax = qq[i], tmax = tt[i], clear = clr, qend = q,
-                 n = n),
-            class = "fluidq")
 }

@@ -143,20 +143,11 @@
 
 #' P_x(U) of mixlr(): x unknowns carry only alleles of the mixture (summed
 #' frequency P) and between them every allele of U (frequencies pu), by
-#' inclusion and exclusion.
+#' inclusion and exclusion (src/eszk.h).
 #' @noRd
 .frpx <- function(P, pu, x) {
-  k <- length(pu)
-  if (k > 2 * x) {
-    return(0)
-  }
-  s <- 0
-  for (m in 0:k) {
-    sub <- if (m == 0L) list(integer(0)) else
-      utils::combn(k, m, simplify = FALSE)
-    for (t in sub) s <- s + (-1)^m * (P - sum(pu[t]))^(2 * x)
-  }
-  max(s, 0)
+  .Call(C_clab_r_svk, "frpxk",
+        list(P = P, pu = if (length(pu)) as.double(pu), x = x))
 }
 
 #' The alleles seen (locus, allele) as a list by marker, in order of first

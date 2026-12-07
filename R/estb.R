@@ -322,7 +322,10 @@ clssmp <- function(
   }
   seed <- .xpseed(seed, fn)
   u <- cunif(ng + length(s[["code"]]), seed)
-  p <- .eb1st(size, ms, nclus, u, ng)
+  p <- .Call(C_clab_r_svk, "eb1sk",
+             list(size = as.numeric(size != "equal"),
+                  ms = if (is.null(ms)) rep(1, ng) else ms, nclus = nclus,
+                  u = u))
   sel <- p[["sel"]]
   mi <- .ebmi(st, big[sel])
   k <- integer(ng)
@@ -1098,8 +1101,25 @@ jdgdsp <- function(
       "are not computed.", call. = FALSE
     )
   }
-  jt <- .ebjtab(j[["lev"]], m, level)
-  gp <- if (!is.null(g)) .ebgap(j, g, d)
+  # the judges, the spread and the gaps of the groups: src/estk.h
+  r <- .Call(C_clab_r_svk, "ebjdk",
+             list(n = m[["n"]], o = m[["o"]], e = m[["e"]], vs = m[["vs"]],
+                  z = stats::qnorm(1 - (1 - level) / 2), jc = j[["code"]],
+                  gc = if (is.null(g)) 0 else g[["code"]], d = d,
+                  hg = !is.null(g)))
+  jt <- list(
+    tab = data.frame(judge = j[["lev"]], n = m[["n"]], d = m[["o"]],
+                     rate = r$rate, lo = r$lo, hi = r$hi, exp = r$ex,
+                     eff = r$eff, se = r$se, b = r$b, shr = r$shr),
+    spread = data.frame(tau2 = r$tau2, sdnet = r$sdnet, sdraw = r$sdraw,
+                        range = r$range, rangeshr = r$rangeshr)
+  )
+  gp <- if (!is.null(g)) {
+    list(tab = data.frame(judge = j[["lev"]], n1 = r$n1, n2 = r$n2,
+                          r1 = r$r1, r2 = r$r2, gap = r$gap, se = r$gse),
+         test = data.frame(q = r$q, df = r$df, p = r$p, tau2 = r$htau2,
+                           pooled = r$pooled))
+  }
   out <- list(
     judges = jt[["tab"]],
     test = data.frame(q = m[["q"]], df = m[["df"]],
@@ -1309,23 +1329,6 @@ jdgdsp <- function(
   ms
 }
 
-#' The first stage: the clusters drawn (sorted) and their chances; u
-#' holds the uniforms of the ng clusters first.
-#' @noRd
-.eb1st <- function(size, ms, nclus, u, ng) {
-  if (size == "equal") {
-    sel <- sort(order(u[seq_len(ng)])[seq_len(nclus)])
-    return(list(sel = sel, pi1 = rep(nclus / ng, nclus)))
-  }
-  tot <- sum(ms)
-  k <- tot / nclus
-  r <- u[[1L]] * k
-  pts <- r + (seq_len(nclus) - 1) * k
-  # a point rounded up to the total would fall past the last cluster
-  sel <- pmin(findInterval(pts, cumsum(ms)) + 1L, length(ms))
-  list(sel = sel, pi1 = nclus * ms[sel] / tot)
-}
-
 #' The design effect of the clustering.
 #' @noRd
 .ebdeff <- function(nclus, n, rho) {
@@ -1440,21 +1443,8 @@ jdgdsp <- function(
 #' columns), by the recursion of Cox and de Boor (de Boor 2001, ch. 9).
 #' @noRd
 .ebbsp <- function(x, lo, hi, nseg) {
-  dx <- (hi - lo) / nseg
-  tk <- lo + (seq_len(nseg + 7L) - 4L) * dx
-  nb <- nseg + 6L
-  b <- matrix(0, length(x), nb)
-  iv <- findInterval(x, tk)
-  ok <- iv >= 1L & iv <= nb
-  b[cbind(which(ok), iv[ok])] <- 1
-  for (d in seq_len(3L)) {
-    for (j in seq_len(nb - d)) {
-      b[, j] <- (x - tk[[j]]) / (tk[[j + d]] - tk[[j]]) * b[, j] +
-        (tk[[j + d + 1L]] - x) / (tk[[j + d + 1L]] - tk[[j + 1L]]) *
-          b[, j + 1L]
-    }
-  }
-  b[, seq_len(nseg + 3L), drop = FALSE]
+  .Call(C_clab_r_svk, "ebbsk",
+        list(x = as.numeric(x), lo = lo, hi = hi, nseg = nseg))
 }
 
 # Helpers of the disparity between judges.
@@ -1468,77 +1458,4 @@ jdgdsp <- function(
     .ckstop(fn, "`d` must be 0 or 1 (or TRUE or FALSE), one per case")
   }
   as.integer(d)
-}
-
-#' The table of the judges and the spread of their effects.
-#' @noRd
-.ebjtab <- function(lev, m, level) {
-  n <- m[["n"]]
-  r <- m[["o"]] / n
-  z <- stats::qnorm(1 - (1 - level) / 2)
-  mid <- r + z * z / (2 * n)
-  half <- z * sqrt(r * (1 - r) / n + z * z / (4 * n * n))
-  eff <- (m[["o"]] - m[["e"]]) / n
-  v <- m[["vs"]] / (n * n)
-  nj <- length(n)
-  tau2 <- max(0, sum(eff * eff) / nj - sum(v) / nj)
-  b <- rep(1, nj)
-  pos <- v + tau2 > 0
-  b[pos] <- v[pos] / (v[pos] + tau2)
-  sh <- (1 - b) * eff
-  list(
-    tab = data.frame(judge = lev, n = n, d = m[["o"]], rate = r,
-                     lo = (mid - half) / (1 + z * z / n),
-                     hi = (mid + half) / (1 + z * z / n), exp = m[["e"]] / n,
-                     eff = eff, se = sqrt(v), b = b,
-                     shr = m[["e"]] / n + sh),
-    spread = data.frame(tau2 = tau2, sdnet = sqrt(tau2),
-                        sdraw = sqrt(sum(eff * eff) / nj),
-                        range = max(eff) - min(eff),
-                        rangeshr = max(sh) - min(sh))
-  )
-}
-
-#' The gap between the two groups within each judge, and the test that it
-#' is the same for all.
-#' @noRd
-.ebgap <- function(j, g, d) {
-  nj <- length(j[["lev"]])
-  c1 <- j[["code"]][g[["code"]] == 1L]
-  c2 <- j[["code"]][g[["code"]] == 2L]
-  n1 <- tabulate(c1, nj)
-  n2 <- tabulate(c2, nj)
-  r1 <- tabulate(c1[d[g[["code"]] == 1L] == 1L], nj) / n1
-  r2 <- tabulate(c2[d[g[["code"]] == 2L] == 1L], nj) / n2
-  r1[n1 == 0L] <- NA_real_
-  r2[n2 == 0L] <- NA_real_
-  vv <- r1 * (1 - r1) / n1 + r2 * (1 - r2) / n2
-  gap <- r2 - r1
-  ok <- !is.na(vv) & vv > 0
-  list(tab = data.frame(judge = j[["lev"]], n1 = n1, n2 = n2, r1 = r1,
-                        r2 = r2, gap = gap, se = sqrt(vv)),
-       test = .ebhet(gap[ok], vv[ok]))
-}
-
-#' Cochran's heterogeneity statistic of estimates g of variances vv, the
-#' between variance and the weighted mean.
-#' @noRd
-.ebhet <- function(g, vv) {
-  k <- length(g)
-  if (k < 1L) {
-    return(data.frame(q = NA_real_, df = 0, p = NA_real_, tau2 = NA_real_,
-                      pooled = NA_real_))
-  }
-  w <- 1 / vv
-  sw <- sum(w)
-  gb <- sum(w * g) / sw
-  q <- sum(w * (g - gb) * (g - gb))
-  df <- k - 1
-  ok <- df > 0
-  data.frame(q = if (ok) q else NA_real_, df = df,
-             p = if (ok) stats::pchisq(q, df, lower.tail = FALSE) else
-               NA_real_,
-             tau2 = if (ok) max(0, (q - df) / (sw - sum(w * w) / sw)) else
-               NA_real_,
-             pooled = gb)
 }
