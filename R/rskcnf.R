@@ -264,7 +264,8 @@ cnftab <- function(y, pred, grp = NULL, loss = NULL, base = 1, level = 0.95,
   if (!is.null(r$st)) .cbrs(as.integer(r$st))
   out <- list(
     tab = if (is.null(grp)) tabs[[1L]] else tabs,
-    cls = r$cls, pair = r$pair, sum = r$sum, dif = r$dif,
+    cls = .nan(r$cls), pair = .nan(r$pair), sum = .nan(r$sum),
+    dif = .nan(r$dif),
     lev = lev, base = levels(g)[b],
     ci = if (nb > 0L) "bootstrap" else "wilson", level = level, nboot = nb
   )

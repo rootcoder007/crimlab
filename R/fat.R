@@ -136,7 +136,7 @@ nigtst <- function(x, lo = 10, top = 10) {
   r <- .Call(C_clab_r_svk, "fatnk", list(v = v, d2 = as.double(d2), top = top))
   conf <- data.frame(
     test = c("first", "second", "firsttwo"),
-    mad = c(m1, r$mad, m12)
+    mad = c(m1, .nan(r$mad), m12)
   )
   cut <- list(
     c(0.006, 0.012, 0.015),
@@ -154,7 +154,7 @@ nigtst <- function(x, lo = 10, top = 10) {
   )
   list(
     conf = conf,
-    sum = data.frame(digit = 10:99, n = r$n, sum = r$sum, share = r$share,
+    sum = data.frame(digit = 10:99, n = r$n, sum = r$sum, share = .nan(r$share),
                      exp = 1 / 90),
     last = data.frame(digit = 0:99, count = r$count, exp = r$exp),
     chisq = c(chisq = r$chisq, df = 99, p = r$p),

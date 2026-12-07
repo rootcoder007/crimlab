@@ -227,7 +227,7 @@ eqthr <- function(score, y = NULL, grp = NULL,
                   crit = match(crit, c("fpr", "tpr", "use", "opp", "odds")) - 1,
                   cut = as.double(cut), ratio = as.double(ratio)))
   out <- list(
-    rule = r$rule, mix = r$mix, p = r$p, tab = r$tab, tab0 = r$tab0,
+    rule = r$rule, mix = r$mix, p = r$p, tab = .nan(r$tab), tab0 = .nan(r$tab0),
     roc = r$roc, cost = r$cost, crit = crit, cut = cut, ratio = ratio
   )
   class(out) <- "eqthr"

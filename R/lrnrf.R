@@ -427,7 +427,7 @@ plot.rfcls <- function(x, ...) {
 #' column of `v`): the share of the true class less the largest other.
 #' @noRd
 .rfmrg <- function(v, k) {
-  .Call(C_clab_r_svk, "rfvk", list(v = v, k = as.double(k)))[["mg"]]
+  .nan(.Call(C_clab_r_svk, "rfvk", list(v = v, k = as.double(k)))[["mg"]])
 }
 
 #' The class of most votes in each row (the first on ties; NA for a row

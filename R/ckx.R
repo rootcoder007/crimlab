@@ -12,6 +12,19 @@
   stop(fn, ": ", do.call(sprintf, c(list(fmt), a)), ".", call. = FALSE)
 }
 
+#' NaN for every NA of the doubles of x (a vector, or each element of a list
+#' or data frame): the kernels of C_clab_r_svk hand back each NaN as NA, and
+#' where the arithmetic of an R function gives NaN (0 / 0) it stays NaN.
+#' @noRd
+.nan <- function(x) {
+  if (is.list(x)) {
+    for (j in seq_along(x)) x[[j]] <- .nan(x[[j]])
+  } else if (is.double(x)) {
+    x[is.na(x)] <- NaN
+  }
+  x
+}
+
 #' As .ckstop(), for a download that failed: the error has class `clnet`,
 #'   which .soft() turns into a message.
 #' @noRd

@@ -281,8 +281,9 @@ print.cstcut <- function(x, digits = 4, ...) {
   }
   if (!is.null(k$st)) .cbrs(as.integer(k$st))
   list(
-    cut = k$cut, cutlo = k$cutlo, cuthi = k$cuthi, capped = k$capped,
-    bayes = k$bayes, tab = k$tab, lo = k$lo, hi = k$hi, path = k$path,
+    cut = k$cut, cutlo = .nan(k$cutlo), cuthi = .nan(k$cuthi),
+    capped = k$capped, bayes = .nan(k$bayes), tab = .nan(k$tab), lo = k$lo,
+    hi = k$hi, path = k$path,
     mthd = a$mthd, ratio = if (is.null(a$r)) NaN else a$r,
     cap = if (is.null(a$cap)) NaN else a$cap, level = NA_real_, nboot = nb
   )

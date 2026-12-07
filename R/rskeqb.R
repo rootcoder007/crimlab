@@ -174,8 +174,8 @@ eqbase <- function(y, grp, target = NULL, ref = NULL, w = NULL, pred = NULL,
     .ckstop(fn, "group %s has base rate %s: it cannot be moved to %s",
             levels(g)[r$at], format(r$pg), format(r$target))
   }
-  out <- list(w = r$w, fac = r$fac, target = r$target, tab = r$tab,
-              tab2 = r$tab2)
+  out <- list(w = r$w, fac = r$fac, target = r$target, tab = .nan(r$tab),
+              tab2 = .nan(r$tab2))
   class(out) <- "eqbase"
   out
 }

@@ -206,9 +206,9 @@ rskslm <- function(x, y, size = 5, cmax = 5, imax = 10, c0 = 1e-6,
     points = stats::setNames(c(r$b, r$lam), c("(Intercept)", colnames(x))),
     tab = data.frame(score = r$u, n = r$n, events = r$ev, obs = r$ev / r$n,
                      risk = if (a$lgt) stats::plogis(r$u) else NaN),
-    loss = r$loss, obj = r$obj, nnz = sum(r$lam != 0), lower = r$lower,
-    gap = (r$obj - r$lower) / r$obj, mthd = r$mthd, ncand = nc,
-    auc = r$auc, ece = r$ece,
+    loss = r$loss, obj = r$obj, nnz = sum(r$lam != 0), lower = .nan(r$lower),
+    gap = .nan((r$obj - r$lower) / r$obj), mthd = r$mthd, ncand = nc,
+    auc = r$auc, ece = .nan(r$ece),
     cv = if (!is.null(fold)) list(auc = r$cvauc, ece = r$cvece, z = r$cvz)
   )
   if (r$mthd == "enum") {
