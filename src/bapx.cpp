@@ -684,7 +684,6 @@ SEXP C_clab_r_runlen(SEXP u, SEXP t, SEXP e, SEXP step) {
   return r;
 }
 
-}  // extern "C"
 
 // .cmrot(): cmk::rot() of the matrix b by t degrees.
 SEXP C_clab_r_cmrot(SEXP b, SEXP t) {
@@ -735,3 +734,5 @@ SEXP C_clab_r_crstn(SEXP y, SEXP type, SEXP a, SEXP b) {
   UNPROTECT(1);
   return r;
 }
+
+}  // extern "C"
