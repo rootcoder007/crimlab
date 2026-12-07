@@ -87,8 +87,7 @@ lrverb <- function(lr, scale = c("enfsi", "nordgaard", "jeffreys")) {
   }
   lr <- as.numeric(lr)
   l10 <- log10(lr)
-  g <- switch(scale, enfsi = .lvenf(l10), nordgaard = .lvnor(lr),
-              jeffreys = .lvjef(lr))
+  g <- .Call(C_clab_r_svk, "lvgrd", list(lr = lr, sc = scale))
   w <- switch(
     scale,
     enfsi = c("no support", "weak support", "moderate support",
@@ -106,28 +105,4 @@ lrverb <- function(lr, scale = c("enfsi", "nordgaard", "jeffreys")) {
   if (scale == "jeffreys") fav <- ifelse(g > 0, "first", "second")
   fav[is.na(g)] <- NA
   data.frame(lr = lr, log10lr = l10, grade = g, words = w, favours = fav)
-}
-
-#' ENFSI band of log10 ratios, signed.
-#' @noRd
-.lvenf <- function(l10) {
-  a <- abs(l10)
-  b <- findInterval(a, c(0, 1, 2, 3, 4, 6), left.open = TRUE)
-  b[!is.na(a) & a == 0] <- 0L
-  as.integer(sign(l10) * b)
-}
-
-#' Nordgaard scale of ratios.
-#' @noRd
-.lvnor <- function(lr) {
-  g <- findInterval(lr, c(1 / 6, 6, 100, 6000, 1e6)) - 1L
-  lo <- !is.na(lr) & lr < 1 / 6
-  g[lo] <- -1L - findInterval(-lr[lo], -c(1 / 100, 1 / 6000, 1e-6))
-  as.integer(g)
-}
-
-#' Jeffreys grade of ratios.
-#' @noRd
-.lvjef <- function(lr) {
-  as.integer(findInterval(lr, 10^(c(0, 1, 2, 3, 4) / 2), left.open = TRUE))
 }

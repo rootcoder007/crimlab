@@ -86,11 +86,13 @@ ptintv <- function(miles, units = NULL, speed, fu = 1, pi = NULL, wc = 168,
                       "common length (%s)"), toString(k))
   }
   l <- lapply(l, function(x) rep_len(as.vector(x), n))
+  r <- .Call(C_clab_r_svk, "ptintv",
+             list(mi = l[[1]], sp = l[[2]], fu = l[[3]], v = l[[4]],
+                  wc = l[[5]], sl = l[[6]], un = is.null(pi)))
   if (is.null(pi)) {
     return(data.frame(miles = l[[1]], speed = l[[2]], fu = l[[3]],
-                      units = l[[4]], pi = l[[1]] / (l[[4]] * l[[2]] * l[[3]])))
+                      units = l[[4]], pi = r$x))
   }
-  u <- l[[1]] * l[[5]] / (l[[2]] * l[[3]] * l[[4]] * 168)
   data.frame(miles = l[[1]], speed = l[[2]], fu = l[[3]], pi = l[[4]],
-             units = u, npp = u * 24 / l[[6]])
+             units = r$x, npp = r$y)
 }

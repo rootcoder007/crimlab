@@ -755,12 +755,11 @@ print.gbtrj <- function(x, ...) {
        y = v[o], np = length(u))
 }
 
-# One row per person: the measures of crcar().
+# One row per person: the measures of crcar() (src/gbt.h).
 .crcper <- function(a, k, chr) {
-  s <- split(seq_along(a[["p"]]), factor(a[["p"]], seq_len(a[["np"]])))
-  m <- vapply(s, function(i) .crc1(a[["t"]][i], a[["y"]][i], k, chr),
-              numeric(13L))
-  m <- matrix(m, nrow = 13L)
+  m <- .Call(C_clab_r_svk, "crcper",
+             list(t = a[["t"]], y = as.double(a[["y"]]), p = a[["p"]],
+                  np = a[["np"]], k = k, chr = chr))
   st <- c("never", "desisted", "active")[m[13L, ] + 1L]
   data.frame(
     id = a[["id"]], nobs = m[1L, ], first = m[2L, ], last = m[3L, ],
@@ -770,48 +769,12 @@ print.gbtrj <- function(x, ...) {
   )
 }
 
-# The measures of one person from times t (increasing) and offences v.
-.crc1 <- function(t, v, k, chr) {
-  ob <- !is.na(v)
-  t <- t[ob]
-  v <- v[ob]
-  n <- length(t)
-  if (!n) {
-    return(c(0, rep(NA_real_, 12L)))
-  }
-  of <- t[v > 0]
-  na <- length(of)
-  tot <- sum(v)
-  if (!na) {
-    return(c(n, t[[1L]], t[[n]], 0, NA, NA, NA, 0, tot, NA, NA, 0, 0))
-  }
-  lo <- of[[na]]
-  gap <- if (na > 1L) max(diff(of)) else NA_real_
-  st <- if (sum(t > lo) >= k) 1 else 2
-  c(n, t[[1L]], t[[n]], 1, of[[1L]], lo, lo - of[[1L]], na, tot,
-    tot / na, gap, as.numeric(tot >= chr), st)
-}
-
 # One row per period: participation, cumulative participation, frequency
-# and the rate of offending of crcar().
+# and the rate of offending of crcar() (src/gbt.h).
 .crcpop <- function(a) {
-  ob <- !is.na(a[["y"]])
-  t <- a[["t"]][ob]
-  v <- a[["y"]][ob]
-  p <- a[["p"]][ob]
-  # an offence at or before each row's period, within its person (rows
-  # are in time order within a person)
-  ev <- as.logical(stats::ave(as.numeric(v > 0), p, FUN = cummax))
-  tm <- sort(unique(t))
-  g <- match(t, tm)
-  n <- tabulate(g, length(tm))
-  off <- tabulate(g[v > 0], length(tm))
-  sy <- as.numeric(rowsum(v, g, reorder = TRUE))
-  data.frame(
-    time = tm, n = n, off = off, prev = off / n,
-    cum = tabulate(g[ev], length(tm)) / n,
-    lambda = ifelse(off > 0, sy / off, NA_real_), rate = sy / n
-  )
+  as.data.frame(.Call(C_clab_r_svk, "crcpop",
+                      list(p = a[["p"]], t = a[["t"]],
+                           y = as.double(a[["y"]]))))
 }
 
 # The data of gbtrj(): the observed periods, the design in x = (t - c) / s,
@@ -851,16 +814,7 @@ print.gbtrj <- function(x, ...) {
 
 # The powers 0 to deg of x, each the one before times x.
 .gbx <- function(x, deg) {
-  X <- matrix(1, length(x), deg + 1L)
-  for (p in seq_len(deg)) X[, p + 1L] <- X[, p] * x
-  X
-}
-
-# The linear predictor X b, column by column.
-.gbeta <- function(X, b) {
-  e <- X[, 1L] * b[[1L]]
-  for (p in seq_len(ncol(X) - 1L)) e <- e + X[, p + 1L] * b[[p + 1L]]
-  e
+  .Call(C_clab_r_svk, "gbx", list(x = x, deg = deg))
 }
 
 # The result of gbtrj() from the best start.
@@ -878,57 +832,36 @@ print.gbtrj <- function(x, ...) {
   se <- rep(NA_real_, np)
   ok <- is.finite(dv) & dv > 0
   se[ok] <- sqrt(dv[ok])
-  g <- max.col(tau, ties.method = "first")
-  cnt <- tabulate(g, k)
-  pp <- vapply(seq_len(k), function(j) {
-    if (cnt[[j]] > 0L) sum(tau[g == j, j]) / cnt[[j]] else NA_real_
-  }, 0)
-  # 1 - avepp as the mean posterior of the other groups: near avepp = 1,
-  # 1 - pp kept only the last digits of pp, and the odds of correct
-  # classification differed with them by 1e-9 between C libraries
-  qq <- vapply(seq_len(k), function(j) {
-    if (cnt[[j]] > 0L) sum(tau[g == j, -j]) / cnt[[j]] else NA_real_
-  }, 0)
+  r <- .Call(C_clab_r_svk, "gbout", list(
+    tau = tau, sh = f[["pi"]], vc = vc, np = np, b = f[["b"]], g = f[["g"]],
+    model = m[["model"]], tm = m[["tm"]], center = m[["center"]],
+    scale = m[["scale"]], y = m[["y"]], t = m[["t"]], pi = m[["pi"]]
+  ))
+  g <- r[["g"]]
+  cnt <- r[["cnt"]]
+  pp <- r[["pp"]]
   sh <- f[["pi"]]
-  occ <- if (k > 1L) (pp / qq) / (sh / (1 - sh)) else NA_real_
-  tl <- tau[tau > 0]
-  ent <- if (k > 1L) 1 - sum(-tl * log(tl)) / (n * log(k)) else NA_real_
+  occ <- if (k > 1L) r[["occ"]] else NA_real_
+  ent <- r[["ent"]]
   post <- data.frame(id = a[["id"]][m[["who"]]])
   for (j in seq_len(k)) post[[paste0("p", j)]] <- tau[, j]
   post[["group"]] <- g
   groups <- data.frame(group = seq_len(k), share = sh,
-                       se = .gbsese(sh, vc, np, k), n = cnt, avepp = pp,
+                       se = r[["sse"]], n = cnt, avepp = pp,
                        occ = occ)
   stat <- c(loglik = ll, npar = np, n = n, nobs = length(m[["y"]]),
             bic = -2 * ll + np * log(n), aic = -2 * ll + 2 * np,
             entropy = ent, iter = f[["iter"]], conv = f[["conv"]],
             start = f[["start"]])
+  fit <- data.frame(time = rep(m[["tm"]], k),
+                    group = rep(seq_len(k), each = length(m[["tm"]])),
+                    fit = r[["fit"]], obs = r[["obs"]])
   structure(
     list(groups = groups, coef = .gbcoef(m, k, v, se), post = post,
-         fit = .gbfit(m, f, g), stat = stat, model = m[["model"]],
+         fit = fit, stat = stat, model = m[["model"]],
          center = m[["center"]], scale = m[["scale"]]),
     class = "gbtrj"
   )
-}
-
-# The standard errors of the shares by the delta method.
-.gbsese <- function(sh, vc, np, k) {
-  if (k == 1L) {
-    return(0)
-  }
-  if (is.null(vc)) {
-    return(rep(NA_real_, k))
-  }
-  ia <- np - k + 1L + seq_len(k - 1L)
-  va <- vc[ia, ia, drop = FALSE]
-  vapply(seq_len(k), function(j) {
-    jv <- sh[[j]] * ((j == seq_len(k - 1L) + 1L) - sh[-1L])
-    s <- 0
-    for (l in seq_len(k - 1L)) {
-      for (r in seq_len(k - 1L)) s <- s + jv[[l]] * va[l, r] * jv[[r]]
-    }
-    if (is.finite(s) && s > 0) sqrt(s) else NA_real_
-  }, 0)
 }
 
 # The table of coefficients.
@@ -946,28 +879,4 @@ print.gbtrj <- function(x, ...) {
   z <- v[i] / se[i]
   data.frame(group = grp, term = term, est = v[i], se = se[i], z = z,
              p = 2 * stats::pnorm(-abs(z)))
-}
-
-# The fitted curve of each group at each period, and the mean outcome of
-# those assigned to the group.
-.gbfit <- function(m, f, g) {
-  tm <- m[["tm"]]
-  X <- .gbx((tm - m[["center"]]) / m[["scale"]], m[["q"]] - 1L)
-  gm <- g[m[["pi"]]]
-  out <- lapply(seq_along(f[["pi"]]), function(j) {
-    e <- .gbeta(X, f[["b"]][, j])
-    f <- switch(
-      m[["model"]],
-      poisson = exp(e),
-      zip = (1 - 1 / (1 + exp(-f[["g"]][[j]]))) * exp(e),
-      logit = 1 / (1 + exp(-e)),
-      e
-    )
-    ob <- vapply(tm, function(s) {
-      u <- gm == j & m[["t"]] == s
-      if (any(u)) sum(m[["y"]][u]) / sum(u) else NA_real_
-    }, 0)
-    data.frame(time = tm, group = j, fit = f, obs = ob)
-  })
-  do.call(rbind, out)
 }

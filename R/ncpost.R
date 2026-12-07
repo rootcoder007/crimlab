@@ -99,23 +99,26 @@ ncpost <- function(mix, freq, ref = NULL, known = NULL, xmax = 4,
     .ckstop(nm, "`prior` must have %d values from 0 with a positive sum",
             length(x))
   }
-  ll <- numeric(length(x))
-  for (l in names(m[["e"]])) {
+  lc <- names(m[["e"]])
+  pu <- vector("list", length(lc))
+  pt <- ok <- numeric(length(lc))
+  for (i in seq_along(lc)) {
+    l <- lc[i]
     e <- m[["e"]][[l]]
     p <- m[["f"]][[l]]
     ka <- unique(unlist(lapply(known, function(k) .frgt(ref, k, l, nm))))
-    if (!all(ka %in% e)) {
-      ll <- ll - Inf
-      next
-    }
+    if (!all(ka %in% e)) next
     u <- setdiff(e, ka)
     if (length(u) > 20L) .ckstop(nm, "more than 20 alleles to explain at %s", l)
-    ll <- ll + log10(vapply(x, function(k) .frpx(sum(p[e]), p[u], k), 0))
+    pu[[i]] <- p[u]
+    pt[i] <- sum(p[e])
+    ok[i] <- 1
   }
-  lw <- ll + log10(prior)
-  if (all(lw == -Inf)) {
+  # the likelihoods by inclusion and exclusion (src/rkb.h)
+  r <- .Call(C_clab_r_svk, "ncpll", list(pu = pu, pt = pt, ok = ok,
+                                          x = as.numeric(x), prior = prior))
+  if (all(r$lw == -Inf)) {
     .ckstop(nm, "no number of contributors up to `xmax` explains the alleles")
   }
-  w <- 10^(lw - max(lw))
-  data.frame(x = x, nc = x + length(known), log10lik = ll, post = w / sum(w))
+  data.frame(x = x, nc = x + length(known), log10lik = r$ll, post = r$post)
 }

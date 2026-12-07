@@ -1209,3 +1209,6 @@ bool k_lrwk(const Node &a, Node &out, std::string &) {
 }
 
 }  // namespace svk
+
+#include "rkb.h"
+#include "rkc.h"

@@ -220,8 +220,11 @@ print.polval <- function(x, ...) {
   if (any(ps <= 0 | ps >= 1)) {
     .ckstop(fn, "`ps` must be above 0 and below 1")
   }
-  cbind(g0 = m0 + (1 - d) * (y - m0) / (1 - ps),
-        g1 = m1 + d * (y - m1) / ps)
+  g <- .Call(C_clab_r_svk, "pqaipw",
+             list(y = as.double(y), d = as.double(d), m1 = as.double(m1),
+                  m0 = as.double(m0), ps = as.double(ps)))
+  dimnames(g) <- list(NULL, c("g0", "g1"))
+  g
 }
 
 # The result of dmlx(arm = TRUE) given as `score`: its n x 2 scores (g0,
@@ -318,45 +321,23 @@ print.polval <- function(x, ...) {
 # The sample-mean estimator in a trial: cells of rows with the same
 # (pol, pol2); pv a list of one or two probability vectors.
 .pqmn <- function(fn, y, d, pv, cs) {
-  n <- length(y)
   key <- do.call(paste, c(lapply(pv, format, digits = 17), sep = "\r"))
   cl <- match(key, unique(key))
-  nc <- max(cl)
-  f1 <- factor(cl[d == 1], seq_len(nc))
-  f0 <- factor(cl[d == 0], seq_len(nc))
-  st <- function(v, f) {
-    k <- as.vector(table(f))
-    m <- as.vector(tapply(v, f, mean))
-    s <- as.vector(tapply(v, f, stats::var))
-    list(n = k, m = m, v = s / k)
+  o <- .Call(C_clab_r_svk, "pqmn",
+             list(y = as.double(y), d = as.double(d), cl = cl,
+                  pv1 = as.double(pv[[1L]]),
+                  pv2 = if (length(pv) == 2L) as.double(pv[[2L]]),
+                  cs = as.double(cs)))
+  if (o$bad) {
+    .ckstop(fn, "a group of rows with one value of the policy has %s",
+            "fewer than two rows in an arm it needs")
   }
-  a1 <- st(y[d == 1], f1)
-  a0 <- st(y[d == 0], f0)
-  sh <- tabulate(cl, nc) / n
-  pc <- lapply(pv, function(p) p[match(seq_len(nc), cl)])
-  cells <- data.frame(share = sh, n1 = a1$n, n0 = a0$n, mean1 = a1$m,
-                      mean0 = a0$m)
-  # a weight c1 on the treated mean and c0 on the control mean per cell
-  lin <- function(c1, c0) {
-    if (any(c1 != 0 & a1$n < 2) || any(c0 != 0 & a0$n < 2)) {
-      .ckstop(fn, "a group of rows with one value of the policy has %s",
-              "fewer than two rows in an arm it needs")
-    }
-    tm <- function(w, a) ifelse(w == 0, 0, w * a$m)
-    tv <- function(w, a) ifelse(w == 0, 0, w^2 * a$v)
-    c(sum(sh * (tm(c1, a1) + tm(c0, a0))),
-      sqrt(sum(sh^2 * (tv(c1, a1) + tv(c0, a0)))))
-  }
-  r <- vapply(pc, function(p) lin(p, 1 - p), c(0, 0))
-  for (k in seq_along(pv)) {
-    r[1L, k] <- r[1L, k] - mean(pv[[k]] * cs)
-    cells[[c("pol", "pol2")[k]]] <- pc[[k]]
-  }
+  cells <- data.frame(share = o$share, n1 = o$n1, n0 = o$n0,
+                      mean1 = o$mean1, mean0 = o$mean0, pol = o$pc1)
+  r <- o$r
   if (length(pv) == 2L) {
-    dp <- pc[[1L]] - pc[[2L]]
-    df <- lin(dp, -dp)
-    df[1L] <- df[1L] - mean((pv[[1L]] - pv[[2L]]) * cs)
-    r <- cbind(r, df)
+    cells$pol2 <- o$pc2
+    colnames(r) <- c("", "", "df")
   }
   list(r = r, cells = cells)
 }
@@ -364,8 +345,6 @@ print.polval <- function(x, ...) {
 # The score estimator: g the n x A scores net of cost, pm a list of one
 # or two n x A policy matrices.
 .pqsv <- function(g, pm) {
-  v <- lapply(pm, function(p) rowSums(p * g))
-  if (length(pm) == 2L) v[[3L]] <- v[[1L]] - v[[2L]]
-  n <- nrow(g)
-  vapply(v, function(u) c(mean(u), stats::sd(u) / sqrt(n)), c(0, 0))
+  .Call(C_clab_r_svk, "pqsv",
+        list(g = g, p1 = pm[[1L]], p2 = if (length(pm) == 2L) pm[[2L]]))
 }

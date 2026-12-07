@@ -85,15 +85,15 @@ plcvol <- function(ra, rb, id, ord = c("region", "given")) {
   k <- factor(g$key[ok], unique(g$key[ok]))
   a <- a[ok]
   b <- b[ok]
-  o <- if (ord == "region") order(k, a, method = "radix") else order(k)
-  a <- a[o]
-  k2 <- k[o]
-  same <- c(FALSE, k2[-1L] == k2[-length(k2)])
-  acr <- as.integer(same & a != c(NA, a[-length(a)]))
+  r <- .Call(
+    C_clab_r_svk,
+    "pvcnt",
+    list(k = as.integer(k), a = a, b = b, rg = ord == "region")
+  )
   out <- g$lab[ok, , drop = FALSE][!duplicated(k), , drop = FALSE]
-  out$n <- as.vector(table(k))
-  out$within <- as.vector(tapply(a != b[o], k2, sum))
-  out$across <- as.vector(tapply(acr, k2, sum))
+  out$n <- r$n
+  out$within <- r$within
+  out$across <- r$across
   out$vm <- out$within + out$across
   rownames(out) <- NULL
   structure(out, class = c("plcvol", "data.frame"), ord = ord)
@@ -189,9 +189,7 @@ alrtcx <- function(flags, id, keep = NULL) {
   fn <- "alrtcx"
   f <- .acflags(flags, fn)
   g <- .pvgrp(id, nrow(f), fn)
-  code <- do.call(paste0, as.data.frame(f))
-  code[rowSums(is.na(f)) > 0L] <- NA
-  ok <- !is.na(g$key) & !is.na(code)
+  ok <- !is.na(g$key) & rowSums(is.na(f)) == 0L
   if (!any(ok)) {
     .ckstop(fn, "no record has `id` and every flag present")
   }
@@ -208,17 +206,16 @@ alrtcx <- function(flags, id, keep = NULL) {
     )
   }
   k <- factor(g$key[ok], unique(g$key[ok]))
-  cnt <- if (is.null(keep)) {
-    code[ok]
-  } else {
-    ifelse(code[ok] %in% keep, code[ok], NA)
-  }
+  r <- .Call(
+    C_clab_r_svk,
+    "acnt",
+    list(f = f[ok, , drop = FALSE], k = as.integer(k), keep = keep)
+  )
   out <- g$lab[ok, , drop = FALSE][!duplicated(k), , drop = FALSE]
-  out$n <- as.vector(table(k))
-  out$ac <- as.vector(tapply(cnt, k, function(v) length(unique(v[!is.na(v)]))))
+  out$n <- r$n
+  out$ac <- r$ac
   out$cx <- as.integer(out$ac >= 2L)
-  out$anyal <- as.vector(tapply(rowSums(f[ok, , drop = FALSE]) > 0, k, any)) +
-    0L
+  out$anyal <- r$anyal
   rownames(out) <- NULL
   structure(out, class = c("alrtcx", "data.frame"))
 }

@@ -173,15 +173,12 @@ plot.pexcs <- function(x, ...) {
   a <- pop$alpha[j]
   b <- pop$beta[j]
   pt <- pop$pstar[j]
-  ok <- x >= 2
-  pr <- ifelse(ok, stats::pbeta(pt, a + x, b + n - x, lower.tail = FALSE),
-               NA_real_)
-  p <- ifelse(n > 0, x / n, NA_real_)
-  ex <- ifelse(ok & pr >= lim, p - pt, NA_real_)
-  o <- order(-ifelse(is.na(pr), -Inf, pr), -ifelse(is.na(ex), -Inf, ex))
-  rk <- integer(m)
-  rk[o] <- seq_len(m)
-  rk[is.na(pr)] <- NA_integer_
+  r <- .Call(C_clab_r_svk, "pexcs", list(x = x, n = n, a = a, b = b, pt = pt,
+                                         lim = lim))
+  pr <- r$pr
+  p <- r$p
+  ex <- r$ex
+  rk <- r$rk
   tab <- data.frame(site = s, grp = g, x = x, n = n, p = p, pstar = pt,
                     alpha = a, beta = b, prob = pr, excess = ex, rank = rk,
                     stringsAsFactors = FALSE)
@@ -210,20 +207,17 @@ plot.pexcs <- function(x, ...) {
 #' @noRd
 .pxpop <- function(x, n, ps, u, fn) {
   if (sum(n) == 0) .ckstop(fn, "population %s has no crashes", u)
-  if (is.null(ps)) ps <- sum(x) / sum(n)
-  k <- x >= 2
-  m <- sum(k)
+  m <- sum(x >= 2)
   if (m < 2L) {
     .ckstop(fn, "population %s needs two sites with 2 or more target crashes",
             u)
   }
-  xx <- x[k]
-  nn <- n[k]
-  p <- xx / nn
-  s2 <- (sum((xx^2 - xx) / (nn^2 - nn)) - sum(p)^2 / m) / (m - 1)
-  pb <- mean(p)
-  a <- (pb^2 - pb^3 - s2 * pb) / s2
-  b <- a / pb - a
+  r <- .Call(C_clab_r_svk, "pxpop", list(x = x, n = n, ps = ps))
+  ps <- r$ps
+  s2 <- r$s2
+  pb <- r$pb
+  a <- r$a
+  b <- r$b
   if (anyNA(c(s2, a, b)) || min(s2, a, b) <= 0) {
     .ckstop(fn, paste("population %s: the proportions vary less than",
                       "binomial sampling allows; no beta prior (s2 = %g)"),

@@ -117,10 +117,6 @@ plot.losord <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
 
 # The fitted l_p ball in the coordinates of z.
 .shball <- function(x, k = 361) {
-  a <- seq(0, 2 * pi, length.out = k)
-  U <- cbind(cos(a), sin(a))
-  nr <- if (is.infinite(x$p)) apply(abs(U), 1, max) else
-    rowSums(abs(U)^x$p)^(1 / x$p)
-  V <- sweep(x$radius * U / nr, 2, x$x, "+")
-  t(x$T %*% (t(V) / x$w))
+  .Call(C_clab_r_svk, "shball",
+        list(p = x$p, radius = x$radius, x = x$x, w = x$w, T = x$T, k = k))
 }

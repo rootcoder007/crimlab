@@ -1080,6 +1080,74 @@ const Fn table[] = {
     {"lpauk", "", k_lpauk},
     {"lpeek", "", k_lpeek},
     {"lrwk", "", k_lrwk},
+    // lrverb() (rkb.h)
+    {"lvgrd", "lr sc", k_lvgrd},
+    // predict.marsfit() (rkb.h)
+    {"mrspr", "z term sign knot vi coef", k_mrspr},
+    // mcnnm() (rkb.h)
+    {"pqmc1", "y o lam tol maxit", k_pqmc1},
+    {"pqmccv", "y o lams fo nfold tol maxit", k_pqmccv},
+    // plot() of MDS fits (rkb.h)
+    {"mdsspp", "i j dhat dist n", k_mdsspp},
+    // medpth() (rkb.h)
+    {"mdplug", "y w a m s r la lm ls mvj", k_mdplug},
+    // mgq() (rkb.h)
+    {"w6erc", "r c", k_w6erc},
+    {"mgq", "lam mu cs2 c ca2 r rho", k_mgq},
+    // ncntst() (rkb.h)
+    {"ncex", "v p lr", k_ncex},
+    {"ncsim", "v p u lr", k_ncsim},
+    // ncpost() (rkb.h)
+    {"ncpll", "pu pt ok x prior", k_ncpll},
+    // pexcs() (rkb.h)
+    {"pxpop", "x n ps?", k_pxpop},
+    {"pexcs", "x n a b pt lim", k_pexcs},
+    // pkconc() (rkb.h)
+    {"pkc", "tt p der", k_pkc},
+    {"pkpeak", "p", k_pkpeak},
+    {"pkbelow", "p thr", k_pkbelow},
+    // plcvol(), alrtcx() (rkc.h)
+    {"pvcnt", "k a b rg", k_pvcnt},
+    {"acnt", "f k keep?", k_acnt},
+    // plot.smdbal() (rkc.h)
+    {"smhd", "z wj tr br", k_smhd},
+    // plot.shpfit() (rkc.h)
+    {"shball", "p radius x w T k", k_shball},
+    // plothex(), plotcoh(), plotcal() (rkc.h)
+    {"phex", "x y bins rx ry", k_phex},
+    {"pcohrow", "y f lev g win ma norm", k_pcohrow},
+    {"calsh", "y", k_calsh},
+    // crcar(), gbtrj() (rkc.h, gbt.h)
+    {"crcper", "t y p np k chr", k_crcper},
+    {"crcpop", "p t y", k_crcpop},
+    {"gbx", "x deg", k_gbx},
+    {"gbout", "tau sh vc? np b g? model tm center scale y t pi", k_gbout},
+    // poltr() (rkc.h)
+    {"pqfit", "g x bins depth mn", k_pqfit},
+    {"pqpred", "x col cut left right action", k_pqpred},
+    // polval() (rkc.h)
+    {"pqaipw", "y d m1 m0 ps", k_pqaipw},
+    {"pqsv", "g p1 p2?", k_pqsv},
+    {"pqmn", "y d cl pv1 pv2? cs", k_pqmn},
+    // ppssmp() (rkc.h)
+    {"pppik", "size n", k_pppik},
+    {"ppdraw", "pik x? u method", k_ppdraw},
+    // prepri() (rkc.h)
+    {"prepri", "lam mu cs2", k_prepri},
+    // ptintv() (rkc.h)
+    {"ptintv", "mi sp fu v wc sl un", k_ptintv},
+    // ptstaf() (rkc.h)
+    {"ptstaf", "cfs tpc bkup plen days share srf on?", k_ptstaf},
+    // mnlogt() (rkc.h)
+    {"mnlp", "x b", k_mnlp},
+    {"mnlinf", "x p w", k_mnlinf},
+    {"mnlfit", "x yc w k maxit", k_mnlfit},
+    {"mnlhalf", "x b s yc w ll", k_mnlhalf},
+    {"mnlame", "x b wn fac asg v", k_mnlame},
+    {"mnlprb", "xa b v", k_mnlprb},
+    // mlvlgt() (rkc.h)
+    {"mlvfit", "par x y w g ng z lw", k_mlvfit},
+    {"mlvstp", "a g", k_mlvstp},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 

@@ -102,13 +102,12 @@ mgq <- function(lam, mu, cs2 = 1, c = 1, ca2 = 1) {
                       "the queue grows without bound"),
             format(rho, digits = 15))
   }
-  pw <- .w6erc(r, c)
   pk <- c == 1 && ca2 == 1
-  wq <- (ca2 + cs2) / 2 * pw / (c * (1 - rho)) / mu
-  w <- wq + 1 / mu
+  q <- .Call(C_clab_r_svk, "mgq", list(lam = lam, mu = mu, cs2 = cs2, c = c,
+                                       ca2 = ca2, r = r, rho = rho))
   structure(list(lam = lam, mu = mu, c = c, cs2 = cs2, ca2 = ca2,
-                 rho = rho, pw = pw, wq = wq, w = w, lq = lam * wq,
-                 l = lam * w, method = if (pk) "PK" else "AC"),
+                 rho = rho, pw = q$pw, wq = q$wq, w = q$w, lq = q$lq,
+                 l = q$l, method = if (pk) "PK" else "AC"),
             class = "mgq")
 }
 
@@ -125,7 +124,5 @@ print.mgq <- function(x, ...) {
 #' Erlang C probability of waiting, C(c, r), from the Erlang B recursion.
 #' @noRd
 .w6erc <- function(r, c) {
-  b <- 1
-  for (k in seq_len(c)) b <- r * b / (k + r * b)
-  b / (1 - r / c * (1 - b))
+  .Call(C_clab_r_svk, "w6erc", list(r = r, c = c))
 }

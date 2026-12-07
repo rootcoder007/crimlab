@@ -141,17 +141,17 @@ ptstaf <- function(cfs, tpc = NULL, bkup = 0, plen = 8, days = 365,
                       "common length (%s)"), toString(k))
   }
   l <- lapply(l, rep_len, n)
-  work <- l$cfs * (1 + l$bkup) * l$tpc
-  busy <- work / (l$plen * l$days)
-  duty <- busy / l$share
-  asgn <- duty * l$srf
-  # note: a product that is a whole number up to rounding error (5 x 1.8)
-  # is not lifted to the next officer
-  nint <- ceiling(asgn - 1e-9 * pmax(1, asgn))
+  r <- .Call(C_clab_r_svk, "ptstaf",
+             list(cfs = l$cfs, tpc = l$tpc, bkup = l$bkup, plen = l$plen,
+                  days = l$days, share = l$share, srf = l$srf, on = l$on))
   per <- if (!is.null(nm) && length(nm) == n) nm else as.character(seq_len(n))
-  tab <- data.frame(per = per, work = work, busy = busy, duty = duty,
-                    asgn = asgn, nint = nint, stringsAsFactors = FALSE)
-  .ptstaf2(on, l, busy, nint, tab)
+  tab <- data.frame(per = per, work = r$work, busy = r$busy, duty = r$duty,
+                    asgn = r$asgn, nint = r$nint, stringsAsFactors = FALSE)
+  if (!is.null(on)) {
+    tab$on <- l$on
+    tab$si <- r$si
+  }
+  structure(list(tab = tab, tot = r$tot), class = "ptstaf")
 }
 
 #' @export
@@ -161,14 +161,4 @@ print.ptstaf <- function(x, ...) {
       if (nrow(x[["tab"]]) != 1L) "s", "\n", sep = "")
   print(format(x[["tab"]], digits = 4), row.names = FALSE)
   invisible(x)
-}
-
-#' ptstaf() from here on, split off to keep it short.
-#' @noRd
-.ptstaf2 <- function(on, l, busy, nint, tab) {
-  if (!is.null(on)) {
-    tab$on <- l$on
-    tab$si <- busy / l$on
-  }
-  structure(list(tab = tab, tot = sum(nint)), class = "ptstaf")
 }

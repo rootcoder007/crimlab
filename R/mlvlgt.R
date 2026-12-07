@@ -441,149 +441,23 @@ plot.mlvlgt <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
   list(z = z, lw = -log(s))
 }
 
-#' log(1 + exp(e)) without overflow.
-#' @noRd
-.mlvl1p <- function(e) pmax(e, 0) + log1p(exp(-abs(e)))
-
-#' The mode of each group's h(v) by Newton's method from 0 (h is concave;
-#' steps capped at 2), at the linear predictors e0 and sigma s.
-#' @noRd
-.mlvmod <- function(e0, s, d) {
-  v <- rep(0, length(d$ng))
-  for (it in 1:200) {
-    pr <- stats::plogis(e0 + s * v[d$g])
-    gr <- s * drop(rowsum(d$w * (d$y - pr), d$g)) - v
-    h <- -s^2 * drop(rowsum(d$w * pr * (1 - pr), d$g)) - 1
-    st <- pmax(pmin(gr / h, 2), -2)
-    v <- v - st
-    if (max(abs(st)) < 1e-13) break
-  }
-  v
-}
-
-#' The adaptive Gauss-Hermite log-likelihood at par = (beta, log sigma)
-#' and, with grad, its gradient; with post, the modes v, scales sh, node
-#' positions vk and posterior node weights om of each group instead.
-#' @noRd
-.mlvev <- function(par, d, q, post = FALSE) {
-  X <- d$X
-  g <- d$g
-  w <- d$w
-  p <- ncol(X)
-  s <- exp(par[[p + 1L]])
-  e0 <- drop(X %*% par[seq_len(p)])
-  v <- .mlvmod(e0, s, d)
-  pr <- stats::plogis(e0 + s * v[g])
-  pq <- w * pr * (1 - pr)
-  S2 <- drop(rowsum(pq, g))
-  sh <- 1 / sqrt(s^2 * S2 + 1)
-  nq <- length(q$z)
-  vk <- outer(sqrt(2) * sh, q$z) + v
-  lk <- vapply(seq_len(nq), function(k) {
-    e <- e0 + s * vk[g, k]
-    drop(rowsum(w * (d$y * e - .mlvl1p(e)), g)) - vk[, k]^2 / 2 + q$lw[[k]]
-  }, numeric(length(v)))
-  lk <- matrix(lk - 0.5 * log(2 * pi), length(v))
-  m <- do.call(pmax, as.data.frame(lk))
-  sm <- rowSums(exp(lk - m))
-  ll <- sum(log(sqrt(2) * sh) + m + log(sm))
-  if (!is.finite(ll)) ll <- -1e300
-  om <- exp(lk - m) / sm
-  if (post) return(list(v = v, sh = sh, vk = vk, om = om))
-  # the modes and scales move with the parameters th = (beta, tau):
-  # dv = -h_vth / h_vv, dsh = sh^3 (h_vvth + h_vvv dv) / 2
-  S3 <- drop(rowsum(pq * (1 - 2 * pr), g))
-  hvv <- -1 / sh^2
-  hvvv <- -s^3 * S3
-  dvb <- (-s * rowsum(pq * X, g)) / -hvv
-  dvt <- v * (1 - s^2 * S2) / -hvv
-  dsb <- 0.5 * sh^3 * (-s^2 * rowsum(pq * (1 - 2 * pr) * X, g) + hvvv * dvb)
-  dst <- 0.5 * sh^3 * (-2 * s^2 * S2 - s^3 * v * S3 + hvvv * dvt)
-  gb <- colSums(dsb / sh)
-  gt <- sum(dst / sh)
-  for (k in seq_len(nq)) {
-    r <- w * (d$y - stats::plogis(e0 + s * vk[g, k]))
-    S1 <- drop(rowsum(r, g))
-    hv <- s * S1 - vk[, k]
-    o <- om[, k]
-    gb <- gb + colSums(o * (rowsum(r * X, g) +
-                              hv * (dvb + sqrt(2) * q$z[[k]] * dsb)))
-    gt <- gt + sum(o * (s * vk[, k] * S1 +
-                          hv * (dvt + sqrt(2) * q$z[[k]] * dst)))
-  }
-  list(ll = ll, g = c(gb, gt))
-}
-
-#' The Hessian of the log-likelihood by central differences of the
-#' gradient with steps h (1 + |par|); with rich, Richardson's
-#' extrapolation from h and h / 2.
-#' @noRd
-.mlvhs <- function(par, d, q, h, rich = FALSE) {
-  n <- length(par)
-  one <- function(h) {
-    H <- matrix(0, n, n)
-    for (i in seq_len(n)) {
-      e <- replace(numeric(n), i, h * (1 + abs(par[[i]])))
-      H[, i] <- (.mlvev(par + e, d, q)$g - .mlvev(par - e, d, q)$g) /
-        (2 * e[[i]])
-    }
-    (H + t(H)) / 2
-  }
-  if (!rich) return(one(h))
-  (4 * one(h / 2) - one(h)) / 3
-}
-
 #' Newton's method on (beta, log sigma) from par: the step solves (-H +
 #' lam D) s = g, lam raised from 0 until the matrix is positive definite;
 #' halved while it lowers the log-likelihood. bnd: sigma fell below 0.001.
 #' @noRd
 .mlvfit <- function(par, d, q) {
-  n <- length(par)
-  conv <- 0
-  bnd <- FALSE
-  it <- 0L
-  f <- .mlvev(par, d, q)
-  while (it < 200L && conv == 0 && !bnd) {
-    it <- it + 1L
-    s <- .mlvstp(-.mlvhs(par, d, q, 1e-5), f$g)
-    h <- .mlvhlf(par, s, f, d, q)
-    if (max(abs(h$par - par) / (1 + abs(par))) <= 1e-9) conv <- 1
-    par <- h$par
-    f <- h$f
-    bnd <- par[[n]] < log(1e-3)
-  }
-  list(par = par, ll = f$ll, iter = it, conv = conv, bnd = bnd,
-       H = if (!bnd) .mlvhs(par, d, q, 1e-3, rich = TRUE),
-       post = .mlvev(par, d, q, post = TRUE))
-}
-
-#' The step s from par, halved while it lowers the log-likelihood (no
-#' step when 30 halvings do not help).
-#' @noRd
-.mlvhlf <- function(par, s, f, d, q) {
-  t <- 1
-  for (k in 0:30) {
-    f1 <- .mlvev(par + t * s, d, q)
-    if (f1$ll >= f$ll - 1e-12 * (1 + abs(f$ll))) {
-      return(list(par = par + t * s, f = f1))
-    }
-    t <- t / 2
-  }
-  list(par = par, f = f)
+  k <- .Call(C_clab_r_svk, "mlvfit",
+             list(par = par, x = d$X, y = d$y, w = d$w, g = d$g,
+                  ng = length(d$ng), z = q$z, lw = q$lw))
+  list(par = k$par, ll = k$ll, iter = k$iter, conv = k$conv, bnd = k$bnd,
+       H = k$H, post = list(v = k$v, sh = k$sh, vk = k$vk, om = k$om))
 }
 
 #' The Newton step for the negative Hessian A and gradient g, A's
 #' diagonal inflated until it is positive definite.
 #' @noRd
 .mlvstp <- function(A, g) {
-  lam <- 0
-  D <- diag(pmax(abs(diag(A)), 1e-8), length(g))
-  repeat {
-    L <- tryCatch(chol(A + lam * D), error = function(e) NULL)
-    if (!is.null(L)) break
-    lam <- if (lam == 0) 1e-3 else 10 * lam
-  }
-  backsolve(L, backsolve(L, g, transpose = TRUE))
+  .Call(C_clab_r_svk, "mlvstp", list(a = A, g = g))$s
 }
 
 #' The covariance from the Hessian H; NA throughout when minus H is not

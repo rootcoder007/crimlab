@@ -1361,12 +1361,10 @@ plot.enpath <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
 #' @keywords internal
 #' @noRd
 .psmhd <- function(z, wj, arm, br, nm) {
-  do.call(rbind, lapply(c("treated", "control"), function(a) {
-    s <- arm == a
-    m <- tapply(wj[s], cut(z[s], br, include.lowest = TRUE), sum)
-    m[is.na(m)] <- 0
-    data.frame(var = nm, arm = a, lo = utils::head(br, -1L),
-               hi = br[-1L],
-               dens = as.numeric(m) / (sum(wj[s]) * diff(br)))
-  }))
+  nb <- length(br) - 1L
+  data.frame(var = nm, arm = rep(c("treated", "control"), each = nb),
+             lo = utils::head(br, -1L), hi = br[-1L],
+             dens = .Call(C_clab_r_svk, "smhd",
+                          list(z = z, wj = wj, tr = arm == "treated",
+                               br = br)))
 }

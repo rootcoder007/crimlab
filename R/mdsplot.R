@@ -487,14 +487,10 @@ plot.asymds <- function(x, dims = 1:2, labels = NULL, ..., main = NULL,
 #' stress per point (Borg and Groenen 2005, section 3.4)
 #' @noRd
 .mdsspp <- function(pr, n) {
-  f <- sqrt(n * (n - 1) / 2 / sum(pr$dhat^2))
-  e2 <- (f * (pr$dhat - pr$dist))^2
-  s <- numeric(n)
-  for (k in seq_along(e2)) {
-    s[pr$i[k]] <- s[pr$i[k]] + e2[k]
-    s[pr$j[k]] <- s[pr$j[k]] + e2[k]
-  }
-  s / (n - 1)
+  .Call(C_clab_r_svk, "mdsspp", list(
+    i = as.numeric(pr$i), j = as.numeric(pr$j), dhat = pr$dhat,
+    dist = pr$dist, n = n
+  ))
 }
 
 .mdsplot <- function(x, which, D, dims, kmax, labels, main, col, pal, ...) {
