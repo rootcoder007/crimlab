@@ -13,6 +13,8 @@
 
 #include "crimlab.h"
 #include "kutil.h"
+#include "sgk.h"
+#include "srat.h"
 #include "svk.h"
 
 namespace svk {
@@ -999,6 +1001,7 @@ const Fn table[] = {
     {"erlrel", "mu rho ra=1 plen=1 tgt=0.2 rules? lag=emw mx=grid cyc=24 nrec=288 nint=48", k_erlrel},
     // the fits of the road-safety models (rsfk.h)
     {"rszi", "y x z off nb hu maxit", k_rszi},
+    {"rszip", "y x z off b nb hu", k_rszip},
     {"rscm", "y x z off maxit", k_rscm},
     {"rsnm", "y x off ex k nstart seed maxit", k_rsnm},
     {"rsnl", "yi x r id m fr? lid? maxit", k_rsnl},
@@ -1007,6 +1010,7 @@ const Fn table[] = {
     {"curepl", "y mu x z adj", k_curepl},
     // the fit of tfarim() (tsfk.h)
     {"rstf", "y x? tf? p d q mean na", k_rstf},
+    {"rstfc", "y x? xn? tf? p d q mean z s2 h", k_rstfc},
     // the fits of gform() and ebwt() (gfk.h)
     {"rsgf", "y d x nm? est fam int reps seed", k_rsgf},
     {"rseb", "x nm? mom d q y? tol maxit", k_rseb},
@@ -1169,6 +1173,51 @@ const Fn table[] = {
     {"qntlp", "X y w? tau chain=TRUE", k_qntlp},
     {"qntbt", "X y tau g? nboot seed", k_qntbt},
     {"qntan", "X y R tau se", k_qntan},
+    // sndcmp() (tsd.cpp)
+    {"sdcls", "y per mult", k_sdcls},
+    {"sdout", "y tr se per start mult", k_sdout},
+    // snpkin() (svla.cpp)
+    {"snpk", "g king", k_snpk},
+    // spfprd() (rsfk.cpp)
+    {"spfeb", "np nb x k? pj", k_spfeb},
+    // srfac() (erlcyc.cpp) and sslr() (svla.cpp)
+    {"srfk", "days len off aww? cover posts wage? otx short", k_srfk},
+    {"ssld", "x m v", k_ssld},
+    // lftab() (tsd.cpp)
+    {"lfq", "lo hi q", k_lfq},
+    // svypci() (svla.cpp)
+    {"svpci", "est se n df method level trunc", k_svpci},
+    // svyglr(), svystd() and panatt() (svla.cpp, sgk.h)
+    {"sgfit", "X y w off fam tol maxit b? W?", k_sgfit},
+    {"sginv", "A", k_sginv},
+    {"sgvar", "U pi h nh fac adj", k_sgvar},
+    // svyrat() (svla.cpp, srat.h)
+    {"svrat", "y x w h j fpc? reg=FALSE tx=0 N? lonely=fail x1?", k_svrat},
+    // svyrep() (svla.cpp, sgk.h)
+    {"srth", "stat y x? k W q", k_srth},
+    {"srvar", "th th0 type ctr mean fay scale rs", k_srvar},
+    // svystd() (svla.cpp, sgk.h)
+    {"ssfit", "y x w a g sh ng stop", k_ssfit},
+    {"ssu", "y x w a g sh ng r0", k_ssu},
+    {"ssrep", "y x w a g sh ng stop r0 W type ctr mean fay scale rs", k_ssrep},
+    // tabrpt() (sk3.h)
+    {"tbtr", "x p g pv?", k_tbtr},
+    // trfgr() (sk3.h)
+    {"trfg1", "t a h? q", k_trfg1},
+    // R/trl.R (sk3.h, trlk.h)
+    {"trlptk", "q k nu", k_trlptk},
+    {"trlqtk", "level k nu", k_trlqtk},
+    {"trlsq", "k graeco", k_trlsq},
+    {"trlwht", "s n", k_trlwht},
+    {"trljm", "x", k_trljm},
+    {"trlbng", "r a", k_trlbng},
+    {"trlchi", "a", k_trlchi},
+    {"ttcpk", "d vf vl dt thr", k_ttcpk},
+    {"vdsk", "jd lat lon tz tm ok zen morn drop", k_vdsk},
+    {"vdor", "day night r code dark z? clus? zq nosp", k_vdor},
+    {"vdpk", "jd", k_vdpk},
+    {"vdsn", "jd lat lon zen", k_vdsn},
+    {"vdlk", "x y cl?", k_vdlk},
     // snapln() (lnn.cpp)
     {"snnear", "px py ax ay bx by ln", k_snnear},
     {"runst", "type n1 n2 n stat alt", k_runst},
@@ -1246,3 +1295,622 @@ bool run(const char *name, const Node &a, Node &out, std::string &err) {
 }
 
 }  // namespace svk
+
+// snpkin() (R/snpkin.R): the kinship of every pair of n individuals from
+// L doses g (n x L, column-major, NaN missing), in the order of
+// operations of the R function's matrix products; shared with the
+// command-line program (cli/jwp1.inc).
+namespace svk {
+
+bool snpk(const std::vector<double> &g, std::size_t n, std::size_t L, bool king, std::vector<double> &k,
+          std::vector<double> &ns) {
+  auto ok = [&](std::size_t i, std::size_t l) { return !std::isnan(g[i + n * l]); };
+  auto z = [&](std::size_t i, std::size_t l) { return ok(i, l) ? g[i + n * l] - 1 : 0.0; };
+  k.assign(n * n, 0.0);
+  ns.assign(n * n, 0.0);
+  for (std::size_t i = 0; i < n; ++i) {
+    for (std::size_t j = 0; j < n; ++j) {
+      double t = 0;
+      for (std::size_t l = 0; l < L; ++l) t += ok(i, l) && ok(j, l);
+      ns[i + n * j] = t;
+    }
+  }
+  if (!king) {
+    // .snpwg(): (aa' + zz') / 2 - a diag(mb) a' over a diag(1 - mb) a'
+    std::vector<double> mb(L, kutil::nan());
+    std::vector<char> use(L, 0);
+    bool any = false;
+    for (std::size_t l = 0; l < L; ++l) {
+      double m = 0, s = 0, s2 = 0;
+      for (std::size_t i = 0; i < n; ++i) {
+        m += ok(i, l);
+        s += z(i, l);
+        s2 += z(i, l) * z(i, l);
+      }
+      if (m >= 2) mb[l] = (1 + (s * s - s2) / (m * (m - 1))) / 2;
+      use[l] = m >= 2 && mb[l] < 1;
+      any = any || use[l];
+    }
+    if (!any) return false;
+    for (std::size_t i = 0; i < n; ++i) {
+      for (std::size_t j = 0; j < n; ++j) {
+        double aa = 0, zz = 0, am = 0, de = 0;
+        for (std::size_t l = 0; l < L; ++l) {
+          if (!use[l]) continue;
+          const double b = ok(i, l) && ok(j, l) ? 1.0 : 0.0;
+          aa += b;
+          zz += z(i, l) * z(j, l);
+          am += b * mb[l];
+          de += b * (1 - mb[l]);
+        }
+        k[i + n * j] = ((aa + zz) / 2 - am) / de;
+      }
+    }
+  } else {
+    // .snpkg(): the KING-robust estimator from the counts of the pair
+    for (std::size_t i = 0; i < n; ++i) {
+      for (std::size_t j = 0; j < n; ++j) {
+        double hh = 0, op = 0, ni = 0, nj = 0;
+        for (std::size_t l = 0; l < L; ++l) {
+          if (!ok(i, l) || !ok(j, l)) continue;
+          const double x = z(i, l), y = z(j, l);
+          hh += x == 0 && y == 0;
+          op += x * y == -1;
+          ni += x == 0;
+          nj += y == 0;
+        }
+        const double nm = std::min(ni, nj);
+        k[i + n * j] = (hh - 2 * op) / (2 * nm) + 0.5 - (ni + nj) / (4 * nm);
+      }
+    }
+  }
+  return true;
+}
+
+// g and king: the kinship matrix kin, the shared SNPs nsnp of each pair,
+// bad 1 when no SNP varies (Weir-Goudet).
+bool k_snpk(const Node &a, Node &out, std::string &err) {
+  Mat g;
+  bool king = false;
+  if (!getm(a, "g", g, err, true) || !getb(a, "king", king, err)) return false;
+  std::vector<double> k, ns;
+  const std::size_t n = static_cast<std::size_t>(g.r);
+  const bool ok = snpk(g.v, n, static_cast<std::size_t>(g.c), king, k, ns);
+  Mat km(g.r, g.r), nm(g.r, g.r);
+  km.v = k;
+  nm.v = ns;
+  out = list();
+  out.add("kin", mnode(km));
+  out.add("nsnp", mnode(nm));
+  out.add("bad", num(ok ? 0 : 1));
+  return true;
+}
+
+}  // namespace svk
+
+// sslr() (R/sslr.R): the normal log density by the Cholesky factor of the
+// covariance (svk.h); shared with the command-line program (cli/jfra.inc).
+namespace svk {
+
+bool ssld(const std::vector<double> &x, const std::vector<double> &m, std::vector<double> v, double &ld) {
+  const std::size_t p = x.size();
+  auto at = [&](std::size_t i, std::size_t j) -> double & { return v[i + j * p]; };
+  for (std::size_t j = 0; j < p; ++j) {
+    double s = at(j, j);
+    for (std::size_t k = 0; k < j; ++k) s -= at(k, j) * at(k, j);
+    if (!(s > 0)) return false;
+    at(j, j) = std::sqrt(s);
+    for (std::size_t i = j + 1; i < p; ++i) {
+      double t = at(j, i);
+      for (std::size_t k = 0; k < j; ++k) t -= at(k, j) * at(k, i);
+      at(j, i) = t / at(j, j);
+    }
+  }
+  std::vector<double> z(p);
+  double q = 0, lg = 0;
+  for (std::size_t i = 0; i < p; ++i) {
+    double t = x[i] - m[i];
+    for (std::size_t k = 0; k < i; ++k) t -= at(k, i) * z[k];
+    z[i] = t / at(i, i);
+    q += z[i] * z[i];
+    lg += std::log(at(i, i));
+  }
+  ld = -0.5 * static_cast<double>(p) * std::log(2 * 3.14159265358979323846) - lg - 0.5 * q;
+  return true;
+}
+
+// x, m and v: the log density ld, or bad 1 when v is not positive
+// definite.
+bool k_ssld(const Node &a, Node &out, std::string &err) {
+  std::vector<double> x, m;
+  Mat v;
+  if (!getv(a, "x", x, err) || !getv(a, "m", m, err) || !getm(a, "v", v, err)) return false;
+  if (m.size() != x.size() || v.r != static_cast<int>(x.size()) || v.c != v.r) {
+    err = "`m` and `v` must match `x`.";
+    return false;
+  }
+  double ld = 0;
+  const bool ok = ssld(x, m, v.v, ld);
+  out = list();
+  out.add("ld", num(ok ? ld : kutil::nan()));
+  out.add("bad", num(ok ? 0 : 1));
+  return true;
+}
+
+}  // namespace svk
+
+// svypci() (R/svyci.R): the intervals of survey proportions (svk.h);
+// shared with the command-line program (cli/jval.inc).
+namespace svk {
+
+void svpci(int m, bool trunc, double level, const std::vector<double> &est, const std::vector<double> &se,
+           const std::vector<double> &n, const std::vector<double> &df, std::vector<double> &lo,
+           std::vector<double> &hi, std::vector<double> &ne) {
+  const std::size_t k = est.size();
+  const double a = 1 - level, z = clab_qnorm(1 - a / 2), na = kutil::nan();
+  lo.assign(k, na);
+  hi.assign(k, na);
+  ne.assign(k, na);
+  for (std::size_t i = 0; i < k; ++i) {
+    const double p = est[i], s = se[i], nn = n[i], d = df[i];
+    if (std::isnan(p) || std::isnan(s) || std::isnan(nn) || std::isnan(d)) continue;
+    const double tq = clab_qt(1 - a / 2, d, 1);
+    double e = nn;
+    if (p > 0 && p < 1 && s > 0) {
+      const double r = clab_qt(1 - a / 2, nn - 1, 1) / tq;
+      e = p * (1 - p) / (s * s) * (r * r);
+      if (trunc) e = std::fmin(nn, e);
+    }
+    ne[i] = e;
+    const double x = p * e;
+    if (m == 0) {
+      lo[i] = x > 0 ? clab_qbeta(a / 2, x, e - x + 1, 1) : 0;
+      hi[i] = x < e ? clab_qbeta(1 - a / 2, x + 1, e - x, 1) : 1;
+    } else if (m == 1) {
+      const double mid = p + z * z / (2 * e), half = z * std::sqrt(p * (1 - p) / e + z * z / (4 * (e * e)));
+      lo[i] = (mid - half) / (1 + z * z / e);
+      hi[i] = (mid + half) / (1 + z * z / e);
+    } else if (m == 2) {
+      if (p > 0 && p < 1) {
+        const double l = std::log(p / (1 - p)), h = tq * s / (p * (1 - p));
+        lo[i] = 1 / (1 + std::exp(-(l - h)));
+        hi[i] = 1 / (1 + std::exp(-(l + h)));
+      }
+    } else {
+      lo[i] = p - tq * s;
+      hi[i] = p + tq * s;
+    }
+  }
+}
+
+// est, se, n and df (of one length, NA allowed), method, level and trunc:
+// the bounds lo and hi and the effective sizes neff.
+bool k_svpci(const Node &a, Node &out, std::string &err) {
+  std::vector<double> est, se, n, df, lo, hi, ne;
+  std::string m;
+  double level = 0;
+  bool trunc = true;
+  if (!getv(a, "est", est, err, true) || !getv(a, "se", se, err, true) || !getv(a, "n", n, err, true) ||
+      !getv(a, "df", df, err, true) || !getch(a, "method", {"beta", "wilson", "logit", "wald"}, m, err) ||
+      !getd(a, "level", level, err, 0, 1) || !getb(a, "trunc", trunc, err)) {
+    return false;
+  }
+  if (se.size() != est.size() || n.size() != est.size() || df.size() != est.size()) {
+    err = "`se`, `n` and `df` must have one value per value of `est`.";
+    return false;
+  }
+  const int mi = m == "beta" ? 0 : m == "wilson" ? 1 : m == "logit" ? 2 : 3;
+  svpci(mi, trunc, level, est, se, n, df, lo, hi, ne);
+  out = list();
+  out.add("lo", vec(lo));
+  out.add("hi", vec(hi));
+  out.add("neff", vec(ne));
+  return true;
+}
+
+}  // namespace svk
+
+// svyglr(), svystd() and panatt() (R/svyglr.R): the fit, the inverse and
+// the design variance of sgk.h on R's column-major matrices.
+namespace svk {
+
+namespace {
+// The n x p column-major m as rows.
+std::vector<double> rows(const Mat &m) {
+  std::vector<double> v(m.v.size());
+  for (int i = 0; i < m.r; ++i) {
+    for (int j = 0; j < m.c; ++j) v[static_cast<std::size_t>(i) * m.c + j] = m(i, j);
+  }
+  return v;
+}
+}  // namespace
+
+// .srfit(): b, conv, iter, Ai (NULL when X'WX is singular) and mu; with
+// W (n x r replicate weights) the fit from b for each column instead, as
+// the rows of B (NA where the fit did not converge).
+bool k_sgfit(const Node &a, Node &out, std::string &err) {
+  Mat X, W;
+  std::vector<double> y, w, off, b0;
+  std::string fam;
+  double tol = 0, mx = 0;
+  if (!getm(a, "X", X, err) || !getv(a, "y", y, err) || !getv(a, "off", off, err) ||
+      !getch(a, "fam", {"gaussian", "binomial", "poisson"}, fam, err) || !getd(a, "tol", tol, err, 0, HUGE_VAL) ||
+      !getd(a, "maxit", mx, err, 1, 2147483647.0) || !getv(a, "b", b0, err, false, true) ||
+      !getm(a, "W", W, err, false, true) || (W.r == 0 && !getv(a, "w", w, err))) {
+    return false;
+  }
+  const std::size_t n = static_cast<std::size_t>(X.r), p = static_cast<std::size_t>(X.c);
+  if (y.size() != n || off.size() != n || (W.r == 0 && w.size() != n) || (W.r != 0 && W.r != X.r) ||
+      (!b0.empty() && b0.size() != p)) {
+    err = "`y`, `w`, `off`, `W` and `b` must match `X`.";
+    return false;
+  }
+  const int fm = fam == "gaussian" ? 0 : fam == "binomial" ? 1 : 2, maxit = static_cast<int>(mx);
+  const std::vector<double> xr = rows(X);
+  out = list();
+  sgk::Srf f;
+  if (W.r != 0) {
+    Mat B(W.c, static_cast<int>(p), kutil::nan());
+    for (int r = 0; r < W.c; ++r) {
+      sgk::srfit(xr, n, p, y.data(), &W.v[static_cast<std::size_t>(r) * n], off.data(), fm, tol, maxit, &b0, f);
+      if (f.conv) {
+        for (std::size_t j = 0; j < p; ++j) B(r, static_cast<int>(j)) = f.b[j];
+      }
+    }
+    out.add("B", mnode(B));
+    return true;
+  }
+  sgk::srfit(xr, n, p, y.data(), w.data(), off.data(), fm, tol, maxit, b0.empty() ? nullptr : &b0, f);
+  out.add("b", vec(f.b));
+  out.add("conv", lgl(f.conv));
+  out.add("iter", ival(f.it));
+  if (f.hasAi) {
+    Mat Ai(static_cast<int>(p), static_cast<int>(p));
+    Ai.v = f.Ai;
+    out.add("Ai", mnode(Ai));
+  } else {
+    out.add("Ai", Node());
+  }
+  out.add("mu", vec(f.mu));
+  return true;
+}
+
+// .srinv(): the inverse Ai of A, NULL when A is not positive definite.
+bool k_sginv(const Node &a, Node &out, std::string &err) {
+  Mat A;
+  if (!getm(a, "A", A, err)) return false;
+  if (A.r != A.c) {
+    err = "`A` must be a square matrix.";
+    return false;
+  }
+  std::vector<double> Ai;
+  out = list();
+  if (sgk::srinv(A.v, static_cast<std::size_t>(A.r), Ai)) {
+    Mat m(A.r, A.r);
+    m.v = Ai;
+    out.add("Ai", mnode(m));
+  } else {
+    out.add("Ai", Node());
+  }
+  return true;
+}
+
+// .sgvar(): U (n x k), the unit pi of each row and the stratum h of each
+// unit (from 1), the units nh and the factor fac of each stratum, adj.
+bool k_sgvar(const Node &a, Node &out, std::string &err) {
+  Mat U;
+  std::vector<double> pi, h;
+  sgk::Srp u;
+  if (!getm(a, "U", U, err) || !getv(a, "pi", pi, err) || !getv(a, "h", h, err) || !getv(a, "nh", u.nh, err) ||
+      !getv(a, "fac", u.fac, err) || !getb(a, "adj", u.adj, err)) {
+    return false;
+  }
+  const std::size_t P = h.size(), H = u.nh.size();
+  bool ok = pi.size() == static_cast<std::size_t>(U.r) && u.fac.size() == H;
+  for (double v : pi) ok = ok && v >= 1 && v <= static_cast<double>(P);
+  for (double v : h) ok = ok && v >= 1 && v <= static_cast<double>(H);
+  if (!ok) {
+    err = "`pi`, `h`, `nh` and `fac` must describe the rows of `U`.";
+    return false;
+  }
+  for (double v : pi) u.pi.push_back(static_cast<int>(v) - 1);
+  for (double v : h) u.h.push_back(static_cast<int>(v) - 1);
+  const std::size_t k = static_cast<std::size_t>(U.c);
+  Mat V(U.c, U.c);
+  V.v = sgk::sgvar(rows(U), static_cast<std::size_t>(U.r), k, u);
+  out = mnode(V);
+  return true;
+}
+
+}  // namespace svk
+
+// svyrat() (R/svyrat.R): the estimators of srat.h.
+namespace svk {
+
+// The checked data (y, x, w, the stratum h and unit j of each row, fpc),
+// with x1 the two-phase estimator, else the one-phase one (reg, tx, N,
+// lonely): est, se, cf (b0, b1), xb, yb, xu, df, and bad, the refusal
+// (srat.h, 0 for none).
+bool k_svrat(const Node &a, Node &out, std::string &err) {
+  srat::Sd d;
+  std::vector<double> h, j, x1, nv;
+  std::string lone;
+  bool reg = false;
+  double tx = 0;
+  if (!getv(a, "y", d.y, err) || !getv(a, "x", d.x, err) || !getv(a, "w", d.w, err) || !getv(a, "h", h, err) ||
+      !getv(a, "j", j, err) || !getv(a, "fpc", d.fpc, err, false, true) || !getb(a, "reg", reg, err) ||
+      !getv(a, "tx", nv, err) || !getch(a, "lonely", {"fail", "certainty", "adjust"}, lone, err) ||
+      !getv(a, "x1", x1, err, false, true)) {
+    return false;
+  }
+  tx = nv[0];
+  const std::size_t n = d.y.size();
+  if (d.x.size() != n || d.w.size() != n || h.size() != n || j.size() != n || (!d.fpc.empty() && d.fpc.size() != n)) {
+    err = "`x`, `w`, `h`, `j` and `fpc` must have one value per value of `y`.";
+    return false;
+  }
+  d.hasf = !d.fpc.empty();
+  for (std::size_t i = 0; i < n; ++i) {
+    d.h.push_back(static_cast<int>(h[i]));
+    d.j.push_back(static_cast<int>(j[i]));
+  }
+  double N = kutil::nan();
+  if (has(a, "N")) {
+    if (!getv(a, "N", nv, err)) return false;
+    N = nv[0];
+  }
+  srat::Rat r;
+  const int lo = lone == "fail" ? 0 : lone == "certainty" ? 1 : 2;
+  const int rc = x1.empty() ? srat::rat1(d, reg, tx, N, lo, r) : srat::rat2(d, x1, N, r);
+  out = list();
+  out.add("bad", num(rc));
+  if (rc != srat::OK) return true;
+  out.add("est", vec({r.est[0], r.est[1], r.est[2]}));
+  out.add("se", vec({r.se[0], r.se[1], r.se[2]}));
+  out.add("cf", vec({r.b0, r.b1}));
+  out.add("xb", num(r.xb));
+  out.add("yb", num(r.yb));
+  out.add("xu", num(r.xu));
+  out.add("df", num(r.df));
+  return true;
+}
+
+}  // namespace svk
+
+// svyrep() (R/svyrep.R): the statistics and the replicate variance of
+// sgk.h.
+namespace svk {
+
+// .srth(): the statistic stat of the rows kept in each domain (k: the
+// domain of each row from 1, 0 for a row left out) for each column of the
+// weights W, a replicate by domain matrix, NA where undefined.
+bool k_srth(const Node &a, Node &out, std::string &err) {
+  std::string st;
+  std::vector<double> y, x, k;
+  Mat W;
+  double q = 0;
+  if (!getch(a, "stat", {"mean", "total", "prop", "ratio", "quantile"}, st, err) || !getv(a, "y", y, err, true) ||
+      !getv(a, "x", x, err, true, true) || !getv(a, "k", k, err) || !getm(a, "W", W, err, true) ||
+      !getd(a, "q", q, err, 0, 1)) {
+    return false;
+  }
+  const int sk = st == "mean" ? 0 : st == "total" ? 1 : st == "prop" ? 2 : st == "ratio" ? 3 : 4;
+  const std::size_t n = y.size();
+  if (k.size() != n || static_cast<std::size_t>(W.r) != n || (sk == 3 && x.size() != n)) {
+    err = "`k`, `x` and `W` must have one row per value of `y`.";
+    return false;
+  }
+  int ng = 0;
+  for (double v : k) ng = std::max(ng, static_cast<int>(v));
+  std::vector<std::vector<std::size_t>> idx(static_cast<std::size_t>(ng));
+  for (std::size_t i = 0; i < n; ++i) {
+    if (k[i] >= 1) idx[static_cast<std::size_t>(k[i]) - 1].push_back(i);
+  }
+  Mat th(W.c, ng);
+  for (int r = 0; r < W.c; ++r) {
+    const double *w = &W.v[static_cast<std::size_t>(r) * n];
+    for (int g = 0; g < ng; ++g) th(r, g) = sgk::srth(sk, idx[static_cast<std::size_t>(g)], y.data(), x.data(), w, q);
+  }
+  out = mnode(th);
+  return true;
+}
+
+// .srvar(): the replicate variance v of th0 from th (replicates by
+// estimates) and r, the replicates used.
+bool k_srvar(const Node &a, Node &out, std::string &err) {
+  Mat th;
+  std::vector<double> th0;
+  std::string ty, ctr;
+  sgk::Srd o;
+  if (!getm(a, "th", th, err, true) || !getv(a, "th0", th0, err, true) ||
+      !getch(a, "type", {"boot", "brr", "fay", "jk1", "jkn", "other"}, ty, err) ||
+      !getch(a, "ctr", {"est", "mean"}, ctr, err) || !getd(a, "mean", o.mean, err, -HUGE_VAL, HUGE_VAL) ||
+      !getd(a, "fay", o.fay, err, -HUGE_VAL, HUGE_VAL) || !getd(a, "scale", o.scale, err, -HUGE_VAL, HUGE_VAL) ||
+      !getv(a, "rs", o.rs, err)) {
+    return false;
+  }
+  const std::size_t k = static_cast<std::size_t>(th.c);
+  if (th0.size() != k || o.rs.size() != static_cast<std::size_t>(th.r)) {
+    err = "`th0` and `rs` must match `th`.";
+    return false;
+  }
+  static const char *const tn[] = {"boot", "brr", "fay", "jk1", "jkn", "other"};
+  for (int i = 0; i < 6; ++i) {
+    if (ty == tn[i]) o.type = i;
+  }
+  o.ctr = ctr == "est" ? 0 : 1;
+  o.R = static_cast<std::size_t>(th.r);
+  std::vector<double> v;
+  int r = 0;
+  sgk::srvar(rows(th), k, th0, o, v, r);
+  Mat vm(th.c, th.c);
+  vm.v = v;
+  out = list();
+  out.add("v", mnode(vm));
+  out.add("r", ival(r));
+  return true;
+}
+
+}  // namespace svk
+
+// svystd() (R/svystd.R): the cells, the influence values and the
+// replicate variance of sgk.h.
+namespace svk {
+
+namespace {
+
+// The data of .ssdat(): y, x, the level a and group g of each row from 1
+// (0: a row left out) as sgk takes them (from 0, -1 left out), the shares
+// sh and the groups ng.
+bool ssargs(const Node &a, std::vector<double> &y, std::vector<double> &x, std::vector<int> &al,
+            std::vector<int> &gl, std::vector<double> &sh, int &ng, std::string &err) {
+  std::vector<double> av, gv;
+  if (!getv(a, "y", y, err, true) || !getv(a, "x", x, err, true) || !getv(a, "a", av, err) ||
+      !getv(a, "g", gv, err) || !getv(a, "sh", sh, err) || !geti(a, "ng", ng, err, 1)) {
+    return false;
+  }
+  const std::size_t n = y.size();
+  if (x.size() != n || av.size() != n || gv.size() != n) {
+    err = "`x`, `a` and `g` must have one value per value of `y`.";
+    return false;
+  }
+  al.resize(n);
+  gl.resize(n);
+  for (std::size_t i = 0; i < n; ++i) {
+    const bool in = av[i] >= 1 && av[i] <= static_cast<double>(sh.size()) && gv[i] >= 1 && gv[i] <= ng;
+    al[i] = in ? static_cast<int>(av[i]) - 1 : -1;
+    gl[i] = in ? static_cast<int>(gv[i]) - 1 : -1;
+  }
+  return true;
+}
+
+Node ssmat(const std::vector<double> &v, std::size_t r, std::size_t c) {
+  Mat m(static_cast<int>(r), static_cast<int>(c));
+  m.v = v;
+  return mnode(m);
+}
+
+}  // namespace
+
+// .ssfit(): the cells with the weights w; hole (the first empty cell)
+// and nocell (the first group without a cell) from 1, 0 for none.
+bool k_ssfit(const Node &a, Node &out, std::string &err) {
+  std::vector<double> y, x, w, sh;
+  std::vector<int> al, gl;
+  int ng = 0;
+  bool stop = false;
+  if (!ssargs(a, y, x, al, gl, sh, ng, err) || !getv(a, "w", w, err, true) || !getb(a, "stop", stop, err)) {
+    return false;
+  }
+  if (w.size() != y.size()) {
+    err = "`w` must have one value per value of `y`.";
+    return false;
+  }
+  sgk::Ssf f;
+  sgk::ssfit(al, gl, y, x, w.data(), sh, static_cast<std::size_t>(ng), stop, f);
+  const std::size_t na = sh.size(), g = static_cast<std::size_t>(ng);
+  Node ren;
+  ren.k = Node::LGL;
+  for (char r : f.ren) ren.d.push_back(r ? 1.0 : 0.0);
+  out = list();
+  out.add("num", ssmat(f.num, na, g));
+  out.add("den", ssmat(f.den, na, g));
+  out.add("rate", ssmat(f.rate, na, g));
+  out.add("S", ssmat(f.S, na, g));
+  out.add("R", vec(f.R));
+  out.add("ren", ren);
+  out.add("n", ssmat(f.cnt, na, g));
+  out.add("hole", ival(f.hole + 1.0));
+  out.add("nocell", ival(f.nocell + 1.0));
+  return true;
+}
+
+// .sstay(): the influence values U (rows by the rates, differences and
+// ratios) of the fit with the weights w and the reference group r0.
+bool k_ssu(const Node &a, Node &out, std::string &err) {
+  std::vector<double> y, x, w, sh;
+  std::vector<int> al, gl;
+  int ng = 0, r0 = 0;
+  if (!ssargs(a, y, x, al, gl, sh, ng, err) || !getv(a, "w", w, err, true) || !geti(a, "r0", r0, err, 1)) {
+    return false;
+  }
+  if (w.size() != y.size() || r0 > ng) {
+    err = "`w` must match `y` and `r0` the groups.";
+    return false;
+  }
+  sgk::Ssf f;
+  sgk::ssfit(al, gl, y, x, w.data(), sh, static_cast<std::size_t>(ng), false, f);
+  const std::size_t g = static_cast<std::size_t>(ng), n = y.size(), ns = 3 * g - 2;
+  const std::vector<double> U =
+      sgk::ssu(al, gl, y, x, w.data(), f, sh.size(), g, static_cast<std::size_t>(r0) - 1);
+  Mat m(static_cast<int>(n), static_cast<int>(ns));
+  for (std::size_t i = 0; i < n; ++i) {
+    for (std::size_t j = 0; j < ns; ++j) m(static_cast<int>(i), static_cast<int>(j)) = U[i * ns + j];
+  }
+  out = mnode(m);
+  return true;
+}
+
+// .ssrep(): the replicate variance v of the rates, differences and
+// ratios with the weights W (rows by replicates), and r, the replicates
+// used for each.
+bool k_ssrep(const Node &a, Node &out, std::string &err) {
+  std::vector<double> y, x, w, sh;
+  std::vector<int> al, gl;
+  int ng = 0, r0 = 0;
+  bool stop = false;
+  Mat W;
+  std::string ty, ctr;
+  sgk::Srd o;
+  if (!ssargs(a, y, x, al, gl, sh, ng, err) || !getv(a, "w", w, err, true) || !getb(a, "stop", stop, err) ||
+      !geti(a, "r0", r0, err, 1) || !getm(a, "W", W, err, true) ||
+      !getch(a, "type", {"boot", "brr", "fay", "jk1", "jkn", "other"}, ty, err) ||
+      !getch(a, "ctr", {"est", "mean"}, ctr, err) || !getd(a, "mean", o.mean, err, -HUGE_VAL, HUGE_VAL) ||
+      !getd(a, "fay", o.fay, err, -HUGE_VAL, HUGE_VAL) || !getd(a, "scale", o.scale, err, -HUGE_VAL, HUGE_VAL) ||
+      !getv(a, "rs", o.rs, err)) {
+    return false;
+  }
+  const std::size_t n = y.size(), g = static_cast<std::size_t>(ng), R = static_cast<std::size_t>(W.c);
+  if (w.size() != n || static_cast<std::size_t>(W.r) != n || o.rs.size() != R || r0 > ng) {
+    err = "`W` must have one row per value of `y` and `rs` one value per replicate.";
+    return false;
+  }
+  static const char *const tn[] = {"boot", "brr", "fay", "jk1", "jkn", "other"};
+  for (int i = 0; i < 6; ++i) {
+    if (ty == tn[i]) o.type = i;
+  }
+  o.ctr = ctr == "est" ? 0 : 1;
+  o.R = R;
+  const std::size_t q = static_cast<std::size_t>(r0) - 1;
+  sgk::Ssf f;
+  sgk::ssfit(al, gl, y, x, w.data(), sh, g, stop, f);
+  const std::vector<double> th0 = sgk::sscmp(f.R, q, false);
+  const std::size_t ns = th0.size();
+  std::vector<double> TH(R * ns);
+  for (std::size_t r = 0; r < R; ++r) {
+    sgk::ssfit(al, gl, y, x, W.v.data() + r * n, sh, g, stop, f);
+    const std::vector<double> th = sgk::sscmp(f.R, q, true);
+    for (std::size_t j = 0; j < ns; ++j) TH[r * ns + j] = th[j];
+  }
+  std::vector<double> v(ns), rr(ns);
+  for (std::size_t j = 0; j < ns; ++j) {
+    std::vector<double> tj(R), vj;
+    for (std::size_t r = 0; r < R; ++r) tj[r] = TH[r * ns + j];
+    int k = 0;
+    sgk::srvar(tj, 1, {th0[j]}, o, vj, k);
+    v[j] = vj[0];
+    rr[j] = k;
+  }
+  out = list();
+  out.add("v", vec(v));
+  out.add("r", ivec(rr));
+  return true;
+}
+
+}  // namespace svk
+
+// The kernels of sk3.h.
+#include "sk3.h"
+
+// The kernels of sk4.h.
+#include "sk4.h"

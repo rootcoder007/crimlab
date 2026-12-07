@@ -482,11 +482,9 @@ bool evfac(Ctx &c, Val &out) {
 
 // ------------------------------------------------------------- svyrat
 
-struct Sd {
-  std::vector<double> y, x, w, fpc;
-  std::vector<int> h, j;  // stratum and first-stage codes
-  bool hasf = false;
-};
+// The data, the variance and the estimators are srat.h of the R package
+// (src/srat.h).
+using srat::Sd;
 
 // numbers of an argument with nulls as NaN; false when not numbers.
 inline bool nums(Ctx &c, const char *nm, std::vector<double> &v) {
@@ -572,53 +570,16 @@ inline bool srdat(Ctx &c, bool narm, Sd &d) {
   return true;
 }
 
-// .srvar(): the design variance of the total of u, and df.
-inline bool srvar(Ctx &c, const std::vector<double> &u, const Sd &d, int lonely, double &v, double &df) {
-  std::map<std::pair<int, int>, long double> tot;
-  for (std::size_t i = 0; i < u.size(); ++i) tot[{d.h[i], d.j[i]}] += u[i];
-  std::map<int, double> fh;
-  if (d.hasf) {
-    for (std::size_t i = 0; i < u.size(); ++i) {
-      auto it = fh.find(d.h[i]);
-      if (it == fh.end()) {
-        fh[d.h[i]] = d.fpc[i];
-      } else if (it->second != d.fpc[i]) {
-        return ckstop(c, "`fpc` must be constant within a stratum");
-      }
-    }
+// A refusal of srat.h in the words of the R function.
+inline bool srbad(Ctx &c, int rc) {
+  switch (rc) {
+    case srat::FPCVAR: return ckstop(c, "`fpc` must be constant within a stratum");
+    case srat::FPCLOW: return ckstop(c, "`fpc` must be at least the first-stage units sampled in each stratum");
+    case srat::LONE:
+      return ckstop(c, "a stratum has one first-stage unit: give `lonely = \"certainty\"` or `\"adjust\"`");
+    case srat::XZERO: return ckstop(c, "`x` sums to 0: no ratio");
+    default: return ckstop(c, "`x` is constant: no regression");
   }
-  std::map<int, std::vector<double>> by;
-  std::vector<double> all;
-  for (const auto &e : tot) {
-    by[e.first.first].push_back(static_cast<double>(e.second));
-    all.push_back(static_cast<double>(e.second));
-  }
-  const double ubar = lmean(all);
-  long double s = 0;
-  for (const auto &e : by) {
-    const std::vector<double> &us = e.second;
-    const double nh = static_cast<double>(us.size());
-    double f = 0;
-    if (d.hasf) {
-      const double big = fh[e.first];
-      if (big < nh) return ckstop(c, "`fpc` must be at least the first-stage units sampled in each stratum");
-      f = nh / big;
-    }
-    if (us.size() == 1) {
-      if (lonely == 0) {
-        return ckstop(c, "a stratum has one first-stage unit: give `lonely = \"certainty\"` or `\"adjust\"`");
-      }
-      if (lonely == 2) s += (1 - f) * (us[0] - ubar) * (us[0] - ubar);
-    } else {
-      const double m = lmean(us);
-      std::vector<double> q(us.size());
-      for (std::size_t i = 0; i < us.size(); ++i) q[i] = (us[i] - m) * (us[i] - m);
-      s += (1 - f) * nh / (nh - 1) * lsum(q);
-    }
-  }
-  v = static_cast<double>(s);
-  df = static_cast<double>(all.size()) - static_cast<double>(by.size());
-  return true;
 }
 
 inline Val srout(const double *est, const double *se, double df, double level, int type, int phase, double b0,
@@ -692,62 +653,19 @@ bool svyrat(Ctx &c, Val &out) {
     const double n1 = static_cast<double>(x1.n()), n2 = n;
     if (n1 < n2) return ckstop(c, "`x1` must hold the whole first phase, at least %d values", sat<int>(n2));
     if (N < n1) return ckstop(c, "`N` must be at least %d, the first phase", sat<int>(n1));
-    const double xb = lmean(d.x);
-    if (xb == 0) return ckstop(c, "`x` sums to 0: no ratio");
-    const double yb = lmean(d.y), b = yb / xb;
-    std::vector<double> e2(d.y.size());
-    for (std::size_t i = 0; i < d.y.size(); ++i) {
-      const double e = d.y[i] - b * d.x[i];
-      e2[i] = e * e;
-    }
-    const double x1b = lmean(x1.v), tot = N * x1b * b;
-    const double v = N * N * (1 - n1 / N) * rvar(d.y) / n1 + N * N * (1 - n2 / n1) * (lsum(e2) / (n2 - 1)) / n2;
-    const double est[] = {b, tot, tot / N}, se[] = {NAN, std::sqrt(v), std::sqrt(v) / N};
-    out = srout(est, se, n2 - 1, level, 0, 2, 0, b, xb, yb, x1b, d);
+    srat::Rat r;
+    const int rc = srat::rat2(d, x1.v, N, r);
+    if (rc != srat::OK) return srbad(c, rc);
+    out = srout(r.est, r.se, r.df, level, 0, 2, r.b0, r.b1, r.xb, r.yb, r.xu, d);
     return true;
   }
   if (!c.has("tx")) return ckstop(c, "`tx`, the population total of `x`, is needed");
   CK(cknum(c, c["tx"], "tx", q));
   const double tx = q[0];
-  const std::size_t m = d.y.size();
-  std::vector<double> t(m);
-  for (std::size_t i = 0; i < m; ++i) t[i] = d.w[i] * d.y[i];
-  const double wy = lsum(t);
-  for (std::size_t i = 0; i < m; ++i) t[i] = d.w[i] * d.x[i];
-  const double wx = lsum(t), nh = lsum(d.w), nk = hasN ? N : nh;
-  std::vector<double> u1(m), u2(m);
-  double tot, b0, b1;
-  if (type == 0) {
-    if (wx == 0) return ckstop(c, "`x` sums to 0: no ratio");
-    b0 = 0;
-    b1 = wy / wx;
-    tot = b1 * tx;
-    for (std::size_t i = 0; i < m; ++i) {
-      const double e = d.y[i] - b1 * d.x[i];
-      u1[i] = d.w[i] * e / wx;
-      u2[i] = d.w[i] * e * tx / wx;
-    }
-  } else {
-    const double xw = wx / nh, yw = wy / nh;
-    for (std::size_t i = 0; i < m; ++i) t[i] = d.w[i] * (d.x[i] - xw) * (d.x[i] - xw);
-    const double sxx = lsum(t);
-    if (sxx == 0) return ckstop(c, "`x` is constant: no regression");
-    for (std::size_t i = 0; i < m; ++i) t[i] = d.w[i] * (d.x[i] - xw) * (d.y[i] - yw);
-    b1 = lsum(t) / sxx;
-    b0 = yw - b1 * xw;
-    tot = wy + b0 * (nk - nh) + b1 * (tx - wx);
-    for (std::size_t i = 0; i < m; ++i) {
-      const double e = d.y[i] - b0 - b1 * d.x[i];
-      u1[i] = d.w[i] * (d.x[i] - xw) * e / sxx;
-      u2[i] = d.w[i] * e;
-    }
-  }
-  double v1, v2, df;
-  CK(srvar(c, u1, d, lonely, v1, df));
-  CK(srvar(c, u2, d, lonely, v2, df));
-  const double est[] = {b1, tot, hasN ? tot / N : NAN};
-  const double se[] = {std::sqrt(v1), std::sqrt(v2), hasN ? std::sqrt(v2 / (N * N)) : NAN};
-  out = srout(est, se, df, level, type, 1, b0, b1, wx / nh, wy / nh, hasN ? tx / N : NAN, d);
+  srat::Rat r;
+  const int rc = srat::rat1(d, type == 1, tx, N, lonely, r);
+  if (rc != srat::OK) return srbad(c, rc);
+  out = srout(r.est, r.se, r.df, level, type, 1, r.b0, r.b1, r.xb, r.yb, r.xu, d);
   return true;
 }
 

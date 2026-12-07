@@ -292,6 +292,69 @@ void tffit(const std::vector<double> &y, const std::vector<double> &xm, const Ts
   }
 }
 
+void tffc(const std::vector<double> &y, const std::vector<double> &xm, const std::vector<double> &xn, std::size_t h,
+          const Tsp &sp, const Tcss &r, double s2, std::vector<double> &mn, std::vector<double> &se) {
+  const std::size_t n = y.size(), K = sp.tf.size(), N = n + h;
+  const Tpar &pr = r.pr;
+  std::vector<long double> sumu(h, 0.0L);
+  for (std::size_t k = 0; k < K; ++k) {
+    std::vector<double> xe(N);
+    for (std::size_t t = 0; t < n; ++t) xe[t] = xm[t + k * n];
+    for (std::size_t t = 0; t < h; ++t) xe[n + t] = xn[t + k * h];
+    const std::vector<double> ue = tfeff1(xe.data(), N, pr.w[k], pr.dl[k], sp.tf[k][2]);
+    for (std::size_t t = 0; t < h; ++t) sumu[t] += ue[n + t];
+  }
+  std::vector<double> w = r.w, a(sp.p, 0.0);
+  a.insert(a.end(), r.a.begin(), r.a.end());
+  a.resize(a.size() + h, 0.0);
+  const std::size_t m = r.w.size();
+  for (std::size_t t = m + 1; t <= m + h; ++t) {
+    double v = pr.mu;
+    for (std::size_t i = 1; i <= sp.p; ++i) v = v + pr.ar[i - 1] * (w[t - i - 1] - pr.mu);
+    for (std::size_t j = 1; j <= sp.q; ++j) {
+      if (t > j) v = v + pr.ma[j - 1] * a[t - j - 1];
+    }
+    w.push_back(v);
+  }
+  std::vector<double> nt = r.nt, cd(sp.d);
+  for (std::size_t j = 1; j <= sp.d; ++j) {
+    double ch = 1;
+    for (std::size_t q = 1; q <= j; ++q) ch = ch * static_cast<double>(sp.d - j + q) / static_cast<double>(q);
+    cd[j - 1] = (j % 2 == 1 ? 1.0 : -1.0) * ch;
+  }
+  for (std::size_t t = n + 1; t <= n + h; ++t) {
+    long double s = 0;
+    for (std::size_t j = 1; j <= sp.d; ++j) s += cd[j - 1] * nt[t - j - 1];
+    nt.push_back(w[t - sp.d - 1] + static_cast<double>(s));
+  }
+  std::vector<double> pp{1};
+  for (double e : pr.ar) pp.push_back(-e);
+  for (std::size_t i = 0; i < sp.d; ++i) {
+    std::vector<double> q2(pp.size() + 1, 0.0);
+    for (std::size_t j = 0; j < pp.size(); ++j) {
+      q2[j] += pp[j];
+      q2[j + 1] -= pp[j];
+    }
+    pp.swap(q2);
+  }
+  std::vector<double> ph(pp.begin() + 1, pp.end()), ps(h, 0.0);
+  for (double &e : ph) e = -e;
+  ps[0] = 1;
+  for (std::size_t j = 1; j < h; ++j) {
+    double v = j <= sp.q ? pr.ma[j - 1] : 0;
+    for (std::size_t i = 1; i <= std::min(j, ph.size()); ++i) v = v + ph[i - 1] * ps[j - i];
+    ps[j] = v;
+  }
+  mn.assign(h, 0.0);
+  se.assign(h, 0.0);
+  long double cs = 0;
+  for (std::size_t i = 0; i < h; ++i) {
+    cs += ps[i] * ps[i];
+    se[i] = std::sqrt(s2 * static_cast<double>(cs));
+    mn[i] = nt[n + i] + static_cast<double>(sumu[i]);
+  }
+}
+
 }  // namespace tsk
 
 namespace svk {
@@ -348,6 +411,57 @@ bool k_rstf(const Node &a, Node &out, std::string &err) {
   out.add("w", vec(r.w));
   out.add("nt", vec(r.nt));
   out.add("conv", lgl(conv));
+  return true;
+}
+
+}  // namespace svk
+
+namespace svk {
+
+// .tffc(): y x? xn tf? p d q mean z s2: the forecasts mean and their
+// standard errors se for the rows of xn after the fit at z.
+bool k_rstfc(const Node &a, Node &out, std::string &err) {
+  std::vector<double> y, z;
+  Mat x, xn, tf;
+  int p = 0, d = 0, q = 0, h = 0;
+  bool mean = false;
+  double s2 = 0;
+  if (!getv(a, "y", y, err) || !getm(a, "x", x, err, false, true) || !getm(a, "xn", xn, err, false, true) ||
+      !getm(a, "tf", tf, err, false, true) || !geti(a, "p", p, err, 0) || !geti(a, "d", d, err, 0) ||
+      !geti(a, "q", q, err, 0) || !getb(a, "mean", mean, err) || !getv(a, "z", z, err, true) ||
+      !getd(a, "s2", s2, err, -HUGE_VAL, HUGE_VAL) || !geti(a, "h", h, err, 1)) {
+    return false;
+  }
+  const std::size_t n = y.size(), K = static_cast<std::size_t>(x.c), H = static_cast<std::size_t>(h);
+  if ((K && static_cast<std::size_t>(x.r) != n) || static_cast<std::size_t>(tf.r) != K ||
+      static_cast<std::size_t>(xn.c) != K || (K && static_cast<std::size_t>(xn.r) != H) ||
+      static_cast<std::size_t>(d) + static_cast<std::size_t>(p) >= n) {
+    err = "`x`, `xn` and `tf` must match the fit.";
+    return false;
+  }
+  tsk::Tsp sp;
+  std::size_t np = (mean ? 1 : 0) + static_cast<std::size_t>(p + q);
+  for (std::size_t k = 0; k < K; ++k) {
+    std::array<std::size_t, 3> t{};
+    for (int j = 0; j < 3; ++j) t[static_cast<std::size_t>(j)] = static_cast<std::size_t>(tf(static_cast<int>(k), j));
+    sp.tf.push_back(t);
+    np += t[0] + t[1] + 1;
+  }
+  sp.p = static_cast<std::size_t>(p);
+  sp.d = static_cast<std::size_t>(d);
+  sp.q = static_cast<std::size_t>(q);
+  sp.mean = mean;
+  if (z.size() != np) {
+    err = "`z` must have one value per parameter.";
+    return false;
+  }
+  const std::vector<double> xv = K ? x.v : std::vector<double>();
+  const tsk::Tcss r = tsk::tfcss(z, y, xv, sp);
+  std::vector<double> mn, se;
+  tsk::tffc(y, xv, K ? xn.v : std::vector<double>(), H, sp, r, s2, mn, se);
+  out = list();
+  out.add("mean", vec(mn));
+  out.add("se", vec(se));
   return true;
 }
 

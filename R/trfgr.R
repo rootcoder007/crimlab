@@ -116,36 +116,30 @@ print.trfgr <- function(x, ...) {
 }
 
 #' .trfgr2() for one station of n >= 2 years: the log-linear growth, its
-#' interval (n >= 3) and the forecasts at h.
+#' interval (n >= 3) and the forecasts at h (the kernel trfg1,
+#' src/sk3.h).
 #' @noRd
 .trfgr1 <- function(r, a, y, ok, h, level, u) {
   n <- length(ok)
   t <- y[ok]
-  z <- log(a[ok])
-  tb <- mean(t)
-  stt <- sum((t - tb)^2)
-  b <- sum((t - tb) * (z - mean(z))) / stt
-  a0 <- mean(z) - b * tb
+  q <- if (n >= 3) stats::qt(1 - (1 - level) / 2, n - 2) else NA_real_
+  k <- .Call(C_clab_r_svk, "trfg1", list(t = t + 0, a = a[ok] + 0,
+                                         h = if (length(h)) h + 0,
+                                         q = as.double(q)))
   r$y0 <- t[1L]
   r$y1 <- t[n]
-  r$b <- b
-  r$gr <- exp(b) - 1
-  r$cagr <- (a[ok[n]] / a[ok[1L]])^(1 / (t[n] - t[1L])) - 1
-  s <- NA_real_
-  q <- NA_real_
+  r$b <- k$b
+  r$gr <- k$gr
+  r$cagr <- k$cagr
   if (n >= 3) {
-    s <- sqrt(sum((z - a0 - b * t)^2) / (n - 2))
-    q <- stats::qt(1 - (1 - level) / 2, n - 2)
-    r$se <- s / sqrt(stt)
-    r$lo <- exp(b - q * r$se) - 1
-    r$hi <- exp(b + q * r$se) - 1
+    r$se <- k$se
+    r$lo <- k$lo
+    r$hi <- k$hi
   }
   fc <- NULL
   if (!is.null(h)) {
-    f <- a0 + b * h
-    e <- q * s * sqrt(1 + 1 / n + (h - tb)^2 / stt)
-    fc <- data.frame(grp = u, year = h, fit = exp(f), lo = exp(f - e),
-                     hi = exp(f + e), stringsAsFactors = FALSE)
+    fc <- data.frame(grp = u, year = h, fit = k$fit, lo = k$flo,
+                     hi = k$fhi, stringsAsFactors = FALSE)
   }
   list(r = r, fc = fc)
 }

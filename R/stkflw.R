@@ -693,7 +693,8 @@ print.trnmat <- function(x, ...) {
 }
 
 #' lftab() from the conditional probabilities q: the bands, level and ci
-#' checked by the compiled table of one case ending in each band.
+#' checked by the compiled table of one case ending in each band; the
+#' survival, hazard and median by the kernel lfq (src/tsd.cpp).
 #' @noRd
 .lfq <- function(lo, hi, q, cens, level, ci) {
   k <- length(lo)
@@ -708,23 +709,17 @@ print.trnmat <- function(x, ...) {
   }
   r <- .Call(C_clab_r_lftab, lo, hi, rep(1, k), 0, level, ci)
   q <- as.double(q)
-  s <- cumprod(1 - q)
-  h <- hi - lo
-  na <- rep(NA_real_, k)
+  k <- .Call(C_clab_r_svk, "lfq", list(lo = as.double(lo), hi = as.double(hi),
+                                       q = q))
+  na <- rep(NA_real_, length(q))
   t <- r[["tab"]]
   for (v in c("entering", "atrisk", "events", "cens", "se", "lo", "hi")) {
     t[[v]] <- na
   }
   t[["q"]] <- q
-  t[["surv"]] <- s
-  t[["hazard"]] <- ifelse(is.finite(hi), q / (h * (1 - q / 2)), NA_real_)
-  j <- which(s <= 0.5)[1L]
-  s0 <- c(1, s)[j]
-  r[["median"]] <- if (is.na(j) || !is.finite(hi[j])) {
-    Inf
-  } else {
-    lo[j] + h[j] * (s0 - 0.5) / (s0 - s[j])
-  }
+  t[["surv"]] <- k$surv
+  t[["hazard"]] <- k$hazard
+  r[["median"]] <- k$median
   r[["tab"]] <- t
   structure(r, class = "lftab")
 }

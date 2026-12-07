@@ -52,6 +52,13 @@ std::vector<double> tfstart(const std::vector<double> &y, const std::vector<doub
 void tffit(const std::vector<double> &y, const std::vector<double> &xm, const Tsp &sp, std::size_t np, double na,
            std::vector<double> &z, std::vector<double> &vc, bool &conv, Tcss &r);
 
+// .tffc(): the forecasts mn and their psi-weight standard errors se for
+// the h rows of future inputs xn (column-major h x K) after the fit r
+// with residual variance s2; the sums over inputs and of the squared
+// weights in long double as rowSums() and cumsum().
+void tffc(const std::vector<double> &y, const std::vector<double> &xm, const std::vector<double> &xn, std::size_t h,
+          const Tsp &sp, const Tcss &r, double s2, std::vector<double> &mn, std::vector<double> &se);
+
 }  // namespace tsk
 
 #endif

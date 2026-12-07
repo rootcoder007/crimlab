@@ -245,7 +245,7 @@ svystd <- function(
     .sgrdes(rep, d[["w"]], strata, psu, fpc, lonely, ro, fn)
   }
   f <- .ssfit(d, sh, d[["w"]], empty, fn)
-  v <- if (is.null(o)) .sstay(f, d, des, r0) else .ssrep(f, d, sh, o, r0, empty)
+  v <- if (is.null(o)) .sstay(d, sh, des, r0) else .ssrep(d, sh, o, r0, empty)
   out <- .ssout(f, v, d, r0, df, level, per)
   out[["std"]] <- sh
   out[["renorm"]] <- d[["gl"]][f[["ren"]]]
@@ -325,94 +325,63 @@ print.svystd <- function(x, ...) {
   stats::setNames(s / sum(s), al)
 }
 
-#' The cell totals with the weights w and the standardised rates: num and
-#' den (levels by groups), rate, S (the shares each group uses), R, and
-#' ren, the groups whose shares were rescaled. NA rates for a group with
-#' an empty cell when fn is NULL (a replicate) and empty is "stop";
-#' the refusal with fn.
+#' The data of d and the shares sh as the kernels ssfit, ssu and ssrep
+#' (src/sgk.h) take them.
 #' @noRd
-.ssfit <- function(d, sh, w, empty, fn) {
+.ssk <- function(d, sh) {
   ok <- d[["ok"]]
-  na <- length(d[["al"]])
-  ng <- length(d[["gl"]])
-  cell <- (d[["g"]][ok] - 1L) * na + d[["a"]][ok]
-  tot <- function(v) {
-    s <- rep(0, na * ng)
-    r <- rowsum(v, cell)
-    s[as.integer(rownames(r))] <- r
-    matrix(s, na, ng)
-  }
-  num <- tot(w[ok] * d[["y"]][ok])
-  den <- tot(w[ok] * d[["x"]][ok])
-  S <- matrix(sh, na, ng)
-  hole <- den == 0 & S > 0
-  ren <- colSums(hole) > 0
-  if (any(hole) && empty == "stop" && !is.null(fn)) {
-    k <- which(hole, arr.ind = TRUE)[1L, ]
-    .ckstop(fn, "group %s has no %s in `strat` %s: %s",
-            d[["gl"]][[k[[2L]]]],
-            "respondents (or no denominator)", d[["al"]][[k[[1L]]]],
-            "`empty = \"renorm\"` rescales its shares")
-  }
-  S[hole] <- 0
-  cs <- colSums(S)
-  if (any(cs <= 0) && !is.null(fn)) {
-    .ckstop(fn, "group %s has no cell with a denominator",
-            d[["gl"]][[which(cs <= 0)[[1L]]]])
-  }
-  S <- S / rep(cs, each = na)
-  rate <- ifelse(den == 0, 0, num / den)
-  R <- colSums(S * rate)
-  if (empty == "stop") R[ren] <- NA_real_
-  list(num = num, den = den, rate = rate, S = S, R = R, ren = ren,
-       n = tot(rep(1, sum(ok))))
+  list(y = d[["y"]] + 0, x = d[["x"]] + 0,
+       a = ifelse(ok, d[["a"]], 0L), g = ifelse(ok, d[["g"]], 0L),
+       sh = as.double(sh), ng = length(d[["gl"]]))
 }
 
-#' The standardised rates R with the comparisons against group r0 behind
-#' them: the differences, then the ratios.
+#' The cell totals with the weights w and the standardised rates: num and
+#' den (levels by groups), rate, S (the shares each group uses), R, and
+#' ren, the groups whose shares were rescaled (the kernel ssfit,
+#' src/sgk.h). NA rates for a group with an empty cell when empty is
+#' "stop", else the refusal in the words of fn.
 #' @noRd
-.sscmp <- function(R, r0) {
-  k <- setdiff(seq_along(R), r0)
-  c(R, R[k] - R[[r0]], R[k] / R[[r0]])
+.ssfit <- function(d, sh, w, empty, fn) {
+  f <- .Call(C_clab_r_svk, "ssfit",
+             c(.ssk(d, sh), list(w = w + 0, stop = empty == "stop")))
+  na <- length(d[["al"]])
+  if (f[["hole"]] > 0L && empty == "stop") {
+    k <- f[["hole"]] - 1L
+    .ckstop(fn, "group %s has no %s in `strat` %s: %s",
+            d[["gl"]][[k %/% na + 1L]],
+            "respondents (or no denominator)", d[["al"]][[k %% na + 1L]],
+            "`empty = \"renorm\"` rescales its shares")
+  }
+  if (f[["nocell"]] > 0L) {
+    .ckstop(fn, "group %s has no cell with a denominator",
+            d[["gl"]][[f[["nocell"]]]])
+  }
+  f
 }
 
 #' The variance by linearisation of the rates, differences and ratios:
-#' the design variance of the totals of their influence values.
+#' the design variance of the totals of their influence values (the
+#' kernel ssu, src/sgk.h).
 #' @noRd
-.sstay <- function(f, d, des, r0) {
-  ok <- d[["ok"]]
-  ng <- length(d[["gl"]])
-  Z <- matrix(0, length(ok), ng)
-  i <- which(ok)
-  ij <- cbind(d[["a"]][i], d[["g"]][i])
-  z <- f[["S"]][ij] * d[["w"]][i] *
-    (d[["y"]][i] - f[["rate"]][ij] * d[["x"]][i]) / f[["den"]][ij]
-  z[f[["den"]][ij] == 0] <- 0
-  Z[cbind(i, d[["g"]][i])] <- z
-  R <- f[["R"]]
-  k <- setdiff(seq_len(ng), r0)
-  Zr <- Z[, r0]
-  U <- cbind(Z, Z[, k, drop = FALSE] - Zr,
-             (Z[, k, drop = FALSE] - Zr %o% (R[k] / R[[r0]])) / R[[r0]])
+.sstay <- function(d, sh, des, r0) {
+  U <- .Call(C_clab_r_svk, "ssu",
+             c(.ssk(d, sh), list(w = d[["w"]] + 0, r0 = as.integer(r0))))
   list(v = diag(.sgvar(U, des)), df = des[["df"]])
 }
 
-#' The replicate variance of the rates, differences and ratios.
+#' The replicate variance of the rates, differences and ratios (the
+#' kernel ssrep, src/sgk.h).
 #' @noRd
-.ssrep <- function(f, d, sh, o, r0, empty) {
-  W <- o[["W"]]
-  th0 <- .sscmp(f[["R"]], r0)
-  TH <- matrix(NA_real_, ncol(W), length(th0))
-  for (r in seq_len(ncol(W))) {
-    TH[r, ] <- .sscmp(.ssfit(d, sh, W[, r], empty, NULL)[["R"]], r0)
-  }
-  TH[!is.finite(TH)] <- NA_real_
-  v <- vapply(seq_along(th0), function(j) {
-    a <- .srvar(TH[, j, drop = FALSE], th0[[j]], o)
-    c(a[["v"]][[1L]], a[["r"]])
-  }, c(0, 0))
-  list(v = v[1L, ], df = if (is.null(o[["dfd"]])) {
-    ifelse(v[2L, ] > 1, v[2L, ] - 1, NA_real_)
+.ssrep <- function(d, sh, o, r0, empty) {
+  v <- .Call(C_clab_r_svk, "ssrep", c(.ssk(d, sh), list(
+    w = d[["w"]] + 0, stop = empty == "stop", r0 = as.integer(r0),
+    W = o[["W"]] + 0, type = o[["type"]], ctr = o[["ctr"]],
+    mean = as.double(c(o[["mean"]], 1)[[1L]]),
+    fay = as.double(c(o[["fay"]], 0)[[1L]]),
+    scale = as.double(c(o[["scale"]], 1)[[1L]]), rs = as.double(o[["rs"]])
+  )))
+  list(v = v[["v"]], df = if (is.null(o[["dfd"]])) {
+    ifelse(v[["r"]] > 1, v[["r"]] - 1, NA_real_)
   } else {
     o[["dfd"]]
   })

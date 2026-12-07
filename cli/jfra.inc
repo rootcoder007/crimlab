@@ -579,29 +579,8 @@ inline bool sscov(Ctx &c, const char *what, int p, std::vector<double> &v) {
 // .ssld(): the normal log density by the Cholesky factor
 inline bool ssld(Ctx &c, const std::vector<double> &x, const std::vector<double> &m, std::vector<double> v,
                  const char *what, double &ld) {
-  const int p = sat<int>(x.size());
-  auto at = [&](int i, int j) -> double & { return v[sat<std::size_t>(i + j * p)]; };
-  for (int j = 0; j < p; ++j) {
-    double s = at(j, j);
-    for (int k = 0; k < j; ++k) s -= at(k, j) * at(k, j);
-    if (!(s > 0)) return ckstop(c, "`%s` must be positive definite", what);
-    at(j, j) = std::sqrt(s);
-    for (int i = j + 1; i < p; ++i) {
-      double t = at(j, i);
-      for (int k = 0; k < j; ++k) t -= at(k, j) * at(k, i);
-      at(j, i) = t / at(j, j);
-    }
-  }
-  std::vector<double> z(sat<std::size_t>(p));
-  double q = 0, lg = 0;
-  for (int i = 0; i < p; ++i) {
-    double t = x[sat<std::size_t>(i)] - m[sat<std::size_t>(i)];
-    for (int k = 0; k < i; ++k) t -= at(k, i) * z[sat<std::size_t>(k)];
-    z[sat<std::size_t>(i)] = t / at(i, i);
-    q += z[sat<std::size_t>(i)] * z[sat<std::size_t>(i)];
-    lg += std::log(at(i, i));
-  }
-  ld = -0.5 * p * std::log(2 * 3.14159265358979323846) - lg - 0.5 * q;
+  // svk::ssld() of the R package (src/svla.cpp)
+  if (!svk::ssld(x, m, std::move(v), ld)) return ckstop(c, "`%s` must be positive definite", what);
   return true;
 }
 

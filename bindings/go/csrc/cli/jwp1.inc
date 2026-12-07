@@ -334,62 +334,10 @@ bool snpkin(Ctx &c, Val &out) {
   for (double x : g) {
     if (!std::isnan(x) && x != 0 && x != 1 && x != 2) return ckstop(c, "`g` must hold genotype doses 0, 1, 2 or NA");
   }
-  // g is in R's order: g[i + n * l]
-  auto ok = [&](std::size_t i, std::size_t l) { return !std::isnan(g[i + n * l]); };
-  auto z = [&](std::size_t i, std::size_t l) { return g[i + n * l] - 1; };
-  std::vector<double> k(n * n, 0.0), ns(n * n, 0.0);
-  for (std::size_t i = 0; i < n; ++i) {
-    for (std::size_t j = 0; j < n; ++j) {
-      double t = 0;
-      for (std::size_t l = 0; l < L; ++l) t += ok(i, l) && ok(j, l);
-      ns[i + n * j] = t;
-    }
-  }
-  if (meth == 0) {
-    std::vector<double> mb(L, NA);
-    std::vector<char> use(L, 0);
-    bool any = false;
-    for (std::size_t l = 0; l < L; ++l) {
-      double m = 0, s = 0, s2 = 0;
-      for (std::size_t i = 0; i < n; ++i) {
-        if (!ok(i, l)) continue;
-        m += 1;
-        s += z(i, l);
-        s2 += z(i, l) * z(i, l);
-      }
-      if (m >= 2) mb[l] = (1 + (s * s - s2) / (m * (m - 1))) / 2;
-      use[l] = m >= 2 && mb[l] < 1;
-      any = any || use[l];
-    }
-    if (!any) return ckstop(c, "no SNP varies in the sample");
-    for (std::size_t i = 0; i < n; ++i) {
-      for (std::size_t j = 0; j < n; ++j) {
-        double nu = 0, de = 0;
-        for (std::size_t l = 0; l < L; ++l) {
-          if (!use[l] || !ok(i, l) || !ok(j, l)) continue;
-          nu += (1 + z(i, l) * z(j, l)) / 2 - mb[l];
-          de += 1 - mb[l];
-        }
-        k[i + n * j] = nu / de;
-      }
-    }
-  } else {
-    for (std::size_t i = 0; i < n; ++i) {
-      for (std::size_t j = 0; j < n; ++j) {
-        double hh = 0, op = 0, ni = 0, nj = 0;
-        for (std::size_t l = 0; l < L; ++l) {
-          if (!ok(i, l) || !ok(j, l)) continue;
-          const double x = z(i, l), y = z(j, l);
-          hh += x == 0 && y == 0;
-          op += x * y == -1;
-          ni += x == 0;
-          nj += y == 0;
-        }
-        const double nm = std::min(ni, nj);
-        k[i + n * j] = (hh - 2 * op) / (2 * nm) + 0.5 - (ni + nj) / (4 * nm);
-      }
-    }
-  }
+  // g is in R's order: g[i + n * l]; svk::snpk() of the R package
+  // (src/svla.cpp)
+  std::vector<double> k, ns;
+  if (!svk::snpk(g, n, L, meth == 1, k, ns)) return ckstop(c, "no SNP varies in the sample");
   Val km = varr();
   for (std::size_t i = 0; i < n; ++i) {
     Val r = varr();

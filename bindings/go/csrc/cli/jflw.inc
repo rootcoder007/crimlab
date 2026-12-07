@@ -927,21 +927,15 @@ bool lftab(Ctx &c, Val &out) {
   }
   if (hq) {
     // the columns from q: no counts, so no standard error
-    double s = 1, s0 = 1, med = Inf;
-    bool got = false;
+    // svk::lfq() of the R package (src/tsd.cpp)
+    std::vector<double> sv, hz;
+    const double med = svk::lfq(lo, hi, qv, sv, hz);
     for (std::size_t i = 0; i < sk; ++i) {
-      const double h = hi[i] - lo[i];
-      s0 = s;
-      s *= 1 - qv[i];
       ow[i] = ow[sk + i] = NaN;
       ow[2 * sk + i] = qv[i];
-      ow[3 * sk + i] = s;
+      ow[3 * sk + i] = sv[i];
       ow[4 * sk + i] = ow[5 * sk + i] = ow[6 * sk + i] = NaN;
-      ow[7 * sk + i] = std::isfinite(hi[i]) ? qv[i] / (h * (1 - qv[i] / 2)) : NaN;
-      if (!got && s <= 0.5) {
-        got = true;
-        med = std::isfinite(hi[i]) ? lo[i] + h * (s0 - 0.5) / (s0 - s) : Inf;
-      }
+      ow[7 * sk + i] = hz[i];
       dv.v[i] = NaN;
       cv[i] = NaN;
     }

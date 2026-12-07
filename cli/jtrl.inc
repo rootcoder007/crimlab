@@ -241,81 +241,11 @@ inline std::vector<int> trlorder(const double* u, int k) {
   return o;
 }
 
-// .trlgf2(): alpha v in GF(q).
-inline int trlgf2(int v, int q) {
-  int w = 2 * v;
-  if (q > 2 && w >= q) w ^= q == 4 ? 7 : (q == 8 ? 11 : 19);
-  return w;
-}
-
-// Gauss-Legendre nodes and weights of 16 points (.trlgl()).
-inline void trlgl(double* x, double* w) {
-  const int n = 16;
-  for (int i = 1; i <= n / 2; ++i) {
-    double z = std::cos(3.14159265358979323846 * (i - 0.25) / (n + 0.5)), pp = 0;
-    for (int it = 0; it < 100; ++it) {
-      double p1 = 1, p2 = 0, p3 = 0;
-      for (int j = 1; j <= n; ++j) {
-        p3 = p2;
-        p2 = p1;
-        p1 = ((2.0 * j - 1) * z * p2 - (j - 1.0) * p3) / j;
-      }
-      pp = n * (z * p1 - p2) / (z * z - 1);
-      const double z1 = z;
-      z = z1 - p1 / pp;
-      if (std::fabs(z - z1) < 1e-15) break;
-    }
-    x[i - 1] = -z;
-    x[n - i] = z;
-    w[i - 1] = w[n - i] = 2 / ((1 - z * z) * pp * pp);
-  }
-}
-
-// .trlptk(): the distribution function of the studentised range.
-inline double trlptk(double q, double k, double nu) {
-  double gx[16], gw[16];
-  trlgl(gx, gw);
-  std::vector<double> z(256), wz(256), s(512), ws(512);
-  for (int pn = 0; pn < 16; ++pn) {
-    for (int i = 0; i < 16; ++i) {
-      const std::size_t j = sat<std::size_t>(pn * 16 + i);
-      z[j] = (-8.0 + pn) + 0.5 * (gx[i] + 1);
-      wz[j] = 0.5 * gw[i] * std::exp(-0.5 * z[j] * z[j]) / std::sqrt(2 * 3.14159265358979323846);
-    }
-  }
-  const double lo = std::max(0.0, 1 - 8 / std::sqrt(nu));
-  const double h = (1 + 8 / std::sqrt(nu) - lo) / 32;
-  for (int pn = 0; pn < 32; ++pn) {
-    for (int i = 0; i < 16; ++i) {
-      const std::size_t j = sat<std::size_t>(pn * 16 + i);
-      s[j] = (lo + h * pn) + 0.5 * h * (gx[i] + 1);
-      const double ld = (nu / 2) * std::log(nu) - std::lgamma(nu / 2) - (nu / 2 - 1) * std::log(2.0) +
-                        (nu - 1) * std::log(s[j]) - nu * s[j] * s[j] / 2;
-      ws[j] = 0.5 * h * gw[i] * std::exp(ld);
-    }
-  }
-  std::vector<double> col(256), tot(512);
-  for (std::size_t j = 0; j < 512; ++j) {
-    for (std::size_t i = 0; i < 256; ++i) {
-      const double r = clab_pnorm(z[i]) - clab_pnorm(z[i] - q * s[j]);
-      col[i] = wz[i] * std::pow(r, k - 1);
-    }
-    tot[j] = ws[j] * k * trlsum(col);
-  }
-  return trlsum(tot);
-}
-
-inline double trlqtk(double level, double k, double nu) {
-  double a = 0, b = 1000;
-  for (int i = 0; i < 60; ++i) {
-    const double m = (a + b) / 2;
-    if (trlptk(m, k, nu) < level)
-      a = m;
-    else
-      b = m;
-  }
-  return (a + b) / 2;
-}
+// .trlgf2(), .trlgl(), .trlptk() and .trlqtk() are trlk.h of the R
+// package (src/trlk.h).
+inline int trlgf2(int v, int q) { return trk::gf2(v, q); }
+inline double trlptk(double q, double k, double nu) { return trk::ptk(q, k, nu); }
+inline double trlqtk(double level, double k, double nu) { return trk::qtk(level, k, nu); }
 
 struct Trlf {
   std::vector<int> c;
@@ -639,20 +569,7 @@ bool fct2k(Ctx& c, Val& out) {
     for (std::size_t j = 0; j < nrep; ++j) t[j] = yv.v[j * nrs + r];
     s[r] = trlsum(t);
   }
-  for (std::size_t h = 1; h < nrs; h = 2 * h) {
-    for (std::size_t i = 0; i < nrs; ++i) {
-      if (i & h) continue;
-      const double a = s[i];
-      s[i] = a + s[i + h];
-      s[i + h] = a - s[i + h];
-    }
-  }
-  std::vector<double> est(nrs - 1);
-  for (std::size_t e = 1; e < nrs; ++e) {
-    std::size_t b = 0;
-    for (std::size_t x = e; x; x >>= 1) b += x & 1;
-    est[e - 1] = 2 * (b % 2 ? -1.0 : 1.0) * s[e] / dn;
-  }
+  const std::vector<double> est = trk::wht(s, dn);
   const std::size_t m = est.size();
   std::vector<double> se(m), tv(m), pv(m, NA);
   double df = 0, me = 0, sme = NA;
@@ -731,48 +648,15 @@ bool blndix(Ctx& c, Val& out) {
   }
   double level = 0;
   CK(trlopen(c, "level", 0.95, level));
-  // x column-major: x[a + 2 g], arm a, guess g
-  auto X = [&](int a, int g) { return x[sat<std::size_t>(a + 2 * g)]; };
   const double n = trlsum(x), z = clab_qnorm(1 - (1 - level) / 2);
   double je = 1, js = 0;
-  if (!(X(0, 0) == 0 && X(1, 0) == 0 && X(0, 1) == 0 && X(1, 1) == 0)) {
-    // p[g][j]: guess g, arm j
-    double p[2][2], pg[2], q[2], w[2][2] = {{0, 0.5}, {0.5, 0}};
-    for (int g = 0; g < 2; ++g) {
-      for (int j = 0; j < 2; ++j) p[g][j] = X(j, g) / n;
-    }
-    const double pdk = trlsum({X(0, 2), X(1, 2)}) / n;
-    for (int g = 0; g < 2; ++g) pg[g] = trlsum({p[g][0], p[g][1]});
-    for (int j = 0; j < 2; ++j) q[j] = trlsum({p[0][j], p[1][j]});
-    std::vector<double> te, to, tv;
-    for (int j = 0; j < 2; ++j) {
-      for (int g = 0; g < 2; ++g) {
-        te.push_back(w[g][j] * (pg[g] * q[j]));
-        to.push_back(w[g][j] * p[g][j]);
-      }
-    }
-    const double e = trlsum(te), po = trlsum(to) / (1 - pdk), pe = e / ((1 - pdk) * (1 - pdk));
-    const double kd = (po - pe) / pe;
-    double A[2], B[2];
-    for (int j = 0; j < 2; ++j) A[j] = trlsum({w[0][j] * pg[0], w[1][j] * pg[1]});
-    for (int g = 0; g < 2; ++g) B[g] = trlsum({w[g][0] * q[0], w[g][1] * q[1]});
-    for (int j = 0; j < 2; ++j) {
-      for (int g = 0; g < 2; ++g) {
-        const double u = (1 - pdk) * w[g][j] - (1 + kd) * (A[j] + B[g]);
-        tv.push_back(p[g][j] * ((1 - pdk) * (1 - pdk)) * (u * u));
-      }
-    }
-    const double v1 = trlsum(tv) / (4 * (e * e));
-    const double v2 = pdk * (1 - pdk) - (1 - pdk) * (1 + kd) * (pdk + (1 - pdk) * (1 + kd) / 4);
-    je = (1 + pdk + (1 - pdk) * kd) / 2;
-    js = std::sqrt((v1 + v2) / n);
-  }
+  trk::jm(x, je, js);
   std::vector<double> est = {je}, se = {js}, lo, hi, nn = {n};
   for (int a = 0; a < 2; ++a) {
-    const double m = trlsum({X(a, 0), X(a, 1), X(a, 2)});
-    const double pc = X(a, a) / m, pw = X(a, 1 - a) / m;
-    est.push_back(pc - pw);
-    se.push_back(std::sqrt((pc * (1 - pc) + pw * (1 - pw) + 2 * pc * pw) / m));
+    double e = 0, sd = 0, m = 0;
+    trk::bng(x, a, e, sd, m);
+    est.push_back(e);
+    se.push_back(sd);
     nn.push_back(m);
   }
   for (std::size_t i = 0; i < 3; ++i) {
@@ -846,38 +730,9 @@ inline bool trlx(Ctx& c, std::size_t n, std::vector<double>& x, std::size_t& p) 
 }
 
 // .trlchi(): the inverse of the symmetric q x q matrix a by Cholesky's
-// factor.
+// factor (trk::chi(), src/trlk.h).
 inline bool trlchi(Ctx& c, const std::vector<double>& a, std::size_t q, std::vector<double>& g) {
-  std::vector<double> l(q * q, 0.0), li(q * q, 0.0);
-  for (std::size_t j = 0; j < q; ++j) {
-    double s = 0;
-    for (std::size_t h = 0; h < j; ++h) s += l[j + q * h] * l[j + q * h];
-    s = a[j + q * j] - s;
-    if (!(s > 1e-10 * a[j + q * j])) return ckstop(c, "the covariates are collinear, over both arms or within one");
-    l[j + q * j] = std::sqrt(s);
-    for (std::size_t i = j + 1; i < q; ++i) {
-      double t = 0;
-      for (std::size_t h = 0; h < j; ++h) t += l[i + q * h] * l[j + q * h];
-      l[i + q * j] = (a[i + q * j] - t) / l[j + q * j];
-    }
-  }
-  // li = l^-1 (lower), g = li' li
-  for (std::size_t j = 0; j < q; ++j) {
-    li[j + q * j] = 1 / l[j + q * j];
-    for (std::size_t i = j + 1; i < q; ++i) {
-      double t = 0;
-      for (std::size_t h = j; h < i; ++h) t += l[i + q * h] * li[h + q * j];
-      li[i + q * j] = -t / l[i + q * i];
-    }
-  }
-  g.assign(q * q, 0.0);
-  for (std::size_t i = 0; i < q; ++i) {
-    for (std::size_t j = 0; j < q; ++j) {
-      double t = 0;
-      for (std::size_t h = std::max(i, j); h < q; ++h) t += li[h + q * i] * li[h + q * j];
-      g[i + q * j] = t;
-    }
-  }
+  if (!trk::chi(a, q, g)) return ckstop(c, "the covariates are collinear, over both arms or within one");
   return true;
 }
 

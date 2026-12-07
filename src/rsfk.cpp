@@ -1023,6 +1023,44 @@ bool k_rszi(const Node &a, Node &out, std::string &err) {
   return true;
 }
 
+// zicnt() at its fit (.ziout(), with .zicp()): y x z off b nb hu; the
+// probability of a zero p0 and the mean mu of each unit.
+bool k_rszip(const Node &a, Node &out, std::string &err) {
+  std::vector<double> y, off, b;
+  Mat x, z;
+  bool nb = false, hu = false;
+  if (!getv(a, "y", y, err) || !getm(a, "x", x, err) || !getm(a, "z", z, err) || !getv(a, "off", off, err) ||
+      !getv(a, "b", b, err, true) || !getb(a, "nb", nb, err) || !getb(a, "hu", hu, err)) {
+    return false;
+  }
+  if (!dims(y.size(), {x.r, z.r}, {off.size()}, err)) return false;
+  const std::size_t n = y.size(), px = static_cast<std::size_t>(x.c), pz = static_cast<std::size_t>(z.c);
+  if (b.size() != px + pz + (nb ? 1 : 0)) {
+    err = "`b` must have one value per parameter.";
+    return false;
+  }
+  const double th = nb ? std::exp(b[px + pz]) : 0;
+  std::vector<double> p0(n), mu(n);
+  for (std::size_t i = 0; i < n; ++i) {
+    double s = 0, ze = 0;
+    for (std::size_t j = 0; j < px; ++j) s += x.v[j * n + i] * b[j];
+    for (std::size_t j = 0; j < pz; ++j) ze += z.v[j * n + i] * b[px + j];
+    const rsk::Zcp cp = rsk::zicp(y[i], off[i] + s, th);
+    const double pi = 1 / (1 + std::exp(-ze)), f0 = std::exp(cp.lf0);
+    if (!hu) {
+      p0[i] = pi + (1 - pi) * f0;
+      mu[i] = (1 - pi) * cp.mu;
+    } else {
+      p0[i] = 1 - pi;
+      mu[i] = pi * cp.mu / -std::expm1(cp.lf0);
+    }
+  }
+  out = list();
+  out.add("p0", vec(p0));
+  out.add("mu", vec(mu));
+  return true;
+}
+
 // cmpreg(): y x z off maxit; with nu, mean and var at the fit.
 bool k_rscm(const Node &a, Node &out, std::string &err) {
   std::vector<double> y, off;
@@ -1186,6 +1224,81 @@ bool k_curepl(const Node &a, Node &out, std::string &err) {
   Node o = vec(ou);
   o.k = Node::LGL;
   out.add("out", o);
+  return true;
+}
+
+}  // namespace svk
+
+// spfprd() (R/spfprd.R): the empirical Bayes estimates of HSM Part C,
+// A.2.4 and A.2.5 (rsfk.h); shared with the command-line program
+// (cli/jrsf.inc).
+namespace rsk {
+
+Spf spfeb(const std::vector<double> &np, const std::vector<double> &nb, const std::vector<double> &x,
+          const std::vector<double> &k, bool pj) {
+  Spf o;
+  const std::size_t m = np.size(), nk = k.size();
+  double sb = 0;
+  for (std::size_t i = 0; i < m; ++i) sb += nb[i];
+  if (pj) {
+    o.k.resize(m);
+    o.a.resize(m);
+    o.b.resize(m);
+    for (std::size_t i = 0; i < m; ++i) {
+      o.k[i] = k[i % nk];
+      o.a[i] = o.k[i] * (np[i] * np[i]);
+      o.b[i] = std::sqrt(o.k[i] * np[i]);
+      o.s0 += o.a[i];
+      o.s1 += o.b[i];
+      o.sp += np[i];
+    }
+    o.w0 = 1 / (1 + o.s0 / o.sp);
+    o.w1 = 1 / (1 + o.s1 / o.sp);
+    o.e0 = o.w0 * o.sp + (1 - o.w0) * x[0];
+    o.e1 = o.w1 * o.sp + (1 - o.w1) * x[0];
+    o.chat = x[0] / sb;
+    return o;
+  }
+  double sx = 0;
+  for (double v : x) sx += v;
+  o.chat = sx / sb;
+  if (nk == 0) return o;
+  o.w.resize(m);
+  o.e.resize(m);
+  o.v.resize(m);
+  for (std::size_t i = 0; i < m; ++i) {
+    o.w[i] = 1 / (1 + k[i % nk] * np[i]);
+    o.e[i] = o.w[i] * np[i] + (1 - o.w[i]) * x[i];
+    o.v[i] = (1 - o.w[i]) * o.e[i];
+  }
+  return o;
+}
+
+}  // namespace rsk
+
+namespace svk {
+
+// np, nb, x, k (NULL: none) and pj: spfeb() as a list.
+bool k_spfeb(const Node &a, Node &out, std::string &err) {
+  std::vector<double> np, nb, x, k;
+  bool pj = false;
+  if (!getv(a, "np", np, err) || !getv(a, "nb", nb, err) || !getv(a, "x", x, err) ||
+      !getv(a, "k", k, err, false, true) || !getb(a, "pj", pj, err)) {
+    return false;
+  }
+  const rsk::Spf o = rsk::spfeb(np, nb, x, k, pj);
+  out = list();
+  out.add("chat", num(o.chat));
+  if (pj) {
+    out.add("k", vec(o.k));
+    out.add("nw0", vec(o.a));
+    out.add("nw1", vec(o.b));
+    out.add("proj", vec({o.sp, x[0], o.s0, o.s1, o.w0, o.e0, o.w1, o.e1, (o.e0 + o.e1) / 2}));
+  } else if (!k.empty()) {
+    out.add("w", vec(o.w));
+    out.add("nexp", vec(o.e));
+    out.add("var", vec(o.v));
+  }
   return true;
 }
 

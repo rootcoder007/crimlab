@@ -1347,65 +1347,12 @@ inline bool tfx(Ctx &c, const char *nm, std::size_t n, long nk, std::vector<doub
 // .tffc(): forecasts given future inputs xn (h rows), psi-weight errors.
 inline Val tffc(const std::vector<double> &y, const std::vector<double> &xm, const std::vector<double> &xn,
                 std::size_t h, const Tsp &sp, const Tcss &r, double s2, double level) {
-  const std::size_t n = y.size(), K = sp.tf.size(), N = n + h;
-  const Tpar &pr = r.pr;
-  std::vector<double> sumu(h, 0.0);
-  for (std::size_t k = 0; k < K; ++k) {
-    std::vector<double> xe(N);
-    for (std::size_t t = 0; t < n; ++t) xe[t] = xm[t + k * n];
-    for (std::size_t t = 0; t < h; ++t) xe[n + t] = xn[t + k * h];
-    const std::vector<double> ue = tfeff1(xe.data(), N, pr.w[k], pr.dl[k], sp.tf[k][2]);
-    for (std::size_t t = 0; t < h; ++t) sumu[t] += ue[n + t];
-  }
-  std::vector<double> w = r.w, a(sp.p, 0.0);
-  a.insert(a.end(), r.a.begin(), r.a.end());
-  a.resize(a.size() + h, 0.0);
-  const std::size_t m = r.w.size();
-  for (std::size_t t = m + 1; t <= m + h; ++t) {
-    double v = pr.mu;
-    for (std::size_t i = 1; i <= sp.p; ++i) v = v + pr.ar[i - 1] * (w[t - i - 1] - pr.mu);
-    for (std::size_t j = 1; j <= sp.q; ++j) {
-      if (t > j) v = v + pr.ma[j - 1] * a[t - j - 1];
-    }
-    w.push_back(v);
-  }
-  std::vector<double> nt = r.nt, cd(sp.d);
-  for (std::size_t j = 1; j <= sp.d; ++j) {
-    double ch = 1;
-    for (std::size_t q = 1; q <= j; ++q) ch = ch * static_cast<double>(sp.d - j + q) / static_cast<double>(q);
-    cd[j - 1] = (j % 2 == 1 ? 1.0 : -1.0) * ch;
-  }
-  for (std::size_t t = n + 1; t <= n + h; ++t) {
-    long double s = 0;
-    for (std::size_t j = 1; j <= sp.d; ++j) s += cd[j - 1] * nt[t - j - 1];
-    nt.push_back(w[t - sp.d - 1] + static_cast<double>(s));
-  }
-  std::vector<double> pp{1};
-  for (double e : pr.ar) pp.push_back(-e);
-  for (std::size_t i = 0; i < sp.d; ++i) {
-    std::vector<double> q2(pp.size() + 1, 0.0);
-    for (std::size_t j = 0; j < pp.size(); ++j) {
-      q2[j] += pp[j];
-      q2[j + 1] -= pp[j];
-    }
-    pp.swap(q2);
-  }
-  std::vector<double> ph(pp.begin() + 1, pp.end()), ps(h, 0.0);
-  for (double &e : ph) e = -e;
-  ps[0] = 1;
-  for (std::size_t j = 1; j < h; ++j) {
-    double v = j <= sp.q ? pr.ma[j - 1] : 0;
-    for (std::size_t i = 1; i <= std::min(j, ph.size()); ++i) v = v + ph[i - 1] * ps[j - i];
-    ps[j] = v;
-  }
-  std::vector<double> hh(h), mn(h), se(h), lo(h), hi(h);
+  std::vector<double> mn, se;
+  tsk::tffc(y, xm, xn, h, sp, r, s2, mn, se);
+  std::vector<double> hh(h), lo(h), hi(h);
   const double zq = qnorm(0.5 + level / 2);
-  double cs = 0;
   for (std::size_t i = 0; i < h; ++i) {
-    cs += ps[i] * ps[i];
     hh[i] = static_cast<double>(i + 1);
-    se[i] = std::sqrt(s2 * cs);
-    mn[i] = nt[n + i] + sumu[i];
     lo[i] = mn[i] - zq * se[i];
     hi[i] = mn[i] + zq * se[i];
   }

@@ -151,7 +151,8 @@ print.srfac <- function(x, ...) {
   invisible(x)
 }
 
-#' srfac() from here on, split off to keep it short.
+#' srfac() from here on, split off to keep it short; the numbers by the
+#' kernel srfk (src/erlcyc.cpp).
 #' @noRd
 .srfac2 <- function(len, off, aww, days, cover, posts, wage, otx, short, fn) {
   l <- list(len = len, off = off, aww = aww, cover = cover, posts = posts,
@@ -164,21 +165,17 @@ print.srfac <- function(x, ...) {
                       "common length (%s)"), toString(k))
   }
   l <- lapply(l, rep_len, n)
-  need <- days * l$len
-  avail <- if (is.null(aww)) need - l$off else days * l$aww / 7 - l$off
-  i <- which(avail <= 0)
-  if (length(i)) {
+  k <- .Call(C_clab_r_svk, "srfk", c(list(days = days), l))
+  if (k$bad > 0) {
     .ckstop(fn, paste("scheme %d leaves %s available hours a year: `off`",
-                      "is too large"), i[1L], format(avail[i[1L]], digits = 15))
+                      "is too large"), k$bad, format(k$avail[k$bad], digits = 15))
   }
-  srf <- need / avail
-  nper <- srf * l$cover / l$len
-  tab <- data.frame(len = l$len, off = l$off, need = need, avail = avail,
-                    srf = srf, nper = nper, nall = nper * l$posts)
+  tab <- data.frame(len = l$len, off = l$off, need = k$need, avail = k$avail,
+                    srf = k$srf, nper = k$nper, nall = k$nall)
   if (!is.null(wage)) {
-    tab$ot <- l$short * l$wage * l$otx
-    tab$st <- l$short * l$wage
-    tab$fte <- l$short / avail
+    tab$ot <- k$ot
+    tab$st <- k$st
+    tab$fte <- k$fte
   }
   structure(list(tab = tab, form = if (is.null(aww)) "ww" else "pam",
                  days = days), class = "srfac")

@@ -201,24 +201,24 @@ print.tabrpt <- function(x, ...) {
 }
 
 #' The trend of each group (all rows without groups g): NULL when it has
-#' fewer than three periods or no count.
+#' fewer than three periods or no count; the totals by period are the
+#' kernel tbtr (src/sk3.h).
 #' @noRd
 .tbtrnd <- function(x, p, g, pv, level) {
   gg <- if (is.null(g)) rep("all", length(x)) else g
-  trend <- lapply(unique(gg), function(k) {
-    i <- gg == k
-    t <- sort(unique(p[i]))
-    y <- vapply(t, function(s) sum(x[i][p[i] == s]), 0)
-    e <- if (is.null(pv)) {
-      NULL
-    } else {
-      vapply(t, function(s) sum(pv[i][p[i] == s]), 0)
-    }
-    if (length(t) < 3L || sum(y) <= 0) {
+  u <- unique(gg)
+  s <- .Call(C_clab_r_svk, "tbtr", list(x = x + 0, p = p + 0,
+                                        g = match(gg, u),
+                                        pv = if (!is.null(pv)) pv + 0))
+  trend <- lapply(seq_along(u), function(k) {
+    i <- s[["k"]] == k
+    y <- s[["y"]][i]
+    if (sum(i) < 3L || sum(y) <= 0) {
       return(NULL)
     }
-    trndrr(y, t, expo = e, level = level)
+    trndrr(y, s[["t"]][i], expo = if (!is.null(pv)) s[["e"]][i],
+           level = level)
   })
-  names(trend) <- unique(gg)
+  names(trend) <- u
   trend
 }

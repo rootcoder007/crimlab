@@ -950,32 +950,11 @@ rctanc <- function(
 
 # The two base squares (codes from 0, column-major): l1 = i + j and
 # l2 = alpha i + j, in GF(q) x Z_o with k = q o, q the power of 2 in k
-# (q = 1 without graeco: the cyclic square).
+# (q = 1 without graeco: the cyclic square); the kernel trlsq
+# (src/trlk.h).
 .trlsq <- function(k, graeco) {
-  q <- 1L
-  while (graeco && k %% (2L * q) == 0L) {
-    q <- 2L * q
-  }
-  o <- k %/% q
-  i <- rep(0:(k - 1L), k)
-  j <- rep(0:(k - 1L), each = k)
-  i1 <- i %/% o
-  i2 <- i %% o
-  j1 <- j %/% o
-  j2 <- j %% o
-  list(l1 = bitwXor(i1, j1) * o + (i2 + j2) %% o,
-       l2 = bitwXor(.trlgf2(i1, q), j1) * o + (2L * i2 + j2) %% o)
-}
-
-# alpha v in GF(q), alpha the class of x, modulo x^2 + x + 1, x^3 + x + 1
-# or x^4 + x + 1.
-.trlgf2 <- function(v, q) {
-  w <- 2L * v
-  if (q > 2L) {
-    big <- w >= q
-    w[big] <- bitwXor(w[big], c(7L, 11L, 19L)[[log2(q) - 1L]])
-  }
-  w
+  .Call(C_clab_r_svk, "trlsq", list(k = as.integer(k),
+                                    graeco = isTRUE(graeco)))
 }
 
 # The analysis of a Latin (Graeco-Latin with greek) square.
@@ -1053,60 +1032,17 @@ rctanc <- function(
              diff = d, lo = d - hw, hi = d + hw, p = pmin(pmax(p, 0), 1))
 }
 
-# Gauss-Legendre nodes and weights of n points on [-1, 1]: Newton's
-# method on the Legendre polynomial from Tricomi's starting values.
-.trlgl <- function(n = 16L) {
-  x <- w <- numeric(n)
-  for (i in seq_len(n %/% 2L)) {
-    z <- cos(pi * (i - 0.25) / (n + 0.5))
-    for (it in seq_len(100L)) {
-      p1 <- 1
-      p2 <- 0
-      for (j in seq_len(n)) {
-        p3 <- p2
-        p2 <- p1
-        p1 <- ((2 * j - 1) * z * p2 - (j - 1) * p3) / j
-      }
-      pp <- n * (z * p1 - p2) / (z * z - 1)
-      z1 <- z
-      z <- z1 - p1 / pp
-      if (abs(z - z1) < 1e-15) break
-    }
-    x[[i]] <- -z
-    x[[n + 1L - i]] <- z
-    w[[i]] <- w[[n + 1L - i]] <- 2 / ((1 - z * z) * pp * pp)
-  }
-  list(x = x, w = w)
-}
-
 # The distribution function of the studentised range of k means with nu
-# degrees of freedom at q, by Gauss-Legendre quadrature: the range of k
-# normals at q s (z over 16 panels of [-8, 8]) integrated against the
-# density of s = chi_nu / sqrt(nu) (32 panels of 1 -/+ 8 / sqrt(nu)).
+# degrees of freedom at q (the kernel trlptk, src/trlk.h).
 .trlptk <- function(q, k, nu) {
-  gl <- .trlgl()
-  z <- rep(-8 + 0:15, each = 16L) + 0.5 * (gl$x + 1)
-  wz <- rep(0.5 * gl$w, 16L) * exp(-0.5 * z * z) / sqrt(2 * pi)
-  lo <- max(0, 1 - 8 / sqrt(nu))
-  h <- (1 + 8 / sqrt(nu) - lo) / 32
-  s <- rep(lo + h * 0:31, each = 16L) + 0.5 * h * (gl$x + 1)
-  ld <- (nu / 2) * log(nu) - lgamma(nu / 2) - (nu / 2 - 1) * log(2) +
-    (nu - 1) * log(s) - nu * s * s / 2
-  ws <- rep(0.5 * h * gl$w, 32L) * exp(ld)
-  r <- stats::pnorm(z) - stats::pnorm(outer(z, q * s, "-"))
-  sum(ws * k * colSums(wz * r^(k - 1)))
+  .Call(C_clab_r_svk, "trlptk", list(q = as.double(q), k = as.double(k),
+                                     nu = as.double(nu)))
 }
 
-# The quantile at level of the studentised range: 60 bisections of
-# [0, 1000].
+# The quantile at level of the studentised range (the kernel trlqtk).
 .trlqtk <- function(level, k, nu) {
-  a <- 0
-  b <- 1000
-  for (i in seq_len(60L)) {
-    m <- (a + b) / 2
-    if (.trlptk(m, k, nu) < level) a <- m else b <- m
-  }
-  (a + b) / 2
+  .Call(C_clab_r_svk, "trlqtk", list(level = as.double(level),
+                                     k = as.double(k), nu = as.double(nu)))
 }
 
 # The generators of a fraction: for each added factor its full word m
@@ -1221,22 +1157,10 @@ rctanc <- function(
 }
 
 # The effects 2 / n sum(x_m y) of the columns m = 1, ..., nr - 1 of the
-# design (x_m the product of the factors that m names) from the totals s
-# of the runs, by the fast Walsh-Hadamard transform (Yates's algorithm):
-# x_m is (-1)^(bits of m) times row m of the Hadamard matrix, so no
-# column is built.
+# design from the totals s of the runs, by Yates's algorithm (the kernel
+# trlwht, src/trlk.h).
 .trlwht <- function(s, n) {
-  nr <- length(s)
-  h <- 1L
-  while (h < nr) {
-    i <- which(bitwAnd(seq_len(nr) - 1L, h) == 0L)
-    a <- s[i]
-    s[i] <- a + s[i + h]
-    s[i + h] <- a - s[i + h]
-    h <- 2L * h
-  }
-  m <- seq_len(nr - 1L)
-  2 * ifelse(.trlbits(m) %% 2L == 1L, -1, 1) * s[m + 1L] / n
+  .Call(C_clab_r_svk, "trlwht", list(s = as.double(s), n = as.double(n)))
 }
 
 # The standard error of the effects from the replicates.
@@ -1280,38 +1204,16 @@ rctanc <- function(
   matrix(as.numeric(x), 2L)
 }
 
-# James' index and its standard error from the arms-by-guesses table x.
+# James' index and its standard error from the arms-by-guesses table x
+# (the kernel trljm, src/trlk.h).
 .trljm <- function(x) {
-  n <- sum(x)
-  if (all(x[, 1:2] == 0)) {
-    return(c(1, 0))
-  }
-  p <- t(x[, 1:2]) / n
-  pdk <- sum(x[, 3L]) / n
-  w <- matrix(c(0, 0.5, 0.5, 0), 2L)
-  pg <- rowSums(p)
-  q <- colSums(p)
-  e <- sum(w * outer(pg, q))
-  po <- sum(w * p) / (1 - pdk)
-  pe <- e / (1 - pdk)^2
-  kd <- (po - pe) / pe
-  # extra_gj = sum_r (w_rj P_r+ + w_gr Q_r)
-  ex <- matrix(rep(colSums(w * pg), each = 2L), 2L) +
-    matrix(rep(colSums(t(w) * q), 2L), 2L)
-  v1 <- sum(p * (1 - pdk)^2 * ((1 - pdk) * w - (1 + kd) * ex)^2) /
-    (4 * e^2)
-  v2 <- pdk * (1 - pdk) - (1 - pdk) * (1 + kd) *
-    (pdk + (1 - pdk) * (1 + kd) / 4)
-  c((1 + pdk + (1 - pdk) * kd) / 2, sqrt((v1 + v2) / n))
+  .Call(C_clab_r_svk, "trljm", list(x = as.double(x)))
 }
 
 # Bang's index and its standard error for arm a (1 treatment, 2
-# control) from its row r of counts.
+# control) from its row r of counts (the kernel trlbng).
 .trlbng <- function(r, a) {
-  n <- sum(r)
-  pc <- r[[a]] / n
-  pw <- r[[3L - a]] / n
-  c(pc - pw, sqrt((pc * (1 - pc) + pw * (1 - pw) + 2 * pc * pw) / n))
+  .Call(C_clab_r_svk, "trlbng", list(r = as.double(r), a = as.integer(a)))
 }
 
 # Covariates as a numeric n x p matrix (n x 0 for NULL).
@@ -1334,22 +1236,14 @@ rctanc <- function(
 }
 
 # The inverse of the symmetric matrix a by Cholesky's factor; collinear
-# columns (a pivot below 1e-10 of its diagonal) are refused.
+# columns (a pivot at most 1e-10 of its diagonal) are refused (the kernel
+# trlchi, src/trlk.h).
 .trlchi <- function(a, f) {
-  q <- nrow(a)
-  l <- matrix(0, q, q)
-  for (j in seq_len(q)) {
-    h <- seq_len(j - 1L)
-    s <- a[j, j] - sum(l[j, h]^2)
-    if (is.na(s) || s <= 1e-10 * a[j, j]) {
-      .ckstop(f, "the covariates are collinear, over both arms or within one")
-    }
-    l[j, j] <- sqrt(s)
-    for (i in seq_len(q)[-seq_len(j)]) {
-      l[i, j] <- (a[i, j] - sum(l[i, h] * l[j, h])) / l[j, j]
-    }
+  r <- .Call(C_clab_r_svk, "trlchi", list(a = a + 0))
+  if (!r$ok) {
+    .ckstop(f, "the covariates are collinear, over both arms or within one")
   }
-  chol2inv(t(l))
+  r$g
 }
 
 # Lin's interacted regression: the effect and its HC2 standard error.

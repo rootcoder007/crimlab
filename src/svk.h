@@ -215,6 +215,59 @@ struct Shm {
 };
 Shm shmn(const std::vector<double> &d, int len, const std::vector<char> &ok);
 
+// sndcmp() (tsd.cpp): the classical decomposition as stats::decompose()
+// gives it, the centred moving average tr (NaN where it does not reach)
+// and the seasonal part se of y (NaN missing) with period p,
+// multiplicative when mult; false when a season has no value with a
+// trend. sdout(): the season of each value counted from start, the
+// remainder, the adjusted series, the figure (the mean of se by season)
+// and the strengths of trend and season (NaN when not defined).
+bool sdcls(const std::vector<double> &y, long p, bool mult, std::vector<double> &tr, std::vector<double> &se);
+struct Sdo {
+  std::vector<double> sn, rem, adj, fig;
+  double st = 0, ss = 0;
+};
+Sdo sdout(const std::vector<double> &y, const std::vector<double> &tr, const std::vector<double> &se, long p,
+          long start, bool mult);
+
+// snpkin() (svla.cpp): the kinship of each pair of the n rows of the doses
+// g (n x L, column-major, NaN missing), Weir-Goudet or KING-robust (king),
+// into k (n x n), and the SNPs each pair shares into ns; false when no SNP
+// varies (Weir-Goudet).
+bool snpk(const std::vector<double> &g, std::size_t n, std::size_t L, bool king, std::vector<double> &k,
+          std::vector<double> &ns);
+
+// srfac() (erlcyc.cpp): the shift-relief factor of each scheme from the
+// lengths len, days off off, weekly hours aww (empty: Wilson and Weiss),
+// cover, posts, wage (empty: none), overtime factor otx and short hours
+// sh, all of one length; bad is the first scheme (from 1) with no
+// available hours, else 0.
+struct Srf {
+  std::vector<double> need, av, srf, nper, nall, ot, st, fte;
+  std::size_t bad = 0;
+};
+Srf srfk(double days, const std::vector<double> &len, const std::vector<double> &off, const std::vector<double> &aww,
+         const std::vector<double> &cover, const std::vector<double> &posts, const std::vector<double> &wage,
+         const std::vector<double> &otx, const std::vector<double> &sh);
+// sslr() (svla.cpp): the normal log density ld of x with mean m and the
+// p x p covariance v (column-major); false unless v is positive definite.
+bool ssld(const std::vector<double> &x, const std::vector<double> &m, std::vector<double> v, double &ld);
+
+// lftab() with q (tsd.cpp): from the conditional probabilities q of
+// ending in the bands [lo, hi) (hi infinite for an open band), the
+// survival s, the hazard h (NaN in an open band) and the median (infinite
+// when the survival stays above one half or reaches it in an open band).
+double lfq(const std::vector<double> &lo, const std::vector<double> &hi, const std::vector<double> &q,
+           std::vector<double> &s, std::vector<double> &h);
+
+// svypci() (svla.cpp): the interval of each proportion est with standard
+// error se from n cases and df degrees of freedom (all of one length, NaN
+// missing) by method m (0 beta, 1 Wilson, 2 logit, 3 Wald) at level, with
+// the effective sample size ne (at most n when trunc); NaN where missing.
+void svpci(int m, bool trunc, double level, const std::vector<double> &est, const std::vector<double> &se,
+           const std::vector<double> &n, const std::vector<double> &df, std::vector<double> &lo,
+           std::vector<double> &hi, std::vector<double> &ne);
+
 // The kernel table: R name, arguments in R's order (space separated:
 // "name" required, "name?" NULL by default, "name=v" with the default v,
 // a number, TRUE, FALSE, numbers separated by commas, or a string) and
@@ -280,22 +333,24 @@ bool emfit(const Mat &Y, int D, int mi, double tol, const double *xp, const doub
   X(rsfor) X(xgbst) X(dnnfit) X(svmkr) X(lrpk)                                                           \
   X(tvtspl) X(knnsm) X(splss) X(rspfit) X(tpsreg) X(krrfit) X(ssinf) X(adlas) X(svrfit) X(adbm1) X(adbvot) X(rfijv) X(marsfit) X(gastep) X(gasel) \
   X(erlcyc) X(erlinf) X(erlrel) X(erlisa)                                                                \
-  X(rszi) X(rscm) X(rsnm) X(rsnl) X(rsmx) X(rsgp) X(rstf)                                                \
-  X(rsgf) X(rseb) X(curepl) X(qdes) X(qdesv) X(enfal) X(erlcost) X(erlmap) X(erlpri) X(erl1) X(erlq) X(erlsrch) \
-  X(erllag) X(erltv) X(erltr) X(esmlk) X(esmnk) X(estpk) X(eshjk) X(eslnk) X(esolk) X(esaik) X(espmk) X(esnbl) \
-  X(esnbd) X(esnbn) X(esnbk) X(ebbsk) X(eb1sk) X(ebjdk) X(etsrk) X(etsfk) X(evtpk) X(evrkk) X(ewfk) X(altzk) \
-  X(benmk) X(fblpk) X(fatnk) X(fatrk) X(fatdk) X(fcack) X(fcrlk) X(fdrpk) X(flgck) X(fluqk) X(fmpck) X(frpxk) \
-  X(dbprk) X(frsek) X(lanml) X(lanvc) X(lanpg) X(lanlm) X(landg) X(gbtrj) X(gmdec) X(gmsim) X(gmubm) X(gpdrl) \
-  X(hapmp) X(howtb) X(hwex) X(hwlp) X(hwfc) X(hwst) X(itsreg) X(itlag) X(jacknw) X(jackcl) X(jdgk) X(ldsk) \
-  X(lqtk) X(lrcek) X(lrdk) X(bartsk) X(bartvk) X(cartsk) X(rfvk) X(lpfk) X(lpauk) X(lpeek) X(lrwk) X(lvgrd) \
-  X(mrspr) X(pqmc1) X(pqmccv) X(mdsspp) X(mdplug) X(w6erc) X(mgq) X(ncex) X(ncsim) X(ncpll) X(pxpop) X(pexcs) \
-  X(pkc) X(pkpeak) X(pkbelow) X(pvcnt) X(acnt) X(smhd) X(shball) X(phex) X(pcohrow) X(calsh) X(crcper) X(crcpop) \
-  X(gbx) X(gbout) X(pqfit) X(pqpred) X(pqaipw) X(pqsv) X(pqmn) X(pppik) X(ppdraw) X(prepri) X(ptintv) X(ptstaf) \
-  X(mnlp) X(mnlinf) X(mnlfit) X(mnlhalf) X(mnlame) X(mnlprb) X(mlvfit) X(mlvstp) X(rndtk) X(qntlp) X(qntbt) X(snnear) \
-  X(runst) X(rtpq) X(rvstat) X(rvipcw) X(rkrlx) X(rkece) X(rkauc) X(rkslm) X(rkhinv) X(rkroc) X(rkeqth) X(rkfair) \
-  X(eqbase) X(cstcut) X(rkpct) X(cnftab) X(snap) X(qmlfit) X(qntan) X(qsamp) X(pqrate) X(rciso) X(rcmap) X(rcours) \
-  X(rdplt) X(rddplt) X(rfwalk) X(rfprx) X(rfgini) X(roemer) X(rotcov) X(rvwtm) X(entcm) X(dmvr) X(sfbc) X(scrl) \
-  X(semk) X(shfp) X(shmn) X(slwk)
+  X(rszi) X(rscm) X(rsnm) X(rsnl) X(rsmx) X(rsgp) X(rstf) X(rsgf) X(rseb) X(curepl) X(qdes) X(qdesv) \
+  X(enfal) X(erlcost) X(erlmap) X(erlpri) X(erl1) X(erlq) X(erlsrch) X(erllag) X(erltv) X(erltr) X(esmlk) X(esmnk) \
+  X(estpk) X(eshjk) X(eslnk) X(esolk) X(esaik) X(espmk) X(esnbl) X(esnbd) X(esnbn) X(esnbk) X(ebbsk) X(eb1sk) \
+  X(ebjdk) X(etsrk) X(etsfk) X(evtpk) X(evrkk) X(ewfk) X(altzk) X(benmk) X(fblpk) X(fatnk) X(fatrk) X(fatdk) \
+  X(fcack) X(fcrlk) X(fdrpk) X(flgck) X(fluqk) X(fmpck) X(frpxk) X(dbprk) X(frsek) X(lanml) X(lanvc) X(lanpg) \
+  X(lanlm) X(landg) X(gbtrj) X(gmdec) X(gmsim) X(gmubm) X(gpdrl) X(hapmp) X(howtb) X(hwex) X(hwlp) X(hwfc) \
+  X(hwst) X(itsreg) X(itlag) X(jacknw) X(jackcl) X(jdgk) X(ldsk) X(lqtk) X(lrcek) X(lrdk) X(bartsk) X(bartvk) \
+  X(cartsk) X(rfvk) X(lpfk) X(lpauk) X(lpeek) X(lrwk) X(lvgrd) X(mrspr) X(pqmc1) X(pqmccv) X(mdsspp) X(mdplug) \
+  X(w6erc) X(mgq) X(ncex) X(ncsim) X(ncpll) X(pxpop) X(pexcs) X(pkc) X(pkpeak) X(pkbelow) X(pvcnt) X(acnt) \
+  X(smhd) X(shball) X(phex) X(pcohrow) X(calsh) X(crcper) X(crcpop) X(gbx) X(gbout) X(pqfit) X(pqpred) X(pqaipw) \
+  X(pqsv) X(pqmn) X(pppik) X(ppdraw) X(prepri) X(ptintv) X(ptstaf) X(mnlp) X(mnlinf) X(mnlfit) X(mnlhalf) X(mnlame) \
+  X(mnlprb) X(mlvfit) X(mlvstp) X(rndtk) X(qntlp) X(qntbt) X(snnear) X(runst) X(rtpq) X(rvstat) X(rvipcw) X(rkrlx) \
+  X(rkece) X(rkauc) X(rkslm) X(rkhinv) X(rkroc) X(rkeqth) X(rkfair) X(eqbase) X(cstcut) X(rkpct) X(cnftab) X(snap) \
+  X(qmlfit) X(qntan) X(qsamp) X(pqrate) X(rciso) X(rcmap) X(rcours) X(rdplt) X(rddplt) X(rfwalk) X(rfprx) X(rfgini) \
+  X(roemer) X(rotcov) X(rvwtm) X(entcm) X(dmvr) X(sfbc) X(scrl) X(semk) X(shfp) X(shmn) X(slwk) X(rszip) \
+  X(rstfc) X(sdcls) X(sdout) X(snpk) X(spfeb) X(srfk) X(ssld) X(lfq) X(svpci) X(sgfit) X(sginv) X(sgvar) \
+  X(svrat) X(srth) X(srvar) X(ssfit) X(ssu) X(ssrep) X(tbtr) X(trfg1) X(trlptk) X(trlqtk) X(trlsq) X(trlwht) \
+  X(trljm) X(trlbng) X(trlchi) X(ttcpk) X(vdsk) X(vdor) X(vdpk) X(vdsn) X(vdlk)
 SVK_ALL(SVK_DECL)
 #undef SVK_DECL
 

@@ -808,3 +808,70 @@ bool k_qmlfit(const Node &a, Node &out, std::string &err) {
 }
 
 }  // namespace svk
+
+// srfac() (R/srfac.R): the shift-relief factor (svk.h); shared with the
+// command-line program (cli/jops.inc).
+namespace svk {
+
+Srf srfk(double days, const std::vector<double> &len, const std::vector<double> &off, const std::vector<double> &aww,
+         const std::vector<double> &cover, const std::vector<double> &posts, const std::vector<double> &wage,
+         const std::vector<double> &otx, const std::vector<double> &sh) {
+  const std::size_t n = len.size();
+  const bool ha = !aww.empty(), hw = !wage.empty();
+  Srf o;
+  o.need.resize(n);
+  o.av.resize(n);
+  for (std::size_t i = 0; i < n; ++i) {
+    o.need[i] = days * len[i];
+    o.av[i] = ha ? days * aww[i] / 7 - off[i] : o.need[i] - off[i];
+  }
+  for (std::size_t i = 0; i < n; ++i) {
+    if (o.av[i] <= 0) {
+      o.bad = i + 1;
+      return o;
+    }
+  }
+  o.srf.resize(n);
+  o.nper.resize(n);
+  o.nall.resize(n);
+  for (std::size_t i = 0; i < n; ++i) {
+    o.srf[i] = o.need[i] / o.av[i];
+    o.nper[i] = o.srf[i] * cover[i] / len[i];
+    o.nall[i] = o.nper[i] * posts[i];
+    if (hw) {
+      o.ot.push_back(sh[i] * wage[i] * otx[i]);
+      o.st.push_back(sh[i] * wage[i]);
+      o.fte.push_back(sh[i] / o.av[i]);
+    }
+  }
+  return o;
+}
+
+// The arguments of srfk() recycled to one length: the columns of the
+// table, or bad (the scheme) with the available hours avail.
+bool k_srfk(const Node &a, Node &out, std::string &err) {
+  double days = 0;
+  std::vector<double> len, off, aww, cover, posts, wage, otx, sh;
+  if (!getd(a, "days", days, err, 1, 366) || !getv(a, "len", len, err) || !getv(a, "off", off, err) ||
+      !getv(a, "aww", aww, err, false, true) || !getv(a, "cover", cover, err) || !getv(a, "posts", posts, err) ||
+      !getv(a, "wage", wage, err, false, true) || !getv(a, "otx", otx, err) || !getv(a, "short", sh, err)) {
+    return false;
+  }
+  const Srf o = srfk(days, len, off, aww, cover, posts, wage, otx, sh);
+  out = list();
+  out.add("bad", num(static_cast<double>(o.bad)));
+  out.add("need", vec(o.need));
+  out.add("avail", vec(o.av));
+  if (o.bad) return true;
+  out.add("srf", vec(o.srf));
+  out.add("nper", vec(o.nper));
+  out.add("nall", vec(o.nall));
+  if (!wage.empty()) {
+    out.add("ot", vec(o.ot));
+    out.add("st", vec(o.st));
+    out.add("fte", vec(o.fte));
+  }
+  return true;
+}
+
+}  // namespace svk

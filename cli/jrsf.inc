@@ -657,22 +657,14 @@ bool spfprd(Ctx &c, Val &out) {
     if (x.n() != 1) return ckstop(c, "`obs` must be one number with `proj`");
     CK(numv(c, "k", kk, 0));
     if (kk.n() != 1 && kk.n() != m) return ckstop(c, "`k` must be one number or one per site, %d", static_cast<int>(m));
-    std::vector<double> kv(m), a0(m), a1(m);
-    double s0 = 0, s1 = 0, sp = 0, sb = 0;
-    for (std::size_t i = 0; i < m; ++i) {
-      kv[i] = kk[i % kk.n()];
-      a0[i] = kv[i] * np[i] * np[i];
-      a1[i] = std::sqrt(kv[i] * np[i]);
-      s0 += a0[i];
-      s1 += a1[i];
-      sp += np[i];
-      sb += n0[i] * cf[i];
-    }
-    put(tab, "k", col(kv));
-    put(tab, "nw0", col(a0));
-    put(tab, "nw1", col(a1));
-    const double w0 = 1 / (1 + s0 / sp), w1 = 1 / (1 + s1 / sp);
-    const double e0 = w0 * sp + (1 - w0) * x[0], e1 = w1 * sp + (1 - w1) * x[0];
+    // rsk::spfeb() of the R package (src/rsfk.cpp)
+    std::vector<double> nb(m);
+    for (std::size_t i = 0; i < m; ++i) nb[i] = n0[i] * cf[i];
+    const rsk::Spf o = rsk::spfeb(np, nb, x.v, kk.v, true);
+    put(tab, "k", col(o.k));
+    put(tab, "nw0", col(o.a));
+    put(tab, "nw1", col(o.b));
+    const double sp = o.sp, s0 = o.s0, s1 = o.s1, w0 = o.w0, w1 = o.w1, e0 = o.e0, e1 = o.e1;
     Val pj;
     put(pj, "npred", col({sp}));
     put(pj, "obs", col({x[0]}));
@@ -685,7 +677,7 @@ bool spfprd(Ctx &c, Val &out) {
     put(pj, "nexp", col({(e0 + e1) / 2}));
     put(out, "tab", tab);
     put(out, "cal", vnum(cl[0]));
-    put(out, "chat", vnum(x[0] / sb));
+    put(out, "chat", vnum(o.chat));
     put(out, "proj", pj);
     return true;
   }
@@ -695,25 +687,21 @@ bool spfprd(Ctx &c, Val &out) {
     CK(numv(c, "obs", x, 0));
     if (x.n() != m) return ckstop(c, "`obs` must have one value per site, %d", static_cast<int>(m));
     put(tab, "obs", col(x.v));
-    double sx = 0, sp = 0;
-    for (std::size_t i = 0; i < m; ++i) {
-      sx += x[i];
-      sp += n0[i] * cf[i];
-    }
-    chat = sx / sp;
+    // rsk::spfeb() of the R package (src/rsfk.cpp)
+    std::vector<double> nb(m), kv;
+    for (std::size_t i = 0; i < m; ++i) nb[i] = n0[i] * cf[i];
     if (c.has("k")) {
       Nv kk;
       CK(numv(c, "k", kk, 0));
       if (kk.n() != 1 && kk.n() != m) return ckstop(c, "`k` must be one number or one per site, %d", static_cast<int>(m));
-      std::vector<double> w(m), e(m), vr(m);
-      for (std::size_t i = 0; i < m; ++i) {
-        w[i] = 1 / (1 + kk[i % kk.n()] * np[i]);
-        e[i] = w[i] * np[i] + (1 - w[i]) * x[i];
-        vr[i] = (1 - w[i]) * e[i];
-      }
-      put(tab, "w", col(w));
-      put(tab, "nexp", col(e));
-      put(tab, "var", col(vr));
+      kv = kk.v;
+    }
+    const rsk::Spf o = rsk::spfeb(np, nb, x.v, kv, false);
+    chat = o.chat;
+    if (!kv.empty()) {
+      put(tab, "w", col(o.w));
+      put(tab, "nexp", col(o.e));
+      put(tab, "var", col(o.v));
     }
   } else if (c.has("k")) {
     return ckstop(c, "`k` needs `obs`");

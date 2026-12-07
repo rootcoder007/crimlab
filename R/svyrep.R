@@ -644,42 +644,14 @@ print.svyrep <- function(x, ...) {
        df = as.numeric(length(h) - length(nh)))
 }
 
-#' The weighted quantile q of y: the smallest value whose share of the
-#' weight reaches q (rows of no weight apart); NA without weight.
-#' @noRd
-.srq <- function(y, w, q) {
-  k <- w > 0
-  if (!any(k)) {
-    return(NA_real_)
-  }
-  i <- order(y[k])
-  cw <- cumsum(w[k][i])
-  tot <- cw[[length(cw)]]
-  # a relative margin: an exact tie must not turn on the last bit
-  y[k][i][[which(cw >= q * tot - 1e-12 * tot)[[1L]]]]
-}
-
 #' The statistic in each domain (columns) for each column of the weights
-#' W (rows): two matrix products with W, which is not copied; a quantile
-#' replicate by replicate. NA where it is undefined.
+#' W (rows), NA where it is undefined (the kernel srth, src/sgk.h).
 #' @noRd
 .srth <- function(stat, d, W, q) {
-  ng <- length(d[["lev"]])
-  i <- which(d[["keep"]])
-  if (stat == "quantile") {
-    th <- vapply(seq_len(ng), function(k) {
-      j <- i[d[["k"]][i] == k]
-      yj <- d[["y"]][j]
-      vapply(seq_len(ncol(W)), function(r) .srq(yj, W[j, r], q), 0)
-    }, numeric(ncol(W)))
-    return(matrix(th, ncol(W), ng))
-  }
-  ind <- matrix(0, length(d[["keep"]]), ng)
-  ind[cbind(i, d[["k"]][i])] <- 1
-  th <- crossprod(W, ind * d[["y"]])
-  if (stat != "total") th <- th / crossprod(W, ind * d[["x"]])
-  th[!is.finite(th)] <- NA_real_
-  th
+  k <- ifelse(d[["keep"]], d[["k"]], 0L)
+  .Call(C_clab_r_svk, "srth", list(stat = stat, y = d[["y"]] + 0,
+                                   x = if (stat == "ratio") d[["x"]] + 0,
+                                   k = k, W = W + 0, q = c(q, 0.5)[[1L]]))
 }
 
 #' The factor c of the replicate variance at r replicates.
@@ -698,19 +670,16 @@ print.svyrep <- function(x, ...) {
 
 #' The replicate variance of the estimates th0 from th, their replicate
 #' values (one row per replicate, NA where undefined: such rows are left
-#' out): v, the matrix, and r, the replicates used.
+#' out): v, the matrix, and r, the replicates used (the kernel srvar,
+#' src/sgk.h).
 #' @noRd
 .srvar <- function(th, th0, o) {
-  ok <- rowSums(is.na(th)) == 0
-  r <- sum(ok)
-  k <- length(th0)
-  if (r < 2L) {
-    return(list(v = matrix(NA_real_, k, k), r = r))
-  }
-  e <- th[ok, , drop = FALSE]
-  ce <- if (o[["ctr"]] == "est") th0 else colMeans(e)
-  e <- (e - rep(ce, each = r)) * sqrt(o[["rs"]][ok])
-  list(v = .srfac(o, r) * crossprod(e), r = r)
+  .Call(C_clab_r_svk, "srvar", list(
+    th = th + 0, th0 = as.double(th0), type = o[["type"]], ctr = o[["ctr"]],
+    mean = as.double(c(o[["mean"]], 1)[[1L]]),
+    fay = as.double(c(o[["fay"]], 0)[[1L]]),
+    scale = as.double(c(o[["scale"]], 1)[[1L]]), rs = as.double(o[["rs"]])
+  ))
 }
 
 #' The reference: the position of the label or position ref among lev.

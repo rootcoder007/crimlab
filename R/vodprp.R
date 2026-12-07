@@ -274,13 +274,14 @@ vodprp <- function(date, time, grp, lat, lon, tz = 0, ref = NULL,
   k <- .cknum(k, "k", fn, min = 3, max = 7, whole = TRUE)
   d <- .vdin(date, time, grp, lat, lon, tz, fn)
   n <- length(d[["jd"]])
-  s <- .vdsun(d[["jd"]], d[["lat"]], d[["lon"]], zen)
-  ev <- lapply(s[c("rise", "set", "dawn", "dusk")],
-               function(m) m / 60 + d[["tz"]])
-  cl <- .vdcls(d[["time"]], ev, s, win == "morning", drop)
-  ok <- !is.na(d[["jd"]]) & !is.na(d[["time"]]) & !is.na(d[["grp"]])
-  lt <- cl[["light"]]
-  lt[!ok] <- NA_character_
+  # the sun's events, the light of each stop and the counts of the
+  # window: the kernel vdsk (src/sk4.h)
+  ev <- .Call(C_clab_r_svk, "vdsk", list(
+    jd = d[["jd"]], lat = d[["lat"]], lon = d[["lon"]], tz = d[["tz"]],
+    tm = d[["time"]], ok = as.double(!is.na(d[["grp"]])), zen = zen,
+    morn = win == "morning", drop = drop
+  ))
+  lt <- c("day", "night", "twilight", "outside")[ev[["lt"]]]
   use <- which(lt %in% c("day", "night"))
   dark <- lt[use] == "night"
   tab <- NULL
@@ -298,7 +299,10 @@ vodprp <- function(date, time, grp, lat, lon, tz = 0, ref = NULL,
   }
   structure(
     list(
-      win = .vdwin(cl, n, use, dark, lt, ok, d[["time"]]),
+      win = stats::setNames(ev[["win"]], c(
+        "lo", "hi", "n", "kept", "light", "dark", "twil", "outside", "miss",
+        "nodusk", "midn"
+      )),
       tab = tab, or = or,
       stops = data.frame(rise = ev[["rise"]], set = ev[["set"]],
                          dawn = ev[["dawn"]], dusk = ev[["dusk"]],
@@ -431,99 +435,20 @@ print.vodprp <- function(x, ...) {
 }
 
 #' The sun at Julian day jd: declination (radians) and equation of time
-#' (minutes), by the equations of the NOAA calculator.
+#' (minutes), by the equations of the NOAA calculator: the kernel vdpk
+#' (src/sk4.h).
 #' @noRd
 .vdpos <- function(jd) {
-  rad <- pi / 180
-  tc <- (jd - 2451545) / 36525
-  l0 <- (280.46646 + tc * (36000.76983 + 0.0003032 * tc)) %% 360
-  m <- 357.52911 + tc * (35999.05029 - 0.0001537 * tc)
-  e <- 0.016708634 - tc * (0.000042037 + 0.0000001267 * tc)
-  c0 <- (1.914602 - tc * (0.004817 + 0.000014 * tc)) * sin(rad * m) +
-    (0.019993 - 0.000101 * tc) * sin(2 * rad * m) +
-    0.000289 * sin(3 * rad * m)
-  om <- 125.04 - 1934.136 * tc
-  lam <- l0 + c0 - 0.00569 - 0.00478 * sin(rad * om)
-  eps <- 23 + (26 + (21.448 - tc * (46.815 + tc * (0.00059 - tc *
-                                                     0.001813))) / 60) / 60 +
-    0.00256 * cos(rad * om)
-  y <- tan(rad * eps / 2)
-  y <- y * y
-  eq <- 4 / rad * (y * sin(2 * rad * l0) - 2 * e * sin(rad * m) +
-                     4 * e * y * sin(rad * m) * cos(2 * rad * l0) -
-                     0.5 * y * y * sin(4 * rad * l0) -
-                     1.25 * e * e * sin(2 * rad * m))
-  list(dec = asin(sin(rad * eps) * sin(rad * lam)), eq = eq)
-}
-
-#' One solar event in minutes UTC from 0 h of the date: the sun at
-#' zenith distance zen, in the morning (sgn 1) or the evening (-1); NA
-#' when it is not reached, with `st` -1 when the sun stays above and 1
-#' when it stays below.
-#' @noRd
-.vdev <- function(jd, lat, lon, zen, sgn) {
-  rad <- pi / 180
-  m <- 720 - 4 * lon
-  a <- rep(NA_real_, length(jd))
-  for (it in 1:3) {
-    p <- .vdpos(jd + m / 1440)
-    a <- cos(rad * zen) / (cos(rad * lat) * cos(p[["dec"]])) -
-      tan(rad * lat) * tan(p[["dec"]])
-    ha <- acos(pmin(1, pmax(-1, a))) / rad
-    m <- 720 - 4 * (lon + sgn * ha) - p[["eq"]]
-  }
-  m[!is.na(a) & abs(a) > 1] <- NA_real_
-  st <- ifelse(a < -1, -1, as.numeric(a > 1))
-  list(m = m, st = ifelse(is.na(a), NA, st))
-}
-
-#' The counts of vodprp(): the window, stops kept, in daylight and dark,
-#' in twilight, outside the window, missing, on days without dusk, and the
-#' share of stops at midnight exactly (`tm` the times).
-#' @keywords internal
-#' @noRd
-.vdwin <- function(cl, n, use, dark, lt, ok, tm) {
-  c(lo = cl[["lo"]], hi = cl[["hi"]], n = n, kept = length(use),
-    light = sum(!dark), dark = sum(dark),
-    twil = sum(lt == "twilight", na.rm = TRUE),
-    outside = sum(lt == "outside", na.rm = TRUE), miss = sum(!ok),
-    nodusk = sum(cl[["none"]] & ok),
-    midn = if (all(is.na(tm))) NA_real_ else mean(tm == 0, na.rm = TRUE))
+  .Call(C_clab_r_svk, "vdpk", list(jd = as.double(jd)))
 }
 
 #' Sunrise, sunset, dawn and dusk in minutes UTC, and whether the sun
 #' stays above (-1) or below (1) the horizon (`sh`) and the twilight
-#' altitude (`st`) all day.
+#' altitude (`st`) all day: the kernel vdsn (src/sk4.h).
 #' @noRd
 .vdsun <- function(jd, lat, lon, zen) {
-  r <- .vdev(jd, lat, lon, 90.833, 1)
-  s <- .vdev(jd, lat, lon, 90.833, -1)
-  a <- .vdev(jd, lat, lon, zen, 1)
-  b <- .vdev(jd, lat, lon, zen, -1)
-  list(rise = r[["m"]], set = s[["m"]], dawn = a[["m"]], dusk = b[["m"]],
-       sh = s[["st"]], st = b[["st"]])
-}
-
-#' The window and the light of each stop: "day", "night", "twilight" or
-#' "outside"; `none` marks the stops on a date without the twilight event.
-#' @noRd
-.vdcls <- function(tm, ev, s, morn, drop) {
-  tw <- if (morn) pmax(ev[["dawn"]], 0) else pmin(ev[["dusk"]], 24)
-  su <- if (morn) pmax(ev[["rise"]], 0) else pmin(ev[["set"]], 24)
-  lo <- suppressWarnings(min(tw, na.rm = TRUE))
-  hi <- suppressWarnings(max(tw, na.rm = TRUE))
-  if (!is.finite(lo)) {
-    lo <- NA_real_
-    hi <- NA_real_
-  }
-  sg <- if (morn) -1 else 1
-  # dark past the twilight event, or all day when the sun stays below it
-  dk <- ifelse(is.na(tw), s[["st"]] == 1, sg * (tm - tw) >= 0)
-  dy <- ifelse(is.na(su), s[["sh"]] == -1, sg * (tm - su) <= 0)
-  lt <- ifelse(dy, "day", if (drop) "twilight" else "day")
-  lt <- ifelse(dk, "night", lt)
-  lt[is.na(lo) | tm < lo | tm > hi] <- "outside"
-  list(light = lt, lo = lo, hi = hi, none = is.na(tw))
+  .Call(C_clab_r_svk, "vdsn", list(jd = as.double(jd), lat = lat, lon = lon,
+                                   zen = zen))
 }
 
 #' The groups of the stops kept, in sorted order, and the reference.
@@ -597,85 +522,39 @@ print.vodprp <- function(x, ...) {
 }
 
 #' Logistic regression of y on the columns of x by iteratively
-#' reweighted least squares: coefficients, variance (cluster-robust with
-#' `cl`), and whether it converged without separation.
+#' reweighted least squares: coefficients and variance (cluster-robust
+#' with `cl`); NULL without convergence or with separation. The kernel
+#' vdlk (src/sk4.h).
 #' @noRd
 .vdlgt <- function(x, y, cl = NULL) {
-  b <- numeric(ncol(x))
-  dev <- Inf
-  ok <- FALSE
-  for (it in 1:50) {
-    eta <- as.vector(x %*% b)
-    if (any(abs(eta) > 30)) break
-    p <- stats::plogis(eta)
-    w <- p * (1 - p)
-    qx <- qr(x * sqrt(w))
-    b <- as.vector(qr.coef(qx, sqrt(w) * (eta + (y - p) / w)))
-    p <- stats::plogis(as.vector(x %*% b))
-    new <- -2 * sum(ifelse(y == 1, log(p), log1p(-p)))
-    ok <- abs(new - dev) / (abs(new) + 0.1) < 1e-10
-    dev <- new
-    if (ok) break
-  }
-  if (!ok || !is.finite(dev) || any(abs(x %*% b) > 15)) return(NULL)
-  w <- p * (1 - p)
-  ri <- backsolve(qr.R(qr(x * sqrt(w))), diag(ncol(x)))
-  v <- tcrossprod(ri)
-  if (!is.null(cl)) {
-    u <- rowsum(x * (y - p), cl)
-    q <- nrow(u)
-    v <- v %*% crossprod(u) %*% v * (q / (q - 1))
-  }
-  list(b = b, v = v)
+  f <- .Call(C_clab_r_svk, "vdlk", list(
+    x = x, y = as.double(y),
+    cl = if (!is.null(cl)) as.double(match(cl, unique(cl)))
+  ))
+  if (f[["ok"]]) f[c("b", "v")]
 }
 
 #' The table of odds ratios: raw with Woolf's interval and adjusted by
-#' the logistic regression of each group against the reference.
+#' the logistic regression of each group against the reference, from the
+#' kernel vdor (src/sk4.h).
 #' @noRd
 .vdor <- function(tab, g, dark, z, level, fn) {
-  zq <- stats::qnorm(1 - (1 - level) / 2)
-  r <- g[["ref"]]
-  ng <- nrow(tab)
-  raw <- (tab[["day"]] / tab[["day"]][r]) /
-    (tab[["night"]] / tab[["night"]][r])
-  rs <- sqrt(1 / tab[["day"]] + 1 / tab[["day"]][r] + 1 / tab[["night"]] +
-               1 / tab[["night"]][r])
-  bad <- !is.finite(rs) | !is.finite(raw) | raw == 0
-  raw[!is.finite(raw)] <- NA_real_
-  rs[bad] <- NA_real_
-  out <- data.frame(group = g[["lev"]], ref = seq_len(ng) == r, raw = raw,
-                    rlo = raw * exp(-zq * rs), rhi = raw * exp(zq * rs),
-                    adj = NA_real_, lo = NA_real_, hi = NA_real_,
-                    b = NA_real_, se = NA_real_, p = NA_real_,
-                    n = NA_real_, stringsAsFactors = FALSE)
-  out[r, c("rlo", "rhi")] <- NA_real_
+  k <- .Call(C_clab_r_svk, "vdor", list(
+    day = as.double(tab[["day"]]), night = as.double(tab[["night"]]),
+    r = g[["ref"]], code = as.double(g[["code"]]), dark = as.double(dark),
+    z = if (!z[["nosp"]]) z[["z"]],
+    clus = if (!is.null(z[["clus"]])) as.double(z[["clus"]]),
+    zq = stats::qnorm(1 - (1 - level) / 2), nosp = z[["nosp"]]
+  ))
   if (z[["nosp"]]) {
     warning(fn, ": the clock times in the window are too few for the ",
             "knots: no adjusted ratio.", call. = FALSE)
-    return(out)
   }
-  for (j in setdiff(seq_len(ng), r)) {
-    s <- which(g[["code"]] %in% c(j, r))
-    x <- cbind(`(const)` = 1, dark = dark[s] + 0, z[["z"]][s, , drop = FALSE])
-    # a term that is constant or aliased in these stops is left out
-    qx <- qr(x)
-    x <- x[, qx[["pivot"]][seq_len(qx[["rank"]])], drop = FALSE]
-    x <- x[, order(match(colnames(x), c("(const)", "dark"))), drop = FALSE]
-    out[["n"]][j] <- length(s)
-    f <- if ("dark" %in% colnames(x)) {
-      .vdlgt(x, (g[["code"]][s] == j) + 0, z[["clus"]][s])
-    }
-    if (is.null(f)) {
-      warning(fn, ": no adjusted ratio for group ", g[["lev"]][j],
-              " (separation, or darkness does not vary).", call. = FALSE)
-      next
-    }
-    i <- match("dark", colnames(x))
-    se <- sqrt(f[["v"]][i, i])
-    b <- f[["b"]][i]
-    out[j, c("adj", "lo", "hi", "b", "se", "p")] <-
-      c(exp(-b), exp(-b - zq * se), exp(-b + zq * se), b, se,
-        2 * stats::pnorm(-abs(b / se)))
+  for (j in k[["fail"]]) {
+    warning(fn, ": no adjusted ratio for group ", g[["lev"]][j],
+            " (separation, or darkness does not vary).", call. = FALSE)
   }
-  out
+  data.frame(group = g[["lev"]], ref = seq_along(g[["lev"]]) == g[["ref"]],
+             k[c("raw", "rlo", "rhi", "adj", "lo", "hi", "b", "se", "p",
+                 "n")], stringsAsFactors = FALSE)
 }

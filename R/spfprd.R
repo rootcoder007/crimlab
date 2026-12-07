@@ -143,7 +143,8 @@ print.spfprd <- function(x, ...) {
   invisible(x)
 }
 
-#' The project-level EB method (HSM Part C, A.2.5, eq. A-8 to A-14).
+#' The project-level EB method (HSM Part C, A.2.5, eq. A-8 to A-14), by
+#' the kernel spfeb (src/rsfk.cpp).
 #' @noRd
 .spproj <- function(tab, r, n0, cf, np, obs, k, fn) {
   m <- length(np)
@@ -153,19 +154,15 @@ print.spfprd <- function(x, ...) {
   if (!length(kk) %in% c(1L, m)) {
     .ckstop(fn, "`k` must be one number or one per site, %d", m)
   }
-  kk <- rep_len(kk, m)
-  tab$k <- kk
-  tab$nw0 <- kk * np^2
-  tab$nw1 <- sqrt(kk * np)
-  sp <- sum(np)
-  w0 <- 1 / (1 + sum(tab$nw0) / sp)
-  w1 <- 1 / (1 + sum(tab$nw1) / sp)
-  n0e <- w0 * sp + (1 - w0) * x
-  n1e <- w1 * sp + (1 - w1) * x
-  r$chat <- x / sum(n0 * cf)
-  r$proj <- data.frame(npred = sp, obs = x, nw0 = sum(tab$nw0),
-                       nw1 = sum(tab$nw1), w0 = w0, n0 = n0e, w1 = w1,
-                       n1 = n1e, nexp = (n0e + n1e) / 2)
+  e <- .Call(C_clab_r_svk, "spfeb", list(np = np, nb = n0 * cf, x = x,
+                                         k = kk, pj = TRUE))
+  tab$k <- e$k
+  tab$nw0 <- e$nw0
+  tab$nw1 <- e$nw1
+  r$chat <- e$chat
+  p <- as.list(e$proj)
+  names(p) <- c("npred", "obs", "nw0", "nw1", "w0", "n0", "w1", "n1", "nexp")
+  r$proj <- as.data.frame(p)
   structure(c(list(tab = tab), r), class = "spfprd")
 }
 
@@ -176,16 +173,20 @@ print.spfprd <- function(x, ...) {
     x <- as.vector(.cknum(obs, "obs", fn, scalar = FALSE, min = 0))
     if (length(x) != m) .ckstop(fn, "`obs` must have one value per site, %d", m)
     tab$obs <- x
-    r$chat <- sum(x) / sum(n0 * cf)
+    kk <- NULL
     if (!is.null(k)) {
       kk <- as.vector(.cknum(k, "k", fn, scalar = FALSE, min = 0))
       if (!length(kk) %in% c(1L, m)) {
         .ckstop(fn, "`k` must be one number or one per site, %d", m)
       }
-      w <- 1 / (1 + kk * np)
-      tab$w <- w
-      tab$nexp <- w * np + (1 - w) * x
-      tab$var <- (1 - w) * tab$nexp
+    }
+    e <- .Call(C_clab_r_svk, "spfeb", list(np = np, nb = n0 * cf, x = x,
+                                           k = kk, pj = FALSE))
+    r$chat <- e$chat
+    if (!is.null(kk)) {
+      tab$w <- e$w
+      tab$nexp <- e$nexp
+      tab$var <- e$var
     }
   } else if (!is.null(k)) {
     .ckstop(fn, "`k` needs `obs`")
