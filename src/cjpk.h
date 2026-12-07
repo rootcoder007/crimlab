@@ -25,7 +25,7 @@ extern "C" double Rf_lbeta(double, double);
 
 // list(pa, pb, mu, v, wt, pt, md, lo, hi, pthr); bin TRUE for the
 // binomial, q the lower tail of the interval, thr NULL or thresholds.
-SEXP C_clab_r_cjpost(SEXP x_, SEXP n_, SEXP bin_, SEXP a_, SEXP b_, SEXP q_, SEXP thr) {
+extern "C" SEXP C_clab_r_cjpost(SEXP x_, SEXP n_, SEXP bin_, SEXP a_, SEXP b_, SEXP q_, SEXP thr) {
   const double x = Rf_asReal(x_), n = Rf_asReal(n_), a = Rf_asReal(a_), b = Rf_asReal(b_), q = Rf_asReal(q_);
   const bool bin = Rf_asLogical(bin_) == 1;
   double pa, pb, mu, v, wt, pt;

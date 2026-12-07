@@ -20,7 +20,7 @@
 
 // g the effect scores, cs the costs, s the priorities, q the shares:
 // c(area, gain at q, cost at q).
-SEXP C_clab_r_pqcst(SEXP g_, SEXP cs_, SEXP s_, SEXP q_) {
+extern "C" SEXP C_clab_r_pqcst(SEXP g_, SEXP cs_, SEXP s_, SEXP q_) {
   const R_xlen_t n = XLENGTH(g_), nq = XLENGTH(q_);
   const double *g0 = REAL(g_), *c0 = REAL(cs_), *s = REAL(s_), *q = REAL(q_);
   std::vector<R_xlen_t> o(static_cast<std::size_t>(n));

@@ -19,7 +19,7 @@
 // obs, pub: the k counts; id: for each label the 1-based index of its
 // first occurrence among the labels (equal labels share it). The 1-based
 // permutation s (labels[s] the relabelling), or NULL.
-SEXP C_clab_r_mrgperm(SEXP obs, SEXP pub, SEXP id, SEXP tol) {
+extern "C" SEXP C_clab_r_mrgperm(SEXP obs, SEXP pub, SEXP id, SEXP tol) {
   const int k = Rf_length(obs);
   const double t = Rf_asReal(tol);
   const double *o = REAL(obs), *pb = REAL(pub);

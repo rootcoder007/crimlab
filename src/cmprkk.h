@@ -19,7 +19,7 @@
 
 // t the times, k the causes (from 1, 0 censored), nc causes, w the
 // weights: list(time, nr, dk, F, V).
-SEXP C_clab_r_crone(SEXP t_, SEXP k_, SEXP nc_, SEXP w_) {
+extern "C" SEXP C_clab_r_crone(SEXP t_, SEXP k_, SEXP nc_, SEXP w_) {
   const R_xlen_t n = XLENGTH(t_);
   const double *t = REAL(t_), *w = REAL(w_);
   const int *k = INTEGER(k_);

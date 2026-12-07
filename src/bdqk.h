@@ -19,7 +19,7 @@
 
 // list(p, ptail, l, lq, w, wq, leff, pk, lost, idle); top the smaller of
 // k and src (Inf for none).
-SEXP C_clab_r_bdq(SEXP lam_, SEXP mu_, SEXP c_, SEXP src_, SEXP mu0_, SEXP ks_, SEXP top_, SEXP rho_) {
+extern "C" SEXP C_clab_r_bdq(SEXP lam_, SEXP mu_, SEXP c_, SEXP src_, SEXP mu0_, SEXP ks_, SEXP top_, SEXP rho_) {
   const double lam = Rf_asReal(lam_), mu = Rf_asReal(mu_), c = Rf_asReal(c_), src = Rf_asReal(src_);
   const double mu0 = Rf_asReal(mu0_), ks = Rf_asReal(ks_), top = Rf_asReal(top_), rho = Rf_asReal(rho_);
   const bool fin = std::isfinite(top);

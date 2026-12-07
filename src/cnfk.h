@@ -27,7 +27,7 @@ inline double kth(std::vector<double> &v, double t, bool up) {
 
 // s the scores, cell the cell of each score (1..nc, else left out), a
 // the miscoverage: list(q, n), one per cell.
-SEXP C_clab_r_cfqg(SEXP s_, SEXP cell_, SEXP nc_, SEXP a_) {
+extern "C" SEXP C_clab_r_cfqg(SEXP s_, SEXP cell_, SEXP nc_, SEXP a_) {
   const R_xlen_t n = XLENGTH(s_);
   const double *s = REAL(s_);
   const int *cell = INTEGER(cell_);
@@ -52,7 +52,7 @@ SEXP C_clab_r_cfqg(SEXP s_, SEXP cell_, SEXP nc_, SEXP a_) {
 // CV+: s the scores, fold (from 1) and gc the group of each calibration
 // row, gn the group of each new row, pnew the m x K fold forecasts, a the
 // miscoverage: list(lo, hi).
-SEXP C_clab_r_cfcvp(SEXP s_, SEXP fold_, SEXP gc_, SEXP gn_, SEXP pnew_, SEXP a_) {
+extern "C" SEXP C_clab_r_cfcvp(SEXP s_, SEXP fold_, SEXP gc_, SEXP gn_, SEXP pnew_, SEXP a_) {
   const R_xlen_t n = XLENGTH(s_);
   const int m = Rf_nrows(pnew_);
   const double *s = REAL(s_), *p = REAL(pnew_);

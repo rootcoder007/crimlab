@@ -16,7 +16,7 @@
 
 // t, k: list(xb, xa, pb, pa) of the treated and the comparison sites; y
 // the four years. list(cb, ca, r, ex, or, lr, s2, w, sw, rr).
-SEXP C_clab_r_cgba(SEXP t, SEXP k, SEXP y) {
+extern "C" SEXP C_clab_r_cgba(SEXP t, SEXP k, SEXP y) {
   const R_xlen_t n = XLENGTH(VECTOR_ELT(t, 0)), m = XLENGTH(VECTOR_ELT(k, 0));
   const double *xb = REAL(VECTOR_ELT(t, 0)), *xa = REAL(VECTOR_ELT(t, 1));
   const double *pb = REAL(VECTOR_ELT(t, 2)), *pa = REAL(VECTOR_ELT(t, 3));

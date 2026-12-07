@@ -22,7 +22,7 @@ extern "C" double Rf_lgammafn(double);
 // par = (beta, log sigma[, log theta]), y the counts, X the n x p design,
 // g the clusters 1..G, w the weights, nb the family, off the offset
 // (length 1 or n): the log-likelihood, -1e300 where it is not finite.
-SEXP C_clab_r_cmlap(SEXP par_, SEXP y_, SEXP X_, SEXP g_, SEXP w_, SEXP nb_, SEXP off_) {
+extern "C" SEXP C_clab_r_cmlap(SEXP par_, SEXP y_, SEXP X_, SEXP g_, SEXP w_, SEXP nb_, SEXP off_) {
   const int n = Rf_nrows(X_), p = Rf_ncols(X_);
   const double *par = REAL(par_), *y = REAL(y_), *X = REAL(X_), *w = REAL(w_), *off = REAL(off_);
   const int *g = INTEGER(g_);

@@ -52,7 +52,7 @@ inline double inv(const Dv &xs, const Dv &ys, double v, bool down) {
 // followed group as 0/1 or NULL: list(x, cr, bj, cmp, nl, rl, cl), cmp
 // one row per group but ref with the 13 (19 with fb) numeric columns of
 // .j2cmp1() after grp.
-SEXP C_clab_r_j2ctr(SEXP w_, SEXP rel_, SEXP y_, SEXP s_, SEXP gc_, SEXP nl_, SEXP ref_, SEXP fb_) {
+extern "C" SEXP C_clab_r_j2ctr(SEXP w_, SEXP rel_, SEXP y_, SEXP s_, SEXP gc_, SEXP nl_, SEXP ref_, SEXP fb_) {
   using cntrk::Dv;
   const R_xlen_t n = XLENGTH(w_);
   const double *w = REAL(w_), *rel = REAL(rel_), *y = REAL(y_), *s = REAL(s_);

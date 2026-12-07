@@ -17,7 +17,7 @@
 
 // x the differences, g the groups (codes from 1, ng of them): the
 // (1 + ng) x 5 matrix, the first row over all.
-SEXP C_clab_r_cfsum(SEXP x, SEXP g, SEXP ng, SEXP tol) {
+extern "C" SEXP C_clab_r_cfsum(SEXP x, SEXP g, SEXP ng, SEXP tol) {
   const R_xlen_t n = XLENGTH(x);
   const int k = Rf_asInteger(ng);
   const double t = Rf_asReal(tol);

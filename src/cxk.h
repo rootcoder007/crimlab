@@ -92,7 +92,7 @@ struct Bit {
 
 // X the n x p centred design, b, w the weights, s the list of .cxset(),
 // trunc late entry: list(b, ll, U, I, eta, phi, m, iv) of .cxev().
-SEXP C_clab_r_cxev(SEXP X_, SEXP b_, SEXP w_, SEXP s_, SEXP trunc_) {
+extern "C" SEXP C_clab_r_cxev(SEXP X_, SEXP b_, SEXP w_, SEXP s_, SEXP trunc_) {
   int np = 0;
   const int n = Rf_nrows(X_), p = Rf_ncols(X_);
   const double *X = REAL(X_), *b = REAL(b_), *w = REAL(w_);
@@ -174,7 +174,7 @@ SEXP C_clab_r_cxev(SEXP X_, SEXP b_, SEXP w_, SEXP s_, SEXP trunc_) {
 
 // .cxcon1(): t, e (0/1), eta, w of one stratum without late entry: the
 // n x 3 weights of the concordant, discordant and tied pairs.
-SEXP C_clab_r_cxcon1(SEXP t_, SEXP e_, SEXP eta_, SEXP w_) {
+extern "C" SEXP C_clab_r_cxcon1(SEXP t_, SEXP e_, SEXP eta_, SEXP w_) {
   const R_xlen_t n = XLENGTH(t_);
   const double *t = REAL(t_), *eta = REAL(eta_), *w = REAL(w_);
   const int *e = INTEGER(e_);
@@ -251,7 +251,7 @@ SEXP C_clab_r_cxcon1(SEXP t_, SEXP e_, SEXP eta_, SEXP w_) {
 
 // .cxcon0(): rows with late entry, every event (evr, from 1) against
 // every row of its stratum st at risk.
-SEXP C_clab_r_cxcon0(SEXP t0_, SEXP t1_, SEXP ev_, SEXP st_, SEXP eta_, SEXP w_, SEXP evr_) {
+extern "C" SEXP C_clab_r_cxcon0(SEXP t0_, SEXP t1_, SEXP ev_, SEXP st_, SEXP eta_, SEXP w_, SEXP evr_) {
   const R_xlen_t n = XLENGTH(t1_), ne = XLENGTH(evr_);
   const double *t0 = REAL(t0_), *t1 = REAL(t1_), *eta = REAL(eta_), *w = REAL(w_);
   const int *ev = INTEGER(ev_), *st = INTEGER(st_), *evr = INTEGER(evr_);
