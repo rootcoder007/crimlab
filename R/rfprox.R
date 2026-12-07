@@ -147,7 +147,7 @@ rfimp <- function(x, y, iter = 5, ntree = 300, seed = 1, ...) {
 #' node, `cnt` (nodes by classes), counted once per row and tree.
 #' @noRd
 .rfwalk <- function(m, x, ncat = NULL, k = NULL, w = NULL, K = 0L) {
-  d <- function(v) if (!is.null(v)) as.double(v)
+  d <- function(v) if (length(v)) as.double(v)
   r <- .Call(C_clab_r_svk, "rfwalk",
              list(off = d(m$off), var = d(m$var), cut = d(m$cut),
                   lft = d(m$lft), rgt = d(m$rgt), cat = d(m$cat),
