@@ -105,59 +105,19 @@ hwex <- function(geno, nsim = 10000, seed = NULL, narm = FALSE) {
   a2 <- .frlab(geno[["a2"]], "geno$a2", nm)
   seed <- .xpseed(seed, nm)
   ls <- unique(lc)
-  rows <- lapply(seq_along(ls), function(j) {
-    i <- lc == ls[j]
-    .hwex1(a1[i], a2[i], nsim, seed + j - 1)
-  })
-  out <- data.frame(locus = ls, do.call(rbind, rows))
+  al <- sort(unique(c(a1, a2)))
+  o <- .Call(C_clab_r_svk, "hwex", list(
+    lc = match(lc, ls), x = match(a1, al), y = match(a2, al), nsim = nsim,
+    seed = seed
+  ))
+  out <- data.frame(locus = ls, o)
   out[["mthd"]] <- c("mono", "exact", "perm")[out[["mthd"]]]
   list(tab = out, seed = seed)
 }
 
 #' The log of Levene's probability of a table of genotype codes, less its
-#' constant: H log 2 - sum log n_uv!.
+#' constant: H log 2 - sum log n_uv! (src/rk.cpp).
 #' @noRd
 .hwlp <- function(x, y) {
-  h <- sum(x != y)
-  k <- table(paste(pmin(x, y), pmax(x, y)))
-  h * log(2) - sum(lfactorial(as.numeric(k)))
-}
-
-#' One marker: n, alleles, heterozygotes, expected, p, se, method code.
-#' @noRd
-.hwex1 <- function(a1, a2, nsim, seed) {
-  al <- sort(unique(c(a1, a2)))
-  x <- match(a1, al)
-  y <- match(a2, al)
-  n <- length(x)
-  cnt <- tabulate(c(x, y), length(al))
-  het <- sum(x != y)
-  eh <- n * (1 - sum((cnt / (2 * n))^2))
-  if (length(al) == 1L) {
-    return(c(n = n, nall = 1, het = 0, ehet = 0, p = 1, se = 0, mthd = 1))
-  }
-  if (length(al) == 2L) {
-    m <- min(cnt)
-    h <- seq(m %% 2, m, by = 2)
-    lp <- lfactorial(n) + sum(lfactorial(cnt)) - lfactorial(2 * n) +
-      h * log(2) - lfactorial((m - h) / 2) - lfactorial(h) -
-      lfactorial(n - h - (m - h) / 2)
-    pr <- exp(lp)
-    po <- pr[h == het]
-    return(c(n = n, nall = 2, het = het, ehet = eh,
-             p = min(1, sum(pr[pr <= po * (1 + 1e-7)])), se = 0, mthd = 2))
-  }
-  ob <- .hwlp(x, y)
-  v <- c(x, y)
-  m <- 2 * n
-  each <- floor(cunif(nsim, seed) * 2^52)
-  odd <- seq(1, m, by = 2)
-  hit <- 0
-  for (s in seq_len(nsim)) {
-    w <- v[order(cunif(m, each[[s]]))]
-    if (.hwlp(w[odd], w[odd + 1]) <= ob + 1e-7) hit <- hit + 1
-  }
-  p <- hit / nsim
-  c(n = n, nall = length(al), het = het, ehet = eh, p = p,
-    se = sqrt(p * (1 - p) / nsim), mthd = 3)
+  .Call(C_clab_r_svk, "hwlp", list(x = as.numeric(x), y = as.numeric(y)))$lp
 }

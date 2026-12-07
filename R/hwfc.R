@@ -152,17 +152,19 @@ hwfc <- function(y, per, type = c("additive", "multiplicative"), h = per,
   if (mult && any(y == 0)) {
     .ckstop(fn, "`y` must have no 0 for the multiplicative form")
   }
-  st <- .hwstart(y, per, mult)
-  e <- .hwest(y, per, fx, st, mult, trend)
-  p <- e$p
-  conv <- e$conv
-  r <- .hwrun(y, per, p, st, mult, trend)
-  fc <- .hwpred(r, p, per, h, mult, trend, level, nsim, seed)
-  structure(list(fc = fc, y = y, fit = r$fit, res = r$res,
-                 coef = c(a = r$a, b = r$b,
-                          stats::setNames(r$s, paste0("s", seq_len(per)))),
-                 par = c(alpha = p[1L], beta = p[2L], gamma = p[3L]),
-                 sse = r$sse, sigma2 = stats::var(r$res), conv = conv,
+  p0 <- vapply(c("alpha", "beta", "gamma"), function(k) {
+    if (is.null(fx[[k]])) NA_real_ else fx[[k]]
+  }, 0)
+  o <- .Call(C_clab_r_svk, "hwfc", list(
+    y = y, per = per, p = unname(p0), mult = mult, trend = trend, h = h,
+    level = level, nsim = nsim, st = if (mult) .clseed(seed, .cbst())
+  ))
+  structure(list(fc = o$fc, y = y, fit = o$fit, res = o$res,
+                 coef = c(a = o$a, b = o$b,
+                          stats::setNames(o$s, paste0("s", seq_len(per)))),
+                 par = c(alpha = o$par[1L], beta = o$par[2L],
+                         gamma = o$par[3L]),
+                 sse = o$sse, sigma2 = o$sigma2, conv = o$conv,
                  type = type, per = per, level = level), class = "hwfc")
 }
 
@@ -194,126 +196,12 @@ print.hwfc <- function(x, ...) {
   fx
 }
 
-#' The parameters: fixed ones as given, the others by Nelder-Mead.
-#' @noRd
-.hwest <- function(y, per, fx, st, mult, trend) {
-  free <- vapply(fx, is.null, NA)
-  dflt <- c(alpha = 0.3, beta = 0.1, gamma = 0.1)
-  p <- vapply(names(dflt), function(k) {
-    if (is.null(fx[[k]])) dflt[[k]] else fx[[k]]
-  }, 0)
-  p <- unname(p)
-  if (!any(free)) return(list(p = p, conv = TRUE))
-  obj <- function(z) {
-    q <- p
-    q[free] <- 1 / (1 + exp(-z))
-    .hwrun(y, per, q, st, mult, trend)$sse
-  }
-  o <- .nmin(obj, log(p[free] / (1 - p[free])))
-  p[free] <- 1 / (1 + exp(-o$par))
-  list(p = p, conv = o$conv)
-}
-
 #' Start values of stats::HoltWinters(): decomposition of the first two
-#' periods; the level and trend from the line through the moving average.
+#' periods; the level and trend from the line through the moving average
+#' (src/hwf.h).
 #' @noRd
 .hwstart <- function(y, f, mult) {
-  x <- y[seq_len(2 * f)]
-  w <- if (f %% 2 == 0) c(0.5, rep(1, f - 1), 0.5) / f else rep(1, f) / f
-  nf <- length(w)
-  o <- nf %/% 2
-  l <- length(x)
-  tr <- rep(NA_real_, l)
-  for (i in seq_len(l)) {
-    j <- i + o - (seq_len(nf) - 1)
-    if (all(j >= 1 & j <= l)) tr[i] <- sum(w * x[j])
-  }
-  se <- if (mult) x / tr else x - tr
-  fig <- vapply(seq_len(f), function(i) mean(se[c(i, i + f)], na.rm = TRUE),
-                0)
-  fig <- if (mult) fig / mean(fig) else fig - mean(fig)
-  d <- tr[!is.na(tr)]
-  k <- seq_along(d)
-  b <- sum((k - mean(k)) * (d - mean(d))) / sum((k - mean(k))^2)
-  list(l = mean(d) - b * mean(k), b = b, s = fig)
-}
-
-#' The recursion of stats' C_HoltWinters from t = f + 1: one-step
-#' forecasts, errors, SSE and the final level, trend and seasons.
-#' @noRd
-.hwrun <- function(y, f, p, st, mult, trend) {
-  n <- length(y)
-  a <- p[1L]
-  bt <- p[2L]
-  g <- p[3L]
-  lv <- st$l
-  b <- if (trend) st$b else 0
-  s <- st$s
-  fit <- numeric(n - f)
-  for (t in (f + 1):n) {
-    sm <- s[t - f]
-    xh <- if (mult) (lv + b) * sm else lv + b + sm
-    fit[t - f] <- xh
-    l1 <- if (mult) a * (y[t] / sm) + (1 - a) * (lv + b) else
-      a * (y[t] - sm) + (1 - a) * (lv + b)
-    if (trend) b <- bt * (l1 - lv) + (1 - bt) * b
-    s[t] <- if (mult) g * (y[t] / l1) + (1 - g) * sm else
-      g * (y[t] - l1) + (1 - g) * sm
-    lv <- l1
-  }
-  res <- y[(f + 1):n] - fit
-  list(fit = fit, res = res, sse = sum(res^2), a = lv, b = b,
-       s = s[(n - f + 1):n])
-}
-
-#' Forecasts and intervals as predict.HoltWinters().
-#' @noRd
-.hwpred <- function(r, p, f, h, mult, trend, level, nsim = 2000,
-                    seed = 42) {
-  hh <- seq_len(h)
-  sv <- r$s[(hh - 1) %% f + 1]
-  fit <- r$a + if (trend) hh * r$b else 0
-  fit <- if (mult) fit * sv else fit + sv
-  s2 <- stats::var(r$res)
-  if (mult) {
-    q <- .clseed(seed, .hwsim(r, p, f, h, trend, sqrt(s2), nsim, level))
-    return(data.frame(h = hh, fit = fit, lo = q[1L, ], hi = q[2L, ]))
-  }
-  psi <- function(j) {
-    p[1L] * (1 + j * p[2L]) + (j %% f == 0) * p[3L] * (1 - p[1L])
-  }
-  v <- vapply(hh, function(k) {
-    s2 * (1 + if (k > 1) sum(psi(seq_len(k - 1))^2) else 0)
-  }, 0)
-  z <- stats::qnorm((1 + level) / 2)
-  data.frame(h = hh, fit = fit, lo = fit - z * sqrt(v), hi = fit + z * sqrt(v))
-}
-
-#' Limits of the multiplicative form from nsim simulated paths of the
-#' fitted recursion with normal one-step errors of sd sg: quantiles (type
-#' 7) at (1 - level) / 2 and (1 + level) / 2 for each step; normals drawn
-#' path by path, step by step.
-#' @noRd
-.hwsim <- function(r, p, f, h, trend, sg, nsim, level) {
-  z <- matrix(stats::rnorm(nsim * h), nsim, h, byrow = TRUE)
-  y <- matrix(0, nsim, h)
-  for (j in seq_len(nsim)) {
-    lv <- r$a
-    b <- r$b
-    s <- r$s
-    for (k in seq_len(h)) {
-      i <- (k - 1) %% f + 1
-      sm <- s[i]
-      yy <- (lv + b) * sm + sg * z[j, k]
-      y[j, k] <- yy
-      l1 <- p[1L] * (yy / sm) + (1 - p[1L]) * (lv + b)
-      if (trend) b <- p[2L] * (l1 - lv) + (1 - p[2L]) * b
-      s[i] <- p[3L] * (yy / l1) + (1 - p[3L]) * sm
-      lv <- l1
-    }
-  }
-  a <- (1 - level) / 2
-  apply(y, 2, stats::quantile, probs = c(a, 1 - a), type = 7, names = FALSE)
+  .Call(C_clab_r_svk, "hwst", list(y = as.numeric(y), f = f, mult = mult))
 }
 
 #' Nelder-Mead minimisation of f from z0 (unit steps), deterministic.

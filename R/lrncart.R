@@ -530,16 +530,8 @@ plot.cartr <- function(x, digits = 3L, ...) {
 #' reached, and `leaf`, which of all nodes end the subtree.
 #' @noRd
 .cartsub <- function(m, cp) {
-  nn <- length(m$var)
-  par <- integer(nn)
-  i <- which(m$var >= 0L)
-  par[i + 1L] <- i
-  par[m$rgt[i] + 1L] <- i
-  keep <- rep(TRUE, nn)
-  for (k in seq_len(nn)[-1L]) {
-    keep[k] <- keep[par[k]] && m$cmpl[par[k]] > cp
-  }
-  list(keep = keep, leaf = m$var < 0L | m$cmpl <= cp, par = par)
+  .Call(C_clab_r_svk, "cartsk", list(var = m$var, rgt = m$rgt,
+                                     cmpl = m$cmpl, cp = cp))
 }
 
 #' The cartr object from the kernel's result.

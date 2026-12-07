@@ -463,31 +463,37 @@ test_that("the diagnostics equal rhat() and ess_bulk() of posterior", {
       x[i, cc] <- v + cc / 4
     }
   }
-  expect_equal(.lanrh(x), 1.03013672121851, tolerance = 1e-12)
-  expect_equal(.lanes(x), 119.761953494836, tolerance = 1e-10)
+  # R-hat, the bulk ESS, the median and a quantile of type 7 (src/lan.h)
+  dg <- function(x, p = 0.5) {
+    .Call(C_clab_r_svk, "landg", list(x = as.matrix(x), p = p))
+  }
+  expect_equal(dg(x)$rhat, 1.03013672121851, tolerance = 1e-12)
+  expect_equal(dg(x)$ess, 119.761953494836, tolerance = 1e-10)
   # an odd number of draws: the middle one dropped from the split
-  expect_equal(.lanrh(x[1:199, ]), 1.03088118643415, tolerance = 1e-12)
-  expect_equal(.lanes(x[1:199, ]), 117.723660624837, tolerance = 1e-10)
-  expect_true(is.na(.lanrh(matrix(1, 10, 2))))
-  expect_true(is.na(.lanes(matrix(1, 10, 2))))
-  expect_identical(.lanmed(c(3, 1, 2)), 2)
-  expect_identical(.lanmed(c(4, 1, 2, 3)), 2.5)
-  expect_identical(.lanq(c(1, 2, 3, 4), 0.25),
+  expect_equal(dg(x[1:199, ])$rhat, 1.03088118643415, tolerance = 1e-12)
+  expect_equal(dg(x[1:199, ])$ess, 117.723660624837, tolerance = 1e-10)
+  expect_true(is.na(dg(matrix(1, 10, 2))$rhat))
+  expect_true(is.na(dg(matrix(1, 10, 2))$ess))
+  expect_identical(dg(c(3, 1, 2))$med, 2)
+  expect_identical(dg(c(4, 1, 2, 3))$med, 2.5)
+  expect_identical(dg(c(1, 2, 3, 4), 0.25)$q,
                    unname(stats::quantile(1:4, 0.25)))
 })
 
 test_that("the sampler resets an impossible start and counts divergences", {
   d <- .lanord(lan0, "y", "x", NULL, NULL, "t")
-  k <- .lanml(d, "cum", 5, 100, "t")
-  l <- .lanch(k$v)
-  # a start far out in the tails, a step far too long
-  r <- .lanhmc(d, k, "cum", 5, 50 * l, c(5, 3, 20, 0), 1)
+  # a start far out in the tails, a step far too long: the Cholesky factor
+  # of the covariance times 50, steps of 5
+  r <- .lanml(d, "cum", 5, 100, "t", list(chains = 1, iter = 20, warm = 0,
+                                          seed = 1, level = 0.95, eps = 5,
+                                          nl = 3, sc = 50))
   expect_gt(r$div, 0)
-  expect_true(all(is.finite(r$d)))
+  expect_true(all(is.finite(r$dr)))
   # a slope difference with no variance has no Wald test
-  w <- .lanwd(k$th, 0 * k$v, k$mp, d$pv, 2L)
-  expect_true(is.na(w[1L, 1L]))
-  expect_identical(w[2L, 1L], 1)
+  k <- .lanml(d, "cum", 5, 100, "t")
+  w <- .lanml(d, "cum", 5, 100, "t", list(v0 = 0 * k$v))
+  expect_true(is.na(w$stat[[1L]]))
+  expect_identical(w$df[[1L]], 1)
 })
 
 test_that("the cumulative likelihood of bayord() is gologt()'s", {

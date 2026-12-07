@@ -99,18 +99,14 @@ lckbox <- function(n = NULL, clus = NULL, time = NULL, after = NULL,
                  whole = TRUE)
   lev <- if (!is.null(cl)) sort(unique(cl[!is.na(cl)]), method = "radix") else
     character(0)
-  ng <- length(lev)
-  u <- cunif(ng + 2 * n, seed)
-  lock <- tt
-  held <- lev[order(u[seq_len(ng)])][seq_len(floor(h[["clus"]] * ng + 0.5))]
-  if (length(held)) lock <- lock | (!is.na(cl) & cl %in% held)
-  left <- which(!lock)
-  kc <- floor(h[["case"]] * length(left) + 0.5)
-  lock[left[order(u[ng + left])][seq_len(kc)]] <- TRUE
-  rest <- which(!lock)
-  sz <- .j2size(parts, length(rest))
-  part <- rep("lock", n)
-  part[rest[order(u[ng + n + rest])]] <- rep(names(parts), sz)
+  cc <- if (!is.null(cl)) match(cl, lev, nomatch = 0L) else integer(n)
+  r <- .j2k("lck", cc = as.double(cc), ng = length(lev), lock = as.double(tt),
+            hcl = h[["clus"]], hca = h[["case"]], ps = as.double(parts),
+            seed = seed)
+  part <- c("lock", names(parts))[r$part + 1L]
+  held <- lev[r$held]
+  sz <- r$sz
+  lock <- r$part == 0L
   tab <- data.frame(part = c("lock", names(parts)),
                     n = c(sum(lock), sz), row.names = NULL)
   structure(list(part = part, tab = tab, held = sort(held, method = "radix"),
@@ -191,13 +187,4 @@ print.lckbox <- function(x, ...) {
 #' Sizes by largest remainder: floor(p r), the rest one each to the
 #' largest fractional parts (ties to the earlier).
 #' @noRd
-.j2size <- function(p, r) {
-  e <- p * r
-  s <- floor(e + 1e-9)
-  k <- r - sum(s)
-  if (k > 0) {
-    o <- order(-(e - s), seq_along(e))
-    s[o[seq_len(k)]] <- s[o[seq_len(k)]] + 1
-  }
-  as.numeric(s)
-}
+.j2size <- function(p, r) .j2k("size", p = as.double(p), r = as.double(r))$v

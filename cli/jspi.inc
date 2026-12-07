@@ -556,33 +556,21 @@ bool lrcce(Ctx &c, Val &out) {
   if (yl.empty()) return ckstop(c, "the fit has no lags of `y`");
   double lv = 0;
   CK(alevel(c, lv));
-  auto rsum = [&](const Cols &s, std::size_t i) {
-    double v = 0.0;
-    for (const std::string &k : s) v += colof(k)->a[i].n;
-    return v;
+  auto idx = [&](const Cols &s) {
+    lrc::Ivec r;
+    for (const std::string &k : s) r.push_back(static_cast<std::size_t>(colof(k) - o.a.data()));
+    return r;
   };
+  std::vector<double> b;
+  for (const Val &v : o.a) {
+    for (const Val &e : v.a) b.push_back(e.n);
+  }
+  std::vector<lrc::Ivec> xi;
+  for (const Cols &s : xs) xi.push_back(idx(s));
+  std::vector<double> u, mu, se;
+  if (!lrc::lr(b.data(), n, xi, idx(yl), u, mu, se)) return ckstop(c, "a unit's lags of `y` sum to 1");
   const std::size_t m = xs.size() + 1;
-  std::vector<double> u(n * m);
-  for (std::size_t i = 0; i < n; ++i) {
-    const double phi = 1 - rsum(yl, i);
-    for (std::size_t j = 0; j < xs.size(); ++j) u[j * n + i] = rsum(xs[j], i) / phi;
-    u[xs.size() * n + i] = phi;
-  }
-  for (double v : u) {
-    if (!std::isfinite(v)) return ckstop(c, "a unit's lags of `y` sum to 1");
-  }
   nm.push_back("phi");
-  std::vector<double> mu(m), se(m);
-  for (std::size_t j = 0; j < m; ++j) {
-    long double s = 0.0, q = 0.0;
-    for (std::size_t i = 0; i < n; ++i) s += u[j * n + i];
-    mu[j] = static_cast<double>(s / static_cast<long double>(n));
-    for (std::size_t i = 0; i < n; ++i) {
-      const long double d = static_cast<long double>(u[j * n + i]) - mu[j];
-      q += d * d;
-    }
-    se[j] = std::sqrt(static_cast<double>(q) / (static_cast<double>(n) * (static_cast<double>(n) - 1)));
-  }
   const Val tb = atab(nm, mu, se, lv, NaN, false);
   out = vobj();
   for (std::size_t j = 0; j < tb.k.size(); ++j) put(out, tb.k[j] == "stat" ? "z" : tb.k[j].c_str(), tb.a[j]);

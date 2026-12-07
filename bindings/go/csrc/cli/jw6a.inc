@@ -20,9 +20,9 @@ inline bool one(Ctx &c, const char *nm, double def, bool req, double &x, double 
   return true;
 }
 
-// Erlang C probability of waiting from the Erlang B recursion (.w6erc).
-using erk::w6erc;
-inline double erc(double r, double cc) { return w6erc(r, cc); }
+// erc() (.w6erc), gsolve() and the networks: src/jkn.h.
+using jkn::erc;
+using jkn::gsolve;
 
 bool mgq(Ctx &c, Val &out) {
   double lam, mu, cs2, cc, ca2;
@@ -135,32 +135,6 @@ inline bool vec(Ctx &c, const char *nm, Nv &d, double mn, bool pos = false, bool
   return cknum(c, c[nm], nm, d, false, mn, HUGE_VAL, pos, whole);
 }
 
-// x solving a x = b, a column-major k by k, by Gaussian elimination with
-// partial pivoting; false when a pivot is below tol (singular).
-inline bool gsolve(std::vector<double> a, std::vector<double> b, std::size_t k, std::vector<double> &x) {
-  for (std::size_t j = 0; j < k; ++j) {
-    std::size_t p = j;
-    for (std::size_t i = j + 1; i < k; ++i) {
-      if (std::fabs(a[i + j * k]) > std::fabs(a[p + j * k])) p = i;
-    }
-    if (std::fabs(a[p + j * k]) < 1e-12) return false;
-    for (std::size_t m = 0; m < k; ++m) std::swap(a[j + m * k], a[p + m * k]);
-    std::swap(b[j], b[p]);
-    for (std::size_t i = j + 1; i < k; ++i) {
-      const double f = a[i + j * k] / a[j + j * k];
-      for (std::size_t m = j; m < k; ++m) a[i + m * k] -= f * a[j + m * k];
-      b[i] -= f * b[j];
-    }
-  }
-  x.assign(k, 0.0);
-  for (std::size_t j = k; j-- > 0;) {
-    double s = b[j];
-    for (std::size_t m = j + 1; m < k; ++m) s -= a[j + m * k] * x[m];
-    x[j] = s / a[j + j * k];
-  }
-  return true;
-}
-
 bool jacknw(Ctx &c, Val &out) {
   Nv gam, mv, cv;
   CK(vec(c, "gam", gam, 0));
@@ -188,49 +162,36 @@ bool jacknw(Ctx &c, Val &out) {
   } else {
     cv.v.assign(1, 1.0);
   }
-  // t(I - rt), column-major
-  std::vector<double> a(k * k), lam;
-  for (std::size_t i = 0; i < k; ++i) {
-    for (std::size_t j = 0; j < k; ++j) a[j + i * k] = (i == j ? 1.0 : 0.0) - rt[i + j * k];
-  }
-  if (!gsolve(a, gam.v, k, lam)) return ckstop(c, "`I - rt` is singular: some customers never leave");
-  std::vector<double> mu(k), cc(k), r(k), rho(k), pw(k), lq(k), l(k), wq(k), w(k), nd(k);
+  std::vector<double> mu(k), cc(k), nd(k);
   for (std::size_t i = 0; i < k; ++i) {
     mu[i] = mv[i % mv.n()];
     cc[i] = cv[i % cv.n()];
-    r[i] = lam[i] / mu[i];
-    rho[i] = r[i] / cc[i];
-    if (rho[i] >= 1) {
-      return ckstop(c, "node %d is not stable: `lam / (c mu)` = %.15g", static_cast<int>(i + 1), rho[i]);
-    }
-  }
-  long double sl = 0;
-  for (std::size_t i = 0; i < k; ++i) {
-    pw[i] = erc(r[i], cc[i]);
-    lq[i] = pw[i] * rho[i] / (1 - rho[i]);
-    l[i] = lq[i] + r[i];
-    wq[i] = lq[i] / lam[i];
-    w[i] = l[i] / lam[i];
     nd[i] = static_cast<double>(i + 1);
-    sl += l[i];
+  }
+  jkn::Nw o;
+  const long st = jkn::nw(gam.v, rt, mu, cc, o);
+  if (st == -2) return ckstop(c, "`I - rt` is singular: some customers never leave");
+  if (st >= 0) {
+    return ckstop(c, "node %d is not stable: `lam / (c mu)` = %.15g", static_cast<int>(st + 1),
+                  o.rho[static_cast<std::size_t>(st)]);
   }
   Frame fr;
   fr.num("node", nd);
   fr.num("gam", gam.v);
-  fr.num("lam", lam);
+  fr.num("lam", o.lam);
   fr.num("c", cc);
   fr.num("mu", mu);
-  fr.num("r", r);
-  fr.num("rho", rho);
-  fr.num("pw", pw);
-  fr.num("lq", lq);
-  fr.num("l", l);
-  fr.num("wq", wq);
-  fr.num("w", w);
+  fr.num("r", o.r);
+  fr.num("rho", o.rho);
+  fr.num("pw", o.pw);
+  fr.num("lq", o.lq);
+  fr.num("l", o.l);
+  fr.num("wq", o.wq);
+  fr.num("w", o.w);
   out = vobj();
   put(out, "tab", fr.o);
-  put(out, "l", vnum(static_cast<double>(sl)));
-  put(out, "w", vnum(static_cast<double>(sl / sg)));
+  put(out, "l", vnum(o.lt));
+  put(out, "w", vnum(o.wt));
   put(out, "rt", vmat(rt, static_cast<int>(k), static_cast<int>(k)));
   return true;
 }
@@ -649,69 +610,15 @@ bool jackcl(Ctx &c, Val &out) {
   double nd;
   CK(one(c, "n", 0, true, nd, 1, false, true));
   const std::size_t n = static_cast<std::size_t>(nd);
-  // t(I - rt) with its first row replaced by e1, column-major
-  std::vector<double> a(k * k), b(k, 0.0), v;
-  for (std::size_t i = 0; i < k; ++i) {
-    for (std::size_t j = 0; j < k; ++j) a[j + i * k] = (i == j ? 1.0 : 0.0) - rt[i + j * k];
-  }
-  for (std::size_t j = 0; j < k; ++j) a[0 + j * k] = j == 0 ? 1.0 : 0.0;
-  b[0] = 1;
-  bool ok = gsolve(a, b, k, v);
-  for (std::size_t i = 0; ok && i < k; ++i) ok = v[i] > 1e-12;
-  if (!ok) return ckstop(c, "`rt` must let every node reach every other");
-  std::vector<double> mu(k), cc(k), lr(k);
-  double mx = -HUGE_VAL;
+  std::vector<double> mu(k), cc(k), nd2(k);
   for (std::size_t i = 0; i < k; ++i) {
     mu[i] = mv[i % mv.n()];
     cc[i] = cv[i % cv.n()];
-    lr[i] = std::log(v[i] / mu[i]);
-    mx = std::max(mx, lr[i]);
-  }
-  std::vector<std::vector<double>> f(k, std::vector<double>(n + 1));
-  for (std::size_t i = 0; i < k; ++i) {
-    std::vector<double> lf(n + 1);
-    double m = -HUGE_VAL;
-    for (std::size_t j = 0; j <= n; ++j) {
-      const double dj = static_cast<double>(j);
-      const double la = dj < cc[i] ? std::lgamma(dj + 1) : (dj - cc[i]) * std::log(cc[i]) + std::lgamma(cc[i] + 1);
-      lf[j] = dj * (lr[i] - mx) - la;
-      m = std::max(m, lf[j]);
-    }
-    for (std::size_t j = 0; j <= n; ++j) f[i][j] = std::exp(lf[j] - m);
-  }
-  std::vector<double> marg(k * (n + 1)), x(k), l(k), w(k), ut(k), nd2(k);
-  for (std::size_t i = 0; i < k; ++i) {
-    std::vector<double> g(n + 1, 0.0);
-    g[0] = 1;
-    for (std::size_t m = 0; m < k; ++m) {
-      if (m == i) continue;
-      std::vector<double> h(n + 1, 0.0);
-      for (std::size_t t = 0; t <= n; ++t) {
-        long double s = 0;
-        for (std::size_t j = 0; j <= t; ++j) s += g[j] * f[m][t - j];
-        h[t] = static_cast<double>(s);
-      }
-      g.swap(h);
-    }
-    long double tot = 0;
-    std::vector<double> p(n + 1);
-    for (std::size_t j = 0; j <= n; ++j) {
-      p[j] = f[i][j] * g[n - j];
-      tot += p[j];
-    }
-    long double sx = 0, sl = 0;
-    for (std::size_t j = 0; j <= n; ++j) {
-      p[j] = static_cast<double>(p[j] / tot);
-      marg[i + j * k] = p[j];
-      sx += std::min(static_cast<double>(j), cc[i]) * p[j];
-      sl += static_cast<double>(j) * p[j];
-    }
-    x[i] = mu[i] * static_cast<double>(sx);
-    l[i] = static_cast<double>(sl);
-    w[i] = l[i] / x[i];
-    ut[i] = x[i] / (mu[i] * cc[i]);
     nd2[i] = static_cast<double>(i + 1);
   }
+  jkn::Cl o;
+  if (!jkn::cl(rt, mu, cc, n, o)) return ckstop(c, "`rt` must let every node reach every other");
+  const std::vector<double> &v = o.v, &x = o.x, &l = o.l, &w = o.w, &ut = o.ut, &marg = o.marg;
   Frame fr;
   fr.num("node", nd2);
   fr.num("v", v);

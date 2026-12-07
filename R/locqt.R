@@ -152,25 +152,22 @@ locqt <- function(area, type = NULL, w = NULL, ref = NULL, pop = NULL,
   m <- if (is.null(type)) .lqmat(area, w, fn) else .lqcnt(area, type, w, fn)
   n <- m[["n"]]
   if (sum(n) <= 0) .ckstop(fn, "there are no events")
-  b <- .lqbase(n, ref, pop, fn)
-  a <- 1 - level
-  lq <- n / b[["e"]]
-  lq[!is.finite(lq)] <- NA_real_
-  s <- sqrt(pmax(b[["v"]], 0))
-  s[is.na(lq) | n == 0] <- NA_real_
-  z <- stats::qnorm(1 - a / 2)
-  if (ci == "delta") {
-    lo <- lq * exp(-z * s)
-    hi <- lq * exp(z * s)
-    zero <- !is.na(lq) & n == 0
-    lo[zero] <- 0
-    hi[zero] <- -log(a / 2) / b[["e"]][zero]
-  } else {
-    lo <- .lqcp(n, b[["tot"]], a / 2, FALSE) / b[["q"]]
-    hi <- .lqcp(n, b[["tot"]], a / 2, TRUE) / b[["q"]]
-    lo[is.na(lq)] <- NA_real_
-    hi[is.na(lq)] <- NA_real_
+  pr <- if (!is.null(pop)) {
+    .lqper(pop, rownames(n), "pop", "area", fn)
+  } else if (!is.null(ref)) {
+    .lqper(ref, colnames(n), "ref", "type", fn)
   }
+  base <- if (!is.null(pop)) "pop" else if (!is.null(ref)) "ref" else "table"
+  storage.mode(n) <- "double"
+  b <- .Call(C_clab_r_svk, "lqtk", list(
+    n = n, base = match(base, c("table", "pop", "ref")) - 1,
+    pr = as.double(pr), ci = match(ci, c("delta", "exact")) - 1, level = level
+  ))
+  b[["base"]] <- base
+  lq <- b[["lq"]]
+  s <- b[["s"]]
+  lo <- b[["lo"]]
+  hi <- b[["hi"]]
   dimnames(lq) <- dimnames(n)
   rn <- rownames(n)
   cn <- colnames(n)
@@ -295,52 +292,4 @@ plot.locqt <- function(x, ..., main = NULL, pal = NULL) {
             length(lev))
   }
   as.vector(v)
-}
-
-#' The expected counts e, the variance v of the log quotient, and for the
-#' exact interval the binomial total tot and the reference share q.
-#' @noRd
-.lqbase <- function(n, ref, pop, fn) {
-  ri <- rowSums(n)
-  cj <- colSums(n)
-  tot <- sum(n)
-  rr <- matrix(ri, nrow(n), ncol(n))
-  cc <- matrix(cj, nrow(n), ncol(n), byrow = TRUE)
-  if (!is.null(pop)) {
-    p <- .lqper(pop, rownames(n), "pop", "area", fn)
-    q <- matrix(p / sum(p), nrow(n), ncol(n))
-    return(list(e = cc * q, v = 1 / n - 1 / cc, tot = cc, q = q,
-                base = "pop"))
-  }
-  if (!is.null(ref)) {
-    r <- .lqper(ref, colnames(n), "ref", "type", fn)
-    # shares that sum to 1 are taken as known
-    known <- all(r <= 1) && sum(r) <= 1 + 1e-8
-    q <- matrix(r / sum(r), nrow(n), ncol(n), byrow = TRUE)
-    vr <- if (known) 0 * r else 1 / r - 1 / sum(r)
-    v <- 1 / n - 1 / rr + matrix(vr, nrow(n), ncol(n), byrow = TRUE)
-    return(list(e = rr * q, v = v, tot = rr, q = q, base = "ref"))
-  }
-  q <- cc / tot
-  v <- 1 / n - 1 / rr - 1 / cc - 1 / tot + 2 * n / (rr * cc)
-  list(e = rr * q, v = v, tot = rr, q = q, base = "table")
-}
-
-#' A Clopper-Pearson limit of the share x / m at tail area a (the upper
-#' one with `up`); NA where the total is 0.
-#' @noRd
-.lqcp <- function(x, m, a, up) {
-  r <- x
-  r[] <- NA_real_
-  ok <- m > 0
-  if (up) {
-    r[ok] <- 1
-    k <- ok & x < m
-    r[k] <- stats::qbeta(1 - a, x[k] + 1, m[k] - x[k])
-  } else {
-    r[ok] <- 0
-    k <- ok & x > 0
-    r[k] <- stats::qbeta(a, x[k], m[k] - x[k] + 1)
-  }
-  r
 }

@@ -90,26 +90,16 @@ howprf <- function(time, w = NULL, tz = 0, from = NULL, to = NULL,
   f <- wn[1L]
   e <- wn[2L]
   miss <- v$miss
-  x <- vapply(split(w, factor(.howidx(s, off), levels = 0:167)), sum, 0)
-  # exposure: the clock hours of the window by hour of week
-  k0 <- floor((f + off) / 3600)
-  k1 <- ceiling((e + off) / 3600) - 1
-  hk <- k0:k1
-  ex <- tabulate(.howidx(hk * 3600 - off, off) + 1L, 168L)
-  a <- 1 - level
-  tot <- sum(x)
-  m <- x / ex
-  lo <- ifelse(x > 0, stats::qgamma(a / 2, x) / ex, 0)
-  hi <- stats::qgamma(1 - a / 2, x + 1) / ex
+  o <- .Call(C_clab_r_svk, "howtb", list(s = s, w = w, off = off, f = f,
+                                          e = e, level = level))
   tab <- data.frame(how = 0:167,
                     day = rep(c("Mon", "Tue", "Wed", "Thu", "Fri", "Sat",
                                 "Sun"), each = 24),
-                    hour = rep(0:23, 7), n = unname(x), expo = ex,
-                    mean = unname(m), lo = unname(lo), hi = unname(hi),
-                    share = unname(x / tot),
-                    ratio = unname(m / (tot / sum(ex))),
-                    stringsAsFactors = FALSE)
-  structure(list(tab = tab, tot = tot, weeks = sum(ex) / 168, from = f,
+                    hour = rep(0:23, 7), n = o$n, expo = o$expo,
+                    mean = o$mean, lo = o$lo, hi = o$hi, share = o$share,
+                    ratio = o$ratio, stringsAsFactors = FALSE)
+  tot <- o$tot
+  structure(list(tab = tab, tot = tot, weeks = o$weeks, from = f,
                  to = e, miss = miss, level = level), class = "howprf")
 }
 
@@ -179,13 +169,4 @@ print.howprf <- function(x, ...) {
   x <- as.numeric(x)
   if (any(is.infinite(x))) .ckstop(fn, "`%s` must be finite", what)
   x
-}
-
-#' Hour of week (Monday 00:00 = 0) of instants s (seconds UTC), local
-#' offset off seconds.
-#' @noRd
-.howidx <- function(s, off) {
-  k <- floor((s + off) / 3600)
-  dd <- floor(k / 24)
-  ((dd + 3) %% 7) * 24 + k %% 24
 }

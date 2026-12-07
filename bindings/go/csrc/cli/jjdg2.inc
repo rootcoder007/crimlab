@@ -204,17 +204,6 @@ inline bool seed1(Ctx &c, double &s) {
   return cknum1(c, "seed", 0, 0, 2147483647.0, true, s);
 }
 
-// cunif(n, seed).
-inline Dvec unif(std::size_t n, double seed) {
-  Dvec u(n);
-  if (n) clab_unif(seed, sat<int>(n), u.data());
-  return u;
-}
-inline Dvec each(std::size_t n, double seed) {
-  Dvec u = unif(n, seed);
-  for (double &x : u) x = std::floor(x * 4503599627370496.0);
-  return u;
-}
 
 // .j2keep(): missing values in the named arguments, in order.
 struct Miss {
@@ -242,133 +231,16 @@ inline std::vector<char> isna(const Dvec &v) {
   return m;
 }
 
-// .j2bins(): bins 1..nb of x, ceiling(nb F(x)), equal values together.
-inline std::vector<int> bins(const Dvec &x, const Dvec &w, int nb) {
-  const std::size_t n = x.size();
-  Dvec u(x);
-  std::sort(u.begin(), u.end());
-  u.erase(std::unique(u.begin(), u.end()), u.end());
-  Dvec cw(u.size(), 0.0);
-  std::vector<std::size_t> k(n);
-  for (std::size_t i = 0; i < n; ++i) {
-    k[i] = sat<std::size_t>(std::lower_bound(u.begin(), u.end(), x[i]) - u.begin());
-    cw[k[i]] += w[i];
-  }
-  for (std::size_t j = 1; j < cw.size(); ++j) cw[j] += cw[j - 1];
-  std::vector<int> b(n);
-  const double tot = cw.empty() ? 0 : cw.back();
-  for (std::size_t i = 0; i < n; ++i) {
-    const double v = std::ceil(nb * cw[k[i]] / tot - 1e-9);
-    b[i] = sat<int>(std::fmin(nb, std::fmax(1.0, v)));
-  }
-  return b;
-}
-
-// .j2len(): leniency groups of decision-makers within cells (codes from
-// 1); 0 for none. bad: cells without groups.
-inline void len(const std::vector<int> &dm, const Dvec &rel, const std::vector<int> &cell, const Dvec &w, int q,
-                int minj, std::vector<int> &g, int &nbad) {
-  const std::size_t n = dm.size();
-  long long nd = 0;
-  for (int d : dm) nd = std::max<long long>(nd, d);
-  std::vector<long long> u(n);
-  for (std::size_t i = 0; i < n; ++i) u[i] = (cell[i] - 1) * nd + dm[i];
-  std::vector<long long> uc(u);
-  std::sort(uc.begin(), uc.end());
-  uc.erase(std::unique(uc.begin(), uc.end()), uc.end());
-  Dvec ws(uc.size(), 0), rs(uc.size(), 0);
-  std::vector<std::size_t> k(n);
-  for (std::size_t i = 0; i < n; ++i) {
-    k[i] = sat<std::size_t>(std::lower_bound(uc.begin(), uc.end(), u[i]) - uc.begin());
-    ws[k[i]] += w[i];
-    rs[k[i]] += w[i] * rel[i];
-  }
-  std::vector<int> gu(uc.size(), 0);
-  nbad = 0;
-  std::size_t a = 0;
-  while (a < uc.size()) {
-    const long long cc = (uc[a] - 1) / nd;
-    std::size_t b = a;
-    std::vector<std::size_t> ii;
-    while (b < uc.size() && (uc[b] - 1) / nd == cc) {
-      if (ws[b] > 0) ii.push_back(b);
-      ++b;
-    }
-    if (sat<int>(ii.size()) < minj) {
-      ++nbad;
-    } else {
-      std::stable_sort(ii.begin(), ii.end(), [&](std::size_t x, std::size_t y) {
-        const double rx = rs[x] / ws[x], ry = rs[y] / ws[y];
-        if (rx != ry) return rx > ry;
-        return (uc[x] - 1) % nd < (uc[y] - 1) % nd;
-      });
-      const double J = static_cast<double>(ii.size());
-      for (std::size_t p = 0; p < ii.size(); ++p) gu[ii[p]] = sat<int>(std::ceil(q * (p + 1.0) / J - 1e-9));
-    }
-    a = b;
-  }
-  g.assign(n, 0);
-  for (std::size_t i = 0; i < n; ++i) g[i] = gu[k[i]];
-}
-
-// .j2at(), .j2inv(), .j2last() on knots (xs, ys).
-inline double at(const Dvec &xs, const Dvec &ys, double x) {
-  const std::size_t n = xs.size();
-  if (std::isnan(x) || x < xs[0] - 1e-12 || x > xs[n - 1] + 1e-12) return NA;
-  x = std::fmin(std::fmax(x, xs[0]), xs[n - 1]);
-  // findInterval(x, xs, rightmost.closed = TRUE)
-  std::size_t j = sat<std::size_t>(std::upper_bound(xs.begin(), xs.end(), x) - xs.begin());
-  if (j == n && x == xs[n - 1]) {
-    j = n - 1;
-    while (j > 1 && xs[j - 1] == x) --j;
-  }
-  if (j >= n) return ys[n - 1];
-  return ys[j - 1] + (ys[j] - ys[j - 1]) * (x - xs[j - 1]) / (xs[j] - xs[j - 1]);
-}
-inline double inv(const Dvec &xs, const Dvec &ys, double v, bool down) {
-  std::size_t j = 0;
-  for (; j < ys.size(); ++j) {
-    if (down ? ys[j] <= v + 1e-12 : ys[j] >= v - 1e-12) break;
-  }
-  if (j == ys.size()) return NA;
-  if (j == 0) return xs[0];
-  const double d = ys[j] - ys[j - 1];
-  const double f = d == 0 ? 1.0 : std::fmin(1.0, std::fmax(0.0, (v - ys[j - 1]) / d));
-  return xs[j - 1] + f * (xs[j] - xs[j - 1]);
-}
-inline double last(const Dvec &xs, const Dvec &ys, double v) {
-  if (ys.empty() || !(ys[0] <= v + 1e-12)) return NA;
-  std::size_t k = 0;
-  for (std::size_t j = 0; j < ys.size(); ++j) {
-    if (ys[j] <= v + 1e-12) k = j;
-  }
-  if (k == xs.size() - 1) return xs[k];
-  return xs[k] + (xs[k + 1] - xs[k]) * (v - ys[k]) / (ys[k + 1] - ys[k]);
-}
-
-// .j2ci(): type-7 percentile limits of the finite values.
-inline void ci(Dvec v, double level, double &lo, double &hi) {
-  Dvec f;
-  for (double x : v) {
-    if (std::isfinite(x)) f.push_back(x);
-  }
-  if (f.size() < 2) {
-    lo = hi = NA;
-    return;
-  }
-  std::sort(f.begin(), f.end());
-  auto q = [&f](double p) {
-    const double idx = 1 + (f.size() - 1) * p;
-    const double l = std::floor(idx);
-    const double h = idx - l;
-    const double a = f[sat<std::size_t>(l) - 1];
-    const double b = f[sat<std::size_t>(std::ceil(idx)) - 1];
-    return h > 0 && b != a ? (1 - h) * a + h * b : a;
-  };
-  const double al = (1 - level) / 2;
-  lo = q(al);
-  hi = q(1 - al);
-}
+// unif(), each(), bins(), len(), at(), inv(), last(), ci() and bw():
+// src/jd2.h, shared with the R package.
+using ::jdg::unif;
+using ::jdg::each;
+using ::jdg::bins;
+using ::jdg::len;
+using ::jdg::at;
+using ::jdg::inv;
+using ::jdg::last;
+using ::jdg::ci;
 
 // A data frame column of labels; a vector of text (one: the text itself).
 inline Val strs(const Svec &s) {
@@ -698,50 +570,19 @@ bool lckbox(Ctx &c, Val &out) {
     std::sort(lev.begin(), lev.end());
     lev.erase(std::unique(lev.begin(), lev.end()), lev.end());
   }
-  const std::size_t ng = lev.size();
-  const Dvec u = unif(ng + 2 * nn, sd);
-  std::vector<std::size_t> og(ng);
-  for (std::size_t j = 0; j < ng; ++j) og[j] = j;
-  std::stable_sort(og.begin(), og.end(), [&u](std::size_t x, std::size_t y) { return u[x] < u[y]; });
-  const std::size_t kh = sat<std::size_t>(std::floor(hcl * static_cast<double>(ng) + 0.5));
-  Svec held;
-  for (std::size_t j = 0; j < kh; ++j) held.push_back(lev[og[j]]);
-  std::sort(held.begin(), held.end());
+  std::vector<int> cc(nn, 0), pi, hi;
   for (std::size_t i = 0; i < nn; ++i) {
-    if (hc && !cl.na[i] && std::binary_search(held.begin(), held.end(), cl.s[i])) lock[i] = 1;
+    if (hc && !cl.na[i]) cc[i] = sat<int>(std::lower_bound(lev.begin(), lev.end(), cl.s[i]) - lev.begin()) + 1;
   }
-  auto order = [&](std::size_t off) {
-    std::vector<std::size_t> v;
-    for (std::size_t i = 0; i < nn; ++i) {
-      if (!lock[i]) v.push_back(i);
-    }
-    std::stable_sort(v.begin(), v.end(), [&](std::size_t x, std::size_t y) { return u[off + x] < u[off + y]; });
-    return v;
-  };
-  std::vector<std::size_t> left = order(ng);
-  const std::size_t kc = sat<std::size_t>(std::floor(hca * static_cast<double>(left.size()) + 0.5));
-  for (std::size_t j = 0; j < kc && j < left.size(); ++j) lock[left[j]] = 1;
-  std::vector<std::size_t> rest = order(ng + nn);
-  const double r = static_cast<double>(rest.size());
-  Dvec sz(ps.size());
-  double ss = 0;
-  for (std::size_t j = 0; j < ps.size(); ++j) {
-    sz[j] = std::floor(ps[j] * r + 1e-9);
-    ss += sz[j];
+  Dvec sz;
+  ::jdg::lck(cc, lev.size(), lock, hcl, hca, ps, sd, pi, hi, sz);
+  Svec part(nn, "lock"), held;
+  for (std::size_t i = 0; i < nn; ++i) {
+    if (pi[i]) part[i] = pn[sat<std::size_t>(pi[i] - 1)];
   }
-  std::vector<std::size_t> op(ps.size());
-  for (std::size_t j = 0; j < op.size(); ++j) op[j] = j;
-  std::stable_sort(op.begin(), op.end(), [&](std::size_t x, std::size_t y) {
-    return (ps[x] * r - sz[x]) > (ps[y] * r - sz[y]);
-  });
-  for (std::size_t j = 0; j < sat<std::size_t>(r - ss); ++j) sz[op[j]] += 1;
-  Svec part(nn, "lock");
-  std::size_t pos = 0;
-  for (std::size_t j = 0; j < ps.size(); ++j) {
-    for (double m = 0; m < sz[j]; ++m) part[rest[pos++]] = pn[j];
-  }
+  for (int h : hi) held.push_back(lev[sat<std::size_t>(h - 1)]);
   double nl = 0;
-  for (char x : lock) nl += x;
+  for (int x : pi) nl += x == 0;
   Frame T;
   Svec tn = {"lock"};
   tn.insert(tn.end(), pn.begin(), pn.end());
@@ -759,45 +600,6 @@ bool lckbox(Ctx &c, Val &out) {
 
 // ------------------------------------------------------------------
 // jdgbal()
-
-inline double fstat(const Dvec &x, const std::vector<int> &g) {
-  const std::size_t n = x.size();
-  std::vector<int> u(g);
-  std::sort(u.begin(), u.end());
-  u.erase(std::unique(u.begin(), u.end()), u.end());
-  const std::size_t ng = u.size();
-  Dvec s(ng, 0), m(ng, 0);
-  double tot = 0;
-  std::vector<std::size_t> k(n);
-  for (std::size_t i = 0; i < n; ++i) {
-    k[i] = sat<std::size_t>(std::lower_bound(u.begin(), u.end(), g[i]) - u.begin());
-    s[k[i]] += x[i];
-    m[k[i]] += 1;
-    tot += x[i];
-  }
-  const double mean = tot / n;
-  double ssb = 0, ssw = 0;
-  for (std::size_t j = 0; j < ng; ++j) ssb += m[j] * (s[j] / m[j] - mean) * (s[j] / m[j] - mean);
-  for (std::size_t i = 0; i < n; ++i) {
-    const double d = x[i] - s[k[i]] / m[k[i]];
-    ssw += d * d;
-  }
-  return (ssb / (ng - 1.0)) / (ssw / (n - static_cast<double>(ng)));
-}
-constexpr double kPi = 3.14159265358979323846;
-inline double tie(double f) { return std::isfinite(f) ? f - 1e-9 * (1 + f) : f; }
-
-inline double pkol(double t) {
-  if (t <= 0) return 1;
-  double s = 0;
-  if (t < 1) {
-    const double z = -(kPi * kPi / 8) / (t * t);
-    for (int k = 1; k <= 100; ++k) s += std::exp((2.0 * k - 1) * (2.0 * k - 1) * z);
-    return 1 - std::sqrt(2 * kPi) / t * s;
-  }
-  for (int k = 1; k <= 100; ++k) s += (k % 2 ? 1.0 : -1.0) * std::exp(-2.0 * k * k * t * t);
-  return 2 * s;
-}
 
 // Groups: given (len) or formed (.j2grp()).
 struct Grp {
@@ -819,7 +621,9 @@ inline bool grp(Ctx &c, const Lv &L, const std::vector<std::size_t> &ix, const s
   double q = 5, mj = 0;
   CK(cknum1(c, "q", 5, 2, 1000, true, q));
   CK(cknum1(c, "minj", q, 2, 1e6, true, mj));
-  len(dm, rel, cell, w, sat<int>(q), sat<int>(mj), G.code, G.ncell);
+  std::vector<int> bad;
+  len(dm, rel, cell, w, sat<int>(q), sat<int>(mj), G.code, bad);
+  G.ncell = sat<int>(bad.size());
   for (int j = 1; j <= sat<int>(q); ++j) G.lev.push_back(std::to_string(j));
   G.made = G.has = true;
   return true;
@@ -858,132 +662,25 @@ bool jdgbal(Ctx &c, Val &out) {
   }
   Grp G;
   CK(grp(c, ln, ix, dmc, rk, cell, w1, G));
-  std::vector<int> cs;
-  for (std::size_t j = 0; j < m; ++j) {
-    if (G.code[j]) cs.push_back(cell[j]);
-  }
-  std::sort(cs.begin(), cs.end());
-  cs.erase(std::unique(cs.begin(), cs.end()), cs.end());
-  Dvec cf, cp, cn, cg, cnp;
-  std::vector<int> cex, ccell, mc;
-  for (int cc : cs) {
-    Dvec xi;
-    std::vector<int> gi;
-    for (std::size_t j = 0; j < m; ++j) {
-      if (G.code[j] && cell[j] == cc) {
-        xi.push_back(xk[j]);
-        gi.push_back(G.code[j]);
-      }
-    }
-    std::vector<int> u(gi);
-    std::sort(u.begin(), u.end());
-    u.erase(std::unique(u.begin(), u.end()), u.end());
-    const std::size_t ng = u.size();
-    const double f = ng >= 2 && xi.size() > ng ? fstat(xi, gi) : nan_();
-    double la = std::lgamma(xi.size() + 1.0);
-    for (int g : u) la -= std::lgamma(static_cast<double>(std::count(gi.begin(), gi.end(), g)) + 1.0);
-    const bool ex = !std::isnan(f) && la <= std::log(np) + 1e-9;
-    double p = NA;
-    if (ex) {
-      std::vector<int> a(gi);
-      std::sort(a.begin(), a.end());
-      double hit = 0, tot = 0;
-      do {
-        tot += 1;
-        if (fstat(xi, a) >= tie(f)) hit += 1;
-      } while (std::next_permutation(a.begin(), a.end()));
-      p = hit / tot;
-    } else if (!std::isnan(f)) {
-      mc.push_back(cc);
-    }
-    ccell.push_back(cc);
-    cn.push_back(static_cast<double>(xi.size()));
-    cg.push_back(static_cast<double>(ng));
-    cf.push_back(f);
-    cp.push_back(p);
-    cex.push_back(ex);
-    cnp.push_back(ex ? std::round(std::exp(la)) : np);
-  }
-  if (!mc.empty()) {
-    std::vector<std::size_t> ii;
-    for (std::size_t j = 0; j < m; ++j) {
-      if (G.code[j] && std::find(mc.begin(), mc.end(), cell[j]) != mc.end()) ii.push_back(j);
-    }
-    std::vector<std::size_t> o0(ii.size());
-    for (std::size_t t = 0; t < ii.size(); ++t) o0[t] = t;
-    std::stable_sort(o0.begin(), o0.end(), [&](std::size_t a, std::size_t b) { return cell[ii[a]] < cell[ii[b]]; });
-    const Dvec ea = each(sat<std::size_t>(np), sd);
-    Dvec hit(mc.size(), 0);
-    for (double e : ea) {
-      const Dvec u = unif(ii.size(), e);
-      std::vector<std::size_t> o(o0);
-      std::stable_sort(o.begin(), o.end(), [&](std::size_t a, std::size_t b) {
-        if (cell[ii[a]] != cell[ii[b]]) return cell[ii[a]] < cell[ii[b]];
-        return u[a] < u[b];
-      });
-      std::vector<int> gp(ii.size());
-      for (std::size_t t = 0; t < ii.size(); ++t) gp[o[t]] = G.code[ii[o0[t]]];
-      for (std::size_t q = 0; q < mc.size(); ++q) {
-        Dvec xi;
-        std::vector<int> gi;
-        for (std::size_t t = 0; t < ii.size(); ++t) {
-          if (cell[ii[t]] == mc[q]) {
-            xi.push_back(xk[ii[t]]);
-            gi.push_back(gp[t]);
-          }
-        }
-        const std::size_t r = sat<std::size_t>(std::find(ccell.begin(), ccell.end(), mc[q]) - ccell.begin());
-        const double fb = fstat(xi, gi);
-        if (!std::isnan(fb) && fb >= tie(cf[r])) hit[q] += 1;
-      }
-    }
-    for (std::size_t q = 0; q < mc.size(); ++q) {
-      const std::size_t r = sat<std::size_t>(std::find(ccell.begin(), ccell.end(), mc[q]) - ccell.begin());
-      cp[r] = (1 + hit[q]) / (1 + np);
-    }
-  }
+  const ::jdg::Bal B = ::jdg::bal(xk, G.code, cell, np, sd);
   Svec ocl;
-  Dvec on, og, of, opv, onp, pv;
-  std::vector<int> oex;
-  for (std::size_t r = 0; r < ccell.size(); ++r) {
-    if (std::isnan(cf[r])) continue;
-    ocl.push_back(clev[sat<std::size_t>(ccell[r] - 1)]);
-    on.push_back(cn[r]);
-    og.push_back(cg[r]);
-    of.push_back(cf[r]);
-    opv.push_back(cp[r]);
-    oex.push_back(cex[r]);
-    onp.push_back(cnp[r]);
-  }
+  for (int cc : B.cell) ocl.push_back(clev[sat<std::size_t>(cc - 1)]);
   Frame F;
   F.add("cell", vstrs(ocl));
-  F.num("n", on);
-  F.num("groups", og);
-  F.num("f", of);
-  F.num("p", opv);
-  F.lgl("exact", oex.data(), oex.size());
-  F.num("nperm", onp);
-  Dvec s(opv);
-  std::sort(s.begin(), s.end());
-  const double mm = static_cast<double>(s.size());
-  double ks[3] = {nan_(), nan_(), 0};
-  if (!s.empty()) {
-    double d = 0;
-    for (std::size_t j = 0; j < s.size(); ++j) d = std::fmax(d, std::fmax((j + 1) / mm - s[j], s[j] - j / mm));
-    ks[0] = d;
-    ks[1] = pkol(std::sqrt(mm) * d);
-    ks[2] = mm;
-  }
-  double hs[10] = {0};
-  for (double p : opv) hs[sat<int>(std::fmax(1.0, std::fmin(10.0, std::ceil(10 * p - 1e-12)))) - 1] += 1;
+  F.num("n", B.n);
+  F.num("groups", B.g);
+  F.num("f", B.f);
+  F.num("p", B.p);
+  F.lgl("exact", B.ex.data(), B.ex.size());
+  F.num("nperm", B.np);
   static const char *const kn[] = {"d", "p", "m"};
   double nout = 0;
   for (int g : G.code) nout += g == 0;
   out = vobj();
   put(out, "cells", F.o);
-  put(out, "ks", nvec(3, kn, ks));
-  put(out, "hist", vnums(hs, 10));
-  put(out, "nskip", vnum(static_cast<double>(ccell.size() - ocl.size())));
+  put(out, "ks", nvec(3, kn, B.ks));
+  put(out, "hist", vnums(B.hist, 10));
+  put(out, "nskip", vnum(B.nskip));
   put(out, "nout", vnum(nout));
   put(out, "ncell", vnum(G.ncell));
   put(out, "ndrop", vnum(static_cast<double>(n - m)));
@@ -1102,34 +799,7 @@ inline bool bootw(Ctx &c, const In &I, double nboot, double seed, std::vector<Dv
   bw.clear();
   if (nboot == 0) return true;
   if (I.dm.empty()) return stop(c, "`dm` must be given for intervals (`nboot` above 0)");
-  long long nd = 0;
-  for (int d : I.dm) nd = std::max<long long>(nd, d);
-  std::vector<long long> u(I.n);
-  for (std::size_t i = 0; i < I.n; ++i) u[i] = (I.cell[i] - 1) * nd + I.dm[i];
-  std::vector<long long> uc(u);
-  std::sort(uc.begin(), uc.end());
-  uc.erase(std::unique(uc.begin(), uc.end()), uc.end());
-  std::vector<std::size_t> unit(I.n);
-  for (std::size_t i = 0; i < I.n; ++i) unit[i] = sat<std::size_t>(std::lower_bound(uc.begin(), uc.end(), u[i]) - uc.begin());
-  for (double e : each(sat<std::size_t>(nboot), seed)) {
-    const Dvec uu = unif(uc.size(), e);
-    std::vector<double> cnt(uc.size(), 0);
-    std::size_t a = 0, pos = 0;
-    while (a < uc.size()) {
-      std::size_t b = a;
-      while (b < uc.size() && (uc[b] - 1) / nd == (uc[a] - 1) / nd) ++b;
-      const std::size_t gs = b - a;
-      for (std::size_t t = 0; t < gs; ++t) {
-        const double d = std::fmin(static_cast<double>(gs), std::floor(uu[pos + t] * gs) + 1);
-        cnt[a + sat<std::size_t>(d) - 1] += 1;
-      }
-      pos += gs;
-      a = b;
-    }
-    Dvec w(I.n);
-    for (std::size_t i = 0; i < I.n; ++i) w[i] = I.w[i] * cnt[unit[i]];
-    bw.push_back(w);
-  }
+  bw = ::jdg::bw(I.dm, I.cell, I.w, nboot, seed);
   return true;
 }
 
@@ -1395,91 +1065,11 @@ bool cntrct(Ctx &c, Val &out) {
 // ------------------------------------------------------------------
 // rernkr() and jdgdm()
 
-struct Bud {
-  std::vector<int> b;
-  Dvec bud;
-};
-// .j2bud()
-inline Bud budget(const Dvec &w, const Dvec &rel, const Dvec &v, int nb, const Dvec &rmax, const std::vector<char> &rg) {
-  Bud B;
-  B.b = bins(v, w, nb);
-  Dvec n(sat<std::size_t>(nb), 0), q(sat<std::size_t>(nb), 0), gn(sat<std::size_t>(nb), 0), gr(sat<std::size_t>(nb), 0);
-  for (std::size_t i = 0; i < w.size(); ++i) {
-    const std::size_t k = sat<std::size_t>(B.b[i] - 1);
-    n[k] += w[i];
-    q[k] += w[i] * rel[i];
-    if (!rg.empty() && rg[i]) {
-      gn[k] += w[i];
-      gr[k] += w[i] * rel[i];
-    }
-  }
-  B.bud.assign(sat<std::size_t>(nb), 0);
-  for (std::size_t k = 0; k < sat<std::size_t>(nb); ++k) {
-    double cap = q[k];
-    if (!rmax.empty()) {
-      cap = rmax[k] * n[k];
-    } else if (!rg.empty()) {
-      const double r = gr[k] / gn[k];
-      cap = std::isfinite(r) ? r * n[k] : q[k];
-    }
-    B.bud[k] = std::fmax(0.0, cap - q[k]);
-  }
-  return B;
-}
-
-// .j2con(): contributions, in the cases' order.
-inline Dvec contrib(const Dvec &w, const Dvec &rel, const Dvec &y, const Dvec &v, const Dvec &sc, double a, const Bud &B,
-                    const std::vector<char> &e) {
-  const std::size_t n = w.size();
-  std::vector<std::size_t> o(n);
-  for (std::size_t i = 0; i < n; ++i) o[i] = i;
-  std::stable_sort(o.begin(), o.end(), [&](std::size_t x, std::size_t z) {
-    if (sc[x] != sc[z]) return sc[x] < sc[z];
-    return v[x] < v[z];
-  });
-  Dvec used(B.bud.size(), 0), con(n, 0);
-  for (std::size_t i : o) {
-    if (!e[i]) continue;
-    if (rel[i] == 1) {
-      con[i] = w[i] * y[i];
-      continue;
-    }
-    const std::size_t k = sat<std::size_t>(B.b[i] - 1);
-    const double tk = std::fmin(w[i], std::fmax(0.0, B.bud[k] - used[k]));
-    used[k] += w[i];
-    const double hi = std::isinf(a) ? 1.0 : std::fmin(1.0, a * v[i]);
-    con[i] = tk * v[i] + (w[i] - tk) * hi;
-  }
-  return con;
-}
-
-// .j2rcv(): knots of the rule releasing by sc from the lowest.
-inline void knots(const Dvec &w, const Dvec &rel, const Dvec &sc, const Dvec &con, Dvec &s, Dvec &cr, Dvec &un) {
-  Dvec u(sc);
-  std::sort(u.begin(), u.end());
-  u.erase(std::unique(u.begin(), u.end()), u.end());
-  Dvec bw(u.size(), 0), bc(u.size(), 0), bd(u.size(), 0);
-  double tw = 0;
-  for (std::size_t i = 0; i < w.size(); ++i) {
-    const std::size_t k = sat<std::size_t>(std::lower_bound(u.begin(), u.end(), sc[i]) - u.begin());
-    bw[k] += w[i];
-    bc[k] += con[i];
-    bd[k] += w[i] * (1 - rel[i]);
-    tw += w[i];
-  }
-  s.assign(1, 0);
-  cr.assign(1, 0);
-  un.assign(1, 0);
-  double a = 0, b = 0, d = 0;
-  for (std::size_t k = 0; k < u.size(); ++k) {
-    a += bw[k];
-    b += bc[k];
-    d += bd[k];
-    s.push_back(a / tw);
-    cr.push_back(b / tw);
-    un.push_back(d / tw);
-  }
-}
+// Bud, budget(), contrib() and knots(): src/jd2.h.
+using ::jdg::Bud;
+using ::jdg::budget;
+using ::jdg::contrib;
+using ::jdg::knots;
 
 // One evaluation of rernkr(): rows per alpha (columns as R's).
 inline void rr1(const Dvec &w, const Dvec &rel, const Dvec &y, const Dvec &v, const Dvec &sc, const Dvec &al, int nb,
@@ -1752,62 +1342,18 @@ bool jdgdm(Ctx &c, Val &out) {
   CK(cknum1(c, "nq", 5, 1, 1e6, true, nq));
   CK(rmaxv(c, nb, rm));
   const std::vector<char> rg = refmask(c, I);
-  const Dvec &w = I.w, &rel = I.rel, &m = I.s;
   Dvec y(I.n), v(I.n), j(I.n);
-  double tw = 0, rj = 0, cj = 0;
   for (std::size_t q = 0; q < I.n; ++q) {
     y[q] = I.y.v[q];
     v[q] = imp.v[I.ix[q]];
     j[q] = jh[I.ix[q]];
-    tw += w[q];
-    rj += w[q] * rel[q];
-    cj += w[q] * rel[q] * y[q];
   }
-  rj /= tw;
-  cj /= tw;
-  const Bud B = budget(w, rel, v, sat<int>(nb), rm, rg);
-  const std::vector<char> e(I.n, 1);
-  auto atr = [&](const Dvec &sc) {
-    const Dvec con = contrib(w, rel, y, v, sc, al[0], B, e);
-    Dvec s, cr, un;
-    knots(w, rel, sc, con, s, cr, un);
-    return at(s, cr, rj);
-  };
-  Dvec nj(I.n);
-  for (std::size_t q = 0; q < I.n; ++q) nj[q] = -j[q];
-  const std::vector<int> ck = bins(j, w, sat<int>(cells));
-  std::map<int, std::pair<double, double>> cm;
-  for (std::size_t q = 0; q < I.n; ++q) {
-    cm[ck[q]].first += w[q] * m[q];
-    cm[ck[q]].second += w[q];
-  }
-  Dvec gm(I.n);
-  for (std::size_t q = 0; q < I.n; ++q) gm[q] = cm[ck[q]].first / cm[ck[q]].second;
-  const double cv[4] = {cj, atr(nj), atr(gm), atr(m)};
-  const double gap = cv[0] - cv[3];
-  const double sh[3] = {(cv[0] - cv[1]) / gap, (cv[1] - cv[2]) / gap, (cv[2] - cv[3]) / gap};
+  const ::jdg::Dm D = ::jdg::dm(I.w, I.rel, y, v, j, I.s, sat<int>(cells), al[0], sat<int>(nb), rm, rg, sat<int>(nq));
   static const char *const cn[] = {"cj", "cJ", "cG", "cd"};
   static const char *const sn[] = {"incon", "order", "struct"};
-  const std::vector<int> qb = bins(m, w, sat<int>(nq));
-  std::map<int, double> sw, sj, sm;
-  for (std::size_t q = 0; q < I.n; ++q) {
-    sw[qb[q]] += w[q];
-    sj[qb[q]] += w[q] * j[q];
-    sm[qb[q]] += w[q] * m[q];
-  }
-  std::map<int, double> sd2;
-  for (std::size_t q = 0; q < I.n; ++q) {
-    const double d = j[q] - sj[qb[q]] / sw[qb[q]];
-    sd2[qb[q]] += w[q] * d * d;
-  }
-  Dvec bb, bn, br, bm, bs;
-  for (auto &e2 : sw) {
-    bb.push_back(e2.first);
-    bn.push_back(e2.second);
-    br.push_back(sm[e2.first] / e2.second);
-    bm.push_back(sj[e2.first] / e2.second);
-    bs.push_back(std::sqrt(sd2[e2.first] / e2.second));
-  }
+  const Dvec &bb = D.bin, &bn = D.n, &br = D.risk, &bm = D.mean, &bs = D.sd;
+  const double *cv = D.c, *sh = D.sh;
+  const double rj = D.rj;
   Frame F;
   F.num("bin", bb);
   F.num("n", bn);

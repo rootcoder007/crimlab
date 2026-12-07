@@ -1526,71 +1526,24 @@ bool ldasrc(Ctx &c, Val &out) {
     if (keep[i]) rows.push_back(i);
   }
   const std::size_t n = rows.size(), J = P.p(), Gn = g.lev.size();
-  std::vector<double> loss(J), disp(J), gaps(J * (Gn - 1));
-  for (std::size_t j = 0; j < J; ++j) {
-    double L = 0.0;
-    std::vector<double> num(Gn, 0.0), den(Gn, 0.0);
-    for (std::size_t r = 0; r < n; ++r) {
-      const std::size_t i = rows[r];
-      const double p = P.at(i, j), yy = y[i], dc = p >= cut ? 1.0 : 0.0;
-      L += lk == 0 ? (p - yy) * (p - yy) : lk == 1 ? (dc != yy) : cfp * dc * (1 - yy) + cfn * (1 - dc) * yy;
-      const bool sel = dk == 0 ? yy == 0 : dk == 1 ? yy == 1 : true;
-      if (sel) {
-        num[sat<std::size_t>(g.code[r])] += dc;
-        den[sat<std::size_t>(g.code[r])] += 1;
-      }
-    }
-    loss[j] = L / static_cast<double>(n);
-    const double rb = num[sat<std::size_t>(b)] / den[sat<std::size_t>(b)];
-    double best = -1, val = NaN;
-    bool anyna = false;
-    std::size_t q = 0;
-    for (std::size_t l = 0; l < Gn; ++l) {
-      if (sat<int>(l) == b) continue;
-      const double rl = num[l] / den[l];
-      const double gp = dk == 3 ? rl / rb : rl - rb;
-      gaps[q++ * J + j] = gp;
-      const double key = dk == 3 ? std::fabs(std::log(gp)) : std::fabs(gp);
-      if (std::isnan(key)) anyna = true;
-      else if (key > best) {
-        best = key;
-        val = gp;
-      }
-    }
-    disp[j] = anyna ? NaN : val;
-  }
-  double mn = HUGE_VAL;
-  for (double v : loss) mn = std::min(mn, v);
-  std::size_t jb = 0;
-  for (std::size_t j = 0; j < J; ++j) {
-    if (loss[j] < loss[jb]) jb = j;
-  }
-  long ja = -1;
-  std::vector<int> near(J), isb(J), isa(J);
+  std::vector<int> gf(n0, 0);
+  for (std::size_t r = 0; r < n; ++r) gf[rows[r]] = g.code[r];
+  // the loss, disparity and models of src/lds.h, shared with the R package
+  const lds::St S = lds::stat(P.v, n0, y, gf, sat<int>(Gn), b, rows, lk, dk, cut, cfp, cfn);
+  const std::vector<double> &loss = S.loss, &disp = S.disp, &gaps = S.gaps;
+  std::vector<int> near, isb(J), isa(J);
+  long jb0 = 0, ja = -1;
+  lds::pick(S, eps, dk, near, jb0, ja);
+  const std::size_t jb = sat<std::size_t>(jb0);
   double rlo = HUGE_VAL, rhi = -HUGE_VAL;
   for (std::size_t j = 0; j < J; ++j) {
-    near[j] = loss[j] <= mn + eps;
     isb[j] = j == jb;
-    const double key = dk == 3 ? std::fabs(std::log(disp[j])) : std::fabs(disp[j]);
-    if (near[j] && std::isfinite(key)) {
-      if (ja < 0) {
-        ja = static_cast<long>(j);
-      } else {
-        const std::size_t u = sat<std::size_t>(ja);
-        const double ku = dk == 3 ? std::fabs(std::log(disp[u])) : std::fabs(disp[u]);
-        // ties within 1e-12 relative (as ldasrc()): +0.25 and -0.25 are
-        // gaps of one size, and their last bits must not choose the model
-        const bool kt = std::fabs(key - ku) <= 1e-12 * std::max(key, ku);
-        const bool lt = loss[j] < loss[u] - 1e-12 * std::fabs(loss[u]);
-        if ((!kt && key < ku) || (kt && lt)) ja = static_cast<long>(j);
-      }
-    }
+    isa[j] = ja >= 0 && j == sat<std::size_t>(ja);
     if (near[j] && std::isfinite(disp[j])) {
       rlo = std::min(rlo, disp[j]);
       rhi = std::max(rhi, disp[j]);
     }
   }
-  for (std::size_t j = 0; j < J; ++j) isa[j] = ja >= 0 && j == sat<std::size_t>(ja);
   if (rlo > rhi) rlo = rhi = NaN;
   Frame tab;
   tab.str("model", P.nm);

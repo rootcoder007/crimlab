@@ -189,10 +189,13 @@ bool emfit(const Mat &Y, int D, int mi, double tol, const double *xp, const doub
   X(tvtspl) X(knnsm) X(splss) X(rspfit) X(tpsreg) X(krrfit) X(ssinf) X(adlas) X(svrfit) X(adbm1) X(adbvot) X(rfijv) X(marsfit) X(gastep) X(gasel) \
   X(erlcyc) X(erlinf) X(erlrel) X(erlisa)                                                                \
   X(rszi) X(rscm) X(rsnm) X(rsnl) X(rsmx) X(rsgp) X(rstf)                                                \
-  X(rsgf) X(rseb) X(curepl)                                                                                      \
-  X(qdes) X(qdesv)                                                                                    \
-  X(enfal) X(erlcost) X(erlmap) X(erlpri) X(erl1) X(erlq) X(erlsrch) X(erllag) X(erltv) X(erltr) \
-  X(esmlk) X(esmnk) X(estpk) X(eshjk) X(eslnk) X(esolk) X(esaik) X(espmk) X(esnbl) X(esnbd) X(esnbn) X(esnbk) X(ebbsk) X(eb1sk) X(ebjdk) X(etsrk) X(etsfk) X(evtpk) X(evrkk) X(ewfk) X(altzk) X(benmk) X(fblpk) X(fatnk) X(fatrk) X(fatdk) X(fcack) X(fcrlk) X(fdrpk) X(flgck) X(fluqk) X(fmpck) X(frpxk) X(dbprk) X(frsek)
+  X(rsgf) X(rseb) X(curepl) X(qdes) X(qdesv) X(enfal) X(erlcost) X(erlmap) X(erlpri) X(erl1) X(erlq) X(erlsrch) \
+  X(erllag) X(erltv) X(erltr) X(esmlk) X(esmnk) X(estpk) X(eshjk) X(eslnk) X(esolk) X(esaik) X(espmk) X(esnbl) \
+  X(esnbd) X(esnbn) X(esnbk) X(ebbsk) X(eb1sk) X(ebjdk) X(etsrk) X(etsfk) X(evtpk) X(evrkk) X(ewfk) X(altzk) \
+  X(benmk) X(fblpk) X(fatnk) X(fatrk) X(fatdk) X(fcack) X(fcrlk) X(fdrpk) X(flgck) X(fluqk) X(fmpck) X(frpxk) \
+  X(dbprk) X(frsek) X(lanml) X(lanvc) X(lanpg) X(lanlm) X(landg) X(gbtrj) X(gmdec) X(gmsim) X(gmubm) X(gpdrl) \
+  X(hapmp) X(howtb) X(hwex) X(hwlp) X(hwfc) X(hwst) X(itsreg) X(itlag) X(jacknw) X(jackcl) X(jdgk) X(ldsk) \
+  X(lqtk) X(lrcek) X(lrdk) X(bartsk) X(bartvk) X(cartsk) X(rfvk) X(lpfk) X(lpauk) X(lpeek) X(lrwk)
 SVK_ALL(SVK_DECL)
 #undef SVK_DECL
 

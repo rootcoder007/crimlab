@@ -227,60 +227,15 @@ glsmch <- function(k, r, nsd = 4, rsd = 0.03, mthd = c("astm", "t", "t2"),
 }
 
 #' One comparison: the table, the decision and, for t2, the test; why
-#' holds the reason a t2 test cannot be done.
+#' holds the reason a t2 test cannot be done (src/rk.cpp).
 #' @noRd
 .gmdec <- function(k, r, mthd, nsd, rsd, level, log) {
-  m <- nrow(k)
-  n <- nrow(r)
-  xb <- colMeans(k)
-  yb <- colMeans(r)
-  sx <- sqrt(colSums((k - rep(xb, each = m))^2) / (m - 1))
-  if (mthd == "astm") {
-    s <- pmax(if (log) rsd else rsd * abs(xb), sx)
-    lo <- xb - nsd * s
-    hi <- xb + nsd * s
-    out <- yb < lo | yb > hi
-    return(list(
-      tab = list(mean = xb, sd = sx, lo = lo, hi = hi, r = yb, out = out),
-      match = !any(out), t2 = NULL
-    ))
-  }
-  dl <- xb - yb
-  e <- rbind(k - rep(xb, each = m), r - rep(yb, each = n))
-  df <- m + n - 2
-  sp <- crossprod(e) / df
-  h <- stats::qt((1 + level) / 2, df) * sqrt(diag(sp) * (1 / m + 1 / n))
-  lo <- dl - h
-  hi <- dl + h
-  out <- lo > 0 | hi < 0
-  tab <- list(mean = xb, sd = sx, lo = lo, hi = hi, r = yb, out = out)
-  if (mthd == "t") {
-    return(list(tab = tab, match = !any(out), t2 = NULL))
-  }
-  p <- ncol(k)
-  if (df < p) {
-    return(list(tab = tab, why = sprintf(paste(
-      "Hotelling's T2 needs at least %d replicates in all (elements + 2),",
-      "not %d"
-    ), p + 2L, m + n)))
-  }
-  ch <- tryCatch(chol(sp), error = function(e) NULL)
-  if (is.null(ch) || min(diag(ch))^2 < 1e-12 * max(diag(sp))) {
-    return(list(tab = tab, why = "the pooled covariance matrix is singular"))
-  }
-  z <- backsolve(ch, dl, transpose = TRUE)
-  t2 <- m * n / (m + n) * sum(z^2)
-  d2 <- m + n - p - 1
-  f <- d2 / (df * p) * t2
-  pv <- stats::pf(f, p, d2, lower.tail = FALSE)
-  list(
-    tab = tab, match = pv > 1 - level,
-    t2 = c(stat = t2, f = f, df1 = p, df2 = d2, p = pv)
-  )
+  .Call(C_clab_r_svk, "gmdec", list(k = k, r = r, mthd = mthd, nsd = nsd,
+                                    rsd = rsd, level = level, log = log))
 }
 
 #' Simulated match rates of glsmch(): Pan and Kafadar's steps, on the log
-#' scale, under the user's covariance.
+#' scale, under the user's covariance, drawn from R's stream (src/rk.cpp).
 #' @noRd
 .gmsim <- function(sim, p, mthd, nsd, rsd, level, fn) {
   sim <- .gmsck(sim, p, fn)
@@ -288,31 +243,15 @@ glsmch <- function(k, r, nsd = 4, rsd = 0.03, mthd = c("astm", "t", "t2"),
     .ckstop(fn, "`sim$nrep` must be at least %d for Hotelling's T2",
             ceiling(p / 2) + 1)
   }
-  one <- function(v, mu) {
-    z <- matrix(stats::rnorm(sim$nrep * p), sim$nrep, p) %*% chol(v)
-    if (is.finite(sim$tdf)) {
-      z <- z * sqrt((sim$tdf - 2) / stats::rchisq(sim$nrep, sim$tdf))
-    }
-    z + rep(mu, each = sim$nrep)
-  }
-  dr <- function() {
-    if (is.null(sim$wdf)) {
-      return(sim$v)
-    }
-    stats::rWishart(1L, sim$wdf, sim$v)[, , 1L] / sim$wdf
-  }
   run <- function() {
-    vapply(sim$delta, function(dl) {
-      x <- 0
-      for (i in seq_len(sim$nsim)) {
-        v1 <- dr()
-        v2 <- dr()
-        o <- .gmdec(one(v1, rep(0, p)), one(v2, rep(dl, p)), mthd, nsd,
-                    rsd, level, TRUE)
-        x <- x + isTRUE(o$match)
-      }
-      x / sim$nsim
-    }, 0)
+    o <- .Call(C_clab_r_svk, "gmsim", list(
+      st = .cbst(), v = sim$v, delta = as.numeric(sim$delta),
+      nrep = sim$nrep, nsim = sim$nsim, wdf = sim$wdf, tdf = sim$tdf,
+      mthd = mthd, nsd = nsd, rsd = rsd, level = level
+    ))
+    if (!is.null(o$err)) .ckstop(fn, "%s", o$err)
+    if (!is.null(o$st)) .cbrs(o$st)
+    o$rate
   }
   rt <- if (is.null(sim$seed)) run() else .clseed(sim$seed, run())
   data.frame(delta = sim$delta, rate = rt,

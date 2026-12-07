@@ -2873,7 +2873,7 @@ ncvplt <- function(
   lo <- as.numeric(x[["lo"]])
   hi <- as.numeric(x[["hi"]])
   g <- if (is.null(x[["group"]])) rep("", n) else as.character(x[["group"]])
-  fl <- if (is.null(x[["flag"]])) logical(n) else .nat(x[["flag"]])
+  fl <- if (is.null(x[["flag"]])) logical(n) else .igyes(x[["flag"]])
   gf <- factor(g, levels = unique(g))
   k <- nlevels(gf)
   cl <- .pcols(k, col, pal, fn)
@@ -3050,7 +3050,7 @@ ncvplt <- function(
   }
   vapply(a, function(k) {
     i <- tab[["area"]] %in% k
-    if (any(i)) any(.nat(tab[[col]][i])) else NA
+    if (any(i)) any(.igyes(tab[[col]][i])) else NA
   }, NA, USE.NAMES = FALSE)
 }
 
@@ -3088,14 +3088,14 @@ ncvplt <- function(
   # section 2.6, pp. 8-9: "20% or more", "50% or more"
   top <- e[["top"]]
   e[["outl"]] <- ifelse(is.na(top), NA, top >= 20)
-  e[["flag"]] <- e[["small"]] | e[["hirse"]] | .nat(e[["outl"]])
-  cau <- .nat(e[["cov"]]) | .nat(e[["rr"]]) | .nat(e[["rb"]])
+  e[["flag"]] <- e[["small"]] | e[["hirse"]] | .igyes(e[["outl"]])
+  cau <- .igyes(e[["cov"]]) | .igyes(e[["rr"]]) | .igyes(e[["rb"]])
   pause <- !is.na(top) & top >= 50
   vrd <- ifelse(cau, "caution", "none")
   vrd <- ifelse(e[["flag"]], "flag", vrd)
   e[["vrd"]] <- ifelse(pause, "pause", vrd)
-  x <- cbind(.nat(e[["cov"]]), .nat(e[["rr"]]), .nat(e[["rb"]]),
-             e[["small"]], e[["hirse"]], .nat(e[["outl"]]))
+  x <- cbind(.igyes(e[["cov"]]), .igyes(e[["rr"]]), .igyes(e[["rb"]]),
+             e[["small"]], e[["hirse"]], .igyes(e[["outl"]]))
   e[["mit"]] <- vapply(seq_len(nrow(e)), function(i) .ncvmit(x[i, ]), "")
   e[["asd"]] <- vapply(seq_len(nrow(e)), function(i) {
     paste(c("2.1"[!is.na(e[["cov"]][[i]])], "2.2"[!is.na(e[["rr"]][[i]])],
@@ -3357,6 +3357,6 @@ ncvplt <- function(
   list(se = se, tt = tt, pv = 2 * stats::pt(-abs(tt), df))
 }
 
-# x == v and TRUE, x and TRUE, with FALSE where x is NA (x %in% v for one v)
+# x == v and TRUE, with FALSE where x is NA (x %in% v for one v); .igyes()
+# in igh.R is the same for a logical x
 .naeq <- function(x, v) !is.na(x) & x == v
-.nat <- function(x) !is.na(x) & x

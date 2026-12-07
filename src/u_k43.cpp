@@ -8,6 +8,9 @@
 // the R build for the other builds, which take each source by itself.
 #include <R_ext/Visibility.h>
 
+#include "gbtk.cpp"
+#include "lank.cpp"
+#include "rk.cpp"
 #include "pngw.cpp"
 #include "rast.cpp"
 #include "sfont.cpp"

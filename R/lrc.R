@@ -127,13 +127,17 @@ lrcce <- function(object, x, ylag = NULL, level = 0.95) {
   x <- a$x
   ylag <- a$ylag
   level <- .axlevel(level, f)
-  phi <- 1 - rowSums(b[, ylag, drop = FALSE])
-  u <- cbind(vapply(x, function(s) rowSums(b[, s, drop = FALSE]) / phi,
-                    numeric(nrow(b))), phi = phi)
-  if (!all(is.finite(u))) .ckstop(f, "a unit's lags of `y` sum to 1")
-  n <- nrow(u)
-  se <- sqrt(colSums(sweep(u, 2L, colMeans(u))^2) / (n * (n - 1)))
-  tab <- .axtab(colnames(u), colMeans(u), se, level)
+  ci <- function(s) match(s, colnames(b)) - 1
+  storage.mode(b) <- "double"
+  k <- .Call(C_clab_r_svk, "lrcek", list(
+    b = b, xi = as.double(unlist(lapply(x, ci), use.names = FALSE)),
+    xg = as.double(lengths(x)), yl = as.double(ci(ylag))
+  ))
+  if (k[["code"]] != 0) .ckstop(f, "a unit's lags of `y` sum to 1")
+  u <- k[["u"]]
+  dimnames(u) <- list(rownames(b), c(names(x), "phi"))
+  se <- k[["se"]]
+  tab <- .axtab(colnames(u), k[["est"]], se, level)
   names(tab)[names(tab) == "stat"] <- "z"
   attr(tab, "units") <- u
   tab

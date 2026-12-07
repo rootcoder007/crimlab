@@ -1,10 +1,10 @@
 # Ordered outcomes and spatial diagnostics of the kind A. Laniyonu and
 # co-authors report: predicted probabilities at covariate profiles, the
 # adjacent-category logit, tests of spatial dependence after least squares
-# and a Bayesian ordinal regression. The command line and the other
-# languages compute the same in C++ (cli/jlan.inc): a sum over the
-# observations is R's sum() (long double where the platform has it, as the
-# C++ accumulates), every other sum runs left to right in plain doubles.
+# and a Bayesian ordinal regression. The numbers are computed in C++
+# (src/lan.h, called through src/lank.cpp), as the command line computes
+# them (cli/jlan.inc); the functions here check the arguments and lay out
+# the results.
 
 #' Predicted probabilities of an ordered outcome at profiles
 #'
@@ -141,16 +141,21 @@ goprob <- function(fit, at, ref = 1, x = NULL, level = 0.95, nsim = 0,
   level <- .lanlvl(level, f)
   nsim <- .cknum(nsim, "nsim", f, min = 0, max = 1e6, whole = TRUE)
   if (nsim == 1) .ckstop(f, "`nsim` must be 0 or at least 2")
-  dr <- m[["draws"]]
-  post <- !is.null(dr)
-  if (!post && nsim > 0) {
-    seed <- .lanseed(seed, f)
-    dr <- .lansim(m[["th"]], m[["v"]], nsim, seed, f)
+  a <- list(th = m[["th"]], v = m[["v"]], pv = m[["pv"]], J = m[["J"]],
+            fam = m[["fam"]], x1 = x1, ref = ref, level = level)
+  if (!is.null(m[["draws"]])) {
+    a[["dr"]] <- m[["draws"]]
+  } else if (nsim > 0) {
+    a[["nsim"]] <- nsim
+    a[["seed"]] <- .lanseed(seed, f)
+  } else {
+    a[["z"]] <- stats::qnorm(0.5 + 0.5 * level)
   }
-  if (is.null(dr)) {
-    return(.landel(m, x1, ref, stats::qnorm(0.5 + 0.5 * level)))
+  o <- .Call(C_clab_r_svk, "lanpg", a)
+  if (!o[["ok"]]) {
+    .ckstop(f, "the covariance of the fit is not positive definite")
   }
-  .lansmr(m, x1, ref, dr, level, post)
+  .lanfr(nrow(x1), setdiff(seq_len(nrow(x1)), ref), ref, m[["lev"]], o[["t"]])
 }
 
 #' The adjacent-category logit model
@@ -404,34 +409,23 @@ lmspd <- function(y, x, w, int = TRUE) {
   k <- ncol(x1)
   if (n < k + 2L) .ckstop(f, "at least %d units are needed", k + 2L)
   w <- .lanw(w, n, f)
-  s0 <- sum(w[["w"]])
-  if (is.na(s0) || s0 <= 0) {
-    .ckstop(f, "`w` has no positive weight: Moran's I is undefined")
-  }
-  o <- .lanols(y, x1, f)
-  e <- o[["e"]]
-  ee <- sum(e * e)
-  if (is.na(ee) || ee <= 1e-20 * sum(y * y)) {
-    .ckstop(f, "the fit leaves no residual: `y` is a combination of `x`")
-  }
-  tr <- .lantr(w, x1, o[["xi"]], n)
-  ewe <- sum(e[w[["i"]]] * w[["w"]] * e[w[["j"]]])
-  ewy <- sum(e[w[["i"]]] * w[["w"]] * y[w[["j"]]])
-  q <- n / s0
-  ei <- q * tr[["mw"]] / (n - k)
-  vi <- q * q * (tr[["a"]] + tr[["b"]] + tr[["mw"]] * tr[["mw"]]) /
-    ((n - k) * (n - k + 2)) - ei * ei
-  mi <- q * (ewe / ee)
-  z <- (mi - ei) / sqrt(vi)
-  s2 <- ee / n
-  st <- .lanlm(w, x1, o, tr[["t"]], s2, ewe / s2, ewy / s2)
+  o <- .Call(C_clab_r_svk, "lanlm", list(y = y, x1 = x1, i = w[["i"]],
+                                         j = w[["j"]], w = w[["w"]]))
+  switch(o[["rc"]] + 1,
+         NULL,
+         .ckstop(f, "the columns of `x` are collinear"),
+         .ckstop(f, "the fit leaves no residual: `y` is a combination of `x`"),
+         .ckstop(f, "`w` has no positive weight: Moran's I is undefined"))
+  mo <- o[["moran"]]
+  st <- o[["st"]]
   df <- c(1, 1, 1, 1, 2)
-  list(moran = c(i = mi, e = ei, v = vi, z = z, p = stats::pnorm(-z)),
+  list(moran = c(i = mo[[1L]], e = mo[[2L]], v = mo[[3L]], z = mo[[4L]],
+                 p = stats::pnorm(-mo[[4L]])),
        lm = data.frame(test = c("lmerr", "lmlag", "rlmerr", "rlmlag",
                                 "sarma"),
                        stat = st, df = df,
                        p = stats::pchisq(st, df, lower.tail = FALSE)),
-       fit = c(n = n, k = k, s2 = s2, s0 = s0))
+       fit = c(n = n, k = k, s2 = o[["s2"]], s0 = o[["s0"]]))
 }
 
 #' Bayesian ordinal regression with threshold-varying effects
@@ -582,19 +576,13 @@ bayord <- function(data, y, x, par = NULL, fam = c("acat", "cum"),
   level <- .lanlvl(level, f)
   keep <- .ckflag(keep, "keep", f)
   seed <- .lanseed(seed, f)
-  k <- .lanml(d, fam, psd, 100, f)
-  l <- .lanch(k[["v"]])
-  eps <- min(1, length(k[["th"]])^(-0.25))
-  nl <- ceiling(1.5 / eps)
-  cs <- floor(cunif(chains, seed) * 2^52)
-  ch <- lapply(cs, function(s) {
-    .lanhmc(d, k, fam, psd, l, c(eps, nl, iter, warm), s)
-  })
-  r <- .lanbo(ch, k, d, level)
-  r[["fit"]] <- c(acc = sum(vapply(ch, `[[`, 0, "acc")) / chains,
-                  div = sum(vapply(ch, `[[`, 0, "div")), eps = eps,
-                  steps = nl, chains = chains, iter = iter, warm = warm,
-                  psd = psd, seed = seed)
+  k <- .lanml(d, fam, psd, 100, f, list(chains = chains, iter = iter,
+                                         warm = warm, seed = seed,
+                                         level = level))
+  r <- .lanbo(k, d, level)
+  r[["fit"]] <- c(acc = k[["acc"]], div = k[["div"]], eps = k[["eps"]],
+                  steps = k[["nl"]], chains = chains, iter = iter,
+                  warm = warm, psd = psd, seed = seed)
   r[["fam"]] <- fam
   if (keep) r[["draws"]] <- r[["dr"]]
   r[["dr"]] <- NULL
@@ -655,242 +643,24 @@ print.bayord <- function(x, ...) {
   .pseed(seed, f)
 }
 
-# The parameters: col, the column of x1 each multiplies (1 the intercept);
-# thr, its threshold (0 for all). Intercepts first, then each covariate
-# with one slope (parallel) or one per threshold.
-.lanmap <- function(pv, J) {
-  cl <- rep(1L, J)
-  th <- seq_len(J)
-  for (k in seq_along(pv)) {
-    if (pv[[k]] == 1L) {
-      cl <- c(cl, k + 1L)
-      th <- c(th, 0L)
-    } else {
-      cl <- c(cl, rep(k + 1L, J))
-      th <- c(th, seq_len(J))
-    }
-  }
-  list(col = cl, thr = th)
-}
-
-# The linear predictors, n x J, each built in the order of the parameters.
-.laneta <- function(th, x1, mp, J) {
-  e <- matrix(0, nrow(x1), J)
-  for (u in seq_along(th)) {
-    t <- mp[["thr"]][[u]]
-    for (j in if (t == 0L) seq_len(J) else t) {
-      e[, j] <- e[, j] + x1[, mp[["col"]][[u]]] * th[[u]]
-    }
-  }
-  e
-}
-
-# The probabilities p (n x M) and a: P(y > j) (adjacent-category) or
-# F(eta_j) (cumulative), n x J.
-.lanpr <- function(e, fam) {
-  n <- nrow(e)
-  J <- ncol(e)
-  M <- J + 1L
-  if (fam == "acat") {
-    s <- matrix(0, n, M)
-    for (j in seq_len(J)) s[, j + 1L] <- s[, j] + e[, j]
-    mx <- s[, 1L]
-    for (m in seq_len(J) + 1L) mx <- pmax(mx, s[, m])
-    ex <- exp(s - mx)
-    tot <- ex[, 1L]
-    for (m in seq_len(J) + 1L) tot <- tot + ex[, m]
-    p <- ex / tot
-    a <- matrix(0, n, J)
-    a[, J] <- p[, M]
-    for (j in rev(seq_len(J - 1L))) a[, j] <- a[, j + 1L] + p[, j + 1L]
-  } else {
-    a <- 1 / (1 + exp(-e))
-    p <- matrix(0, n, M)
-    p[, 1L] <- 1 - a[, 1L]
-    for (m in seq_len(J - 1L) + 1L) p[, m] <- a[, m - 1L] - a[, m]
-    p[, M] <- a[, J]
-  }
-  list(p = p, a = a)
-}
-
-# The derivatives of the probabilities in the linear predictors: d[[m]][[j]]
-# the vector dp_m / d eta_j over the rows.
-.landp <- function(pr, fam) {
-  p <- pr[["p"]]
-  a <- pr[["a"]]
-  J <- ncol(a)
-  lapply(seq_len(J + 1L), function(m) {
-    lapply(seq_len(J), function(j) {
-      if (fam == "acat") {
-        p[, m] * ((m > j) - a[, j])
-      } else {
-        a[, j] * (1 - a[, j]) * ((m == j + 1L) - (m == j))
-      }
-    })
-  })
-}
-
-# The log-likelihood: -Inf where a probability of an observed level is not
-# positive.
-.lanll <- function(pr, yc) {
-  lp <- pr[["p"]][cbind(seq_along(yc), yc)]
-  if (!isTRUE(all(lp > 0))) {
-    return(-Inf)
-  }
-  sum(log(lp))
-}
-
-# The derivatives of each row's log-likelihood in its linear predictors.
-.lansc <- function(pr, yc, fam) {
-  a <- pr[["a"]]
-  J <- ncol(a)
-  r <- matrix(0, length(yc), J)
-  lp <- pr[["p"]][cbind(seq_along(yc), yc)]
-  for (j in seq_len(J)) {
-    r[, j] <- if (fam == "acat") {
-      (yc > j) - a[, j]
-    } else {
-      a[, j] * (1 - a[, j]) * ((yc == j + 1L) - (yc == j)) / lp
-    }
-  }
-  r
-}
-
-# The information of each row on its linear predictors: i[[j]][[k]] for
-# j <= k, a vector over the rows.
-.lanin <- function(pr, fam) {
-  p <- pr[["p"]]
-  a <- pr[["a"]]
-  J <- ncol(a)
-  lapply(seq_len(J), function(j) {
-    lapply(seq_len(J), function(k) {
-      if (k < j) {
-        NULL
-      } else if (fam == "acat") {
-        a[, k] - a[, j] * a[, k]
-      } else if (k == j) {
-        a[, j] * (1 - a[, j]) * (a[, j] * (1 - a[, j])) *
-          (1 / p[, j] + 1 / p[, j + 1L])
-      } else if (k == j + 1L) {
-        -(a[, j] * (1 - a[, j]) * (a[, k] * (1 - a[, k]))) / p[, k]
-      } else {
-        0 * p[, 1L]
-      }
-    })
-  })
-}
-
-# The gradient of the log-likelihood in the parameters, from r (n x J).
-.langr <- function(x1, mp, r) {
-  J <- ncol(r)
-  vapply(seq_along(mp[["col"]]), function(u) {
-    t <- mp[["thr"]][[u]]
-    rr <- r[, if (t == 0L) 1L else t]
-    if (t == 0L) {
-      for (j in seq_len(J - 1L) + 1L) rr <- rr + r[, j]
-    }
-    sum(x1[, mp[["col"]][[u]]] * rr)
-  }, 0)
-}
-
-# The information matrix of the parameters (plus the prior precision).
-.lanhs <- function(x1, mp, inf, psd) {
-  P <- length(mp[["col"]])
-  J <- length(inf)
-  h <- matrix(0, P, P)
-  ts <- lapply(mp[["thr"]], function(t) if (t == 0L) seq_len(J) else t)
-  for (u in seq_len(P)) {
-    for (v in seq.int(u, P)) {
-      w <- 0
-      for (j in ts[[u]]) {
-        for (k in ts[[v]]) {
-          w <- w + if (j <= k) inf[[j]][[k]] else inf[[k]][[j]]
-        }
-      }
-      h[u, v] <- sum(x1[, mp[["col"]][[u]]] * x1[, mp[["col"]][[v]]] * w)
-      h[v, u] <- h[u, v]
-    }
-  }
-  if (is.finite(psd)) diag(h) <- diag(h) + 1 / (psd * psd)
-  h
-}
-
-# The log posterior (the log-likelihood under a flat prior), and with
-# what 1 its gradient, with what 2 also its information.
-.lanev <- function(th, d, mp, fam, psd, what = 2L) {
-  pr <- .lanpr(.laneta(th, d[["x1"]], mp, d[["M"]] - 1L), fam)
-  ll <- .lanll(pr, d[["yc"]])
-  if (is.finite(psd)) ll <- ll - .lanss(th) / (2 * psd * psd)
-  out <- list(ll = ll)
-  if (what < 1L || !is.finite(ll)) {
-    return(out)
-  }
-  g <- .langr(d[["x1"]], mp, .lansc(pr, d[["yc"]], fam))
-  if (is.finite(psd)) g <- g - th / (psd * psd)
-  out[["g"]] <- g
-  if (what >= 2L) out[["h"]] <- .lanhs(d[["x1"]], mp, .lanin(pr, fam), psd)
-  out
-}
-
-# The fixed start: the intercepts of the levels' shares, the slopes 0.
-.lanst <- function(d, mp, fam) {
-  M <- d[["M"]]
-  cn <- tabulate(d[["yc"]], M)
-  a <- vapply(seq_len(M - 1L), function(j) {
-    if (fam == "acat") {
-      log(cn[[j + 1L]] / cn[[j]])
-    } else {
-      g <- sum(cn[seq.int(j + 1L, M)]) / length(d[["yc"]])
-      log(g / (1 - g))
-    }
-  }, 0)
-  c(a, rep(0, length(mp[["col"]]) - length(a)))
-}
-
-# Newton's method from the fixed start, each step halved until the log
-# posterior does not fall: th, v (the inverse information), ll, iter,
-# conv, mp.
-.lanml <- function(d, fam, psd, maxit, f) {
-  mp <- .lanmap(d[["pv"]], d[["M"]] - 1L)
-  th <- .lanst(d, mp, fam)
-  ev <- .lanev(th, d, mp, fam, psd)
-  it <- 0L
-  conv <- 0L
-  while (it < maxit && conv == 0L) {
-    it <- it + 1L
-    s <- .lanslv(.lanchk(ev[["h"]], f), ev[["g"]])
-    t <- 1
-    k <- 0L
-    repeat {
-      tn <- th + t * s
-      en <- .lanev(tn, d, mp, fam, psd)
-      ok <- is.finite(en[["ll"]]) &&
-        en[["ll"]] >= ev[["ll"]] - 1e-12 * (1 + abs(ev[["ll"]]))
-      if (ok || k == 30L) break
-      k <- k + 1L
-      t <- t / 2
-    }
-    if (!ok) {
-      conv <- as.integer(max(abs(s) / (1 + abs(th))) <= 1e-6)
-      break
-    }
-    conv <- as.integer(max(abs(t * s) / (1 + abs(th))) <= 1e-10)
-    th <- tn
-    ev <- en
-  }
-  list(th = th, v = .lanvi(.lanchk(ev[["h"]], f)), ll = ev[["ll"]],
-       iter = it, conv = conv, mp = mp)
-}
-
-# The Cholesky factor of an information matrix, or the refusal.
-.lanchk <- function(h, f) {
-  l <- .lanch(h)
-  if (is.null(l)) {
+# The mode by Newton's method from the fixed start, each step halved until
+# the log posterior does not fall (src/lan.h): th, v (the inverse
+# information), ll, iter, conv, the parameters' columns col of x1 (0 the
+# intercept) and thresholds thr (0 for all), and stat and df of the Wald
+# tests of equal slopes; with b (chains, iter, warm, seed, level) also
+# bayord()'s draws: their summaries st, covariance vc and dr, acc, div, eps
+# and nl.
+.lanml <- function(d, fam, psd, maxit, f, b = NULL) {
+  k <- .Call(C_clab_r_svk, "lanml", c(list(
+    x1 = d[["x1"]], yc = d[["yc"]], M = d[["M"]], pv = d[["pv"]], fam = fam,
+    psd = psd, maxit = maxit
+  ), b))
+  if (!k[["ok"]]) {
     .ckstop(f, paste("the information matrix is not positive definite:",
                      "collinear columns in `x`, or levels of `y` that the",
                      "covariates separate"))
   }
-  l
+  k
 }
 
 # The table of a maximum-likelihood fit, laid out as gologt()'s.
@@ -898,119 +668,27 @@ print.bayord <- function(x, ...) {
   M <- d[["M"]]
   lv <- d[["lv"]]
   lb <- paste(lv[-M], lv[-1L], sep = "|")
-  mp <- k[["mp"]]
-  term <- c("(Intercept)", d[["x"]])[mp[["col"]]]
-  thr <- c("all", lb)[mp[["thr"]] + 1L]
+  term <- c("(Intercept)", d[["x"]])[k[["col"]] + 1L]
+  thr <- c("all", lb)[k[["thr"]] + 1L]
   th <- k[["th"]]
-  se <- sqrt(diag(k[["v"]]))
+  v <- k[["v"]]
+  se <- sqrt(diag(v))
   z <- th / se
   q <- stats::qnorm(0.5 + 0.5 * level)
-  v <- k[["v"]]
   nm <- paste(term, thr, sep = ":")
   dimnames(v) <- list(nm, nm)
-  w <- .lanwd(th, k[["v"]], mp, d[["pv"]], M - 1L)
   list(coef = data.frame(term = term, thr = thr, est = th, se = se, z = z,
                          p = 2 * stats::pnorm(-abs(z)), lo = th - q * se,
                          hi = th + q * se),
-       wald = data.frame(term = d[["x"]], stat = w[1L, ], df = w[2L, ],
-                         p = w[3L, ]),
+       wald = data.frame(term = d[["x"]], stat = k[["stat"]], df = k[["df"]],
+                         p = stats::pchisq(k[["stat"]], k[["df"]],
+                                           lower.tail = FALSE)),
        vcov = v, lev = lv, n = length(d[["yc"]]))
 }
 
-# The Wald tests that each free covariate's slopes are equal: a 3 x p
-# matrix of stat, df and p (NA for a parallel one).
-.lanwd <- function(th, v, mp, pv, J) {
-  vapply(seq_along(pv), function(k) {
-    if (pv[[k]] == 1L) {
-      return(c(NA_real_, NA_real_, NA_real_))
-    }
-    ix <- which(mp[["col"]] == k + 1L)
-    dd <- th[ix[-1L]] - th[ix[-J]]
-    vd <- matrix(0, J - 1L, J - 1L)
-    for (a in seq_len(J - 1L)) {
-      for (b in seq_len(J - 1L)) {
-        vd[a, b] <- v[ix[a + 1L], ix[b + 1L]] - v[ix[a + 1L], ix[b]] -
-          v[ix[a], ix[b + 1L]] + v[ix[a], ix[b]]
-      }
-    }
-    l <- .lanch(vd)
-    if (is.null(l)) {
-      return(c(NA_real_, J - 1, NA_real_))
-    }
-    st <- .lanss(.lanfw(l, dd))
-    c(st, J - 1, stats::pchisq(st, J - 1, lower.tail = FALSE))
-  }, numeric(3))
-}
-
-# The sum of squares, left to right.
-.lanss <- function(v) {
-  s <- 0
-  for (e in v) s <- s + e * e
-  s
-}
-
-# The quadratic form g'Vg, left to right.
-.lanqf <- function(g, v) {
-  s <- 0
-  for (u in seq_along(g)) {
-    for (w in seq_along(g)) s <- s + g[[u]] * v[u, w] * g[[w]]
-  }
-  s
-}
-
-# The lower Cholesky factor of a, or NULL when it is not positive definite.
-.lanch <- function(a) {
-  p <- nrow(a)
-  l <- matrix(0, p, p)
-  for (j in seq_len(p)) {
-    s <- a[j, j]
-    for (k in seq_len(j - 1L)) s <- s - l[j, k] * l[j, k]
-    if (is.na(s) || s <= 0) {
-      return(NULL)
-    }
-    l[j, j] <- sqrt(s)
-    for (i in seq_len(p - j) + j) {
-      s <- a[i, j]
-      for (k in seq_len(j - 1L)) s <- s - l[i, k] * l[j, k]
-      l[i, j] <- s / l[j, j]
-    }
-  }
-  l
-}
-
-# The solution of L z = b.
-.lanfw <- function(l, b) {
-  z <- numeric(length(b))
-  for (i in seq_along(b)) {
-    s <- b[[i]]
-    for (k in seq_len(i - 1L)) s <- s - l[i, k] * z[[k]]
-    z[[i]] <- s / l[i, i]
-  }
-  z
-}
-
-# The solution of L L' x = b.
-.lanslv <- function(l, b) {
-  z <- .lanfw(l, b)
-  p <- length(b)
-  for (i in rev(seq_len(p))) {
-    s <- z[[i]]
-    for (k in seq_len(p - i) + i) s <- s - l[k, i] * z[[k]]
-    z[[i]] <- s / l[i, i]
-  }
-  z
-}
-
-# The inverse of L L'.
-.lanvi <- function(l) {
-  p <- nrow(l)
-  v <- matrix(0, p, p)
-  for (j in seq_len(p)) v[, j] <- .lanslv(l, as.numeric(seq_len(p) == j))
-  v
-}
-
-# The model of a fit for goprob(): th, v, mp, J, lev, fam, cov (the
-# covariates) and draws (NULL, or one row per draw).
+# The model of a fit for goprob(): th, v, pv (1 for a covariate held
+# parallel), J, lev, fam, cov (the covariates) and draws (NULL, or one row
+# per draw).
 .lanfm <- function(fit, x, f) {
   bad <- "`fit` must be a result of gologt(), acatlg(), bayord() or lgtreg()"
   cf <- if (is.list(fit)) fit[["coef"]]
@@ -1030,13 +708,10 @@ print.bayord <- function(x, ...) {
     .ckstop(f, "`x` must have the %d columns of the fit", length(cf) - 1L)
   }
   th <- unname(cf)
-  x1 <- cbind(1, x)
-  mp <- .lanmap(rep(0L, ncol(x)), 1L)
-  pr <- .lanpr(.laneta(th, x1, mp, 1L), "cum")
-  l <- .lanch(.lanhs(x1, mp, .lanin(pr, "cum"), Inf))
-  if (is.null(l)) .ckstop(f, "the covariance of the fit is singular")
-  list(th = th, v = .lanvi(l), mp = mp, J = 1L, lev = c("0", "1"),
-       fam = "cum", cov = names(cf)[-1L], draws = NULL)
+  o <- .Call(C_clab_r_svk, "lanvc", list(th = th, x1 = cbind(1, x)))
+  if (!o[["ok"]]) .ckstop(f, "the covariance of the fit is singular")
+  list(th = th, v = o[["v"]], pv = rep(0L, ncol(x)), J = 1L,
+       lev = c("0", "1"), fam = "cum", cov = names(cf)[-1L], draws = NULL)
 }
 
 # The model of an ordinal fit (gologt(), acatlg(), bayord()).
@@ -1054,13 +729,12 @@ print.bayord <- function(x, ...) {
   if (!ok || J < 1L || J != length(lv) - 1L) .ckstop(f, bad)
   cv <- unique(tm[tm != "(Intercept)"])
   pv <- as.integer(vapply(cv, function(k) any(tr[tm == k] == "all"), NA))
-  mp <- .lanmap(pv, J)
   dr <- fit[["draws"]]
-  if (length(mp[["col"]]) != P ||
+  if (J * (1L + sum(pv == 0L)) + sum(pv) != P ||
         !(is.null(dr) || (is.matrix(dr) && ncol(dr) == P))) {
     .ckstop(f, bad)
   }
-  list(th = th, v = unname(v), mp = mp, J = J, lev = lv,
+  list(th = th, v = unname(v), pv = pv, J = J, lev = lv,
        fam = if (identical(fit[["fam"]], "acat")) "acat" else "cum",
        cov = cv, draws = if (!is.null(dr)) unname(dr))
 }
@@ -1073,61 +747,8 @@ print.bayord <- function(x, ...) {
   cbind(1, unname(.axmat(at, cv, f)))
 }
 
-# The probabilities at the profiles and their gradients: g[[m]] a matrix of
-# one row per profile and one column per parameter.
-.lanpg <- function(m, x1) {
-  mp <- m[["mp"]]
-  pr <- .lanpr(.laneta(m[["th"]], x1, mp, m[["J"]]), m[["fam"]])
-  dd <- .landp(pr, m[["fam"]])
-  g <- lapply(dd, function(dm) {
-    vapply(seq_along(mp[["col"]]), function(u) {
-      t <- mp[["thr"]][[u]]
-      s <- dm[[if (t == 0L) 1L else t]]
-      if (t == 0L) {
-        for (j in seq_len(m[["J"]] - 1L) + 1L) s <- s + dm[[j]]
-      }
-      x1[, mp[["col"]][[u]]] * s
-    }, numeric(nrow(x1)))
-  })
-  list(p = pr[["p"]], g = lapply(g, matrix, nrow = nrow(x1)))
-}
-
-# goprob() by the delta method.
-.landel <- function(m, x1, ref, z) {
-  q <- .lanpg(m, x1)
-  p <- q[["p"]]
-  g <- q[["g"]]
-  v <- m[["v"]]
-  np <- nrow(p)
-  M <- ncol(p)
-  sp <- matrix(0, np, M)
-  ot <- setdiff(seq_len(np), ref)
-  sq <- sr <- matrix(0, length(ot), M)
-  for (j in seq_len(M)) {
-    gr <- g[[j]][ref, ]
-    for (i in seq_len(np)) sp[i, j] <- sqrt(.lanqf(g[[j]][i, ], v))
-    for (a in seq_along(ot)) {
-      ga <- g[[j]][ot[[a]], ]
-      sq[a, j] <- sqrt(.lanqf(100 * (ga - gr), v))
-      sr[a, j] <- sqrt(.lanqf(ga / p[ot[[a]], j] - gr / p[ref, j], v))
-    }
-  }
-  est <- as.vector(t(p))
-  se <- as.vector(t(sp))
-  d <- as.vector(t(100 * (p[ot, , drop = FALSE] -
-                            rep(p[ref, ], each = length(ot)))))
-  r <- as.vector(t(p[ot, , drop = FALSE] /
-                     rep(p[ref, ], each = length(ot))))
-  sq <- as.vector(t(sq))
-  sl <- as.vector(t(sr))
-  .lanfr(np, ot, ref, m[["lev"]], est, se, pmax(0, est - z * se),
-         pmin(1, est + z * se), d, sq, d - z * sq, d + z * sq, r, r * sl,
-         exp(log(r) - z * sl), exp(log(r) + z * sl))
-}
-
-# The three tables of goprob(), from the columns (profile-major).
-.lanfr <- function(np, ot, ref, lev, ...) {
-  a <- list(...)
+# The three tables of goprob(), from the twelve columns a (profile-major).
+.lanfr <- function(np, ot, ref, lev, a) {
   M <- length(lev)
   k <- length(ot)
   pc <- function(o) {
@@ -1143,194 +764,11 @@ print.bayord <- function(x, ...) {
   list(prob = pr, diff = df, ratio = rt)
 }
 
-# goprob() over draws: simulated coefficients (point estimates the fit's)
-# or posterior draws (point estimates their means).
-.lansmr <- function(m, x1, ref, dr, level, post) {
-  S <- nrow(dr)
-  mp <- m[["mp"]]
-  pf <- function(th) .lanpr(.laneta(th, x1, mp, m[["J"]]), m[["fam"]])$p
-  ps <- lapply(seq_len(S), function(s) pf(dr[s, ]))
-  p0 <- pf(m[["th"]])
-  np <- nrow(p0)
-  M <- ncol(p0)
-  ot <- setdiff(seq_len(np), ref)
-  a <- (1 - level) / 2
-  one <- function(fn) {
-    vapply(ps, fn, 0)
-  }
-  sm <- function(v, pt) {
-    mn <- sum(v) / S
-    c(if (post) mn else pt, sqrt(sum((v - mn)^2) / (S - 1)), .lanq(v, a),
-      .lanq(v, 1 - a))
-  }
-  pb <- db <- rb <- NULL
-  for (i in seq_len(np)) {
-    for (j in seq_len(M)) {
-      pb <- cbind(pb, sm(one(function(p) p[i, j]), p0[i, j]))
-    }
-  }
-  for (i in ot) {
-    for (j in seq_len(M)) {
-      db <- cbind(db, sm(one(function(p) 100 * (p[i, j] - p[ref, j])),
-                         100 * (p0[i, j] - p0[ref, j])))
-      rb <- cbind(rb, sm(one(function(p) p[i, j] / p[ref, j]),
-                         p0[i, j] / p0[ref, j]))
-    }
-  }
-  e <- numeric(0)
-  if (is.null(db)) db <- rb <- matrix(e, 4L, 0L)
-  .lanfr(np, ot, ref, m[["lev"]], pb[1L, ], pb[2L, ], pb[3L, ], pb[4L, ],
-         db[1L, ], db[2L, ], db[3L, ], db[4L, ], rb[1L, ], rb[2L, ],
-         rb[3L, ], rb[4L, ])
-}
-
-# The quantile of quantile()'s type 7: with h = (n - 1) p + 1, the sorted
-# values at floor(h) and ceiling(h) weighted by the fraction of h.
-.lanq <- function(v, p) {
-  s <- sort(v)
-  h <- (length(s) - 1) * p + 1
-  lo <- floor(h)
-  g <- h - lo
-  (1 - g) * s[[lo]] + g * s[[ceiling(h)]]
-}
-
-# The median: the middle value, or half the sum of the two middle ones.
-.lanmed <- function(v) {
-  s <- sort(v)
-  n <- length(s)
-  if (n %% 2L == 1L) s[[(n + 1L) %/% 2L]] else (s[[n / 2]] + s[[n / 2 + 1]]) / 2
-}
-
-# Standard normals by the Box-Muller transform of the uniforms u (an even
-# number of them), in pairs.
-.lanbm <- function(u) {
-  k <- length(u) %/% 2L
-  u1 <- u[seq.int(1L, by = 2L, length.out = k)]
-  u2 <- u[seq.int(2L, by = 2L, length.out = k)]
-  r <- sqrt(-2 * log(1 - u1))
-  a <- 2 * pi * u2
-  as.vector(rbind(r * cos(a), r * sin(a)))
-}
-
-# nsim coefficient vectors th + L z, L L' = v.
-.lansim <- function(th, v, nsim, seed, f) {
-  l <- .lanch(v)
-  if (is.null(l)) {
-    .ckstop(f, "the covariance of the fit is not positive definite")
-  }
-  P <- length(th)
-  nz <- 2L * ((P + 1L) %/% 2L)
-  u <- cunif(nz * nsim, seed)
-  z <- matrix(.lanbm(u), nsim, nz, byrow = TRUE)
-  out <- matrix(0, nsim, P)
-  for (j in seq_len(P)) {
-    a <- rep(th[[j]], nsim)
-    for (k in seq_len(j)) a <- a + l[j, k] * z[, k]
-    out[, j] <- a
-  }
-  out
-}
-
-# The coefficients at z: m + L z, each row left to right.
-.lanlz <- function(m, l, z) {
-  vapply(seq_along(m), function(j) {
-    s <- m[[j]]
-    for (k in seq_len(j)) s <- s + l[j, k] * z[[k]]
-    s
-  }, 0)
-}
-
-# The potential (minus the log posterior) at z and its gradient in z.
-.lanuz <- function(z, d, k, fam, psd, l) {
-  ev <- .lanev(.lanlz(k[["th"]], l, z), d, k[["mp"]], fam, psd, 1L)
-  if (!is.finite(ev[["ll"]])) {
-    return(list(u = Inf))
-  }
-  g <- ev[["g"]]
-  P <- length(g)
-  gz <- vapply(seq_len(P), function(j) {
-    s <- 0
-    for (u in seq.int(j, P)) s <- s + l[u, j] * g[[u]]
-    -s
-  }, 0)
-  list(u = -ev[["ll"]], g = gz)
-}
-
-# One leapfrog trajectory of nl steps of size e from z with momentum p:
-# NULL when it reaches an impossible point, else the end and the fall of
-# the Hamiltonian.
-.lanlf <- function(z, p, cur, e, nl, d, k, fam, psd, l) {
-  h0 <- cur[["u"]] + 0.5 * .lanss(p)
-  h <- 0.5 * e
-  p <- p - h * cur[["g"]]
-  for (s in seq_len(nl)) {
-    z <- z + e * p
-    nx <- .lanuz(z, d, k, fam, psd, l)
-    if (!is.finite(nx[["u"]]) || !all(is.finite(nx[["g"]]))) {
-      return(NULL)
-    }
-    p <- p - (if (s < nl) e else h) * nx[["g"]]
-  }
-  list(z = z, cur = nx, dh = h0 - (nx[["u"]] + 0.5 * .lanss(p)))
-}
-
-# One chain of Hamiltonian Monte Carlo from the seed s; st = c(eps, steps,
-# iter, warm). The uniforms: the start's normals, then per iteration the
-# momentum's normals, the step's factor and the acceptance.
-.lanhmc <- function(d, k, fam, psd, l, st, s) {
-  P <- length(k[["th"]])
-  nz <- 2L * ((P + 1L) %/% 2L)
-  iter <- st[[3L]]
-  warm <- st[[4L]]
-  u <- cunif(nz + (warm + iter) * (nz + 2), s)
-  z <- 2 * .lanbm(u[seq_len(nz)])[seq_len(P)]
-  cur <- .lanuz(z, d, k, fam, psd, l)
-  if (!is.finite(cur[["u"]])) {
-    z <- 0 * z
-    cur <- .lanuz(z, d, k, fam, psd, l)
-  }
-  out <- matrix(0, iter, P)
-  acc <- 0
-  dv <- 0
-  for (t in seq_len(warm + iter)) {
-    o <- nz + (t - 1) * (nz + 2)
-    p <- .lanbm(u[o + seq_len(nz)])[seq_len(P)]
-    e <- st[[1L]] * (0.8 + 0.4 * u[[o + nz + 1]])
-    nx <- .lanlf(z, p, cur, e, st[[2L]], d, k, fam, psd, l)
-    if (is.null(nx)) {
-      if (t > warm) dv <- dv + 1
-    } else if (log(u[[o + nz + 2]]) < nx[["dh"]]) {
-      z <- nx[["z"]]
-      cur <- nx[["cur"]]
-      if (t > warm) acc <- acc + 1
-    }
-    if (t > warm) out[t - warm, ] <- .lanlz(k[["th"]], l, z)
-  }
-  list(d = out, acc = acc / iter, div = dv)
-}
-
-# The summaries of bayord()'s chains.
-.lanbo <- function(ch, k, d, level) {
-  P <- length(k[["th"]])
-  S <- nrow(ch[[1L]][["d"]])
-  N <- S * length(ch)
-  a <- (1 - level) / 2
-  st <- t(vapply(seq_len(P), function(u) {
-    m <- vapply(ch, function(cc) cc[["d"]][, u], numeric(S))
-    m <- matrix(m, S)
-    v <- as.vector(m)
-    mn <- sum(v) / N
-    c(mn, .lanmed(v), sqrt(sum((v - mn)^2) / (N - 1)), .lanq(v, a),
-      .lanq(v, 1 - a), .lanrh(m), .lanes(m))
-  }, numeric(7)))
-  dr <- do.call(rbind, lapply(ch, `[[`, "d"))
-  vc <- matrix(0, P, P)
-  for (u in seq_len(P)) {
-    for (w in seq_len(u)) {
-      vc[u, w] <- sum((dr[, u] - st[u, 1L]) * (dr[, w] - st[w, 1L])) / (N - 1)
-      vc[w, u] <- vc[u, w]
-    }
-  }
+# The summaries of bayord()'s draws.
+.lanbo <- function(k, d, level) {
+  st <- k[["st"]]
+  vc <- k[["vc"]]
+  dr <- k[["dr"]]
   o <- .lanout(k, d, level)
   cf <- o[["coef"]]
   nm <- paste(cf[["term"]], cf[["thr"]], sep = ":")
@@ -1345,203 +783,8 @@ print.bayord <- function(x, ...) {
        vcov = vc, lev = o[["lev"]], n = o[["n"]], dr = dr)
 }
 
-# The halves of each chain as chains of their own (the middle draw of an
-# odd number dropped).
-.lansp <- function(m) {
-  n <- nrow(m)
-  h <- n / 2
-  cbind(m[seq_len(floor(h)), , drop = FALSE],
-        m[seq.int(ceiling(h + 1), n), , drop = FALSE])
-}
-
-# Rank-normalised values: the normal quantiles of (rank - 3/8) / (N + 1/4).
-# Values within 1e-12 of the largest magnitude of one another share their
-# average rank: the folded draws |x - median| of the two middle draws are
-# equal in exact arithmetic and differ by rounding, so that an exact tie
-# test ranked them by the processor (R-hat moved by 0.3% between builds)
-.lanzs <- function(m) {
-  v <- as.vector(m)
-  o <- order(v, method = "radix")
-  s <- v[o]
-  g <- cumsum(c(TRUE, diff(s) > 1e-12 * max(abs(s))))
-  r <- numeric(length(v))
-  r[o] <- stats::ave(seq_along(s), g)
-  matrix(stats::qnorm((r - 3 / 8) / (length(r) - 2 * 3 / 8 + 1)), nrow(m))
-}
-
-# R-hat of chains in columns.
-.lanr0 <- function(x) {
-  n <- nrow(x)
-  m <- ncol(x)
-  cm <- vapply(seq_len(m), function(c) sum(x[, c]) / n, 0)
-  cv <- vapply(seq_len(m), function(c) sum((x[, c] - cm[[c]])^2) / (n - 1), 0)
-  mm <- sum(cm) / m
-  vb <- n * (sum((cm - mm)^2) / (m - 1))
-  vw <- sum(cv) / m
-  sqrt((vb / vw + n - 1) / n)
-}
-
-# The rank-normalised split R-hat: the larger of the bulk and the folded.
-.lanrh <- function(m) {
-  v <- as.vector(m)
-  if (!all(is.finite(v)) || max(v) == min(v)) {
-    return(NA_real_)
-  }
-  max(.lanr0(.lanzs(.lansp(m))),
-      .lanr0(.lanzs(.lansp(abs(m - .lanmed(v))))))
-}
-
-# The bulk effective sample size, as posterior::ess_bulk().
-.lanes <- function(m) {
-  v <- as.vector(m)
-  if (!all(is.finite(v)) || max(v) == min(v) || nrow(m) < 6L) {
-    return(NA_real_)
-  }
-  x <- .lanzs(.lansp(m))
-  n <- nrow(x)
-  k <- ncol(x)
-  cm <- vapply(seq_len(k), function(c) sum(x[, c]) / n, 0)
-  yc <- x - rep(cm, each = n)
-  ac <- function(t) {
-    s <- 0
-    for (c in seq_len(k)) {
-      s <- s + sum(yc[seq_len(n - t), c] * yc[seq_len(n - t) + t, c]) / n
-    }
-    s / k
-  }
-  mv <- ac(0) * n / (n - 1)
-  vp <- mv * (n - 1) / n + sum((cm - sum(cm) / k)^2) / (k - 1)
-  .lanes0(ac, mv, vp, n, k)
-}
-
-# Geyer's initial monotone sequence on the autocorrelations, as
-# posterior's .ess().
-.lanes0 <- function(ac, mv, vp, n, k) {
-  rho <- numeric(n)
-  rho[[1L]] <- 1
-  t <- 0
-  re <- 1
-  ro <- 1 - (mv - ac(1)) / vp
-  rho[[2L]] <- ro
-  while (t < n - 5 && !is.nan(re + ro) && re + ro > 0) {
-    t <- t + 2
-    re <- 1 - (mv - ac(t)) / vp
-    ro <- 1 - (mv - ac(t + 1)) / vp
-    if (re + ro >= 0) {
-      rho[[t + 1]] <- re
-      rho[[t + 2]] <- ro
-    }
-  }
-  mt <- t
-  if (re > 0) rho[[mt + 1]] <- re
-  t <- 0
-  while (t <= mt - 4) {
-    t <- t + 2
-    if (rho[[t + 1]] + rho[[t + 2]] > rho[[t - 1]] + rho[[t]]) {
-      rho[[t + 1]] <- (rho[[t - 1]] + rho[[t]]) / 2
-      rho[[t + 2]] <- rho[[t + 1]]
-    }
-  }
-  ess <- k * n
-  tau <- -1 + 2 * sum(rho[if (mt > 0) seq_len(mt) else 1L]) + rho[[mt + 1]]
-  ess / max(tau, 1 / log10(ess))
-}
-
-# Least squares on x1: the residuals e, the fit ft and xi, the inverse of
-# X'X.
-.lanols <- function(y, x1, f) {
-  k <- ncol(x1)
-  a <- matrix(0, k, k)
-  xy <- numeric(k)
-  for (i in seq_len(k)) {
-    xy[[i]] <- sum(x1[, i] * y)
-    for (j in seq_len(i)) {
-      a[i, j] <- sum(x1[, i] * x1[, j])
-      a[j, i] <- a[i, j]
-    }
-  }
-  l <- .lanch(a)
-  if (is.null(l)) .ckstop(f, "the columns of `x` are collinear")
-  b <- .lanslv(l, xy)
-  ft <- 0
-  for (i in seq_len(k)) ft <- ft + x1[, i] * b[[i]]
-  list(e = y - ft, ft = ft, xi = .lanvi(l))
-}
-
-# W v and W'v from the weights' pairs.
-.lanwv <- function(w, v) {
-  unname(vapply(split(w[["w"]] * v[w[["j"]]], w[["fi"]]), sum, 0))
-}
-
-.lanwtv <- function(w, v) {
-  unname(vapply(split(w[["w"]] * v[w[["i"]]], w[["fj"]]), sum, 0))
-}
-
-# tr(A B) of two k x k matrices, left to right.
-.lantab <- function(a, b) {
-  s <- 0
-  for (i in seq_len(nrow(a))) {
-    for (j in seq_len(nrow(a))) s <- s + a[i, j] * b[j, i]
-  }
-  s
-}
-
-# The product of two small matrices, each entry left to right.
-.lanmm <- function(a, b) {
-  k <- nrow(a)
-  m <- matrix(0, k, k)
-  for (i in seq_len(k)) {
-    for (j in seq_len(k)) {
-      s <- 0
-      for (q in seq_len(k)) s <- s + a[i, q] * b[q, j]
-      m[i, j] <- s
-    }
-  }
-  m
-}
-
-# The traces of Moran's I of residuals and of the tests: mw = tr(MW),
-# a = tr(MWMW'), b = tr(MWMW), t = tr(W'W + WW).
-.lantr <- function(w, x1, xi, n) {
-  k <- ncol(x1)
-  wx <- wtx <- matrix(0, n, k)
-  for (c in seq_len(k)) {
-    wx[, c] <- .lanwv(w, x1[, c])
-    wtx[, c] <- .lanwtv(w, x1[, c])
-  }
-  cp <- function(a, b) {
-    m <- matrix(0, k, k)
-    for (i in seq_len(k)) {
-      for (j in seq_len(k)) m[i, j] <- sum(a[, i] * b[, j])
-    }
-    m
-  }
-  bm <- cp(x1, wx)
-  q <- .lanmm(xi, bm)
-  r <- .lanmm(xi, t(bm))
-  t1 <- sum(w[["w"]] * w[["w"]])
-  t2 <- sum(w[["w"]] * w[["wt"]])
-  list(mw = -.lantab(xi, bm),
-       a = t1 - .lantab(xi, cp(wtx, wtx)) - .lantab(xi, cp(wx, wx)) +
-         .lantab(q, r),
-       b = t2 - 2 * .lantab(xi, cp(wtx, wx)) + .lantab(q, q),
-       t = t1 + t2)
-}
-
-# The five Lagrange multiplier statistics.
-.lanlm <- function(w, x1, o, tt, s2, de, dl) {
-  u <- .lanwv(w, o[["ft"]])
-  r <- vapply(seq_len(ncol(x1)), function(c) sum(x1[, c] * u), 0)
-  nj <- (sum(u * u) - .lanqf(r, o[["xi"]]) + tt * s2) / s2
-  c(de * de / tt, dl * dl / nj,
-    (de - tt * dl / nj) * (de - tt * dl / nj) / (tt - tt * tt / nj),
-    (dl - de) * (dl - de) / (nj - tt),
-    (dl - de) * (dl - de) / (nj - tt) + de * de / tt)
-}
-
-# The weights as pairs sorted by unit then neighbour: i, j, w, wt (the
-# weight of the pair j, i, 0 when none), and the factors fi and fj of i
-# and j; the checks and words of gmoran()'s reader.
+# The weights as pairs sorted by unit then neighbour: i, j and w; the
+# checks and words of gmoran()'s reader.
 .lanw <- function(w, n, f) {
   e <- if (is.list(w) && !is.null(w[["neighbours"]])) {
     .lanwl(w, n, f)
@@ -1559,11 +802,7 @@ print.bayord <- function(x, ...) {
   if (any(i == j)) .ckstop(f, "a unit cannot be its own neighbour in `w`")
   key <- (i - 1) * n + j
   if (anyDuplicated(key)) .ckstop(f, "`w` lists a pair of units twice")
-  ww <- as.numeric(e[["w"]][o])
-  wt <- ww[match((j - 1) * n + i, key)]
-  wt[is.na(wt)] <- 0
-  list(i = i, j = j, w = ww, wt = wt, fi = factor(i, seq_len(n)),
-       fj = factor(j, seq_len(n)))
+  list(i = i, j = j, w = as.numeric(e[["w"]][o]))
 }
 
 # An spdep listw.

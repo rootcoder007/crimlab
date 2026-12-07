@@ -300,16 +300,8 @@ lrmdl <- function(x, file = NULL) {
 #' ctrhon() model.
 #' @noRd
 .lrwalk <- function(m, z) {
-  nd <- rep(0L, nrow(z))
-  repeat {
-    sp <- m$var[nd + 1L] >= 0L
-    if (!any(sp)) break
-    i <- which(sp)
-    a <- nd[i] + 1L
-    lf <- z[cbind(i, m$var[a] + 1L)] <= m$cut[a]
-    nd[i] <- ifelse(lf, m$lft[a], m$rgt[a])
-  }
-  nd + 1L
+  .Call(C_clab_r_svk, "lrwk", list(var = m$var, cut = m$cut, lft = m$lft,
+                                   rgt = m$rgt, z = z))
 }
 
 #' The model of a poltr() or ctrhon() tree (a data frame of nodes from 1,

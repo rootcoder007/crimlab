@@ -122,76 +122,31 @@ lrperf <- function(same, diff, p0 = 0.5, k = c(10, 100, 1000),
   ns <- length(same)
   nd <- length(diff)
   cm <- cllrmin(same, diff)
-  ps <- p0 * same / (p0 * same + 1 - p0)
-  pd <- p0 * diff / (p0 * diff + 1 - p0)
-  br <- p0 * mean((1 - ps)^2) + (1 - p0) * mean(pd^2)
-  a <- .lpauc(same, diff, stats::qnorm((1 + level) / 2))
-  det <- .lpdet(same, diff)
-  x <- c(sum(same < 1), sum(diff > 1))
-  n <- c(ns, nd)
-  al <- 1 - level
-  rme <- data.frame(kind = c("same", "diff"), n = n, x = x, rate = x / n,
-                    lo = ifelse(x > 0, stats::qbeta(al / 2, x, n - x + 1), 0),
-                    hi = ifelse(x < n, stats::qbeta(1 - al / 2, x + 1, n - x),
-                                1))
-  bound <- data.frame(k = k, diff = vapply(k, function(t) mean(diff >= t), 0),
-                      same = vapply(k, function(t) mean(same <= 1 / t), 0),
-                      bound = 1 / k)
+  r <- .Call(C_clab_r_svk, "lpfk", list(same = same, diff = diff, p0 = p0,
+                                        k = as.double(k), level = level))
+  det <- data.frame(log10lr = r[["dl"]], fpr = r[["fp"]], fnr = r[["fn"]])
+  rme <- data.frame(kind = c("same", "diff"), n = c(ns, nd), x = r[["rx"]],
+                    rate = r[["rx"]] / c(ns, nd), lo = r[["rlo"]],
+                    hi = r[["rhi"]])
+  bound <- data.frame(k = k, diff = r[["bd"]], same = r[["bs"]], bound = 1 / k)
   lc <- lrcal(same, diff)
   cal <- data.frame(src = rep(c("same", "diff"), c(ns, nd)),
                     lr = c(same, diff), cal = c(lc[["same"]], lc[["diff"]]))
-  stat <- c(cm[c("cllr", "min", "cal")], brier = br, auc = a[[1L]],
-            auclo = a[[2L]], auchi = a[[3L]], eer = .lpeer(det))
+  a <- r[["auc"]]
+  stat <- c(cm[c("cllr", "min", "cal")], brier = r[["br"]], auc = a[[1L]],
+            auclo = a[[2L]], auchi = a[[3L]], eer = r[["eer"]])
   list(stat = stat, rme = rme, det = det, bound = bound, cal = cal)
 }
 
 #' AUC by Mann-Whitney and its DeLong interval.
 #' @noRd
 .lpauc <- function(s, d, z) {
-  psi <- outer(s, d, ">") + 0.5 * outer(s, d, "==")
-  a <- mean(psi)
-  v <- rowMeans(psi)
-  w <- colMeans(psi)
-  vs <- if (length(v) > 1L) stats::var(v) / length(v) else 0
-  vd <- if (length(w) > 1L) stats::var(w) / length(w) else 0
-  se <- sqrt(vs + vd)
-  c(a, max(0, a - z * se), min(1, a + z * se))
-}
-
-#' DET points at every threshold, from (1, 0) to (0, 1).
-#' @noRd
-.lpdet <- function(s, d) {
-  t <- sort(unique(c(s, d)))
-  data.frame(
-    log10lr = c(-Inf, log10(t), Inf),
-    fpr = c(1, vapply(t, function(u) mean(d >= u), 0), 0),
-    fnr = c(0, vapply(t, function(u) mean(s < u), 0), 1)
-  )
+  .Call(C_clab_r_svk, "lpauk", list(s = as.double(s), d = as.double(d), z = z))
 }
 
 #' The equal error rate of the lower convex hull of the DET points.
 #' @noRd
 .lpeer <- function(det) {
-  o <- order(det[["fpr"]], -det[["fnr"]])
-  x <- det[["fpr"]][o]
-  y <- det[["fnr"]][o]
-  h <- integer(0)
-  for (i in seq_along(x)) {
-    while (length(h) >= 2L) {
-      a <- h[length(h) - 1L]
-      b <- h[length(h)]
-      cr <- (x[b] - x[a]) * (y[i] - y[a]) - (y[b] - y[a]) * (x[i] - x[a])
-      if (cr <= 0) h <- h[-length(h)] else break
-    }
-    h <- c(h, i)
-  }
-  x <- x[h]
-  y <- y[h]
-  f <- y - x
-  j <- which(f <= 0)[1L]
-  if (j == 1L) {
-    return(x[1L])
-  }
-  t <- f[j - 1L] / (f[j - 1L] - f[j])
-  x[j - 1L] + t * (x[j] - x[j - 1L])
+  .Call(C_clab_r_svk, "lpeek", list(fpr = as.double(det[["fpr"]]),
+                                    fnr = as.double(det[["fnr"]])))
 }

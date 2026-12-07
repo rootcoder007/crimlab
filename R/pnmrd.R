@@ -54,16 +54,7 @@
 #' unlink(f)
 #' @export
 pnmrd <- function(file) {
-  fn <- "pnmrd"
-  if (!is.character(file) || length(file) != 1L || is.na(file)) {
-    .ckstop(fn, "`file` must be one path")
-  }
-  .ckpath(file, fn)
-  if (!file.exists(file) || dir.exists(file)) {
-    .ckstop(fn, "`file` (%s) does not exist", file)
-  }
-  r <- .Call(C_clab_r_pnmrd, readBin(file, "raw", file.size(file)))
-  structure(r, class = "pnmrd")
+  structure(.Call(C_clab_r_pnmrd, .imraw(file, "pnmrd")), class = "pnmrd")
 }
 
 #' @rdname pnmrd

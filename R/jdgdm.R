@@ -121,12 +121,15 @@ jdgdm <- function(y, rel, risk, jhat, imp = NULL, cells = 100, alpha = 1,
     !is.na(g[["code"]]) & g[["code"]] == r0
   }
   w <- d[["w"]]
-  jh <- d[["ex"]][["jhat"]]
-  m <- d[["s"]]
-  cv <- .j2dmc(d, w, d[["ex"]][["imp"]][, 1L], jh, m, cells, alpha, bins,
-               rmax, rg)
-  structure(list(c = cv[["c"]], share = .j2dmsh(cv[["c"]]),
-                 spread = .j2spr(w, m, jh, nq), rj = cv[["rj"]],
+  r <- .j2k("dm", w = as.double(w), rel = as.double(d[["rel"]]),
+            y = as.double(d[["y"]][, 1L]),
+            v = as.double(d[["ex"]][["imp"]][, 1L]),
+            jh = as.double(d[["ex"]][["jhat"]]), m = as.double(d[["s"]]),
+            cells = cells, alpha = alpha, bins = bins,
+            rmax = as.double(rmax), rg = as.double(rg), nq = nq)
+  cv <- stats::setNames(r$c, c("cj", "cJ", "cG", "cd"))
+  structure(list(c = cv, share = .j2dmsh(cv),
+                 spread = r$spread, rj = r$rj,
                  alpha = alpha, n = length(w), ndrop = z[["ndrop"]]),
             class = "jdgdm")
 }
@@ -140,43 +143,11 @@ print.jdgdm <- function(x, ...) {
   invisible(x)
 }
 
-#' The four outcome rates of jdgdm().
-#' @noRd
-.j2dmc <- function(d, w, v, jh, m, cells, alpha, bins, rmax, rg) {
-  rel <- d[["rel"]]
-  y <- d[["y"]][, 1L]
-  tw <- sum(w)
-  rj <- sum(w * rel) / tw
-  bb <- .j2bud(w, rel, v, bins, rmax, rg)
-  at <- function(sc) {
-    con <- .j2con(w, rel, y, v, sc, alpha, bb, rep(TRUE, length(w)))
-    k <- .j2rcv(w, rel, sc, con)
-    .j2at(k$s, k$cr, rj)
-  }
-  ck <- .j2bins(jh, w, cells)
-  cm <- rowsum(w * m, ck)[, 1L] / rowsum(w, ck)[, 1L]
-  cm <- cm[match(ck, as.integer(names(cm)))]
-  list(c = c(cj = sum(w * rel * y) / tw, cJ = at(-jh), cG = at(cm),
-             cd = at(m)), rj = rj)
-}
-
-#' The three shares of the gap from the four rates.
+#' The three shares of the gap from the four rates (as dm() in src/jd2.h).
 #' @noRd
 .j2dmsh <- function(cv) {
   gap <- cv[["cj"]] - cv[["cd"]]
   c(incon = (cv[["cj"]] - cv[["cJ"]]) / gap,
     order = (cv[["cJ"]] - cv[["cG"]]) / gap,
     struct = (cv[["cG"]] - cv[["cd"]]) / gap)
-}
-
-#' Weighted mean and standard deviation of jh in nq bins of m.
-#' @noRd
-.j2spr <- function(w, m, jh, nq) {
-  b <- .j2bins(m, w, nq)
-  sw <- rowsum(w, b)[, 1L]
-  mj <- rowsum(w * jh, b)[, 1L] / sw
-  kk <- as.integer(names(sw))
-  dv <- rowsum(w * (jh - mj[match(b, kk)])^2, b)[, 1L] / sw
-  data.frame(bin = kk, n = sw, risk = rowsum(w * m, b)[, 1L] / sw,
-             mean = mj, sd = sqrt(dv), row.names = NULL)
 }

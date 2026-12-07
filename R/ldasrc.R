@@ -128,17 +128,25 @@ ldasrc <- function(pred, y, grp, eps = 0.01,
   nboot <- .fmnb(nboot, fn)
   level <- .fmlev(level, fn)
   d <- .ldin(pred, y, grp, base, .ckflag(narm, "narm", fn), fn)
-  o <- list(loss = loss, disp = disp, cut = cut, cost = unname(cost))
-  st <- .ldstat(d, seq_along(d$y), o)
-  near <- st$loss <= min(st$loss) + eps
-  jb <- which.min(st$loss)
-  key <- if (disp == "di") abs(log(st$disp)) else abs(st$disp)
-  cand <- which(near & is.finite(key))
-  # the least disparity, then the least loss, then the first model; two
-  # disparities (or losses) within 1e-12 relative of one another are a tie:
-  # gaps of +0.25 and -0.25 between two groups are equal in size, and the
-  # last bit of either must not choose the model
-  ja <- .ldalt(key, cand, st$loss)
+  P <- d$P
+  storage.mode(P) <- "double"
+  k <- function(st = NULL) {
+    .Call(C_clab_r_svk, "ldsk", list(
+      P = P, y = as.double(d$y), g = as.double(as.integer(d$g) - 1L),
+      G = nlevels(d$g), b = d$b - 1,
+      lk = match(loss, c("brier", "err", "cost")) - 1,
+      dk = match(disp, c("dfpr", "dtpr", "dp", "di")) - 1, cut = cut,
+      cfp = cost[[1L]], cfn = cost[[2L]], eps = eps, nboot = nboot, st = st
+    ))
+  }
+  st <- k()
+  st$disp[is.na(st$disp)] <- NaN
+  st$gaps[is.na(st$gaps)] <- NaN
+  near <- st$near
+  jb <- st$jb
+  ja <- st$ja
+  colnames(st$gaps) <- levels(d$g)[-d$b]
+  rownames(st$gaps) <- colnames(P)
   nm <- colnames(d$P)
   tab <- data.frame(model = nm, loss = st$loss, disp = st$disp, near = near,
                     best = seq_along(nm) == jb,
@@ -149,7 +157,17 @@ ldasrc <- function(pred, y, grp, eps = 0.01,
               gaps = st$gaps, base = levels(d$g)[d$b], n = length(d$y),
               ndrop = d$ndrop)
   if (nboot > 0 && !is.na(ja)) {
-    out$boot <- .ldboot(d, o, st, ja, jb, nboot, seed, level, fn)
+    rep <- .fmseed(seed, fn, {
+      r <- k(.cbst())
+      if (!is.null(r$st)) .cbrs(r$st)
+      r$rep[is.na(r$rep)] <- NaN
+      r$rep
+    })
+    out$boot <- data.frame(
+      stat = c("dloss", "ddisp"),
+      .fmpct(c(st$loss[ja] - st$loss[jb], st$disp[ja] - st$disp[jb]), rep,
+             level)
+    )
   }
   structure(out, class = "ldasrc")
 }
@@ -181,65 +199,4 @@ print.ldasrc <- function(x, digits = 4, ...) {
   if (nlevels(g) < 2L) .ckstop(fn, "`grp` must hold at least two groups")
   list(y = y[!bad], P = P[!bad, , drop = FALSE], g = g,
        b = .fmref(base, levels(g), "base", fn), ndrop = sum(bad))
-}
-
-#' Loss and disparity of every model on the cases i.
-#' @noRd
-.ldstat <- function(d, i, o) {
-  y <- d$y[i]
-  P <- d$P[i, , drop = FALSE]
-  g <- d$g[i]
-  dec <- (P >= o$cut) * 1
-  loss <- switch(o$loss,
-    brier = colMeans((P - y)^2),
-    err = colMeans(dec != y),
-    cost = colMeans(o$cost[1L] * dec * (1 - y) + o$cost[2L] * (1 - dec) * y)
-  )
-  sel <- switch(o$disp, dfpr = y == 0, dtpr = y == 1, rep(TRUE, length(y)))
-  r <- vapply(levels(g), function(l) {
-    k <- g == l & sel
-    colSums(dec[k, , drop = FALSE]) / sum(k)
-  }, numeric(ncol(P)))
-  r <- matrix(r, ncol(P))
-  gp <- if (o$disp == "di") r[, -d$b] / r[, d$b] else r[, -d$b] - r[, d$b]
-  gp <- matrix(gp, ncol(P))
-  colnames(gp) <- levels(g)[-d$b]
-  rownames(gp) <- colnames(P)
-  key <- if (o$disp == "di") abs(log(gp)) else abs(gp)
-  dsp <- vapply(seq_len(nrow(gp)), function(j) {
-    k <- key[j, ]
-    if (anyNA(k)) return(NaN)
-    gp[j, which.max(k)]
-  }, 0)
-  list(loss = unname(loss), disp = dsp, gaps = gp)
-}
-
-#' The alternative model: among the candidates `cand`, the least disparity
-#' `key`, then the least loss, then the first; values within 1e-12 relative
-#' of one another tie.
-#' @noRd
-.ldalt <- function(key, cand, loss) {
-  if (!length(cand)) {
-    return(NA_integer_)
-  }
-  k <- key[cand]
-  c1 <- cand[k <= min(k) * (1 + 1e-12)]
-  l <- loss[c1]
-  c1[l <= min(l) + 1e-12 * abs(min(l))][1L]
-}
-
-#' The bootstrap of the loss and disparity differences between the
-#' alternative `ja` and the best model `jb`: a data frame of the two.
-#' @noRd
-.ldboot <- function(d, o, st, ja, jb, nboot, seed, level, fn) {
-  n <- length(d$y)
-  rep <- .fmseed(seed, fn, t(vapply(seq_len(nboot), function(r) {
-    s <- .ldstat(d, sample.int(n, n, replace = TRUE), o)
-    c(s$loss[ja] - s$loss[jb], s$disp[ja] - s$disp[jb])
-  }, numeric(2L))))
-  data.frame(
-    stat = c("dloss", "ddisp"),
-    .fmpct(c(st$loss[ja] - st$loss[jb], st$disp[ja] - st$disp[jb]), rep,
-           level)
-  )
 }
