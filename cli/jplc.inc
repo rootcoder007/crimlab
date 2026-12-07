@@ -216,7 +216,6 @@ bool locqt(Ctx& c, Val& out) {
     CK(lqcnt(c, n, rn, cn, miss));
   }
   const int nr = sat<int>(rn.size()), nc = sat<int>(cn.size());
-  const std::size_t nn = n.size();
   if (!(sumv(n) > 0)) return ckstop(c, "there are no events");
   std::vector<double> pr;
   int base = 0;
