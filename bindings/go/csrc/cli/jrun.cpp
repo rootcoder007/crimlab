@@ -64,6 +64,7 @@
 #include "gbt.h"
 #include "hwf.h"
 #include "its.h"
+#include "vdk.h"
 #include "jkn.h"
 #include "jd2.h"
 #include "lds.h"

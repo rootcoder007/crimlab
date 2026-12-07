@@ -3,7 +3,7 @@
 //
 // The numbers of vodprp() (R/vodprp.R): the sun events of .vdsun(), the
 // columns qr() keeps and the logistic fit .vdlgt(), with the Householder
-// least squares they rest on. The same code as cli/jplc.inc; the R
+// least squares of its.h they rest on. The same code as cli/jplc.inc; the R
 // package's kernels (sk4.h) call these. Nothing here knows about R.
 #ifndef CLAB_VDK_H
 #define CLAB_VDK_H
@@ -15,116 +15,17 @@
 #include <map>
 #include <vector>
 
+#include "its.h"
+
 namespace vdk {
 
 using Mat = std::vector<double>;  // column-major
 const double NaN = std::numeric_limits<double>::quiet_NaN();
 
-// Least squares by Householder QR of the n x k matrix a (column-major)
-// with rows scaled by sw (empty: 1). Q is n x k, ri the inverse of R
-// (k x k, column-major, upper). bad: the first column whose remaining
-// norm falls below 1e-7 of its own (as the rank of R's qr() is found),
-// -1 when none.
-struct Qr {
-  int n = 0, k = 0, bad = -1;
-  Mat q, ri;
-  // Q'z, then R^-1 of it
-  std::vector<double> coef(const std::vector<double>& z) const {
-    std::vector<double> t(static_cast<std::size_t>(k), 0.0), b(static_cast<std::size_t>(k), 0.0);
-    for (int j = 0; j < k; ++j) {
-      double s = 0;
-      for (int i = 0; i < n; ++i) s += q[static_cast<std::size_t>(i + n * j)] * z[static_cast<std::size_t>(i)];
-      t[static_cast<std::size_t>(j)] = s;
-    }
-    for (int i = 0; i < k; ++i) {
-      double s = 0;
-      for (int j = i; j < k; ++j) s += ri[static_cast<std::size_t>(i + k * j)] * t[static_cast<std::size_t>(j)];
-      b[static_cast<std::size_t>(i)] = s;
-    }
-    return b;
-  }
-  // (R'R)^-1 = ri ri'
-  Mat cov() const {
-    Mat v(static_cast<std::size_t>(k * k), 0.0);
-    for (int i = 0; i < k; ++i) {
-      for (int j = 0; j < k; ++j) {
-        double s = 0;
-        for (int l = std::max(i, j); l < k; ++l) s += ri[static_cast<std::size_t>(i + k * l)] * ri[static_cast<std::size_t>(j + k * l)];
-        v[static_cast<std::size_t>(i + k * j)] = s;
-      }
-    }
-    return v;
-  }
-};
-
-inline Qr qr(const Mat& a0, int n, int k, const std::vector<double>& sw = {}) {
-  Qr f;
-  f.n = n;
-  f.k = k;
-  Mat a = a0;
-  if (!sw.empty()) {
-    for (int j = 0; j < k; ++j) {
-      for (int i = 0; i < n; ++i) a[static_cast<std::size_t>(i + n * j)] *= sw[static_cast<std::size_t>(i)];
-    }
-  }
-  std::vector<double> nrm0(static_cast<std::size_t>(k));
-  for (int j = 0; j < k; ++j) {
-    double s = 0;
-    for (int i = 0; i < n; ++i) s += a[static_cast<std::size_t>(i + n * j)] * a[static_cast<std::size_t>(i + n * j)];
-    nrm0[static_cast<std::size_t>(j)] = std::sqrt(s);
-  }
-  Mat v(static_cast<std::size_t>(n * k), 0.0);  // the Householder vectors
-  std::vector<double> beta(static_cast<std::size_t>(k), 0.0);
-  Mat r(static_cast<std::size_t>(k * k), 0.0);
-  for (int j = 0; j < k && j < n; ++j) {
-    double s = 0;
-    for (int i = j; i < n; ++i) s += a[static_cast<std::size_t>(i + n * j)] * a[static_cast<std::size_t>(i + n * j)];
-    const double nr = std::sqrt(s);
-    if (f.bad < 0 && !(nr > 1e-7 * nrm0[static_cast<std::size_t>(j)])) f.bad = j;
-    const double x0 = a[static_cast<std::size_t>(j + n * j)];
-    const double al = x0 >= 0 ? -nr : nr;
-    double vn = 0;
-    for (int i = j; i < n; ++i) {
-      const double e = i == j ? x0 - al : a[static_cast<std::size_t>(i + n * j)];
-      v[static_cast<std::size_t>(i + n * j)] = e;
-      vn += e * e;
-    }
-    beta[static_cast<std::size_t>(j)] = vn > 0 ? 2 / vn : 0;
-    for (int l = j; l < k; ++l) {
-      double d = 0;
-      for (int i = j; i < n; ++i) d += v[static_cast<std::size_t>(i + n * j)] * a[static_cast<std::size_t>(i + n * l)];
-      d *= beta[static_cast<std::size_t>(j)];
-      for (int i = j; i < n; ++i) a[static_cast<std::size_t>(i + n * l)] -= d * v[static_cast<std::size_t>(i + n * j)];
-    }
-    for (int l = j; l < k; ++l) r[static_cast<std::size_t>(j + k * l)] = a[static_cast<std::size_t>(j + n * l)];
-  }
-  if (k > n && f.bad < 0) f.bad = n;
-  // thin Q: the reflections applied to the first k columns of I
-  f.q.assign(static_cast<std::size_t>(n * k), 0.0);
-  for (int j = 0; j < k && j < n; ++j) f.q[static_cast<std::size_t>(j + n * j)] = 1;
-  for (int j = std::min(k, n) - 1; j >= 0; --j) {
-    for (int l = 0; l < k; ++l) {
-      double d = 0;
-      for (int i = j; i < n; ++i) d += v[static_cast<std::size_t>(i + n * j)] * f.q[static_cast<std::size_t>(i + n * l)];
-      d *= beta[static_cast<std::size_t>(j)];
-      for (int i = j; i < n; ++i) f.q[static_cast<std::size_t>(i + n * l)] -= d * v[static_cast<std::size_t>(i + n * j)];
-    }
-  }
-  f.ri.assign(static_cast<std::size_t>(k * k), 0.0);
-  for (int c0 = 0; c0 < k; ++c0) {
-    for (int i = c0; i >= 0; --i) {
-      double s = i == c0 ? 1.0 : 0.0;
-      for (int l = i + 1; l <= c0; ++l) s -= r[static_cast<std::size_t>(i + k * l)] * f.ri[static_cast<std::size_t>(l + k * c0)];
-      f.ri[static_cast<std::size_t>(i + k * c0)] = s / r[static_cast<std::size_t>(i + k * i)];
-    }
-  }
-  return f;
-}
-
-inline double at2(const Mat& m, int nr, int i, int j) {
-  return m[static_cast<std::size_t>(i + nr * j)];
-}
-
+// Householder least squares and at2(): one copy, in its.h.
+using its::Qr;
+using its::qr;
+using its::at2;
 
 // .vdpos(): declination (radians) and equation of time (minutes).
 inline void vdpos(double jd, double& dec, double& eq) {
