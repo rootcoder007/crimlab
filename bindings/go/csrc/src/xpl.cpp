@@ -195,11 +195,11 @@ int clab_xpaled(const double *x, int n, int p, int j, int K, double *zz, int *nz
   std::sort(s.begin(), s.end());
   zz[0] = s.front();
   // quantile(type = 1): the order statistic j, or j + 1 when n p passes j,
-  // j = floor(n p + 4 eps)
+  // j = floor(n p (1 + 4 eps))
   const double a = 1.0 / K, fz = 4 * DBL_EPSILON;
   for (int k = 1; k <= K; ++k) {
     const double pk = k == K ? 1.0 : (k == 1 ? a : a + kutil::rd((k - 1) * ((1.0 - a) / (K - 1))));
-    const double np = n * pk, jj = std::floor(np + fz);
+    const double np = n * pk, jj = std::floor(np * (1 + fz));
     const int o = std::min(std::max(static_cast<int>(jj) + (np > jj ? 1 : 0), 1), n);
     zz[k] = s[static_cast<std::size_t>(o - 1)];
   }

@@ -61,7 +61,7 @@ namespace cin {
 // (with R's fuzz of 4 epsilon)
 double q1(const std::vector<double> &s, double p) {
   const double n = static_cast<double>(s.size()), nppm = n * p;
-  const double j = std::floor(nppm + 4 * 2.220446049250313e-16);
+  const double j = std::floor(nppm * (1 + 4 * 2.220446049250313e-16));
   double k = nppm > j ? j + 1 : j;
   k = std::min(std::max(k, 1.0), n);
   return s[static_cast<std::size_t>(k) - 1];

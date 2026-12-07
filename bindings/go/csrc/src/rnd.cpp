@@ -1264,7 +1264,7 @@ bool k_cstcut(const Node &a, Node &out, std::string &err) {
       const double fz = 4 * std::numeric_limits<double>::epsilon(), nc = static_cast<double>(cv.size());
       const double pr[2] = {al, 1 - al};
       for (int k = 0; k < 2; ++k) {
-        const double np = nc * pr[k], jj = std::floor(np + fz);
+        const double np = nc * pr[k], jj = std::floor(np * (1 + fz));
         const double q = np > jj ? std::min(jj + 1, nc) : std::max(jj, 1.0);
         cl[k] = cv[static_cast<std::size_t>(q) - 1];
       }

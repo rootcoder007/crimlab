@@ -422,7 +422,7 @@ inline Pqb pqbin(const double *x, int n, double bins) {
     std::vector<double> q;
     auto at = [&](double j) { return j <= 0 ? s[0] : j >= n + 1 ? s[static_cast<std::size_t>(n) - 1] : s[static_cast<std::size_t>(j) - 1]; };
     for (int i = 1; i <= nb; ++i) {
-      const double nppm = n * (static_cast<double>(i) / nb), j = std::floor(nppm + fz);
+      const double nppm = n * (static_cast<double>(i) / nb), j = std::floor(nppm * (1 + fz));
       const double v = nppm > j ? at(j + 1) : at(j);
       if (q.empty() || q.back() != v) q.push_back(v);
     }
