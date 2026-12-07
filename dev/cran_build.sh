@@ -49,6 +49,17 @@ for f in ["README.md", "NEWS.md"] + glob.glob("vignettes/*.Rmd"):
         open(f, "w", encoding="utf-8").write(t)
 PY
 python3 "$src/dev/cran_merge_vignettes.py"
+# each paragraph of the help pages on one line: the same pages, which R CMD
+# check reads faster (dev/rdjoin.R proves every page renders the same)
+Rscript "$src/dev/rdjoin.R" man
+# every equation's HTML written in as MathML, so that the browser need not
+# draw 18,000 equations with KaTeX (dev/rdmath.py); KaTeX at the version
+# CRAN's pages load
+npm install --silent --no-audit --no-fund --prefix "$out/.katex" katex@0.15.3
+Rscript -e 'e <- tools:::.Rd_get_equations_from_Rd_db(tools::Rd_db(dir = "."))
+  writeLines(jsonlite::toJSON(unname(lapply(seq_len(nrow(e)), function(i)
+    list(e[i, 1], e[i, 3], e[i, 2] == "\\deqn"))), auto_unbox = TRUE), "../eq.json")'
+python3 "$src/dev/rdmath.py" man "$out/eq.json" "$out/.katex"
 # the CRAN copy is byte-compiled
 sed -i '/^ByteCompile:/d' DESCRIPTION
 printf 'ByteCompile: yes\n' >> DESCRIPTION
@@ -66,3 +77,13 @@ if tar tzf "$out"/${pkg}_*.tar.gz | grep -E '^[^/]+/([.][^/]+|codecov[.]yml)(/|$
 fi
 ls -la "$out"/${pkg}_*.tar.gz | awk '{printf "%s %.2f MiB\n", $9, $5/1048576}'
 tar tzf "$out"/${pkg}_*.tar.gz | grep -c 'inst/doc/.*[.]html$' | sed 's/^/vignettes in the tarball: /'
+# every image a help page shows is in the tarball's man/figures: CRAN's
+# reference manual serves the figures from there (refman/figures/), and a
+# figure missing from it shows as an empty box with its alt text
+tar tzf "$out"/${pkg}_*.tar.gz > "$out/files.txt"
+miss=0
+for f in $(grep -oh '\\figure{[^}]*}' "$out/$pkg"/man/*.Rd | sed 's/\\figure{\(.*\)}/\1/' | sort -u); do
+  grep -qx "$pkg/man/figures/$f" "$out/files.txt" || { echo "help pages show man/figures/$f, which is not in the tarball" >&2; miss=1; }
+done
+[ $miss -eq 0 ] || exit 1
+echo "figures of the help pages: all in the tarball"
