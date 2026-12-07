@@ -97,7 +97,12 @@ eq() { # name, got, want: the same bytes
 }
 tab=$(printf '\t')
 cr=$(printf '\r')
+# CLTEST_SKIP: functions left out of this run, named with the reason by
+# the caller (dev/port.sh for x87: an MCMC chain whose path the extended
+# precision of x87 changes, so no bound would test anything)
+skip=" ${CLTEST_SKIP-} "
 while IFS="$tab" read -r f j w; do
+  case $skip in *" $f "*) continue ;; esac
   # a checkout that writes CRLF (Windows) leaves a CR at the end
   w=${w%"$cr"}
   case $f in

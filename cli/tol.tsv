@@ -158,3 +158,5 @@ krrfit	1e-5	1e-9	the kernel matrix is ill-conditioned: rounding of another libm 
 svrfit	1e-6	1e-9	the dual is solved to eps 1e-10; another libm takes another path to the same optimum
 tpsreg	1e-8	1e-9	lambda is chosen by GCV over a search (n = 150): FreeBSD 15.1 libm puts it at a nearby point, so the fit differs by up to 2e-10 relative
 svrfit:iter	1	0	the count of solver steps to reach eps differs with rounding (541 or 546)
+hlmfit	1e-6	1e-9	REML fitted by iteration to a tolerance: with x87's 80-bit intermediates it stops at another step, so the variance components differ by up to 2.8e-8 relative
+vadrm	1e-12	1e-13	decibel values near zero: x87 moves them by 1.4e-14 absolute
