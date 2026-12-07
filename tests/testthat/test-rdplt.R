@@ -2,17 +2,8 @@
 # as those of the exposure-and-crime family are in test-apxplt.R, with
 # keeps() and chk() of helper-plot.R. The data are simulated and small.
 
-test_that("the positions the discontinuity plots compute, by hand", {
-  # the weighted lines (.rdwls()) are computed by the kernel rdplt now and
-  # checked through the plots below
-  # two bins of [-1, 0]: -1 and -0.9 in the first, -0.4 in the second
-  b <- .rdbin(c(-1, -0.9, -0.4), c(1, 3, 5), c(-1, 0), 2L, "left")
-  expect_identical(b$x, c(-0.75, -0.25))
-  expect_identical(b$y, c(2, 5))
-  expect_identical(b$n, c(2L, 1L))
-  # an empty bin is left out
-  expect_identical(.rdbin(c(-1, -0.9), c(1, 3), c(-1, 0), 2L, "left")$n, 2L)
-})
+# The bins and weighted lines (.rdbin(), .rdwls()) are the kernel rdplt
+# now (src/rdd.cpp, through .rdplt()); the plots below check them.
 
 test_that("rdloc keeps its bins and lines and draws them", {
   set.seed(20261120)
