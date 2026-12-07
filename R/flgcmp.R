@@ -189,8 +189,8 @@ flgcmp <- function(a, b, y, top = c(0.01, 0.05, 0.1, 0.25), obs = NULL,
   # a share of no weight is 0 / 0, NaN
   tb <- r$tab
   tb[is.na(tb)] <- NaN
-  tab <- data.frame(top = top, tb[, 1:8, drop = FALSE],
-                    matrix(as.integer(tb[, 9:11]), ncol = 3L))
+  tab <- data.frame(top = top, tb[, 1:9, drop = FALSE],
+                    matrix(as.integer(tb[, 10:12]), ncol = 3L))
   names(tab) <- c("top", "na", "nb", "nab", "ovl", "both", "aonly", "bonly",
                   "a", "b", "oboth", "oaonly", "obonly")
   sy <- r$sys
