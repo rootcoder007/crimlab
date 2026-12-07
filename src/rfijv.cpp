@@ -135,13 +135,19 @@ bool k_rfwalk(const Node &a, Node &out, std::string &err) {
   Mat x, w;
   double K = 0;
   if (!getv(a, "off", off, err) || !getv(a, "var", var, err) || !getv(a, "cut", cut, err) ||
-      !getv(a, "lft", lft, err) || !getv(a, "rgt", rgt, err) || !getv(a, "cat", cat, err, false, true) ||
+      !getv(a, "lft", lft, err, false, true) || !getv(a, "rgt", rgt, err) || !getv(a, "cat", cat, err, false, true) ||
       !getv(a, "cs", cs, err, false, true) || !getv(a, "ncat", ncat, err, false, true) || !getm(a, "x", x, err, true) ||
       !getv(a, "k", k, err, false, true) || !getm(a, "w", w, err, false, true) || !getd(a, "K", K, err, 0, 1e9)) {
     return false;
   }
   const std::size_t n = static_cast<std::size_t>(x.r), B = off.size() - 1, nk = static_cast<std::size_t>(K);
   const bool cls = !cat.empty(), wc = !k.empty();
+  // a classification forest (rfcls()) goes left to the next node and has
+  // no lft; the trees of a regression forest name their left nodes
+  if (!cls && lft.size() != var.size()) {
+    err = "`lft` must be a numeric vector.";
+    return false;
+  }
   // w: a column of weights per row, or a matrix of n by B
   const bool wm = w.c > 1;
   std::vector<double> nd(n * B), cnt(wc ? var.size() * nk : 0), tmp(cnt.size(), 0);
