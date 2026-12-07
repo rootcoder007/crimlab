@@ -2490,7 +2490,8 @@ summary.expjn <- function(object, ...) {
 #' p. 635).
 #' @noRd
 .axnwlag <- function(sco, u, tv) {
-  .Call(C_clab_r_axlag, as.double(sco), nrow(sco), as.integer(u), as.double(tv), FALSE)
+  .Call(C_clab_r_axlag, as.double(sco), nrow(sco), as.integer(u),
+        as.double(tv), FALSE)
 }
 
 #' The default lag of Driscoll and Kraay's variance: the bandwidth of
@@ -2705,7 +2706,8 @@ summary.expjn <- function(object, ...) {
 #' The sector (1..nb) of each direction, by the kernel's edges.
 #' @noRd
 .axsec <- function(dir, width, start, edges) {
-  .Call(C_clab_r_axsec, as.double(dir), as.double(width), as.double(start), edges == "paper")
+  .Call(C_clab_r_axsec, as.double(dir), as.double(width), as.double(start),
+        edges == "paper")
 }
 
 #' The checks of ppmlfe()'s columns and numbers, in their order: the
@@ -3311,7 +3313,9 @@ summary.expjn <- function(object, ...) {
   lev <- if (is.null(area)) NULL else sort(unique(area))
   m <- .Call(C_clab_r_axwdshr, as.double(full), nrow(full), gk$c, ok, gk$n,
              if (is.null(lev)) NULL else match(area, lev), length(lev))
-  colnames(m) <- if (is.null(lev)) colnames(full) else {
+  colnames(m) <- if (is.null(lev)) {
+    colnames(full)
+  } else {
     paste0(rep(colnames(full), length(lev)), ":", rep(lev, each = ncol(full)))
   }
   rownames(m) <- gl

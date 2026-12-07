@@ -84,8 +84,8 @@ cpelt <- function(y, pen = NULL, s2 = NULL, minseg = 1) {
   pen <- if (is.null(pen)) 2 * log(n) else .cknum(pen, "pen", fn, min = 0)
   s2 <- .pelts2(y, s2, fn)
   minseg <- .cknum(minseg, "minseg", fn, min = 1, max = n, whole = TRUE)
-  # the search, the change points and the segment means: peltk::pelt()
-  # (src/peltk.h)
+  # the search, the change points and the segment means, by the kernel
+  # in peltk.h of src
   r <- .Call(C_clab_r_cpelt, as.double(y), as.double(pen), as.double(s2),
              as.double(minseg))
   cp <- r$cpts

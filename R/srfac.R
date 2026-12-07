@@ -168,7 +168,8 @@ print.srfac <- function(x, ...) {
   k <- .Call(C_clab_r_svk, "srfk", c(list(days = days), l))
   if (k$bad > 0) {
     .ckstop(fn, paste("scheme %d leaves %s available hours a year: `off`",
-                      "is too large"), k$bad, format(k$avail[k$bad], digits = 15))
+                      "is too large"), k$bad,
+            format(k$avail[k$bad], digits = 15))
   }
   tab <- data.frame(len = l$len, off = l$off, need = k$need, avail = k$avail,
                     srf = k$srf, nper = k$nper, nall = k$nall)
