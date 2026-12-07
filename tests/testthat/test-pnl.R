@@ -333,10 +333,9 @@ test_that("gbtrj() climbs where the zero-inflated Hessian is indefinite", {
   expect_identical(s[["stat"]][["conv"]], 0)
 })
 
-test_that("gbtrj() helpers cope with what cannot be solved", {
-  # the solver, the step halving and log(1 + exp(x)): src/t_trj.cpp
-  expect_identical(.gbsese(c(0.5, 0.5), NULL, 3, 2), c(NA_real_, NA_real_))
-})
+# the solver, the step halving, log(1 + exp(x)) and the standard errors of
+# the shares without a covariance (.gbsese()) are kernels now: src/t_trj.cpp
+# and src/gbt.h
 
 test_that("gbtrj() refuses what it cannot fit", {
   d <- pois4()

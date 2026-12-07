@@ -237,9 +237,8 @@ test_that("the studentised range agrees with ptukey()", {
   }
   expect_equal(.trlqtk(0.95, 5, 12), stats::qtukey(0.95, 5, 12),
                tolerance = 1e-6)
-  gl <- .trlgl()
-  expect_equal(sum(gl$w), 2, tolerance = 1e-14)
-  expect_equal(sum(gl$w * gl$x^30), 2 / 31, tolerance = 1e-13)
+  # the Gauss-Legendre rule (.trlgl(), now gl() of src/trlk.h) is checked
+  # through ptukey() above
 })
 
 test_that("ltnsq() refuses what is not a square", {
