@@ -137,8 +137,9 @@ altz <- function(
 #' \eqn{LVGI = (debt_t / ta_t) / (debt_{t-1} / ta_{t-1})}; and
 #' \eqn{TATA = (ni_t - cfo_t) / ta_t}, total accruals to total assets, in
 #' the form of Beneish, Lee and Nichols (2013).
-#' \deqn{M = -4.84 + 0.920\,DSRI + 0.528\,GMI + 0.404\,AQI + 0.892\,SGI
-#'   + 0.115\,DEPI - 0.172\,SGAI + 4.679\,TATA - 0.327\,LVGI.}
+#' \deqn{\begin{aligned} M = -4.84 &+ 0.920\,DSRI + 0.528\,GMI + 0.404\,AQI
+#'   + 0.892\,SGI \\ &+ 0.115\,DEPI - 0.172\,SGAI + 4.679\,TATA -
+#'   0.327\,LVGI. \end{aligned}}
 #' A score above `cut`, -1.78 by default (Beneish, Lee and Nichols 2013),
 #' is flagged.
 #'

@@ -107,9 +107,10 @@ others fixed; under a pure location shift it is the same at every
 
 \section{Estimator}{
 
-\deqn{\hat\beta(\tau) \in \arg\min_{b} \sum_{i = 1}^{n} w_i\,
-\rho_\tau(y_i - x_i^\top b), \qquad \rho_\tau(e) = e\,\{\tau - 1(e <
-0)\}}{b^(tau) in argmin_b sum_i w_i rho_tau(y_i - x_i'b), rho_tau(e) =
+\deqn{\begin{aligned} & \hat\beta(\tau) \in \arg\min_{b} \sum_{i = 1}^{n}
+  w_i\, \rho_\tau(y_i - x_i^\top b), \\ \rho_\tau(e) &= e\,\{\tau - 1(e < 0)\}
+  \end{aligned}}{b^(tau) in argmin_b sum_i w_i rho_tau(y_i - x_i'b),
+  rho_tau(e) =
 e (tau - 1(e < 0))}
 (\code{obj} is the minimum). As \eqn{w \rho_\tau(e) = \rho_\tau(w e)}{w
 rho_tau(e) = rho_tau(w e)}, this is the unweighted problem on the rows
@@ -184,8 +185,9 @@ within a judge or a court. A sample whose design is not of full rank
 
 \code{"iid"}: errors \eqn{y_i - x_i^\top\beta(\tau)}{y_i - x_i'b(tau)} with
 one distribution whatever \eqn{x} (Koenker and Bassett 1978),
-\deqn{\hat V(\tau) = \tau(1 - \tau)\, \hat s(\tau)^2\, (X^\top X)^{-1},
-\qquad \hat s(\tau) = \frac{\hat Q(\tau + h) - \hat Q(\tau - h)}{2h},}{
+\deqn{\begin{aligned} \hat V(\tau) &= \tau(1 - \tau)\, \hat s(\tau)^2\,
+  (X^\top X)^{-1}, \\ \hat s(\tau) &= \frac{\hat Q(\tau + h) - \hat Q(\tau -
+  h)}{2h}, \end{aligned}}{
 V(tau) = tau (1 - tau) s(tau)^2 (X'X)^-1, s(tau) = (Q(tau + h) - Q(tau
 - h)) / (2 h),}
 \eqn{\hat s}{s} the difference-quotient estimate (Siddiqui 1960) of
@@ -198,10 +200,11 @@ aside).
 
 \code{"nid"}: errors whose density at the quantile varies with \eqn{x},
 the sandwich (Hendricks and Koenker 1992; Koenker 2005)
-\deqn{\hat V(\tau) = \tau(1 - \tau)\, H^{-1} X^\top X H^{-1}, \quad H =
-\sum_i \hat f_i\, x_i x_i^\top, \quad \hat f_i = \max\Big[0,
-\frac{2h}{x_i^\top\{\hat\beta(\tau + h) - \hat\beta(\tau - h)\} -
-\sqrt{\epsilon}}\Big],}{V(tau) = tau (1 - tau) H^-1 X'X H^-1, H = sum_i
+\deqn{\begin{aligned} \hat V(\tau) &= \tau(1 - \tau)\, H^{-1} X^\top X
+  H^{-1}, \\ H &= \sum_i \hat f_i\, x_i x_i^\top, \\ \hat f_i &= \max\Big[0,
+  \frac{2h}{x_i^\top\{\hat\beta(\tau + h) - \hat\beta(\tau - h)\} -
+  \sqrt{\epsilon}}\Big], \end{aligned}}{V(tau) = tau (1 - tau) H^-1 X'X H^-1,
+  H = sum_i
 f_i x_i x_i', f_i = max(0, 2 h / (x_i'(b^(tau + h) - b^(tau - h)) -
 sqrt(eps))),}
 from two further fits at \eqn{\tau \pm h}{tau +- h}.

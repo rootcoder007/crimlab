@@ -156,10 +156,11 @@ stkflw <- function(
 #' and \eqn{\hat\sigma^2}{sigma^2} the mean and variance (on \eqn{m}) of
 #' \eqn{\log x}{log x}, \eqn{\hat\lambda = m / \sum x}{lambda = m / sum x}
 #' and \eqn{x_{\min}}{xmin} the smallest positive stay,
-#' \deqn{\ell_{LN} = -\sum \log x - \frac{m}{2} \log(2 \pi \hat\sigma^2) -
-#'   \frac{m}{2}, \quad \ell_{E} = m \log\hat\lambda - \hat\lambda \sum x,
-#'   \quad \ell_{P} = m \log\hat\alpha + m \hat\alpha \log x_{\min} -
-#'   (\hat\alpha + 1) \sum \log x,}{l_LN = -sum log x - m/2 log(2 pi
+#' \deqn{\begin{aligned} \ell_{LN} &= -\sum \log x - \frac{m}{2} \log(2 \pi
+#'   \hat\sigma^2) - \frac{m}{2}, \\ \ell_{E} &= m \log\hat\lambda - \hat\lambda
+#'   \sum x, \\ \ell_{P} &= m \log\hat\alpha + m \hat\alpha \log x_{\min} -
+#'   (\hat\alpha + 1) \sum \log x, \end{aligned}}{l_LN = -sum log x - m/2 log(2
+#'   pi
 #'   sigma^2) - m/2, l_E = m log(lambda) - lambda sum x, l_P = m log(alpha)
 #'   + m alpha log(xmin) - (alpha + 1) sum log x,}
 #' with the Pareto exponent \eqn{\hat\alpha = m / \sum \log(x /
@@ -450,10 +451,11 @@ dktflw <- function(
 #' \eqn{u_j}, of width \eqn{h_j}, \eqn{d_j} ending and \eqn{c_j} censored
 #' in it
 #' (Cutler and Ederer 1958):
-#' \deqn{n'_j = n_j - \frac{c_j}{2}, \quad q_j = \frac{d_j}{n'_j}, \quad
-#'   S_j = \prod_{i \le j} (1 - q_i), \quad \widehat{V}(S_j) = S_j^2
-#'   \sum_{i \le j} \frac{d_i}{n'_i (n'_i - d_i)}, \quad \lambda_j =
-#'   \frac{d_j}{h_j (n'_j - d_j / 2)},}{n'_j = n_j - c_j / 2, q_j = d_j /
+#' \deqn{\begin{aligned} n'_j &= n_j - \frac{c_j}{2}, \\ q_j &=
+#'   \frac{d_j}{n'_j}, \\ S_j &= \prod_{i \le j} (1 - q_i), \\ \widehat{V}(S_j)
+#'   &= S_j^2 \sum_{i \le j} \frac{d_i}{n'_i (n'_i - d_i)}, \\ \lambda_j &=
+#'   \frac{d_j}{h_j (n'_j - d_j / 2)}, \end{aligned}}{n'_j = n_j - c_j / 2, q_j =
+#'   d_j /
 #'   n'_j, S_j = prod_(i <= j) (1 - q_i), V(S_j) = S_j^2 sum_(i <= j) d_i /
 #'   (n'_i (n'_i - d_i)), hazard_j = d_j / (h_j (n'_j - d_j / 2)),}
 #' with \eqn{q_j} capped at 1 and the hazard `NA` in an open last band.

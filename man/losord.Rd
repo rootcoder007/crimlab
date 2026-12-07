@@ -38,20 +38,21 @@ k}{j < k}, \eqn{m = 1, \dots, q(q-1)/2}{m = 1, ..., q (q - 1) / 2}, in
 the order of the upper triangle taken column by column (\code{pairs}).
 
 \strong{Procedure} (section "Procedure", items 1-9):
-\deqn{s^*_{im} = r_{ij} + r_{ik}, \qquad d^*_{im} = |r_{ij} -
-r_{ik}|;}{s*_im = r_ij + r_ik, d*_im = |r_ij - r_ik|;}
+\deqn{\begin{aligned} s^*_{im} &= r_{ij} + r_{ik}, \\ d^*_{im} &= |r_{ij} -
+  r_{ik}|; \end{aligned}}{s*_im = r_ij + r_ik, d*_im = |r_ij - r_ik|;}
 \eqn{S}{S} sorts each column of \eqn{S^*}{S*} increasingly and \eqn{D}{D}
 each column of \eqn{D^*}{D*} decreasingly, so row \eqn{h}{h} is a level,
 not an individual; \eqn{B = S + D}{B = S + D} and the cumulative
-matrices \deqn{\hat b_{gm} = \sum_{h=1}^g b_{hm}, \quad \hat s_{gm} =
-\sum_{h=1}^g s_{hm}, \quad \hat d_{gm} = \sum_{h=1}^g d_{hm}.}{bhat_gm =
+matrices \deqn{\begin{aligned} \hat b_{gm} &= \sum_{h=1}^g b_{hm}, \\ \hat
+  s_{gm} &= \sum_{h=1}^g s_{hm}, \\ \hat d_{gm} &= \sum_{h=1}^g d_{hm}.
+  \end{aligned}}{bhat_gm =
 sum_(h <= g) b_hm, shat_gm = sum_(h <= g) s_hm, dhat_gm = sum_(h <= g)
 d_hm.}
 For each row \eqn{g}{g} of \eqn{\hat B}{Bhat},
-\deqn{\mathrm{DISCRIM}_g = \frac{\#\{\text{distinct } \hat b_{gm}\} -
-1}{q(q-1)/2 - 1}, \quad \mathrm{DENSE}_g = \frac{p - g}{p - 1}, \quad
-\mathrm{ADEQU}_g = \mathrm{DISCRIM}_g \,
-\mathrm{DENSE}_g^{\mathrm{EXPO}}.}{DISCRIM_g
+\deqn{\begin{aligned} \mathrm{DISCRIM}_g &= \frac{\#\{\text{distinct } \hat
+  b_{gm}\} - 1}{q(q-1)/2 - 1}, \\ \mathrm{DENSE}_g &= \frac{p - g}{p - 1}, \\
+  \mathrm{ADEQU}_g &= \mathrm{DISCRIM}_g \, \mathrm{DENSE}_g^{\mathrm{EXPO}}.
+  \end{aligned}}{DISCRIM_g
 = (number of distinct bhat_gm - 1) / (q (q - 1) / 2 - 1), DENSE_g = (p -
 g) / (p - 1), ADEQU_g = DISCRIM_g DENSE_g^EXPO.}
 Rows are examined in turn; when ADEQU has not increased for

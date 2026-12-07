@@ -108,9 +108,10 @@ spwt <- function(x = NULL, y = NULL, type = "knn", k = 4, d = NULL,
 #' m_2^2}{b2 = n sum (x_i - xbar)^4 / m2^2},
 #' \deqn{V_N = \frac{(2 S_1 + S_2)(n - 1) - 4 S_0^2}{2 (n + 1) S_0^2},}{vn
 #' = ((2 S1 + S2)(n - 1) - 4 S0^2) / (2 (n + 1) S0^2),}
-#' \deqn{V_R = \frac{(n - 1) S_1 (n^2 - 3n + 3 - (n - 1) b_2) - \tfrac14
-#' (n - 1) S_2 (n^2 + 3n - 6 - (n^2 - n + 2) b_2) + S_0^2 (n^2 - 3 - (n -
-#' 1)^2 b_2)}{n (n - 2)(n - 3) S_0^2},}{vr = ((n - 1) S1 (n^2 - 3 n + 3 -
+#' \deqn{\begin{aligned} V_R = \frac{1}{n (n - 2)(n - 3) S_0^2} \Big[ &(n -
+#' 1) S_1 (n^2 - 3n + 3 - (n - 1) b_2) \\ &- \tfrac14 (n - 1) S_2 (n^2 + 3n
+#' - 6 - (n^2 - n + 2) b_2) \\ &+ S_0^2 (n^2 - 3 - (n - 1)^2 b_2) \Big],
+#' \end{aligned}}{vr = ((n - 1) S1 (n^2 - 3 n + 3 -
 #' (n - 1) b2) - (1/4)(n - 1) S2 (n^2 + 3 n - 6 - (n^2 - n + 2) b2) + S0^2
 #' (n^2 - 3 - (n - 1)^2 b2)) / (n (n - 2)(n - 3) S0^2),}
 #' `zn` \eqn{= (1 - C) / \sqrt{V_N}}{= (1 - C) / sqrt(vn)}, `zr` likewise
@@ -356,10 +357,10 @@ locgi <- function(x, w, star = TRUE) {
 #' `R` (from 0, directions spread evenly, to 1, all the same), the circular
 #' variance `1 - R` and the circular standard deviation (Mardia and Jupp
 #' 2000): with weights \eqn{w_i} and angles \eqn{\theta_i}{theta_i},
-#' \deqn{\bar C = \frac{\sum w_i \cos\theta_i}{\sum w_i}, \quad \bar S =
-#'   \frac{\sum w_i \sin\theta_i}{\sum w_i}, \quad \bar\theta =
-#'   \operatorname{atan2}(\bar S, \bar C), \quad R = \sqrt{\bar C^2 + \bar
-#'   S^2}, \quad \mathrm{sd} = \sqrt{-2 \log R}.}{C = sum w cos(theta) / sum
+#' \deqn{\begin{aligned} \bar C &= \frac{\sum w_i \cos\theta_i}{\sum w_i}, \\
+#'   \bar S &= \frac{\sum w_i \sin\theta_i}{\sum w_i}, \\ \bar\theta &=
+#'   \operatorname{atan2}(\bar S, \bar C), \\ R &= \sqrt{\bar C^2 + \bar S^2}, \\
+#'   \mathrm{sd} &= \sqrt{-2 \log R}. \end{aligned}}{C = sum w cos(theta) / sum
 #'   w, S = sum w sin(theta) / sum w, theta = atan2(S, C), R = sqrt(C^2 +
 #'   S^2), sd = sqrt(-2 log R).} Directions are given as angles,
 #' or as points seen from an origin (the directions of incidents from an

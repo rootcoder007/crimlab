@@ -24,7 +24,7 @@ a day, unless the notice has been turned off (see the section "Notice
 of a newer release" of \link{crimlab-package}).
 
 The request is one HTTP HEAD of
-\verb{https://github.com/rootcoder007/crimlab/releases/latest}
+\url{https://github.com/rootcoder007/crimlab/releases/latest}
 (\code{\link[=curlGetHeaders]{curlGetHeaders()}}, redirects not followed, \code{timeout} 2 seconds); the
 version is read from the \code{Location} header (\verb{.../releases/tag/v<x.y.z>})
 and compared with \code{\link[utils:compareVersion]{utils::compareVersion()}}. Any failure (no network,

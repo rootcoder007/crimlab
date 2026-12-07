@@ -369,7 +369,7 @@ def medpth(y: Any, a: Any, m: Any, x: Any = None, n: Any = None, ref: Any = None
 
     .. math::
 
-       \hat\Psi(a, a^*) = \sum_c \hat P(c) \sum_m \hat\mu(a, m, c)\, \hat p(m \mid a^*, c), \qquad \widehat{\mathrm{cde}}(m) = \sum_c \hat P(c) \big(\hat\mu(a_1, m, c) - \hat\mu(a_0, m, c)\big).
+       \begin{aligned} \hat\Psi(a, a^*) &= \sum_c \hat P(c) \sum_m \hat\mu(a, m, c)\, \hat p(m \mid a^*, c), \\ \widehat{\mathrm{cde}}(m) &= \sum_c \hat P(c) \big(\hat\mu(a_1, m, c) - \hat\mu(a_0, m, c)\big). \end{aligned}
 
     With ``n``, ``y`` is the count of outcomes equal to 1 among ``n`` people of the row
     (a cell table): the row becomes two rows of outcome 1 and 0 with weights :math:`w y`
@@ -382,7 +382,7 @@ def medpth(y: Any, a: Any, m: Any, x: Any = None, n: Any = None, ref: Any = None
 
     .. math::
 
-       E[Y \mid a, m, c] = \theta_0 + \theta_1' d + \theta_2 m + \theta_3' d\, m + \theta_4' c, \qquad E[M \mid a, c] = \beta_0 + \beta_1' d + \beta_2' c,
+       \begin{aligned} E[Y \mid a, m, c] &= \theta_0 + \theta_1' d + \theta_2 m + \theta_3' d\, m + \theta_4' c, \\ E[M \mid a, c] &= \beta_0 + \beta_1' d + \beta_2' c, \end{aligned}
 
     :math:`d` the indicators of the non-reference groups. For group :math:`g` with
     :math:`\bar c` the weighted mean of :math:`C` and :math:`b = \beta_0 + \beta_2'\bar c`
@@ -1051,7 +1051,7 @@ def rcours(x: Any, w: Any, b: Any = 0, t: Any = 0, act: Any = None, lo: Any = No
 
     .. math::
 
-       \min_{\Delta} \sum_{j \in A} c_j |\Delta_j| \quad \text{s.t.} \quad b + w'(x_i + \Delta) \le t,\ l_j \le x_{ij} + \Delta_j \le u_j,\ \Delta_j \in h_j \mathbb{Z} \ (h_j > 0),\ \Delta_j = 0\ (j \notin A).
+       \begin{aligned} &\min_{\Delta} \sum_{j \in A} c_j |\Delta_j| \quad \text{s.t.} \quad b + w'(x_i + \Delta) \le t,\ l_j \le x_{ij} + \Delta_j \le u_j, \\ &\Delta_j \in h_j \mathbb{Z} \ (h_j > 0),\ \Delta_j = 0\ (j \notin A). \end{aligned}
 
     Reaching the cut exactly counts as not flagged. Its optimal cost is ``cost``;
     ``feasible`` is ``FALSE`` when no :math:`\Delta` satisfies the constraints

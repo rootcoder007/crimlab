@@ -90,10 +90,11 @@ times, on the rows outside each fold, and predicts the fold left out,
 giving the cross-fitted prediction \eqn{\hat f_\ell^{(-k(i))}(x_i)}{f_l(x_i)}
 of row \eqn{i} from the fit without its fold \eqn{k(i)}. The risk of a
 learner and the meta-weights are
-\deqn{R_\ell = \frac{1}{n} \sum_i \{y_i - \hat f_\ell^{(-k(i))}(x_i)\}^2,
-  \qquad \tilde\beta = \arg\min_{\beta \ge 0} \sum_i \Big\{y_i - \sum_\ell
-  \beta_\ell \hat f_\ell^{(-k(i))}(x_i)\Big\}^2, \qquad \hat\beta_\ell =
-  \frac{\tilde\beta_\ell}{\sum_m \tilde\beta_m},}{R_l = mean_i (y_i -
+\deqn{\begin{aligned} R_\ell &= \frac{1}{n} \sum_i \{y_i - \hat
+  f_\ell^{(-k(i))}(x_i)\}^2, \\ \tilde\beta &= \arg\min_{\beta \ge 0} \sum_i
+  \Big\{y_i - \sum_\ell \beta_\ell \hat f_\ell^{(-k(i))}(x_i)\Big\}^2, \\
+  \hat\beta_\ell &= \frac{\tilde\beta_\ell}{\sum_m \tilde\beta_m},
+  \end{aligned}}{R_l = mean_i (y_i -
   f_l(x_i))^2, b~ = argmin_(b >= 0) sum_i (y_i - sum_l b_l f_l(x_i))^2,
   b_l = b~_l / sum_m b~_m,}
 a non-negative least squares fit without intercept (Lawson and Hanson
@@ -121,9 +122,10 @@ its bootstrap bags with probabilities \eqn{w_i / \sum_k w_k}{w_i /
 sum_k w_k} (as \code{\link[=rfor]{rfor()}} with \code{w} and \code{repl = TRUE}), and \code{"cart"} and
 \code{"boost"} take them as the case weights of \code{\link[=cartr]{cartr()}} and \code{\link[=sgbst]{sgbst()}}. The
 risk and the meta-weights become
-\deqn{R_\ell = \frac{\sum_i w_i \{y_i - \hat f_\ell^{(-k(i))}(x_i)\}^2}
-  {\sum_i w_i}, \qquad \tilde\beta = \arg\min_{\beta \ge 0} \sum_i w_i
-  \Big\{y_i - \sum_\ell \beta_\ell \hat f_\ell^{(-k(i))}(x_i)\Big\}^2,}{
+\deqn{\begin{aligned} R_\ell &= \frac{\sum_i w_i \{y_i - \hat
+  f_\ell^{(-k(i))}(x_i)\}^2} {\sum_i w_i}, \\ \tilde\beta &= \arg\min_{\beta
+  \ge 0} \sum_i w_i \Big\{y_i - \sum_\ell \beta_\ell \hat
+  f_\ell^{(-k(i))}(x_i)\Big\}^2, \end{aligned}}{
   R_l = sum_i w_i (y_i - f_l(x_i))^2 / sum_i w_i, b~ = argmin_(b >= 0)
   sum_i w_i (y_i - sum_l b_l f_l(x_i))^2,}
 the non-negative least squares fit to the rows scaled by

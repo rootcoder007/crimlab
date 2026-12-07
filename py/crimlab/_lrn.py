@@ -167,7 +167,7 @@ def cartr(x: Any, y: Any, w: Any = None, prior: Any = None, loss: Any = None,
 
     .. math::
 
-       p(k \mid t) = \frac{f_k N_k(t)}{\sum_l f_l N_l(t)}, \qquad R(t) = \min_j \sum_k L(k, j) f_k N_k(t), \qquad \hat c(t) = \arg\min_j \sum_k L(k, j) f_k N_k(t)
+       \begin{aligned} p(k \mid t) &= \frac{f_k N_k(t)}{\sum_l f_l N_l(t)}, \\ R(t) &= \min_j \sum_k L(k, j) f_k N_k(t), \\ \hat c(t) &= \arg\min_j \sum_k L(k, j) f_k N_k(t) \end{aligned}
 
     (the lowest class on ties); with the defaults :math:`R(t)` is the weight of the
     rows of :math:`t` outside its largest class. For a numeric outcome
@@ -190,7 +190,7 @@ def cartr(x: Any, y: Any, w: Any = None, prior: Any = None, loss: Any = None,
 
     .. math::
 
-       I(t) = V(t) - \frac{\sum_k V_k(t)^2}{V(t)} \quad \text{(Gini)}, \qquad I(t) = -\sum_k V_k(t) \log \frac{V_k(t)}{V(t)} \quad \text{(entropy)}, \qquad I(t) = R(t) \quad \text{(numeric)},
+       \begin{aligned} I(t) &= V(t) - \frac{\sum_k V_k(t)^2}{V(t)} && \text{(Gini)}, \\ I(t) &= -\sum_k V_k(t) \log \frac{V_k(t)}{V(t)} && \text{(entropy)}, \\ I(t) &= R(t) && \text{(numeric)}, \end{aligned}
 
     that is, :math:`V(t)` times the Gini index :math:`\sum_k q_k (1 - q_k)` or the entropy
     :math:`-\sum_k q_k \log q_k` of the shares :math:`q_k = V_k(t) / V(t)`. The split chosen
@@ -444,7 +444,7 @@ def rfcls(x: Any, y: Any, w: Any = None, nbag: Any = None, repl: Any = True, ntr
     :math:`b = 1, \dots, B` (``ntree``):
 
     - A bag is drawn. With ``nbag = NULL``, :math:`n` rows from all rows (the bootstrap sample of Breiman 2001). With ``nbag``, :math:`m_k` rows from the rows of class :math:`k`, for each class. Draws are with replacement, each row of its stratum equally likely or, with ``w``, with chance :math:`w_i / \sum w` over the stratum; or without replacement (``repl = FALSE``; with ``w`` by the keys :math:`\log(u_i) / w_i`, :math:`u_i` uniform, the largest keys drawn: Efraimidis and Spirakis 2006).
-    - A tree is grown on the bag, a row drawn :math:`r` times counting :math:`r` times. A node :math:`t` with class counts :math:`N_k(t)`, :math:`N(t) = \sum_k N_k(t)`, is a leaf when :math:`N(t) \le minnode` or all its rows are of one class. Otherwise ``mtry`` columns are drawn without replacement and the node is split on the column and cut that give the largest decrease of the Gini mass .. math:: \Delta = I(t) - I(t_L) - I(t_R), \qquad I(t) = N(t) - \frac{\sum_k N_k(t)^2}{N(t)} = N(t) \sum_k q_k (1 - q_k), \quad q_k = \frac{N_k(t)}{N(t)}, over the cuts between neighbouring values of a numeric column held by the node (rows with :math:`x \le s` go left) and the divisions of the levels of a categorical column into two sets, as in ``cartr()``. A node none of whose drawn columns has a split with :math:`\Delta > 10^{-10} I(t)` is a leaf. Trees are not pruned.
+    - A tree is grown on the bag, a row drawn :math:`r` times counting :math:`r` times. A node :math:`t` with class counts :math:`N_k(t)`, :math:`N(t) = \sum_k N_k(t)`, is a leaf when :math:`N(t) \le minnode` or all its rows are of one class. Otherwise ``mtry`` columns are drawn without replacement and the node is split on the column and cut that give the largest decrease of the Gini mass .. math:: \begin{aligned} \Delta &= I(t) - I(t_L) - I(t_R), \\ I(t) &= N(t) - \frac{\sum_k N_k(t)^2}{N(t)} = N(t) \sum_k q_k (1 - q_k), \\ q_k &= \frac{N_k(t)}{N(t)}, \end{aligned} over the cuts between neighbouring values of a numeric column held by the node (rows with :math:`x \le s` go left) and the divisions of the levels of a categorical column into two sets, as in ``cartr()``. A node none of whose drawn columns has a split with :math:`\Delta > 10^{-10} I(t)` is a leaf. Trees are not pruned.
     - A leaf votes for its largest class :math:`\arg\max_k N_k(t)` (the lowest class on ties).
 
     A numeric column with more than 256 distinct values is cut at 255 of its order
@@ -461,7 +461,7 @@ def rfcls(x: Any, y: Any, w: Any = None, nbag: Any = None, repl: Any = True, ntr
 
     .. math::
 
-       v_{ik} = \frac{\#\{b \in O_i : T_b(x_i) = k\}}{\# O_i}, \qquad \hat c_i = \arg\max_k v_{ik}, \qquad m_i = v_{i c_i} - \max_{k \ne c_i} v_{ik}
+       \begin{aligned} v_{ik} &= \frac{\#\{b \in O_i : T_b(x_i) = k\}}{\# O_i}, \\ \hat c_i &= \arg\max_k v_{ik}, \\ m_i &= v_{i c_i} - \max_{k \ne c_i} v_{ik} \end{aligned}
 
     (the lowest class on ties; ``NA`` for a row in every bag). A row is forecast
     correctly exactly when :math:`m_i > 0` or it ties in favour of its class; with two
@@ -1150,7 +1150,7 @@ def mlpfit(x: Any, y: Any, size: Any = 2, fam: Any = "gaussian", decay: Any = 0,
 
     .. math::
 
-       E(\theta) = \sum_i w_i \{y_i - \hat f(x_i)\}^2 + \lambda \lVert \theta \rVert^2 \quad \text{or} \quad E(\theta) = -\sum_i w_i \{y_i \log \hat f(x_i) + (1 - y_i) \log(1 - \hat f(x_i))\} + \lambda \lVert \theta \rVert^2,
+       \begin{aligned} E(\theta) &= \sum_i w_i \{y_i - \hat f(x_i)\}^2 + \lambda \lVert \theta \rVert^2 \quad \text{or} \\ E(\theta) &= -\sum_i w_i \{y_i \log \hat f(x_i) + (1 - y_i) \log(1 - \hat f(x_i))\} + \lambda \lVert \theta \rVert^2, \end{aligned}
 
     :math:`\lambda` the ``decay`` (every weight, biases included). The gradient is
     computed exactly by back-propagation and :math:`E` minimised by the variable-metric

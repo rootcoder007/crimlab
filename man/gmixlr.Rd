@@ -111,10 +111,10 @@ In symbols, for genotypes \eqn{g} of the contributors at a marker,
 1) d(a + 1),}{s(a) = (1 - xi) sum_k m_k n_k(a) d(a) + xi sum_k m_k
 n_k(a + 1) d(a + 1),}
 (\eqn{\xi = 0}{xi = 0} without stutter) and the marker's likelihood is
-\deqn{L = \sum_{g} P(g) \prod_{a: y_a \ge T,\, s(a) > 0}
-f_\Gamma(y_a) \prod_{a: y_a < T,\, s(a) > 0} F_\Gamma(T)
-\prod_{a: y_a \ge T,\, s(a) = 0} p_c\, p_a\, \lambda
-e^{-\lambda (y_a - T)} \cdot (1 - p_c)^{1(\text{no drop-in})},}{L =
+\deqn{\begin{aligned} L = \sum_{g} P(g) &\prod_{a: y_a \ge T,\, s(a) > 0}
+f_\Gamma(y_a) \prod_{a: y_a < T,\, s(a) > 0} F_\Gamma(T) \\ &\times
+\prod_{a: y_a \ge T,\, s(a) = 0} p_c\, p_a\, \lambda e^{-\lambda (y_a -
+T)} \cdot (1 - p_c)^{1(\text{no drop-in})}, \end{aligned}}{L =
 sum_g P(g) prod_(seen, s > 0) f(y_a) prod_(not seen, s > 0) F(T)
 prod_(seen, s = 0) pc p_a lambda exp(-lambda (y_a - T)) (1 - pc)^(no
 drop-in),}

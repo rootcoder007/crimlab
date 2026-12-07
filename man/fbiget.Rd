@@ -5,7 +5,8 @@
 \title{Counts from the FBI's Crime Data Explorer}
 \usage{
 fbiget(
-  what = c("summarized", "arrest", "hate", "nibrs", "shr", "property", "pe", "agency"),
+  what = c("summarized", "arrest", "hate", "nibrs", "shr", "property",
+    "pe", "agency"),
   place = NULL,
   offense = NULL,
   from = NULL,

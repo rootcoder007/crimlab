@@ -299,9 +299,9 @@ acatlg <- function(data, y, x, par = NULL, lev = NULL, level = 0.95,
 #' \eqn{I = (n / S_0)\, e'We / e'e}, with its exact mean and variance under
 #' independent normal errors (Cliff and Ord 1981, as
 #' `spdep::lm.morantest()`):
-#' \deqn{E(I) = \frac{n}{S_0} \frac{tr(MW)}{n - k}, \quad
-#'   Var(I) = \left(\frac{n}{S_0}\right)^2 \frac{tr(MWMW') + tr(MWMW) +
-#'   tr(MW)^2}{(n - k)(n - k + 2)} - E(I)^2,}{E(I) = (n / S_0) (tr(MW) / (n -
+#' \deqn{\begin{aligned} E(I) &= \frac{n}{S_0} \frac{tr(MW)}{n - k}, \\ Var(I)
+#'   &= \left(\frac{n}{S_0}\right)^2 \frac{tr(MWMW') + tr(MWMW) + tr(MW)^2}{(n -
+#'   k)(n - k + 2)} - E(I)^2, \end{aligned}}{E(I) = (n / S_0) (tr(MW) / (n -
 #' k)), Var(I) = (n / S_0)^2 ((tr(MWMW') + tr(MWMW) + tr(MW)^2) / ((n - k)(n - k
 #' + 2))) - E(I)^2,}
 #' and \eqn{z = (I - E(I)) / \sqrt{Var(I)}}{z = (I - E(I)) / sqrt(Var(I))} with

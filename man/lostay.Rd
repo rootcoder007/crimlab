@@ -58,10 +58,11 @@ The fits use the \eqn{m} stays above 0 (weighted). With \eqn{\hat\mu}{mu}
 and \eqn{\hat\sigma^2}{sigma^2} the mean and variance (on \eqn{m}) of
 \eqn{\log x}{log x}, \eqn{\hat\lambda = m / \sum x}{lambda = m / sum x}
 and \eqn{x_{\min}}{xmin} the smallest positive stay,
-\deqn{\ell_{LN} = -\sum \log x - \frac{m}{2} \log(2 \pi \hat\sigma^2) -
-  \frac{m}{2}, \quad \ell_{E} = m \log\hat\lambda - \hat\lambda \sum x,
-  \quad \ell_{P} = m \log\hat\alpha + m \hat\alpha \log x_{\min} -
-  (\hat\alpha + 1) \sum \log x,}{l_LN = -sum log x - m/2 log(2 pi
+\deqn{\begin{aligned} \ell_{LN} &= -\sum \log x - \frac{m}{2} \log(2 \pi
+  \hat\sigma^2) - \frac{m}{2}, \\ \ell_{E} &= m \log\hat\lambda - \hat\lambda
+  \sum x, \\ \ell_{P} &= m \log\hat\alpha + m \hat\alpha \log x_{\min} -
+  (\hat\alpha + 1) \sum \log x, \end{aligned}}{l_LN = -sum log x - m/2 log(2
+  pi
   sigma^2) - m/2, l_E = m log(lambda) - lambda sum x, l_P = m log(alpha)
   + m alpha log(xmin) - (alpha + 1) sum log x,}
 with the Pareto exponent \eqn{\hat\alpha = m / \sum \log(x /

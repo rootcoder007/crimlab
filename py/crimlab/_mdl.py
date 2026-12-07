@@ -471,7 +471,7 @@ def mlvlgt(y: Any, x: Any, grp: Any, w: Any = None, nq: Any = 12, at: Any = None
 
     .. math::
 
-       P(y_{ij} = 1 \mid u_j) = F(x_{ij}^\top\beta + u_j), \qquad u_j \sim N(0, \sigma^2) \ \mathrm{independent},
+       \begin{aligned} P(y_{ij} = 1 \mid u_j) &= F(x_{ij}^\top\beta + u_j), \\ & u_j \sim N(0, \sigma^2) \ \mathrm{independent}, \end{aligned}
 
     the :math:`y_{ij}` independent given :math:`u_j`. The parameters are
     :math:`\theta = (\beta, \tau)` with :math:`\tau = \log \sigma`: the scale on which the
@@ -486,7 +486,7 @@ def mlvlgt(y: Any, x: Any, grp: Any, w: Any = None, nq: Any = 12, at: Any = None
 
     .. math::
 
-       L_j(\theta) = \int_{-\infty}^{\infty} \exp\{h_j(v)\}\, dv, \qquad h_j(v) = \sum_{i} w_{ij} \big[y_{ij} \eta_{ij} - \log(1 + e^{\eta_{ij}})\big] - \frac{v^2}{2} - \frac{1}{2}\log(2\pi),
+       \begin{aligned} L_j(\theta) &= \int_{-\infty}^{\infty} \exp\{h_j(v)\}\, dv, \\ h_j(v) &= \sum_{i} w_{ij} \big[y_{ij} \eta_{ij} - \log(1 + e^{\eta_{ij}})\big] - \frac{v^2}{2} - \frac{1}{2}\log(2\pi), \end{aligned}
 
     :math:`\eta_{ij} = x_{ij}^\top\beta + \sigma v`. It is approximated by adaptive
     Gauss-Hermite quadrature (Pinheiro and Bates 1995) with the ``nq`` nodes
@@ -495,7 +495,7 @@ def mlvlgt(y: Any, x: Any, grp: Any, w: Any = None, nq: Any = 12, at: Any = None
 
     .. math::
 
-       \tilde L_j = \sqrt{2}\, \hat s_j \sum_{k = 1}^{nq} \omega_k\, e^{z_k^2} \exp\{h_j(\hat v_j + \sqrt{2}\, \hat s_j z_k)\}, \qquad \hat v_j = \arg\max_v h_j(v), \quad \hat s_j = \{-h_j''(\hat v_j)\}^{-1/2},
+       \begin{aligned} \tilde L_j &= \sqrt{2}\, \hat s_j \sum_{k = 1}^{nq} \omega_k\, e^{z_k^2} \exp\{h_j(\hat v_j + \sqrt{2}\, \hat s_j z_k)\}, \\ \hat v_j &= \arg\max_v h_j(v), \\ \hat s_j &= \{-h_j''(\hat v_j)\}^{-1/2}, \end{aligned}
 
     where :math:`h_j'(v) = \sigma \sum_i w_{ij}(y_{ij} - \pi_{ij}) - v` and
     :math:`h_j''(v) = -\sigma^2 \sum_i w_{ij} \pi_{ij}(1 - \pi_{ij}) - 1`,
@@ -517,7 +517,7 @@ def mlvlgt(y: Any, x: Any, grp: Any, w: Any = None, nq: Any = 12, at: Any = None
 
     .. math::
 
-       \sigma: \ \hat\sigma \exp(\pm z\, se_\tau), \qquad se(\hat\sigma) = \hat\sigma\, se_\tau,
+       \begin{aligned} & \sigma: \ \hat\sigma \exp(\pm z\, se_\tau), \\ se(\hat\sigma) &= \hat\sigma\, se_\tau, \end{aligned}
 
     and the two measures below, increasing in :math:`\sigma`, take their interval from
     its ends. The intraclass correlation on the latent scale (the share of the variance
@@ -527,7 +527,7 @@ def mlvlgt(y: Any, x: Any, grp: Any, w: Any = None, nq: Any = 12, at: Any = None
 
     .. math::
 
-       \rho = \frac{\sigma^2}{\sigma^2 + \pi^2 / 3}, \qquad MOR = \exp\{\sqrt{2\sigma^2}\, \Phi^{-1}(0.75)\}:
+       \begin{aligned} \rho &= \frac{\sigma^2}{\sigma^2 + \pi^2 / 3}, \\ MOR &= \exp\{\sqrt{2\sigma^2}\, \Phi^{-1}(0.75)\}: \end{aligned}
 
     the MOR is the median, over pairs of groups drawn at random, of the odds ratio
     between the same person in the group of higher and of lower propensity (the
@@ -544,7 +544,7 @@ def mlvlgt(y: Any, x: Any, grp: Any, w: Any = None, nq: Any = 12, at: Any = None
 
     .. math::
 
-       p = \frac{1}{2} P(\chi^2_1 > LR) \ \ (LR > 0), \qquad p = 1 \ \ (LR = 0).
+       \begin{aligned} p &= \frac{1}{2} P(\chi^2_1 > LR) \ \ (LR > 0), \\ p &= 1 \ \ (LR = 0). \end{aligned}
 
     **Group effects and predicted probabilities**
 
@@ -555,7 +555,7 @@ def mlvlgt(y: Any, x: Any, grp: Any, w: Any = None, nq: Any = 12, at: Any = None
 
     .. math::
 
-       E(v \mid y_j) \approx \sum_k q_{jk} v_{jk}, \quad Var(v \mid y_j) \approx \sum_k q_{jk} v_{jk}^2 - \Big(\sum_k q_{jk} v_{jk}\Big)^2, \quad q_{jk} \propto \omega_k e^{z_k^2} \exp\{h_j( v_{jk})\},
+       \begin{aligned} E(v \mid y_j) &\approx \sum_k q_{jk} v_{jk}, \\ Var(v \mid y_j) &\approx \sum_k q_{jk} v_{jk}^2 - \Big(\sum_k q_{jk} v_{jk}\Big)^2, \\ q_{jk} &\propto \omega_k e^{z_k^2} \exp\{h_j( v_{jk})\}, \end{aligned}
 
     :math:`v_{jk} = \hat v_j + \sqrt{2}\, \hat s_j z_k`, :math:`\sum_k q_{jk} = 1`, times
     :math:`\hat\sigma` (for ``nq = 1``: the mode and :math:`\hat\sigma \hat s_j`), with the
@@ -578,7 +578,7 @@ def mlvlgt(y: Any, x: Any, grp: Any, w: Any = None, nq: Any = 12, at: Any = None
 
     .. math::
 
-       \frac{\partial p}{\partial \beta} = x \int F'(\cdot)\, \phi(v)\, dv, \qquad \frac{\partial p}{\partial \tau} = \sigma \int v\, F'(\cdot)\, \phi(v)\, dv, \qquad F' = F(1 - F),
+       \begin{aligned} \frac{\partial p}{\partial \beta} &= x \int F'(\cdot)\, \phi(v)\, dv, \\ \frac{\partial p}{\partial \tau} &= \sigma \int v\, F'(\cdot)\, \phi(v)\, dv, \\ F' &= F(1 - F), \end{aligned}
 
     and the interval :math:`p \pm z\, se` cut at 0 and 1. ``p`` is nearer 1/2 than
     ``cond``.
@@ -850,7 +850,7 @@ def qntreg(y: Any, x: Any, tau: Any = None, se: Any = None, nboot: Any = 200, cl
 
     .. math::
 
-       \hat\beta(\tau) \in \arg\min_{b} \sum_{i = 1}^{n} w_i\, \rho_\tau(y_i - x_i^\top b), \qquad \rho_\tau(e) = e\,\{\tau - 1(e < 0)\}
+       \begin{aligned} & \hat\beta(\tau) \in \arg\min_{b} \sum_{i = 1}^{n} w_i\, \rho_\tau(y_i - x_i^\top b), \\ \rho_\tau(e) &= e\,\{\tau - 1(e < 0)\} \end{aligned}
 
     (``obj`` is the minimum). As :math:`w \rho_\tau(e) = \rho_\tau(w e)`, this is the
     unweighted problem on the rows :math:`\tilde y_i = w_i y_i`, :math:`\tilde x_i = w_i x_i`,
@@ -918,7 +918,7 @@ def qntreg(y: Any, x: Any, tau: Any = None, se: Any = None, nboot: Any = 200, cl
 
     .. math::
 
-       \hat V(\tau) = \tau(1 - \tau)\, \hat s(\tau)^2\, (X^\top X)^{-1}, \qquad \hat s(\tau) = \frac{\hat Q(\tau + h) - \hat Q(\tau - h)}{2h},
+       \begin{aligned} \hat V(\tau) &= \tau(1 - \tau)\, \hat s(\tau)^2\, (X^\top X)^{-1}, \\ \hat s(\tau) &= \frac{\hat Q(\tau + h) - \hat Q(\tau - h)}{2h}, \end{aligned}
 
     :math:`\hat s` the difference-quotient estimate (Siddiqui 1960) of the sparsity
     :math:`s(\tau) = 1 / f(F^{-1}(\tau))`, with :math:`\hat Q` the sample quantile (type 7
@@ -931,7 +931,7 @@ def qntreg(y: Any, x: Any, tau: Any = None, se: Any = None, nboot: Any = 200, cl
 
     .. math::
 
-       \hat V(\tau) = \tau(1 - \tau)\, H^{-1} X^\top X H^{-1}, \quad H = \sum_i \hat f_i\, x_i x_i^\top, \quad \hat f_i = \max\Big[0, \frac{2h}{x_i^\top\{\hat\beta(\tau + h) - \hat\beta(\tau - h)\} - \sqrt{\epsilon}}\Big],
+       \begin{aligned} \hat V(\tau) &= \tau(1 - \tau)\, H^{-1} X^\top X H^{-1}, \\ H &= \sum_i \hat f_i\, x_i x_i^\top, \\ \hat f_i &= \max\Big[0, \frac{2h}{x_i^\top\{\hat\beta(\tau + h) - \hat\beta(\tau - h)\} - \sqrt{\epsilon}}\Big], \end{aligned}
 
     from two further fits at :math:`\tau \pm h`.
 

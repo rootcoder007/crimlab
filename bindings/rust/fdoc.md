@@ -2165,8 +2165,9 @@ ppe\)\\\), the rate of depreciation; \\\(SGAI \= \(sga\_t \/ sales\_t\) \/ \(sga
 ta\_\{t\-1\}\)\\\); and \\\(TATA \= \(ni\_t \- cfo\_t\) \/ ta\_t\\\), total accruals to
 total assets, in the form of Beneish, Lee and Nichols (2013).
 
-\$\$M \= \-4\.84 \+ 0\.920\\\,DSRI \+ 0\.528\\\,GMI \+ 0\.404\\\,AQI \+ 0\.892\\\,SGI \+
-0\.115\\\,DEPI \- 0\.172\\\,SGAI \+ 4\.679\\\,TATA \- 0\.327\\\,LVGI\.\$\$
+\$\$\\begin\{aligned\} M \= \-4\.84 \&\+ 0\.920\\\,DSRI \+ 0\.528\\\,GMI \+ 0\.404\\\,AQI
+\+ 0\.892\\\,SGI \\\\ \&\+ 0\.115\\\,DEPI \- 0\.172\\\,SGAI \+ 4\.679\\\,TATA \-
+0\.327\\\,LVGI\. \\end\{aligned\}\$\$
 
 A score above `cut`, -1.78 by default (Beneish, Lee and Nichols 2013), is flagged.
 
@@ -5979,9 +5980,9 @@ their sum, Moran's I of the residuals is \\\(I \= \(n \/ S\_0\)\\\, e\'We \/ e\'
 its exact mean and variance under independent normal errors (Cliff and Ord 1981, as
 `spdep::lm.morantest()`):
 
-\$\$E\(I\) \= \\frac\{n\}\{S\_0\} \\frac\{tr\(MW\)\}\{n \- k\}\, \\quad Var\(I\) \=
-\\left\(\\frac\{n\}\{S\_0\}\\right\)\^2 \\frac\{tr\(MWMW\'\) \+ tr\(MWMW\) \+
-tr\(MW\)\^2\}\{\(n \- k\)\(n \- k \+ 2\)\} \- E\(I\)\^2\,\$\$
+\$\$\\begin\{aligned\} E\(I\) \&\= \\frac\{n\}\{S\_0\} \\frac\{tr\(MW\)\}\{n \- k\}\, \\\\
+Var\(I\) \&\= \\left\(\\frac\{n\}\{S\_0\}\\right\)\^2 \\frac\{tr\(MWMW\'\) \+ tr\(MWMW\) \+
+tr\(MW\)\^2\}\{\(n \- k\)\(n \- k \+ 2\)\} \- E\(I\)\^2\, \\end\{aligned\}\$\$
 
 and \\\(z \= \(I \- E\(I\)\) \/ \\sqrt\{Var\(I\)\}\\\) with its upper normal tail
 (residuals of neighbours alike). These are not the moments of `gmoran()`, which are those
@@ -7199,15 +7200,19 @@ probability of the relationship when it and no relationship were equally likely 
 ### Coancestry
 
 With \\\(\\theta\\\) = `theta` above 0, the alleles of the two people that are not
-identical by descent are drawn by the sampling formula \\\(\\Pr\(y \\mid n\_y \\text\{ of
-\} n\) \= \[n\_y \\theta \+ \(1 \- \\theta\) p\_y\] \/ \[1 \+ \(n \- 1\) \\theta\]\\\)
+identical by descent are drawn by the sampling formula
+
+\$\$\\Pr\(y \\mid n\_y \\text\{ of \} n\) \= \\frac\{n\_y \\theta \+ \(1 \- \\theta\)
+p\_y\}\{1 \+ \(n \- 1\) \\theta\}\$\$
+
 (Weir 2020, eq. 12.3), as Weir (2020, sec. 12.2.2.1) does for related people in a
 structured population. For \\\(G\_1 \= ab\\\) and \\\(G\_2 \= cd\\\), with \\\(\\Pr\(\\cdot
 \\mid S\)\\\) the formula after the alleles \\\(S\\\),
 
-\$\$P\_0 \= m \\Pr\(c \\mid ab\) \\Pr\(d \\mid abc\)\, \\quad P\_1 \= \\sum\_\{\(x\, y\)\}
-\\frac\{n\_x\(ab\)\}\{2\} \\Pr\(y \\mid ab\)\, \\quad \\mathrm\{KI\} \= k\_0 \+ k\_1
-\\frac\{P\_1\}\{P\_0\} \+ k\_2 \\frac\{1\(G\_2 \= G\_1\)\}\{P\_0\}\,\$\$
+\$\$\\begin\{aligned\} P\_0 \&\= m \\Pr\(c \\mid ab\) \\Pr\(d \\mid abc\)\, \\\\ P\_1 \&\=
+\\sum\_\{\(x\, y\)\} \\frac\{n\_x\(ab\)\}\{2\} \\Pr\(y \\mid ab\)\, \\\\ \\mathrm\{KI\}
+\&\= k\_0 \+ k\_1 \\frac\{P\_1\}\{P\_0\} \+ k\_2 \\frac\{1\(G\_2 \= G\_1\)\}\{P\_0\}\,
+\\end\{aligned\}\$\$
 
 where \\\(m\\\) is 2 for a heterozygous \\\(G\_2\\\) and 1 otherwise, the sum runs over the
 orderings \\\(\(x\, y\)\\\) of \\\(G\_2\\\) (one for a homozygote: \\\(x\\\) the allele
@@ -8069,9 +8074,9 @@ also `blo`, `bhi`, `rlo` and `rhi`, the bootstrap ends of the metrics and of the
 In group \\\(g\\\), with \\\(TP\\\), \\\(FP\\\), \\\(TN\\\), \\\(FN\\\) the counts of true
 and false positives and negatives and \\\(n\\\) the group's size,
 
-\$\$acc \= \\frac\{TP \+ TN\}\{n\}\, \\quad tpr \= \\frac\{TP\}\{TP \+ FN\}\, \\quad tnr \=
-\\frac\{TN\}\{TN \+ FP\}\, \\quad ppv \= \\frac\{TP\}\{TP \+ FP\}\, \\quad npv \=
-\\frac\{TN\}\{TN \+ FN\}\,\$\$
+\$\$\\begin\{aligned\} acc \&\= \\frac\{TP \+ TN\}\{n\}\, \\\\ tpr \&\= \\frac\{TP\}\{TP \+
+FN\}\, \\\\ tnr \&\= \\frac\{TN\}\{TN \+ FP\}\, \\\\ ppv \&\= \\frac\{TP\}\{TP \+ FP\}\,
+\\\\ npv \&\= \\frac\{TN\}\{TN \+ FN\}\, \\end\{aligned\}\$\$
 
 \\\(fpr \= 1 \- tnr\\\), \\\(fnr \= 1 \- tpr\\\), \\\(ppos \= \(TP \+ FP\) \/ n\\\),
 \\\(npos \= TP \+ FP\\\) and
@@ -8870,9 +8875,9 @@ means \\\(a\\\), \\\(b\\\) from \\\(n\_a\\\), \\\(n\_b\\\) replicates, \\\(n\_t 
 n\_b\\\) and \\\(w \= \(n\_a a \+ n\_b b\) \/ n\_t\\\), write \\\(Q\(r\, M\) \= r\'
 M\^\{\-1\} r \+ \\log\\det M\\\). Then
 
-\$\$\\log LR \= \\frac\{1\}\{2\} \[Q\(a \- \\mu\, U \/ n\_a \+ C\) \+ Q\(b \- \\mu\, U \/
-n\_b \+ C\) \- Q\(a \- b\, U \/ n\_a \+ U \/ n\_b\) \- Q\(w \- \\mu\, U \/ n\_t \+
-C\)\]\,\$\$
+\$\$\\begin\{aligned\} \\log LR \= \\tfrac\{1\}\{2\} \[ \&Q\(a \- \\mu\, U \/ n\_a \+ C\)
+\+ Q\(b \- \\mu\, U \/ n\_b \+ C\) \\\\ \&\- Q\(a \- b\, U \/ n\_a \+ U \/ n\_b\) \- Q\(w
+\- \\mu\, U \/ n\_t \+ C\)\]\, \\end\{aligned\}\$\$
 
 the normal form of Aitken and Lucy (2004). A positive value supports the same source, a
 negative one different sources; its size depends on the background collection as much as on
@@ -8952,9 +8957,9 @@ means \\\(a\\\), \\\(b\\\) from \\\(n\_a\\\), \\\(n\_b\\\) replicates, \\\(n\_t 
 n\_b\\\) and \\\(w \= \(n\_a a \+ n\_b b\) \/ n\_t\\\), write \\\(Q\(r\, M\) \= r\'
 M\^\{\-1\} r \+ \\log\\det M\\\). Then
 
-\$\$\\log LR \= \\frac\{1\}\{2\} \[Q\(a \- \\mu\, U \/ n\_a \+ C\) \+ Q\(b \- \\mu\, U \/
-n\_b \+ C\) \- Q\(a \- b\, U \/ n\_a \+ U \/ n\_b\) \- Q\(w \- \\mu\, U \/ n\_t \+
-C\)\]\,\$\$
+\$\$\\begin\{aligned\} \\log LR \= \\tfrac\{1\}\{2\} \[ \&Q\(a \- \\mu\, U \/ n\_a \+ C\)
+\+ Q\(b \- \\mu\, U \/ n\_b \+ C\) \\\\ \&\- Q\(a \- b\, U \/ n\_a \+ U \/ n\_b\) \- Q\(w
+\- \\mu\, U \/ n\_t \+ C\)\]\, \\end\{aligned\}\$\$
 
 the normal form of Aitken and Lucy (2004). A positive value supports the same source, a
 negative one different sources; its size depends on the background collection as much as on
@@ -10782,10 +10787,10 @@ About the centre \\\(\(\\lambda\_0\, \\varphi\_0\)\\\), with \\\(\\lambda\\\) th
 difference and \\\(\\Delta\\varphi \= \\varphi \- \\varphi\_0\\\) (Snyder 1987, eqs. 24-2
 to 24-4, rearranged so that nothing cancels),
 
-\$\$k\' \= \\sqrt\{\\frac\{2\}\{1 \+ \\sin\\varphi\_0 \\sin\\varphi \+ \\cos\\varphi\_0
-\\cos\\varphi \\cos\\lambda\}\}\, \\quad x \= r k\' \\cos\\varphi \\sin\\lambda\, \\quad y
-\= r k\' \\\{\\cos\\varphi\_0 \\sin\\varphi \- \\sin\\varphi\_0 \\cos\\varphi
-\\cos\\lambda\\\}\.\$\$
+\$\$\\begin\{aligned\} k\' \&\= \\sqrt\{\\frac\{2\}\{1 \+ \\sin\\varphi\_0 \\sin\\varphi \+
+\\cos\\varphi\_0 \\cos\\varphi \\cos\\lambda\}\}\, \\\\ x \&\= r k\' \\cos\\varphi
+\\sin\\lambda\, \\\\ y \&\= r k\' \\\{\\cos\\varphi\_0 \\sin\\varphi \- \\sin\\varphi\_0
+\\cos\\varphi \\cos\\lambda\\\}\. \\end\{aligned\}\$\$
 
 The point opposite the centre has no image (an error). Notation: \\\(\\varphi\\\) latitude,
 \\\(\\lambda\\\) longitude difference in radians, \\\(r\\\) = `r`. Algorithm: closed form
@@ -10824,10 +10829,10 @@ About the centre \\\(\(\\lambda\_0\, \\varphi\_0\)\\\), with \\\(\\lambda\\\) th
 difference and \\\(\\Delta\\varphi \= \\varphi \- \\varphi\_0\\\) (Snyder 1987, eqs. 24-2
 to 24-4, rearranged so that nothing cancels),
 
-\$\$k\' \= \\sqrt\{\\frac\{2\}\{1 \+ \\sin\\varphi\_0 \\sin\\varphi \+ \\cos\\varphi\_0
-\\cos\\varphi \\cos\\lambda\}\}\, \\quad x \= r k\' \\cos\\varphi \\sin\\lambda\, \\quad y
-\= r k\' \\\{\\cos\\varphi\_0 \\sin\\varphi \- \\sin\\varphi\_0 \\cos\\varphi
-\\cos\\lambda\\\}\.\$\$
+\$\$\\begin\{aligned\} k\' \&\= \\sqrt\{\\frac\{2\}\{1 \+ \\sin\\varphi\_0 \\sin\\varphi \+
+\\cos\\varphi\_0 \\cos\\varphi \\cos\\lambda\}\}\, \\\\ x \&\= r k\' \\cos\\varphi
+\\sin\\lambda\, \\\\ y \&\= r k\' \\\{\\cos\\varphi\_0 \\sin\\varphi \- \\sin\\varphi\_0
+\\cos\\varphi \\cos\\lambda\\\}\. \\end\{aligned\}\$\$
 
 The point opposite the centre has no image (an error). Notation: \\\(\\varphi\\\) latitude,
 \\\(\\lambda\\\) longitude difference in radians, \\\(r\\\) = `r`. Algorithm: closed form
@@ -11941,9 +11946,10 @@ i\}\)\^2\\\) with row and column sums \\\(w\_\{i\\cdot\}\\\), \\\(w\_\{\\cdot i\
 \$\$V\_N \= \\frac\{\(2 S\_1 \+ S\_2\)\(n \- 1\) \- 4 S\_0\^2\}\{2 \(n \+ 1\)
 S\_0\^2\}\,\$\$
 
-\$\$V\_R \= \\frac\{\(n \- 1\) S\_1 \(n\^2 \- 3n \+ 3 \- \(n \- 1\) b\_2\) \- \\tfrac14 \(n
-\- 1\) S\_2 \(n\^2 \+ 3n \- 6 \- \(n\^2 \- n \+ 2\) b\_2\) \+ S\_0\^2 \(n\^2 \- 3 \- \(n \-
-1\)\^2 b\_2\)\}\{n \(n \- 2\)\(n \- 3\) S\_0\^2\}\,\$\$
+\$\$\\begin\{aligned\} V\_R \= \\frac\{1\}\{n \(n \- 2\)\(n \- 3\) S\_0\^2\} \\Big\[ \&\(n
+\- 1\) S\_1 \(n\^2 \- 3n \+ 3 \- \(n \- 1\) b\_2\) \\\\ \&\- \\tfrac14 \(n \- 1\) S\_2
+\(n\^2 \+ 3n \- 6 \- \(n\^2 \- n \+ 2\) b\_2\) \\\\ \&\+ S\_0\^2 \(n\^2 \- 3 \- \(n \-
+1\)\^2 b\_2\) \\Big\]\, \\end\{aligned\}\$\$
 
 `zn` \\\(\= \(1 \- C\) \/ \\sqrt\{V\_N\}\\\), `zr` likewise with \\\(V\_R\\\), and `pn`,
 `pr` their upper normal tails (a one-sided test against positive autocorrelation,
@@ -12139,10 +12145,10 @@ directions spread evenly, to 1, all the same), the circular variance `1 - R` and
 circular standard deviation (Mardia and Jupp 2000): with weights \\\(w\_i\\\) and angles
 \\\(\\theta\_i\\\),
 
-\$\$\\bar C \= \\frac\{\\sum w\_i \\cos\\theta\_i\}\{\\sum w\_i\}\, \\quad \\bar S \=
-\\frac\{\\sum w\_i \\sin\\theta\_i\}\{\\sum w\_i\}\, \\quad \\bar\\theta \=
-\\operatorname\{atan2\}\(\\bar S\, \\bar C\)\, \\quad R \= \\sqrt\{\\bar C\^2 \+ \\bar
-S\^2\}\, \\quad \\mathrm\{sd\} \= \\sqrt\{\-2 \\log R\}\.\$\$
+\$\$\\begin\{aligned\} \\bar C \&\= \\frac\{\\sum w\_i \\cos\\theta\_i\}\{\\sum w\_i\}\,
+\\\\ \\bar S \&\= \\frac\{\\sum w\_i \\sin\\theta\_i\}\{\\sum w\_i\}\, \\\\ \\bar\\theta
+\&\= \\operatorname\{atan2\}\(\\bar S\, \\bar C\)\, \\\\ R \&\= \\sqrt\{\\bar C\^2 \+ \\bar
+S\^2\}\, \\\\ \\mathrm\{sd\} \&\= \\sqrt\{\-2 \\log R\}\. \\end\{aligned\}\$\$
 
 Directions are given as angles, or as points seen from an origin (the directions of
 incidents from an offender's base, say). The mean direction of points depends on the origin
@@ -14314,9 +14320,9 @@ carries the factor \\\(f\_k \= \\pi\_k W \/ N\_k\\\), which is 1 under the defau
 
 The class shares of a node, its risk and its forecast are
 
-\$\$p\(k \\mid t\) \= \\frac\{f\_k N\_k\(t\)\}\{\\sum\_l f\_l N\_l\(t\)\}\, \\qquad R\(t\)
-\= \\min\_j \\sum\_k L\(k\, j\) f\_k N\_k\(t\)\, \\qquad \\hat c\(t\) \= \\arg\\min\_j
-\\sum\_k L\(k\, j\) f\_k N\_k\(t\)\$\$
+\$\$\\begin\{aligned\} p\(k \\mid t\) \&\= \\frac\{f\_k N\_k\(t\)\}\{\\sum\_l f\_l
+N\_l\(t\)\}\, \\\\ R\(t\) \&\= \\min\_j \\sum\_k L\(k\, j\) f\_k N\_k\(t\)\, \\\\ \\hat
+c\(t\) \&\= \\arg\\min\_j \\sum\_k L\(k\, j\) f\_k N\_k\(t\) \\end\{aligned\}\$\$
 
 (the lowest class on ties); with the defaults \\\(R\(t\)\\\) is the weight of the rows of
 \\\(t\\\) outside its largest class. For a numeric outcome
@@ -14335,10 +14341,10 @@ of that column among its rows; rows with \\\(x\_\{ij\} \\le s\\\) go to the left
 N\_k\\\), \\\(V\_k\(t\)\\\) is the sum of \\\(v\_i\\\) over the rows of \\\(t\\\) in class
 \\\(k\\\) and \\\(V\(t\) \= \\sum\_k V\_k\(t\)\\\). The impurity of a node is
 
-\$\$I\(t\) \= V\(t\) \- \\frac\{\\sum\_k V\_k\(t\)\^2\}\{V\(t\)\} \\quad
-\\text\{\(Gini\)\}\, \\qquad I\(t\) \= \-\\sum\_k V\_k\(t\) \\log
-\\frac\{V\_k\(t\)\}\{V\(t\)\} \\quad \\text\{\(entropy\)\}\, \\qquad I\(t\) \= R\(t\)
-\\quad \\text\{\(numeric\)\}\,\$\$
+\$\$\\begin\{aligned\} I\(t\) \&\= V\(t\) \- \\frac\{\\sum\_k V\_k\(t\)\^2\}\{V\(t\)\} \&\&
+\\text\{\(Gini\)\}\, \\\\ I\(t\) \&\= \-\\sum\_k V\_k\(t\) \\log
+\\frac\{V\_k\(t\)\}\{V\(t\)\} \&\& \\text\{\(entropy\)\}\, \\\\ I\(t\) \&\= R\(t\) \&\&
+\\text\{\(numeric\)\}\, \\end\{aligned\}\$\$
 
 that is, \\\(V\(t\)\\\) times the Gini index \\\(\\sum\_k q\_k \(1 \- q\_k\)\\\) or the
 entropy \\\(\-\\sum\_k q\_k \\log q\_k\\\) of the shares \\\(q\_k \= V\_k\(t\) \/
@@ -14510,7 +14516,7 @@ Rows \\\(i \= 1\, \\dots\, n\\\) have predictors \\\(x\_i\\\) and a class \\\(c\
 \= 1\, \\dots\, B\\\) (`ntree`):
 
 - A bag is drawn. With `nbag = NULL`, \\\(n\\\) rows from all rows (the bootstrap sample of Breiman 2001). With `nbag`, \\\(m\_k\\\) rows from the rows of class \\\(k\\\), for each class. Draws are with replacement, each row of its stratum equally likely or, with `w`, with chance \\\(w\_i \/ \\sum w\\\) over the stratum; or without replacement (`repl = FALSE`; with `w` by the keys \\\(\\log\(u\_i\) \/ w\_i\\\), \\\(u\_i\\\) uniform, the largest keys drawn: Efraimidis and Spirakis 2006).
-- A tree is grown on the bag, a row drawn \\\(r\\\) times counting \\\(r\\\) times. A node \\\(t\\\) with class counts \\\(N\_k\(t\)\\\), \\\(N\(t\) \= \\sum\_k N\_k\(t\)\\\), is a leaf when \\\(N\(t\) \\le minnode\\\) or all its rows are of one class. Otherwise `mtry` columns are drawn without replacement and the node is split on the column and cut that give the largest decrease of the Gini mass \$\$\\Delta \= I\(t\) \- I\(t\_L\) \- I\(t\_R\)\, \\qquad I\(t\) \= N\(t\) \- \\frac\{\\sum\_k N\_k\(t\)\^2\}\{N\(t\)\} \= N\(t\) \\sum\_k q\_k \(1 \- q\_k\)\, \\quad q\_k \= \\frac\{N\_k\(t\)\}\{N\(t\)\}\,\$\$ over the cuts between neighbouring values of a numeric column held by the node (rows with \\\(x \\le s\\\) go left) and the divisions of the levels of a categorical column into two sets, as in `cartr()`. A node none of whose drawn columns has a split with \\\(\\Delta \> 10\^\{\-10\} I\(t\)\\\) is a leaf. Trees are not pruned.
+- A tree is grown on the bag, a row drawn \\\(r\\\) times counting \\\(r\\\) times. A node \\\(t\\\) with class counts \\\(N\_k\(t\)\\\), \\\(N\(t\) \= \\sum\_k N\_k\(t\)\\\), is a leaf when \\\(N\(t\) \\le minnode\\\) or all its rows are of one class. Otherwise `mtry` columns are drawn without replacement and the node is split on the column and cut that give the largest decrease of the Gini mass \$\$\\begin\{aligned\} \\Delta \&\= I\(t\) \- I\(t\_L\) \- I\(t\_R\)\, \\\\ I\(t\) \&\= N\(t\) \- \\frac\{\\sum\_k N\_k\(t\)\^2\}\{N\(t\)\} \= N\(t\) \\sum\_k q\_k \(1 \- q\_k\)\, \\\\ q\_k \&\= \\frac\{N\_k\(t\)\}\{N\(t\)\}\, \\end\{aligned\}\$\$ over the cuts between neighbouring values of a numeric column held by the node (rows with \\\(x \\le s\\\) go left) and the divisions of the levels of a categorical column into two sets, as in `cartr()`. A node none of whose drawn columns has a split with \\\(\\Delta \> 10\^\{\-10\} I\(t\)\\\) is a leaf. Trees are not pruned.
 - A leaf votes for its largest class \\\(\\arg\\max\_k N\_k\(t\)\\\) (the lowest class on ties).
 
 A numeric column with more than 256 distinct values is cut at 255 of its order statistics
@@ -14524,9 +14530,9 @@ Let \\\(O\_i\\\) be the trees whose bag does not hold row \\\(i\\\) (`noob` is t
 number) and \\\(T\_b\(x\)\\\) the class tree \\\(b\\\) votes for at \\\(x\\\). The
 out-of-bag vote share, the forecast and the margin (Breiman 2001) of row \\\(i\\\) are
 
-\$\$v\_\{ik\} \= \\frac\{\\\#\\\{b \\in O\_i \: T\_b\(x\_i\) \= k\\\}\}\{\\\# O\_i\}\,
-\\qquad \\hat c\_i \= \\arg\\max\_k v\_\{ik\}\, \\qquad m\_i \= v\_\{i c\_i\} \- \\max\_\{k
-\\ne c\_i\} v\_\{ik\}\$\$
+\$\$\\begin\{aligned\} v\_\{ik\} \&\= \\frac\{\\\#\\\{b \\in O\_i \: T\_b\(x\_i\) \=
+k\\\}\}\{\\\# O\_i\}\, \\\\ \\hat c\_i \&\= \\arg\\max\_k v\_\{ik\}\, \\\\ m\_i \&\= v\_\{i
+c\_i\} \- \\max\_\{k \\ne c\_i\} v\_\{ik\} \\end\{aligned\}\$\$
 
 (the lowest class on ties; `NA` for a row in every bag). A row is forecast correctly
 exactly when \\\(m\_i \> 0\\\) or it ties in favour of its class; with two classes \\\(m\_i
@@ -14978,10 +14984,10 @@ them: \\\(b\_1\, a\_\{11\}\, \\dots\, a\_\{1p\}\, b\_2\, \\dots\, a\_\{hp\}\, c\
 
 \\\(\\hat\\theta\\\) is a local minimum, reached from the starting weights, of
 
-\$\$E\(\\theta\) \= \\sum\_i w\_i \\\{y\_i \- \\hat f\(x\_i\)\\\}\^2 \+ \\lambda \\lVert
-\\theta \\rVert\^2 \\quad \\text\{or\} \\quad E\(\\theta\) \= \-\\sum\_i w\_i \\\{y\_i
-\\log \\hat f\(x\_i\) \+ \(1 \- y\_i\) \\log\(1 \- \\hat f\(x\_i\)\)\\\} \+ \\lambda
-\\lVert \\theta \\rVert\^2\,\$\$
+\$\$\\begin\{aligned\} E\(\\theta\) \&\= \\sum\_i w\_i \\\{y\_i \- \\hat f\(x\_i\)\\\}\^2
+\+ \\lambda \\lVert \\theta \\rVert\^2 \\quad \\text\{or\} \\\\ E\(\\theta\) \&\=
+\-\\sum\_i w\_i \\\{y\_i \\log \\hat f\(x\_i\) \+ \(1 \- y\_i\) \\log\(1 \- \\hat
+f\(x\_i\)\)\\\} \+ \\lambda \\lVert \\theta \\rVert\^2\, \\end\{aligned\}\$\$
 
 \\\(\\lambda\\\) the `decay` (every weight, biases included). The gradient is computed
 exactly by back-propagation and \\\(E\\\) minimised by the variable-metric method of
@@ -18287,10 +18293,10 @@ The fits use the \\\(m\\\) stays above 0 (weighted). With \\\(\\hat\\mu\\\) and
 \\\(\\hat\\sigma\^2\\\) the mean and variance (on \\\(m\\\)) of \\\(\\log x\\\),
 \\\(\\hat\\lambda \= m \/ \\sum x\\\) and \\\(x\_\{\\min\}\\\) the smallest positive stay,
 
-\$\$\\ell\_\{LN\} \= \-\\sum \\log x \- \\frac\{m\}\{2\} \\log\(2 \\pi \\hat\\sigma\^2\) \-
-\\frac\{m\}\{2\}\, \\quad \\ell\_\{E\} \= m \\log\\hat\\lambda \- \\hat\\lambda \\sum x\,
-\\quad \\ell\_\{P\} \= m \\log\\hat\\alpha \+ m \\hat\\alpha \\log x\_\{\\min\} \-
-\(\\hat\\alpha \+ 1\) \\sum \\log x\,\$\$
+\$\$\\begin\{aligned\} \\ell\_\{LN\} \&\= \-\\sum \\log x \- \\frac\{m\}\{2\} \\log\(2 \\pi
+\\hat\\sigma\^2\) \- \\frac\{m\}\{2\}\, \\\\ \\ell\_\{E\} \&\= m \\log\\hat\\lambda \-
+\\hat\\lambda \\sum x\, \\\\ \\ell\_\{P\} \&\= m \\log\\hat\\alpha \+ m \\hat\\alpha \\log
+x\_\{\\min\} \- \(\\hat\\alpha \+ 1\) \\sum \\log x\, \\end\{aligned\}\$\$
 
 with the Pareto exponent \\\(\\hat\\alpha \= m \/ \\sum \\log\(x \/ x\_\{\\min\}\)\\\)
 (Clauset, Shalizi and Newman 2009, with \\\(x\_\{\\min\}\\\) fixed at the smallest stay
@@ -18626,10 +18632,11 @@ With \\\(n\_j\\\) the cases entering band \\\(j\\\), from \\\(l\_j\\\) to \\\(u\
 width \\\(h\_j\\\), \\\(d\_j\\\) ending and \\\(c\_j\\\) censored in it (Cutler and Ederer
 1958):
 
-\$\$n\'\_j \= n\_j \- \\frac\{c\_j\}\{2\}\, \\quad q\_j \= \\frac\{d\_j\}\{n\'\_j\}\,
-\\quad S\_j \= \\prod\_\{i \\le j\} \(1 \- q\_i\)\, \\quad \\widehat\{V\}\(S\_j\) \=
-S\_j\^2 \\sum\_\{i \\le j\} \\frac\{d\_i\}\{n\'\_i \(n\'\_i \- d\_i\)\}\, \\quad
-\\lambda\_j \= \\frac\{d\_j\}\{h\_j \(n\'\_j \- d\_j \/ 2\)\}\,\$\$
+\$\$\\begin\{aligned\} n\'\_j \&\= n\_j \- \\frac\{c\_j\}\{2\}\, \\\\ q\_j \&\=
+\\frac\{d\_j\}\{n\'\_j\}\, \\\\ S\_j \&\= \\prod\_\{i \\le j\} \(1 \- q\_i\)\, \\\\
+\\widehat\{V\}\(S\_j\) \&\= S\_j\^2 \\sum\_\{i \\le j\} \\frac\{d\_i\}\{n\'\_i \(n\'\_i \-
+d\_i\)\}\, \\\\ \\lambda\_j \&\= \\frac\{d\_j\}\{h\_j \(n\'\_j \- d\_j \/ 2\)\}\,
+\\end\{aligned\}\$\$
 
 with \\\(q\_j\\\) capped at 1 and the hazard `NA` in an open last band. With \\\(g\_j \=
 \\sqrt\{\\widehat V\(S\_j\)\} \/ S\_j\\\) and \\\(z\\\) the normal quantile of the `level`,
@@ -20012,9 +20019,9 @@ treated by period \\\(\\max\(t\, b\)\\\) (`"notyet"`, outside cohort \\\(g\\\)).
 = "csa"` the group-time effect is the cohort's mean change from the base period \\\(b\\\)
 less the comparison units',
 
-\$\$\\widehat\{\\mathrm\{ATT\}\}\(g\, t\) \= \\frac\{1\}\{n\_g\} \\sum\_\{i \\in g\}
-\\Delta\_i \- \\frac\{1\}\{\|C\_\{gt\}\|\} \\sum\_\{i \\in C\_\{gt\}\} \\Delta\_i\, \\qquad
-\\Delta\_i \= Y\_\{it\} \- Y\_\{ib\}\,\$\$
+\$\$\\begin\{aligned\} \\widehat\{\\mathrm\{ATT\}\}\(g\, t\) \&\= \\frac\{1\}\{n\_g\}
+\\sum\_\{i \\in g\} \\Delta\_i \- \\frac\{1\}\{\|C\_\{gt\}\|\} \\sum\_\{i \\in C\_\{gt\}\}
+\\Delta\_i\, \\\\ \\Delta\_i \&\= Y\_\{it\} \- Y\_\{ib\}\, \\end\{aligned\}\$\$
 
 with \\\(b \= g \- 1\\\) from adoption on (\\\(t \\ge g\\\)) and \\\(b \= t \- 1\\\) before
 (the `"varying"` base of the 'did' package), so an effect before adoption is a placebo over
@@ -20022,10 +20029,11 @@ one period. With `adj`, parallel trends need hold only given the covariates \\\(
 taken at the base period, and each cell is the estimator of Sant'Anna and Zhao (2020) on
 the cohort and its comparison units:
 
-\$\$\\widehat\{\\mathrm\{ATT\}\}\_\{dr\}\(g\, t\) \= \\frac\{1\}\{n\_g\} \\sum\_\{i \\in
-g\} \\\{\\Delta\_i \- \\hat m\(X\_i\)\\\} \- \\frac\{\\sum\_\{i \\in C\} \\omega\_i
-\\\{\\Delta\_i \- \\hat m\(X\_i\)\\\}\}\{\\sum\_\{i \\in C\} \\omega\_i\}\, \\qquad
-\\omega\_i \= \\frac\{\\hat p\(X\_i\)\}\{1 \- \\hat p\(X\_i\)\}\,\$\$
+\$\$\\begin\{aligned\} \\widehat\{\\mathrm\{ATT\}\}\_\{dr\}\(g\, t\) \&\=
+\\frac\{1\}\{n\_g\} \\sum\_\{i \\in g\} \\\{\\Delta\_i \- \\hat m\(X\_i\)\\\} \-
+\\frac\{\\sum\_\{i \\in C\} \\omega\_i \\\{\\Delta\_i \- \\hat m\(X\_i\)\\\}\}\{\\sum\_\{i
+\\in C\} \\omega\_i\}\, \\\\ \\omega\_i \&\= \\frac\{\\hat p\(X\_i\)\}\{1 \- \\hat
+p\(X\_i\)\}\, \\end\{aligned\}\$\$
 
 with \\\(\\hat m\\\) the least-squares fit of \\\(\\Delta\\\) on \\\(X\\\) among the
 comparison units and \\\(\\hat p\\\) the logistic propensity of belonging to the cohort,
@@ -20049,10 +20057,10 @@ The overall effect averages the effects after adoption weighted by cohort size (
 `"simple"` aggregation of 'did'), and the effect at event time \\\(e\\\) averages over the
 cohorts observed at \\\(e\\\):
 
-\$\$\\hat\\theta \= \\frac\{\\sum\_\{\(g\, t\)\: t \\ge g\} n\_g
-\\widehat\{\\mathrm\{ATT\}\}\(g\, t\)\}\{\\sum\_\{\(g\, t\)\: t \\ge g\} n\_g\}\, \\qquad
-\\hat\\theta\(e\) \= \\frac\{\\sum\_g n\_g \\widehat\{\\mathrm\{ATT\}\}\(g\, g \+ e\)\}
-\{\\sum\_g n\_g\}\,\$\$
+\$\$\\begin\{aligned\} \\hat\\theta \&\= \\frac\{\\sum\_\{\(g\, t\)\: t \\ge g\} n\_g
+\\widehat\{\\mathrm\{ATT\}\}\(g\, t\)\}\{\\sum\_\{\(g\, t\)\: t \\ge g\} n\_g\}\, \\\\
+\\hat\\theta\(e\) \&\= \\frac\{\\sum\_g n\_g \\widehat\{\\mathrm\{ATT\}\}\(g\, g \+ e\)\}
+\{\\sum\_g n\_g\}\, \\end\{aligned\}\$\$
 
 over the cells that could be estimated. Event time counts observed periods, so \\\(e \<
 0\\\) are the placebo cells. Units treated from the first period are left out.
@@ -20061,12 +20069,12 @@ For `mthd = "dcdh"`, in each period \\\(t\\\) the \\\(N\_\{\+\,t\}\\\) units tha
 into treatment are compared with the units untreated in \\\(t \- 1\\\) and \\\(t\\\), and
 the \\\(N\_\{\-\,t\}\\\) units that switch out with the units treated in both:
 
-\$\$\\mathrm\{DID\}\_\{\+\,t\} \= \\bar\\Delta\_\{\\mathrm\{join\}\} \-
-\\bar\\Delta\_\{\\mathrm\{stay\\\,0\}\}\, \\qquad \\mathrm\{DID\}\_\{\-\,t\} \=
-\\bar\\Delta\_\{\\mathrm\{stay\\\,1\}\} \- \\bar\\Delta\_\{\\mathrm\{leave\}\}\, \\qquad
-\\mathrm\{DID\}\_M \= \\frac\{\\sum\_t \(N\_\{\+\,t\} \\mathrm\{DID\}\_\{\+\,t\} \+
-N\_\{\-\,t\} \\mathrm\{DID\}\_\{\-\,t\}\)\}\{\\sum\_t \(N\_\{\+\,t\} \+
-N\_\{\-\,t\}\)\}\,\$\$
+\$\$\\begin\{aligned\} \\mathrm\{DID\}\_\{\+\,t\} \&\= \\bar\\Delta\_\{\\mathrm\{join\}\}
+\- \\bar\\Delta\_\{\\mathrm\{stay\\\,0\}\}\, \\\\ \\mathrm\{DID\}\_\{\-\,t\} \&\=
+\\bar\\Delta\_\{\\mathrm\{stay\\\,1\}\} \- \\bar\\Delta\_\{\\mathrm\{leave\}\}\, \\\\
+\\mathrm\{DID\}\_M \&\= \\frac\{\\sum\_t \(N\_\{\+\,t\} \\mathrm\{DID\}\_\{\+\,t\} \+
+N\_\{\-\,t\} \\mathrm\{DID\}\_\{\-\,t\}\)\}\{\\sum\_t \(N\_\{\+\,t\} \+ N\_\{\-\,t\}\)\}\,
+\\end\{aligned\}\$\$
 
 with \\\(\\bar\\Delta\\\) the mean change \\\(Y\_\{it\} \- Y\_\{i\,t\-1\}\\\) of each
 group; a period enters only for the switchers that have a comparison group in it, and `n`
@@ -21005,11 +21013,11 @@ each fold, and predicts the fold left out, giving the cross-fitted prediction \\
 f\_\\ell\^\{\(\-k\(i\)\)\}\(x\_i\)\\\) of row \\\(i\\\) from the fit without its fold
 \\\(k\(i\)\\\). The risk of a learner and the meta-weights are
 
-\$\$R\_\\ell \= \\frac\{1\}\{n\} \\sum\_i \\\{y\_i \- \\hat
-f\_\\ell\^\{\(\-k\(i\)\)\}\(x\_i\)\\\}\^2\, \\qquad \\tilde\\beta \= \\arg\\min\_\{\\beta
+\$\$\\begin\{aligned\} R\_\\ell \&\= \\frac\{1\}\{n\} \\sum\_i \\\{y\_i \- \\hat
+f\_\\ell\^\{\(\-k\(i\)\)\}\(x\_i\)\\\}\^2\, \\\\ \\tilde\\beta \&\= \\arg\\min\_\{\\beta
 \\ge 0\} \\sum\_i \\Big\\\{y\_i \- \\sum\_\\ell \\beta\_\\ell \\hat
-f\_\\ell\^\{\(\-k\(i\)\)\}\(x\_i\)\\Big\\\}\^2\, \\qquad \\hat\\beta\_\\ell \=
-\\frac\{\\tilde\\beta\_\\ell\}\{\\sum\_m \\tilde\\beta\_m\}\,\$\$
+f\_\\ell\^\{\(\-k\(i\)\)\}\(x\_i\)\\Big\\\}\^2\, \\\\ \\hat\\beta\_\\ell \&\=
+\\frac\{\\tilde\\beta\_\\ell\}\{\\sum\_m \\tilde\\beta\_m\}\, \\end\{aligned\}\$\$
 
 a non-negative least squares fit without intercept (Lawson and Hanson 1974), as the
 `method.NNLS` of 'SuperLearner'. With `disc = TRUE`, or when every
@@ -21033,10 +21041,10 @@ dealt as without weights), `"forest"` draws its bootstrap bags with probabilitie
 take them as the case weights of `cartr()` and `sgbst()`. The risk and the meta-weights
 become
 
-\$\$R\_\\ell \= \\frac\{\\sum\_i w\_i \\\{y\_i \- \\hat
-f\_\\ell\^\{\(\-k\(i\)\)\}\(x\_i\)\\\}\^2\} \{\\sum\_i w\_i\}\, \\qquad \\tilde\\beta \=
+\$\$\\begin\{aligned\} R\_\\ell \&\= \\frac\{\\sum\_i w\_i \\\{y\_i \- \\hat
+f\_\\ell\^\{\(\-k\(i\)\)\}\(x\_i\)\\\}\^2\} \{\\sum\_i w\_i\}\, \\\\ \\tilde\\beta \&\=
 \\arg\\min\_\{\\beta \\ge 0\} \\sum\_i w\_i \\Big\\\{y\_i \- \\sum\_\\ell \\beta\_\\ell
-\\hat f\_\\ell\^\{\(\-k\(i\)\)\}\(x\_i\)\\Big\\\}\^2\,\$\$
+\\hat f\_\\ell\^\{\(\-k\(i\)\)\}\(x\_i\)\\Big\\\}\^2\, \\end\{aligned\}\$\$
 
 the non-negative least squares fit to the rows scaled by \\\(\\sqrt\{w\_i\}\\\). The folds
 are dealt as without weights. Without `w` every row weighs 1 and all is as above. The
@@ -23583,19 +23591,19 @@ radius of the circle holding half of it. Search \\\(s\\\) spreads the effort \\\
 (sweep width times track length) evenly over the square \\\(Q\_s\\\) of half side \\\(f\_s
 E\\\) centred on the datum, with relative effort \\\(z\_s \= Z\_s \/ E\^2\\\) and coverage
 
-\$\$C\_s \= \\frac\{z\_s\}\{\(2 f\_s\)\^2\}\, \\qquad \\mathrm\{POD\}\(C\) \=
-\\begin\{cases\} 1 \- e\^\{\-C\} \& \\text\{random\} \\\\ \\min\(C\, 1\) \&
-\\text\{definite\} \\\\ \\operatorname\{erf\}\(\\sqrt\{\\pi\}\\\, C \/ 2\) \&
-\\text\{inverse cube\} \\\\ C\\ \(C \< m\)\,\\ 1 \- \(1 \- m\)\^\{C\/m\}\\ \(C \\ge m\) \&
-\\text\{M\-Beta\} \\end\{cases\}\$\$
+\$\$\\begin\{aligned\} C\_s \&\= \\frac\{z\_s\}\{\(2 f\_s\)\^2\}\, \\\\
+\\mathrm\{POD\}\(C\) \&\= \\begin\{cases\} 1 \- e\^\{\-C\} \& \\text\{random\} \\\\
+\\min\(C\, 1\) \& \\text\{definite\} \\\\ \\operatorname\{erf\}\(\\sqrt\{\\pi\}\\\, C \/
+2\) \& \\text\{inverse cube\} \\\\ C\\ \(C \< m\)\,\\ 1 \- \(1 \- m\)\^\{C\/m\}\\ \(C \\ge
+m\) \& \\text\{M\-Beta\} \\end\{cases\} \\end\{aligned\}\$\$
 
 **Optimisation.** With \\\(g\_s\(h\)\\\) the (unnormalised) mass of the position density
 left after searches \\\(1\, \\dots\, s \- 1\\\) inside the centred square of half side
 \\\(h\\\),
 
-\$\$g\_1\(h\) \= \\big\(2\\Phi\(h\/\\sigma\) \- 1\\big\)\^2\, \\qquad \\text\{the density
-in \} Q\_r \\text\{ multiplied by \} 1 \- \\mathrm\{POD\}\(C\_r\) \\text\{ after search \}
-r\,\$\$
+\$\$\\begin\{aligned\} g\_1\(h\) \&\= \\big\(2\\Phi\(h\/\\sigma\) \- 1\\big\)\^2\, \\\\ \&
+\\text\{the density in \} Q\_r \\text\{ multiplied by \} 1 \- \\mathrm\{POD\}\(C\_r\)
+\\text\{ after search \} r\, \\end\{aligned\}\$\$
 
 (computed exactly over the nested shells between the earlier squares), \\\(f\_s\\\)
 maximises \\\(g\_s\(f E\)\\\, \\mathrm\{POD\}\(z\_s \/ \(2f\)\^2\)\\\): the best of 241
@@ -23604,10 +23612,10 @@ Brent's minimiser on the two neighbouring grid points (tolerance \\\(10\^\{\-10\
 maximum outside \\\(\[0\.02\, 10\]\\\) is not found. With \\\(\\ell\_\{s\}\\\) the mass not
 yet found before search \\\(s\\\) (\\\(\\ell\_1 \= 1\\\)),
 
-\$\$\\mathrm\{poc\}\_s \= \\frac\{g\_s\(f\_s E\)\}\{\\ell\_s\}\, \\quad \\mathrm\{pos\}\_s
-\= \\mathrm\{poc\}\_s\\\, \\mathrm\{POD\}\(C\_s\)\, \\quad \\ell\_\{s\+1\} \= \\ell\_s \-
-g\_s\(f\_s E\)\\\,\\mathrm\{POD\}\(C\_s\)\, \\quad \\mathrm\{cumpos\}\_s \= 1 \-
-\\ell\_\{s\+1\}\,\$\$
+\$\$\\begin\{aligned\} \\mathrm\{poc\}\_s \&\= \\frac\{g\_s\(f\_s E\)\}\{\\ell\_s\}\, \\\\
+\\mathrm\{pos\}\_s \&\= \\mathrm\{poc\}\_s\\\, \\mathrm\{POD\}\(C\_s\)\, \\\\
+\\ell\_\{s\+1\} \&\= \\ell\_s \- g\_s\(f\_s E\)\\\,\\mathrm\{POD\}\(C\_s\)\, \\\\
+\\mathrm\{cumpos\}\_s \&\= 1 \- \\ell\_\{s\+1\}\, \\end\{aligned\}\$\$
 
 so `poc` and `pos` are conditional on the earlier searches having failed and `cumpos` is
 unconditional. Each search is optimal given the ones before (a greedy sequence), which need
@@ -25668,9 +25676,10 @@ M\_\{2B\} \+ \\delta\^2 \\frac\{n\_A n\_B\}\{n\}\,\$\$
 \$\$M\_3 \= M\_\{3A\} \+ M\_\{3B\} \+ \\delta\^3 \\frac\{n\_A n\_B \(n\_A \-
 n\_B\)\}\{n\^2\} \+ 3 \\delta \\frac\{n\_A M\_\{2B\} \- n\_B M\_\{2A\}\}\{n\}\,\$\$
 
-\$\$M\_4 \= M\_\{4A\} \+ M\_\{4B\} \+ \\delta\^4 \\frac\{n\_A n\_B \(n\_A\^2 \- n\_A n\_B
-\+ n\_B\^2\)\}\{n\^3\} \+ 6 \\delta\^2 \\frac\{n\_A\^2 M\_\{2B\} \+ n\_B\^2
-M\_\{2A\}\}\{n\^2\} \+ 4 \\delta \\frac\{n\_A M\_\{3B\} \- n\_B M\_\{3A\}\}\{n\}\.\$\$
+\$\$\\begin\{aligned\} M\_4 \= M\_\{4A\} \+ M\_\{4B\} \&\+ \\delta\^4 \\frac\{n\_A n\_B
+\(n\_A\^2 \- n\_A n\_B \+ n\_B\^2\)\}\{n\^3\} \\\\ \&\+ 6 \\delta\^2 \\frac\{n\_A\^2
+M\_\{2B\} \+ n\_B\^2 M\_\{2A\}\}\{n\^2\} \+ 4 \\delta \\frac\{n\_A M\_\{3B\} \- n\_B
+M\_\{3A\}\}\{n\}\. \\end\{aligned\}\$\$
 
 Notation: \\\(n\_A\\\), \\\(n\_B\\\) the counts of the two states. Algorithm: per block two
 passes, then one merge, \\\(O\(\\text\{block\}\)\\\) work and \\\(O\(1\)\\\) memory. No
@@ -25728,9 +25737,10 @@ M\_\{2B\} \+ \\delta\^2 \\frac\{n\_A n\_B\}\{n\}\,\$\$
 \$\$M\_3 \= M\_\{3A\} \+ M\_\{3B\} \+ \\delta\^3 \\frac\{n\_A n\_B \(n\_A \-
 n\_B\)\}\{n\^2\} \+ 3 \\delta \\frac\{n\_A M\_\{2B\} \- n\_B M\_\{2A\}\}\{n\}\,\$\$
 
-\$\$M\_4 \= M\_\{4A\} \+ M\_\{4B\} \+ \\delta\^4 \\frac\{n\_A n\_B \(n\_A\^2 \- n\_A n\_B
-\+ n\_B\^2\)\}\{n\^3\} \+ 6 \\delta\^2 \\frac\{n\_A\^2 M\_\{2B\} \+ n\_B\^2
-M\_\{2A\}\}\{n\^2\} \+ 4 \\delta \\frac\{n\_A M\_\{3B\} \- n\_B M\_\{3A\}\}\{n\}\.\$\$
+\$\$\\begin\{aligned\} M\_4 \= M\_\{4A\} \+ M\_\{4B\} \&\+ \\delta\^4 \\frac\{n\_A n\_B
+\(n\_A\^2 \- n\_A n\_B \+ n\_B\^2\)\}\{n\^3\} \\\\ \&\+ 6 \\delta\^2 \\frac\{n\_A\^2
+M\_\{2B\} \+ n\_B\^2 M\_\{2A\}\}\{n\^2\} \+ 4 \\delta \\frac\{n\_A M\_\{3B\} \- n\_B
+M\_\{3A\}\}\{n\}\. \\end\{aligned\}\$\$
 
 Notation: \\\(n\_A\\\), \\\(n\_B\\\) the counts of the two states. Algorithm: per block two
 passes, then one merge, \\\(O\(\\text\{block\}\)\\\) work and \\\(O\(1\)\\\) memory. No
@@ -25787,9 +25797,10 @@ M\_\{2B\} \+ \\delta\^2 \\frac\{n\_A n\_B\}\{n\}\,\$\$
 \$\$M\_3 \= M\_\{3A\} \+ M\_\{3B\} \+ \\delta\^3 \\frac\{n\_A n\_B \(n\_A \-
 n\_B\)\}\{n\^2\} \+ 3 \\delta \\frac\{n\_A M\_\{2B\} \- n\_B M\_\{2A\}\}\{n\}\,\$\$
 
-\$\$M\_4 \= M\_\{4A\} \+ M\_\{4B\} \+ \\delta\^4 \\frac\{n\_A n\_B \(n\_A\^2 \- n\_A n\_B
-\+ n\_B\^2\)\}\{n\^3\} \+ 6 \\delta\^2 \\frac\{n\_A\^2 M\_\{2B\} \+ n\_B\^2
-M\_\{2A\}\}\{n\^2\} \+ 4 \\delta \\frac\{n\_A M\_\{3B\} \- n\_B M\_\{3A\}\}\{n\}\.\$\$
+\$\$\\begin\{aligned\} M\_4 \= M\_\{4A\} \+ M\_\{4B\} \&\+ \\delta\^4 \\frac\{n\_A n\_B
+\(n\_A\^2 \- n\_A n\_B \+ n\_B\^2\)\}\{n\^3\} \\\\ \&\+ 6 \\delta\^2 \\frac\{n\_A\^2
+M\_\{2B\} \+ n\_B\^2 M\_\{2A\}\}\{n\^2\} \+ 4 \\delta \\frac\{n\_A M\_\{3B\} \- n\_B
+M\_\{3A\}\}\{n\}\. \\end\{aligned\}\$\$
 
 Notation: \\\(n\_A\\\), \\\(n\_B\\\) the counts of the two states. Algorithm: per block two
 passes, then one merge, \\\(O\(\\text\{block\}\)\\\) work and \\\(O\(1\)\\\) memory. No
@@ -25846,9 +25857,10 @@ M\_\{2B\} \+ \\delta\^2 \\frac\{n\_A n\_B\}\{n\}\,\$\$
 \$\$M\_3 \= M\_\{3A\} \+ M\_\{3B\} \+ \\delta\^3 \\frac\{n\_A n\_B \(n\_A \-
 n\_B\)\}\{n\^2\} \+ 3 \\delta \\frac\{n\_A M\_\{2B\} \- n\_B M\_\{2A\}\}\{n\}\,\$\$
 
-\$\$M\_4 \= M\_\{4A\} \+ M\_\{4B\} \+ \\delta\^4 \\frac\{n\_A n\_B \(n\_A\^2 \- n\_A n\_B
-\+ n\_B\^2\)\}\{n\^3\} \+ 6 \\delta\^2 \\frac\{n\_A\^2 M\_\{2B\} \+ n\_B\^2
-M\_\{2A\}\}\{n\^2\} \+ 4 \\delta \\frac\{n\_A M\_\{3B\} \- n\_B M\_\{3A\}\}\{n\}\.\$\$
+\$\$\\begin\{aligned\} M\_4 \= M\_\{4A\} \+ M\_\{4B\} \&\+ \\delta\^4 \\frac\{n\_A n\_B
+\(n\_A\^2 \- n\_A n\_B \+ n\_B\^2\)\}\{n\^3\} \\\\ \&\+ 6 \\delta\^2 \\frac\{n\_A\^2
+M\_\{2B\} \+ n\_B\^2 M\_\{2A\}\}\{n\^2\} \+ 4 \\delta \\frac\{n\_A M\_\{3B\} \- n\_B
+M\_\{3A\}\}\{n\}\. \\end\{aligned\}\$\$
 
 Notation: \\\(n\_A\\\), \\\(n\_B\\\) the counts of the two states. Algorithm: per block two
 passes, then one merge, \\\(O\(\\text\{block\}\)\\\) work and \\\(O\(1\)\\\) memory. No
@@ -27274,9 +27286,10 @@ w\_g\)\^\{\-1\/2\}\\\)), `q`, `df`, `p_value`, `i2`, `leftout` (the rows not use
 With estimates \\\(y\_g\\\), standard errors \\\(s\_g\\\) from the published intervals and
 weights \\\(w\_g \= 1\/s\_g\^2\\\),
 
-\$\$s\_g \= \\frac\{hi\_g \- lo\_g\}\{2 z\}\, \\qquad \\bar y\_w \= \\frac\{\\sum\_g w\_g
-y\_g\}\{\\sum\_g w\_g\}\, \\qquad Q \= \\sum\_g w\_g \(y\_g \- \\bar y\_w\)\^2\, \\qquad
-I\^2 \= \\max\\Big\(0\, \\frac\{Q \- \(G \- 1\)\}\{Q\}\\Big\)\,\$\$
+\$\$\\begin\{aligned\} s\_g \&\= \\frac\{hi\_g \- lo\_g\}\{2 z\}\, \\\\ \\bar y\_w \&\=
+\\frac\{\\sum\_g w\_g y\_g\}\{\\sum\_g w\_g\}\, \\\\ Q \&\= \\sum\_g w\_g \(y\_g \- \\bar
+y\_w\)\^2\, \\\\ I\^2 \&\= \\max\\Big\(0\, \\frac\{Q \- \(G \- 1\)\}\{Q\}\\Big\)\,
+\\end\{aligned\}\$\$
 
 \\\(z\\\) the normal quantile of `conflvl` (the intervals are read as symmetric normal
 ones). Cochran's \\\(Q\\\) has a chi-squared distribution on \\\(G \- 1\\\) degrees of
@@ -29254,10 +29267,10 @@ unsolved, and `prob`); `dev`, the model's deviance; and `nmo`, the number of beh
 For crimes \\\(i\\\) and \\\(j\\\) with behaviour sets \\\(M\_i\\\) and \\\(M\_j\\\), the
 measures and the model are
 
-\$\$d\_\{ij\} \= \\\|p\_i \- p\_j\\\|\, \\quad \\Delta\_\{ij\} \= \|t\_i \- t\_j\|\, \\quad
-J\_\{ij\} \= \\frac\{\|M\_i \\cap M\_j\|\}\{\|M\_i \\cup M\_j\|\}\, \\quad
-\\mathrm\{logit\} \\Pr\(\\mathrm\{linked\}\) \= \\beta\_0 \+ \\beta\_1 d\_\{ij\} \+
-\\beta\_2 \\Delta\_\{ij\} \+ \\beta\_3 J\_\{ij\}\,\$\$
+\$\$\\begin\{aligned\} d\_\{ij\} \&\= \\\|p\_i \- p\_j\\\|\, \\\\ \\Delta\_\{ij\} \&\=
+\|t\_i \- t\_j\|\, \\\\ J\_\{ij\} \&\= \\frac\{\|M\_i \\cap M\_j\|\}\{\|M\_i \\cup
+M\_j\|\}\, \\\\ \\mathrm\{logit\} \\Pr\(\\mathrm\{linked\}\) \&\= \\beta\_0 \+ \\beta\_1
+d\_\{ij\} \+ \\beta\_2 \\Delta\_\{ij\} \+ \\beta\_3 J\_\{ij\}\, \\end\{aligned\}\$\$
 
 with \\\(p\_i\\\) the place (Euclidean distance, in the units of `x`) and the model fitted
 as `lgtreg()` fits it (no \\\(J\\\) term without `mo`). Each AUC is the Mann-Whitney
@@ -32388,9 +32401,10 @@ A list of class `anchv`: `scores` (\\\(C\\\), `NA` when it is an interval), `cs`
 \\\(z\_\{i1\}\, \\dots\, z\_\{iJ\}\\\) (the columns of `V`, in the assumed order of
 increasing level), the \\\(2J \+ 1\\\) conditions are
 
-\$\$c \= 1\: y\_i \< z\_\{i1\}\; \\quad c \= 2j\: y\_i \= z\_\{ij\}\\ \(j \= 1\, \\dots\,
-J\)\; \\quad c \= 2j \+ 1\: z\_\{ij\} \< y\_i \< z\_\{i\,j\+1\}\\ \(j \= 1\, \\dots\, J \-
-1\)\; \\quad c \= 2J \+ 1\: y\_i \> z\_\{iJ\}\,\$\$
+\$\$\\begin\{aligned\} c \&\= 1\: \&\& y\_i \< z\_\{i1\}\; \\\\ c \&\= 2j\: \&\& y\_i \=
+z\_\{ij\}\\ \(j \= 1\, \\dots\, J\)\; \\\\ c \&\= 2j \+ 1\: \&\& z\_\{ij\} \< y\_i \<
+z\_\{i\,j\+1\}\\ \(j \= 1\, \\dots\, J \- 1\)\; \\\\ c \&\= 2J \+ 1\: \&\& y\_i \>
+z\_\{iJ\}\, \\end\{aligned\}\$\$
 
 and \\\(C\_\{s\,i\}\\\) and \\\(C\_\{e\,i\}\\\) are the smallest and the largest \\\(c\\\)
 whose condition holds (at least one always holds). When the vignette ratings are strictly
@@ -34530,22 +34544,23 @@ column by column (`pairs`).
 
 **Procedure** (section "Procedure", items 1-9):
 
-\$\$s\^\*\_\{im\} \= r\_\{ij\} \+ r\_\{ik\}\, \\qquad d\^\*\_\{im\} \= \|r\_\{ij\} \-
-r\_\{ik\}\|\;\$\$
+\$\$\\begin\{aligned\} s\^\*\_\{im\} \&\= r\_\{ij\} \+ r\_\{ik\}\, \\\\ d\^\*\_\{im\} \&\=
+\|r\_\{ij\} \- r\_\{ik\}\|\; \\end\{aligned\}\$\$
 
 \\\(S\\\) sorts each column of \\\(S\^\*\\\) increasingly and \\\(D\\\) each column of
 \\\(D\^\*\\\) decreasingly, so row \\\(h\\\) is a level, not an individual; \\\(B \= S \+
 D\\\) and the cumulative matrices
 
-\$\$\\hat b\_\{gm\} \= \\sum\_\{h\=1\}\^g b\_\{hm\}\, \\quad \\hat s\_\{gm\} \=
-\\sum\_\{h\=1\}\^g s\_\{hm\}\, \\quad \\hat d\_\{gm\} \= \\sum\_\{h\=1\}\^g d\_\{hm\}\.\$\$
+\$\$\\begin\{aligned\} \\hat b\_\{gm\} \&\= \\sum\_\{h\=1\}\^g b\_\{hm\}\, \\\\ \\hat
+s\_\{gm\} \&\= \\sum\_\{h\=1\}\^g s\_\{hm\}\, \\\\ \\hat d\_\{gm\} \&\= \\sum\_\{h\=1\}\^g
+d\_\{hm\}\. \\end\{aligned\}\$\$
 
 For each row \\\(g\\\) of \\\(\\hat B\\\),
 
-\$\$\\mathrm\{DISCRIM\}\_g \= \\frac\{\\\#\\\{\\text\{distinct \} \\hat b\_\{gm\}\\\} \-
-1\}\{q\(q\-1\)\/2 \- 1\}\, \\quad \\mathrm\{DENSE\}\_g \= \\frac\{p \- g\}\{p \- 1\}\,
-\\quad \\mathrm\{ADEQU\}\_g \= \\mathrm\{DISCRIM\}\_g \\\,
-\\mathrm\{DENSE\}\_g\^\{\\mathrm\{EXPO\}\}\.\$\$
+\$\$\\begin\{aligned\} \\mathrm\{DISCRIM\}\_g \&\= \\frac\{\\\#\\\{\\text\{distinct \}
+\\hat b\_\{gm\}\\\} \- 1\}\{q\(q\-1\)\/2 \- 1\}\, \\\\ \\mathrm\{DENSE\}\_g \&\= \\frac\{p
+\- g\}\{p \- 1\}\, \\\\ \\mathrm\{ADEQU\}\_g \&\= \\mathrm\{DISCRIM\}\_g \\\,
+\\mathrm\{DENSE\}\_g\^\{\\mathrm\{EXPO\}\}\. \\end\{aligned\}\$\$
 
 Rows are examined in turn; when ADEQU has not increased for \\\(\\max\(4\, p\/150\)\\\)
 rows the search stops and the row \\\(g\\\) with the largest ADEQU (the first such row on
@@ -39011,10 +39026,11 @@ In symbols, for genotypes \\\(g\\\) of the contributors at a marker,
 
 (\\\(\\xi \= 0\\\) without stutter) and the marker's likelihood is
 
-\$\$L \= \\sum\_\{g\} P\(g\) \\prod\_\{a\: y\_a \\ge T\,\\\, s\(a\) \> 0\}
-f\_\\Gamma\(y\_a\) \\prod\_\{a\: y\_a \< T\,\\\, s\(a\) \> 0\} F\_\\Gamma\(T\)
-\\prod\_\{a\: y\_a \\ge T\,\\\, s\(a\) \= 0\} p\_c\\\, p\_a\\\, \\lambda e\^\{\-\\lambda
-\(y\_a \- T\)\} \\cdot \(1 \- p\_c\)\^\{1\(\\text\{no drop\-in\}\)\}\,\$\$
+\$\$\\begin\{aligned\} L \= \\sum\_\{g\} P\(g\) \&\\prod\_\{a\: y\_a \\ge T\,\\\, s\(a\) \>
+0\} f\_\\Gamma\(y\_a\) \\prod\_\{a\: y\_a \< T\,\\\, s\(a\) \> 0\} F\_\\Gamma\(T\) \\\\
+\&\\times \\prod\_\{a\: y\_a \\ge T\,\\\, s\(a\) \= 0\} p\_c\\\, p\_a\\\, \\lambda
+e\^\{\-\\lambda \(y\_a \- T\)\} \\cdot \(1 \- p\_c\)\^\{1\(\\text\{no drop\-in\}\)\}\,
+\\end\{aligned\}\$\$
 
 with \\\(y\_a\\\) the height at \\\(a\\\), \\\(T\\\) the threshold `at`, \\\(f\_\\Gamma\\\)
 and \\\(F\_\\Gamma\\\) the density and distribution function of the gamma of shape
@@ -40129,10 +40145,10 @@ under `"sector"` when \\\(d\(s\, r\) \= 0\\\), or when \\\(d\(s\, r\) \\le rad\\
 period's sources that reach it. Under `"angle"`, with \\\(\\bar s\_p\\\) the mean of the
 coordinates of the \\\(n\_p\\\) sources of period \\\(p\\\),
 
-\$\$\\bar\\theta\_p \= \\mbox\{atan2\}\\Big\(\\sum\_s \\sin\\theta\_s\, \\sum\_s
-\\cos\\theta\_s\\Big\)\, \\qquad angle\_\{rp\} \= \\delta\(\\beta\(\\bar s\_p\, r\)\,
-\\bar\\theta\_p\)\, \\qquad dist\_\{rp\} \= \\frac\{1\}\{k\_\{rp\}\} \\sum\_\{s\: d\(s\,
-r\) \> 0\} d\(s\, r\)\,\$\$
+\$\$\\begin\{aligned\} \\bar\\theta\_p \&\= \\mbox\{atan2\}\\Big\(\\sum\_s
+\\sin\\theta\_s\, \\sum\_s \\cos\\theta\_s\\Big\)\, \\\\ angle\_\{rp\} \&\=
+\\delta\(\\beta\(\\bar s\_p\, r\)\, \\bar\\theta\_p\)\, \\\\ dist\_\{rp\} \&\=
+\\frac\{1\}\{k\_\{rp\}\} \\sum\_\{s\: d\(s\, r\) \> 0\} d\(s\, r\)\, \\end\{aligned\}\$\$
 
 the mean of unit vectors (wind speed plays no part), \\\(k\_\{rp\}\\\) the sources not at
 the place (with `wrap = FALSE` the angle is \\\(\|\\beta \- \\bar\\theta\_p\|\\\), 0 to
@@ -43502,9 +43518,9 @@ day, and `"raw"` keeps \\\(S\_\{it\} \= h\_\{it\}\\\). Smoke PM2.5 is \\\(spm\_\
 S\_\{it\} \\max\(p\_\{it\} \- b\_\{it\}\, 0\)\\\), with \\\(b\_\{it\}\\\) the place-season
 mean or median of the days without a plume; with `cf = "childs"`,
 
-\$\$b\_\{it\} \= \\mbox\{median\}\\\{p\_\{iu\}\: h\_\{iu\} \= 0\, \\ m\(u\) \= m\(t\)\, \\
-\|y\(u\) \- y\(t\)\| \\le 1\\\}\, \\qquad spm\_\{it\} \= h\_\{it\} \\max\(p\_\{it\} \-
-b\_\{it\}\, 0\)\,\$\$
+\$\$\\begin\{aligned\} b\_\{it\} \&\= \\mbox\{median\}\\\{p\_\{iu\}\: h\_\{iu\} \= 0\, \\
+m\(u\) \= m\(t\)\, \\ \|y\(u\) \- y\(t\)\| \\le 1\\\}\, \\\\ spm\_\{it\} \&\= h\_\{it\}
+\\max\(p\_\{it\} \- b\_\{it\}\, 0\)\, \\end\{aligned\}\$\$
 
 \\\(m\(u\)\\\) and \\\(y\(u\)\\\) the calendar month and year of day \\\(u\\\).
 
@@ -44418,13 +44434,15 @@ with unobserved factors \\\(f\_t\\\); the estimand is \\\(b \= E\[b\_i\]\\\).
 With \\\(D\\\) the observed factors, \\\(\\bar y\_\{wt\} \= \\sum\_j w\_j y\_\{jt\}\\\) and
 \\\(\\bar X\_\{wt\}\\\) the weighted averages of period \\\(t\\\),
 
-\$\$H \= \(D\, \\bar y\_w\, \\bar X\_w\)\, \\qquad M \= I \- H \(H\'H\)\^\{\-\} H\'\,
-\\qquad \\hat b\_i \= \(X\_i\' M X\_i\)\^\{\-1\} X\_i\' M y\_i\,\$\$
+\$\$\\begin\{aligned\} H \&\= \(D\, \\bar y\_w\, \\bar X\_w\)\, \\\\ M \&\= I \- H
+\(H\'H\)\^\{\-\} H\'\, \\\\ \\hat b\_i \&\= \(X\_i\' M X\_i\)\^\{\-1\} X\_i\' M y\_i\,
+\\end\{aligned\}\$\$
 
-\$\$\\hat b\_\{MG\} \= \\frac\{1\}\{N\} \\sum\_i \\hat b\_i\, \\qquad
-\\widehat\{Var\}\(\\hat b\_\{MG\}\) \= \\frac\{\\sum\_i \(\\hat b\_i \- \\hat
-b\_\{MG\}\)\(\\hat b\_i \- \\hat b\_\{MG\}\)\'\}\{N \(N \- 1\)\}\, \\qquad \\hat b\_P \=
-\\Big\(\\sum\_i w\_i X\_i\' M X\_i\\Big\)\^\{\-1\} \\sum\_i w\_i X\_i\' M y\_i\$\$
+\$\$\\begin\{aligned\} \\hat b\_\{MG\} \&\= \\frac\{1\}\{N\} \\sum\_i \\hat b\_i\, \\\\
+\\widehat\{Var\}\(\\hat b\_\{MG\}\) \&\= \\frac\{\\sum\_i \(\\hat b\_i \- \\hat
+b\_\{MG\}\)\(\\hat b\_i \- \\hat b\_\{MG\}\)\'\}\{N \(N \- 1\)\}\, \\\\ \\hat b\_P \&\=
+\\Big\(\\sum\_i w\_i X\_i\' M X\_i\\Big\)\^\{\-1\} \\sum\_i w\_i X\_i\' M y\_i
+\\end\{aligned\}\$\$
 
 (\\\(\(H\'H\)\^\{\-\}\\\) a generalized inverse, \\\(N\\\) the units; \\\(M\\\) is eq 15 of
 Pesaran 2006). The mean group estimator `CCEMG` is their mean (eq 53), with the
@@ -45593,10 +45611,13 @@ plot can change without changing the session.
 ### Value
 
 `blpal()`: a character vector of colours as `"#RRGGBB"` hex strings, of length `n` (or the
-palette's own 8, 3, 5 or 5). The colours: `"okabe"` `#0072B2 #D55E00 #009E73 #E69F00 #CC79A7 #56B4E9 #F0E442 #000000`; `"diverging"` `#2166AC #8C8C8C #D6604D`; `"sequential"`
-`#C6DBEF #6BAED6 #2171B5 #08306B #041E42`; `"grey"` `#000000 #636363 #969696 #3D3D3D #B0B0B0`. Interpolation is linear in RGB between consecutive anchors
-(`grDevices::colorRampPalette()`), so `blpal("diverging", 4)` is `#2166AC #687F96 #A47D77 #D6604D`; `n = 1` gives the first anchor. `plotopt()`: the named list of the six options in
-force, invisibly when setting.
+palette's own 8, 3, 5 or 5). The colours: `"okabe"` `#0072B2` `#D55E00` `#009E73` `#E69F00`
+`#CC79A7` `#56B4E9` `#F0E442` `#000000`; `"diverging"` `#2166AC` `#8C8C8C` `#D6604D`;
+`"sequential"` `#C6DBEF` `#6BAED6` `#2171B5` `#08306B` `#041E42`; `"grey"` `#000000`
+`#636363` `#969696` `#3D3D3D` `#B0B0B0`. Interpolation is linear in RGB between consecutive
+anchors (`grDevices::colorRampPalette()`), so `blpal("diverging", 4)` is `#2166AC`
+`#687F96` `#A47D77` `#D6604D`; `n = 1` gives the first anchor. `plotopt()`: the named list
+of the six options in force, invisibly when setting.
 
 `yoypals()`: the names of the change-table palettes.
 
@@ -45641,10 +45662,13 @@ plot can change without changing the session.
 ### Value
 
 `blpal()`: a character vector of colours as `"#RRGGBB"` hex strings, of length `n` (or the
-palette's own 8, 3, 5 or 5). The colours: `"okabe"` `#0072B2 #D55E00 #009E73 #E69F00 #CC79A7 #56B4E9 #F0E442 #000000`; `"diverging"` `#2166AC #8C8C8C #D6604D`; `"sequential"`
-`#C6DBEF #6BAED6 #2171B5 #08306B #041E42`; `"grey"` `#000000 #636363 #969696 #3D3D3D #B0B0B0`. Interpolation is linear in RGB between consecutive anchors
-(`grDevices::colorRampPalette()`), so `blpal("diverging", 4)` is `#2166AC #687F96 #A47D77 #D6604D`; `n = 1` gives the first anchor. `plotopt()`: the named list of the six options in
-force, invisibly when setting.
+palette's own 8, 3, 5 or 5). The colours: `"okabe"` `#0072B2` `#D55E00` `#009E73` `#E69F00`
+`#CC79A7` `#56B4E9` `#F0E442` `#000000`; `"diverging"` `#2166AC` `#8C8C8C` `#D6604D`;
+`"sequential"` `#C6DBEF` `#6BAED6` `#2171B5` `#08306B` `#041E42`; `"grey"` `#000000`
+`#636363` `#969696` `#3D3D3D` `#B0B0B0`. Interpolation is linear in RGB between consecutive
+anchors (`grDevices::colorRampPalette()`), so `blpal("diverging", 4)` is `#2166AC`
+`#687F96` `#A47D77` `#D6604D`; `n = 1` gives the first anchor. `plotopt()`: the named list
+of the six options in force, invisibly when setting.
 
 `yoypals()`: the names of the change-table palettes.
 
@@ -46822,10 +46846,13 @@ plot can change without changing the session.
 ### Value
 
 `blpal()`: a character vector of colours as `"#RRGGBB"` hex strings, of length `n` (or the
-palette's own 8, 3, 5 or 5). The colours: `"okabe"` `#0072B2 #D55E00 #009E73 #E69F00 #CC79A7 #56B4E9 #F0E442 #000000`; `"diverging"` `#2166AC #8C8C8C #D6604D`; `"sequential"`
-`#C6DBEF #6BAED6 #2171B5 #08306B #041E42`; `"grey"` `#000000 #636363 #969696 #3D3D3D #B0B0B0`. Interpolation is linear in RGB between consecutive anchors
-(`grDevices::colorRampPalette()`), so `blpal("diverging", 4)` is `#2166AC #687F96 #A47D77 #D6604D`; `n = 1` gives the first anchor. `plotopt()`: the named list of the six options in
-force, invisibly when setting.
+palette's own 8, 3, 5 or 5). The colours: `"okabe"` `#0072B2` `#D55E00` `#009E73` `#E69F00`
+`#CC79A7` `#56B4E9` `#F0E442` `#000000`; `"diverging"` `#2166AC` `#8C8C8C` `#D6604D`;
+`"sequential"` `#C6DBEF` `#6BAED6` `#2171B5` `#08306B` `#041E42`; `"grey"` `#000000`
+`#636363` `#969696` `#3D3D3D` `#B0B0B0`. Interpolation is linear in RGB between consecutive
+anchors (`grDevices::colorRampPalette()`), so `blpal("diverging", 4)` is `#2166AC`
+`#687F96` `#A47D77` `#D6604D`; `n = 1` gives the first anchor. `plotopt()`: the named list
+of the six options in force, invisibly when setting.
 
 `yoypals()`: the names of the change-table palettes.
 
@@ -48289,8 +48316,9 @@ indicator of each level but the first), a fixed case weight \\\(w\_\{ij\} \\ge 0
 without `w`), \\\(W \= \\sum w\_\{ij\}\\\). With \\\(F\(t\) \= 1 \/ \(1 \+
 e\^\{\-t\}\)\\\),
 
-\$\$P\(y\_\{ij\} \= 1 \\mid u\_j\) \= F\(x\_\{ij\}\^\\top\\beta \+ u\_j\)\, \\qquad u\_j
-\\sim N\(0\, \\sigma\^2\) \\ \\mathrm\{independent\}\,\$\$
+\$\$\\begin\{aligned\} P\(y\_\{ij\} \= 1 \\mid u\_j\) \&\= F\(x\_\{ij\}\^\\top\\beta \+
+u\_j\)\, \\\\ \& u\_j \\sim N\(0\, \\sigma\^2\) \\ \\mathrm\{independent\}\,
+\\end\{aligned\}\$\$
 
 the \\\(y\_\{ij\}\\\) independent given \\\(u\_j\\\). The parameters are \\\(\\theta \=
 \(\\beta\, \\tau\)\\\) with \\\(\\tau \= \\log \\sigma\\\): the scale on which the fit and
@@ -48303,20 +48331,20 @@ than the population-averaged one.
 
 With \\\(v \= u \/ \\sigma\\\), the likelihood of group \\\(j\\\) is
 
-\$\$L\_j\(\\theta\) \= \\int\_\{\-\\infty\}\^\{\\infty\} \\exp\\\{h\_j\(v\)\\\}\\\, dv\,
-\\qquad h\_j\(v\) \= \\sum\_\{i\} w\_\{ij\} \\big\[y\_\{ij\} \\eta\_\{ij\} \- \\log\(1 \+
-e\^\{\\eta\_\{ij\}\}\)\\big\] \- \\frac\{v\^2\}\{2\} \-
-\\frac\{1\}\{2\}\\log\(2\\pi\)\,\$\$
+\$\$\\begin\{aligned\} L\_j\(\\theta\) \&\= \\int\_\{\-\\infty\}\^\{\\infty\}
+\\exp\\\{h\_j\(v\)\\\}\\\, dv\, \\\\ h\_j\(v\) \&\= \\sum\_\{i\} w\_\{ij\} \\big\[y\_\{ij\}
+\\eta\_\{ij\} \- \\log\(1 \+ e\^\{\\eta\_\{ij\}\}\)\\big\] \- \\frac\{v\^2\}\{2\} \-
+\\frac\{1\}\{2\}\\log\(2\\pi\)\, \\end\{aligned\}\$\$
 
 \\\(\\eta\_\{ij\} \= x\_\{ij\}\^\\top\\beta \+ \\sigma v\\\). It is approximated by
 adaptive Gauss-Hermite quadrature (Pinheiro and Bates 1995) with the `nq` nodes
 \\\(z\_k\\\) and weights \\\(\\omega\_k\\\) of the rule for \\\(\\int e\^\{\-z\^2\}
 f\(z\)\\\, dz\\\), centred and scaled at the mode of \\\(h\_j\\\):
 
-\$\$\\tilde L\_j \= \\sqrt\{2\}\\\, \\hat s\_j \\sum\_\{k \= 1\}\^\{nq\} \\omega\_k\\\,
-e\^\{z\_k\^2\} \\exp\\\{h\_j\(\\hat v\_j \+ \\sqrt\{2\}\\\, \\hat s\_j z\_k\)\\\}\, \\qquad
-\\hat v\_j \= \\arg\\max\_v h\_j\(v\)\, \\quad \\hat s\_j \= \\\{\-h\_j\'\'\(\\hat
-v\_j\)\\\}\^\{\-1\/2\}\,\$\$
+\$\$\\begin\{aligned\} \\tilde L\_j \&\= \\sqrt\{2\}\\\, \\hat s\_j \\sum\_\{k \=
+1\}\^\{nq\} \\omega\_k\\\, e\^\{z\_k\^2\} \\exp\\\{h\_j\(\\hat v\_j \+ \\sqrt\{2\}\\\,
+\\hat s\_j z\_k\)\\\}\, \\\\ \\hat v\_j \&\= \\arg\\max\_v h\_j\(v\)\, \\\\ \\hat s\_j \&\=
+\\\{\-h\_j\'\'\(\\hat v\_j\)\\\}\^\{\-1\/2\}\, \\end\{aligned\}\$\$
 
 where \\\(h\_j\'\(v\) \= \\sigma \\sum\_i w\_\{ij\}\(y\_\{ij\} \- \\pi\_\{ij\}\) \- v\\\)
 and \\\(h\_j\'\'\(v\) \= \-\\sigma\^2 \\sum\_i w\_\{ij\} \\pi\_\{ij\}\(1 \- \\pi\_\{ij\}\)
@@ -48336,8 +48364,8 @@ observed information of \\\(\(\\beta\, \\tau\)\\\) (`vcov`). For the coefficient
 spread, the interval is formed on the log scale and transformed: with \\\(se\_\\tau\\\) the
 standard error of \\\(\\hat\\tau\\\),
 
-\$\$\\sigma\: \\ \\hat\\sigma \\exp\(\\pm z\\\, se\_\\tau\)\, \\qquad se\(\\hat\\sigma\) \=
-\\hat\\sigma\\\, se\_\\tau\,\$\$
+\$\$\\begin\{aligned\} \& \\sigma\: \\ \\hat\\sigma \\exp\(\\pm z\\\, se\_\\tau\)\, \\\\
+se\(\\hat\\sigma\) \&\= \\hat\\sigma\\\, se\_\\tau\, \\end\{aligned\}\$\$
 
 and the two measures below, increasing in \\\(\\sigma\\\), take their interval from its
 ends. The intraclass correlation on the latent scale (the share of the variance of the
@@ -48345,8 +48373,9 @@ latent propensity \\\(x\^\\top\\beta \+ u \+ \\varepsilon\\\), \\\(\\varepsilon\
 standard logistic with variance \\\(\\pi\^2 \/ 3\\\), that lies between groups) and the
 median odds ratio of Larsen and Merlo (2005) are
 
-\$\$\\rho \= \\frac\{\\sigma\^2\}\{\\sigma\^2 \+ \\pi\^2 \/ 3\}\, \\qquad MOR \=
-\\exp\\\{\\sqrt\{2\\sigma\^2\}\\\, \\Phi\^\{\-1\}\(0\.75\)\\\}\:\$\$
+\$\$\\begin\{aligned\} \\rho \&\= \\frac\{\\sigma\^2\}\{\\sigma\^2 \+ \\pi\^2 \/ 3\}\, \\\\
+MOR \&\= \\exp\\\{\\sqrt\{2\\sigma\^2\}\\\, \\Phi\^\{\-1\}\(0\.75\)\\\}\:
+\\end\{aligned\}\$\$
 
 the MOR is the median, over pairs of groups drawn at random, of the odds ratio between the
 same person in the group of higher and of lower propensity (the difference of two
@@ -48362,8 +48391,8 @@ boundary of the parameter space, the asymptotic null distribution is the mixture
 \\\(\\frac\{1\}\{2\}\\chi\^2\_0 \+ \\frac\{1\}\{2\}\\chi\^2\_1\\\) (Self and Liang 1987),
 so
 
-\$\$p \= \\frac\{1\}\{2\} P\(\\chi\^2\_1 \> LR\) \\ \\ \(LR \> 0\)\, \\qquad p \= 1 \\ \\
-\(LR \= 0\)\.\$\$
+\$\$\\begin\{aligned\} p \&\= \\frac\{1\}\{2\} P\(\\chi\^2\_1 \> LR\) \\ \\ \(LR \> 0\)\,
+\\\\ p \&\= 1 \\ \\ \(LR \= 0\)\. \\end\{aligned\}\$\$
 
 ### Group effects and predicted probabilities
 
@@ -48372,9 +48401,10 @@ its data at \\\(\\hat\\theta\\\), whose density in \\\(v\\\) is \\\(\\exp\\\{h\_
 \/ L\_j\\\): the mode \\\(\\hat\\sigma \\hat v\_j\\\) (the conditional mode 'lme4'
 reports), and the mean and standard deviation by the same quadrature,
 
-\$\$E\(v \\mid y\_j\) \\approx \\sum\_k q\_\{jk\} v\_\{jk\}\, \\quad Var\(v \\mid y\_j\)
-\\approx \\sum\_k q\_\{jk\} v\_\{jk\}\^2 \- \\Big\(\\sum\_k q\_\{jk\} v\_\{jk\}\\Big\)\^2\,
-\\quad q\_\{jk\} \\propto \\omega\_k e\^\{z\_k\^2\} \\exp\\\{h\_j\( v\_\{jk\}\)\\\}\,\$\$
+\$\$\\begin\{aligned\} E\(v \\mid y\_j\) \&\\approx \\sum\_k q\_\{jk\} v\_\{jk\}\, \\\\
+Var\(v \\mid y\_j\) \&\\approx \\sum\_k q\_\{jk\} v\_\{jk\}\^2 \- \\Big\(\\sum\_k q\_\{jk\}
+v\_\{jk\}\\Big\)\^2\, \\\\ q\_\{jk\} \&\\propto \\omega\_k e\^\{z\_k\^2\} \\exp\\\{h\_j\(
+v\_\{jk\}\)\\\}\, \\end\{aligned\}\$\$
 
 \\\(v\_\{jk\} \= \\hat v\_j \+ \\sqrt\{2\}\\\, \\hat s\_j z\_k\\\), \\\(\\sum\_k q\_\{jk\}
 \= 1\\\), times \\\(\\hat\\sigma\\\) (for `nq = 1`: the mode and \\\(\\hat\\sigma \\hat
@@ -48392,9 +48422,10 @@ integrand is analytic, so the rule converges geometrically: exact to rounding fo
 \\\(\\sigma\\\) below 50). Its standard error is by the delta method, \\\(\\sqrt\{g\^\\top
 \\hat V g\}\\\), with
 
-\$\$\\frac\{\\partial p\}\{\\partial \\beta\} \= x \\int F\'\(\\cdot\)\\\, \\phi\(v\)\\\,
-dv\, \\qquad \\frac\{\\partial p\}\{\\partial \\tau\} \= \\sigma \\int v\\\,
-F\'\(\\cdot\)\\\, \\phi\(v\)\\\, dv\, \\qquad F\' \= F\(1 \- F\)\,\$\$
+\$\$\\begin\{aligned\} \\frac\{\\partial p\}\{\\partial \\beta\} \&\= x \\int
+F\'\(\\cdot\)\\\, \\phi\(v\)\\\, dv\, \\\\ \\frac\{\\partial p\}\{\\partial \\tau\} \&\=
+\\sigma \\int v\\\, F\'\(\\cdot\)\\\, \\phi\(v\)\\\, dv\, \\\\ F\' \&\= F\(1 \- F\)\,
+\\end\{aligned\}\$\$
 
 and the interval \\\(p \\pm z\\\, se\\\) cut at 0 and 1. `p` is nearer 1/2 than `cond`.
 
@@ -48544,9 +48575,9 @@ at every \\\(\\tau\\\).
 
 ### Estimator
 
-\$\$\\hat\\beta\(\\tau\) \\in \\arg\\min\_\{b\} \\sum\_\{i \= 1\}\^\{n\} w\_i\\\,
-\\rho\_\\tau\(y\_i \- x\_i\^\\top b\)\, \\qquad \\rho\_\\tau\(e\) \= e\\\,\\\{\\tau \- 1\(e
-\< 0\)\\\}\$\$
+\$\$\\begin\{aligned\} \& \\hat\\beta\(\\tau\) \\in \\arg\\min\_\{b\} \\sum\_\{i \=
+1\}\^\{n\} w\_i\\\, \\rho\_\\tau\(y\_i \- x\_i\^\\top b\)\, \\\\ \\rho\_\\tau\(e\) \&\=
+e\\\,\\\{\\tau \- 1\(e \< 0\)\\\} \\end\{aligned\}\$\$
 
 (`obj` is the minimum). As \\\(w \\rho\_\\tau\(e\) \= \\rho\_\\tau\(w e\)\\\), this is the
 unweighted problem on the rows \\\(\\tilde y\_i \= w\_i y\_i\\\), \\\(\\tilde x\_i \= w\_i
@@ -48607,9 +48638,9 @@ keeps the dependence within a judge or a court. A sample whose design is not of 
 `"iid"`: errors \\\(y\_i \- x\_i\^\\top\\beta\(\\tau\)\\\) with one distribution whatever
 \\\(x\\\) (Koenker and Bassett 1978),
 
-\$\$\\hat V\(\\tau\) \= \\tau\(1 \- \\tau\)\\\, \\hat s\(\\tau\)\^2\\\, \(X\^\\top
-X\)\^\{\-1\}\, \\qquad \\hat s\(\\tau\) \= \\frac\{\\hat Q\(\\tau \+ h\) \- \\hat Q\(\\tau
-\- h\)\}\{2h\}\,\$\$
+\$\$\\begin\{aligned\} \\hat V\(\\tau\) \&\= \\tau\(1 \- \\tau\)\\\, \\hat
+s\(\\tau\)\^2\\\, \(X\^\\top X\)\^\{\-1\}\, \\\\ \\hat s\(\\tau\) \&\= \\frac\{\\hat
+Q\(\\tau \+ h\) \- \\hat Q\(\\tau \- h\)\}\{2h\}\, \\end\{aligned\}\$\$
 
 \\\(\\hat s\\\) the difference-quotient estimate (Siddiqui 1960) of the sparsity
 \\\(s\(\\tau\) \= 1 \/ f\(F\^\{\-1\}\(\\tau\)\)\\\), with \\\(\\hat Q\\\) the sample
@@ -48620,10 +48651,10 @@ residuals that are 0 at the fit are set aside).
 `"nid"`: errors whose density at the quantile varies with \\\(x\\\), the sandwich
 (Hendricks and Koenker 1992; Koenker 2005)
 
-\$\$\\hat V\(\\tau\) \= \\tau\(1 \- \\tau\)\\\, H\^\{\-1\} X\^\\top X H\^\{\-1\}\, \\quad H
-\= \\sum\_i \\hat f\_i\\\, x\_i x\_i\^\\top\, \\quad \\hat f\_i \= \\max\\Big\[0\,
-\\frac\{2h\}\{x\_i\^\\top\\\{\\hat\\beta\(\\tau \+ h\) \- \\hat\\beta\(\\tau \- h\)\\\} \-
-\\sqrt\{\\epsilon\}\}\\Big\]\,\$\$
+\$\$\\begin\{aligned\} \\hat V\(\\tau\) \&\= \\tau\(1 \- \\tau\)\\\, H\^\{\-1\} X\^\\top X
+H\^\{\-1\}\, \\\\ H \&\= \\sum\_i \\hat f\_i\\\, x\_i x\_i\^\\top\, \\\\ \\hat f\_i \&\=
+\\max\\Big\[0\, \\frac\{2h\}\{x\_i\^\\top\\\{\\hat\\beta\(\\tau \+ h\) \-
+\\hat\\beta\(\\tau \- h\)\\\} \- \\sqrt\{\\epsilon\}\}\\Big\]\, \\end\{aligned\}\$\$
 
 from two further fits at \\\(\\tau \\pm h\\\).
 
@@ -49085,9 +49116,9 @@ before \\\(t\_\{\(j\)\}\\\), \\\(d\_\{kj\}\\\) the (weighted) number of endings 
 
 The Aalen-Johansen estimator (Aalen and Johansen 1978) of the competing-risks model is
 
-\$\$\\hat S\(t\_\{\(j\)\}\) \= \\prod\_\{l \\le j\} \\Big\(1 \-
-\\frac\{d\_l\}\{n\_l\}\\Big\)\, \\qquad \\hat F\_k\(t\) \= \\sum\_\{t\_\{\(j\)\} \\le t\}
-\\hat S\(t\_\{\(j\-1\)\}\)\\\, \\frac\{d\_\{kj\}\}\{n\_j\}\,\$\$
+\$\$\\begin\{aligned\} \\hat S\(t\_\{\(j\)\}\) \&\= \\prod\_\{l \\le j\} \\Big\(1 \-
+\\frac\{d\_l\}\{n\_l\}\\Big\)\, \\\\ \\hat F\_k\(t\) \&\= \\sum\_\{t\_\{\(j\)\} \\le t\}
+\\hat S\(t\_\{\(j\-1\)\}\)\\\, \\frac\{d\_\{kj\}\}\{n\_j\}\, \\end\{aligned\}\$\$
 
 with \\\(\\hat S\(t\_\{\(0\)\}\) \= 1\\\): the all-cause Kaplan-Meier estimate just before
 each time, times the share ending by cause \\\(k\\\) there. `cif` has one row per distinct
@@ -49099,11 +49130,12 @@ Taking the endings at each time as multinomial given the number at risk and appl
 delta method to \\\(\\hat F\_k\(t\)\\\) as a function of the shares \\\(d\_\{kj\} \/
 n\_j\\\) gives the Greenwood-type estimate
 
-\$\$\\widehat\{\\mathrm\{var\}\}\\\,\\hat F\_k\(t\) \= \\sum\_\{t\_\{\(j\)\} \\le t\}
-\\Big\[ \\\{\\hat F\_k\(t\) \- \\hat F\_k\(t\_\{\(j\)\}\)\\\}\^2 \\frac\{d\_j\}\{n\_j
-\(n\_j \- d\_j\)\} \+ \\hat S\(t\_\{\(j\-1\)\}\)\^2 \\frac\{d\_\{kj\} \(n\_j \-
-d\_\{kj\}\)\}\{n\_j\^3\} \- 2 \\\{\\hat F\_k\(t\) \- \\hat F\_k\(t\_\{\(j\)\}\)\\\}\\\,
-\\hat S\(t\_\{\(j\-1\)\}\) \\frac\{d\_\{kj\}\}\{n\_j\^2\} \\Big\]\,\$\$
+\$\$\\begin\{aligned\} \\widehat\{\\mathrm\{var\}\}\\\,\\hat F\_k\(t\) \=
+\\sum\_\{t\_\{\(j\)\} \\le t\} \\Big\[ \&\\\{\\hat F\_k\(t\) \- \\hat
+F\_k\(t\_\{\(j\)\}\)\\\}\^2 \\frac\{d\_j\}\{n\_j \(n\_j \- d\_j\)\} \+ \\hat
+S\(t\_\{\(j\-1\)\}\)\^2 \\frac\{d\_\{kj\} \(n\_j \- d\_\{kj\}\)\}\{n\_j\^3\} \\\\ \&\- 2
+\\\{\\hat F\_k\(t\) \- \\hat F\_k\(t\_\{\(j\)\}\)\\\}\\\, \\hat S\(t\_\{\(j\-1\)\}\)
+\\frac\{d\_\{kj\}\}\{n\_j\^2\} \\Big\]\, \\end\{aligned\}\$\$
 
 the first term taken as 0 where \\\(n\_j \= d\_j\\\). `se` is its square root. It is the
 variance `survival::survfit()` reports for its multi-state estimate on unweighted data;
@@ -49125,10 +49157,10 @@ subdistribution \\\(dF\_k \/ \(1 \- F\_k\)\\\) (Gray 1988, with weight 1: his \\
 \\\(d\_\{kg\}\\\), the endings of other causes \\\(o\_g\\\), \\\(\\hat S\_g\\\) and
 \\\(\\hat F\_\{kg\}\\\) of group \\\(g\\\) as above,
 
-\$\$h\_g \= \\frac\{n\_g\}\{\\hat S\_g\(t\-\)\}\, \\quad R\_g \= h\_g \\\{1 \- \\hat
-F\_\{kg\}\(t\-\)\\\}\, \\quad D \= \\sum\_g d\_\{kg\}\, \\quad d\\hat F\^0 \=
-\\frac\{D\}\{\\sum\_g h\_g\}\, \\quad d\\hat\\Gamma \= \\frac\{d\\hat F\^0\}\{1 \- \\hat
-F\^0\(t\-\)\}\,\$\$
+\$\$\\begin\{aligned\} h\_g \&\= \\frac\{n\_g\}\{\\hat S\_g\(t\-\)\}\, \\\\ R\_g \&\= h\_g
+\\\{1 \- \\hat F\_\{kg\}\(t\-\)\\\}\, \\\\ D \&\= \\sum\_g d\_\{kg\}\, \\\\ d\\hat F\^0
+\&\= \\frac\{D\}\{\\sum\_g h\_g\}\, \\\\ d\\hat\\Gamma \&\= \\frac\{d\\hat F\^0\}\{1 \-
+\\hat F\^0\(t\-\)\}\, \\end\{aligned\}\$\$
 
 \\\(\\hat F\^0\\\) the running sum of \\\(d\\hat F\^0\\\), the pooled estimate under the
 null hypothesis (\\\(h\_g \= 0\\\) once a group has nobody at risk). The score of group
@@ -49141,16 +49173,16 @@ R\_l\(t\)\}\\Big\\\}\.\$\$
 Its covariance follows Gray's representation of the scores as integrals against the
 martingales of the two kinds of ending in each group \\\(l\\\); with
 
-\$\$e\_\{gl\}\(t\) \= h\_g \\Big\(1\\\{g \= l\\\} \- \\frac\{h\_l\}\{\\sum\_m
-h\_m\}\\Big\)\, \\qquad c\_\{gl\}\(t\) \= \\sum\_\{u \> t\} e\_\{gl\}\(u\)\\\,
-d\\hat\\Gamma\(u\)\, \\qquad b\_l\(t\) \= 1 \- \\frac\{1 \- \\hat F\^0\(t\)\}\{\\hat
-S\_l\(t\)\}\,\$\$
+\$\$\\begin\{aligned\} e\_\{gl\}\(t\) \&\= h\_g \\Big\(1\\\{g \= l\\\} \-
+\\frac\{h\_l\}\{\\sum\_m h\_m\}\\Big\)\, \\\\ c\_\{gl\}\(t\) \&\= \\sum\_\{u \> t\}
+e\_\{gl\}\(u\)\\\, d\\hat\\Gamma\(u\)\, \\\\ b\_l\(t\) \&\= 1 \- \\frac\{1 \- \\hat
+F\^0\(t\)\}\{\\hat S\_l\(t\)\}\, \\end\{aligned\}\$\$
 
 (\\\(b\_l \= 0\\\) where \\\(\\hat S\_l\(t\) \= 0\\\)) and the variances of the increments
 
-\$\$v\_\{1l\}\(t\) \= \\frac\{d\\hat F\^0\}\{h\_l\}\\\, \\tau\_l\, \\qquad v\_\{2l\}\(t\)
-\= \\frac\{\\\{1 \- \\hat F\^0\(t\)\\\}\^2\\\, o\_l\}\{\(n\_l \- d\_l\)\^2\} \\cdot
-\\frac\{n\_l \- o\_l\}\{\\max\(n\_l \- 1\, 1\)\}\,\$\$
+\$\$\\begin\{aligned\} v\_\{1l\}\(t\) \&\= \\frac\{d\\hat F\^0\}\{h\_l\}\\\, \\tau\_l\,
+\\\\ v\_\{2l\}\(t\) \&\= \\frac\{\\\{1 \- \\hat F\^0\(t\)\\\}\^2\\\, o\_l\}\{\(n\_l \-
+d\_l\)\^2\} \\cdot \\frac\{n\_l \- o\_l\}\{\\max\(n\_l \- 1\, 1\)\}\, \\end\{aligned\}\$\$
 
 where \\\(d\_l \= d\_\{kl\} \+ o\_l\\\), \\\(v\_\{2l\} \= 0\\\) when \\\(n\_l \= d\_l\\\),
 and the correction for tied endings of cause \\\(k\\\) is \\\(\\tau\_l \= 1\\\) when \\\(D
@@ -49856,14 +49888,15 @@ and 28), angles in degrees:
 \$\$\\begin\{aligned\} L\_0 \&\= 280\.46646 \+ T \(36000\.76983 \+ 0\.0003032 T\)
 \\pmod\{360\}\,\\\\ M \&\= 357\.52911 \+ T \(35999\.05029 \- 0\.0001537 T\)\,\\\\ e \&\=
 0\.016708634 \- T \(0\.000042037 \+ 0\.0000001267 T\)\,\\\\ C \&\= \(1\.914602 \- T
-\(0\.004817 \+ 0\.000014 T\)\) \\sin M \+ \(0\.019993 \- 0\.000101 T\) \\sin 2M \+
-0\.000289 \\sin 3M\,\\\\ \\Omega \&\= 125\.04 \- 1934\.136 T\,\\\\ \\lambda \&\= L\_0 \+ C
-\- 0\.00569 \- 0\.00478 \\sin \\Omega\,\\\\ \\varepsilon \&\= 23 \+ \\\{26 \+ \(21\.448 \-
-T \(46\.815 \+ T \(0\.00059 \- 0\.001813 T\)\)\) \/ 60\\\} \/ 60 \+ 0\.00256 \\cos
-\\Omega\,\\\\ \\delta \&\= \\arcsin\(\\sin \\varepsilon \\sin \\lambda\)\, \\qquad y \=
-\\tan\^2\(\\varepsilon \/ 2\)\,\\\\ E \&\= 4\\\, \\frac\{180\}\{\\pi\} \\\{y \\sin 2L\_0 \-
-2 e \\sin M \+ 4 e y \\sin M \\cos 2L\_0 \- \\tfrac12 y\^2 \\sin 4L\_0 \- \\tfrac54 e\^2
-\\sin 2M\\\}\, \\end\{aligned\}\$\$
+\(0\.004817 \+ 0\.000014 T\)\) \\sin M \\\\ \&\\qquad \+ \(0\.019993 \- 0\.000101 T\) \\sin
+2M \+ 0\.000289 \\sin 3M\,\\\\ \\Omega \&\= 125\.04 \- 1934\.136 T\,\\\\ \\lambda \&\= L\_0
+\+ C \- 0\.00569 \- 0\.00478 \\sin \\Omega\,\\\\ \\varepsilon \&\= 23 \+ \\\{26 \+
+\(21\.448 \- T \(46\.815 \+ T \(0\.00059 \- 0\.001813 T\)\)\) \/ 60\\\} \/ 60 \\\\
+\&\\qquad \+ 0\.00256 \\cos \\Omega\,\\\\ \\delta \&\= \\arcsin\(\\sin \\varepsilon \\sin
+\\lambda\)\,\\\\ y \&\= \\tan\^2\(\\varepsilon \/ 2\)\,\\\\ E \&\= 4\\\,
+\\frac\{180\}\{\\pi\} \\\{y \\sin 2L\_0 \- 2 e \\sin M \+ 4 e y \\sin M \\cos 2L\_0 \\\\
+\&\\qquad \- \\tfrac12 y\^2 \\sin 4L\_0 \- \\tfrac54 e\^2 \\sin 2M\\\}\,
+\\end\{aligned\}\$\$
 
 \\\(\\delta\\\) the declination and \\\(E\\\) the equation of time in minutes. At latitude
 \\\(\\varphi\\\) and longitude \\\(\\ell\\\) (east positive) the sun is at zenith distance
@@ -53218,10 +53251,11 @@ Y\_\{0g\}\\\} \- n\^\{\-1\} \\sum\_i \\pi\_i c\_i\,\$\$
 \\frac\{s\^2\_\{1g\}\}\{n\_\{1g\}\} \+ \(1 \- \\pi\_g\)\^2
 \\frac\{s\^2\_\{0g\}\}\{n\_\{0g\}\} \\right\\\}\,\$\$
 
-\$\$\\hat V\(\\pi\) \- \\hat V\(\\pi\'\) \= \\sum\_g P\_g \(\\pi\_g \- \\pi\'\_g\) \(\\bar
-Y\_\{1g\} \- \\bar Y\_\{0g\}\) \- n\^\{\-1\} \\sum\_i \(\\pi\_i \- \\pi\'\_i\) c\_i\,
-\\quad \\widehat\{se\}\^2 \= \\sum\_g P\_g\^2 \(\\pi\_g \- \\pi\'\_g\)\^2 \\left\(
-\\frac\{s\^2\_\{1g\}\}\{n\_\{1g\}\} \+ \\frac\{s\^2\_\{0g\}\}\{n\_\{0g\}\}\\right\)\.\$\$
+\$\$\\begin\{aligned\} \\hat V\(\\pi\) \- \\hat V\(\\pi\'\) \&\= \\sum\_g P\_g \(\\pi\_g \-
+\\pi\'\_g\) \(\\bar Y\_\{1g\} \- \\bar Y\_\{0g\}\) \- n\^\{\-1\} \\sum\_i \(\\pi\_i \-
+\\pi\'\_i\) c\_i\, \\\\ \\widehat\{se\}\^2 \&\= \\sum\_g P\_g\^2 \(\\pi\_g \-
+\\pi\'\_g\)\^2 \\left\( \\frac\{s\^2\_\{1g\}\}\{n\_\{1g\}\} \+
+\\frac\{s\^2\_\{0g\}\}\{n\_\{0g\}\}\\right\)\. \\end\{aligned\}\$\$
 
 A term with weight 0 is left out, so a rule needs treated rows only where it treats. The
 shares \\\(P\_g\\\) and the costs are taken as fixed: the standard errors are conditional
@@ -53235,16 +53269,17 @@ random with one probability for every row; with a probability that varies with
 With \\\(\\hat m\_d\(x\)\\\) estimating \\\(E\[Y\_i \\mid X\_i \= x\, D\_i \= d\]\\\) and
 \\\(\\hat e\(x\)\\\) estimating \\\(P\(D\_i \= 1 \\mid X\_i \= x\)\\\),
 
-\$\$\\Gamma\_\{i1\} \= \\hat m\_1\(X\_i\) \+ \\frac\{D\_i \\\{Y\_i \- \\hat
-m\_1\(X\_i\)\\\}\}\{ \\hat e\(X\_i\)\}\, \\quad \\Gamma\_\{i0\} \= \\hat m\_0\(X\_i\) \+
-\\frac\{\(1 \- D\_i\) \\\{Y\_i \- \\hat m\_0\(X\_i\)\\\}\}\{1 \- \\hat e\(X\_i\)\}\,\$\$
+\$\$\\begin\{aligned\} \\Gamma\_\{i1\} \&\= \\hat m\_1\(X\_i\) \+ \\frac\{D\_i \\\{Y\_i \-
+\\hat m\_1\(X\_i\)\\\}\}\{ \\hat e\(X\_i\)\}\, \\\\ \\Gamma\_\{i0\} \&\= \\hat m\_0\(X\_i\)
+\+ \\frac\{\(1 \- D\_i\) \\\{Y\_i \- \\hat m\_0\(X\_i\)\\\}\}\{1 \- \\hat e\(X\_i\)\}\,
+\\end\{aligned\}\$\$
 
 or the columns of `score` (one per action). With \\\(v\_i \= \\sum\_a \\pi\_\{ia\}
 \(\\Gamma\_\{ia\} \- c\_\{ia\}\)\\\),
 
-\$\$\\hat V\(\\pi\) \= \\frac\{1\}\{n\} \\sum\_i v\_i\, \\quad \\widehat\{se\} \=
-\\left\\\{\\frac\{1\}\{n \(n \- 1\)\} \\sum\_i \(v\_i \- \\hat
-V\)\^2\\right\\\}\^\{1\/2\}\,\$\$
+\$\$\\begin\{aligned\} \\hat V\(\\pi\) \&\= \\frac\{1\}\{n\} \\sum\_i v\_i\, \\\\
+\\widehat\{se\} \&\= \\left\\\{\\frac\{1\}\{n \(n \- 1\)\} \\sum\_i \(v\_i \- \\hat
+V\)\^2\\right\\\}\^\{1\/2\}\, \\end\{aligned\}\$\$
 
 and the difference of two policies is the same with \\\(v\_i \- v\'\_i\\\). The estimate is
 consistent and asymptotically normal when the treatment is unconfounded given \\\(X\_i\\\)
@@ -58338,9 +58373,10 @@ Discrete \\\(M\\\) and \\\(C\\\): with cell means \\\(\\hat\\mu\(a\, m\, c\)\\\)
 \\mid c\)\\\) and covariate shares \\\(\\hat P\(c\)\\\), all weighted by \\\(w\\\), the
 mediation formula (Pearl 2001)
 
-\$\$\\hat\\Psi\(a\, a\^\*\) \= \\sum\_c \\hat P\(c\) \\sum\_m \\hat\\mu\(a\, m\, c\)\\\,
-\\hat p\(m \\mid a\^\*\, c\)\, \\qquad \\widehat\{\\mathrm\{cde\}\}\(m\) \= \\sum\_c \\hat
-P\(c\) \\big\(\\hat\\mu\(a\_1\, m\, c\) \- \\hat\\mu\(a\_0\, m\, c\)\\big\)\.\$\$
+\$\$\\begin\{aligned\} \\hat\\Psi\(a\, a\^\*\) \&\= \\sum\_c \\hat P\(c\) \\sum\_m
+\\hat\\mu\(a\, m\, c\)\\\, \\hat p\(m \\mid a\^\*\, c\)\, \\\\
+\\widehat\{\\mathrm\{cde\}\}\(m\) \&\= \\sum\_c \\hat P\(c\) \\big\(\\hat\\mu\(a\_1\, m\,
+c\) \- \\hat\\mu\(a\_0\, m\, c\)\\big\)\. \\end\{aligned\}\$\$
 
 With `n`, `y` is the count of outcomes equal to 1 among `n` people of the row (a cell
 table): the row becomes two rows of outcome 1 and 0 with weights \\\(w y\\\) and \\\(w \(n
@@ -58350,9 +58386,9 @@ table): the row becomes two rows of outcome 1 and 0 with weights \\\(w y\\\) and
 
 Numeric \\\(M\\\) (and numeric or factor columns \\\(C\\\)): weighted least squares fits of
 
-\$\$E\[Y \\mid a\, m\, c\] \= \\theta\_0 \+ \\theta\_1\' d \+ \\theta\_2 m \+ \\theta\_3\'
-d\\\, m \+ \\theta\_4\' c\, \\qquad E\[M \\mid a\, c\] \= \\beta\_0 \+ \\beta\_1\' d \+
-\\beta\_2\' c\,\$\$
+\$\$\\begin\{aligned\} E\[Y \\mid a\, m\, c\] \&\= \\theta\_0 \+ \\theta\_1\' d \+
+\\theta\_2 m \+ \\theta\_3\' d\\\, m \+ \\theta\_4\' c\, \\\\ E\[M \\mid a\, c\] \&\=
+\\beta\_0 \+ \\beta\_1\' d \+ \\beta\_2\' c\, \\end\{aligned\}\$\$
 
 \\\(d\\\) the indicators of the non-reference groups. For group \\\(g\\\) with \\\(\\bar
 c\\\) the weighted mean of \\\(C\\\) and \\\(b \= \\beta\_0 \+ \\beta\_2\'\\bar c\\\)
@@ -58788,10 +58824,10 @@ of `x`); the score \\\(s\(x\) \= b \+ w\'x\\\) flags \\\(i\\\) when \\\(s\(x\_i\
 
 For a flagged person, the recourse problem
 
-\$\$\\min\_\{\\Delta\} \\sum\_\{j \\in A\} c\_j \|\\Delta\_j\| \\quad \\text\{s\.t\.\}
-\\quad b \+ w\'\(x\_i \+ \\Delta\) \\le t\,\\ l\_j \\le x\_\{ij\} \+ \\Delta\_j \\le
-u\_j\,\\ \\Delta\_j \\in h\_j \\mathbb\{Z\} \\ \(h\_j \> 0\)\,\\ \\Delta\_j \= 0\\ \(j
-\\notin A\)\.\$\$
+\$\$\\begin\{aligned\} \&\\min\_\{\\Delta\} \\sum\_\{j \\in A\} c\_j \|\\Delta\_j\| \\quad
+\\text\{s\.t\.\} \\quad b \+ w\'\(x\_i \+ \\Delta\) \\le t\,\\ l\_j \\le x\_\{ij\} \+
+\\Delta\_j \\le u\_j\, \\\\ \&\\Delta\_j \\in h\_j \\mathbb\{Z\} \\ \(h\_j \> 0\)\,\\
+\\Delta\_j \= 0\\ \(j \\notin A\)\. \\end\{aligned\}\$\$
 
 Reaching the cut exactly counts as not flagged. Its optimal cost is `cost`; `feasible` is
 `FALSE` when no \\\(\\Delta\\\) satisfies the constraints (`cost` `Inf`).
@@ -62217,7 +62253,7 @@ Attaching the package in an interactive session asks too, at most once a day, un
 notice has been turned off (see the section "Notice of a newer release" of
 crimlab-package).
 
-The request is one HTTP HEAD of `https://github.com/rootcoder007/crimlab/releases/latest`
+The request is one HTTP HEAD of <https://github.com/rootcoder007/crimlab/releases/latest>
 (`curlGetHeaders()`, redirects not followed, `timeout` 2 seconds); the version is read from
 the `Location` header (`.../releases/tag/v<x.y.z>`) and compared with
 `utils::compareVersion()`. Any failure (no network, a timeout, an answer without that
@@ -63371,10 +63407,10 @@ e\_\{j\-1\}\} \& e\_\{j\-1\} \\le \\varphi \\le e\_j \\\\ \\frac\{e\_\{j\+1\} \-
 Log filter-bank energies and the orthonormal discrete cosine transform (DCT-II),
 coefficient 0 (the mean level) dropped:
 
-\$\$E\_\{tj\} \= \\log \\max\\Big\(\\sum\_k H\_j\(\\varphi\_k\) P\_\{tk\}\,
-10\^\{\-300\}\\Big\)\, \\quad c\_\{tr\} \= \\sqrt\{\\frac\{2\}\{J\}\}
+\$\$\\begin\{aligned\} E\_\{tj\} \&\= \\log \\max\\Big\(\\sum\_k H\_j\(\\varphi\_k\)
+P\_\{tk\}\, 10\^\{\-300\}\\Big\)\, \\\\ c\_\{tr\} \&\= \\sqrt\{\\frac\{2\}\{J\}\}
 \\sum\_\{j\=1\}\^\{J\} E\_\{tj\} \\cos\\Big\(\\frac\{\\pi r \(j \- 1\/2\)\}\{J\}\\Big\)\,
-\\quad r \= 1\, \\dots\, R\.\$\$
+\\\\ r \&\= 1\, \\dots\, R\. \\end\{aligned\}\$\$
 
 Deltas are the least-squares slopes over \\\(\\pm k\\\) frames, the end frames repeated
 beyond the ends; double deltas the same applied to the deltas:
@@ -63606,9 +63642,11 @@ QQ\^\\top\, \\quad T\_g \\leftarrow T\_g Q\.\$\$
 ### Algorithm
 
 \\\(T\\\) starts from standard normal draws (R's generator set by `seed`, filled column by
-column, so \`set.seed(seed); matrix(rnorm(G \* M
-
-- r), G \* M)`is the start);`maxit`EM iterations, each with the minimum-divergence step when`md`is`TRUE\`; Q is the lower Cholesky factor. No convergence test: the chapter gives none, and the likelihood is not monitored. Responsibilities on the log scale. Cost per iteration \\\(O\(J \(G M R\^2 \+ R\^3\) \+ G R\^3\)\\\); statistics once, \\\(O\(N G M\)\\\).
+column, so `set.seed(seed); matrix(rnorm(G * M * r), G * M)` is the start); `maxit` EM
+iterations, each with the minimum-divergence step when `md` is `TRUE`; Q is the lower
+Cholesky factor. No convergence test: the chapter gives none, and the likelihood is not
+monitored. Responsibilities on the log scale. Cost per iteration \\\(O\(J \(G M R\^2 \+
+R\^3\) \+ G R\^3\)\\\); statistics once, \\\(O\(N G M\)\\\).
 
 ### Assumptions and limits
 

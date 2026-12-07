@@ -47,10 +47,10 @@ model then scores every pair, including those with an unsolved crime:
 }
 \details{
 For crimes \eqn{i} and \eqn{j} with behaviour sets \eqn{M_i} and
-\eqn{M_j}, the measures and the model are \deqn{d_{ij} = \|p_i - p_j\|,
-\quad \Delta_{ij} = |t_i - t_j|, \quad J_{ij} = \frac{|M_i \cap
-M_j|}{|M_i \cup M_j|}, \quad \mathrm{logit} \Pr(\mathrm{linked}) =
-\beta_0 + \beta_1 d_{ij} + \beta_2 \Delta_{ij} + \beta_3 J_{ij},}{
+\eqn{M_j}, the measures and the model are \deqn{\begin{aligned} d_{ij} &=
+  \|p_i - p_j\|, \\ \Delta_{ij} &= |t_i - t_j|, \\ J_{ij} &= \frac{|M_i \cap
+  M_j|}{|M_i \cup M_j|}, \\ \mathrm{logit} \Pr(\mathrm{linked}) &= \beta_0 +
+  \beta_1 d_{ij} + \beta_2 \Delta_{ij} + \beta_3 J_{ij}, \end{aligned}}{
 d_ij = |p_i - p_j|, dt_ij = |t_i - t_j|,
 J_ij = |M_i and M_j| / |M_i or M_j|,
 logit Pr(linked) = b0 + b1 d_ij + b2 dt_ij + b3 J_ij,}

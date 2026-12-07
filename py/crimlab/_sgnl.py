@@ -276,7 +276,7 @@ def mfccx(x: Any, rate: Any = None, nfilt: Any = 26, band: Any = None, ncep: Any
 
     .. math::
 
-       E_{tj} = \log \max\Big(\sum_k H_j(\varphi_k) P_{tk}, 10^{-300}\Big), \quad c_{tr} = \sqrt{\frac{2}{J}} \sum_{j=1}^{J} E_{tj} \cos\Big(\frac{\pi r (j - 1/2)}{J}\Big), \quad r = 1, \dots, R.
+       \begin{aligned} E_{tj} &= \log \max\Big(\sum_k H_j(\varphi_k) P_{tk}, 10^{-300}\Big), \\ c_{tr} &= \sqrt{\frac{2}{J}} \sum_{j=1}^{J} E_{tj} \cos\Big(\frac{\pi r (j - 1/2)}{J}\Big), \\ r &= 1, \dots, R. \end{aligned}
 
     Deltas are the least-squares slopes over :math:`\pm k` frames, the end frames
     repeated beyond the ends; double deltas the same applied to the deltas:
@@ -611,9 +611,11 @@ def ivtrn(ubm: Any, trn: Any, r: Any = 10, maxit: Any = 10, md: Any = True, new:
     **Algorithm**
 
     :math:`T` starts from standard normal draws (R's generator set by ``seed``, filled
-    column by column, so \`set.seed(seed); matrix(rnorm(G \* M
-
-    - r), G \* M)``is the start);``\ maxit\ ``EM iterations, each with the minimum-divergence step when``\ md\ ``is``\ TRUE\`; Q is the lower Cholesky factor. No convergence test: the chapter gives none, and the likelihood is not monitored. Responsibilities on the log scale. Cost per iteration :math:`O(J (G M R^2 + R^3) + G R^3)`; statistics once, :math:`O(N G M)`.
+    column by column, so ``set.seed(seed); matrix(rnorm(G * M * r), G * M)`` is the start);
+    ``maxit`` EM iterations, each with the minimum-divergence step when ``md`` is
+    ``TRUE``; Q is the lower Cholesky factor. No convergence test: the chapter gives
+    none, and the likelihood is not monitored. Responsibilities on the log scale. Cost
+    per iteration :math:`O(J (G M R^2 + R^3) + G R^3)`; statistics once, :math:`O(N G M)`.
 
     **Assumptions and limits**
 

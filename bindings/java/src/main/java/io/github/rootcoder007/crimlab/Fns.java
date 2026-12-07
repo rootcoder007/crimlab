@@ -3250,8 +3250,9 @@ public final class Fns {
    * TATA = (ni_t - cfo_t) / ta_t, total accruals to total assets, in
    * the form of Beneish, Lee and Nichols (2013).
    *
-   * M = -4.84 + 0.920&#92;,DSRI + 0.528&#92;,GMI + 0.404&#92;,AQI + 0.892&#92;,SGI
-   *   + 0.115&#92;,DEPI - 0.172&#92;,SGAI + 4.679&#92;,TATA - 0.327&#92;,LVGI.
+   * &#92;begin{aligned} M = -4.84 &amp;+ 0.920&#92;,DSRI + 0.528&#92;,GMI + 0.404&#92;,AQI
+   *   + 0.892&#92;,SGI &#92;&#92; &amp;+ 0.115&#92;,DEPI - 0.172&#92;,SGAI + 4.679&#92;,TATA -
+   *   0.327&#92;,LVGI. &#92;end{aligned}
    *
    * A score above 'cut', -1.78 by default (Beneish, Lee and Nichols
    * 2013), is flagged.
@@ -10814,13 +10815,17 @@ public final class Fns {
    * Coancestry:
    *
    * With theta = 'theta' above 0, the alleles of the two people that
-   * are not identical by descent are drawn by the sampling formula Pr(y
-   * | n_y of n) = (n_y theta + (1 - theta) p_y) / (1 + (n - 1) theta)
+   * are not identical by descent are drawn by the sampling formula
+   *
+   * Pr(y | n_y of n) = (n_y theta + (1 - theta)
+   * p_y) / (1 + (n - 1) theta)
+   *
    * (Weir 2020, eq. 12.3), as Weir (2020, sec. 12.2.2.1) does for
    * related people in a structured population. For G1 = ab and G2 = cd,
    * with Pr(. | S) the formula after the alleles S,
    *
-   * P0 = m Pr(c | ab) Pr(d | abc), P1 = sum_(x, y) n_x(ab) / 2
+   * P0 = m Pr(c |
+   *   ab) Pr(d | abc), P1 = sum_(x, y) n_x(ab) / 2
    * Pr(y | ab), KI = k0 + k1 P1 / P0 + k2 1(G2 = G1) / P0,
    *
    * where m is 2 for a heterozygous G2 and 1 otherwise, the sum runs
@@ -12116,7 +12121,8 @@ public final class Fns {
    * In group g, with TP, FP, TN, FN the counts of true and false
    * positives and negatives and n the group's size,
    *
-   * acc = (TP + TN) / n, tpr = TP / (TP + FN),
+   * acc = (TP + TN) / n, tpr = TP / (TP +
+   *   FN),
    *   tnr = TN / (TN + FP), ppv = TP / (TP + FP), npv = TN / (TN + FN),
    *
    * fpr = 1 - tnr, fnr = 1 - tpr, ppos = (TP + FP) / n, npos = TP + FP
@@ -16219,7 +16225,8 @@ public final class Fns {
    * and dphi = phi - phi0 (Snyder 1987, eqs. 24-2 to 24-4, rearranged
    * so that nothing cancels),
    *
-   * k' = sqrt(2 / (1 + sin(phi0) sin(phi) + cos(phi0)
+   * k' = sqrt(2 / (1 + sin(phi0)
+   *   sin(phi) + cos(phi0)
    *   cos(phi) cos(lambda))), x = r k' cos(phi) sin(lambda), y = r k'
    *   (cos(phi0) sin(phi) - sin(phi0) cos(phi) cos(lambda)).
    *
@@ -16293,7 +16300,8 @@ public final class Fns {
    * and dphi = phi - phi0 (Snyder 1987, eqs. 24-2 to 24-4, rearranged
    * so that nothing cancels),
    *
-   * k' = sqrt(2 / (1 + sin(phi0) sin(phi) + cos(phi0)
+   * k' = sqrt(2 / (1 + sin(phi0)
+   *   sin(phi) + cos(phi0)
    *   cos(phi) cos(lambda))), x = r k' cos(phi) sin(lambda), y = r k'
    *   (cos(phi0) sin(phi) - sin(phi0) cos(phi) cos(lambda)).
    *
@@ -27814,7 +27822,8 @@ public final class Fns {
    * the mean and variance (on m) of log x, lambda = m / sum x and xmin
    * the smallest positive stay,
    *
-   * l_LN = -sum log x - m/2 log(2 pi
+   * l_LN = -sum log x - m/2 log(2
+   *   pi
    *   sigma^2) - m/2, l_E = m log(lambda) - lambda sum x, l_P = m log(alpha)
    *   + m alpha log(xmin) - (alpha + 1) sum log x,
    *
@@ -28329,7 +28338,8 @@ public final class Fns {
    * With n_j the cases entering band j, from l_j to u_j, of width h_j,
    * d_j ending and c_j censored in it (Cutler and Ederer 1958):
    *
-   * n'_j = n_j - c_j / 2, q_j = d_j /
+   * n'_j = n_j - c_j / 2, q_j =
+   *   d_j /
    *   n'_j, S_j = prod_(i &lt;= j) (1 - q_i), V(S_j) = S_j^2 sum_(i &lt;= j) d_i /
    *   (n'_i (n'_i - d_i)), hazard_j = d_j / (h_j (n'_j - d_j / 2)),
    *
@@ -30445,7 +30455,8 @@ public final class Fns {
    * and each cell is the estimator of Sant'Anna and Zhao (2020) on the
    * cohort and its comparison units:
    *
-   * ATT_dr = mean_g(D - m(X)) - sum_C w (D -
+   * ATT_dr = mean_g(D -
+   *   m(X)) - sum_C w (D -
    *   m(X)) / sum_C w, w = p / (1 - p),
    *
    * with m the least-squares fit of D on X among the comparison units
@@ -36126,7 +36137,8 @@ public final class Fns {
    * Q_s of half side f_s E centred on the datum, with relative effort
    * z_s = Z_s / E^2 and coverage
    *
-   * C_s = z_s / (2 f_s)^2; POD(C) = 1 - exp(-C)
+   * C_s
+   *   = z_s / (2 f_s)^2; POD(C) = 1 - exp(-C)
    * (random), min(C, 1) (definite), erf(sqrt(pi) C / 2) (inverse cube), C
    * for C &lt; m and 1 - (1 - m)^(C / m) beyond (M-Beta).
    *
@@ -36134,7 +36146,8 @@ public final class Fns {
    * density left after searches 1, ..., s - 1 inside the centred square
    * of half side h,
    *
-   * g_1(h) = (2 Phi(h / sigma) - 1)^2, the density
+   * g_1(h) = (2 Phi(h / sigma) - 1)^2,
+   *   the density
    * inside Q_r multiplied by 1 - POD(C_r) after search r,
    *
    * (computed exactly over the nested shells between the earlier
@@ -36144,7 +36157,8 @@ public final class Fns {
    * 1e-10); a maximum outside [0.02, 10] is not found. With l_s the
    * mass not yet found before search s (l_1 = 1),
    *
-   * poc_s = g_s(f_s E) / l_s, pos_s = poc_s POD(C_s), l_(s+1)
+   * poc_s = g_s(f_s E) / l_s, pos_s = poc_s POD(C_s),
+   *   l_(s+1)
    * = l_s - g_s(f_s E) POD(C_s), cumpos_s = 1 - l_(s+1),
    *
    * so 'poc' and 'pos' are conditional on the earlier searches having
@@ -41473,7 +41487,8 @@ public final class Fns {
    * With estimates y_g, standard errors s_g from the published
    * intervals and weights w_g = 1/s_g^2,
    *
-   * s_g = (hi_g - lo_g) / (2 z),
+   * s_g = (hi_g -
+   *   lo_g) / (2 z),
    *   ybar_w = sum w_g y_g / sum w_g, Q = sum w_g (y_g - ybar_w)^2, I2 =
    *   max(0, (Q - (G - 1)) / Q),
    *
@@ -68928,10 +68943,12 @@ public final class Fns {
    * With D the observed factors, ybar_wt = sum_j w_j y_jt and Xbar_wt
    * the weighted averages of period t,
    *
-   * H = (D, ybar_w, Xbar_w), M =
+   * H = (D,
+   *   ybar_w, Xbar_w), M =
    *   I - H (H'H)^- H', b_i = (X_i'M X_i)^-1 X_i'M y_i,
    *
-   * b_MG = (1/N) sum_i b_i, Var(b_MG)
+   * b_MG = (1/N) sum_i b_i,
+   *   Var(b_MG)
    *   = sum_i (b_i - b_MG)(b_i - b_MG)' / (N (N - 1)), b_P = (sum_i w_i
    *   X_i'M X_i)^-1 sum_i w_i X_i'M y_i
    *
@@ -74742,7 +74759,8 @@ public final class Fns {
    * the first), a fixed case weight w_ij &gt;= 0 (1 without 'w'), W = sum
    * w_ij. With F(t) = 1 / (1 + exp(-t)),
    *
-   * P(y_ij = 1 | u_j) = F(x_ij'b
+   * P(y_ij =
+   *   1 | u_j) = F(x_ij'b
    * + u_j), u_j ~ N(0, sigma^2) independent,
    *
    * the y_ij independent given u_j. The parameters are theta = (b, tau)
@@ -74792,7 +74810,8 @@ public final class Fns {
    * e, e standard logistic with variance pi^2 / 3, that lies between
    * groups) and the median odds ratio of Larsen and Merlo (2005) are
    *
-   * rho = sigma^2 / (sigma^2 +
+   * rho = sigma^2
+   *   / (sigma^2 +
    * pi^2 / 3), MOR = exp(sqrt(2 sigma^2) qnorm(0.75)):
    *
    * the MOR is the median, over pairs of groups drawn at random, of the
@@ -74839,7 +74858,8 @@ public final class Fns {
    * exact to rounding for sigma below 50). Its standard error is by the
    * delta method, sqrt(g' V g), with
    *
-   * dp / db = x integral
+   * dp / db = x
+   *   integral
    * of F'(.) phi(v) dv, dp / dtau = sigma integral of v F'(.) phi(v) dv,
    * F' = F (1 - F),
    *
@@ -75049,7 +75069,8 @@ public final class Fns {
    *
    * Estimator:
    *
-   * b^(tau) in argmin_b sum_i w_i rho_tau(y_i - x_i'b), rho_tau(e) =
+   * b^(tau) in argmin_b sum_i w_i rho_tau(y_i - x_i'b),
+   *   rho_tau(e) =
    * e (tau - 1(e &lt; 0))
    *
    * ('obj' is the minimum). As w rho_tau(e) = rho_tau(w e), this is the
@@ -75127,7 +75148,8 @@ public final class Fns {
    * '"nid"': errors whose density at the quantile varies with x, the
    * sandwich (Hendricks and Koenker 1992; Koenker 2005)
    *
-   * V(tau) = tau (1 - tau) H^-1 X'X H^-1, H = sum_i
+   * V(tau) = tau (1 - tau) H^-1 X'X H^-1,
+   *   H = sum_i
    * f_i x_i x_i', f_i = max(0, 2 h / (x_i'(b^(tau + h) - b^(tau - h)) -
    * sqrt(eps))),
    *
@@ -75736,7 +75758,8 @@ public final class Fns {
    * The Aalen-Johansen estimator (Aalen and Johansen 1978) of the
    * competing-risks model is
    *
-   * S(t_(j)) = prod_(l &lt;= j) (1 - d_l / n_l),
+   * S(t_(j)) = prod_(l &lt;= j)
+   *   (1 - d_l / n_l),
    *   F_k(t) = sum_(t_(j) &lt;= t) S(t_(j-1)) d_kj / n_j,
    *
    * with S(t_(0)) = 1: the all-cause Kaplan-Meier estimate just before
@@ -75789,13 +75812,15 @@ public final class Fns {
    * integrals against the martingales of the two kinds of ending in
    * each group l; with
    *
-   * e_gl(t) = h_g
+   * e_gl(t) =
+   *   h_g
    *   (1(g = l) - h_l / sum_m h_m), c_gl(t) = sum_(u &gt; t) e_gl(u)
    *   dGamma(u), b_l(t) = 1 - (1 - F0(t)) / S_l(t),
    *
    * (b_l = 0 where S_l(t) = 0) and the variances of the increments
    *
-   * v_1l(t) = (dF0 / h_l) tau_l, v_2l(t) = (1 -
+   * v_1l(t) = (dF0 / h_l)
+   *   tau_l, v_2l(t) = (1 -
    *   F0(t))^2 o_l / (n_l - d_l)^2 * (n_l - o_l) / max(n_l - 1, 1),
    *
    * where d_l = d_kl + o_l, v_2l = 0 when n_l = d_l, and the correction
@@ -81666,7 +81691,8 @@ public final class Fns {
    * With m_d(x) estimating E[Y_i | X_i = x, D_i = d] and e(x)
    * estimating P(D_i = 1 | X_i = x),
    *
-   * G_i1 = m_1(X_i) + D_i
+   * G_i1 = m_1(X_i) +
+   *   D_i
    *   (Y_i - m_1(X_i)) / e(X_i), G_i0 = m_0(X_i) + (1 - D_i) (Y_i -
    *   m_0(X_i)) / (1 - e(X_i)),
    *
@@ -94594,7 +94620,7 @@ public final class Fns {
    * "Notice of a newer release" of crimlab-package).
    *
    * The request is one HTTP HEAD of
-   * https://github.com/rootcoder007/crimlab/releases/latest
+   * &lt;https://github.com/rootcoder007/crimlab/releases/latest&gt;
    * ('curlGetHeaders()', redirects not followed, 'timeout' 2 seconds);
    * the version is read from the 'Location' header
    * (.../releases/tag/v&lt;x.y.z&gt;) and compared with
@@ -96298,7 +96324,8 @@ public final class Fns {
    * Log filter-bank energies and the orthonormal discrete cosine
    * transform (DCT-II), coefficient 0 (the mean level) dropped:
    *
-   * E_tj = log(max(sum_k H_j(phi_k) P_tk, 1e-300)), c_tr = sqrt(2 / J)
+   * E_tj = log(max(sum_k H_j(phi_k) P_tk, 1e-300)), c_tr = sqrt(2
+   *   / J)
    * sum_j E_tj cos(pi r (j - 1/2) / J), r = 1, ..., R.
    *
    * Deltas are the least-squares slopes over +-k frames, the end frames
@@ -96626,14 +96653,13 @@ public final class Fns {
    * Algorithm:
    *
    * T starts from standard normal draws (R's generator set by 'seed',
-   * filled column by column, so `set.seed(seed); matrix(rnorm(G * M
-   *
-   *         * r), G * M)is the start);maxitEM iterations, each with the
-   *           minimum-divergence step whenmd'is'TRUE`; Q is the lower
-   *           Cholesky factor. No convergence test: the chapter gives
-   *           none, and the likelihood is not monitored.
-   *           Responsibilities on the log scale. Cost per iteration O(J
-   *           (G M R^2 + R^3) + G R^3); statistics once, O(N G M).
+   * filled column by column, so set.seed(seed); matrix(rnorm(G * M *
+   * r), G * M) is the start); 'maxit' EM iterations, each with the
+   * minimum-divergence step when 'md' is 'TRUE'; Q is the lower
+   * Cholesky factor. No convergence test: the chapter gives none, and
+   * the likelihood is not monitored. Responsibilities on the log scale.
+   * Cost per iteration O(J (G M R^2 + R^3) + G R^3); statistics once,
+   * O(N G M).
    *
    * Assumptions and limits:
    *

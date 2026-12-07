@@ -1546,9 +1546,10 @@ print.profcols <- function(x, ...) {
 #'
 #' @details With estimates \eqn{y_g}, standard errors \eqn{s_g} from the
 #' published intervals and weights \eqn{w_g = 1/s_g^2},
-#' \deqn{s_g = \frac{hi_g - lo_g}{2 z}, \qquad \bar y_w = \frac{\sum_g w_g
-#'   y_g}{\sum_g w_g}, \qquad Q = \sum_g w_g (y_g - \bar y_w)^2, \qquad I^2
-#'   = \max\Big(0, \frac{Q - (G - 1)}{Q}\Big),}{s_g = (hi_g - lo_g) / (2 z),
+#' \deqn{\begin{aligned} s_g &= \frac{hi_g - lo_g}{2 z}, \\ \bar y_w &=
+#'   \frac{\sum_g w_g y_g}{\sum_g w_g}, \\ Q &= \sum_g w_g (y_g - \bar y_w)^2, \\
+#'   I^2 &= \max\Big(0, \frac{Q - (G - 1)}{Q}\Big), \end{aligned}}{s_g = (hi_g -
+#'   lo_g) / (2 z),
 #'   ybar_w = sum w_g y_g / sum w_g, Q = sum w_g (y_g - ybar_w)^2, I2 =
 #'   max(0, (Q - (G - 1)) / Q),}
 #' \eqn{z} the normal quantile of `conflvl` (the intervals are read as

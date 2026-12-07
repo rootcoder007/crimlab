@@ -33,9 +33,9 @@
 #'   `mtry` columns are drawn without replacement and the node is split
 #'   on the column and cut that give the largest decrease of the Gini
 #'   mass
-#'   \deqn{\Delta = I(t) - I(t_L) - I(t_R), \qquad I(t) = N(t) -
-#'     \frac{\sum_k N_k(t)^2}{N(t)} = N(t) \sum_k q_k (1 - q_k), \quad
-#'     q_k = \frac{N_k(t)}{N(t)},}{D = I(t) - I(t_L) - I(t_R), I(t) = N(t)
+#' \deqn{\begin{aligned} \Delta &= I(t) - I(t_L) - I(t_R), \\ I(t) &= N(t) -
+#'   \frac{\sum_k N_k(t)^2}{N(t)} = N(t) \sum_k q_k (1 - q_k), \\ q_k &=
+#'   \frac{N_k(t)}{N(t)}, \end{aligned}}{D = I(t) - I(t_L) - I(t_R), I(t) = N(t)
 #'     - sum_k N_k(t)^2 / N(t) = N(t) sum_k q_k (1 - q_k), q_k = N_k(t) /
 #'     N(t),}
 #'   over the cuts between neighbouring values of a numeric column held
@@ -58,9 +58,9 @@
 #' is their number) and \eqn{T_b(x)} the class tree \eqn{b} votes for at
 #' \eqn{x}. The out-of-bag vote share, the forecast and the margin
 #' (Breiman 2001) of row \eqn{i} are
-#' \deqn{v_{ik} = \frac{\#\{b \in O_i : T_b(x_i) = k\}}{\# O_i}, \qquad
-#'   \hat c_i = \arg\max_k v_{ik}, \qquad m_i = v_{i c_i} - \max_{k \ne
-#'   c_i} v_{ik}}{v_ik = #(b in O_i : T_b(x_i) = k) / #O_i, c^_i =
+#' \deqn{\begin{aligned} v_{ik} &= \frac{\#\{b \in O_i : T_b(x_i) = k\}}{\#
+#'   O_i}, \\ \hat c_i &= \arg\max_k v_{ik}, \\ m_i &= v_{i c_i} - \max_{k \ne
+#'   c_i} v_{ik} \end{aligned}}{v_ik = #(b in O_i : T_b(x_i) = k) / #O_i, c^_i =
 #'   argmax_k v_ik, m_i = v_(i, c_i) - max_(k != c_i) v_ik}
 #' (the lowest class on ties; `NA` for a row in every bag). A row is
 #' forecast correctly exactly when \eqn{m_i > 0} or it ties in favour of

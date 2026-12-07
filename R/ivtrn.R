@@ -41,8 +41,9 @@
 #'
 #' @section Algorithm:
 #' \eqn{T}{T} starts from standard normal draws (R's generator set by
-#' `seed`, filled column by column, so `set.seed(seed); matrix(rnorm(G * M
-#' * r), G * M)` is the start); `maxit` EM iterations, each with the
+#' `seed`, filled column by column, so
+#' `set.seed(seed); matrix(rnorm(G * M * r), G * M)` is the start);
+#' `maxit` EM iterations, each with the
 #' minimum-divergence step when `md` is `TRUE`; Q is the lower Cholesky
 #' factor. No convergence test: the chapter gives none, and the
 #' likelihood is not monitored. Responsibilities on the log scale.

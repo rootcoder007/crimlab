@@ -12,7 +12,7 @@
 #' of a newer release" of [crimlab-package]).
 #'
 #' The request is one HTTP HEAD of
-#' `https://github.com/rootcoder007/crimlab/releases/latest`
+#' <https://github.com/rootcoder007/crimlab/releases/latest>
 #' ([curlGetHeaders()], redirects not followed, `timeout` 2 seconds); the
 #' version is read from the `Location` header (`.../releases/tag/v<x.y.z>`)
 #' and compared with [utils::compareVersion()]. Any failure (no network,

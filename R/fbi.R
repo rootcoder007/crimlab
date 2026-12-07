@@ -134,6 +134,18 @@
 #' libraries can. R's fetching of a large file in chunks that a later call
 #' continues is R's alone: elsewhere a file comes in one request, tried
 #' again as R tries it.
+#' @usage
+#' fbiget(
+#'   what = c("summarized", "arrest", "hate", "nibrs", "shr", "property",
+#'     "pe", "agency"),
+#'   place = NULL,
+#'   offense = NULL,
+#'   from = NULL,
+#'   to = from,
+#'   type = c("counts", "totals"),
+#'   key = NULL,
+#'   wait = 60
+#' )
 #' @export
 fbiget <- function(
   what = c("summarized", "arrest", "hate", "nibrs", "shr", "property", "pe",

@@ -72,7 +72,7 @@ def fair(score: Any, y: Any, grp: Any, cut: Any = 0.5, base: Any = 1, conf: Any 
 
     .. math::
 
-       acc = \\frac{TP + TN}{n}, \\quad tpr = \\frac{TP}{TP + FN}, \\quad tnr = \\frac{TN}{TN + FP}, \\quad ppv = \\frac{TP}{TP + FP}, \\quad npv = \\frac{TN}{TN + FN},
+       \\begin{aligned} acc &= \\frac{TP + TN}{n}, \\\\ tpr &= \\frac{TP}{TP + FN}, \\\\ tnr &= \\frac{TN}{TN + FP}, \\\\ ppv &= \\frac{TP}{TP + FP}, \\\\ npv &= \\frac{TN}{TN + FN}, \\end{aligned}
 
     :math:`fpr = 1 - tnr`, :math:`fnr = 1 - tpr`, :math:`ppos = (TP + FP) / n`, :math:`npos = TP + FP`
     and
@@ -1170,7 +1170,7 @@ def tlvc(x: Any, item: Any) -> Any:
 
     .. math::
 
-       \\log LR = \\frac{1}{2} [Q(a - \\mu, U / n_a + C) + Q(b - \\mu, U / n_b + C) - Q(a - b, U / n_a + U / n_b) - Q(w - \\mu, U / n_t + C)],
+       \\begin{aligned} \\log LR = \\tfrac{1}{2} [ &Q(a - \\mu, U / n_a + C) + Q(b - \\mu, U / n_b + C) \\\\ &- Q(a - b, U / n_a + U / n_b) - Q(w - \\mu, U / n_t + C)], \\end{aligned}
 
     the normal form of Aitken and Lucy (2004). A positive value supports the same
     source, a negative one different sources; its size depends on the background
@@ -1289,7 +1289,7 @@ def tlvlr(xa: Any, xb: Any, na: Any, nb: Any, bg: Any) -> Any:
 
     .. math::
 
-       \\log LR = \\frac{1}{2} [Q(a - \\mu, U / n_a + C) + Q(b - \\mu, U / n_b + C) - Q(a - b, U / n_a + U / n_b) - Q(w - \\mu, U / n_t + C)],
+       \\begin{aligned} \\log LR = \\tfrac{1}{2} [ &Q(a - \\mu, U / n_a + C) + Q(b - \\mu, U / n_b + C) \\\\ &- Q(a - b, U / n_a + U / n_b) - Q(w - \\mu, U / n_t + C)], \\end{aligned}
 
     the normal form of Aitken and Lucy (2004). A positive value supports the same
     source, a negative one different sources; its size depends on the background
@@ -4092,7 +4092,7 @@ def eqproj(x: Any, y: Any = None, lon0: Any = None, lat0: Any = None, r: Any = 6
 
     .. math::
 
-       k' = \\sqrt{\\frac{2}{1 + \\sin\\varphi_0 \\sin\\varphi + \\cos\\varphi_0 \\cos\\varphi \\cos\\lambda}}, \\quad x = r k' \\cos\\varphi \\sin\\lambda, \\quad y = r k' \\{\\cos\\varphi_0 \\sin\\varphi - \\sin\\varphi_0 \\cos\\varphi \\cos\\lambda\\}.
+       \\begin{aligned} k' &= \\sqrt{\\frac{2}{1 + \\sin\\varphi_0 \\sin\\varphi + \\cos\\varphi_0 \\cos\\varphi \\cos\\lambda}}, \\\\ x &= r k' \\cos\\varphi \\sin\\lambda, \\\\ y &= r k' \\{\\cos\\varphi_0 \\sin\\varphi - \\sin\\varphi_0 \\cos\\varphi \\cos\\lambda\\}. \\end{aligned}
 
     The point opposite the centre has no image (an error). Notation: :math:`\\varphi`
     latitude, :math:`\\lambda` longitude difference in radians, :math:`r` = ``r``.
@@ -4171,7 +4171,7 @@ def eqinv(x: Any, y: Any = None, lon0: Any = None, lat0: Any = None, r: Any = 63
 
     .. math::
 
-       k' = \\sqrt{\\frac{2}{1 + \\sin\\varphi_0 \\sin\\varphi + \\cos\\varphi_0 \\cos\\varphi \\cos\\lambda}}, \\quad x = r k' \\cos\\varphi \\sin\\lambda, \\quad y = r k' \\{\\cos\\varphi_0 \\sin\\varphi - \\sin\\varphi_0 \\cos\\varphi \\cos\\lambda\\}.
+       \\begin{aligned} k' &= \\sqrt{\\frac{2}{1 + \\sin\\varphi_0 \\sin\\varphi + \\cos\\varphi_0 \\cos\\varphi \\cos\\lambda}}, \\\\ x &= r k' \\cos\\varphi \\sin\\lambda, \\\\ y &= r k' \\{\\cos\\varphi_0 \\sin\\varphi - \\sin\\varphi_0 \\cos\\varphi \\cos\\lambda\\}. \\end{aligned}
 
     The point opposite the centre has no image (an error). Notation: :math:`\\varphi`
     latitude, :math:`\\lambda` longitude difference in radians, :math:`r` = ``r``.
@@ -6021,7 +6021,7 @@ def gearc(x: Any, w: Any, nsim: Any = 0, seed: Any = None) -> Any:
 
     .. math::
 
-       V_R = \\frac{(n - 1) S_1 (n^2 - 3n + 3 - (n - 1) b_2) - \\tfrac14 (n - 1) S_2 (n^2 + 3n - 6 - (n^2 - n + 2) b_2) + S_0^2 (n^2 - 3 - (n - 1)^2 b_2)}{n (n - 2)(n - 3) S_0^2},
+       \\begin{aligned} V_R = \\frac{1}{n (n - 2)(n - 3) S_0^2} \\Big[ &(n - 1) S_1 (n^2 - 3n + 3 - (n - 1) b_2) \\\\ &- \\tfrac14 (n - 1) S_2 (n^2 + 3n - 6 - (n^2 - n + 2) b_2) \\\\ &+ S_0^2 (n^2 - 3 - (n - 1)^2 b_2) \\Big], \\end{aligned}
 
     ``zn`` :math:`= (1 - C) / \\sqrt{V_N}`, ``zr`` likewise with :math:`V_R`, and ``pn``,
     ``pr`` their upper normal tails (a one-sided test against positive autocorrelation,
@@ -14953,7 +14953,7 @@ def lftab(breaks: Any, events: Any = None, cens: Any = 0, level: Any = 0.95, ci:
 
     .. math::
 
-       n'_j = n_j - \\frac{c_j}{2}, \\quad q_j = \\frac{d_j}{n'_j}, \\quad S_j = \\prod_{i \\le j} (1 - q_i), \\quad \\widehat{V}(S_j) = S_j^2 \\sum_{i \\le j} \\frac{d_i}{n'_i (n'_i - d_i)}, \\quad \\lambda_j = \\frac{d_j}{h_j (n'_j - d_j / 2)},
+       \\begin{aligned} n'_j &= n_j - \\frac{c_j}{2}, \\\\ q_j &= \\frac{d_j}{n'_j}, \\\\ S_j &= \\prod_{i \\le j} (1 - q_i), \\\\ \\widehat{V}(S_j) &= S_j^2 \\sum_{i \\le j} \\frac{d_i}{n'_i (n'_i - d_i)}, \\\\ \\lambda_j &= \\frac{d_j}{h_j (n'_j - d_j / 2)}, \\end{aligned}
 
     with :math:`q_j` capped at 1 and the hazard ``NA`` in an open last band. With
     :math:`g_j = \\sqrt{\\widehat V(S_j)} / S_j` and :math:`z` the normal quantile of the
@@ -15082,7 +15082,7 @@ def lostay(days: Any, w: Any = None, breaks: Any = None, thr: Any = None, flag: 
 
     .. math::
 
-       \\ell_{LN} = -\\sum \\log x - \\frac{m}{2} \\log(2 \\pi \\hat\\sigma^2) - \\frac{m}{2}, \\quad \\ell_{E} = m \\log\\hat\\lambda - \\hat\\lambda \\sum x, \\quad \\ell_{P} = m \\log\\hat\\alpha + m \\hat\\alpha \\log x_{\\min} - (\\hat\\alpha + 1) \\sum \\log x,
+       \\begin{aligned} \\ell_{LN} &= -\\sum \\log x - \\frac{m}{2} \\log(2 \\pi \\hat\\sigma^2) - \\frac{m}{2}, \\\\ \\ell_{E} &= m \\log\\hat\\lambda - \\hat\\lambda \\sum x, \\\\ \\ell_{P} &= m \\log\\hat\\alpha + m \\hat\\alpha \\log x_{\\min} - (\\hat\\alpha + 1) \\sum \\log x, \\end{aligned}
 
     with the Pareto exponent :math:`\\hat\\alpha = m / \\sum \\log(x / x_{\\min})` (Clauset,
     Shalizi and Newman 2009, with :math:`x_{\\min}` fixed at the smallest stay rather
@@ -16637,7 +16637,7 @@ def stgdid(y: Any, unit: Any, time: Any, first: Any = None, trt: Any = None, mth
 
     .. math::
 
-       \\widehat{\\mathrm{ATT}}(g, t) = \\frac{1}{n_g} \\sum_{i \\in g} \\Delta_i - \\frac{1}{|C_{gt}|} \\sum_{i \\in C_{gt}} \\Delta_i, \\qquad \\Delta_i = Y_{it} - Y_{ib},
+       \\begin{aligned} \\widehat{\\mathrm{ATT}}(g, t) &= \\frac{1}{n_g} \\sum_{i \\in g} \\Delta_i - \\frac{1}{|C_{gt}|} \\sum_{i \\in C_{gt}} \\Delta_i, \\\\ \\Delta_i &= Y_{it} - Y_{ib}, \\end{aligned}
 
     with :math:`b = g - 1` from adoption on (:math:`t \\ge g`) and :math:`b = t - 1` before (the
     ``"varying"`` base of the 'did' package), so an effect before adoption is a placebo
@@ -16647,7 +16647,7 @@ def stgdid(y: Any, unit: Any, time: Any, first: Any = None, trt: Any = None, mth
 
     .. math::
 
-       \\widehat{\\mathrm{ATT}}_{dr}(g, t) = \\frac{1}{n_g} \\sum_{i \\in g} \\{\\Delta_i - \\hat m(X_i)\\} - \\frac{\\sum_{i \\in C} \\omega_i \\{\\Delta_i - \\hat m(X_i)\\}}{\\sum_{i \\in C} \\omega_i}, \\qquad \\omega_i = \\frac{\\hat p(X_i)}{1 - \\hat p(X_i)},
+       \\begin{aligned} \\widehat{\\mathrm{ATT}}_{dr}(g, t) &= \\frac{1}{n_g} \\sum_{i \\in g} \\{\\Delta_i - \\hat m(X_i)\\} - \\frac{\\sum_{i \\in C} \\omega_i \\{\\Delta_i - \\hat m(X_i)\\}}{\\sum_{i \\in C} \\omega_i}, \\\\ \\omega_i &= \\frac{\\hat p(X_i)}{1 - \\hat p(X_i)}, \\end{aligned}
 
     with :math:`\\hat m` the least-squares fit of :math:`\\Delta` on :math:`X` among the
     comparison units and :math:`\\hat p` the logistic propensity of belonging to the
@@ -16674,7 +16674,7 @@ def stgdid(y: Any, unit: Any, time: Any, first: Any = None, trt: Any = None, mth
 
     .. math::
 
-       \\hat\\theta = \\frac{\\sum_{(g, t): t \\ge g} n_g \\widehat{\\mathrm{ATT}}(g, t)}{\\sum_{(g, t): t \\ge g} n_g}, \\qquad \\hat\\theta(e) = \\frac{\\sum_g n_g \\widehat{\\mathrm{ATT}}(g, g + e)} {\\sum_g n_g},
+       \\begin{aligned} \\hat\\theta &= \\frac{\\sum_{(g, t): t \\ge g} n_g \\widehat{\\mathrm{ATT}}(g, t)}{\\sum_{(g, t): t \\ge g} n_g}, \\\\ \\hat\\theta(e) &= \\frac{\\sum_g n_g \\widehat{\\mathrm{ATT}}(g, g + e)} {\\sum_g n_g}, \\end{aligned}
 
     over the cells that could be estimated. Event time counts observed periods, so
     :math:`e < 0` are the placebo cells. Units treated from the first period are left
@@ -16686,7 +16686,7 @@ def stgdid(y: Any, unit: Any, time: Any, first: Any = None, trt: Any = None, mth
 
     .. math::
 
-       \\mathrm{DID}_{+,t} = \\bar\\Delta_{\\mathrm{join}} - \\bar\\Delta_{\\mathrm{stay\\,0}}, \\qquad \\mathrm{DID}_{-,t} = \\bar\\Delta_{\\mathrm{stay\\,1}} - \\bar\\Delta_{\\mathrm{leave}}, \\qquad \\mathrm{DID}_M = \\frac{\\sum_t (N_{+,t} \\mathrm{DID}_{+,t} + N_{-,t} \\mathrm{DID}_{-,t})}{\\sum_t (N_{+,t} + N_{-,t})},
+       \\begin{aligned} \\mathrm{DID}_{+,t} &= \\bar\\Delta_{\\mathrm{join}} - \\bar\\Delta_{\\mathrm{stay\\,0}}, \\\\ \\mathrm{DID}_{-,t} &= \\bar\\Delta_{\\mathrm{stay\\,1}} - \\bar\\Delta_{\\mathrm{leave}}, \\\\ \\mathrm{DID}_M &= \\frac{\\sum_t (N_{+,t} \\mathrm{DID}_{+,t} + N_{-,t} \\mathrm{DID}_{-,t})}{\\sum_t (N_{+,t} + N_{-,t})}, \\end{aligned}
 
     with :math:`\\bar\\Delta` the mean change :math:`Y_{it} - Y_{i,t-1}` of each group; a
     period enters only for the switchers that have a comparison group in it, and ``n``
@@ -17121,7 +17121,7 @@ def suplrn(x: Any, y: Any, fam: Any = "gaussian", lrns: Any = ["glm", "lasso", "
 
     .. math::
 
-       R_\\ell = \\frac{1}{n} \\sum_i \\{y_i - \\hat f_\\ell^{(-k(i))}(x_i)\\}^2, \\qquad \\tilde\\beta = \\arg\\min_{\\beta \\ge 0} \\sum_i \\Big\\{y_i - \\sum_\\ell \\beta_\\ell \\hat f_\\ell^{(-k(i))}(x_i)\\Big\\}^2, \\qquad \\hat\\beta_\\ell = \\frac{\\tilde\\beta_\\ell}{\\sum_m \\tilde\\beta_m},
+       \\begin{aligned} R_\\ell &= \\frac{1}{n} \\sum_i \\{y_i - \\hat f_\\ell^{(-k(i))}(x_i)\\}^2, \\\\ \\tilde\\beta &= \\arg\\min_{\\beta \\ge 0} \\sum_i \\Big\\{y_i - \\sum_\\ell \\beta_\\ell \\hat f_\\ell^{(-k(i))}(x_i)\\Big\\}^2, \\\\ \\hat\\beta_\\ell &= \\frac{\\tilde\\beta_\\ell}{\\sum_m \\tilde\\beta_m}, \\end{aligned}
 
     a non-negative least squares fit without intercept (Lawson and Hanson 1974), as the
     ``method.NNLS`` of 'SuperLearner'. With ``disc = TRUE``, or when every
@@ -17147,7 +17147,7 @@ def suplrn(x: Any, y: Any, fam: Any = "gaussian", lrns: Any = ["glm", "lasso", "
 
     .. math::
 
-       R_\\ell = \\frac{\\sum_i w_i \\{y_i - \\hat f_\\ell^{(-k(i))}(x_i)\\}^2} {\\sum_i w_i}, \\qquad \\tilde\\beta = \\arg\\min_{\\beta \\ge 0} \\sum_i w_i \\Big\\{y_i - \\sum_\\ell \\beta_\\ell \\hat f_\\ell^{(-k(i))}(x_i)\\Big\\}^2,
+       \\begin{aligned} R_\\ell &= \\frac{\\sum_i w_i \\{y_i - \\hat f_\\ell^{(-k(i))}(x_i)\\}^2} {\\sum_i w_i}, \\\\ \\tilde\\beta &= \\arg\\min_{\\beta \\ge 0} \\sum_i w_i \\Big\\{y_i - \\sum_\\ell \\beta_\\ell \\hat f_\\ell^{(-k(i))}(x_i)\\Big\\}^2, \\end{aligned}
 
     the non-negative least squares fit to the rows scaled by :math:`\\sqrt{w_i}`. The
     folds are dealt as without weights. Without ``w`` every row weighs 1 and all is as
@@ -18699,7 +18699,7 @@ def gmixlr(peaks: Any, freq: Any, ref: Any = None, hp: Any = None, nc: Any = Non
 
     .. math::
 
-       L = \\sum_{g} P(g) \\prod_{a: y_a \\ge T,\\, s(a) > 0} f_\\Gamma(y_a) \\prod_{a: y_a < T,\\, s(a) > 0} F_\\Gamma(T) \\prod_{a: y_a \\ge T,\\, s(a) = 0} p_c\\, p_a\\, \\lambda e^{-\\lambda (y_a - T)} \\cdot (1 - p_c)^{1(\\text{no drop-in})},
+       \\begin{aligned} L = \\sum_{g} P(g) &\\prod_{a: y_a \\ge T,\\, s(a) > 0} f_\\Gamma(y_a) \\prod_{a: y_a < T,\\, s(a) > 0} F_\\Gamma(T) \\\\ &\\times \\prod_{a: y_a \\ge T,\\, s(a) = 0} p_c\\, p_a\\, \\lambda e^{-\\lambda (y_a - T)} \\cdot (1 - p_c)^{1(\\text{no drop-in})}, \\end{aligned}
 
     with :math:`y_a` the height at :math:`a`, :math:`T` the threshold ``at``,
     :math:`f_\\Gamma` and :math:`F_\\Gamma` the density and distribution function of the
@@ -19946,7 +19946,7 @@ def lnkpr(x: Any, y: Any = None, t: Any = None, series: Any = None, mo: Any = No
 
     .. math::
 
-       d_{ij} = \\|p_i - p_j\\|, \\quad \\Delta_{ij} = |t_i - t_j|, \\quad J_{ij} = \\frac{|M_i \\cap M_j|}{|M_i \\cup M_j|}, \\quad \\mathrm{logit} \\Pr(\\mathrm{linked}) = \\beta_0 + \\beta_1 d_{ij} + \\beta_2 \\Delta_{ij} + \\beta_3 J_{ij},
+       \\begin{aligned} d_{ij} &= \\|p_i - p_j\\|, \\\\ \\Delta_{ij} &= |t_i - t_j|, \\\\ J_{ij} &= \\frac{|M_i \\cap M_j|}{|M_i \\cup M_j|}, \\\\ \\mathrm{logit} \\Pr(\\mathrm{linked}) &= \\beta_0 + \\beta_1 d_{ij} + \\beta_2 \\Delta_{ij} + \\beta_3 J_{ij}, \\end{aligned}
 
     with :math:`p_i` the place (Euclidean distance, in the units of ``x``) and the
     model fitted as ``lgtreg()`` fits it (no :math:`J` term without ``mo``). Each AUC
@@ -22021,7 +22021,7 @@ def optsqr(effort: Any, model: Any = None, m: Any = 1, E: Any = 1) -> Any:
 
     .. math::
 
-       C_s = \\frac{z_s}{(2 f_s)^2}, \\qquad \\mathrm{POD}(C) = \\begin{cases} 1 - e^{-C} & \\text{random} \\\\ \\min(C, 1) & \\text{definite} \\\\ \\operatorname{erf}(\\sqrt{\\pi}\\, C / 2) & \\text{inverse cube} \\\\ C\\ (C < m),\\ 1 - (1 - m)^{C/m}\\ (C \\ge m) & \\text{M-Beta} \\end{cases}
+       \\begin{aligned} C_s &= \\frac{z_s}{(2 f_s)^2}, \\\\ \\mathrm{POD}(C) &= \\begin{cases} 1 - e^{-C} & \\text{random} \\\\ \\min(C, 1) & \\text{definite} \\\\ \\operatorname{erf}(\\sqrt{\\pi}\\, C / 2) & \\text{inverse cube} \\\\ C\\ (C < m),\\ 1 - (1 - m)^{C/m}\\ (C \\ge m) & \\text{M-Beta} \\end{cases} \\end{aligned}
 
     **Optimisation.** With :math:`g_s(h)` the (unnormalised) mass of the position
     density left after searches :math:`1, \\dots, s - 1` inside the centred square of half
@@ -22029,7 +22029,7 @@ def optsqr(effort: Any, model: Any = None, m: Any = 1, E: Any = 1) -> Any:
 
     .. math::
 
-       g_1(h) = \\big(2\\Phi(h/\\sigma) - 1\\big)^2, \\qquad \\text{the density in } Q_r \\text{ multiplied by } 1 - \\mathrm{POD}(C_r) \\text{ after search } r,
+       \\begin{aligned} g_1(h) &= \\big(2\\Phi(h/\\sigma) - 1\\big)^2, \\\\ & \\text{the density in } Q_r \\text{ multiplied by } 1 - \\mathrm{POD}(C_r) \\text{ after search } r, \\end{aligned}
 
     (computed exactly over the nested shells between the earlier squares), :math:`f_s`
     maximises :math:`g_s(f E)\\, \\mathrm{POD}(z_s / (2f)^2)`: the best of 241 values of
@@ -22040,7 +22040,7 @@ def optsqr(effort: Any, model: Any = None, m: Any = 1, E: Any = 1) -> Any:
 
     .. math::
 
-       \\mathrm{poc}_s = \\frac{g_s(f_s E)}{\\ell_s}, \\quad \\mathrm{pos}_s = \\mathrm{poc}_s\\, \\mathrm{POD}(C_s), \\quad \\ell_{s+1} = \\ell_s - g_s(f_s E)\\,\\mathrm{POD}(C_s), \\quad \\mathrm{cumpos}_s = 1 - \\ell_{s+1},
+       \\begin{aligned} \\mathrm{poc}_s &= \\frac{g_s(f_s E)}{\\ell_s}, \\\\ \\mathrm{pos}_s &= \\mathrm{poc}_s\\, \\mathrm{POD}(C_s), \\\\ \\ell_{s+1} &= \\ell_s - g_s(f_s E)\\,\\mathrm{POD}(C_s), \\\\ \\mathrm{cumpos}_s &= 1 - \\ell_{s+1}, \\end{aligned}
 
     so ``poc`` and ``pos`` are conditional on the earlier searches having failed and
     ``cumpos`` is unconditional. Each search is optimal given the ones before (a greedy
@@ -24654,7 +24654,7 @@ def onlsmry(x: Any = None) -> Any:
 
     .. math::
 
-       M_4 = M_{4A} + M_{4B} + \\delta^4 \\frac{n_A n_B (n_A^2 - n_A n_B + n_B^2)}{n^3} + 6 \\delta^2 \\frac{n_A^2 M_{2B} + n_B^2 M_{2A}}{n^2} + 4 \\delta \\frac{n_A M_{3B} - n_B M_{3A}}{n}.
+       \\begin{aligned} M_4 = M_{4A} + M_{4B} &+ \\delta^4 \\frac{n_A n_B (n_A^2 - n_A n_B + n_B^2)}{n^3} \\\\ &+ 6 \\delta^2 \\frac{n_A^2 M_{2B} + n_B^2 M_{2A}}{n^2} + 4 \\delta \\frac{n_A M_{3B} - n_B M_{3A}}{n}. \\end{aligned}
 
     Notation: :math:`n_A`, :math:`n_B` the counts of the two states. Algorithm: per
     block two passes, then one merge, :math:`O(\\text{block})` work and :math:`O(1)`
@@ -24744,7 +24744,7 @@ def smryupd(acc: Any, x: Any) -> Any:
 
     .. math::
 
-       M_4 = M_{4A} + M_{4B} + \\delta^4 \\frac{n_A n_B (n_A^2 - n_A n_B + n_B^2)}{n^3} + 6 \\delta^2 \\frac{n_A^2 M_{2B} + n_B^2 M_{2A}}{n^2} + 4 \\delta \\frac{n_A M_{3B} - n_B M_{3A}}{n}.
+       \\begin{aligned} M_4 = M_{4A} + M_{4B} &+ \\delta^4 \\frac{n_A n_B (n_A^2 - n_A n_B + n_B^2)}{n^3} \\\\ &+ 6 \\delta^2 \\frac{n_A^2 M_{2B} + n_B^2 M_{2A}}{n^2} + 4 \\delta \\frac{n_A M_{3B} - n_B M_{3A}}{n}. \\end{aligned}
 
     Notation: :math:`n_A`, :math:`n_B` the counts of the two states. Algorithm: per
     block two passes, then one merge, :math:`O(\\text{block})` work and :math:`O(1)`
@@ -24832,7 +24832,7 @@ def smrymrg(a: Any, b: Any) -> Any:
 
     .. math::
 
-       M_4 = M_{4A} + M_{4B} + \\delta^4 \\frac{n_A n_B (n_A^2 - n_A n_B + n_B^2)}{n^3} + 6 \\delta^2 \\frac{n_A^2 M_{2B} + n_B^2 M_{2A}}{n^2} + 4 \\delta \\frac{n_A M_{3B} - n_B M_{3A}}{n}.
+       \\begin{aligned} M_4 = M_{4A} + M_{4B} &+ \\delta^4 \\frac{n_A n_B (n_A^2 - n_A n_B + n_B^2)}{n^3} \\\\ &+ 6 \\delta^2 \\frac{n_A^2 M_{2B} + n_B^2 M_{2A}}{n^2} + 4 \\delta \\frac{n_A M_{3B} - n_B M_{3A}}{n}. \\end{aligned}
 
     Notation: :math:`n_A`, :math:`n_B` the counts of the two states. Algorithm: per
     block two passes, then one merge, :math:`O(\\text{block})` work and :math:`O(1)`
@@ -24918,7 +24918,7 @@ def smrystat(acc: Any) -> Any:
 
     .. math::
 
-       M_4 = M_{4A} + M_{4B} + \\delta^4 \\frac{n_A n_B (n_A^2 - n_A n_B + n_B^2)}{n^3} + 6 \\delta^2 \\frac{n_A^2 M_{2B} + n_B^2 M_{2A}}{n^2} + 4 \\delta \\frac{n_A M_{3B} - n_B M_{3A}}{n}.
+       \\begin{aligned} M_4 = M_{4A} + M_{4B} &+ \\delta^4 \\frac{n_A n_B (n_A^2 - n_A n_B + n_B^2)}{n^3} \\\\ &+ 6 \\delta^2 \\frac{n_A^2 M_{2B} + n_B^2 M_{2A}}{n^2} + 4 \\delta \\frac{n_A M_{3B} - n_B M_{3A}}{n}. \\end{aligned}
 
     Notation: :math:`n_A`, :math:`n_B` the counts of the two states. Algorithm: per
     block two passes, then one merge, :math:`O(\\text{block})` work and :math:`O(1)`
@@ -34662,7 +34662,7 @@ def dstntst(data: Any, grp: Any, est: Any, lower: Any, upper: Any, qual: Any = N
 
     .. math::
 
-       s_g = \\frac{hi_g - lo_g}{2 z}, \\qquad \\bar y_w = \\frac{\\sum_g w_g y_g}{\\sum_g w_g}, \\qquad Q = \\sum_g w_g (y_g - \\bar y_w)^2, \\qquad I^2 = \\max\\Big(0, \\frac{Q - (G - 1)}{Q}\\Big),
+       \\begin{aligned} s_g &= \\frac{hi_g - lo_g}{2 z}, \\\\ \\bar y_w &= \\frac{\\sum_g w_g y_g}{\\sum_g w_g}, \\\\ Q &= \\sum_g w_g (y_g - \\bar y_w)^2, \\\\ I^2 &= \\max\\Big(0, \\frac{Q - (G - 1)}{Q}\\Big), \\end{aligned}
 
     :math:`z` the normal quantile of ``conflvl`` (the intervals are read as symmetric
     normal ones). Cochran's :math:`Q` has a chi-squared distribution on :math:`G - 1`
@@ -36577,7 +36577,7 @@ def anchv(y: Any, V: Any, ncat: Any = 5) -> Any:
 
     .. math::
 
-       c = 1: y_i < z_{i1}; \\quad c = 2j: y_i = z_{ij}\\ (j = 1, \\dots, J); \\quad c = 2j + 1: z_{ij} < y_i < z_{i,j+1}\\ (j = 1, \\dots, J - 1); \\quad c = 2J + 1: y_i > z_{iJ},
+       \\begin{aligned} c &= 1: && y_i < z_{i1}; \\\\ c &= 2j: && y_i = z_{ij}\\ (j = 1, \\dots, J); \\\\ c &= 2j + 1: && z_{ij} < y_i < z_{i,j+1}\\ (j = 1, \\dots, J - 1); \\\\ c &= 2J + 1: && y_i > z_{iJ}, \\end{aligned}
 
     and :math:`C_{s,i}` and :math:`C_{e,i}` are the smallest and the largest :math:`c`
     whose condition holds (at least one always holds). When the vignette ratings are
@@ -39462,7 +39462,7 @@ def dwnexp(sx: Any, sy: Any, sper: Any, sdir: Any, rx: Any, ry: Any, rid: Any = 
 
     .. math::
 
-       \\bar\\theta_p = \\mbox{atan2}\\Big(\\sum_s \\sin\\theta_s, \\sum_s \\cos\\theta_s\\Big), \\qquad angle_{rp} = \\delta(\\beta(\\bar s_p, r), \\bar\\theta_p), \\qquad dist_{rp} = \\frac{1}{k_{rp}} \\sum_{s: d(s, r) > 0} d(s, r),
+       \\begin{aligned} \\bar\\theta_p &= \\mbox{atan2}\\Big(\\sum_s \\sin\\theta_s, \\sum_s \\cos\\theta_s\\Big), \\\\ angle_{rp} &= \\delta(\\beta(\\bar s_p, r), \\bar\\theta_p), \\\\ dist_{rp} &= \\frac{1}{k_{rp}} \\sum_{s: d(s, r) > 0} d(s, r), \\end{aligned}
 
     the mean of unit vectors (wind speed plays no part), :math:`k_{rp}` the sources not
     at the place (with ``wrap = FALSE`` the angle is :math:`|\\beta - \\bar\\theta_p|`, 0 to
@@ -41565,7 +41565,7 @@ def smkiv(data: Any, plume: Any, unit: Any, day: Any, pm: Any = None, adj: Any =
 
     .. math::
 
-       b_{it} = \\mbox{median}\\{p_{iu}: h_{iu} = 0, \\ m(u) = m(t), \\ |y(u) - y(t)| \\le 1\\}, \\qquad spm_{it} = h_{it} \\max(p_{it} - b_{it}, 0),
+       \\begin{aligned} b_{it} &= \\mbox{median}\\{p_{iu}: h_{iu} = 0, \\ m(u) = m(t), \\ |y(u) - y(t)| \\le 1\\}, \\\\ spm_{it} &= h_{it} \\max(p_{it} - b_{it}, 0), \\end{aligned}
 
     :math:`m(u)` and :math:`y(u)` the calendar month and year of day :math:`u`.
 
@@ -42852,11 +42852,11 @@ def ccepnl(y: Any, x: Any, unit: Any, time: Any, fac: Any = None, cons: Any = Tr
 
     .. math::
 
-       H = (D, \\bar y_w, \\bar X_w), \\qquad M = I - H (H'H)^{-} H', \\qquad \\hat b_i = (X_i' M X_i)^{-1} X_i' M y_i,
+       \\begin{aligned} H &= (D, \\bar y_w, \\bar X_w), \\\\ M &= I - H (H'H)^{-} H', \\\\ \\hat b_i &= (X_i' M X_i)^{-1} X_i' M y_i, \\end{aligned}
 
     .. math::
 
-       \\hat b_{MG} = \\frac{1}{N} \\sum_i \\hat b_i, \\qquad \\widehat{Var}(\\hat b_{MG}) = \\frac{\\sum_i (\\hat b_i - \\hat b_{MG})(\\hat b_i - \\hat b_{MG})'}{N (N - 1)}, \\qquad \\hat b_P = \\Big(\\sum_i w_i X_i' M X_i\\Big)^{-1} \\sum_i w_i X_i' M y_i
+       \\begin{aligned} \\hat b_{MG} &= \\frac{1}{N} \\sum_i \\hat b_i, \\\\ \\widehat{Var}(\\hat b_{MG}) &= \\frac{\\sum_i (\\hat b_i - \\hat b_{MG})(\\hat b_i - \\hat b_{MG})'}{N (N - 1)}, \\\\ \\hat b_P &= \\Big(\\sum_i w_i X_i' M X_i\\Big)^{-1} \\sum_i w_i X_i' M y_i \\end{aligned}
 
     (:math:`(H'H)^{-}` a generalized inverse, :math:`N` the units; :math:`M` is eq 15
     of Pesaran 2006). The mean group estimator ``CCEMG`` is their mean (eq 53), with
@@ -44502,15 +44502,15 @@ def blpal(name: Any = "okabe", n: Any = None) -> Any:
     Returns
     -------
     ``blpal()``: a character vector of colours as ``"#RRGGBB"`` hex strings, of length
-    ``n`` (or the palette's own 8, 3, 5 or 5). The colours: ``"okabe"``
-    ``#0072B2 #D55E00 #009E73 #E69F00 #CC79A7 #56B4E9 #F0E442 #000000``; ``"diverging"``
-    ``#2166AC #8C8C8C #D6604D``; ``"sequential"``
-    ``#C6DBEF #6BAED6 #2171B5 #08306B #041E42``; ``"grey"``
-    ``#000000 #636363 #969696 #3D3D3D #B0B0B0``. Interpolation is linear in RGB between
-    consecutive anchors (``grDevices::colorRampPalette()``), so
-    ``blpal("diverging", 4)`` is ``#2166AC #687F96 #A47D77 #D6604D``; ``n = 1`` gives the
-    first anchor. ``plotopt()``: the named list of the six options in force, invisibly
-    when setting.
+    ``n`` (or the palette's own 8, 3, 5 or 5). The colours: ``"okabe"`` ``#0072B2``
+    ``#D55E00`` ``#009E73`` ``#E69F00`` ``#CC79A7`` ``#56B4E9`` ``#F0E442``
+    ``#000000``; ``"diverging"`` ``#2166AC`` ``#8C8C8C`` ``#D6604D``; ``"sequential"``
+    ``#C6DBEF`` ``#6BAED6`` ``#2171B5`` ``#08306B`` ``#041E42``; ``"grey"`` ``#000000``
+    ``#636363`` ``#969696`` ``#3D3D3D`` ``#B0B0B0``. Interpolation is linear in RGB
+    between consecutive anchors (``grDevices::colorRampPalette()``), so
+    ``blpal("diverging", 4)`` is ``#2166AC`` ``#687F96`` ``#A47D77`` ``#D6604D``;
+    ``n = 1`` gives the first anchor. ``plotopt()``: the named list of the six options in
+    force, invisibly when setting.
 
     ``yoypals()``: the names of the change-table palettes.
 
@@ -44573,15 +44573,15 @@ def yoypals() -> Any:
     Returns
     -------
     ``blpal()``: a character vector of colours as ``"#RRGGBB"`` hex strings, of length
-    ``n`` (or the palette's own 8, 3, 5 or 5). The colours: ``"okabe"``
-    ``#0072B2 #D55E00 #009E73 #E69F00 #CC79A7 #56B4E9 #F0E442 #000000``; ``"diverging"``
-    ``#2166AC #8C8C8C #D6604D``; ``"sequential"``
-    ``#C6DBEF #6BAED6 #2171B5 #08306B #041E42``; ``"grey"``
-    ``#000000 #636363 #969696 #3D3D3D #B0B0B0``. Interpolation is linear in RGB between
-    consecutive anchors (``grDevices::colorRampPalette()``), so
-    ``blpal("diverging", 4)`` is ``#2166AC #687F96 #A47D77 #D6604D``; ``n = 1`` gives the
-    first anchor. ``plotopt()``: the named list of the six options in force, invisibly
-    when setting.
+    ``n`` (or the palette's own 8, 3, 5 or 5). The colours: ``"okabe"`` ``#0072B2``
+    ``#D55E00`` ``#009E73`` ``#E69F00`` ``#CC79A7`` ``#56B4E9`` ``#F0E442``
+    ``#000000``; ``"diverging"`` ``#2166AC`` ``#8C8C8C`` ``#D6604D``; ``"sequential"``
+    ``#C6DBEF`` ``#6BAED6`` ``#2171B5`` ``#08306B`` ``#041E42``; ``"grey"`` ``#000000``
+    ``#636363`` ``#969696`` ``#3D3D3D`` ``#B0B0B0``. Interpolation is linear in RGB
+    between consecutive anchors (``grDevices::colorRampPalette()``), so
+    ``blpal("diverging", 4)`` is ``#2166AC`` ``#687F96`` ``#A47D77`` ``#D6604D``;
+    ``n = 1`` gives the first anchor. ``plotopt()``: the named list of the six options in
+    force, invisibly when setting.
 
     ``yoypals()``: the names of the change-table palettes.
 
@@ -46350,15 +46350,15 @@ def plotopt(
     Returns
     -------
     ``blpal()``: a character vector of colours as ``"#RRGGBB"`` hex strings, of length
-    ``n`` (or the palette's own 8, 3, 5 or 5). The colours: ``"okabe"``
-    ``#0072B2 #D55E00 #009E73 #E69F00 #CC79A7 #56B4E9 #F0E442 #000000``; ``"diverging"``
-    ``#2166AC #8C8C8C #D6604D``; ``"sequential"``
-    ``#C6DBEF #6BAED6 #2171B5 #08306B #041E42``; ``"grey"``
-    ``#000000 #636363 #969696 #3D3D3D #B0B0B0``. Interpolation is linear in RGB between
-    consecutive anchors (``grDevices::colorRampPalette()``), so
-    ``blpal("diverging", 4)`` is ``#2166AC #687F96 #A47D77 #D6604D``; ``n = 1`` gives the
-    first anchor. ``plotopt()``: the named list of the six options in force, invisibly
-    when setting.
+    ``n`` (or the palette's own 8, 3, 5 or 5). The colours: ``"okabe"`` ``#0072B2``
+    ``#D55E00`` ``#009E73`` ``#E69F00`` ``#CC79A7`` ``#56B4E9`` ``#F0E442``
+    ``#000000``; ``"diverging"`` ``#2166AC`` ``#8C8C8C`` ``#D6604D``; ``"sequential"``
+    ``#C6DBEF`` ``#6BAED6`` ``#2171B5`` ``#08306B`` ``#041E42``; ``"grey"`` ``#000000``
+    ``#636363`` ``#969696`` ``#3D3D3D`` ``#B0B0B0``. Interpolation is linear in RGB
+    between consecutive anchors (``grDevices::colorRampPalette()``), so
+    ``blpal("diverging", 4)`` is ``#2166AC`` ``#687F96`` ``#A47D77`` ``#D6604D``;
+    ``n = 1`` gives the first anchor. ``plotopt()``: the named list of the six options in
+    force, invisibly when setting.
 
     ``yoypals()``: the names of the change-table palettes.
 
@@ -53295,7 +53295,7 @@ def benm(rec: Any, sales: Any, cogs: Any, ca: Any, ppe: Any, ta: Any, dep: Any, 
 
     .. math::
 
-       M = -4.84 + 0.920\\,DSRI + 0.528\\,GMI + 0.404\\,AQI + 0.892\\,SGI + 0.115\\,DEPI - 0.172\\,SGAI + 4.679\\,TATA - 0.327\\,LVGI.
+       \\begin{aligned} M = -4.84 &+ 0.920\\,DSRI + 0.528\\,GMI + 0.404\\,AQI + 0.892\\,SGI \\\\ &+ 0.115\\,DEPI - 0.172\\,SGAI + 4.679\\,TATA - 0.327\\,LVGI. \\end{aligned}
 
     A score above ``cut``, -1.78 by default (Beneish, Lee and Nichols 2013), is
     flagged.
@@ -58670,7 +58670,7 @@ def lmspd(y: Any, x: Any, w: Any, int: Any = True) -> Any:
 
     .. math::
 
-       E(I) = \\frac{n}{S_0} \\frac{tr(MW)}{n - k}, \\quad Var(I) = \\left(\\frac{n}{S_0}\\right)^2 \\frac{tr(MWMW') + tr(MWMW) + tr(MW)^2}{(n - k)(n - k + 2)} - E(I)^2,
+       \\begin{aligned} E(I) &= \\frac{n}{S_0} \\frac{tr(MW)}{n - k}, \\\\ Var(I) &= \\left(\\frac{n}{S_0}\\right)^2 \\frac{tr(MWMW') + tr(MWMW) + tr(MW)^2}{(n - k)(n - k + 2)} - E(I)^2, \\end{aligned}
 
     and :math:`z = (I - E(I)) / \\sqrt{Var(I)}` with its upper normal tail (residuals of
     neighbours alike). These are not the moments of ``gmoran()``, which are those of a
@@ -59298,7 +59298,7 @@ def losord(R: Any, expo: Any = 3, rev: Any = False) -> Any:
 
     .. math::
 
-       s^*_{im} = r_{ij} + r_{ik}, \\qquad d^*_{im} = |r_{ij} - r_{ik}|;
+       \\begin{aligned} s^*_{im} &= r_{ij} + r_{ik}, \\\\ d^*_{im} &= |r_{ij} - r_{ik}|; \\end{aligned}
 
     :math:`S` sorts each column of :math:`S^*` increasingly and :math:`D` each column
     of :math:`D^*` decreasingly, so row :math:`h` is a level, not an individual;
@@ -59306,13 +59306,13 @@ def losord(R: Any, expo: Any = 3, rev: Any = False) -> Any:
 
     .. math::
 
-       \\hat b_{gm} = \\sum_{h=1}^g b_{hm}, \\quad \\hat s_{gm} = \\sum_{h=1}^g s_{hm}, \\quad \\hat d_{gm} = \\sum_{h=1}^g d_{hm}.
+       \\begin{aligned} \\hat b_{gm} &= \\sum_{h=1}^g b_{hm}, \\\\ \\hat s_{gm} &= \\sum_{h=1}^g s_{hm}, \\\\ \\hat d_{gm} &= \\sum_{h=1}^g d_{hm}. \\end{aligned}
 
     For each row :math:`g` of :math:`\\hat B`,
 
     .. math::
 
-       \\mathrm{DISCRIM}_g = \\frac{\\#\\{\\text{distinct } \\hat b_{gm}\\} - 1}{q(q-1)/2 - 1}, \\quad \\mathrm{DENSE}_g = \\frac{p - g}{p - 1}, \\quad \\mathrm{ADEQU}_g = \\mathrm{DISCRIM}_g \\, \\mathrm{DENSE}_g^{\\mathrm{EXPO}}.
+       \\begin{aligned} \\mathrm{DISCRIM}_g &= \\frac{\\#\\{\\text{distinct } \\hat b_{gm}\\} - 1}{q(q-1)/2 - 1}, \\\\ \\mathrm{DENSE}_g &= \\frac{p - g}{p - 1}, \\\\ \\mathrm{ADEQU}_g &= \\mathrm{DISCRIM}_g \\, \\mathrm{DENSE}_g^{\\mathrm{EXPO}}. \\end{aligned}
 
     Rows are examined in turn; when ADEQU has not increased for :math:`\\max(4, p/150)`
     rows the search stops and the row :math:`g` with the largest ADEQU (the first such

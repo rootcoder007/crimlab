@@ -74,10 +74,10 @@ of change (\code{cost}).
 \section{Estimand}{
 
 For a flagged person, the recourse problem
-\deqn{\min_{\Delta} \sum_{j \in A} c_j |\Delta_j| \quad \text{s.t.} \quad
-  b + w'(x_i + \Delta) \le t,\ l_j \le x_{ij} + \Delta_j \le u_j,\
-  \Delta_j \in h_j \mathbb{Z} \ (h_j > 0),\ \Delta_j = 0\ (j \notin
-  A).}{min sum_{j in A} c_j |D_j| subject to b + w'(x_i + D) <= t, l_j <=
+\deqn{\begin{aligned} &\min_{\Delta} \sum_{j \in A} c_j |\Delta_j| \quad
+  \text{s.t.} \quad b + w'(x_i + \Delta) \le t,\ l_j \le x_{ij} +
+  \Delta_j \le u_j, \\ &\Delta_j \in h_j \mathbb{Z} \ (h_j > 0),\
+  \Delta_j = 0\ (j \notin A). \end{aligned}}{min sum_{j in A} c_j |D_j| subject to b + w'(x_i + D) <= t, l_j <=
   x_ij + D_j <= u_j, D_j a whole multiple of h_j when h_j > 0, D_j = 0
   for j not in A.}
 Reaching the cut exactly counts as not flagged. Its optimal cost is

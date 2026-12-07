@@ -3307,8 +3307,9 @@ export interface Fns {
    * TATA = (ni_t - cfo_t) / ta_t, total accruals to total assets, in
    * the form of Beneish, Lee and Nichols (2013).
    *
-   * M = -4.84 + 0.920\,DSRI + 0.528\,GMI + 0.404\,AQI + 0.892\,SGI
-   *   + 0.115\,DEPI - 0.172\,SGAI + 4.679\,TATA - 0.327\,LVGI.
+   * \begin{aligned} M = -4.84 &+ 0.920\,DSRI + 0.528\,GMI + 0.404\,AQI
+   *   + 0.892\,SGI \\ &+ 0.115\,DEPI - 0.172\,SGAI + 4.679\,TATA -
+   *   0.327\,LVGI. \end{aligned}
    *
    * A score above 'cut', -1.78 by default (Beneish, Lee and Nichols
    * 2013), is flagged.
@@ -3376,7 +3377,7 @@ export interface Fns {
    * SGAI = (sga_t / sales_t) / (sga_{t-1} / sales_{t-1})
    * LVGI = (debt_t / ta_t) / (debt_{t-1} / ta_{t-1})
    * TATA = (ni_t - cfo_t) / ta_t
-   * M = -4.84 + 0.920\,DSRI + 0.528\,GMI + 0.404\,AQI + 0.892\,SGI + 0.115\,DEPI - 0.172\,SGAI + 4.679\,TATA - 0.327\,LVGI.
+   * \begin{aligned} M = -4.84 &+ 0.920\,DSRI + 0.528\,GMI + 0.404\,AQI + 0.892\,SGI \\ &+ 0.115\,DEPI - 0.172\,SGAI + 4.679\,TATA - 0.327\,LVGI. \end{aligned}
    * t = 1, \dots, T
    * T \ge 2
    * t = 2, \dots, T
@@ -9796,7 +9797,7 @@ export interface Fns {
    * M = I - X(X'X)^{-1}X'
    * S_0
    * I = (n / S_0)\, e'We / e'e
-   * E(I) = \frac{n}{S_0} \frac{tr(MW)}{n - k}, \quad Var(I) = \left(\frac{n}{S_0}\right)^2 \frac{tr(MWMW') + tr(MWMW) + tr(MW)^2}{(n - k)(n - k + 2)} - E(I)^2,
+   * \begin{aligned} E(I) &= \frac{n}{S_0} \frac{tr(MW)}{n - k}, \\ Var(I) &= \left(\frac{n}{S_0}\right)^2 \frac{tr(MWMW') + tr(MWMW) + tr(MW)^2}{(n - k)(n - k + 2)} - E(I)^2, \end{aligned}
    * z = (I - E(I)) / \sqrt{Var(I)}
    * \sigma^2 = e'e / n
    * T = tr(W'W + W^2)
@@ -11618,13 +11619,17 @@ export interface Fns {
    * Coancestry:
    *
    * With theta = 'theta' above 0, the alleles of the two people that
-   * are not identical by descent are drawn by the sampling formula Pr(y
-   * | n_y of n) = (n_y theta + (1 - theta) p_y) / (1 + (n - 1) theta)
+   * are not identical by descent are drawn by the sampling formula
+   *
+   * Pr(y | n_y of n) = (n_y theta + (1 - theta)
+   * p_y) / (1 + (n - 1) theta)
+   *
    * (Weir 2020, eq. 12.3), as Weir (2020, sec. 12.2.2.1) does for
    * related people in a structured population. For G1 = ab and G2 = cd,
    * with Pr(. | S) the formula after the alleles S,
    *
-   * P0 = m Pr(c | ab) Pr(d | abc), P1 = sum_(x, y) n_x(ab) / 2
+   * P0 = m Pr(c |
+   *   ab) Pr(d | abc), P1 = sum_(x, y) n_x(ab) / 2
    * Pr(y | ab), KI = k0 + k1 P1 / P0 + k2 1(G2 = G1) / P0,
    *
    * where m is 2 for a heterozygous G2 and 1 otherwise, the sum runs
@@ -11703,10 +11708,10 @@ export interface Fns {
    * \mathrm{KI} = \prod_l \mathrm{KI}_l
    * \mathrm{KI} / (1 + \mathrm{KI})
    * \theta
-   * \Pr(y \mid n_y \text{ of } n) = [n_y \theta + (1 - \theta) p_y] / [1 + (n - 1) \theta]
+   * \Pr(y \mid n_y \text{ of } n) = \frac{n_y \theta + (1 - \theta) p_y}{1 + (n - 1) \theta}
    * G_2 = cd
    * \Pr(\cdot \mid S)
-   * P_0 = m \Pr(c \mid ab) \Pr(d \mid abc), \quad P_1 = \sum_{(x, y)} \frac{n_x(ab)}{2} \Pr(y \mid ab), \quad \mathrm{KI} = k_0 + k_1 \frac{P_1}{P_0} + k_2 \frac{1(G_2 = G_1)}{P_0},
+   * \begin{aligned} P_0 &= m \Pr(c \mid ab) \Pr(d \mid abc), \\ P_1 &= \sum_{(x, y)} \frac{n_x(ab)}{2} \Pr(y \mid ab), \\ \mathrm{KI} &= k_0 + k_1 \frac{P_1}{P_0} + k_2 \frac{1(G_2 = G_1)}{P_0}, \end{aligned}
    * n_x(ab)
    * \theta = 0
    * G_1 = uv
@@ -13013,7 +13018,8 @@ export interface Fns {
    * In group g, with TP, FP, TN, FN the counts of true and false
    * positives and negatives and n the group's size,
    *
-   * acc = (TP + TN) / n, tpr = TP / (TP + FN),
+   * acc = (TP + TN) / n, tpr = TP / (TP +
+   *   FN),
    *   tnr = TN / (TN + FP), ppv = TP / (TP + FP), npv = TN / (TN + FN),
    *
    * fpr = 1 - tnr, fnr = 1 - tpr, ppos = (TP + FP) / n, npos = TP + FP
@@ -13143,7 +13149,7 @@ export interface Fns {
    * The formulas in LaTeX:
    *
    * ```latex
-   * acc = \frac{TP + TN}{n}, \quad tpr = \frac{TP}{TP + FN}, \quad tnr = \frac{TN}{TN + FP}, \quad ppv = \frac{TP}{TP + FP}, \quad npv = \frac{TN}{TN + FN},
+   * \begin{aligned} acc &= \frac{TP + TN}{n}, \\ tpr &= \frac{TP}{TP + FN}, \\ tnr &= \frac{TN}{TN + FP}, \\ ppv &= \frac{TP}{TP + FP}, \\ npv &= \frac{TN}{TN + FN}, \end{aligned}
    * fpr = 1 - tnr
    * fnr = 1 - tpr
    * ppos = (TP + FP) / n
@@ -14362,7 +14368,7 @@ export interface Fns {
    * n_t = n_a + n_b
    * w = (n_a a + n_b b) / n_t
    * Q(r, M) = r' M^{-1} r + \log\det M
-   * \log LR = \frac{1}{2} [Q(a - \mu, U / n_a + C) + Q(b - \mu, U / n_b + C) - Q(a - b, U / n_a + U / n_b) - Q(w - \mu, U / n_t + C)],
+   * \begin{aligned} \log LR = \tfrac{1}{2} [ &Q(a - \mu, U / n_a + C) + Q(b - \mu, U / n_b + C) \\ &- Q(a - b, U / n_a + U / n_b) - Q(w - \mu, U / n_t + C)], \end{aligned}
    * i = 1, \dots, m
    * j = 1, \dots, n_i
    * x_{ij} \in \mathbb{R}^r
@@ -14491,7 +14497,7 @@ export interface Fns {
    * n_t = n_a + n_b
    * w = (n_a a + n_b b) / n_t
    * Q(r, M) = r' M^{-1} r + \log\det M
-   * \log LR = \frac{1}{2} [Q(a - \mu, U / n_a + C) + Q(b - \mu, U / n_b + C) - Q(a - b, U / n_a + U / n_b) - Q(w - \mu, U / n_t + C)],
+   * \begin{aligned} \log LR = \tfrac{1}{2} [ &Q(a - \mu, U / n_a + C) + Q(b - \mu, U / n_b + C) \\ &- Q(a - b, U / n_a + U / n_b) - Q(w - \mu, U / n_t + C)], \end{aligned}
    * i = 1, \dots, m
    * j = 1, \dots, n_i
    * x_{ij} \in \mathbb{R}^r
@@ -17541,7 +17547,8 @@ export interface Fns {
    * and dphi = phi - phi0 (Snyder 1987, eqs. 24-2 to 24-4, rearranged
    * so that nothing cancels),
    *
-   * k' = sqrt(2 / (1 + sin(phi0) sin(phi) + cos(phi0)
+   * k' = sqrt(2 / (1 + sin(phi0)
+   *   sin(phi) + cos(phi0)
    *   cos(phi) cos(lambda))), x = r k' cos(phi) sin(lambda), y = r k'
    *   (cos(phi0) sin(phi) - sin(phi0) cos(phi) cos(lambda)).
    *
@@ -17571,7 +17578,7 @@ export interface Fns {
    * (\lambda_0, \varphi_0)
    * \lambda
    * \Delta\varphi = \varphi - \varphi_0
-   * k' = \sqrt{\frac{2}{1 + \sin\varphi_0 \sin\varphi + \cos\varphi_0 \cos\varphi \cos\lambda}}, \quad x = r k' \cos\varphi \sin\lambda, \quad y = r k' \{\cos\varphi_0 \sin\varphi - \sin\varphi_0 \cos\varphi \cos\lambda\}.
+   * \begin{aligned} k' &= \sqrt{\frac{2}{1 + \sin\varphi_0 \sin\varphi + \cos\varphi_0 \cos\varphi \cos\lambda}}, \\ x &= r k' \cos\varphi \sin\lambda, \\ y &= r k' \{\cos\varphi_0 \sin\varphi - \sin\varphi_0 \cos\varphi \cos\lambda\}. \end{aligned}
    * \varphi
    * ```
    */
@@ -17617,7 +17624,8 @@ export interface Fns {
    * and dphi = phi - phi0 (Snyder 1987, eqs. 24-2 to 24-4, rearranged
    * so that nothing cancels),
    *
-   * k' = sqrt(2 / (1 + sin(phi0) sin(phi) + cos(phi0)
+   * k' = sqrt(2 / (1 + sin(phi0)
+   *   sin(phi) + cos(phi0)
    *   cos(phi) cos(lambda))), x = r k' cos(phi) sin(lambda), y = r k'
    *   (cos(phi0) sin(phi) - sin(phi0) cos(phi) cos(lambda)).
    *
@@ -17647,7 +17655,7 @@ export interface Fns {
    * (\lambda_0, \varphi_0)
    * \lambda
    * \Delta\varphi = \varphi - \varphi_0
-   * k' = \sqrt{\frac{2}{1 + \sin\varphi_0 \sin\varphi + \cos\varphi_0 \cos\varphi \cos\lambda}}, \quad x = r k' \cos\varphi \sin\lambda, \quad y = r k' \{\cos\varphi_0 \sin\varphi - \sin\varphi_0 \cos\varphi \cos\lambda\}.
+   * \begin{aligned} k' &= \sqrt{\frac{2}{1 + \sin\varphi_0 \sin\varphi + \cos\varphi_0 \cos\varphi \cos\lambda}}, \\ x &= r k' \cos\varphi \sin\lambda, \\ y &= r k' \{\cos\varphi_0 \sin\varphi - \sin\varphi_0 \cos\varphi \cos\lambda\}. \end{aligned}
    * \varphi
    * ```
    */
@@ -19719,7 +19727,7 @@ export interface Fns {
    * m_2 = \sum_i (x_i - \bar x)^2
    * b_2 = n \sum_i (x_i - \bar x)^4 / m_2^2
    * V_N = \frac{(2 S_1 + S_2)(n - 1) - 4 S_0^2}{2 (n + 1) S_0^2},
-   * V_R = \frac{(n - 1) S_1 (n^2 - 3n + 3 - (n - 1) b_2) - \tfrac14 (n - 1) S_2 (n^2 + 3n - 6 - (n^2 - n + 2) b_2) + S_0^2 (n^2 - 3 - (n - 1)^2 b_2)}{n (n - 2)(n - 3) S_0^2},
+   * \begin{aligned} V_R = \frac{1}{n (n - 2)(n - 3) S_0^2} \Big[ &(n - 1) S_1 (n^2 - 3n + 3 - (n - 1) b_2) \\ &- \tfrac14 (n - 1) S_2 (n^2 + 3n - 6 - (n^2 - n + 2) b_2) \\ &+ S_0^2 (n^2 - 3 - (n - 1)^2 b_2) \Big], \end{aligned}
    * = (1 - C) / \sqrt{V_N}
    * V_R
    * C^* \le C
@@ -20106,7 +20114,7 @@ export interface Fns {
    * ```latex
    * w_i
    * \theta_i
-   * \bar C = \frac{\sum w_i \cos\theta_i}{\sum w_i}, \quad \bar S = \frac{\sum w_i \sin\theta_i}{\sum w_i}, \quad \bar\theta = \operatorname{atan2}(\bar S, \bar C), \quad R = \sqrt{\bar C^2 + \bar S^2}, \quad \mathrm{sd} = \sqrt{-2 \log R}.
+   * \begin{aligned} \bar C &= \frac{\sum w_i \cos\theta_i}{\sum w_i}, \\ \bar S &= \frac{\sum w_i \sin\theta_i}{\sum w_i}, \\ \bar\theta &= \operatorname{atan2}(\bar S, \bar C), \\ R &= \sqrt{\bar C^2 + \bar S^2}, \\ \mathrm{sd} &= \sqrt{-2 \log R}. \end{aligned}
    * i = 1, \dots, n
    * \theta_i = \operatorname{atan2}(y_i - o_y, x_i - o_x)
    * w_i \ge 0
@@ -23905,7 +23913,7 @@ export interface Fns {
    * j \ne k
    * j = k
    * f_k = \pi_k W / N_k
-   * p(k \mid t) = \frac{f_k N_k(t)}{\sum_l f_l N_l(t)}, \qquad R(t) = \min_j \sum_k L(k, j) f_k N_k(t), \qquad \hat c(t) = \arg\min_j \sum_k L(k, j) f_k N_k(t)
+   * \begin{aligned} p(k \mid t) &= \frac{f_k N_k(t)}{\sum_l f_l N_l(t)}, \\ R(t) &= \min_j \sum_k L(k, j) f_k N_k(t), \\ \hat c(t) &= \arg\min_j \sum_k L(k, j) f_k N_k(t) \end{aligned}
    * \bar y(t) = \frac{\sum_{i \in t} w_i y_i}{\sum_{i \in t} w_i}, \qquad R(t) = \sum_{i \in t} w_i \{y_i - \bar y(t)\}^2.
    * x_{ij} \le s
    * t_L
@@ -23916,7 +23924,7 @@ export interface Fns {
    * V_k(t)
    * v_i
    * V(t) = \sum_k V_k(t)
-   * I(t) = V(t) - \frac{\sum_k V_k(t)^2}{V(t)} \quad \text{(Gini)}, \qquad I(t) = -\sum_k V_k(t) \log \frac{V_k(t)}{V(t)} \quad \text{(entropy)}, \qquad I(t) = R(t) \quad \text{(numeric)},
+   * \begin{aligned} I(t) &= V(t) - \frac{\sum_k V_k(t)^2}{V(t)} && \text{(Gini)}, \\ I(t) &= -\sum_k V_k(t) \log \frac{V_k(t)}{V(t)} && \text{(entropy)}, \\ I(t) &= R(t) && \text{(numeric)}, \end{aligned}
    * \sum_k q_k (1 - q_k)
    * -\sum_k q_k \log q_k
    * q_k = V_k(t) / V(t)
@@ -24248,13 +24256,13 @@ export interface Fns {
    * N_k(t)
    * N(t) = \sum_k N_k(t)
    * N(t) \le minnode
-   * \Delta = I(t) - I(t_L) - I(t_R), \qquad I(t) = N(t) - \frac{\sum_k N_k(t)^2}{N(t)} = N(t) \sum_k q_k (1 - q_k), \quad q_k = \frac{N_k(t)}{N(t)},
+   * \begin{aligned} \Delta &= I(t) - I(t_L) - I(t_R), \\ I(t) &= N(t) - \frac{\sum_k N_k(t)^2}{N(t)} = N(t) \sum_k q_k (1 - q_k), \\ q_k &= \frac{N_k(t)}{N(t)}, \end{aligned}
    * x \le s
    * \Delta > 10^{-10} I(t)
    * \arg\max_k N_k(t)
    * O_i
    * T_b(x)
-   * v_{ik} = \frac{\#\{b \in O_i : T_b(x_i) = k\}}{\# O_i}, \qquad \hat c_i = \arg\max_k v_{ik}, \qquad m_i = v_{i c_i} - \max_{k \ne c_i} v_{ik}
+   * \begin{aligned} v_{ik} &= \frac{\#\{b \in O_i : T_b(x_i) = k\}}{\# O_i}, \\ \hat c_i &= \arg\max_k v_{ik}, \\ m_i &= v_{i c_i} - \max_{k \ne c_i} v_{ik} \end{aligned}
    * m_i > 0
    * m_i = 2 v_{i c_i} - 1
    * \hat c_i
@@ -25051,7 +25059,7 @@ export interface Fns {
    * \theta
    * b_1, a_{11}, \dots, a_{1p}, b_2, \dots, a_{hp}, c_0, c_1, \dots, c_h
    * \hat\theta
-   * E(\theta) = \sum_i w_i \{y_i - \hat f(x_i)\}^2 + \lambda \lVert \theta \rVert^2 \quad \text{or} \quad E(\theta) = -\sum_i w_i \{y_i \log \hat f(x_i) + (1 - y_i) \log(1 - \hat f(x_i))\} + \lambda \lVert \theta \rVert^2,
+   * \begin{aligned} E(\theta) &= \sum_i w_i \{y_i - \hat f(x_i)\}^2 + \lambda \lVert \theta \rVert^2 \quad \text{or} \\ E(\theta) &= -\sum_i w_i \{y_i \log \hat f(x_i) + (1 - y_i) \log(1 - \hat f(x_i))\} + \lambda \lVert \theta \rVert^2, \end{aligned}
    * \lambda
    * 10^{-4}
    * E \le
@@ -30490,7 +30498,8 @@ export interface Fns {
    * the mean and variance (on m) of log x, lambda = m / sum x and xmin
    * the smallest positive stay,
    *
-   * l_LN = -sum log x - m/2 log(2 pi
+   * l_LN = -sum log x - m/2 log(2
+   *   pi
    *   sigma^2) - m/2, l_E = m log(lambda) - lambda sum x, l_P = m log(alpha)
    *   + m alpha log(xmin) - (alpha + 1) sum log x,
    *
@@ -30546,7 +30555,7 @@ export interface Fns {
    * \log x
    * \hat\lambda = m / \sum x
    * x_{\min}
-   * \ell_{LN} = -\sum \log x - \frac{m}{2} \log(2 \pi \hat\sigma^2) - \frac{m}{2}, \quad \ell_{E} = m \log\hat\lambda - \hat\lambda \sum x, \quad \ell_{P} = m \log\hat\alpha + m \hat\alpha \log x_{\min} - (\hat\alpha + 1) \sum \log x,
+   * \begin{aligned} \ell_{LN} &= -\sum \log x - \frac{m}{2} \log(2 \pi \hat\sigma^2) - \frac{m}{2}, \\ \ell_{E} &= m \log\hat\lambda - \hat\lambda \sum x, \\ \ell_{P} &= m \log\hat\alpha + m \hat\alpha \log x_{\min} - (\hat\alpha + 1) \sum \log x, \end{aligned}
    * \hat\alpha = m / \sum \log(x / x_{\min})
    * \mathrm{AIC} = 2k - 2\ell
    * i = 1, \dots, n
@@ -31078,7 +31087,8 @@ export interface Fns {
    * With n_j the cases entering band j, from l_j to u_j, of width h_j,
    * d_j ending and c_j censored in it (Cutler and Ederer 1958):
    *
-   * n'_j = n_j - c_j / 2, q_j = d_j /
+   * n'_j = n_j - c_j / 2, q_j =
+   *   d_j /
    *   n'_j, S_j = prod_(i <= j) (1 - q_i), V(S_j) = S_j^2 sum_(i <= j) d_i /
    *   (n'_i (n'_i - d_i)), hazard_j = d_j / (h_j (n'_j - d_j / 2)),
    *
@@ -31158,7 +31168,7 @@ export interface Fns {
    * h_j
    * d_j
    * c_j
-   * n'_j = n_j - \frac{c_j}{2}, \quad q_j = \frac{d_j}{n'_j}, \quad S_j = \prod_{i \le j} (1 - q_i), \quad \widehat{V}(S_j) = S_j^2 \sum_{i \le j} \frac{d_i}{n'_i (n'_i - d_i)}, \quad \lambda_j = \frac{d_j}{h_j (n'_j - d_j / 2)},
+   * \begin{aligned} n'_j &= n_j - \frac{c_j}{2}, \\ q_j &= \frac{d_j}{n'_j}, \\ S_j &= \prod_{i \le j} (1 - q_i), \\ \widehat{V}(S_j) &= S_j^2 \sum_{i \le j} \frac{d_i}{n'_i (n'_i - d_i)}, \\ \lambda_j &= \frac{d_j}{h_j (n'_j - d_j / 2)}, \end{aligned}
    * q_j
    * g_j = \sqrt{\widehat V(S_j)} / S_j
    * S_j \pm z\, \mathrm{se}_j
@@ -33401,7 +33411,8 @@ export interface Fns {
    * and each cell is the estimator of Sant'Anna and Zhao (2020) on the
    * cohort and its comparison units:
    *
-   * ATT_dr = mean_g(D - m(X)) - sum_C w (D -
+   * ATT_dr = mean_g(D -
+   *   m(X)) - sum_C w (D -
    *   m(X)) / sum_C w, w = p / (1 - p),
    *
    * with m the least-squares fit of D on X among the comparison units
@@ -33548,12 +33559,12 @@ export interface Fns {
    * Y_{it}
    * C_{gt}
    * \max(t, b)
-   * \widehat{\mathrm{ATT}}(g, t) = \frac{1}{n_g} \sum_{i \in g} \Delta_i - \frac{1}{|C_{gt}|} \sum_{i \in C_{gt}} \Delta_i, \qquad \Delta_i = Y_{it} - Y_{ib},
+   * \begin{aligned} \widehat{\mathrm{ATT}}(g, t) &= \frac{1}{n_g} \sum_{i \in g} \Delta_i - \frac{1}{|C_{gt}|} \sum_{i \in C_{gt}} \Delta_i, \\ \Delta_i &= Y_{it} - Y_{ib}, \end{aligned}
    * b = g - 1
    * t \ge g
    * b = t - 1
    * X_i
-   * \widehat{\mathrm{ATT}}_{dr}(g, t) = \frac{1}{n_g} \sum_{i \in g} \{\Delta_i - \hat m(X_i)\} - \frac{\sum_{i \in C} \omega_i \{\Delta_i - \hat m(X_i)\}}{\sum_{i \in C} \omega_i}, \qquad \omega_i = \frac{\hat p(X_i)}{1 - \hat p(X_i)},
+   * \begin{aligned} \widehat{\mathrm{ATT}}_{dr}(g, t) &= \frac{1}{n_g} \sum_{i \in g} \{\Delta_i - \hat m(X_i)\} - \frac{\sum_{i \in C} \omega_i \{\Delta_i - \hat m(X_i)\}}{\sum_{i \in C} \omega_i}, \\ \omega_i &= \frac{\hat p(X_i)}{1 - \hat p(X_i)}, \end{aligned}
    * \hat m
    * \Delta
    * \hat p
@@ -33564,10 +33575,10 @@ export interface Fns {
    * Y_{it} = \alpha_i + \lambda_t + \sum_{g} \sum_{s \ge g} \tau_{gs} 1\{G_i = g, t = s\} + \varepsilon_{it},
    * \mathrm{ATT}(g, t)
    * \hat\tau_{gt}
-   * \hat\theta = \frac{\sum_{(g, t): t \ge g} n_g \widehat{\mathrm{ATT}}(g, t)}{\sum_{(g, t): t \ge g} n_g}, \qquad \hat\theta(e) = \frac{\sum_g n_g \widehat{\mathrm{ATT}}(g, g + e)} {\sum_g n_g},
+   * \begin{aligned} \hat\theta &= \frac{\sum_{(g, t): t \ge g} n_g \widehat{\mathrm{ATT}}(g, t)}{\sum_{(g, t): t \ge g} n_g}, \\ \hat\theta(e) &= \frac{\sum_g n_g \widehat{\mathrm{ATT}}(g, g + e)} {\sum_g n_g}, \end{aligned}
    * N_{+,t}
    * N_{-,t}
-   * \mathrm{DID}_{+,t} = \bar\Delta_{\mathrm{join}} - \bar\Delta_{\mathrm{stay\,0}}, \qquad \mathrm{DID}_{-,t} = \bar\Delta_{\mathrm{stay\,1}} - \bar\Delta_{\mathrm{leave}}, \qquad \mathrm{DID}_M = \frac{\sum_t (N_{+,t} \mathrm{DID}_{+,t} + N_{-,t} \mathrm{DID}_{-,t})}{\sum_t (N_{+,t} + N_{-,t})},
+   * \begin{aligned} \mathrm{DID}_{+,t} &= \bar\Delta_{\mathrm{join}} - \bar\Delta_{\mathrm{stay\,0}}, \\ \mathrm{DID}_{-,t} &= \bar\Delta_{\mathrm{stay\,1}} - \bar\Delta_{\mathrm{leave}}, \\ \mathrm{DID}_M &= \frac{\sum_t (N_{+,t} \mathrm{DID}_{+,t} + N_{-,t} \mathrm{DID}_{-,t})}{\sum_t (N_{+,t} + N_{-,t})}, \end{aligned}
    * \bar\Delta
    * Y_{it} - Y_{i,t-1}
    * \hat\theta \pm z_{1 - \alpha/2}\, \mathrm{se}
@@ -35264,14 +35275,14 @@ export interface Fns {
    * ```latex
    * \ell = 1, \dots, L
    * \hat f_\ell^{(-k(i))}(x_i)
-   * R_\ell = \frac{1}{n} \sum_i \{y_i - \hat f_\ell^{(-k(i))}(x_i)\}^2, \qquad \tilde\beta = \arg\min_{\beta \ge 0} \sum_i \Big\{y_i - \sum_\ell \beta_\ell \hat f_\ell^{(-k(i))}(x_i)\Big\}^2, \qquad \hat\beta_\ell = \frac{\tilde\beta_\ell}{\sum_m \tilde\beta_m},
+   * \begin{aligned} R_\ell &= \frac{1}{n} \sum_i \{y_i - \hat f_\ell^{(-k(i))}(x_i)\}^2, \\ \tilde\beta &= \arg\min_{\beta \ge 0} \sum_i \Big\{y_i - \sum_\ell \beta_\ell \hat f_\ell^{(-k(i))}(x_i)\Big\}^2, \\ \hat\beta_\ell &= \frac{\tilde\beta_\ell}{\sum_m \tilde\beta_m}, \end{aligned}
    * \tilde\beta_\ell
    * R_\ell
    * \sum_\ell \hat\beta_\ell \hat f_\ell(x)
    * \hat f_\ell
    * w_i > 0
    * w_i / \sum_k w_k
-   * R_\ell = \frac{\sum_i w_i \{y_i - \hat f_\ell^{(-k(i))}(x_i)\}^2} {\sum_i w_i}, \qquad \tilde\beta = \arg\min_{\beta \ge 0} \sum_i w_i \Big\{y_i - \sum_\ell \beta_\ell \hat f_\ell^{(-k(i))}(x_i)\Big\}^2,
+   * \begin{aligned} R_\ell &= \frac{\sum_i w_i \{y_i - \hat f_\ell^{(-k(i))}(x_i)\}^2} {\sum_i w_i}, \\ \tilde\beta &= \arg\min_{\beta \ge 0} \sum_i w_i \Big\{y_i - \sum_\ell \beta_\ell \hat f_\ell^{(-k(i))}(x_i)\Big\}^2, \end{aligned}
    * \sqrt{w_i}
    * i = 1, \dots, n
    * x_i \in \mathbb{R}^p
@@ -39601,7 +39612,8 @@ export interface Fns {
    * Q_s of half side f_s E centred on the datum, with relative effort
    * z_s = Z_s / E^2 and coverage
    *
-   * C_s = z_s / (2 f_s)^2; POD(C) = 1 - exp(-C)
+   * C_s
+   *   = z_s / (2 f_s)^2; POD(C) = 1 - exp(-C)
    * (random), min(C, 1) (definite), erf(sqrt(pi) C / 2) (inverse cube), C
    * for C < m and 1 - (1 - m)^(C / m) beyond (M-Beta).
    *
@@ -39609,7 +39621,8 @@ export interface Fns {
    * density left after searches 1, ..., s - 1 inside the centred square
    * of half side h,
    *
-   * g_1(h) = (2 Phi(h / sigma) - 1)^2, the density
+   * g_1(h) = (2 Phi(h / sigma) - 1)^2,
+   *   the density
    * inside Q_r multiplied by 1 - POD(C_r) after search r,
    *
    * (computed exactly over the nested shells between the earlier
@@ -39619,7 +39632,8 @@ export interface Fns {
    * 1e-10); a maximum outside [0.02, 10] is not found. With l_s the
    * mass not yet found before search s (l_1 = 1),
    *
-   * poc_s = g_s(f_s E) / l_s, pos_s = poc_s POD(C_s), l_(s+1)
+   * poc_s = g_s(f_s E) / l_s, pos_s = poc_s POD(C_s),
+   *   l_(s+1)
    * = l_s - g_s(f_s E) POD(C_s), cumpos_s = 1 - l_(s+1),
    *
    * so 'poc' and 'pos' are conditional on the earlier searches having
@@ -39663,17 +39677,17 @@ export interface Fns {
    * Q_s
    * f_s E
    * z_s = Z_s / E^2
-   * C_s = \frac{z_s}{(2 f_s)^2}, \qquad \mathrm{POD}(C) = \begin{cases} 1 - e^{-C} & \text{random} \\ \min(C, 1) & \text{definite} \\ \operatorname{erf}(\sqrt{\pi}\, C / 2) & \text{inverse cube} \\ C\ (C < m),\ 1 - (1 - m)^{C/m}\ (C \ge m) & \text{M-Beta} \end{cases}
+   * \begin{aligned} C_s &= \frac{z_s}{(2 f_s)^2}, \\ \mathrm{POD}(C) &= \begin{cases} 1 - e^{-C} & \text{random} \\ \min(C, 1) & \text{definite} \\ \operatorname{erf}(\sqrt{\pi}\, C / 2) & \text{inverse cube} \\ C\ (C < m),\ 1 - (1 - m)^{C/m}\ (C \ge m) & \text{M-Beta} \end{cases} \end{aligned}
    * g_s(h)
    * 1, \dots, s - 1
-   * g_1(h) = \big(2\Phi(h/\sigma) - 1\big)^2, \qquad \text{the density in } Q_r \text{ multiplied by } 1 - \mathrm{POD}(C_r) \text{ after search } r,
+   * \begin{aligned} g_1(h) &= \big(2\Phi(h/\sigma) - 1\big)^2, \\ & \text{the density in } Q_r \text{ multiplied by } 1 - \mathrm{POD}(C_r) \text{ after search } r, \end{aligned}
    * f_s
    * g_s(f E)\, \mathrm{POD}(z_s / (2f)^2)
    * \log f
    * 10^{-10}
    * \ell_{s}
    * \ell_1 = 1
-   * \mathrm{poc}_s = \frac{g_s(f_s E)}{\ell_s}, \quad \mathrm{pos}_s = \mathrm{poc}_s\, \mathrm{POD}(C_s), \quad \ell_{s+1} = \ell_s - g_s(f_s E)\,\mathrm{POD}(C_s), \quad \mathrm{cumpos}_s = 1 - \ell_{s+1},
+   * \begin{aligned} \mathrm{poc}_s &= \frac{g_s(f_s E)}{\ell_s}, \\ \mathrm{pos}_s &= \mathrm{poc}_s\, \mathrm{POD}(C_s), \\ \ell_{s+1} &= \ell_s - g_s(f_s E)\,\mathrm{POD}(C_s), \\ \mathrm{cumpos}_s &= 1 - \ell_{s+1}, \end{aligned}
    * z_s
    * ```
    */
@@ -42867,7 +42881,7 @@ export interface Fns {
    * n = n_A + n_B
    * \bar x = \bar x_A + \delta \frac{n_B}{n}, \qquad M_2 = M_{2A} + M_{2B} + \delta^2 \frac{n_A n_B}{n},
    * M_3 = M_{3A} + M_{3B} + \delta^3 \frac{n_A n_B (n_A - n_B)}{n^2} + 3 \delta \frac{n_A M_{2B} - n_B M_{2A}}{n},
-   * M_4 = M_{4A} + M_{4B} + \delta^4 \frac{n_A n_B (n_A^2 - n_A n_B + n_B^2)}{n^3} + 6 \delta^2 \frac{n_A^2 M_{2B} + n_B^2 M_{2A}}{n^2} + 4 \delta \frac{n_A M_{3B} - n_B M_{3A}}{n}.
+   * \begin{aligned} M_4 = M_{4A} + M_{4B} &+ \delta^4 \frac{n_A n_B (n_A^2 - n_A n_B + n_B^2)}{n^3} \\ &+ 6 \delta^2 \frac{n_A^2 M_{2B} + n_B^2 M_{2A}}{n^2} + 4 \delta \frac{n_A M_{3B} - n_B M_{3A}}{n}. \end{aligned}
    * n_A
    * n_B
    * O(\text{block})
@@ -42962,7 +42976,7 @@ export interface Fns {
    * n = n_A + n_B
    * \bar x = \bar x_A + \delta \frac{n_B}{n}, \qquad M_2 = M_{2A} + M_{2B} + \delta^2 \frac{n_A n_B}{n},
    * M_3 = M_{3A} + M_{3B} + \delta^3 \frac{n_A n_B (n_A - n_B)}{n^2} + 3 \delta \frac{n_A M_{2B} - n_B M_{2A}}{n},
-   * M_4 = M_{4A} + M_{4B} + \delta^4 \frac{n_A n_B (n_A^2 - n_A n_B + n_B^2)}{n^3} + 6 \delta^2 \frac{n_A^2 M_{2B} + n_B^2 M_{2A}}{n^2} + 4 \delta \frac{n_A M_{3B} - n_B M_{3A}}{n}.
+   * \begin{aligned} M_4 = M_{4A} + M_{4B} &+ \delta^4 \frac{n_A n_B (n_A^2 - n_A n_B + n_B^2)}{n^3} \\ &+ 6 \delta^2 \frac{n_A^2 M_{2B} + n_B^2 M_{2A}}{n^2} + 4 \delta \frac{n_A M_{3B} - n_B M_{3A}}{n}. \end{aligned}
    * n_A
    * n_B
    * O(\text{block})
@@ -43053,7 +43067,7 @@ export interface Fns {
    * n = n_A + n_B
    * \bar x = \bar x_A + \delta \frac{n_B}{n}, \qquad M_2 = M_{2A} + M_{2B} + \delta^2 \frac{n_A n_B}{n},
    * M_3 = M_{3A} + M_{3B} + \delta^3 \frac{n_A n_B (n_A - n_B)}{n^2} + 3 \delta \frac{n_A M_{2B} - n_B M_{2A}}{n},
-   * M_4 = M_{4A} + M_{4B} + \delta^4 \frac{n_A n_B (n_A^2 - n_A n_B + n_B^2)}{n^3} + 6 \delta^2 \frac{n_A^2 M_{2B} + n_B^2 M_{2A}}{n^2} + 4 \delta \frac{n_A M_{3B} - n_B M_{3A}}{n}.
+   * \begin{aligned} M_4 = M_{4A} + M_{4B} &+ \delta^4 \frac{n_A n_B (n_A^2 - n_A n_B + n_B^2)}{n^3} \\ &+ 6 \delta^2 \frac{n_A^2 M_{2B} + n_B^2 M_{2A}}{n^2} + 4 \delta \frac{n_A M_{3B} - n_B M_{3A}}{n}. \end{aligned}
    * n_A
    * n_B
    * O(\text{block})
@@ -43144,7 +43158,7 @@ export interface Fns {
    * n = n_A + n_B
    * \bar x = \bar x_A + \delta \frac{n_B}{n}, \qquad M_2 = M_{2A} + M_{2B} + \delta^2 \frac{n_A n_B}{n},
    * M_3 = M_{3A} + M_{3B} + \delta^3 \frac{n_A n_B (n_A - n_B)}{n^2} + 3 \delta \frac{n_A M_{2B} - n_B M_{2A}}{n},
-   * M_4 = M_{4A} + M_{4B} + \delta^4 \frac{n_A n_B (n_A^2 - n_A n_B + n_B^2)}{n^3} + 6 \delta^2 \frac{n_A^2 M_{2B} + n_B^2 M_{2A}}{n^2} + 4 \delta \frac{n_A M_{3B} - n_B M_{3A}}{n}.
+   * \begin{aligned} M_4 = M_{4A} + M_{4B} &+ \delta^4 \frac{n_A n_B (n_A^2 - n_A n_B + n_B^2)}{n^3} \\ &+ 6 \delta^2 \frac{n_A^2 M_{2B} + n_B^2 M_{2A}}{n^2} + 4 \delta \frac{n_A M_{3B} - n_B M_{3A}}{n}. \end{aligned}
    * n_A
    * n_B
    * O(\text{block})
@@ -45390,7 +45404,8 @@ export interface Fns {
    * With estimates y_g, standard errors s_g from the published
    * intervals and weights w_g = 1/s_g^2,
    *
-   * s_g = (hi_g - lo_g) / (2 z),
+   * s_g = (hi_g -
+   *   lo_g) / (2 z),
    *   ybar_w = sum w_g y_g / sum w_g, Q = sum w_g (y_g - ybar_w)^2, I2 =
    *   max(0, (Q - (G - 1)) / Q),
    *
@@ -45450,7 +45465,7 @@ export interface Fns {
    * y_g
    * s_g
    * w_g = 1/s_g^2
-   * s_g = \frac{hi_g - lo_g}{2 z}, \qquad \bar y_w = \frac{\sum_g w_g y_g}{\sum_g w_g}, \qquad Q = \sum_g w_g (y_g - \bar y_w)^2, \qquad I^2 = \max\Big(0, \frac{Q - (G - 1)}{Q}\Big),
+   * \begin{aligned} s_g &= \frac{hi_g - lo_g}{2 z}, \\ \bar y_w &= \frac{\sum_g w_g y_g}{\sum_g w_g}, \\ Q &= \sum_g w_g (y_g - \bar y_w)^2, \\ I^2 &= \max\Big(0, \frac{Q - (G - 1)}{Q}\Big), \end{aligned}
    * I^2
    * (\sum_g w_g)^{-1/2}
    * g = 1, \dots, G
@@ -49112,7 +49127,7 @@ export interface Fns {
    * ```latex
    * M_i
    * M_j
-   * d_{ij} = \|p_i - p_j\|, \quad \Delta_{ij} = |t_i - t_j|, \quad J_{ij} = \frac{|M_i \cap M_j|}{|M_i \cup M_j|}, \quad \mathrm{logit} \Pr(\mathrm{linked}) = \beta_0 + \beta_1 d_{ij} + \beta_2 \Delta_{ij} + \beta_3 J_{ij},
+   * \begin{aligned} d_{ij} &= \|p_i - p_j\|, \\ \Delta_{ij} &= |t_i - t_j|, \\ J_{ij} &= \frac{|M_i \cap M_j|}{|M_i \cup M_j|}, \\ \mathrm{logit} \Pr(\mathrm{linked}) &= \beta_0 + \beta_1 d_{ij} + \beta_2 \Delta_{ij} + \beta_3 J_{ij}, \end{aligned}
    * p_i
    * \mathrm{AUC} = \frac{R_1 - n_1 (n_1 + 1) / 2}{n_1 n_0},
    * n_1
@@ -54491,7 +54506,7 @@ export interface Fns {
    * [C_s, C_e]
    * y_i
    * z_{i1}, \dots, z_{iJ}
-   * c = 1: y_i < z_{i1}; \quad c = 2j: y_i = z_{ij}\ (j = 1, \dots, J); \quad c = 2j + 1: z_{ij} < y_i < z_{i,j+1}\ (j = 1, \dots, J - 1); \quad c = 2J + 1: y_i > z_{iJ},
+   * \begin{aligned} c &= 1: && y_i < z_{i1}; \\ c &= 2j: && y_i = z_{ij}\ (j = 1, \dots, J); \\ c &= 2j + 1: && z_{ij} < y_i < z_{i,j+1}\ (j = 1, \dots, J - 1); \\ c &= 2J + 1: && y_i > z_{iJ}, \end{aligned}
    * C_{s,i}
    * C_{e,i}
    * C_i = C_{s,i} = C_{e,i}
@@ -58289,13 +58304,13 @@ export interface Fns {
    * j = 1, \dots, q
    * m = (j, k)
    * m = 1, \dots, q(q-1)/2
-   * s^*_{im} = r_{ij} + r_{ik}, \qquad d^*_{im} = |r_{ij} - r_{ik}|;
+   * \begin{aligned} s^*_{im} &= r_{ij} + r_{ik}, \\ d^*_{im} &= |r_{ij} - r_{ik}|; \end{aligned}
    * S^*
    * D^*
    * B = S + D
-   * \hat b_{gm} = \sum_{h=1}^g b_{hm}, \quad \hat s_{gm} = \sum_{h=1}^g s_{hm}, \quad \hat d_{gm} = \sum_{h=1}^g d_{hm}.
+   * \begin{aligned} \hat b_{gm} &= \sum_{h=1}^g b_{hm}, \\ \hat s_{gm} &= \sum_{h=1}^g s_{hm}, \\ \hat d_{gm} &= \sum_{h=1}^g d_{hm}. \end{aligned}
    * \hat B
-   * \mathrm{DISCRIM}_g = \frac{\#\{\text{distinct } \hat b_{gm}\} - 1}{q(q-1)/2 - 1}, \quad \mathrm{DENSE}_g = \frac{p - g}{p - 1}, \quad \mathrm{ADEQU}_g = \mathrm{DISCRIM}_g \, \mathrm{DENSE}_g^{\mathrm{EXPO}}.
+   * \begin{aligned} \mathrm{DISCRIM}_g &= \frac{\#\{\text{distinct } \hat b_{gm}\} - 1}{q(q-1)/2 - 1}, \\ \mathrm{DENSE}_g &= \frac{p - g}{p - 1}, \\ \mathrm{ADEQU}_g &= \mathrm{DISCRIM}_g \, \mathrm{DENSE}_g^{\mathrm{EXPO}}. \end{aligned}
    * \max(4, p/150)
    * \hat b_{gm}
    * \hat s_{g\cdot}
@@ -66234,7 +66249,7 @@ export interface Fns {
    * ```latex
    * s(a) = (1 - \xi) \sum_k m_k n_k(a) d(a) + \xi \sum_k m_k n_k(a + 1) d(a + 1),
    * \xi = 0
-   * L = \sum_{g} P(g) \prod_{a: y_a \ge T,\, s(a) > 0} f_\Gamma(y_a) \prod_{a: y_a < T,\, s(a) > 0} F_\Gamma(T) \prod_{a: y_a \ge T,\, s(a) = 0} p_c\, p_a\, \lambda e^{-\lambda (y_a - T)} \cdot (1 - p_c)^{1(\text{no drop-in})},
+   * \begin{aligned} L = \sum_{g} P(g) &\prod_{a: y_a \ge T,\, s(a) > 0} f_\Gamma(y_a) \prod_{a: y_a < T,\, s(a) > 0} F_\Gamma(T) \\ &\times \prod_{a: y_a \ge T,\, s(a) = 0} p_c\, p_a\, \lambda e^{-\lambda (y_a - T)} \cdot (1 - p_c)^{1(\text{no drop-in})}, \end{aligned}
    * y_a
    * f_\Gamma
    * F_\Gamma
@@ -67926,7 +67941,7 @@ export interface Fns {
    * \delta(\beta(s, r), \theta_s) \le half
    * \bar s_p
    * n_p
-   * \bar\theta_p = \mbox{atan2}\Big(\sum_s \sin\theta_s, \sum_s \cos\theta_s\Big), \qquad angle_{rp} = \delta(\beta(\bar s_p, r), \bar\theta_p), \qquad dist_{rp} = \frac{1}{k_{rp}} \sum_{s: d(s, r) > 0} d(s, r),
+   * \begin{aligned} \bar\theta_p &= \mbox{atan2}\Big(\sum_s \sin\theta_s, \sum_s \cos\theta_s\Big), \\ angle_{rp} &= \delta(\beta(\bar s_p, r), \bar\theta_p), \\ dist_{rp} &= \frac{1}{k_{rp}} \sum_{s: d(s, r) > 0} d(s, r), \end{aligned}
    * k_{rp}
    * |\beta - \bar\theta_p|
    * \mbox{atan2}(\Delta x, \Delta y)
@@ -73544,7 +73559,7 @@ export interface Fns {
    * S_{it} = h_{it}
    * spm_{it} = S_{it} \max(p_{it} - b_{it}, 0)
    * b_{it}
-   * b_{it} = \mbox{median}\{p_{iu}: h_{iu} = 0, \ m(u) = m(t), \ |y(u) - y(t)| \le 1\}, \qquad spm_{it} = h_{it} \max(p_{it} - b_{it}, 0),
+   * \begin{aligned} b_{it} &= \mbox{median}\{p_{iu}: h_{iu} = 0, \ m(u) = m(t), \ |y(u) - y(t)| \le 1\}, \\ spm_{it} &= h_{it} \max(p_{it} - b_{it}, 0), \end{aligned}
    * S_{it}
    * spm_{it}
    * \sum_{(i,t) \in g} S_{it}
@@ -74921,10 +74936,12 @@ export interface Fns {
    * With D the observed factors, ybar_wt = sum_j w_j y_jt and Xbar_wt
    * the weighted averages of period t,
    *
-   * H = (D, ybar_w, Xbar_w), M =
+   * H = (D,
+   *   ybar_w, Xbar_w), M =
    *   I - H (H'H)^- H', b_i = (X_i'M X_i)^-1 X_i'M y_i,
    *
-   * b_MG = (1/N) sum_i b_i, Var(b_MG)
+   * b_MG = (1/N) sum_i b_i,
+   *   Var(b_MG)
    *   = sum_i (b_i - b_MG)(b_i - b_MG)' / (N (N - 1)), b_P = (sum_i w_i
    *   X_i'M X_i)^-1 sum_i w_i X_i'M y_i
    *
@@ -75125,8 +75142,8 @@ export interface Fns {
    * b = E[b_i]
    * \bar y_{wt} = \sum_j w_j y_{jt}
    * \bar X_{wt}
-   * H = (D, \bar y_w, \bar X_w), \qquad M = I - H (H'H)^{-} H', \qquad \hat b_i = (X_i' M X_i)^{-1} X_i' M y_i,
-   * \hat b_{MG} = \frac{1}{N} \sum_i \hat b_i, \qquad \widehat{Var}(\hat b_{MG}) = \frac{\sum_i (\hat b_i - \hat b_{MG})(\hat b_i - \hat b_{MG})'}{N (N - 1)}, \qquad \hat b_P = \Big(\sum_i w_i X_i' M X_i\Big)^{-1} \sum_i w_i X_i' M y_i
+   * \begin{aligned} H &= (D, \bar y_w, \bar X_w), \\ M &= I - H (H'H)^{-} H', \\ \hat b_i &= (X_i' M X_i)^{-1} X_i' M y_i, \end{aligned}
+   * \begin{aligned} \hat b_{MG} &= \frac{1}{N} \sum_i \hat b_i, \\ \widehat{Var}(\hat b_{MG}) &= \frac{\sum_i (\hat b_i - \hat b_{MG})(\hat b_i - \hat b_{MG})'}{N (N - 1)}, \\ \hat b_P &= \Big(\sum_i w_i X_i' M X_i\Big)^{-1} \sum_i w_i X_i' M y_i \end{aligned}
    * (H'H)^{-}
    * \hat b_i
    * 2 \hat b - (\hat b_{(1)} + \hat b_{(2)}) / 2
@@ -81160,7 +81177,8 @@ export interface Fns {
    * the first), a fixed case weight w_ij >= 0 (1 without 'w'), W = sum
    * w_ij. With F(t) = 1 / (1 + exp(-t)),
    *
-   * P(y_ij = 1 | u_j) = F(x_ij'b
+   * P(y_ij =
+   *   1 | u_j) = F(x_ij'b
    * + u_j), u_j ~ N(0, sigma^2) independent,
    *
    * the y_ij independent given u_j. The parameters are theta = (b, tau)
@@ -81210,7 +81228,8 @@ export interface Fns {
    * e, e standard logistic with variance pi^2 / 3, that lies between
    * groups) and the median odds ratio of Larsen and Merlo (2005) are
    *
-   * rho = sigma^2 / (sigma^2 +
+   * rho = sigma^2
+   *   / (sigma^2 +
    * pi^2 / 3), MOR = exp(sqrt(2 sigma^2) qnorm(0.75)):
    *
    * the MOR is the median, over pairs of groups drawn at random, of the
@@ -81257,7 +81276,8 @@ export interface Fns {
    * exact to rounding for sigma below 50). Its standard error is by the
    * delta method, sqrt(g' V g), with
    *
-   * dp / db = x integral
+   * dp / db = x
+   *   integral
    * of F'(.) phi(v) dv, dp / dtau = sigma integral of v F'(.) phi(v) dv,
    * F' = F (1 - F),
    *
@@ -81386,7 +81406,7 @@ export interface Fns {
    * w_{ij} \ge 0
    * W = \sum w_{ij}
    * F(t) = 1 / (1 + e^{-t})
-   * P(y_{ij} = 1 \mid u_j) = F(x_{ij}^\top\beta + u_j), \qquad u_j \sim N(0, \sigma^2) \ \mathrm{independent},
+   * \begin{aligned} P(y_{ij} = 1 \mid u_j) &= F(x_{ij}^\top\beta + u_j), \\ & u_j \sim N(0, \sigma^2) \ \mathrm{independent}, \end{aligned}
    * y_{ij}
    * u_j
    * \theta = (\beta, \tau)
@@ -81395,13 +81415,13 @@ export interface Fns {
    * \sigma^2
    * \exp(\beta_k)
    * v = u / \sigma
-   * L_j(\theta) = \int_{-\infty}^{\infty} \exp\{h_j(v)\}\, dv, \qquad h_j(v) = \sum_{i} w_{ij} \big[y_{ij} \eta_{ij} - \log(1 + e^{\eta_{ij}})\big] - \frac{v^2}{2} - \frac{1}{2}\log(2\pi),
+   * \begin{aligned} L_j(\theta) &= \int_{-\infty}^{\infty} \exp\{h_j(v)\}\, dv, \\ h_j(v) &= \sum_{i} w_{ij} \big[y_{ij} \eta_{ij} - \log(1 + e^{\eta_{ij}})\big] - \frac{v^2}{2} - \frac{1}{2}\log(2\pi), \end{aligned}
    * \eta_{ij} = x_{ij}^\top\beta + \sigma v
    * z_k
    * \omega_k
    * \int e^{-z^2} f(z)\, dz
    * h_j
-   * \tilde L_j = \sqrt{2}\, \hat s_j \sum_{k = 1}^{nq} \omega_k\, e^{z_k^2} \exp\{h_j(\hat v_j + \sqrt{2}\, \hat s_j z_k)\}, \qquad \hat v_j = \arg\max_v h_j(v), \quad \hat s_j = \{-h_j''(\hat v_j)\}^{-1/2},
+   * \begin{aligned} \tilde L_j &= \sqrt{2}\, \hat s_j \sum_{k = 1}^{nq} \omega_k\, e^{z_k^2} \exp\{h_j(\hat v_j + \sqrt{2}\, \hat s_j z_k)\}, \\ \hat v_j &= \arg\max_v h_j(v), \\ \hat s_j &= \{-h_j''(\hat v_j)\}^{-1/2}, \end{aligned}
    * h_j'(v) = \sigma \sum_i w_{ij}(y_{ij} - \pi_{ij}) - v
    * h_j''(v) = -\sigma^2 \sum_i w_{ij} \pi_{ij}(1 - \pi_{ij}) - 1
    * \pi_{ij} = F(\eta_{ij})
@@ -81417,11 +81437,11 @@ export interface Fns {
    * \exp(\hat\beta \pm z_{(1 + c)/2}\, se)
    * se_\tau
    * \hat\tau
-   * \sigma: \ \hat\sigma \exp(\pm z\, se_\tau), \qquad se(\hat\sigma) = \hat\sigma\, se_\tau,
+   * \begin{aligned} & \sigma: \ \hat\sigma \exp(\pm z\, se_\tau), \\ se(\hat\sigma) &= \hat\sigma\, se_\tau, \end{aligned}
    * x^\top\beta + u + \varepsilon
    * \varepsilon
    * \pi^2 / 3
-   * \rho = \frac{\sigma^2}{\sigma^2 + \pi^2 / 3}, \qquad MOR = \exp\{\sqrt{2\sigma^2}\, \Phi^{-1}(0.75)\}:
+   * \begin{aligned} \rho &= \frac{\sigma^2}{\sigma^2 + \pi^2 / 3}, \\ MOR &= \exp\{\sqrt{2\sigma^2}\, \Phi^{-1}(0.75)\}: \end{aligned}
    * N(0, 2\sigma^2)
    * \sqrt{2\sigma^2}\, \Phi^{-1}(0.75)
    * H_0: \sigma = 0
@@ -81429,11 +81449,11 @@ export interface Fns {
    * LR = 2\{\tilde\ell(\hat\theta) - \ell_0\}
    * \ell_0
    * \frac{1}{2}\chi^2_0 + \frac{1}{2}\chi^2_1
-   * p = \frac{1}{2} P(\chi^2_1 > LR) \ \ (LR > 0), \qquad p = 1 \ \ (LR = 0).
+   * \begin{aligned} p &= \frac{1}{2} P(\chi^2_1 > LR) \ \ (LR > 0), \\ p &= 1 \ \ (LR = 0). \end{aligned}
    * u_j = \sigma v
    * \exp\{h_j(v)\} / L_j
    * \hat\sigma \hat v_j
-   * E(v \mid y_j) \approx \sum_k q_{jk} v_{jk}, \quad Var(v \mid y_j) \approx \sum_k q_{jk} v_{jk}^2 - \Big(\sum_k q_{jk} v_{jk}\Big)^2, \quad q_{jk} \propto \omega_k e^{z_k^2} \exp\{h_j( v_{jk})\},
+   * \begin{aligned} E(v \mid y_j) &\approx \sum_k q_{jk} v_{jk}, \\ Var(v \mid y_j) &\approx \sum_k q_{jk} v_{jk}^2 - \Big(\sum_k q_{jk} v_{jk}\Big)^2, \\ q_{jk} &\propto \omega_k e^{z_k^2} \exp\{h_j( v_{jk})\}, \end{aligned}
    * v_{jk} = \hat v_j + \sqrt{2}\, \hat s_j z_k
    * \sum_k q_{jk} = 1
    * \hat\sigma
@@ -81443,7 +81463,7 @@ export interface Fns {
    * p(x) = \int F(x^\top\hat\beta + \hat\sigma v)\, \phi(v)\, dv,
    * v = -9, -8.991, \dots, 9
    * \sqrt{g^\top \hat V g}
-   * \frac{\partial p}{\partial \beta} = x \int F'(\cdot)\, \phi(v)\, dv, \qquad \frac{\partial p}{\partial \tau} = \sigma \int v\, F'(\cdot)\, \phi(v)\, dv, \qquad F' = F(1 - F),
+   * \begin{aligned} \frac{\partial p}{\partial \beta} &= x \int F'(\cdot)\, \phi(v)\, dv, \\ \frac{\partial p}{\partial \tau} &= \sigma \int v\, F'(\cdot)\, \phi(v)\, dv, \\ F' &= F(1 - F), \end{aligned}
    * p \pm z\, se
    * \sqrt{k / 2}
    * \omega_k e^{z_k^2} = 1 / \sum_{m = 0}^{nq - 1} \psi_m(z_k)^2
@@ -81555,7 +81575,8 @@ export interface Fns {
    *
    * Estimator:
    *
-   * b^(tau) in argmin_b sum_i w_i rho_tau(y_i - x_i'b), rho_tau(e) =
+   * b^(tau) in argmin_b sum_i w_i rho_tau(y_i - x_i'b),
+   *   rho_tau(e) =
    * e (tau - 1(e < 0))
    *
    * ('obj' is the minimum). As w rho_tau(e) = rho_tau(w e), this is the
@@ -81633,7 +81654,8 @@ export interface Fns {
    * '"nid"': errors whose density at the quantile varies with x, the
    * sandwich (Hendricks and Koenker 1992; Koenker 2005)
    *
-   * V(tau) = tau (1 - tau) H^-1 X'X H^-1, H = sum_i
+   * V(tau) = tau (1 - tau) H^-1 X'X H^-1,
+   *   H = sum_i
    * f_i x_i x_i', f_i = max(0, 2 h / (x_i'(b^(tau + h) - b^(tau - h)) -
    * sqrt(eps))),
    *
@@ -81797,7 +81819,7 @@ export interface Fns {
    * Q_\tau(y \mid x) = \inf\{q : P(y \le q \mid x) \ge \tau\} = x^\top\beta(\tau).
    * \beta_j(\tau)
    * \tau
-   * \hat\beta(\tau) \in \arg\min_{b} \sum_{i = 1}^{n} w_i\, \rho_\tau(y_i - x_i^\top b), \qquad \rho_\tau(e) = e\,\{\tau - 1(e < 0)\}
+   * \begin{aligned} & \hat\beta(\tau) \in \arg\min_{b} \sum_{i = 1}^{n} w_i\, \rho_\tau(y_i - x_i^\top b), \\ \rho_\tau(e) &= e\,\{\tau - 1(e < 0)\} \end{aligned}
    * w \rho_\tau(e) = \rho_\tau(w e)
    * \tilde y_i = w_i y_i
    * \tilde x_i = w_i x_i
@@ -81831,13 +81853,13 @@ export interface Fns {
    * (y_i, x_i, w_i)
    * \lfloor n u \rfloor + 1
    * y_i - x_i^\top\beta(\tau)
-   * \hat V(\tau) = \tau(1 - \tau)\, \hat s(\tau)^2\, (X^\top X)^{-1}, \qquad \hat s(\tau) = \frac{\hat Q(\tau + h) - \hat Q(\tau - h)}{2h},
+   * \begin{aligned} \hat V(\tau) &= \tau(1 - \tau)\, \hat s(\tau)^2\, (X^\top X)^{-1}, \\ \hat s(\tau) &= \frac{\hat Q(\tau + h) - \hat Q(\tau - h)}{2h}, \end{aligned}
    * \hat s
    * s(\tau) = 1 / f(F^{-1}(\tau))
    * \hat Q
    * |r_i| \ge \sqrt{\epsilon}
    * \epsilon
-   * \hat V(\tau) = \tau(1 - \tau)\, H^{-1} X^\top X H^{-1}, \quad H = \sum_i \hat f_i\, x_i x_i^\top, \quad \hat f_i = \max\Big[0, \frac{2h}{x_i^\top\{\hat\beta(\tau + h) - \hat\beta(\tau - h)\} - \sqrt{\epsilon}}\Big],
+   * \begin{aligned} \hat V(\tau) &= \tau(1 - \tau)\, H^{-1} X^\top X H^{-1}, \\ H &= \sum_i \hat f_i\, x_i x_i^\top, \\ \hat f_i &= \max\Big[0, \frac{2h}{x_i^\top\{\hat\beta(\tau + h) - \hat\beta(\tau - h)\} - \sqrt{\epsilon}}\Big], \end{aligned}
    * \tau \pm h
    * \alpha = 0.05
    * h = n^{-1/3}\, z_{0.975}^{2/3} \left[\frac{1.5\, \phi(\Phi^{-1}(\tau))^2}{2\, \Phi^{-1}(\tau)^2 + 1}\right]^{1/3},
@@ -82378,7 +82400,8 @@ export interface Fns {
    * The Aalen-Johansen estimator (Aalen and Johansen 1978) of the
    * competing-risks model is
    *
-   * S(t_(j)) = prod_(l <= j) (1 - d_l / n_l),
+   * S(t_(j)) = prod_(l <= j)
+   *   (1 - d_l / n_l),
    *   F_k(t) = sum_(t_(j) <= t) S(t_(j-1)) d_kj / n_j,
    *
    * with S(t_(0)) = 1: the all-cause Kaplan-Meier estimate just before
@@ -82431,13 +82454,15 @@ export interface Fns {
    * integrals against the martingales of the two kinds of ending in
    * each group l; with
    *
-   * e_gl(t) = h_g
+   * e_gl(t) =
+   *   h_g
    *   (1(g = l) - h_l / sum_m h_m), c_gl(t) = sum_(u > t) e_gl(u)
    *   dGamma(u), b_l(t) = 1 - (1 - F0(t)) / S_l(t),
    *
    * (b_l = 0 where S_l(t) = 0) and the variances of the increments
    *
-   * v_1l(t) = (dF0 / h_l) tau_l, v_2l(t) = (1 -
+   * v_1l(t) = (dF0 / h_l)
+   *   tau_l, v_2l(t) = (1 -
    *   F0(t))^2 o_l / (n_l - d_l)^2 * (n_l - o_l) / max(n_l - 1, 1),
    *
    * where d_l = d_kl + o_l, v_2l = 0 when n_l = d_l, and the correction
@@ -82533,11 +82558,11 @@ export interface Fns {
    * t_{(j)}
    * d_{kj}
    * d_j = \sum_k d_{kj}
-   * \hat S(t_{(j)}) = \prod_{l \le j} \Big(1 - \frac{d_l}{n_l}\Big), \qquad \hat F_k(t) = \sum_{t_{(j)} \le t} \hat S(t_{(j-1)})\, \frac{d_{kj}}{n_j},
+   * \begin{aligned} \hat S(t_{(j)}) &= \prod_{l \le j} \Big(1 - \frac{d_l}{n_l}\Big), \\ \hat F_k(t) &= \sum_{t_{(j)} \le t} \hat S(t_{(j-1)})\, \frac{d_{kj}}{n_j}, \end{aligned}
    * \hat S(t_{(0)}) = 1
    * \hat F_k(t)
    * d_{kj} / n_j
-   * \widehat{\mathrm{var}}\,\hat F_k(t) = \sum_{t_{(j)} \le t} \Big[ \{\hat F_k(t) - \hat F_k(t_{(j)})\}^2 \frac{d_j}{n_j (n_j - d_j)} + \hat S(t_{(j-1)})^2 \frac{d_{kj} (n_j - d_{kj})}{n_j^3} - 2 \{\hat F_k(t) - \hat F_k(t_{(j)})\}\, \hat S(t_{(j-1)}) \frac{d_{kj}}{n_j^2} \Big],
+   * \begin{aligned} \widehat{\mathrm{var}}\,\hat F_k(t) = \sum_{t_{(j)} \le t} \Big[ &\{\hat F_k(t) - \hat F_k(t_{(j)})\}^2 \frac{d_j}{n_j (n_j - d_j)} + \hat S(t_{(j-1)})^2 \frac{d_{kj} (n_j - d_{kj})}{n_j^3} \\ &- 2 \{\hat F_k(t) - \hat F_k(t_{(j)})\}\, \hat S(t_{(j-1)}) \frac{d_{kj}}{n_j^2} \Big], \end{aligned}
    * n_j = d_j
    * \log(-\log F)
    * \hat F^{\exp(\pm z_{(1 + level)/2}\, \mathrm{se} / (\hat F \log \hat F))},
@@ -82550,15 +82575,15 @@ export interface Fns {
    * o_g
    * \hat S_g
    * \hat F_{kg}
-   * h_g = \frac{n_g}{\hat S_g(t-)}, \quad R_g = h_g \{1 - \hat F_{kg}(t-)\}, \quad D = \sum_g d_{kg}, \quad d\hat F^0 = \frac{D}{\sum_g h_g}, \quad d\hat\Gamma = \frac{d\hat F^0}{1 - \hat F^0(t-)},
+   * \begin{aligned} h_g &= \frac{n_g}{\hat S_g(t-)}, \\ R_g &= h_g \{1 - \hat F_{kg}(t-)\}, \\ D &= \sum_g d_{kg}, \\ d\hat F^0 &= \frac{D}{\sum_g h_g}, \\ d\hat\Gamma &= \frac{d\hat F^0}{1 - \hat F^0(t-)}, \end{aligned}
    * \hat F^0
    * d\hat F^0
    * h_g = 0
    * z_g = \sum_t \Big\{d_{kg}(t) - R_g(t) \frac{D(t)}{\sum_l R_l(t)}\Big\}.
-   * e_{gl}(t) = h_g \Big(1\{g = l\} - \frac{h_l}{\sum_m h_m}\Big), \qquad c_{gl}(t) = \sum_{u > t} e_{gl}(u)\, d\hat\Gamma(u), \qquad b_l(t) = 1 - \frac{1 - \hat F^0(t)}{\hat S_l(t)},
+   * \begin{aligned} e_{gl}(t) &= h_g \Big(1\{g = l\} - \frac{h_l}{\sum_m h_m}\Big), \\ c_{gl}(t) &= \sum_{u > t} e_{gl}(u)\, d\hat\Gamma(u), \\ b_l(t) &= 1 - \frac{1 - \hat F^0(t)}{\hat S_l(t)}, \end{aligned}
    * b_l = 0
    * \hat S_l(t) = 0
-   * v_{1l}(t) = \frac{d\hat F^0}{h_l}\, \tau_l, \qquad v_{2l}(t) = \frac{\{1 - \hat F^0(t)\}^2\, o_l}{(n_l - d_l)^2} \cdot \frac{n_l - o_l}{\max(n_l - 1, 1)},
+   * \begin{aligned} v_{1l}(t) &= \frac{d\hat F^0}{h_l}\, \tau_l, \\ v_{2l}(t) &= \frac{\{1 - \hat F^0(t)\}^2\, o_l}{(n_l - d_l)^2} \cdot \frac{n_l - o_l}{\max(n_l - 1, 1)}, \end{aligned}
    * d_l = d_{kl} + o_l
    * v_{2l} = 0
    * n_l = d_l
@@ -83730,7 +83755,7 @@ export interface Fns {
    * D_g
    * N_g
    * T = (J + m / 1440 - 2451545) / 36525
-   * \begin{aligned} L_0 &= 280.46646 + T (36000.76983 + 0.0003032 T) \pmod{360},\\ M &= 357.52911 + T (35999.05029 - 0.0001537 T),\\ e &= 0.016708634 - T (0.000042037 + 0.0000001267 T),\\ C &= (1.914602 - T (0.004817 + 0.000014 T)) \sin M + (0.019993 - 0.000101 T) \sin 2M + 0.000289 \sin 3M,\\ \Omega &= 125.04 - 1934.136 T,\\ \lambda &= L_0 + C - 0.00569 - 0.00478 \sin \Omega,\\ \varepsilon &= 23 + \{26 + (21.448 - T (46.815 + T (0.00059 - 0.001813 T))) / 60\} / 60 + 0.00256 \cos \Omega,\\ \delta &= \arcsin(\sin \varepsilon \sin \lambda), \qquad y = \tan^2(\varepsilon / 2),\\ E &= 4\, \frac{180}{\pi} \{y \sin 2L_0 - 2 e \sin M + 4 e y \sin M \cos 2L_0 - \tfrac12 y^2 \sin 4L_0 - \tfrac54 e^2 \sin 2M\}, \end{aligned}
+   * \begin{aligned} L_0 &= 280.46646 + T (36000.76983 + 0.0003032 T) \pmod{360},\\ M &= 357.52911 + T (35999.05029 - 0.0001537 T),\\ e &= 0.016708634 - T (0.000042037 + 0.0000001267 T),\\ C &= (1.914602 - T (0.004817 + 0.000014 T)) \sin M \\ &\qquad + (0.019993 - 0.000101 T) \sin 2M + 0.000289 \sin 3M,\\ \Omega &= 125.04 - 1934.136 T,\\ \lambda &= L_0 + C - 0.00569 - 0.00478 \sin \Omega,\\ \varepsilon &= 23 + \{26 + (21.448 - T (46.815 + T (0.00059 - 0.001813 T))) / 60\} / 60 \\ &\qquad + 0.00256 \cos \Omega,\\ \delta &= \arcsin(\sin \varepsilon \sin \lambda),\\ y &= \tan^2(\varepsilon / 2),\\ E &= 4\, \frac{180}{\pi} \{y \sin 2L_0 - 2 e \sin M + 4 e y \sin M \cos 2L_0 \\ &\qquad - \tfrac12 y^2 \sin 4L_0 - \tfrac54 e^2 \sin 2M\}, \end{aligned}
    * \delta
    * \varphi
    * \ell
@@ -89038,7 +89063,8 @@ export interface Fns {
    * With m_d(x) estimating E[Y_i | X_i = x, D_i = d] and e(x)
    * estimating P(D_i = 1 | X_i = x),
    *
-   * G_i1 = m_1(X_i) + D_i
+   * G_i1 = m_1(X_i) +
+   *   D_i
    *   (Y_i - m_1(X_i)) / e(X_i), G_i0 = m_0(X_i) + (1 - D_i) (Y_i -
    *   m_0(X_i)) / (1 - e(X_i)),
    *
@@ -89109,15 +89135,15 @@ export interface Fns {
    * n_{dg} - 1
    * \hat V(\pi) = \sum_g P_g \{\pi_g \bar Y_{1g} + (1 - \pi_g) \bar Y_{0g}\} - n^{-1} \sum_i \pi_i c_i,
    * \widehat{se}^2 = \sum_g P_g^2 \left\{\pi_g^2 \frac{s^2_{1g}}{n_{1g}} + (1 - \pi_g)^2 \frac{s^2_{0g}}{n_{0g}} \right\},
-   * \hat V(\pi) - \hat V(\pi') = \sum_g P_g (\pi_g - \pi'_g) (\bar Y_{1g} - \bar Y_{0g}) - n^{-1} \sum_i (\pi_i - \pi'_i) c_i, \quad \widehat{se}^2 = \sum_g P_g^2 (\pi_g - \pi'_g)^2 \left( \frac{s^2_{1g}}{n_{1g}} + \frac{s^2_{0g}}{n_{0g}}\right).
+   * \begin{aligned} \hat V(\pi) - \hat V(\pi') &= \sum_g P_g (\pi_g - \pi'_g) (\bar Y_{1g} - \bar Y_{0g}) - n^{-1} \sum_i (\pi_i - \pi'_i) c_i, \\ \widehat{se}^2 &= \sum_g P_g^2 (\pi_g - \pi'_g)^2 \left( \frac{s^2_{1g}}{n_{1g}} + \frac{s^2_{0g}}{n_{0g}}\right). \end{aligned}
    * P_g
    * \hat m_d(x)
    * E[Y_i \mid X_i = x, D_i = d]
    * \hat e(x)
    * P(D_i = 1 \mid X_i = x)
-   * \Gamma_{i1} = \hat m_1(X_i) + \frac{D_i \{Y_i - \hat m_1(X_i)\}}{ \hat e(X_i)}, \quad \Gamma_{i0} = \hat m_0(X_i) + \frac{(1 - D_i) \{Y_i - \hat m_0(X_i)\}}{1 - \hat e(X_i)},
+   * \begin{aligned} \Gamma_{i1} &= \hat m_1(X_i) + \frac{D_i \{Y_i - \hat m_1(X_i)\}}{ \hat e(X_i)}, \\ \Gamma_{i0} &= \hat m_0(X_i) + \frac{(1 - D_i) \{Y_i - \hat m_0(X_i)\}}{1 - \hat e(X_i)}, \end{aligned}
    * v_i = \sum_a \pi_{ia} (\Gamma_{ia} - c_{ia})
-   * \hat V(\pi) = \frac{1}{n} \sum_i v_i, \quad \widehat{se} = \left\{\frac{1}{n (n - 1)} \sum_i (v_i - \hat V)^2\right\}^{1/2},
+   * \begin{aligned} \hat V(\pi) &= \frac{1}{n} \sum_i v_i, \\ \widehat{se} &= \left\{\frac{1}{n (n - 1)} \sum_i (v_i - \hat V)^2\right\}^{1/2}, \end{aligned}
    * v_i - v'_i
    * \{Y_i(0), Y_i(1)\}
    * D_i
@@ -97417,8 +97443,8 @@ export interface Fns {
    * \hat p(m \mid a, c)
    * \hat P(a \mid c)
    * \hat P(c)
-   * \hat\Psi(a, a^*) = \sum_c \hat P(c) \sum_m \hat\mu(a, m, c)\, \hat p(m \mid a^*, c), \qquad \widehat{\mathrm{cde}}(m) = \sum_c \hat P(c) \big(\hat\mu(a_1, m, c) - \hat\mu(a_0, m, c)\big).
-   * E[Y \mid a, m, c] = \theta_0 + \theta_1' d + \theta_2 m + \theta_3' d\, m + \theta_4' c, \qquad E[M \mid a, c] = \beta_0 + \beta_1' d + \beta_2' c,
+   * \begin{aligned} \hat\Psi(a, a^*) &= \sum_c \hat P(c) \sum_m \hat\mu(a, m, c)\, \hat p(m \mid a^*, c), \\ \widehat{\mathrm{cde}}(m) &= \sum_c \hat P(c) \big(\hat\mu(a_1, m, c) - \hat\mu(a_0, m, c)\big). \end{aligned}
+   * \begin{aligned} E[Y \mid a, m, c] &= \theta_0 + \theta_1' d + \theta_2 m + \theta_3' d\, m + \theta_4' c, \\ E[M \mid a, c] &= \beta_0 + \beta_1' d + \beta_2' c, \end{aligned}
    * \bar c
    * b = \beta_0 + \beta_2'\bar c
    * \begin{aligned} \mathrm{nde0} &= \theta_{1g} + \theta_{3g} b, & \mathrm{nie1} &= \beta_{1g} (\theta_2 + \theta_{3g}), \\ \mathrm{nde1} &= \theta_{1g} + \theta_{3g} (b + \beta_{1g}), & \mathrm{nie0} &= \beta_{1g} \theta_2, \\ \mathrm{int} &= \theta_{3g} \beta_{1g}, & \mathrm{cde}(m) &= \theta_{1g} + \theta_{3g} m . \end{aligned}
@@ -98032,7 +98058,7 @@ export interface Fns {
    * [l_j, u_j]
    * h_j \ge 0
    * c_j \ge 0
-   * \min_{\Delta} \sum_{j \in A} c_j |\Delta_j| \quad \text{s.t.} \quad b + w'(x_i + \Delta) \le t,\ l_j \le x_{ij} + \Delta_j \le u_j,\ \Delta_j \in h_j \mathbb{Z} \ (h_j > 0),\ \Delta_j = 0\ (j \notin A).
+   * \begin{aligned} &\min_{\Delta} \sum_{j \in A} c_j |\Delta_j| \quad \text{s.t.} \quad b + w'(x_i + \Delta) \le t,\ l_j \le x_{ij} + \Delta_j \le u_j, \\ &\Delta_j \in h_j \mathbb{Z} \ (h_j > 0),\ \Delta_j = 0\ (j \notin A). \end{aligned}
    * \Delta
    * -\mathrm{sign}(w_j)
    * r_j
@@ -103200,7 +103226,7 @@ export interface Fns {
    * "Notice of a newer release" of crimlab-package).
    *
    * The request is one HTTP HEAD of
-   * https://github.com/rootcoder007/crimlab/releases/latest
+   * <https://github.com/rootcoder007/crimlab/releases/latest>
    * ('curlGetHeaders()', redirects not followed, 'timeout' 2 seconds);
    * the version is read from the 'Location' header
    * (.../releases/tag/v<x.y.z>) and compared with
@@ -105118,7 +105144,8 @@ export interface Fns {
    * Log filter-bank energies and the orthonormal discrete cosine
    * transform (DCT-II), coefficient 0 (the mean level) dropped:
    *
-   * E_tj = log(max(sum_k H_j(phi_k) P_tk, 1e-300)), c_tr = sqrt(2 / J)
+   * E_tj = log(max(sum_k H_j(phi_k) P_tk, 1e-300)), c_tr = sqrt(2
+   *   / J)
    * sum_j E_tj cos(pi r (j - 1/2) / J), r = 1, ..., R.
    *
    * Deltas are the least-squares slopes over +-k frames, the end frames
@@ -105185,7 +105212,7 @@ export interface Fns {
    * f_{lo}
    * f_{hi}
    * H_j(\varphi) = \begin{cases} \frac{\varphi - e_{j-1}}{e_j - e_{j-1}} & e_{j-1} \le \varphi \le e_j \\ \frac{e_{j+1} - \varphi}{e_{j+1} - e_j} & e_j < \varphi \le e_{j+1} \\ 0 & \text{otherwise.} \end{cases}
-   * E_{tj} = \log \max\Big(\sum_k H_j(\varphi_k) P_{tk}, 10^{-300}\Big), \quad c_{tr} = \sqrt{\frac{2}{J}} \sum_{j=1}^{J} E_{tj} \cos\Big(\frac{\pi r (j - 1/2)}{J}\Big), \quad r = 1, \dots, R.
+   * \begin{aligned} E_{tj} &= \log \max\Big(\sum_k H_j(\varphi_k) P_{tk}, 10^{-300}\Big), \\ c_{tr} &= \sqrt{\frac{2}{J}} \sum_{j=1}^{J} E_{tj} \cos\Big(\frac{\pi r (j - 1/2)}{J}\Big), \\ r &= 1, \dots, R. \end{aligned}
    * \pm k
    * \Delta c_{tr} = \frac{\sum_{i=1}^{k} i\,(c_{t+i,r} - c_{t-i,r})}{2 \sum_{i=1}^{k} i^2}.
    * 10^{-300}
@@ -105469,14 +105496,13 @@ export interface Fns {
    * Algorithm:
    *
    * T starts from standard normal draws (R's generator set by 'seed',
-   * filled column by column, so `set.seed(seed); matrix(rnorm(G * M
-   *
-   *         * r), G * M)is the start);maxitEM iterations, each with the
-   *           minimum-divergence step whenmd'is'TRUE`; Q is the lower
-   *           Cholesky factor. No convergence test: the chapter gives
-   *           none, and the likelihood is not monitored.
-   *           Responsibilities on the log scale. Cost per iteration O(J
-   *           (G M R^2 + R^3) + G R^3); statistics once, O(N G M).
+   * filled column by column, so set.seed(seed); matrix(rnorm(G * M *
+   * r), G * M) is the start); 'maxit' EM iterations, each with the
+   * minimum-divergence step when 'md' is 'TRUE'; Q is the lower
+   * Cholesky factor. No convergence test: the chapter gives none, and
+   * the likelihood is not monitored. Responsibilities on the log scale.
+   * Cost per iteration O(J (G M R^2 + R^3) + G R^3); statistics once,
+   * O(N G M).
    *
    * Assumptions and limits:
    *

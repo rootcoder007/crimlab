@@ -579,7 +579,7 @@ def cmprk(time: Any, cause: Any, grp: Any = None, cens: Any = 0, w: Any = None,
 
     .. math::
 
-       \hat S(t_{(j)}) = \prod_{l \le j} \Big(1 - \frac{d_l}{n_l}\Big), \qquad \hat F_k(t) = \sum_{t_{(j)} \le t} \hat S(t_{(j-1)})\, \frac{d_{kj}}{n_j},
+       \begin{aligned} \hat S(t_{(j)}) &= \prod_{l \le j} \Big(1 - \frac{d_l}{n_l}\Big), \\ \hat F_k(t) &= \sum_{t_{(j)} \le t} \hat S(t_{(j-1)})\, \frac{d_{kj}}{n_j}, \end{aligned}
 
     with :math:`\hat S(t_{(0)}) = 1`: the all-cause Kaplan-Meier estimate just before each
     time, times the share ending by cause :math:`k` there. ``cif`` has one row per
@@ -593,7 +593,7 @@ def cmprk(time: Any, cause: Any, grp: Any = None, cens: Any = 0, w: Any = None,
 
     .. math::
 
-       \widehat{\mathrm{var}}\,\hat F_k(t) = \sum_{t_{(j)} \le t} \Big[ \{\hat F_k(t) - \hat F_k(t_{(j)})\}^2 \frac{d_j}{n_j (n_j - d_j)} + \hat S(t_{(j-1)})^2 \frac{d_{kj} (n_j - d_{kj})}{n_j^3} - 2 \{\hat F_k(t) - \hat F_k(t_{(j)})\}\, \hat S(t_{(j-1)}) \frac{d_{kj}}{n_j^2} \Big],
+       \begin{aligned} \widehat{\mathrm{var}}\,\hat F_k(t) = \sum_{t_{(j)} \le t} \Big[ &\{\hat F_k(t) - \hat F_k(t_{(j)})\}^2 \frac{d_j}{n_j (n_j - d_j)} + \hat S(t_{(j-1)})^2 \frac{d_{kj} (n_j - d_{kj})}{n_j^3} \\ &- 2 \{\hat F_k(t) - \hat F_k(t_{(j)})\}\, \hat S(t_{(j-1)}) \frac{d_{kj}}{n_j^2} \Big], \end{aligned}
 
     the first term taken as 0 where :math:`n_j = d_j`. ``se`` is its square root. It is
     the variance ``survival::survfit()`` reports for its multi-state estimate on
@@ -619,7 +619,7 @@ def cmprk(time: Any, cause: Any, grp: Any = None, cens: Any = 0, w: Any = None,
 
     .. math::
 
-       h_g = \frac{n_g}{\hat S_g(t-)}, \quad R_g = h_g \{1 - \hat F_{kg}(t-)\}, \quad D = \sum_g d_{kg}, \quad d\hat F^0 = \frac{D}{\sum_g h_g}, \quad d\hat\Gamma = \frac{d\hat F^0}{1 - \hat F^0(t-)},
+       \begin{aligned} h_g &= \frac{n_g}{\hat S_g(t-)}, \\ R_g &= h_g \{1 - \hat F_{kg}(t-)\}, \\ D &= \sum_g d_{kg}, \\ d\hat F^0 &= \frac{D}{\sum_g h_g}, \\ d\hat\Gamma &= \frac{d\hat F^0}{1 - \hat F^0(t-)}, \end{aligned}
 
     :math:`\hat F^0` the running sum of :math:`d\hat F^0`, the pooled estimate under the
     null hypothesis (:math:`h_g = 0` once a group has nobody at risk). The score of group
@@ -635,13 +635,13 @@ def cmprk(time: Any, cause: Any, grp: Any = None, cens: Any = 0, w: Any = None,
 
     .. math::
 
-       e_{gl}(t) = h_g \Big(1\{g = l\} - \frac{h_l}{\sum_m h_m}\Big), \qquad c_{gl}(t) = \sum_{u > t} e_{gl}(u)\, d\hat\Gamma(u), \qquad b_l(t) = 1 - \frac{1 - \hat F^0(t)}{\hat S_l(t)},
+       \begin{aligned} e_{gl}(t) &= h_g \Big(1\{g = l\} - \frac{h_l}{\sum_m h_m}\Big), \\ c_{gl}(t) &= \sum_{u > t} e_{gl}(u)\, d\hat\Gamma(u), \\ b_l(t) &= 1 - \frac{1 - \hat F^0(t)}{\hat S_l(t)}, \end{aligned}
 
     (:math:`b_l = 0` where :math:`\hat S_l(t) = 0`) and the variances of the increments
 
     .. math::
 
-       v_{1l}(t) = \frac{d\hat F^0}{h_l}\, \tau_l, \qquad v_{2l}(t) = \frac{\{1 - \hat F^0(t)\}^2\, o_l}{(n_l - d_l)^2} \cdot \frac{n_l - o_l}{\max(n_l - 1, 1)},
+       \begin{aligned} v_{1l}(t) &= \frac{d\hat F^0}{h_l}\, \tau_l, \\ v_{2l}(t) &= \frac{\{1 - \hat F^0(t)\}^2\, o_l}{(n_l - d_l)^2} \cdot \frac{n_l - o_l}{\max(n_l - 1, 1)}, \end{aligned}
 
     where :math:`d_l = d_{kl} + o_l`, :math:`v_{2l} = 0` when :math:`n_l = d_l`, and the
     correction for tied endings of cause :math:`k` is :math:`\tau_l = 1` when

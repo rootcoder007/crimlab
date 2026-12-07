@@ -151,7 +151,7 @@ def vodprp(date: Any, time: Any, grp: Any, lat: Any, lon: Any, tz: Any = 0, ref:
 
     .. math::
 
-       \begin{aligned} L_0 &= 280.46646 + T (36000.76983 + 0.0003032 T) \pmod{360},\\ M &= 357.52911 + T (35999.05029 - 0.0001537 T),\\ e &= 0.016708634 - T (0.000042037 + 0.0000001267 T),\\ C &= (1.914602 - T (0.004817 + 0.000014 T)) \sin M + (0.019993 - 0.000101 T) \sin 2M + 0.000289 \sin 3M,\\ \Omega &= 125.04 - 1934.136 T,\\ \lambda &= L_0 + C - 0.00569 - 0.00478 \sin \Omega,\\ \varepsilon &= 23 + \{26 + (21.448 - T (46.815 + T (0.00059 - 0.001813 T))) / 60\} / 60 + 0.00256 \cos \Omega,\\ \delta &= \arcsin(\sin \varepsilon \sin \lambda), \qquad y = \tan^2(\varepsilon / 2),\\ E &= 4\, \frac{180}{\pi} \{y \sin 2L_0 - 2 e \sin M + 4 e y \sin M \cos 2L_0 - \tfrac12 y^2 \sin 4L_0 - \tfrac54 e^2 \sin 2M\}, \end{aligned}
+       \begin{aligned} L_0 &= 280.46646 + T (36000.76983 + 0.0003032 T) \pmod{360},\\ M &= 357.52911 + T (35999.05029 - 0.0001537 T),\\ e &= 0.016708634 - T (0.000042037 + 0.0000001267 T),\\ C &= (1.914602 - T (0.004817 + 0.000014 T)) \sin M \\ &\qquad + (0.019993 - 0.000101 T) \sin 2M + 0.000289 \sin 3M,\\ \Omega &= 125.04 - 1934.136 T,\\ \lambda &= L_0 + C - 0.00569 - 0.00478 \sin \Omega,\\ \varepsilon &= 23 + \{26 + (21.448 - T (46.815 + T (0.00059 - 0.001813 T))) / 60\} / 60 \\ &\qquad + 0.00256 \cos \Omega,\\ \delta &= \arcsin(\sin \varepsilon \sin \lambda),\\ y &= \tan^2(\varepsilon / 2),\\ E &= 4\, \frac{180}{\pi} \{y \sin 2L_0 - 2 e \sin M + 4 e y \sin M \cos 2L_0 \\ &\qquad - \tfrac12 y^2 \sin 4L_0 - \tfrac54 e^2 \sin 2M\}, \end{aligned}
 
     :math:`\delta` the declination and :math:`E` the equation of time in minutes. At
     latitude :math:`\varphi` and longitude :math:`\ell` (east positive) the sun is at

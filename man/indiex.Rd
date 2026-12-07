@@ -5,8 +5,8 @@
 \title{Statistics Canada tables on Indigenous peoples, by subject}
 \usage{
 indiex(
-  name = c("health", "mentalhealth", "wellbeing", "suicide", "censuspop", "censushh",
-    "lifeexp", "infantmort"),
+  name = c("health", "mentalhealth", "wellbeing", "suicide", "censuspop",
+    "censushh", "lifeexp", "infantmort"),
   load = FALSE,
   base = getOption("crimlab.data", "https://data.crimlab.dev")
 )

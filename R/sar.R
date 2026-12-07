@@ -725,20 +725,21 @@ print.opteffort <- function(x, ...) {
 #' over the square \eqn{Q_s} of half side \eqn{f_s E} centred on the
 #' datum, with relative effort \eqn{z_s = Z_s / E^2}{z_s = Z_s / E^2} and
 #' coverage
-#' \deqn{C_s = \frac{z_s}{(2 f_s)^2}, \qquad \mathrm{POD}(C) =
-#' \begin{cases} 1 - e^{-C} & \text{random} \\ \min(C, 1) &
-#' \text{definite} \\ \operatorname{erf}(\sqrt{\pi}\, C / 2) &
-#' \text{inverse cube} \\ C\ (C < m),\ 1 - (1 - m)^{C/m}\ (C \ge m) &
-#' \text{M-Beta} \end{cases}}{C_s = z_s / (2 f_s)^2; POD(C) = 1 - exp(-C)
+#' \deqn{\begin{aligned} C_s &= \frac{z_s}{(2 f_s)^2}, \\ \mathrm{POD}(C) &=
+#'   \begin{cases} 1 - e^{-C} & \text{random} \\ \min(C, 1) & \text{definite} \\
+#'   \operatorname{erf}(\sqrt{\pi}\, C / 2) & \text{inverse cube} \\ C\ (C < m),\
+#'   1 - (1 - m)^{C/m}\ (C \ge m) & \text{M-Beta} \end{cases} \end{aligned}}{C_s
+#'   = z_s / (2 f_s)^2; POD(C) = 1 - exp(-C)
 #' (random), min(C, 1) (definite), erf(sqrt(pi) C / 2) (inverse cube), C
 #' for C < m and 1 - (1 - m)^(C / m) beyond (M-Beta).}
 #'
 #' \strong{Optimisation.} With \eqn{g_s(h)} the (unnormalised) mass of
 #' the position density left after searches \eqn{1, \dots, s - 1}{1, ...,
 #' s - 1} inside the centred square of half side \eqn{h},
-#' \deqn{g_1(h) = \big(2\Phi(h/\sigma) - 1\big)^2, \qquad \text{the
-#' density in } Q_r \text{ multiplied by } 1 - \mathrm{POD}(C_r) \text{
-#' after search } r,}{g_1(h) = (2 Phi(h / sigma) - 1)^2, the density
+#' \deqn{\begin{aligned} g_1(h) &= \big(2\Phi(h/\sigma) - 1\big)^2, \\ &
+#'   \text{the density in } Q_r \text{ multiplied by } 1 - \mathrm{POD}(C_r)
+#'   \text{ after search } r, \end{aligned}}{g_1(h) = (2 Phi(h / sigma) - 1)^2,
+#'   the density
 #' inside Q_r multiplied by 1 - POD(C_r) after search r,}
 #' (computed exactly over the nested shells between the earlier squares),
 #' \eqn{f_s} maximises \eqn{g_s(f E)\, \mathrm{POD}(z_s / (2f)^2)}{g_s(f
@@ -748,10 +749,11 @@ print.opteffort <- function(x, ...) {
 #' \eqn{10^{-10}}{1e-10}); a maximum outside \eqn{[0.02, 10]} is not
 #' found. With \eqn{\ell_{s}}{l_s} the mass not yet found before search
 #' \eqn{s} (\eqn{\ell_1 = 1}{l_1 = 1}),
-#' \deqn{\mathrm{poc}_s = \frac{g_s(f_s E)}{\ell_s}, \quad
-#' \mathrm{pos}_s = \mathrm{poc}_s\, \mathrm{POD}(C_s), \quad \ell_{s+1}
-#' = \ell_s - g_s(f_s E)\,\mathrm{POD}(C_s), \quad \mathrm{cumpos}_s = 1 -
-#' \ell_{s+1},}{poc_s = g_s(f_s E) / l_s, pos_s = poc_s POD(C_s), l_(s+1)
+#' \deqn{\begin{aligned} \mathrm{poc}_s &= \frac{g_s(f_s E)}{\ell_s}, \\
+#'   \mathrm{pos}_s &= \mathrm{poc}_s\, \mathrm{POD}(C_s), \\ \ell_{s+1} &=
+#'   \ell_s - g_s(f_s E)\,\mathrm{POD}(C_s), \\ \mathrm{cumpos}_s &= 1 -
+#'   \ell_{s+1}, \end{aligned}}{poc_s = g_s(f_s E) / l_s, pos_s = poc_s POD(C_s),
+#'   l_(s+1)
 #' = l_s - g_s(f_s E) POD(C_s), cumpos_s = 1 - l_(s+1),}
 #' so `poc` and `pos` are conditional on the earlier searches having
 #' failed and `cumpos` is unconditional. Each search is optimal given the

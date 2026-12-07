@@ -13,9 +13,10 @@
 #'
 #' In group \eqn{g}, with \eqn{TP}, \eqn{FP}, \eqn{TN}, \eqn{FN} the counts
 #' of true and false positives and negatives and \eqn{n} the group's size,
-#' \deqn{acc = \frac{TP + TN}{n}, \quad tpr = \frac{TP}{TP + FN}, \quad
-#'   tnr = \frac{TN}{TN + FP}, \quad ppv = \frac{TP}{TP + FP}, \quad
-#'   npv = \frac{TN}{TN + FN},}{acc = (TP + TN) / n, tpr = TP / (TP + FN),
+#' \deqn{\begin{aligned} acc &= \frac{TP + TN}{n}, \\ tpr &= \frac{TP}{TP +
+#'   FN}, \\ tnr &= \frac{TN}{TN + FP}, \\ ppv &= \frac{TP}{TP + FP}, \\ npv &=
+#'   \frac{TN}{TN + FN}, \end{aligned}}{acc = (TP + TN) / n, tpr = TP / (TP +
+#'   FN),
 #'   tnr = TN / (TN + FP), ppv = TP / (TP + FP), npv = TN / (TN + FN),}
 #' \eqn{fpr = 1 - tnr}, \eqn{fnr = 1 - tpr}, \eqn{ppos = (TP + FP) / n},
 #' \eqn{npos = TP + FP} and
@@ -191,8 +192,9 @@ fair <- function(score, y, grp, cut = 0.5, base = 1, conf = 0.95,
 #' \eqn{n_t = n_a + n_b} and \eqn{w = (n_a a + n_b b) / n_t}, write
 #' \eqn{Q(r, M) = r' M^{-1} r + \log\det M}{Q(r, M) = r' M^-1 r + log det M}.
 #' Then
-#' \deqn{\log LR = \frac{1}{2} [Q(a - \mu, U / n_a + C) + Q(b - \mu, U / n_b
-#'   + C) - Q(a - b, U / n_a + U / n_b) - Q(w - \mu, U / n_t + C)],}{log LR
+#' \deqn{\begin{aligned} \log LR = \tfrac{1}{2} [ &Q(a - \mu, U / n_a + C) +
+#'   Q(b - \mu, U / n_b + C) \\ &- Q(a - b, U / n_a + U / n_b) - Q(w - \mu,
+#'   U / n_t + C)], \end{aligned}}{log LR
 #'   = (Q(a - mu, U / na + C) + Q(b - mu, U / nb + C) - Q(a - b, U / na + U /
 #'   nb) - Q(w - mu, U / nt + C)) / 2,}
 #' the normal form of Aitken and Lucy (2004). A positive value supports the

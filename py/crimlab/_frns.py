@@ -1038,14 +1038,18 @@ def kinidx(g1: Any, g2: Any, freq: Any, rel: Any = "parent", theta: float = 0) -
 
     With :math:`\\theta` = ``theta`` above 0, the alleles of the two people that are not
     identical by descent are drawn by the sampling formula
-    :math:`\\Pr(y \\mid n_y \\text{ of } n) = [n_y \\theta + (1 - \\theta) p_y] / [1 + (n - 1) \\theta]` (Weir
-    2020, eq. 12.3), as Weir (2020, sec. 12.2.2.1) does for related people in a
+
+    .. math::
+
+       \\Pr(y \\mid n_y \\text{ of } n) = \\frac{n_y \\theta + (1 - \\theta) p_y}{1 + (n - 1) \\theta}
+
+    (Weir 2020, eq. 12.3), as Weir (2020, sec. 12.2.2.1) does for related people in a
     structured population. For :math:`G_1 = ab` and :math:`G_2 = cd`, with
     :math:`\\Pr(\\cdot \\mid S)` the formula after the alleles :math:`S`,
 
     .. math::
 
-       P_0 = m \\Pr(c \\mid ab) \\Pr(d \\mid abc), \\quad P_1 = \\sum_{(x, y)} \\frac{n_x(ab)}{2} \\Pr(y \\mid ab), \\quad \\mathrm{KI} = k_0 + k_1 \\frac{P_1}{P_0} + k_2 \\frac{1(G_2 = G_1)}{P_0},
+       \\begin{aligned} P_0 &= m \\Pr(c \\mid ab) \\Pr(d \\mid abc), \\\\ P_1 &= \\sum_{(x, y)} \\frac{n_x(ab)}{2} \\Pr(y \\mid ab), \\\\ \\mathrm{KI} &= k_0 + k_1 \\frac{P_1}{P_0} + k_2 \\frac{1(G_2 = G_1)}{P_0}, \\end{aligned}
 
     where :math:`m` is 2 for a heterozygous :math:`G_2` and 1 otherwise, the sum runs
     over the orderings :math:`(x, y)` of :math:`G_2` (one for a homozygote: :math:`x`

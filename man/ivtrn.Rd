@@ -87,14 +87,14 @@ final \eqn{T}{T} (step 4 of the appendix).
 \section{Algorithm}{
 
 \eqn{T}{T} starts from standard normal draws (R's generator set by
-\code{seed}, filled column by column, so `set.seed(seed); matrix(rnorm(G * M
-\itemize{
-\item r), G * M)\verb{is the start);}maxit\verb{EM iterations, each with the minimum-divergence step when}md\code{is}TRUE`; Q is the lower Cholesky
+\code{seed}, filled column by column, so
+\verb{set.seed(seed); matrix(rnorm(G * M * r), G * M)} is the start);
+\code{maxit} EM iterations, each with the
+minimum-divergence step when \code{md} is \code{TRUE}; Q is the lower Cholesky
 factor. No convergence test: the chapter gives none, and the
 likelihood is not monitored. Responsibilities on the log scale.
 Cost per iteration \eqn{O(J (G M R^2 + R^3) + G R^3)}{O(J (G M R^2 +
 R^3) + G R^3)}; statistics once, \eqn{O(N G M)}{O(N G M)}.
-}
 }
 
 \section{Assumptions and limits}{

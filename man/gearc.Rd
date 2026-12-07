@@ -52,9 +52,10 @@ w_.i)^2} with row and column sums \eqn{w_{i\cdot}}{w_i.},
 m_2^2}{b2 = n sum (x_i - xbar)^4 / m2^2},
 \deqn{V_N = \frac{(2 S_1 + S_2)(n - 1) - 4 S_0^2}{2 (n + 1) S_0^2},}{vn
 = ((2 S1 + S2)(n - 1) - 4 S0^2) / (2 (n + 1) S0^2),}
-\deqn{V_R = \frac{(n - 1) S_1 (n^2 - 3n + 3 - (n - 1) b_2) - \tfrac14
-(n - 1) S_2 (n^2 + 3n - 6 - (n^2 - n + 2) b_2) + S_0^2 (n^2 - 3 - (n -
-1)^2 b_2)}{n (n - 2)(n - 3) S_0^2},}{vr = ((n - 1) S1 (n^2 - 3 n + 3 -
+\deqn{\begin{aligned} V_R = \frac{1}{n (n - 2)(n - 3) S_0^2} \Big[ &(n -
+1) S_1 (n^2 - 3n + 3 - (n - 1) b_2) \\ &- \tfrac14 (n - 1) S_2 (n^2 + 3n
+- 6 - (n^2 - n + 2) b_2) \\ &+ S_0^2 (n^2 - 3 - (n - 1)^2 b_2) \Big],
+\end{aligned}}{vr = ((n - 1) S1 (n^2 - 3 n + 3 -
 (n - 1) b2) - (1/4)(n - 1) S2 (n^2 + 3 n - 6 - (n^2 - n + 2) b2) + S0^2
 (n^2 - 3 - (n - 1)^2 b2)) / (n (n - 2)(n - 3) S0^2),}
 \code{zn} \eqn{= (1 - C) / \sqrt{V_N}}{= (1 - C) / sqrt(vn)}, \code{zr} likewise

@@ -635,6 +635,13 @@ indtabs <- function(
 #' libraries can. R's fetching of a large file in chunks that a later call
 #' continues is R's alone: elsewhere a file comes in one request, tried
 #' again as R tries it.
+#' @usage
+#' indiex(
+#'   name = c("health", "mentalhealth", "wellbeing", "suicide", "censuspop",
+#'     "censushh", "lifeexp", "infantmort"),
+#'   load = FALSE,
+#'   base = getOption("crimlab.data", "https://data.crimlab.dev")
+#' )
 #' @export
 indiex <- function(
   name = c(

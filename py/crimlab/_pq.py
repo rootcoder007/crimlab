@@ -121,7 +121,7 @@ def polval(y: Any = None, d: Any = None, pol: Any = None, pol2: Any = None, m1: 
 
     .. math::
 
-       \hat V(\pi) - \hat V(\pi') = \sum_g P_g (\pi_g - \pi'_g) (\bar Y_{1g} - \bar Y_{0g}) - n^{-1} \sum_i (\pi_i - \pi'_i) c_i, \quad \widehat{se}^2 = \sum_g P_g^2 (\pi_g - \pi'_g)^2 \left( \frac{s^2_{1g}}{n_{1g}} + \frac{s^2_{0g}}{n_{0g}}\right).
+       \begin{aligned} \hat V(\pi) - \hat V(\pi') &= \sum_g P_g (\pi_g - \pi'_g) (\bar Y_{1g} - \bar Y_{0g}) - n^{-1} \sum_i (\pi_i - \pi'_i) c_i, \\ \widehat{se}^2 &= \sum_g P_g^2 (\pi_g - \pi'_g)^2 \left( \frac{s^2_{1g}}{n_{1g}} + \frac{s^2_{0g}}{n_{0g}}\right). \end{aligned}
 
     A term with weight 0 is left out, so a rule needs treated rows only where it
     treats. The shares :math:`P_g` and the costs are taken as fixed: the standard
@@ -137,14 +137,14 @@ def polval(y: Any = None, d: Any = None, pol: Any = None, pol2: Any = None, m1: 
 
     .. math::
 
-       \Gamma_{i1} = \hat m_1(X_i) + \frac{D_i \{Y_i - \hat m_1(X_i)\}}{ \hat e(X_i)}, \quad \Gamma_{i0} = \hat m_0(X_i) + \frac{(1 - D_i) \{Y_i - \hat m_0(X_i)\}}{1 - \hat e(X_i)},
+       \begin{aligned} \Gamma_{i1} &= \hat m_1(X_i) + \frac{D_i \{Y_i - \hat m_1(X_i)\}}{ \hat e(X_i)}, \\ \Gamma_{i0} &= \hat m_0(X_i) + \frac{(1 - D_i) \{Y_i - \hat m_0(X_i)\}}{1 - \hat e(X_i)}, \end{aligned}
 
     or the columns of ``score`` (one per action). With
     :math:`v_i = \sum_a \pi_{ia} (\Gamma_{ia} - c_{ia})`,
 
     .. math::
 
-       \hat V(\pi) = \frac{1}{n} \sum_i v_i, \quad \widehat{se} = \left\{\frac{1}{n (n - 1)} \sum_i (v_i - \hat V)^2\right\}^{1/2},
+       \begin{aligned} \hat V(\pi) &= \frac{1}{n} \sum_i v_i, \\ \widehat{se} &= \left\{\frac{1}{n (n - 1)} \sum_i (v_i - \hat V)^2\right\}^{1/2}, \end{aligned}
 
     and the difference of two policies is the same with :math:`v_i - v'_i`. The estimate
     is consistent and asymptotically normal when the treatment is unconfounded given

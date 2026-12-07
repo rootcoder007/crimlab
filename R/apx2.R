@@ -73,9 +73,9 @@
 #' is \eqn{spm_{it} = S_{it} \max(p_{it} - b_{it}, 0)}{spm_it = S_it
 #' max(p_it - b_it, 0)}, with \eqn{b_{it}} the place-season mean or
 #' median of the days without a plume; with `cf = "childs"`,
-#' \deqn{b_{it} = \mbox{median}\{p_{iu}: h_{iu} = 0, \ m(u) = m(t), \
-#'   |y(u) - y(t)| \le 1\}, \qquad spm_{it} = h_{it} \max(p_{it} -
-#'   b_{it}, 0),}{b_it = median{p_iu : h_iu = 0, m(u) = m(t),
+#' \deqn{\begin{aligned} b_{it} &= \mbox{median}\{p_{iu}: h_{iu} = 0, \ m(u) =
+#'   m(t), \ |y(u) - y(t)| \le 1\}, \\ spm_{it} &= h_{it} \max(p_{it} - b_{it},
+#'   0), \end{aligned}}{b_it = median{p_iu : h_iu = 0, m(u) = m(t),
 #'   |y(u) - y(t)| <= 1}, spm_it = h_it max(p_it - b_it, 0),}
 #' \eqn{m(u)} and \eqn{y(u)} the calendar month and year of day \eqn{u}.
 #'

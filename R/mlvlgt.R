@@ -24,8 +24,9 @@
 #' first), a fixed case weight \eqn{w_{ij} \ge 0}{w_ij >= 0} (1 without
 #' `w`), \eqn{W = \sum w_{ij}}{W = sum w_ij}. With \eqn{F(t) = 1 / (1 +
 #' e^{-t})}{F(t) = 1 / (1 + exp(-t))},
-#' \deqn{P(y_{ij} = 1 \mid u_j) = F(x_{ij}^\top\beta + u_j), \qquad u_j
-#' \sim N(0, \sigma^2) \ \mathrm{independent},}{P(y_ij = 1 | u_j) = F(x_ij'b
+#' \deqn{\begin{aligned} P(y_{ij} = 1 \mid u_j) &= F(x_{ij}^\top\beta + u_j),
+#'   \\ & u_j \sim N(0, \sigma^2) \ \mathrm{independent}, \end{aligned}}{P(y_ij =
+#'   1 | u_j) = F(x_ij'b
 #' + u_j), u_j ~ N(0, sigma^2) independent,}
 #' the \eqn{y_{ij}}{y_ij} independent given \eqn{u_j}. The parameters are
 #' \eqn{\theta = (\beta, \tau)}{theta = (b, tau)} with \eqn{\tau = \log
@@ -39,9 +40,10 @@
 #' @section Estimator:
 #' With \eqn{v = u / \sigma}{v = u / sigma}, the likelihood of group
 #' \eqn{j} is
-#' \deqn{L_j(\theta) = \int_{-\infty}^{\infty} \exp\{h_j(v)\}\, dv, \qquad
-#' h_j(v) = \sum_{i} w_{ij} \big[y_{ij} \eta_{ij} - \log(1 +
-#' e^{\eta_{ij}})\big] - \frac{v^2}{2} - \frac{1}{2}\log(2\pi),}{L_j(theta)
+#' \deqn{\begin{aligned} L_j(\theta) &= \int_{-\infty}^{\infty}
+#'   \exp\{h_j(v)\}\, dv, \\ h_j(v) &= \sum_{i} w_{ij} \big[y_{ij} \eta_{ij} -
+#'   \log(1 + e^{\eta_{ij}})\big] - \frac{v^2}{2} - \frac{1}{2}\log(2\pi),
+#'   \end{aligned}}{L_j(theta)
 #' = integral of exp(h_j(v)) dv, h_j(v) = sum_i w_ij (y_ij eta_ij - log(1
 #' + exp(eta_ij))) - v^2 / 2 - log(2 pi) / 2,}
 #' \eqn{\eta_{ij} = x_{ij}^\top\beta + \sigma v}{eta_ij = x_ij'b + sigma
@@ -49,10 +51,10 @@
 #' and Bates 1995) with the `nq` nodes \eqn{z_k} and weights \eqn{\omega_k}{
 #' omega_k} of the rule for \eqn{\int e^{-z^2} f(z)\, dz}{integral of
 #' exp(-z^2) f(z) dz}, centred and scaled at the mode of \eqn{h_j}:
-#' \deqn{\tilde L_j = \sqrt{2}\, \hat s_j \sum_{k = 1}^{nq} \omega_k\,
-#' e^{z_k^2} \exp\{h_j(\hat v_j + \sqrt{2}\, \hat s_j z_k)\}, \qquad
-#' \hat v_j = \arg\max_v h_j(v), \quad \hat s_j = \{-h_j''(\hat
-#' v_j)\}^{-1/2},}{L~_j = sqrt(2) s_j sum_k omega_k exp(z_k^2) exp(h_j(v_j
+#' \deqn{\begin{aligned} \tilde L_j &= \sqrt{2}\, \hat s_j \sum_{k = 1}^{nq}
+#'   \omega_k\, e^{z_k^2} \exp\{h_j(\hat v_j + \sqrt{2}\, \hat s_j z_k)\}, \\
+#'   \hat v_j &= \arg\max_v h_j(v), \\ \hat s_j &= \{-h_j''(\hat v_j)\}^{-1/2},
+#'   \end{aligned}}{L~_j = sqrt(2) s_j sum_k omega_k exp(z_k^2) exp(h_j(v_j
 #' + sqrt(2) s_j z_k)), v_j = argmax h_j, s_j = (-h_j''(v_j))^(-1/2),}
 #' where \eqn{h_j'(v) = \sigma \sum_i w_{ij}(y_{ij} - \pi_{ij}) - v}{
 #' h_j'(v) = sigma sum_i w_ij (y_ij - pi_ij) - v} and \eqn{h_j''(v) =
@@ -77,8 +79,9 @@
 #' For the spread, the interval is formed on the log scale and
 #' transformed: with \eqn{se_\tau}{se_tau} the standard error of
 #' \eqn{\hat\tau}{tau^},
-#' \deqn{\sigma: \ \hat\sigma \exp(\pm z\, se_\tau), \qquad se(\hat\sigma)
-#' = \hat\sigma\, se_\tau,}{sigma: sigma^ exp(+- z se_tau), se(sigma^) =
+#' \deqn{\begin{aligned} & \sigma: \ \hat\sigma \exp(\pm z\, se_\tau), \\
+#'   se(\hat\sigma) &= \hat\sigma\, se_\tau, \end{aligned}}{sigma: sigma^ exp(+-
+#'   z se_tau), se(sigma^) =
 #' sigma^ se_tau,}
 #' and the two measures below, increasing in \eqn{\sigma}{sigma}, take
 #' their interval from its ends. The intraclass correlation on the latent
@@ -87,8 +90,9 @@
 #' \eqn{\varepsilon}{e} standard logistic with variance \eqn{\pi^2 /
 #' 3}{pi^2 / 3}, that lies between groups) and the median odds ratio of
 #' Larsen and Merlo (2005) are
-#' \deqn{\rho = \frac{\sigma^2}{\sigma^2 + \pi^2 / 3}, \qquad MOR =
-#' \exp\{\sqrt{2\sigma^2}\, \Phi^{-1}(0.75)\}:}{rho = sigma^2 / (sigma^2 +
+#' \deqn{\begin{aligned} \rho &= \frac{\sigma^2}{\sigma^2 + \pi^2 / 3}, \\ MOR
+#'   &= \exp\{\sqrt{2\sigma^2}\, \Phi^{-1}(0.75)\}: \end{aligned}}{rho = sigma^2
+#'   / (sigma^2 +
 #' pi^2 / 3), MOR = exp(sqrt(2 sigma^2) qnorm(0.75)):}
 #' the MOR is the median, over pairs of groups drawn at random, of the
 #' odds ratio between the same person in the group of higher and of lower
@@ -105,8 +109,9 @@
 #' distribution is the mixture \eqn{\frac{1}{2}\chi^2_0 +
 #' \frac{1}{2}\chi^2_1}{1/2 chi-square(0) + 1/2 chi-square(1)} (Self and
 #' Liang 1987), so
-#' \deqn{p = \frac{1}{2} P(\chi^2_1 > LR) \ \ (LR > 0), \qquad p = 1 \ \
-#' (LR = 0).}{p = P(chi-square(1) > LR) / 2 for LR > 0, p = 1 for LR = 0.}
+#' \deqn{\begin{aligned} p &= \frac{1}{2} P(\chi^2_1 > LR) \ \ (LR > 0), \\ p
+#'   &= 1 \ \ (LR = 0). \end{aligned}}{p = P(chi-square(1) > LR) / 2 for LR > 0,
+#'   p = 1 for LR = 0.}
 #'
 #' @section Group effects and predicted probabilities:
 #' `re` holds, for each group, summaries of the posterior of \eqn{u_j =
@@ -115,10 +120,10 @@
 #' L_j}: the mode \eqn{\hat\sigma \hat v_j}{sigma^ v_j} (the conditional
 #' mode 'lme4' reports), and the mean and standard deviation by the same
 #' quadrature,
-#' \deqn{E(v \mid y_j) \approx \sum_k q_{jk} v_{jk}, \quad Var(v \mid
-#' y_j) \approx \sum_k q_{jk} v_{jk}^2 - \Big(\sum_k q_{jk}
-#' v_{jk}\Big)^2, \quad q_{jk} \propto \omega_k e^{z_k^2} \exp\{h_j(
-#' v_{jk})\},}{E(v | y_j) ~ sum_k q_jk v_jk, Var(v | y_j) ~ sum_k q_jk
+#' \deqn{\begin{aligned} E(v \mid y_j) &\approx \sum_k q_{jk} v_{jk}, \\ Var(v
+#'   \mid y_j) &\approx \sum_k q_{jk} v_{jk}^2 - \Big(\sum_k q_{jk}
+#'   v_{jk}\Big)^2, \\ q_{jk} &\propto \omega_k e^{z_k^2} \exp\{h_j( v_{jk})\},
+#'   \end{aligned}}{E(v | y_j) ~ sum_k q_jk v_jk, Var(v | y_j) ~ sum_k q_jk
 #' v_jk^2 - (sum_k q_jk v_jk)^2, q_jk proportional to omega_k exp(z_k^2)
 #' exp(h_j(v_jk)),}
 #' \eqn{v_{jk} = \hat v_j + \sqrt{2}\, \hat s_j z_k}{v_jk = v_j + sqrt(2)
@@ -139,9 +144,10 @@
 #' converges geometrically: exact to rounding for \eqn{\sigma}{sigma}
 #' below 50). Its standard error is by the delta method, \eqn{\sqrt{g^\top
 #' \hat V g}}{sqrt(g' V g)}, with
-#' \deqn{\frac{\partial p}{\partial \beta} = x \int F'(\cdot)\, \phi(v)\,
-#' dv, \qquad \frac{\partial p}{\partial \tau} = \sigma \int v\,
-#' F'(\cdot)\, \phi(v)\, dv, \qquad F' = F(1 - F),}{dp / db = x integral
+#' \deqn{\begin{aligned} \frac{\partial p}{\partial \beta} &= x \int
+#'   F'(\cdot)\, \phi(v)\, dv, \\ \frac{\partial p}{\partial \tau} &= \sigma \int
+#'   v\, F'(\cdot)\, \phi(v)\, dv, \\ F' &= F(1 - F), \end{aligned}}{dp / db = x
+#'   integral
 #' of F'(.) phi(v) dv, dp / dtau = sigma integral of v F'(.) phi(v) dv,
 #' F' = F (1 - F),}
 #' and the interval \eqn{p \pm z\, se}{p +- z se} cut at 0 and 1. `p` is

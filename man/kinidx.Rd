@@ -68,17 +68,18 @@ were equally likely beforehand.
 
 With \eqn{\theta}{theta} = \code{theta} above 0, the alleles of the two
 people that are not identical by descent are drawn by the sampling
-formula \eqn{\Pr(y \mid n_y \text{ of } n) = [n_y \theta + (1 -
-\theta) p_y] / [1 + (n - 1) \theta]}{Pr(y | n_y of n) = (n_y theta +
-(1 - theta) p_y) / (1 + (n - 1) theta)} (Weir 2020, eq. 12.3), as
+formula
+\deqn{\Pr(y \mid n_y \text{ of } n) = \frac{n_y \theta + (1 - \theta)
+p_y}{1 + (n - 1) \theta}}{Pr(y | n_y of n) = (n_y theta + (1 - theta)
+p_y) / (1 + (n - 1) theta)} (Weir 2020, eq. 12.3), as
 Weir (2020, sec. 12.2.2.1) does for related people in a structured
 population. For \eqn{G_1 = ab}{G1 = ab} and \eqn{G_2 = cd}{G2 = cd},
 with \eqn{\Pr(\cdot \mid S)}{Pr(. | S)} the formula after the
 alleles \eqn{S},
-\deqn{P_0 = m \Pr(c \mid ab) \Pr(d \mid abc), \quad P_1 =
-\sum_{(x, y)} \frac{n_x(ab)}{2} \Pr(y \mid ab), \quad
-\mathrm{KI} = k_0 + k_1 \frac{P_1}{P_0} + k_2 \frac{1(G_2 =
-G_1)}{P_0},}{P0 = m Pr(c | ab) Pr(d | abc), P1 = sum_(x, y) n_x(ab) / 2
+\deqn{\begin{aligned} P_0 &= m \Pr(c \mid ab) \Pr(d \mid abc), \\ P_1 &=
+  \sum_{(x, y)} \frac{n_x(ab)}{2} \Pr(y \mid ab), \\ \mathrm{KI} &= k_0 + k_1
+  \frac{P_1}{P_0} + k_2 \frac{1(G_2 = G_1)}{P_0}, \end{aligned}}{P0 = m Pr(c |
+  ab) Pr(d | abc), P1 = sum_(x, y) n_x(ab) / 2
 Pr(y | ab), KI = k0 + k1 P1 / P0 + k2 1(G2 = G1) / P0,}
 where \eqn{m} is 2 for a heterozygous \eqn{G_2}{G2} and 1 otherwise,
 the sum runs over the orderings \eqn{(x, y)} of \eqn{G_2}{G2} (one

@@ -49,10 +49,11 @@
 #'   \frac{s^2_{1g}}{n_{1g}} + (1 - \pi_g)^2 \frac{s^2_{0g}}{n_{0g}}
 #'   \right\},}{se^2 = sum_g P_g^2 (pi_g^2 s2_1g / n_1g + (1 - pi_g)^2
 #'   s2_0g / n_0g),}
-#' \deqn{\hat V(\pi) - \hat V(\pi') = \sum_g P_g (\pi_g - \pi'_g)
-#'   (\bar Y_{1g} - \bar Y_{0g}) - n^{-1} \sum_i (\pi_i - \pi'_i) c_i,
-#'   \quad \widehat{se}^2 = \sum_g P_g^2 (\pi_g - \pi'_g)^2 \left(
-#'   \frac{s^2_{1g}}{n_{1g}} + \frac{s^2_{0g}}{n_{0g}}\right).}{V(pi) -
+#' \deqn{\begin{aligned} \hat V(\pi) - \hat V(\pi') &= \sum_g P_g (\pi_g -
+#'   \pi'_g) (\bar Y_{1g} - \bar Y_{0g}) - n^{-1} \sum_i (\pi_i - \pi'_i) c_i, \\
+#'   \widehat{se}^2 &= \sum_g P_g^2 (\pi_g - \pi'_g)^2 \left(
+#'   \frac{s^2_{1g}}{n_{1g}} + \frac{s^2_{0g}}{n_{0g}}\right).
+#'   \end{aligned}}{V(pi) -
 #'   V(pi') = sum_g P_g (pi_g - pi'_g) (Ybar_1g - Ybar_0g) - mean((pi_i -
 #'   pi'_i) c_i), se^2 = sum_g P_g^2 (pi_g - pi'_g)^2 (s2_1g / n_1g +
 #'   s2_0g / n_0g).}
@@ -68,15 +69,17 @@
 #' With \eqn{\hat m_d(x)}{m_d(x)} estimating \eqn{E[Y_i \mid X_i = x,
 #' D_i = d]}{E[Y_i | X_i = x, D_i = d]} and \eqn{\hat e(x)}{e(x)}
 #' estimating \eqn{P(D_i = 1 \mid X_i = x)}{P(D_i = 1 | X_i = x)},
-#' \deqn{\Gamma_{i1} = \hat m_1(X_i) + \frac{D_i \{Y_i - \hat m_1(X_i)\}}{
-#'   \hat e(X_i)}, \quad \Gamma_{i0} = \hat m_0(X_i) + \frac{(1 - D_i)
-#'   \{Y_i - \hat m_0(X_i)\}}{1 - \hat e(X_i)},}{G_i1 = m_1(X_i) + D_i
+#' \deqn{\begin{aligned} \Gamma_{i1} &= \hat m_1(X_i) + \frac{D_i \{Y_i - \hat
+#'   m_1(X_i)\}}{ \hat e(X_i)}, \\ \Gamma_{i0} &= \hat m_0(X_i) + \frac{(1 - D_i)
+#'   \{Y_i - \hat m_0(X_i)\}}{1 - \hat e(X_i)}, \end{aligned}}{G_i1 = m_1(X_i) +
+#'   D_i
 #'   (Y_i - m_1(X_i)) / e(X_i), G_i0 = m_0(X_i) + (1 - D_i) (Y_i -
 #'   m_0(X_i)) / (1 - e(X_i)),}
 #' or the columns of `score` (one per action). With \eqn{v_i = \sum_a
 #' \pi_{ia} (\Gamma_{ia} - c_{ia})}{v_i = sum_a pi_ia (G_ia - c_ia)},
-#' \deqn{\hat V(\pi) = \frac{1}{n} \sum_i v_i, \quad \widehat{se} =
-#'   \left\{\frac{1}{n (n - 1)} \sum_i (v_i - \hat V)^2\right\}^{1/2},}{
+#' \deqn{\begin{aligned} \hat V(\pi) &= \frac{1}{n} \sum_i v_i, \\ \widehat{se}
+#'   &= \left\{\frac{1}{n (n - 1)} \sum_i (v_i - \hat V)^2\right\}^{1/2},
+#'   \end{aligned}}{
 #'   V(pi) = mean(v_i), se = sd(v_i) / sqrt(n),}
 #' and the difference of two policies is the same with \eqn{v_i - v'_i}.
 #' The estimate is consistent and asymptotically normal when the

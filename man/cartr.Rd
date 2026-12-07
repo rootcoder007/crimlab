@@ -174,9 +174,9 @@ k}, 0 for \eqn{j = k}). Every row of class \eqn{k} carries the factor
 priors.
 
 The class shares of a node, its risk and its forecast are
-\deqn{p(k \mid t) = \frac{f_k N_k(t)}{\sum_l f_l N_l(t)}, \qquad
-  R(t) = \min_j \sum_k L(k, j) f_k N_k(t), \qquad \hat c(t) =
-  \arg\min_j \sum_k L(k, j) f_k N_k(t)}{p(k | t) = f_k N_k(t) / sum_l
+\deqn{\begin{aligned} p(k \mid t) &= \frac{f_k N_k(t)}{\sum_l f_l
+  N_l(t)}, \\ R(t) &= \min_j \sum_k L(k, j) f_k N_k(t), \\ \hat c(t) &=
+  \arg\min_j \sum_k L(k, j) f_k N_k(t) \end{aligned}}{p(k | t) = f_k N_k(t) / sum_l
   f_l N_l(t), R(t) = min_j sum_k L(k, j) f_k N_k(t), c^(t) = the j
   attaining it}
 (the lowest class on ties); with the defaults \eqn{R(t)} is the weight
@@ -200,10 +200,9 @@ sum_l pi_l L_l}, a row of class \eqn{k} weighs \eqn{v_i = w_i
 \tilde\pi_k W / N_k}{v_i = w_i pi~_k W / N_k}, \eqn{V_k(t)} is the sum
 of \eqn{v_i} over the rows of \eqn{t} in class \eqn{k} and \eqn{V(t) =
 \sum_k V_k(t)}{V(t) = sum_k V_k(t)}. The impurity of a node is
-\deqn{I(t) = V(t) - \frac{\sum_k V_k(t)^2}{V(t)} \quad
-  \text{(Gini)}, \qquad I(t) = -\sum_k V_k(t) \log \frac{V_k(t)}{V(t)}
-  \quad \text{(entropy)}, \qquad I(t) = R(t) \quad
-  \text{(numeric)},}{I(t) = V(t) - sum_k V_k(t)^2 / V(t) (Gini), I(t) =
+\deqn{\begin{aligned} I(t) &= V(t) - \frac{\sum_k V_k(t)^2}{V(t)} &&
+  \text{(Gini)}, \\ I(t) &= -\sum_k V_k(t) \log \frac{V_k(t)}{V(t)} &&
+  \text{(entropy)}, \\ I(t) &= R(t) && \text{(numeric)}, \end{aligned}}{I(t) = V(t) - sum_k V_k(t)^2 / V(t) (Gini), I(t) =
   -sum_k V_k(t) log(V_k(t) / V(t)) (entropy), I(t) = R(t) (numeric),}
 that is, \eqn{V(t)} times the Gini index \eqn{\sum_k q_k (1 -
 q_k)}{sum_k q_k (1 - q_k)} or the entropy \eqn{-\sum_k q_k \log

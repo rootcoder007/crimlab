@@ -128,10 +128,10 @@ half}{delta(beta(s, r), theta_s) <= half}; and \code{n} is the number of a
 period's sources that reach it. Under \code{"angle"}, with \eqn{\bar s_p}{sbar_p}
 the mean of the coordinates of the \eqn{n_p} sources of period
 \eqn{p},
-\deqn{\bar\theta_p = \mbox{atan2}\Big(\sum_s \sin\theta_s, \sum_s
-  \cos\theta_s\Big), \qquad angle_{rp} = \delta(\beta(\bar s_p, r),
-  \bar\theta_p), \qquad dist_{rp} = \frac{1}{k_{rp}} \sum_{s: d(s, r) >
-  0} d(s, r),}{theta_p = atan2(sum_s sin theta_s, sum_s cos theta_s),
+\deqn{\begin{aligned} \bar\theta_p &= \mbox{atan2}\Big(\sum_s \sin\theta_s,
+  \sum_s \cos\theta_s\Big), \\ angle_{rp} &= \delta(\beta(\bar s_p, r),
+  \bar\theta_p), \\ dist_{rp} &= \frac{1}{k_{rp}} \sum_{s: d(s, r) > 0} d(s,
+  r), \end{aligned}}{theta_p = atan2(sum_s sin theta_s, sum_s cos theta_s),
   angle_rp = delta(beta(sbar_p, r), theta_p), dist_rp = mean of d(s, r)
   over the k_rp sources with d(s, r) > 0,}
 the mean of unit vectors (wind speed plays no part), \eqn{k_{rp}}{k_rp}

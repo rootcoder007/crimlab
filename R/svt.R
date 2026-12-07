@@ -1395,9 +1395,10 @@ ordocl <- function(Y, ndim = 2, maxit = 500) {
 #' and vignette ratings \eqn{z_{i1}, \dots, z_{iJ}}{z_i1, ..., z_iJ} (the
 #' columns of `V`, in the assumed order of increasing level), the
 #' \eqn{2J + 1} conditions are
-#' \deqn{c = 1: y_i < z_{i1}; \quad c = 2j: y_i = z_{ij}\ (j = 1, \dots,
-#' J); \quad c = 2j + 1: z_{ij} < y_i < z_{i,j+1}\ (j = 1, \dots, J - 1);
-#' \quad c = 2J + 1: y_i > z_{iJ},}{c = 1: y_i < z_i1; c = 2j: y_i = z_ij
+#' \deqn{\begin{aligned} c &= 1: && y_i < z_{i1}; \\ c &= 2j: && y_i =
+#' z_{ij}\ (j = 1, \dots, J); \\ c &= 2j + 1: && z_{ij} < y_i < z_{i,j+1}\
+#' (j = 1, \dots, J - 1); \\ c &= 2J + 1: && y_i > z_{iJ},
+#' \end{aligned}}{c = 1: y_i < z_i1; c = 2j: y_i = z_ij
 #' (j = 1, ..., J); c = 2j + 1: z_ij < y_i < z_i,j+1 (j = 1, ..., J - 1);
 #' c = 2J + 1: y_i > z_iJ,}
 #' and \eqn{C_{s,i}}{Cs_i} and \eqn{C_{e,i}}{Ce_i} are the smallest and the

@@ -541,13 +541,15 @@ print.wsctst <- function(x, ...) {
 #' With \eqn{D} the observed factors, \eqn{\bar y_{wt} = \sum_j w_j
 #' y_{jt}}{ybar_wt = sum_j w_j y_jt} and \eqn{\bar X_{wt}}{Xbar_wt} the
 #' weighted averages of period \eqn{t},
-#' \deqn{H = (D, \bar y_w, \bar X_w), \qquad M = I - H (H'H)^{-} H', \qquad
-#'   \hat b_i = (X_i' M X_i)^{-1} X_i' M y_i,}{H = (D, ybar_w, Xbar_w), M =
+#' \deqn{\begin{aligned} H &= (D, \bar y_w, \bar X_w), \\ M &= I - H (H'H)^{-}
+#'   H', \\ \hat b_i &= (X_i' M X_i)^{-1} X_i' M y_i, \end{aligned}}{H = (D,
+#'   ybar_w, Xbar_w), M =
 #'   I - H (H'H)^- H', b_i = (X_i'M X_i)^-1 X_i'M y_i,}
-#' \deqn{\hat b_{MG} = \frac{1}{N} \sum_i \hat b_i, \qquad
-#'   \widehat{Var}(\hat b_{MG}) = \frac{\sum_i (\hat b_i - \hat b_{MG})(\hat
-#'   b_i - \hat b_{MG})'}{N (N - 1)}, \qquad \hat b_P = \Big(\sum_i w_i X_i'
-#'   M X_i\Big)^{-1} \sum_i w_i X_i' M y_i}{b_MG = (1/N) sum_i b_i, Var(b_MG)
+#' \deqn{\begin{aligned} \hat b_{MG} &= \frac{1}{N} \sum_i \hat b_i, \\
+#'   \widehat{Var}(\hat b_{MG}) &= \frac{\sum_i (\hat b_i - \hat b_{MG})(\hat b_i
+#'   - \hat b_{MG})'}{N (N - 1)}, \\ \hat b_P &= \Big(\sum_i w_i X_i' M
+#'   X_i\Big)^{-1} \sum_i w_i X_i' M y_i \end{aligned}}{b_MG = (1/N) sum_i b_i,
+#'   Var(b_MG)
 #'   = sum_i (b_i - b_MG)(b_i - b_MG)' / (N (N - 1)), b_P = (sum_i w_i
 #'   X_i'M X_i)^-1 sum_i w_i X_i'M y_i}
 #' (\eqn{(H'H)^{-}}{(H'H)^-} a generalized inverse, \eqn{N} the units;

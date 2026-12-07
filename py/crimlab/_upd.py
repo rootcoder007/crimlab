@@ -123,7 +123,8 @@ def updchk(ask: Callable[[], Optional[str]] = latest) -> dict[str, object]:
     of crimlab-package).
 
     The request is one HTTP HEAD of
-    ``https://github.com/rootcoder007/crimlab/releases/latest`` (``curlGetHeaders()``,
+    `https://github.com/rootcoder007/crimlab/releases/latest
+    <https://github.com/rootcoder007/crimlab/releases/latest>`__ (``curlGetHeaders()``,
     redirects not followed, ``timeout`` 2 seconds); the version is read from the
     ``Location`` header (``.../releases/tag/v<x.y.z>``) and compared with
     ``utils::compareVersion()``. Any failure (no network, a timeout, an answer without

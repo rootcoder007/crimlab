@@ -30,10 +30,10 @@
 #' @section Estimator and algorithm:
 #' \eqn{\hat\theta}{theta^} is a local minimum, reached from the starting
 #' weights, of
-#' \deqn{E(\theta) = \sum_i w_i \{y_i - \hat f(x_i)\}^2 + \lambda \lVert
-#'   \theta \rVert^2 \quad \text{or} \quad E(\theta) = -\sum_i w_i \{y_i
-#'   \log \hat f(x_i) + (1 - y_i) \log(1 - \hat f(x_i))\} + \lambda \lVert
-#'   \theta \rVert^2,}{E = sum_i w_i (y_i - f(x_i))^2 + lambda |theta|^2,
+#' \deqn{\begin{aligned} E(\theta) &= \sum_i w_i \{y_i - \hat f(x_i)\}^2 +
+#'   \lambda \lVert \theta \rVert^2 \quad \text{or} \\ E(\theta) &= -\sum_i
+#'   w_i \{y_i \log \hat f(x_i) + (1 - y_i) \log(1 - \hat f(x_i))\} +
+#'   \lambda \lVert \theta \rVert^2, \end{aligned}}{E = sum_i w_i (y_i - f(x_i))^2 + lambda |theta|^2,
 #'   or E = -sum_i w_i (y_i log f(x_i) + (1 - y_i) log(1 - f(x_i))) +
 #'   lambda |theta|^2,}
 #' \eqn{\lambda}{lambda} the `decay` (every weight, biases included). The

@@ -53,9 +53,10 @@ rates and the predictive values cannot all be equal at once
 \details{
 In group \eqn{g}, with \eqn{TP}, \eqn{FP}, \eqn{TN}, \eqn{FN} the counts
 of true and false positives and negatives and \eqn{n} the group's size,
-\deqn{acc = \frac{TP + TN}{n}, \quad tpr = \frac{TP}{TP + FN}, \quad
-  tnr = \frac{TN}{TN + FP}, \quad ppv = \frac{TP}{TP + FP}, \quad
-  npv = \frac{TN}{TN + FN},}{acc = (TP + TN) / n, tpr = TP / (TP + FN),
+\deqn{\begin{aligned} acc &= \frac{TP + TN}{n}, \\ tpr &= \frac{TP}{TP +
+  FN}, \\ tnr &= \frac{TN}{TN + FP}, \\ ppv &= \frac{TP}{TP + FP}, \\ npv &=
+  \frac{TN}{TN + FN}, \end{aligned}}{acc = (TP + TN) / n, tpr = TP / (TP +
+  FN),
   tnr = TN / (TN + FP), ppv = TP / (TP + FP), npv = TN / (TN + FN),}
 \eqn{fpr = 1 - tnr}, \eqn{fnr = 1 - tpr}, \eqn{ppos = (TP + FP) / n},
 \eqn{npos = TP + FP} and

@@ -15,9 +15,10 @@
 #' b)} (`"notyet"`, outside cohort \eqn{g}). For `mthd = "csa"` the
 #' group-time effect is the cohort's mean change from the base period
 #' \eqn{b} less the comparison units',
-#' \deqn{\widehat{\mathrm{ATT}}(g, t) = \frac{1}{n_g} \sum_{i \in g}
-#'   \Delta_i - \frac{1}{|C_{gt}|} \sum_{i \in C_{gt}} \Delta_i, \qquad
-#'   \Delta_i = Y_{it} - Y_{ib},}{ATT(g, t) = mean_g(D) - mean_C(D), D_i =
+#' \deqn{\begin{aligned} \widehat{\mathrm{ATT}}(g, t) &= \frac{1}{n_g} \sum_{i
+#'   \in g} \Delta_i - \frac{1}{|C_{gt}|} \sum_{i \in C_{gt}} \Delta_i, \\
+#'   \Delta_i &= Y_{it} - Y_{ib}, \end{aligned}}{ATT(g, t) = mean_g(D) -
+#'   mean_C(D), D_i =
 #'   Y_it - Y_ib,}
 #' with \eqn{b = g - 1} from adoption on (\eqn{t \ge g}{t >= g}) and
 #' \eqn{b = t - 1} before (the `"varying"` base of the 'did' package), so an
@@ -25,10 +26,11 @@
 #' parallel trends need hold only given the covariates \eqn{X_i}, taken at
 #' the base period, and each cell is the estimator of Sant'Anna and Zhao
 #' (2020) on the cohort and its comparison units:
-#' \deqn{\widehat{\mathrm{ATT}}_{dr}(g, t) = \frac{1}{n_g} \sum_{i \in g}
-#'   \{\Delta_i - \hat m(X_i)\} - \frac{\sum_{i \in C} \omega_i \{\Delta_i -
-#'   \hat m(X_i)\}}{\sum_{i \in C} \omega_i}, \qquad \omega_i = \frac{\hat
-#'   p(X_i)}{1 - \hat p(X_i)},}{ATT_dr = mean_g(D - m(X)) - sum_C w (D -
+#' \deqn{\begin{aligned} \widehat{\mathrm{ATT}}_{dr}(g, t) &= \frac{1}{n_g}
+#'   \sum_{i \in g} \{\Delta_i - \hat m(X_i)\} - \frac{\sum_{i \in C} \omega_i
+#'   \{\Delta_i - \hat m(X_i)\}}{\sum_{i \in C} \omega_i}, \\ \omega_i &=
+#'   \frac{\hat p(X_i)}{1 - \hat p(X_i)}, \end{aligned}}{ATT_dr = mean_g(D -
+#'   m(X)) - sum_C w (D -
 #'   m(X)) / sum_C w, w = p / (1 - p),}
 #' with \eqn{\hat m}{m} the least-squares fit of \eqn{\Delta}{D} on \eqn{X}
 #' among the comparison units and \eqn{\hat p}{p} the logistic propensity of
@@ -52,10 +54,10 @@
 #' The overall effect averages the effects after adoption weighted by
 #' cohort size (the `"simple"` aggregation of 'did'), and the effect at
 #' event time \eqn{e} averages over the cohorts observed at \eqn{e}:
-#' \deqn{\hat\theta = \frac{\sum_{(g, t): t \ge g} n_g
-#'   \widehat{\mathrm{ATT}}(g, t)}{\sum_{(g, t): t \ge g} n_g}, \qquad
-#'   \hat\theta(e) = \frac{\sum_g n_g \widehat{\mathrm{ATT}}(g, g + e)}
-#'   {\sum_g n_g},}{theta = sum_(t >= g) n_g ATT(g, t) / sum_(t >= g) n_g,
+#' \deqn{\begin{aligned} \hat\theta &= \frac{\sum_{(g, t): t \ge g} n_g
+#'   \widehat{\mathrm{ATT}}(g, t)}{\sum_{(g, t): t \ge g} n_g}, \\ \hat\theta(e)
+#'   &= \frac{\sum_g n_g \widehat{\mathrm{ATT}}(g, g + e)} {\sum_g n_g},
+#'   \end{aligned}}{theta = sum_(t >= g) n_g ATT(g, t) / sum_(t >= g) n_g,
 #'   theta(e) = sum_g n_g ATT(g, g + e) / sum_g n_g,}
 #' over the cells that could be estimated. Event time counts observed
 #' periods, so \eqn{e < 0} are the placebo cells. Units treated from the
@@ -65,11 +67,11 @@
 #' units that switch into treatment are compared with the units untreated
 #' in \eqn{t - 1} and \eqn{t}, and the \eqn{N_{-,t}}{N-_t} units that
 #' switch out with the units treated in both:
-#' \deqn{\mathrm{DID}_{+,t} = \bar\Delta_{\mathrm{join}} -
-#'   \bar\Delta_{\mathrm{stay\,0}}, \qquad \mathrm{DID}_{-,t} =
-#'   \bar\Delta_{\mathrm{stay\,1}} - \bar\Delta_{\mathrm{leave}}, \qquad
-#'   \mathrm{DID}_M = \frac{\sum_t (N_{+,t} \mathrm{DID}_{+,t} + N_{-,t}
-#'   \mathrm{DID}_{-,t})}{\sum_t (N_{+,t} + N_{-,t})},}{DID+_t =
+#' \deqn{\begin{aligned} \mathrm{DID}_{+,t} &= \bar\Delta_{\mathrm{join}} -
+#'   \bar\Delta_{\mathrm{stay\,0}}, \\ \mathrm{DID}_{-,t} &=
+#'   \bar\Delta_{\mathrm{stay\,1}} - \bar\Delta_{\mathrm{leave}}, \\
+#'   \mathrm{DID}_M &= \frac{\sum_t (N_{+,t} \mathrm{DID}_{+,t} + N_{-,t}
+#'   \mathrm{DID}_{-,t})}{\sum_t (N_{+,t} + N_{-,t})}, \end{aligned}}{DID+_t =
 #'   mean(D, joiners) - mean(D, stayers at 0), DID-_t = mean(D, stayers at
 #'   1) - mean(D, leavers), DID_M = sum_t (N+_t DID+_t + N-_t DID-_t) /
 #'   sum_t (N+_t + N-_t),}

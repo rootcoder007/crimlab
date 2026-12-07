@@ -91,9 +91,10 @@ at risk just before \eqn{t_{(j)}}{t_(j)}, \eqn{d_{kj}}{d_kj} the
 
 The Aalen-Johansen estimator (Aalen and Johansen 1978) of the
 competing-risks model is
-\deqn{\hat S(t_{(j)}) = \prod_{l \le j} \Big(1 - \frac{d_l}{n_l}\Big),
-  \qquad \hat F_k(t) = \sum_{t_{(j)} \le t} \hat S(t_{(j-1)})\,
-  \frac{d_{kj}}{n_j},}{S(t_(j)) = prod_(l <= j) (1 - d_l / n_l),
+\deqn{\begin{aligned} \hat S(t_{(j)}) &= \prod_{l \le j} \Big(1 -
+  \frac{d_l}{n_l}\Big), \\ \hat F_k(t) &= \sum_{t_{(j)} \le t} \hat
+  S(t_{(j-1)})\, \frac{d_{kj}}{n_j}, \end{aligned}}{S(t_(j)) = prod_(l <= j)
+  (1 - d_l / n_l),
   F_k(t) = sum_(t_(j) <= t) S(t_(j-1)) d_kj / n_j,}
 with \eqn{\hat S(t_{(0)}) = 1}{S(t_(0)) = 1}: the all-cause
 Kaplan-Meier estimate just before each time, times the share ending
@@ -107,11 +108,11 @@ Taking the endings at each time as multinomial given the number at
 risk and applying the delta method to \eqn{\hat F_k(t)}{F_k(t)} as a
 function of the shares \eqn{d_{kj} / n_j}{d_kj / n_j} gives the
 Greenwood-type estimate
-\deqn{\widehat{\mathrm{var}}\,\hat F_k(t) = \sum_{t_{(j)} \le t} \Big[
-  \{\hat F_k(t) - \hat F_k(t_{(j)})\}^2 \frac{d_j}{n_j (n_j - d_j)} +
-  \hat S(t_{(j-1)})^2 \frac{d_{kj} (n_j - d_{kj})}{n_j^3} - 2 \{\hat
-  F_k(t) - \hat F_k(t_{(j)})\}\, \hat S(t_{(j-1)}) \frac{d_{kj}}{n_j^2}
-  \Big],}{var F_k(t) = sum_(t_(j) <= t) [(F_k(t) - F_k(t_(j)))^2 d_j /
+\deqn{\begin{aligned} \widehat{\mathrm{var}}\,\hat F_k(t) = \sum_{t_{(j)}
+  \le t} \Big[ &\{\hat F_k(t) - \hat F_k(t_{(j)})\}^2 \frac{d_j}{n_j (n_j
+  - d_j)} + \hat S(t_{(j-1)})^2 \frac{d_{kj} (n_j - d_{kj})}{n_j^3} \\ &-
+  2 \{\hat F_k(t) - \hat F_k(t_{(j)})\}\, \hat S(t_{(j-1)})
+  \frac{d_{kj}}{n_j^2} \Big], \end{aligned}}{var F_k(t) = sum_(t_(j) <= t) [(F_k(t) - F_k(t_(j)))^2 d_j /
   (n_j (n_j - d_j)) + S(t_(j-1))^2 d_kj (n_j - d_kj) / n_j^3 - 2
   (F_k(t) - F_k(t_(j))) S(t_(j-1)) d_kj / n_j^2],}
 the first term taken as 0 where \eqn{n_j = d_j}. \code{se} is its square
@@ -136,10 +137,10 @@ in every group, tested through the hazard of the subdistribution
 \eqn{n_g}, \eqn{d_{kg}}{d_kg}, the endings of other causes
 \eqn{o_g}, \eqn{\hat S_g}{S_g} and \eqn{\hat F_{kg}}{F_kg} of group
 \eqn{g} as above,
-\deqn{h_g = \frac{n_g}{\hat S_g(t-)}, \quad R_g = h_g \{1 - \hat
-  F_{kg}(t-)\}, \quad D = \sum_g d_{kg}, \quad d\hat F^0 =
-  \frac{D}{\sum_g h_g}, \quad d\hat\Gamma = \frac{d\hat F^0}{1 - \hat
-  F^0(t-)},}{h_g = n_g / S_g(t-), R_g = h_g (1 - F_kg(t-)), D = sum_g
+\deqn{\begin{aligned} h_g &= \frac{n_g}{\hat S_g(t-)}, \\ R_g &= h_g \{1 -
+  \hat F_{kg}(t-)\}, \\ D &= \sum_g d_{kg}, \\ d\hat F^0 &= \frac{D}{\sum_g
+  h_g}, \\ d\hat\Gamma &= \frac{d\hat F^0}{1 - \hat F^0(t-)},
+  \end{aligned}}{h_g = n_g / S_g(t-), R_g = h_g (1 - F_kg(t-)), D = sum_g
   d_kg, dF0 = D / sum_g h_g, dGamma = dF0 / (1 - F0(t-)),}
 \eqn{\hat F^0}{F0} the running sum of \eqn{d\hat F^0}{dF0}, the
 pooled estimate under the null hypothesis (\eqn{h_g = 0} once a
@@ -151,16 +152,18 @@ subdistribution hazard common,
 Its covariance follows Gray's representation of the scores as
 integrals against the martingales of the two kinds of ending in each
 group \eqn{l}; with
-\deqn{e_{gl}(t) = h_g \Big(1\{g = l\} - \frac{h_l}{\sum_m h_m}\Big),
-  \qquad c_{gl}(t) = \sum_{u > t} e_{gl}(u)\, d\hat\Gamma(u), \qquad
-  b_l(t) = 1 - \frac{1 - \hat F^0(t)}{\hat S_l(t)},}{e_gl(t) = h_g
+\deqn{\begin{aligned} e_{gl}(t) &= h_g \Big(1\{g = l\} - \frac{h_l}{\sum_m
+  h_m}\Big), \\ c_{gl}(t) &= \sum_{u > t} e_{gl}(u)\, d\hat\Gamma(u), \\
+  b_l(t) &= 1 - \frac{1 - \hat F^0(t)}{\hat S_l(t)}, \end{aligned}}{e_gl(t) =
+  h_g
   (1(g = l) - h_l / sum_m h_m), c_gl(t) = sum_(u > t) e_gl(u)
   dGamma(u), b_l(t) = 1 - (1 - F0(t)) / S_l(t),}
 (\eqn{b_l = 0} where \eqn{\hat S_l(t) = 0}{S_l(t) = 0}) and the
 variances of the increments
-\deqn{v_{1l}(t) = \frac{d\hat F^0}{h_l}\, \tau_l, \qquad v_{2l}(t) =
-  \frac{\{1 - \hat F^0(t)\}^2\, o_l}{(n_l - d_l)^2} \cdot \frac{n_l -
-  o_l}{\max(n_l - 1, 1)},}{v_1l(t) = (dF0 / h_l) tau_l, v_2l(t) = (1 -
+\deqn{\begin{aligned} v_{1l}(t) &= \frac{d\hat F^0}{h_l}\, \tau_l, \\
+  v_{2l}(t) &= \frac{\{1 - \hat F^0(t)\}^2\, o_l}{(n_l - d_l)^2} \cdot
+  \frac{n_l - o_l}{\max(n_l - 1, 1)}, \end{aligned}}{v_1l(t) = (dF0 / h_l)
+  tau_l, v_2l(t) = (1 -
   F0(t))^2 o_l / (n_l - d_l)^2 * (n_l - o_l) / max(n_l - 1, 1),}
 where \eqn{d_l = d_{kl} + o_l}{d_l = d_kl + o_l}, \eqn{v_{2l} =
 0}{v_2l = 0} when \eqn{n_l = d_l}, and the correction for tied

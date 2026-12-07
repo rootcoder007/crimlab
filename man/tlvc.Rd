@@ -54,8 +54,9 @@ means \eqn{a}, \eqn{b} from \eqn{n_a}, \eqn{n_b} replicates,
 \eqn{n_t = n_a + n_b} and \eqn{w = (n_a a + n_b b) / n_t}, write
 \eqn{Q(r, M) = r' M^{-1} r + \log\det M}{Q(r, M) = r' M^-1 r + log det M}.
 Then
-\deqn{\log LR = \frac{1}{2} [Q(a - \mu, U / n_a + C) + Q(b - \mu, U / n_b
-  + C) - Q(a - b, U / n_a + U / n_b) - Q(w - \mu, U / n_t + C)],}{log LR
+\deqn{\begin{aligned} \log LR = \tfrac{1}{2} [ &Q(a - \mu, U / n_a + C) +
+  Q(b - \mu, U / n_b + C) \\ &- Q(a - b, U / n_a + U / n_b) - Q(w - \mu,
+  U / n_t + C)], \end{aligned}}{log LR
   = (Q(a - mu, U / na + C) + Q(b - mu, U / nb + C) - Q(a - b, U / na + U /
   nb) - Q(w - mu, U / nt + C)) / 2,}
 the normal form of Aitken and Lucy (2004). A positive value supports the
