@@ -405,15 +405,6 @@ print.cnftab <- function(x, digits = 4, ...) {
   .clseed(.ckseed(seed, "seed", fn), expr)
 }
 
-#' Percentile limits (quantile type 7) of the finite values of each row
-#' of m; NaN for a row without one.
-#' @noRd
-.rkpct <- function(m, z) {
-  r <- .Call(C_clab_r_svk, "rkpct", list(m = m, z = z))$r
-  colnames(r) <- c("lo", "hi")
-  r
-}
-
 #' The loss matrix of cnftab(): K x K, finite, non-negative, zero on the
 #' diagonal; NULL is the 0-1 loss.
 #' @noRd

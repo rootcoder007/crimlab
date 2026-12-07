@@ -174,9 +174,3 @@ plot.cmcnt <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
   invisible(d)
 }
 
-#' b rotated by t degrees about its centre, bilinear, NA outside.
-#' @noRd
-.cmrot <- function(b, t) {
-  storage.mode(b) <- "double"
-  .Call(C_clab_r_cmrot, b, as.double(t))
-}

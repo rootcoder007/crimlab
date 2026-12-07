@@ -420,9 +420,3 @@ plot.itsreg <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
   o
 }
 
-#' The automatic lag of the Newey-West variance, for its test: the
-#' computation is in src/its.h.
-#' @noRd
-.itlag <- function(h) {
-  .Call(C_clab_r_svk, "itlag", list(h = as.numeric(h)))[["l"]]
-}

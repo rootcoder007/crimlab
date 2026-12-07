@@ -469,12 +469,6 @@ print.mnlogt <- function(x, ...) {
   .Call(C_clab_r_svk, "mnlp", list(x = X, b = B))
 }
 
-#' The weighted log-likelihood at B.
-#' @noRd
-.mnlll <- function(X, B, yc, w) {
-  sum(w * .mnlp(X, B)$lp[cbind(seq_along(yc), yc + 1L)])
-}
-
 #' The information matrix at the probabilities P, category-major.
 #' @noRd
 .mnlinf <- function(X, P, w) {
@@ -498,13 +492,6 @@ print.mnlogt <- function(x, ...) {
              list(x = X, yc = yc, w = w, k = K, maxit = maxit))
   list(b = k$b, B = matrix(k$b, ncol(X), K - 1L), ll = k$ll, iter = k$iter,
        conv = k$conv, sep = k$sep, sing = k$sing)
-}
-
-#' The step s from B, halved while it lowers the log-likelihood.
-#' @noRd
-.mnlhalf <- function(X, B, s, yc, w, ll) {
-  .Call(C_clab_r_svk, "mnlhalf",
-        list(x = X, b = B, s = s, yc = yc, w = w, ll = ll))
 }
 
 #' The covariance: the inverse information, or the cluster sandwich; NA

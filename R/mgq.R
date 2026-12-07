@@ -121,8 +121,3 @@ print.mgq <- function(x, ...) {
   invisible(x)
 }
 
-#' Erlang C probability of waiting, C(c, r), from the Erlang B recursion.
-#' @noRd
-.w6erc <- function(r, c) {
-  .Call(C_clab_r_svk, "w6erc", list(r = r, c = c))
-}

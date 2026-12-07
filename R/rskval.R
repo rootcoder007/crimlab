@@ -703,21 +703,6 @@ plot.rskval <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
     paste0("> ", f[k]))
 }
 
-#' The paired comparison of the scores a and s2 of the rows (outcomes
-#' y, weights w), labelled g; all NA unless both outcomes are present.
-#' @noRd
-.rvpair <- function(a, s2, y, w, g, both) {
-  if (!both) {
-    return(data.frame(grp = g, auc1 = NA_real_, auc2 = NA_real_,
-                      dif = NA_real_, se = NA_real_, z = NA_real_,
-                      p = NA_real_))
-  }
-  o <- .rvk(a, y, w, rep(1L, length(y)), character(), s2, NULL, FALSE, 2,
-            NULL, NULL, 1, 1, 0.95)[["pair"]]
-  o[["grp"]] <- g
-  .rvzp(o)
-}
-
 #' The differences of the areas of every pair of groups.
 #' @noRd
 .rvdif <- function(a) {

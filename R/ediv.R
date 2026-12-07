@@ -162,16 +162,3 @@ plot.ediv <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
             class = "ediv")
 }
 
-#' The best split over all segments: c(tau, Q), or NA when none fits
-#' (C++, src/edk.h). Segments are the pairs (sg\[1\], sg\[2\]),
-#' (sg\[3\], sg\[4\]), ...
-#' @noRd
-.edbest <- function(d, sg, ms) {
-  storage.mode(d) <- "double"
-  .Call(C_clab_r_edbest, d, as.double(sg), as.double(ms))
-}
-
-#' A permutation within each segment from uniforms u (order of u; C++,
-#' src/edk.h).
-#' @noRd
-.edperm <- function(sg, u) .Call(C_clab_r_edperm, as.double(sg), as.double(u))

@@ -434,23 +434,6 @@ print.vodprp <- function(x, ...) {
   u
 }
 
-#' The sun at Julian day jd: declination (radians) and equation of time
-#' (minutes), by the equations of the NOAA calculator: the kernel vdpk
-#' (src/sk4.h).
-#' @noRd
-.vdpos <- function(jd) {
-  .Call(C_clab_r_svk, "vdpk", list(jd = as.double(jd)))
-}
-
-#' Sunrise, sunset, dawn and dusk in minutes UTC, and whether the sun
-#' stays above (-1) or below (1) the horizon (`sh`) and the twilight
-#' altitude (`st`) all day: the kernel vdsn (src/sk4.h).
-#' @noRd
-.vdsun <- function(jd, lat, lon, zen) {
-  .Call(C_clab_r_svk, "vdsn", list(jd = as.double(jd), lat = lat, lon = lon,
-                                   zen = zen))
-}
-
 #' The groups of the stops kept, in sorted order, and the reference.
 #' @noRd
 .vdgrp <- function(grp, use, ref, fn) {
@@ -519,19 +502,6 @@ print.vodprp <- function(x, ...) {
   }
   list(z = z, knots = if (is.null(sp)) NULL else kn, clus = cl,
        nosp = is.null(sp))
-}
-
-#' Logistic regression of y on the columns of x by iteratively
-#' reweighted least squares: coefficients and variance (cluster-robust
-#' with `cl`); NULL without convergence or with separation. The kernel
-#' vdlk (src/sk4.h).
-#' @noRd
-.vdlgt <- function(x, y, cl = NULL) {
-  f <- .Call(C_clab_r_svk, "vdlk", list(
-    x = x, y = as.double(y),
-    cl = if (!is.null(cl)) as.double(match(cl, unique(cl)))
-  ))
-  if (f[["ok"]]) f[c("b", "v")]
 }
 
 #' The table of odds ratios: raw with Woolf's interval and adjusted by

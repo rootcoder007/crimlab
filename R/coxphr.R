@@ -436,7 +436,7 @@ print.coxphr <- function(x, ...) {
 #' One confidence level strictly between 0 and 1: .axlevel() of R/apx.R,
 #' under the name the callers outside the apx files use.
 #' @noRd
-.evlev <- .axlevel
+.evlev <- function(level, fn) .axlevel(level, fn)
 
 #' Numbers, one per row (n of them), none missing.
 #' @noRd
@@ -774,20 +774,6 @@ print.coxphr <- function(x, ...) {
        es = es, et = et, J = J, ej = ej, evr = evr, dj = dj, wd = wd,
        jj = jj, fr = fr, hw = hw, pa = ix[, 1L], pb = ix[, 2L],
        nrisk = c1 - c0)
-}
-
-#' The sums of the columns of v over the risk set of each event time.
-#' @noRd
-.cxsum <- function(v, d, s) {
-  cs <- rbind(0, apply(v[s[["o1"]], , drop = FALSE], 2L, cumsum))
-  r <- cs[s[["p1"]] + 1L, , drop = FALSE] -
-    cs[s[["off"]] + 1L, , drop = FALSE]
-  if (d[["trunc"]]) {
-    cs <- rbind(0, apply(v[s[["o0"]], , drop = FALSE], 2L, cumsum))
-    r <- r - (cs[s[["p0"]] + 1L, , drop = FALSE] -
-                cs[s[["off"]] + 1L, , drop = FALSE])
-  }
-  r
 }
 
 #' The log partial likelihood at b with its score and information, and

@@ -453,13 +453,6 @@ plot.mlvlgt <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
        H = k$H, post = list(v = k$v, sh = k$sh, vk = k$vk, om = k$om))
 }
 
-#' The Newton step for the negative Hessian A and gradient g, A's
-#' diagonal inflated until it is positive definite.
-#' @noRd
-.mlvstp <- function(A, g) {
-  .Call(C_clab_r_svk, "mlvstp", list(a = A, g = g))$s
-}
-
 #' The covariance from the Hessian H; NA throughout when minus H is not
 #' positive definite.
 #' @noRd

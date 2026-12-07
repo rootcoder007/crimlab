@@ -1213,16 +1213,6 @@ nbreg <- function(
   invisible(NULL)
 }
 
-#' The tipping points: the roots nearest 0 of (e - m + c delta)^2 =
-#' z^2 (v + q delta^2), below and above.
-#' @noRd
-.estip <- function(k, z, null) {
-  r <- .Call(C_clab_r_svk, "estpk",
-             list(e = k[["e"]], c = k[["c"]], q = k[["q"]], v = k[["v"]],
-                  z = z, null = null))$tip
-  c(down = r[[1L]], up = r[[2L]])
-}
-
 #' Finite numbers, one per value of ref (any length from 1 when ref is
 #' NULL); prob: from 0 to 1 (open: strictly between).
 #' @noRd
@@ -1366,37 +1356,6 @@ nbreg <- function(
   e <- .esvec(e, "expo", y, fn)
   if (any(e <= 0)) .ckstop(fn, "`expo` must be positive numbers")
   e
-}
-
-#' The NB2 log-likelihood at t = log(alpha).
-#' @noRd
-.esnbll <- function(t, y, mu) {
-  .Call(C_clab_r_svk, "esnbl", list(t = t, y = y, mu = mu))$ll
-}
-
-#' The first and second derivatives of the NB2 log-likelihood in t.
-#' @noRd
-.esnbg <- function(t, y, mu) {
-  .Call(C_clab_r_svk, "esnbd", list(t = t, y = y, mu = mu))$gh
-}
-
-#' One Newton step on t, halved until the likelihood does not fall. A
-#' fall within the rounding of the sum (1e-10 of it) is none: near the
-#' maximum the gain of a step is below the last digits of the likelihood,
-#' and halving there would stop the search short of the maximum.
-#' @noRd
-.esnbt <- function(t, y, mu) {
-  .Call(C_clab_r_svk, "esnbn", list(t = t, y = y, mu = mu))$t
-}
-
-#' The means of the coefficients b, or the refusal when not finite.
-#' @noRd
-.esnbm <- function(x, b, off, fn) {
-  mu <- exp(.eslin(x[, -1L, drop = FALSE], b, off))
-  if (!all(is.finite(mu)) || any(mu <= 0)) {
-    .ckstop(fn, "no fit: the estimates leave the finite range")
-  }
-  mu
 }
 
 #' The result of nbreg() from the fit f, the term names and the quantile.

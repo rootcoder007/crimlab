@@ -138,15 +138,3 @@ lrperf <- function(same, diff, p0 = 0.5, k = c(10, 100, 1000),
   list(stat = stat, rme = rme, det = det, bound = bound, cal = cal)
 }
 
-#' AUC by Mann-Whitney and its DeLong interval.
-#' @noRd
-.lpauc <- function(s, d, z) {
-  .Call(C_clab_r_svk, "lpauk", list(s = as.double(s), d = as.double(d), z = z))
-}
-
-#' The equal error rate of the lower convex hull of the DET points.
-#' @noRd
-.lpeer <- function(det) {
-  .Call(C_clab_r_svk, "lpeek", list(fpr = as.double(det[["fpr"]]),
-                                    fnr = as.double(det[["fnr"]])))
-}

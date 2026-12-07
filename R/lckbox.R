@@ -184,7 +184,3 @@ print.lckbox <- function(x, ...) {
   parts / sum(parts)
 }
 
-#' Sizes by largest remainder: floor(p r), the rest one each to the
-#' largest fractional parts (ties to the earlier).
-#' @noRd
-.j2size <- function(p, r) .j2k("size", p = as.double(p), r = as.double(r))$v

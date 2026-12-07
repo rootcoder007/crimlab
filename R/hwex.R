@@ -115,9 +115,3 @@ hwex <- function(geno, nsim = 10000, seed = NULL, narm = FALSE) {
   list(tab = out, seed = seed)
 }
 
-#' The log of Levene's probability of a table of genotype codes, less its
-#' constant: H log 2 - sum log n_uv! (src/rk.cpp).
-#' @noRd
-.hwlp <- function(x, y) {
-  .Call(C_clab_r_svk, "hwlp", list(x = as.numeric(x), y = as.numeric(y)))$lp
-}

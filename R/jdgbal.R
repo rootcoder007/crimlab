@@ -150,15 +150,3 @@ print.jdgbal <- function(x, ...) {
   invisible(x)
 }
 
-#' One-sample Kolmogorov-Smirnov statistic of p against the uniform and
-#' its asymptotic p-value.
-#' @noRd
-.j2ks <- function(p) {
-  k <- .j2k("ks", p = as.double(p))$v
-  k[is.na(k)] <- NaN
-  stats::setNames(k, c("d", "p", "m"))
-}
-
-#' P(K > t) for Kolmogorov's distribution.
-#' @noRd
-.j2pk <- function(t) .j2k("pk", t = as.double(t))$v

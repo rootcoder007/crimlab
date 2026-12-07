@@ -236,9 +236,3 @@ adhpmi <- function(temp, dt = 1, ldt = NULL, udt = Inf, req = NULL,
   list(tc = tc, tg = tg)
 }
 
-#' Growth rate on curve c (grid tg) at length l in phase f: list(r, f).
-#' @noRd
-.adrate <- function(c, tg, l, f) {
-  .Call(C_clab_r_adrate, as.double(c), as.double(tg), as.double(l),
-        as.logical(f))
-}

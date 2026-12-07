@@ -158,15 +158,6 @@
   .j2k("at", xs = as.double(xs), ys = as.double(ys), x = as.double(x))[["v"]]
 }
 
-#' The smallest x at which the piecewise linear function through (xs,
-#' ys), monotone, first reaches the value v: ys falling to v (down) or
-#' rising to v; NA when it never does.
-#' @noRd
-.j2inv <- function(xs, ys, v, down = TRUE) {
-  .j2k("inv", xs = as.double(xs), ys = as.double(ys), v = as.double(v),
-       down = down)[["v"]]
-}
-
 #' The seed of a function that draws: `seed` checked, or drawn from R's
 #' generator when NULL.
 #' @noRd

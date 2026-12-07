@@ -117,22 +117,6 @@
   g
 }
 
-#' The chance of drawing the alleles al in turn by the sampling formula of
-#' Balding and Nichols, given the counts cnt of the alleles already seen
-#' (named, every allele of al among the names) and frequencies p.
-#' @noRd
-.frsf <- function(al, p, cnt, theta) {
-  n <- sum(cnt)
-  pr <- 1
-  for (a in al) {
-    pr <- pr * (cnt[[a]] * theta + (1 - theta) * p[[a]]) /
-      (1 + (n - 1) * theta)
-    cnt[[a]] <- cnt[[a]] + 1
-    n <- n + 1
-  }
-  pr
-}
-
 #' The unordered genotypes of k allele codes as a two-column matrix (i <= j).
 #' @noRd
 .frgts <- function(k) {

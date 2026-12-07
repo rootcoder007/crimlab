@@ -162,20 +162,3 @@ ewacc <- function(x, p1, p2, a1, level = 0.95, narm = FALSE) {
   c(list(x = x), v)
 }
 
-#' One end of the likelihood-ratio interval of ewacc(): `e` (0 or 1) when
-#' the deviance `dv` stays below the cut-off up to it, else the root of
-#' `dv` between the maximum `th` and `e`.
-#' @keywords internal
-#' @noRd
-.ewend <- function(e, th, dv) {
-  if (e == th || !is.finite(dv(e)) || dv(e) > 0) {
-    if (e == th) {
-      return(e)
-    }
-    return(stats::uniroot(function(t) {
-      d <- dv(t)
-      if (is.finite(d)) d else 1e300
-    }, sort(c(th, e)), tol = 1e-12)$root)
-  }
-  e
-}

@@ -266,36 +266,10 @@ print.rskslm <- function(x, digits = 4, ...) {
   (2 * imax + 1) * sum(choose(d, s) * (2 * cmax)^s)
 }
 
-#' The continuous relaxation: least mean weighted logistic loss over the
-#' box |b| <= imax, |lam_j| <= cmax, by cyclic coordinate descent with
-#' projected Newton steps halved until the loss does not rise by more than
-#' its rounding (64 eps max(1, |f|): near the optimum a Newton step lowers
-#' the loss by less than that, and a strict test would stop the descent
-#' where the rounding of the sum says so, at a gradient of 1e-8 or so); at
-#' most 500 sweeps, stopping when no coordinate moves by more than 1e-12.
-#' Returns the point, its loss and the lower bound
-#' f(beta) + sum_j min over the box of g_j (u_j - beta_j), valid for any
-#' beta since the loss is convex.
-#' @noRd
-.rkrlx <- function(x, m, w, a) {
-  storage.mode(x) <- "double"
-  .Call(C_clab_r_svk, "rkrlx",
-        list(x = x, m = as.double(m), w = as.double(w),
-             imax = as.double(a$imax), cmax = as.double(a$cmax)))
-}
-
 #' Area under the ROC curve of scores z for outcomes y (ties count 1/2).
 #' @noRd
 .rkauc <- function(z, y) {
   .Call(C_clab_r_svk, "rkauc", list(z = as.double(z), y = as.double(y)))$v
-}
-
-#' Expected calibration error: the mean over cases of |p_i - the observed
-#' rate among the cases with the same score|.
-#' @noRd
-.rkece <- function(z, y, p) {
-  .Call(C_clab_r_svk, "rkece",
-        list(z = as.double(z), y = as.double(y), p = as.double(p)))$v
 }
 
 #' Folds: NULL, or whole numbers 1..K, each used, K >= 2.
