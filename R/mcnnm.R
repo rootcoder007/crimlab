@@ -220,8 +220,12 @@ print.mcnnm <- function(x, ...) {
 # block descent, the effects by a sweep of means, L by a soft-impute step
 # (src/rkb.h).
 .pqmc1 <- function(y, o, lam, tol, maxit) {
-  .Call(C_clab_r_svk, "pqmc1", list(y = y, o = o, lam = lam, tol = tol,
-                                    maxit = maxit))
+  f <- .Call(C_clab_r_svk, "pqmc1", list(y = y, o = o, lam = lam, tol = tol,
+                                         maxit = maxit))
+  # the fit and the low-rank part carry the units and times of y, as the
+  # matrix arithmetic of the R code left them
+  dimnames(f$l) <- dimnames(f$fit) <- dimnames(y)
+  f
 }
 
 # The panel as an N x T matrix of outcomes and of treatment, with the
