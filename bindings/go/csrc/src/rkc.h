@@ -146,7 +146,7 @@ bool k_shball(const Node &a, Node &out, std::string &) {
   const double p = a.at("p")->d[0], rad = a.at("radius")->d[0];
   const std::vector<double> &x = a.at("x")->d, &w = a.at("w")->d, &T = a.at("T")->d;
   const int k = static_cast<int>(a.at("k")->d[0]);
-  const std::vector<double> ag = rkseq(0, 2 * M_PI, k);
+  const std::vector<double> ag = rkseq(0, 2 * 3.14159265358979323846, k);
   Mat B(k, 2);
   for (int i = 0; i < k; ++i) {
     const double u[2] = {std::cos(ag[i]), std::sin(ag[i])};

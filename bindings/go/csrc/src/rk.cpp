@@ -102,7 +102,7 @@ double rmn(const V &x) {
 void gulp(const Mat &x, const V &w, const Mat &mu, const Mat &v, V &ll, Mat &lr) {
   const int n = x.r, d = x.c, g = mu.r;
   lr = Mat(n, g);
-  const double tp = 2 * M_PI;
+  const double tp = 2 * 3.14159265358979323846;
   for (int k = 0; k < g; ++k) {
     long double sl = 0;
     for (int j = 0; j < d; ++j) sl += std::log(tp * v(k, j));

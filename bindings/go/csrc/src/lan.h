@@ -57,7 +57,10 @@ inline bool chol(const Vec &a, std::size_t p, Vec &l) {
   for (std::size_t j = 0; j < p; ++j) {
     double s = a[j + p * j];
     for (std::size_t k = 0; k < j; ++k) s = s - l[j + p * k] * l[j + p * k];
-    if (!(s > 0)) return false;
+    // a column that is a combination of the earlier ones leaves a pivot of
+    // rounding size, not exactly 0 (with fused multiply-add on arm64 it is
+    // positive): relative to the column's own square sum it is singular
+    if (!(s > 1e-12 * a[j + p * j])) return false;
     l[j + p * j] = std::sqrt(s);
     for (std::size_t i = j + 1; i < p; ++i) {
       s = a[i + p * j];

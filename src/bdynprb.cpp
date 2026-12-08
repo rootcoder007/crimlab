@@ -142,7 +142,7 @@ void gh(int m, dv &x, dv &w) {
     const int o = m - 1 - i;  // val is decreasing
     x[static_cast<size_t>(i)] = val[static_cast<size_t>(o)];
     const double v = vec[gla::at(0, o, m)];
-    w[static_cast<size_t>(i)] = std::sqrt(M_PI) * (v * v);
+    w[static_cast<size_t>(i)] = std::sqrt(3.14159265358979323846) * (v * v);
   }
 }
 
@@ -192,7 +192,7 @@ Fit dpll(const Dat &d, const dv &par, const dv &gx, const dv &gw) {
   dv pk(N * KK);
   ld lls = 0;
   {
-    const double l2p = std::log(2 * M_PI) / 2;
+    const double l2p = std::log(2 * 3.14159265358979323846) / 2;
     dv A(N), B(KK);
     for (size_t i = 0; i < N; ++i) A[i] = std::log(r2 * s[i]) - l2p;
     for (size_t k = 0; k < KK; ++k) B[k] = std::log(gw[k]) + gx[k] * gx[k];
