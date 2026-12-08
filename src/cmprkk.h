@@ -183,7 +183,7 @@ extern "C" SEXP C_clab_r_crgray(SEXP t_, SEXP k_, SEXP g_, SEXP w_, SEXP K_, SEX
     }
   }
   // .crgray()
-  std::vector<char> ok(MK);
+  std::vector<char> ok(MK, 0);
   std::vector<double> h(MK), R(MK), tr(M), tq(M), D1(M), dF(M), F0(M), dG(M);
   for (std::size_t i = 0; i < MK; ++i) {
     ok[i] = Y[i] > 0 && Sm[i] > 0;
