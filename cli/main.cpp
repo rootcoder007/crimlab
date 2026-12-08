@@ -70,7 +70,7 @@ namespace {
 
 const char *const usage =
     "usage: crimlab FN [-j] [-f FILE] [-r FILE ...] [--ARG VALUE ...]\n"
-    "       crimlab -l | -h | -V | --update | update | help FN\n"
+    "       crimlab -l | -h | -V | --update | update [--insecure] | help FN\n"
     "\n"
     "Runs the crimlab function FN (the name of the R function, such as\n"
     "orrisk) and prints its result as a table, or as JSON with -j.\n"
@@ -95,7 +95,8 @@ const char *const usage =
     "           references (crimlab-fn(7) holds them all)\n"
     "  --update  ask whether a newer release exists\n"
     "  update    install the newest release in place of this one (or say\n"
-    "            which package manager owns this copy)\n"
+    "            which package manager owns this copy); --insecure skips\n"
+    "            the check of who signed it, with a warning, never as root\n"
     "\n"
     "example: crimlab orrisk --or 2 --rate 0.1 --share 0.3\n"
     "         echo '{\"done\": [30, 45, 60], \"open\": [100, 150]}' | crimlab losbnd\n";
@@ -605,7 +606,17 @@ std::string b64u16(const std::string &s) {
 }
 #endif
 
-int selfupd() {
+// insec: --insecure, the only way to skip the check of who signed the
+// release; the environment never turns it off nor names another signer
+int selfupd(bool insec) {
+  if (insec) {
+#ifndef _WIN32
+    if (geteuid() == 0 || getuid() != geteuid() || getgid() != getegid())
+      return fail("--insecure is refused when run as root or set-ID.", 1);
+#endif
+    std::fprintf(stderr, "crimlab: WARNING: --insecure: who signed the release is NOT checked; anyone who can answer "
+                         "for GitHub or the mirror can install a program in place of this one\n");
+  }
   const std::string v = latest(10);
   if (!v.empty() && !later(v, CLAB_VER)) {
     std::printf("crimlab %s is up to date.\n", CLAB_VER);
@@ -646,13 +657,28 @@ int selfupd() {
       "New-Item -ItemType Directory $t|Out-Null;$base=$null;"
       "foreach($b in 'https://github.com/rootcoder007/crimlab/releases','" CLAB_MIRROR "'){"
       "try{Invoke-WebRequest -UseBasicParsing \"$b/latest/download/SHA256SUMS\" -OutFile \"$t\\S\";"
+      "Invoke-WebRequest -UseBasicParsing \"$b/latest/download/SHA256SUMS.sig\" -OutFile \"$t\\S.sig\";"
       "Invoke-WebRequest -UseBasicParsing \"$b/latest/download/install.ps1\" -OutFile \"$t\\i.ps1\";$base=$b;break}"
       "catch{Write-Host \"crimlab: $b did not answer; trying the next source\"}};"
       "if(-not $base){throw 'neither GitHub nor crimlab.dev could be reached'};"
+      // who signed SHA256SUMS, as on Unix: ssh-keygen against the key built
+      // in (CLUPDSIGNER, set by this program), unless --insecure
+      "if($env:CLUPDINSEC -ne '1'){$kg=Get-Command ssh-keygen -ErrorAction SilentlyContinue;"
+      "if(-not $kg){throw 'ssh-keygen (OpenSSH) is needed to check who signed the release; install it, or run crimlab update --insecure'};"
+      "[IO.File]::WriteAllText(\"$t\\a\",\"$env:CLUPDSIGNER`n\");"
+      "$pr=Start-Process -FilePath $kg.Source -NoNewWindow -Wait -PassThru -ArgumentList @('-Y','verify','-f',\"`\"$t\\a`\"\",'-I','crimlab','-n','file','-s',\"`\"$t\\S.sig`\"\") "
+      "-RedirectStandardInput \"$t\\S\" -RedirectStandardOutput \"$t\\o\" -RedirectStandardError \"$t\\e\";"
+      "if($pr.ExitCode -ne 0){throw 'the signature of SHA256SUMS does not verify; nothing was changed'}};"
       "$w=Get-Content \"$t\\S\"|ForEach-Object{$p=$_ -split '\\s+';if($p[1] -eq 'install.ps1' -or $p[1] -eq '*install.ps1'){$p[0]}}|Select-Object -First 1;"
       "if($w -ne (Get-FileHash \"$t\\i.ps1\" -Algorithm SHA256).Hash.ToLower()){throw 'install.ps1 does not match SHA256SUMS; nothing was changed'};"
       "$env:CRIMLAB_BASE=$base;& powershell -NoProfile -ExecutionPolicy Bypass -File \"$t\\i.ps1\";exit $LASTEXITCODE";
   _putenv_s("CRIMLAB_PREFIX", prefix.c_str());
+  _putenv_s("CLUPDSIGNER", CLAB_SIGNER);
+  _putenv_s("CLUPDINSEC", insec ? "1" : "");
+  // the installer checks the archive with the key built in, or not at all
+  // only with --insecure; never as the environment says
+  _putenv_s("CRIMLAB_VERIFY", insec ? "0" : "");
+  _putenv_s("CRIMLAB_SIGNER", "");
   const std::string enc = b64u16(ps);
   const intptr_t rc = _spawnlp(_P_WAIT, "powershell.exe", "powershell.exe", "-NoProfile", "-ExecutionPolicy",
                                "Bypass", "-EncodedCommand", enc.c_str(), static_cast<char *>(NULL));
@@ -673,9 +699,9 @@ int selfupd() {
       "  echo \"crimlab: $b did not answer; trying the next source\" >&2\n"
       "done\n"
       "[ -n \"$base\" ] || { echo 'crimlab: neither GitHub nor crimlab.dev could be reached' >&2; exit 1; }\n"
-      "if [ \"${CRIMLAB_VERIFY:-1}\" != 0 ]; then\n"
-      "  command -v ssh-keygen >/dev/null 2>&1 || { echo 'crimlab: ssh-keygen (OpenSSH) is needed to check who signed the release; install it, or set CRIMLAB_VERIFY=0' >&2; exit 1; }\n"
-      "  printf '%s\\n' \"${CRIMLAB_SIGNER:-$2}\" > \"$t/a\"\n"
+      "if [ \"$4\" != 0 ]; then\n"
+      "  command -v ssh-keygen >/dev/null 2>&1 || { echo 'crimlab: ssh-keygen (OpenSSH) is needed to check who signed the release; install it, or run crimlab update --insecure' >&2; exit 1; }\n"
+      "  printf '%s\\n' \"$2\" > \"$t/a\"\n"
       "  ssh-keygen -Y verify -f \"$t/a\" -I crimlab -n file -s \"$t/S.sig\" < \"$t/S\" >/dev/null 2>&1 ||\n"
       "    { echo 'crimlab: the signature of SHA256SUMS does not verify; nothing was changed' >&2; exit 1; }\n"
       "fi\n"
@@ -687,8 +713,13 @@ int selfupd() {
       "if [ -n \"$nv\" ] && ! awk -v a=\"$nv\" -v b=\"$3\" 'BEGIN{n=split(a,x,\".\");m=split(b,y,\".\");for(i=1;i<=(n>m?n:m);i++){if(x[i]+0>y[i]+0)exit 0;if(x[i]+0<y[i]+0)exit 1};exit 1}'; then\n"
       "  echo \"crimlab $3 is up to date (the newest release found is $nv)\" >&2; exit 0\n"
       "fi\n"
+      "# the installer checks the archive with the key built in; only\n"
+      "# --insecure (here, not the environment) turns that off\n"
+      "unset CRIMLAB_VERIFY CRIMLAB_SIGNER\n"
+      "[ \"$4\" != 0 ] || export CRIMLAB_VERIFY=0\n"
       "CRIMLAB_BASE=$base sh \"$t/i.sh\" --prefix \"$1\"\n";
-  execl("/bin/sh", "sh", "-c", sh, "sh", prefix.c_str(), CLAB_SIGNER, CLAB_VER, static_cast<char *>(NULL));
+  execl("/bin/sh", "sh", "-c", sh, "sh", prefix.c_str(), CLAB_SIGNER, CLAB_VER, insec ? "0" : "1",
+        static_cast<char *>(NULL));
   return fail("/bin/sh could not be run.", 1);
 #endif
 }
@@ -730,7 +761,9 @@ static int mainb(int argc, char **argv) {
   }
   if (fn == "update") {
 #ifdef CLAB_UPD
-    return selfupd();
+    const bool insec = argc == 3 && std::strcmp(argv[2], "--insecure") == 0;
+    if (argc > 3 || (argc == 3 && !insec)) return fail("update takes only --insecure.", 2);
+    return selfupd(insec);
 #else
     return fail("this build cannot update itself.", 1);
 #endif

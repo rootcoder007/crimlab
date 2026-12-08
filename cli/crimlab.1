@@ -15,7 +15,7 @@ crimlab \- statistical toolkit for criminology and sociolegal research
 .IR value " ...]"
 .br
 .B crimlab
-.BR \-l " | " \-h " | " \-V " | " \-\-update " | " update
+.BR \-l " | " \-h " | " \-V " | " \-\-update " | " update " [" \-\-insecure ]
 .br
 .B crimlab help
 .I fn
@@ -133,13 +133,17 @@ is replaced by the newest release's own installer, from GitHub or, when
 GitHub cannot be reached, from the copy kept at
 .BR https://crimlab.dev/rel .
 The installer is run only once it matches the release's
-.BR SHA256SUMS ,
-and on Unix only once
 .B SHA256SUMS
-matches its SSH signature
-.RB ( ssh-keygen (1);
-.B CRIMLAB_VERIFY=0
-skips that check); it then checks the archive the same way.
+and
+.B SHA256SUMS
+matches its SSH signature by the key built into this program
+.RB ( ssh-keygen (1),
+on Windows too); it then checks the archive the same way.
+.B update \-\-insecure
+skips the check of who signed it, with a warning, and is refused when run
+as root or set-ID; the environment
+.RB ( CRIMLAB_VERIFY ", " CRIMLAB_SIGNER )
+never turns the check off nor names another key here.
 .SH PLOTS AND THE SELF-TEST
 .B plotsvg
 runs the function named by
