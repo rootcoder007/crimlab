@@ -379,11 +379,11 @@ case), each once in every row and column and once with every treatment
 <span><span class="va">d</span><span class="op">$</span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fl">10</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">trt</span>, <span class="va">LETTERS</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">25</span><span class="op">)</span></span>
 <span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ltnsq.html">ltnsq</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">d</span><span class="op">$</span><span class="va">y</span>, row <span class="op">=</span> <span class="va">d</span><span class="op">$</span><span class="va">row</span>, col <span class="op">=</span> <span class="va">d</span><span class="op">$</span><span class="va">col</span>, trt <span class="op">=</span> <span class="va">d</span><span class="op">$</span><span class="va">trt</span><span class="op">)</span></span>
 <span><span class="va">a</span><span class="op">$</span><span class="va">tab</span></span>
-<span><span class="co">#&gt;     source df        ss         ms         f            p</span></span>
-<span><span class="co">#&gt; row    row  4  2.992855  0.7482139  1.334241 3.130690e-01</span></span>
-<span><span class="co">#&gt; col    col  4  3.013380  0.7533450  1.343391 3.100826e-01</span></span>
-<span><span class="co">#&gt; trt    trt  4 49.418574 12.3546435 22.031238 1.861467e-05</span></span>
-<span><span class="co">#&gt;      resid 12  6.729341  0.5607785        NA           NA</span></span>
+<span><span class="co">#&gt;   source df        ss         ms         f            p</span></span>
+<span><span class="co">#&gt; 1    row  4  2.992855  0.7482139  1.334241 3.130690e-01</span></span>
+<span><span class="co">#&gt; 2    col  4  3.013380  0.7533450  1.343391 3.100826e-01</span></span>
+<span><span class="co">#&gt; 3    trt  4 49.418574 12.3546435 22.031238 1.861467e-05</span></span>
+<span><span class="co">#&gt; 4  resid 12  6.729341  0.5607785        NA           NA</span></span>
 <span><span class="va">a</span><span class="op">$</span><span class="va">hsd</span></span>
 <span><span class="co">#&gt;    pair      diff          lo       hi            p</span></span>
 <span><span class="co">#&gt; 1   B-A 0.5138479 -0.99576850 2.023464 8.108374e-01</span></span>
