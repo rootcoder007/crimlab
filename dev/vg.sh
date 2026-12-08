@@ -13,6 +13,8 @@
 set -u
 # the whole of each file, as the project's own checks run it
 export NOT_CRAN=true
+# the leaks of the system's font and drawing libraries (dev/vg.supp)
+supp=$(cd "$(dirname "$0")" && pwd)/vg.supp
 cd "$(dirname "$0")/../tests/testthat" || exit 2
 if [ "${1:-}" = -s ]; then
   # the test files are named test-*.R: no blank or glob in a name
@@ -21,7 +23,7 @@ if [ "${1:-}" = -s ]; then
 fi
 out=${VGOUT:-$PWD/vg}
 mkdir -p "$out"
-vg="valgrind --vgdb=no --leak-check=full --errors-for-leak-kinds=definite --track-origins=yes --error-exitcode=9"
+vg="valgrind --vgdb=no --leak-check=full --errors-for-leak-kinds=definite --track-origins=yes --error-exitcode=9 --suppressions=$supp"
 bad=0
 for f in "$@"; do
   t0=$(date +%s)
