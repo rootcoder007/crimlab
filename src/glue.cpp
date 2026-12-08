@@ -966,6 +966,7 @@ SEXP C_clab_r_fct2k(SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_trlanv(SEXP, SEXP, SEXP);
 SEXP C_clab_r_trlrep(SEXP, SEXP);
 SEXP C_clab_r_trlney(SEXP, SEXP);
+SEXP C_clab_r_grpred(SEXP, SEXP, SEXP, SEXP);
 
 static const R_CallMethodDef calls[] = {
     {"C_clab_r_svgmap", fn<&C_clab_r_svgmap>(), 4},
@@ -1489,6 +1490,7 @@ static const R_CallMethodDef calls[] = {
     {"C_clab_r_trlanv", fn<&C_clab_r_trlanv>(), 3},
     {"C_clab_r_trlrep", fn<&C_clab_r_trlrep>(), 2},
     {"C_clab_r_trlney", fn<&C_clab_r_trlney>(), 2},
+    {"C_clab_r_grpred", fn<&C_clab_r_grpred>(), 4},
     {nullptr, nullptr, 0}};
 
 void R_init_crimlab(DllInfo *dll) {

@@ -453,13 +453,12 @@ print.clpre <- function(x, ...) {
     .flag(x$SuicideWatch_Alert)
   ch <- as.integer(as.character(x$Region_AtTimeOfPlacement) !=
                      as.character(x$Region_MostRecentPlacement))
-  first <- vapply(p$g, `[`, 1L, 1L)
   out <- x[
-    first,
+    p$first,
     c("UniqueIndividual_ID", "EndFiscalYear", "Gender", "Age_Category")
   ]
-  out$acn <- vapply(p$g, function(i) max(nal[i]), 1L)
-  out$vmany <- vapply(p$g, function(i) max(ch[i]), 1L)
+  out$acn <- .Call(C_clab_r_grpred, p$g, nal, p$ng, 0L)
+  out$vmany <- .Call(C_clab_r_grpred, p$g, ch, p$ng, 0L)
   out$hiacn <- as.integer(out$acn >= 2L)
   rownames(out) <- NULL
   out
@@ -561,20 +560,20 @@ print.clpre <- function(x, ...) {
   prev <- c(NA, a[-length(a)])
   prev[c(TRUE, key[-1L] != key[-length(key)])] <- NA
   d$vmrow <- as.integer(a != b) + as.integer(!is.na(prev) & a != prev)
-  list(d = d, g = split(seq_len(nrow(d)), factor(key, unique(key))))
+  g <- match(key, unique(key))
+  list(d = d, g = g, ng = max(0L, g), first = which(!duplicated(g)))
 }
 
 #' acvm: alert complexity and regional volatility per person-year
 #' @noRd
 .acvm <- function(d) {
   p <- .pyrows(d, c(.otcols, "Gender", "Age_Category"))
-  first <- vapply(p$g, `[`, 1L, 1L)
   out <- p$d[
-    first,
+    p$first,
     c("UniqueIndividual_ID", "EndFiscalYear", "Gender", "Age_Category")
   ]
-  out$ac <- vapply(p$g, function(i) length(unique(p$d$combo[i])), 1L)
-  out$vm <- vapply(p$g, function(i) sum(p$d$vmrow[i]), 1L)
+  out$ac <- .Call(C_clab_r_grpred, p$g, p$d$combo, p$ng, 2L)
+  out$vm <- .Call(C_clab_r_grpred, p$g, p$d$vmrow, p$ng, 1L)
   out$hiac <- as.integer(out$ac >= 2L)
   rownames(out) <- NULL
   out
@@ -585,20 +584,12 @@ print.clpre <- function(x, ...) {
 #' @noRd
 .pyr <- function(d) {
   p <- .pyrows(d, .otcols)
-  first <- vapply(p$g, `[`, 1L, 1L)
-  out <- p$d[first, c("UniqueIndividual_ID", "EndFiscalYear")]
-  out$np <- lengths(p$g)
-  out$nreg <- vapply(
-    p$g,
-    function(i) {
-      length(unique(c(
-        as.character(p$d$Region_AtTimeOfPlacement[i]),
-        as.character(p$d$Region_MostRecentPlacement[i])
-      )))
-    },
-    1L
-  )
-  out$ac <- vapply(p$g, function(i) length(unique(p$d$combo[i])), 1L)
+  out <- p$d[p$first, c("UniqueIndividual_ID", "EndFiscalYear")]
+  out$np <- tabulate(p$g, p$ng)
+  rg <- c(as.character(p$d$Region_AtTimeOfPlacement),
+          as.character(p$d$Region_MostRecentPlacement))
+  out$nreg <- .Call(C_clab_r_grpred, p$g, match(rg, rg), p$ng, 2L)
+  out$ac <- .Call(C_clab_r_grpred, p$g, p$d$combo, p$ng, 2L)
   rownames(out) <- NULL
   out
 }
