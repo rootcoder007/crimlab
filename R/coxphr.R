@@ -558,25 +558,7 @@ print.coxphr <- function(x, ...) {
 #' The first column that is constant, or a linear combination of the
 #' columns before it, within the groups g (0 when there is none).
 #' @noRd
-.evdep <- function(X, g) {
-  q <- X
-  for (j in seq_len(ncol(q))) {
-    q[, j] <- X[, j] - stats::ave(X[, j], g)
-  }
-  for (j in seq_len(ncol(q))) {
-    v <- q[, j]
-    tot <- sum(v^2)
-    for (k in seq_len(j - 1L)) {
-      v <- v - sum(v * q[, k]) * q[, k]
-    }
-    s <- sum(v^2)
-    if (s <= 1e-12 * tot) {
-      return(j)
-    }
-    q[, j] <- v / sqrt(s)
-  }
-  0L
-}
+.evdep <- function(X, g) .Call(C_clab_r_evdep, X, match(g, g))
 
 #' The arguments of coxphr(), checked.
 #' @noRd
@@ -741,39 +723,8 @@ print.coxphr <- function(x, ...) {
 #' @noRd
 .cxset <- function(d, efron) {
   st <- d[["st"]]
-  o1 <- order(st, -d[["t1"]])
-  o0 <- order(st, -d[["t0"]])
-  evr <- which(d[["ev"]] == 1)
-  key <- .clkey(st, d[["t1"]])
-  ue <- evr[!duplicated(key[evr])]
-  ue <- ue[order(st[ue], d[["t1"]][ue])]
-  es <- st[ue]
-  et <- d[["t1"]][ue]
-  J <- length(ue)
-  ns <- tabulate(st, length(d[["slev"]]))
-  off <- cumsum(c(0L, ns))[es]
-  c1 <- c0 <- integer(J)
-  for (g in unique(es)) {
-    r <- st == g
-    k <- es == g
-    c1[k] <- sum(r) - findInterval(et[k], sort(d[["t1"]][r]),
-                                   left.open = TRUE)
-    c0[k] <- sum(r) - findInterval(et[k], sort(d[["t0"]][r]),
-                                   left.open = TRUE)
-  }
-  ej <- match(key, key[ue])
-  ej[d[["ev"]] != 1] <- 0L
-  dj <- tabulate(ej[evr], J)
-  wd <- as.numeric(rowsum(d[["w"]][evr], ej[evr]))
-  jj <- if (efron) rep(seq_len(J), dj) else seq_len(J)
-  fr <- if (efron) (sequence(dj) - 1) / dj[jj] else numeric(J)
-  hw <- if (efron) (wd / dj)[jj] else wd
-  p <- ncol(d[["X"]])
-  ix <- which(upper.tri(diag(p), diag = TRUE), arr.ind = TRUE)
-  list(o1 = o1, o0 = o0, off = off, p1 = off + c1, p0 = off + c0,
-       es = es, et = et, J = J, ej = ej, evr = evr, dj = dj, wd = wd,
-       jj = jj, fr = fr, hw = hw, pa = ix[, 1L], pb = ix[, 2L],
-       nrisk = c1 - c0)
+  .Call(C_clab_r_cxset, st, d[["t1"]], d[["t0"]], d[["ev"]], d[["w"]],
+        .clkey(st, d[["t1"]]), length(d[["slev"]]), efron, ncol(d[["X"]]))
 }
 
 #' The log partial likelihood at b with its score and information, and
@@ -886,53 +837,14 @@ print.coxphr <- function(x, ...) {
   }
 }
 
-#' The first and last event time (as positions in the event times of
-#' all strata) inside each row's (start, time].
-#' @noRd
-.cxrng <- function(d, s) {
-  lo <- hi <- integer(d[["n"]])
-  base <- 0L
-  for (g in unique(s[["es"]])) {
-    r <- d[["st"]] == g
-    tg <- s[["et"]][s[["es"]] == g]
-    hi[r] <- base + findInterval(d[["t1"]][r], tg)
-    lo[r] <- base + findInterval(d[["t0"]][r], tg)
-    base <- base + length(tg)
-  }
-  # a row of a stratum with no event keeps lo = hi = 0: no event time
-  list(lo = lo, hi = hi)
-}
-
 #' The score residuals (one row per row of the data, unweighted) and
 #' the Schoenfeld residuals (one row per event), with the pieces by
 #' event time: the hazard increments H and the means mb.
 #' @noRd
 .cxres <- function(d, s, f) {
-  X <- d[["X"]]
-  jj <- s[["jj"]]
-  h <- s[["hw"]] / f[["phi"]]
-  hm <- h * f[["m"]]
-  H <- as.numeric(rowsum(h, jj))
-  M <- rowsum(hm, jj)
-  Hd <- as.numeric(rowsum((1 - s[["fr"]]) * h, jj))
-  Md <- rowsum((1 - s[["fr"]]) * hm, jj)
-  mb <- rowsum(f[["m"]], jj) / as.numeric(table(jj))
-  cH <- c(0, cumsum(H))
-  cM <- rbind(0, apply(M, 2L, cumsum))
-  g <- .cxrng(d, s)
-  ah <- cH[g[["hi"]] + 1L] - cH[g[["lo"]] + 1L]
-  am <- cM[g[["hi"]] + 1L, , drop = FALSE] -
-    cM[g[["lo"]] + 1L, , drop = FALSE]
-  e <- s[["evr"]]
-  j <- s[["ej"]][e]
-  # an event is at risk at its own time with the falling share of the ties
-  ah[e] <- ah[e] - H[j] + Hd[j]
-  am[e, ] <- am[e, , drop = FALSE] - M[j, , drop = FALSE] +
-    Md[j, , drop = FALSE]
-  L <- -exp(f[["eta"]]) * (X * ah - am)
-  sch <- X[e, , drop = FALSE] - mb[j, , drop = FALSE]
-  L[e, ] <- L[e, , drop = FALSE] + sch
-  list(L = L, sch = sch, H = H, j = j)
+  .Call(C_clab_r_cxres, d[["X"]], f[["eta"]], f[["phi"]], f[["m"]],
+        s[["hw"]], s[["fr"]], s[["jj"]], s[["J"]], s[["evr"]], s[["ej"]],
+        s[["es"]], s[["et"]], d[["st"]], d[["t1"]], d[["t0"]])
 }
 
 #' One minus the Kaplan-Meier estimate of all rows just before each
@@ -940,14 +852,8 @@ print.coxphr <- function(x, ...) {
 #' over the events.
 #' @noRd
 .cxkm <- function(d, s) {
-  e <- s[["evr"]]
-  tm <- sort(unique(d[["t1"]][e]))
-  dn <- tabulate(match(d[["t1"]][e], tm), length(tm))
-  nr <- d[["n"]] - findInterval(tm, sort(d[["t1"]]), left.open = TRUE) -
-    (d[["n"]] - findInterval(tm, sort(d[["t0"]]), left.open = TRUE))
-  km <- cumprod(1 - dn / nr)
-  g <- (1 - c(1, km))[match(s[["et"]], tm)]
-  g - sum(g * s[["dj"]]) / sum(s[["dj"]])
+  .Call(C_clab_r_cxkm, d[["t1"]], d[["t0"]], s[["evr"]], s[["et"]],
+        s[["dj"]])
 }
 
 #' The test of proportional hazards: the score test of x g(t) added to
@@ -1015,18 +921,7 @@ print.coxphr <- function(x, ...) {
       m[i, ] <- .cxcon1(d[["t1"]][i], d[["ev"]][i], eta[i], w[i])
     }
   }
-  con <- sum(w * m[, 1L]) / 2
-  dis <- sum(w * m[, 2L]) / 2
-  tie <- sum(w * m[, 3L]) / 2
-  np <- con + dis + tie
-  if (np <= 0) {
-    return(c(c = NA_real_, se = NA_real_, con = 0, dis = 0, tie = 0))
-  }
-  sd <- (con - dis) / np
-  u <- w * ((m[, 1L] - m[, 2L]) - sd * rowSums(m)) / np
-  if (!is.null(d[["cl"]])) u <- as.numeric(rowsum(u, d[["cl"]][["code"]]))
-  c(c = (sd + 1) / 2, se = sqrt(sum(u^2)) / 2, con = con, dis = dis,
-    tie = tie)
+  .Call(C_clab_r_cxcsum, m, w, d[["cl"]][["code"]])
 }
 
 #' The result of coxphr().

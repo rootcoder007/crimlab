@@ -939,6 +939,13 @@ SEXP C_clab_r_phcorr(SEXP, SEXP, SEXP);
 SEXP C_clab_r_fmreg(SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_pngrd(SEXP);
 SEXP C_clab_r_svgpng(SEXP, SEXP, SEXP);
+// slice f3
+SEXP C_clab_r_evdep(SEXP, SEXP);
+SEXP C_clab_r_cxset(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_cxres(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP,
+                    SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_cxkm(SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_cxcsum(SEXP, SEXP, SEXP);
 
 // For the tests: on TRUE every poll of a kernel reads as an interrupt
 // (the stop paths run on small inputs, in this process); on FALSE R's
@@ -1474,6 +1481,12 @@ static const R_CallMethodDef calls[] = {
     {"C_clab_r_fmreg", fn<&C_clab_r_fmreg>(), 4},
     {"C_clab_r_pngrd", fn<&C_clab_r_pngrd>(), 1},
     {"C_clab_r_svgpng", fn<&C_clab_r_svgpng>(), 3},
+    // slice f3
+    {"C_clab_r_evdep", fn<&C_clab_r_evdep>(), 2},
+    {"C_clab_r_cxset", fn<&C_clab_r_cxset>(), 9},
+    {"C_clab_r_cxres", fn<&C_clab_r_cxres>(), 15},
+    {"C_clab_r_cxkm", fn<&C_clab_r_cxkm>(), 5},
+    {"C_clab_r_cxcsum", fn<&C_clab_r_cxcsum>(), 3},
     {nullptr, nullptr, 0}};
 
 void R_init_crimlab(DllInfo *dll) {
