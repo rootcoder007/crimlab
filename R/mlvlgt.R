@@ -511,13 +511,7 @@ plot.mlvlgt <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
   p <- ncol(xa)
   s <- exp(par[[p + 1L]])
   a <- drop(xa %*% par[seq_len(p)])
-  u <- (-1000:1000) * 0.009
-  wk <- stats::dnorm(u) * 0.009
-  wk[c(1L, 2001L)] <- wk[c(1L, 2001L)] / 2
-  r <- t(vapply(a, function(ai) {
-    pk <- stats::plogis(ai + s * u)
-    c(sum(wk * pk), sum(wk * pk * (1 - pk)), s * sum(wk * u * pk * (1 - pk)))
-  }, numeric(3)))
+  r <- .Call(C_clab_r_mlvprb, as.double(a), s)
   G <- cbind(r[, 2L] * xa, r[, 3L])
   se <- sqrt(pmax(rowSums((G %*% v) * G), 0))
   data.frame(prof = seq_along(a), cond = stats::plogis(a), p = r[, 1L],
