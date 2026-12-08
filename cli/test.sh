@@ -154,6 +154,12 @@ ck "selftest" "$("$c" selftest -j | sed 's/"n":[0-9]*,//')" '{"nfail":0,"report"
 ck "csv" "$(printf 'group,day,night\na,40,50\nb,60,50\n' | "$c" vodtst -j --ref b)" \
   '{"group":["a","b"],"ref":[false,true],"shday":[0.4,0.6],"shnight":[0.5,0.5],"ratio":[0.6666666666666666,1],"sign":[-1,1]}'
 ck "csv short column" "$(printf 'done,open\n30,100\n45,\n' | "$c" losbnd -j)" '{"mean":37.5,"age":100,"lower":58.333333333333336,"bias":20.833333333333332}'
+# standard input for a function whose needed argument it checks itself,
+# as JSON and as CSV, and the help line that shows the argument needed
+ck "stdin smlci" "$(printf '{"x":3,"n":5}' | "$c" smlci -j)" '{"x":[3],"est":[0.6],"lo":[0.230724281276013],"hi":[0.882379225767352]}'
+ck "stdin smlci csv" "$(printf 'x,n\n3,5\n' | "$c" smlci -j)" '{"x":[3],"est":[0.6],"lo":[0.230724281276013],"hi":[0.882379225767352]}'
+ck "stdin knnfit" "$(printf '{"x":[[1],[2],[3],[4]],"y":[0,0,1,1],"k":1,"newx":[[3.9]]}' | "$c" knnfit -j | grep -o '"pred":[^,]*')" '"pred":1'
+ck "-l needed" "$("$c" -l | grep -E '^(smlci|ldafit|co2fp) ' | cut -d' ' -f1-3 | tr '\n' ';')" 'smlci x [n];ldafit x y;co2fp durs [cputms];'
 ck "options" "$("$c" losbnd -j --done 30,45,60,90,120 --open '[100, 150, 200]')" '{"mean":69,"age":150,"lower":99.375,"bias":30.375}'
 ck "table" "$("$c" orrisk --or 2 --rate 0.1 --share 0.3 | sed -n 4p)" 'or                  2'
 err() { # name, want message, exit status, command...
