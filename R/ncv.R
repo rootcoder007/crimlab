@@ -1831,25 +1831,18 @@ ncvplt <- function(
 # order; and out, the incidents of no record.
 .ncvsum <- function(inc, tab, ks, kt = .ncvkey(tab, ks)) {
   i <- match(.ncvkey(inc, ks), kt)
-  ok <- !is.na(i)
-  n <- numeric(nrow(tab))
-  w <- numeric(nrow(tab))
-  for (j in which(ok)) {
-    n[[i[[j]]]] <- n[[i[[j]]]] + inc[["nser"]][[j]]
-    w[[i[[j]]]] <- w[[i[[j]]]] + inc[["wser"]][[j]]
-  }
-  list(n = n, w = w, out = sum(!ok), i = i)
+  nr <- nrow(tab)
+  list(n = .Call(C_clab_r_ncvacc, i, as.double(inc[["nser"]]), nr),
+       w = .Call(C_clab_r_ncvacc, i, as.double(inc[["wser"]]), nr),
+       out = sum(is.na(i)), i = i)
 }
 
 # Per interview of d, the weights of its victimisations whose code of
 # chr is among v, summed in the incidents' order.
 .ncvva <- function(d, v) {
   i <- d[["ii"]]
-  w <- numeric(length(d[["w"]]))
-  for (j in which(!is.na(i) & d[["ic"]] %in% v)) {
-    w[[i[[j]]]] <- w[[i[[j]]]] + d[["iw"]][[j]]
-  }
-  w
+  i[!(d[["ic"]] %in% v)] <- NA
+  .Call(C_clab_r_ncvacc, i, as.double(d[["iw"]]), length(d[["w"]]))
 }
 
 # The checks shared by ncvrt() and ncvpc(): level (svymx() checks it),
@@ -2001,34 +1994,24 @@ ncvplt <- function(
 }
 
 # The sums of x over the persons u of the interviews, per interview.
-.ncvper <- function(x, u) {
-  as.vector(rowsum(as.numeric(x), u, reorder = TRUE))[u]
-}
-
-# a / b, or z when b is not positive.
-.ncvrat <- function(a, b, z) {
-  if (b > 0) a / b else z
-}
+.ncvper <- function(x, u) .Call(C_clab_r_ncvper, as.numeric(x), u)
 
 # The prevalence weights of the interviews s (Berzofsky, Zimmer and Krebs
 # 2024, sections 3.1, 3.2, 5.2 and 5.3) by method m, each collection year
 # on its own, the person and victimisation weights times f (the factors
 # of a half-sample, or 1).
 .ncvpwy <- function(d, s, m, f) {
-  out <- numeric(length(s))
-  f <- rep_len(f, length(s))
-  for (t in unique(d[["yr"]][s])) {
-    j <- which(d[["yr"]][s] == t)
-    q <- s[j]
-    out[j] <- .ncvpw1(d[["w"]][q] * f[j], d[["wv"]][q] * f[j], d[["nv"]][q],
-                      d[["pk"]][q], d[["h2"]][q], d[["tis"]][q], m)
-  }
-  out
+  pk <- d[["pk"]][s]
+  .Call(C_clab_r_ncvpwy, as.double(d[["w"]][s]), as.double(d[["wv"]][s]),
+        as.double(d[["nv"]][s]), match(pk, unique(pk)), d[["h2"]][s],
+        as.double(d[["tis"]][s]), as.double(d[["yr"]][s]),
+        match(m, c("old", "ovam", "oiam")) - 1L,
+        as.double(rep_len(f, length(s))))
 }
 
 # The prevalence weights of the whole sample of the interviews s, or the
 # refusal of a file whose victims' weights leave nothing for the
-# non-victims (the factor f2 of .ncvpw1() not positive).
+# non-victims (the factor of the non-victims not positive).
 .ncvpwf <- function(d, s, m, fn) {
   pw <- .ncvpwy(d, s, m, 1)
   if (any(pw[!d[["pv"]][s]] <= 0)) {
@@ -2036,52 +2019,6 @@ ncvplt <- function(
             sprintf("the year: the file is too small for prev = \"%s\"", m))
   }
   pw
-}
-
-# The prevalence weights of the interviews of one year: weights w,
-# victimisation weights wv, victimisations nv, persons pk, second half
-# h2, time in sample tis.
-.ncvpw1 <- function(w, wv, nv, pk, h2, tis, m) {
-  if (m == "old") {
-    return(w)
-  }
-  u <- match(pk, unique(pk))
-  iv <- nv > 0
-  vic <- .ncvper(iv, u) > 0
-  if (m == "ovam") {
-    p0 <- ifelse(vic, ifelse(iv, wv, .ncvper(wv * iv, u)) / 2, w)
-    one <- vic & .ncvper(nv, u) == 1
-    p1 <- p0 * ifelse(vic, .ncvrat(sum(wv[one & iv]), sum(p0[one]), 1), 1)
-  } else {
-    p1 <- .ncvoia(w, iv, vic, u, h2, tis)
-  }
-  ifelse(vic, p1, p1 * .ncvrat(sum(w) - sum(p1[vic]), sum(p1[!vic]), 1))
-}
-
-# The one-interview adjustment and the bounding factor of the OIAM
-# (Berzofsky, Zimmer and Krebs 2024, sections 3.2.1, 3.2.2 and 5.3).
-.ncvoia <- function(w, iv, vic, u, h2, tis) {
-  a1 <- .ncvper(!h2, u) > 0
-  a2 <- .ncvper(h2, u) > 0
-  v1 <- .ncvper(iv & !h2, u) > 0
-  v2 <- .ncvper(iv & h2, u) > 0
-  b2 <- a1 & a2
-  p2 <- .ncvrat(sum(w[b2 & !v1 & v2]), sum(w[b2 & !v1]), 0)
-  p8 <- .ncvrat(sum(w[b2 & v1 & !v2]), sum(w[b2 & !v2]), 0)
-  t1 <- sum(w[vic])
-  tu <- t1 + p2 * sum(w[a1 & !a2 & !vic]) + p8 * sum(w[a2 & !a1 & !vic])
-  p0 <- w * ifelse(vic, .ncvrat(tu, t1, 1), 1)
-  r <- vapply(1:7, function(t) {
-    k <- tis %in% t
-    .ncvrat(sum(p0[k & vic]), sum(p0[k]), NA_real_)
-  }, 0)
-  r2 <- r[-1L][!is.na(r[-1L])]
-  bf <- if (length(r2) && !is.na(r[[1L]]) && r[[1L]] > 0) {
-    sum(r2) / length(r2) / r[[1L]]
-  } else {
-    1
-  }
-  p0 * ifelse(vic & .naeq(tis, 1), bf, 1)
 }
 
 # A prevalence of the interviews s (est = "prev" of ncvrt()): the
@@ -2512,13 +2449,8 @@ ncvplt <- function(
 # The estimate of the domain s in each replicate of hs: the total of num,
 # or its ratio to the total of den.
 .ncvrg <- function(num, den, s, hs) {
-  fr <- hs[["fr"]]
-  tn <- as.vector(rowsum(num * s, hs[["pi"]]))
-  td <- if (!is.null(den)) as.vector(rowsum(den * s, hs[["pi"]]))
-  vapply(seq_len(nrow(fr)), function(r) {
-    x <- sum(fr[r, ] * tn)
-    if (is.null(den)) x else x / sum(fr[r, ] * td)
-  }, 0)
+  .Call(C_clab_r_ncvrg, as.double(num), if (!is.null(den)) as.double(den),
+        as.logical(s), hs[["pi"]], hs[["fr"]])
 }
 
 # The variance of the estimate th from its replicates tg: that of the G
@@ -2547,10 +2479,8 @@ ncvplt <- function(
   h <- match(hs, sk)
   m <- tabulate(h, length(sk))
   if (var == "jkn") {
-    np <- length(h)
-    fr <- ifelse(outer(h, h, "=="), matrix((m / (m - 1))[h], np, np), 1)
-    diag(fr) <- 0
-    return(list(fr = fr, pi = pi, sc = ((m - 1) / m)[h]))
+    return(list(fr = .Call(C_clab_r_ncvjk, h, m), pi = pi,
+                sc = ((m - 1) / m)[h]))
   }
   b <- which(m != 2L)
   if (length(b)) {
@@ -2566,18 +2496,7 @@ ncvplt <- function(
 # (rows): 2 - fay or fay, by the rows of Sylvester's Hadamard matrix of
 # the smallest order above the number of strata nh, its column h + 1 for
 # stratum h (full orthogonal balance).
-.ncvfr <- function(h, nh, fay) {
-  ng <- 2L
-  while (ng < nh + 1L) ng <- 2L * ng
-  a <- outer(seq_len(ng) - 1L, seq_len(nh), bitwAnd)
-  b <- 0L
-  while (any(a > 0L)) {
-    b <- b + a %% 2L
-    a <- a %/% 2L
-  }
-  one <- matrix(!duplicated(h), ng, length(h), byrow = TRUE)
-  ifelse((b[, h, drop = FALSE] %% 2L == 0L) == one, 2 - fay, fay)
-}
+.ncvfr <- function(h, nh, fay) .Call(C_clab_r_ncvfr, h, nh, fay)
 
 # The check of `grp` of ncvdf(): with `by`, one or two labels.
 .ncvdfg <- function(grp, by, fn) {
