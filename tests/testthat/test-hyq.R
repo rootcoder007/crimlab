@@ -94,6 +94,10 @@ test_that("bad input is refused", {
     list("one order per atom", lam, list(1:3)),
     list("list all 3 units", lam[1:2], list(1:3, 1:2)),
     list("from 1 to 3", lam, pref + 1),
+    # past INT_MAX: refused, never cast to int (UB under -fsanitize=undefined)
+    list("from 1 to 2", 1, matrix(c(1, 3e9), 1)),
+    list("from 1 to 2", 1, list(c(1, -3e9))),
+    list("at most 10 units", 1, list(1:11)),
     list("each unit once", lam, rbind(pref[1:3, ], c(1, 1, 2))),
     list("rho below 1", lam, pref, mu = 0.5, queue = "wait"),
     list("at most 10 units", 1, matrix(1:11, 1)),

@@ -7,6 +7,7 @@
 // builds the kernel's arrays, calls the kernels and builds the R result.
 // Nothing calls back into the R evaluator.
 #include <algorithm>
+#include <climits>
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
@@ -92,6 +93,9 @@ std::vector<int> picks(SEXP s, const char *nm, const char *const *opt, int n) {
   return out;
 }
 
+// a unit number u of 1..n of hypq() as an index from 0, or -1 (refused
+// by the caller) for any other value: a number past INT_MAX is not cast
+int unit(double u, int n) { return u >= 1 && u < n + 1.0 ? static_cast<int>(u) - 1 : -1; }
 double pos1(SEXP x, const char *nm) { return REAL(clab::num(x, nm, 1, 0.0, true))[0]; }
 
 // The values of a numeric matrix: finite, at least lo (protected by the
@@ -901,25 +905,26 @@ SEXP C_clab_r_hypq(SEXP lam, SEXP pref, SEXP mu, SEXP queue, SEXP tt) {
   std::vector<int> pr;
   if (TYPEOF(pref) == VECSXP) {
     if (clab::xlen(pref, "pref") != m) fail("`pref` must hold one order per atom, %d.", m);
-    n = static_cast<int>(XLENGTH(VECTOR_ELT(pref, 0)));
-    pr.assign(static_cast<std::size_t>(m * n), 0);
+    n = static_cast<int>(std::min<R_xlen_t>(XLENGTH(VECTOR_ELT(pref, 0)), INT_MAX));
+    if (n > 10) fail("at most 10 units: the model has 2^n states.");
+    pr.assign(static_cast<std::size_t>(m) * static_cast<std::size_t>(n), 0);
     for (int j = 0; j < m; ++j) {
       SEXP v = VECTOR_ELT(pref, j);
       if (XLENGTH(v) != n) fail("`pref`: every order must list all %d units.", n);
       SEXP d = p(clab::num(v, "pref"));
-      for (int r = 0; r < n; ++r) pr[static_cast<std::size_t>(j + r * m)] = static_cast<int>(REAL(d)[r]) - 1;
+      for (int r = 0; r < n; ++r) pr[static_cast<std::size_t>(j) + static_cast<std::size_t>(r) * m] = unit(REAL(d)[r], n);
     }
   } else {
     if (!Rf_isMatrix(pref) || Rf_nrows(pref) != m) fail("`pref` must be a matrix with one row per atom, %d, or a list.", m);
     n = Rf_ncols(pref);
+    if (n > 10) fail("at most 10 units: the model has 2^n states.");
     SEXP d = p(numat(pref, "pref", R_NegInf));
-    pr.resize(static_cast<std::size_t>(m * n));
-    for (std::size_t i = 0; i < static_cast<std::size_t>(m) * static_cast<std::size_t>(n); ++i) pr[static_cast<std::size_t>(i)] = static_cast<int>(REAL(d)[i]) - 1;
+    pr.resize(static_cast<std::size_t>(m) * static_cast<std::size_t>(n));
+    for (std::size_t i = 0; i < pr.size(); ++i) pr[i] = unit(REAL(d)[i], n);
   }
   for (std::size_t i = 0; i < pr.size(); ++i) {
     if (pr[i] < 0 || pr[i] >= n) fail("`pref` must hold unit numbers from 1 to %d.", n);
   }
-  if (n > 10) fail("at most 10 units: the model has 2^n states.");
   const std::size_t s = static_cast<std::size_t>(1) << n;
   std::vector<double> pst(s), wl(static_cast<std::size_t>(n)), dp(static_cast<std::size_t>(n * m)), work(s * s + s);
   double st[3];
