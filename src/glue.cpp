@@ -949,6 +949,7 @@ SEXP C_clab_r_cxcsum(SEXP, SEXP, SEXP);
 SEXP C_clab_r_paper(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_pabal(SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_etsft(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_j2rr1(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 
 // For the tests: on TRUE every poll of a kernel reads as an interrupt
 // (the stop paths run on small inputs, in this process); on FALSE R's
@@ -1493,6 +1494,7 @@ static const R_CallMethodDef calls[] = {
     {"C_clab_r_paper", fn<&C_clab_r_paper>(), 7},
     {"C_clab_r_pabal", fn<&C_clab_r_pabal>(), 4},
     {"C_clab_r_etsft", fn<&C_clab_r_etsft>(), 9},
+    {"C_clab_r_j2rr1", fn<&C_clab_r_j2rr1>(), 10},
     {nullptr, nullptr, 0}};
 
 void R_init_crimlab(DllInfo *dll) {

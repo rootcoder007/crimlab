@@ -204,78 +204,17 @@ print.rernkr <- function(x, ...) {
   as.numeric(alpha)
 }
 
-#' Sums of x over bins 1..nb (0 for an empty bin).
-#' @noRd
-.j2bsum <- function(x, b, nb) {
-  rowsum(c(x, numeric(nb)), c(b, seq_len(nb)))[, 1L]
-}
-
-#' The bins of v and the budget of each: max(0, rho_b N_b - Q_b).
-#' @noRd
-.j2bud <- function(w, rel, v, bins, rmax, rg) {
-  b <- .j2bins(v, w, bins)
-  nb <- .j2bsum(w, b, bins)
-  qb <- .j2bsum(w * rel, b, bins)
-  cap <- if (!is.null(rmax)) {
-    rmax * nb
-  } else if (!is.null(rg)) {
-    r <- .j2bsum(w * rel * rg, b, bins) / .j2bsum(w * rg, b, bins)
-    ifelse(is.finite(r), r * nb, qb)
-  } else {
-    qb
-  }
-  list(b = b, bud = pmax(0, cap - qb))
-}
-
-#' The contribution c_i of each case (0 outside e) at factor a, the
-#' detained of e taking their bin's budget in ascending order of (sc, v).
-#' @noRd
-.j2con <- function(w, rel, y, v, sc, a, bb, e) {
-  o <- order(sc, v)
-  det <- !rel & e
-  wd <- ifelse(det, w, 0)[o]
-  bo <- bb[["b"]][o]
-  cw <- stats::ave(wd, bo, FUN = cumsum)
-  tk <- pmin(wd, pmax(0, bb[["bud"]][bo] - (cw - wd)))
-  hi <- if (is.infinite(a)) rep(1, length(o)) else pmin(1, a * v[o])
-  con <- ifelse(rel[o], w[o] * y[o], tk * v[o] + (wd - tk) * hi)
-  con[!e[o]] <- 0
-  out <- numeric(length(o))
-  out[o] <- con
-  out
-}
-
-#' The knots of the rule that releases by sc from the lowest: release
-#' rate s, outcome rate cr and unseen share un, per case heard.
-#' @noRd
-.j2rcv <- function(w, rel, sc, con) {
-  u <- sort(unique(sc))
-  k <- match(sc, u)
-  tw <- sum(w)
-  cs <- function(x) cumsum(c(0, rowsum(x, k)[, 1L])) / tw
-  list(s = cs(w), cr = cs(con), un = cs(w * !rel))
-}
-
 #' One evaluation (one subset, one outcome, all alpha): a data frame.
 #' @noRd
 .j2rr1 <- function(w, rel, y, v, sc, a, bins, rmax, rg, rule) {
-  tw <- sum(w)
-  rj <- sum(w * rel) / tw
-  cj <- sum(w * rel * y) / tw
-  bb <- .j2bud(w, rel, v, bins, rmax, rg)
-  e <- if (is.null(rule)) rep(TRUE, length(w)) else rule
-  rows <- lapply(a, function(al) {
-    con <- .j2con(w, rel, y, v, sc, al, bb, e)
-    if (!is.null(rule)) {
-      return(data.frame(alpha = al, rj = rj, cj = cj,
-                        rrule = sum(w[rule]) / tw, crule = sum(con) / tw,
-                        unobs = sum(w[rule & !rel]) / tw))
-    }
-    k <- .j2rcv(w, rel, sc, con)
-    data.frame(alpha = al, rj = rj, cj = cj, crel = .j2at(k$s, k$cr, rj),
-               unobs = .j2at(k$s, k$un, rj), rcrime = .j2last(k$s, k$cr, cj))
-  })
-  do.call(rbind, rows)
+  m <- .Call(C_clab_r_j2rr1, as.double(w), as.double(rel), as.double(y),
+             as.double(v), as.double(sc), a, bins, rmax, rg, rule)
+  if (!is.null(rule)) {
+    return(data.frame(alpha = a, rj = m[, 1L], cj = m[, 2L],
+                      rrule = m[, 3L], crule = m[, 4L], unobs = m[, 5L]))
+  }
+  data.frame(alpha = a, rj = m[, 1L], cj = m[, 2L], crel = m[, 3L],
+             unobs = m[, 4L], rcrime = m[, 5L])
 }
 
 #' Every subset and outcome at the weights w.
