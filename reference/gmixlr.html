@@ -222,10 +222,10 @@ one repeat below the alleles seen are kept as positions no one carries.</p>
 $$s(a) = (1 - \xi) \sum_k m_k n_k(a) d(a) + \xi \sum_k m_k n_k(a +
 1) d(a + 1),$$
 (\(\xi = 0\) without stutter) and the marker's likelihood is
-$$L = \sum_{g} P(g) \prod_{a: y_a \ge T,\, s(a) &gt; 0}
-f_\Gamma(y_a) \prod_{a: y_a &lt; T,\, s(a) &gt; 0} F_\Gamma(T)
-\prod_{a: y_a \ge T,\, s(a) = 0} p_c\, p_a\, \lambda
-e^{-\lambda (y_a - T)} \cdot (1 - p_c)^{1(\text{no drop-in})},$$
+$$\begin{aligned} L = \sum_{g} P(g) &amp;\prod_{a: y_a \ge T,\, s(a) &gt; 0}
+f_\Gamma(y_a) \prod_{a: y_a &lt; T,\, s(a) &gt; 0} F_\Gamma(T) \\ &amp;\times
+\prod_{a: y_a \ge T,\, s(a) = 0} p_c\, p_a\, \lambda e^{-\lambda (y_a -
+T)} \cdot (1 - p_c)^{1(\text{no drop-in})}, \end{aligned}$$
 with \(y_a\) the height at \(a\), \(T\) the threshold <code>at</code>,
 \(f_\Gamma\) and \(F_\Gamma\) the density and distribution
 function of the gamma of shape \(s(a)/\omega^2\) and

@@ -286,9 +286,9 @@ keys drawn: Efraimidis and Spirakis 2006).</p></li>
 <code>mtry</code> columns are drawn without replacement and the node is split
 on the column and cut that give the largest decrease of the Gini
 mass
-$$\Delta = I(t) - I(t_L) - I(t_R), \qquad I(t) = N(t) -
-    \frac{\sum_k N_k(t)^2}{N(t)} = N(t) \sum_k q_k (1 - q_k), \quad
-    q_k = \frac{N_k(t)}{N(t)},$$
+$$\begin{aligned} \Delta &amp;= I(t) - I(t_L) - I(t_R), \\ I(t) &amp;= N(t) -
+  \frac{\sum_k N_k(t)^2}{N(t)} = N(t) \sum_k q_k (1 - q_k), \\ q_k &amp;=
+  \frac{N_k(t)}{N(t)}, \end{aligned}$$
 over the cuts between neighbouring values of a numeric column held
 by the node (rows with \(x \le s\) go left) and the
 divisions of the levels of a categorical column into two sets, as in
@@ -311,9 +311,9 @@ tree of <code><a href="cartr.html">cartr()</a></code> (tested).</p>
 is their number) and \(T_b(x)\) the class tree \(b\) votes for at
 \(x\). The out-of-bag vote share, the forecast and the margin
 (Breiman 2001) of row \(i\) are
-$$v_{ik} = \frac{\#\{b \in O_i : T_b(x_i) = k\}}{\# O_i}, \qquad
-  \hat c_i = \arg\max_k v_{ik}, \qquad m_i = v_{i c_i} - \max_{k \ne
-  c_i} v_{ik}$$
+$$\begin{aligned} v_{ik} &amp;= \frac{\#\{b \in O_i : T_b(x_i) = k\}}{\#
+  O_i}, \\ \hat c_i &amp;= \arg\max_k v_{ik}, \\ m_i &amp;= v_{i c_i} - \max_{k \ne
+  c_i} v_{ik} \end{aligned}$$
 (the lowest class on ties; <code>NA</code> for a row in every bag). A row is
 forecast correctly exactly when \(m_i &gt; 0\) or it ties in favour of
 its class; with two classes \(m_i = 2 v_{i c_i} - 1\). For a new row the shares are taken over all \(B\) trees.

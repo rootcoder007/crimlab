@@ -240,10 +240,10 @@ c_1, \dots, c_h\).</p>
 
 <p>\(\hat\theta\) is a local minimum, reached from the starting
 weights, of
-$$E(\theta) = \sum_i w_i \{y_i - \hat f(x_i)\}^2 + \lambda \lVert
-  \theta \rVert^2 \quad \text{or} \quad E(\theta) = -\sum_i w_i \{y_i
-  \log \hat f(x_i) + (1 - y_i) \log(1 - \hat f(x_i))\} + \lambda \lVert
-  \theta \rVert^2,$$
+$$\begin{aligned} E(\theta) &amp;= \sum_i w_i \{y_i - \hat f(x_i)\}^2 +
+  \lambda \lVert \theta \rVert^2 \quad \text{or} \\ E(\theta) &amp;= -\sum_i
+  w_i \{y_i \log \hat f(x_i) + (1 - y_i) \log(1 - \hat f(x_i))\} +
+  \lambda \lVert \theta \rVert^2, \end{aligned}$$
 \(\lambda\) the <code>decay</code> (every weight, biases included). The
 gradient is computed exactly by back-propagation and \(E\) minimised
 by the variable-metric method of <code>optim(method = "BFGS")</code> (Nash 1990,

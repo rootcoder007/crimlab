@@ -86,14 +86,14 @@ overlaps half of each neighbour: \$\$H_j(\varphi) = \begin{cases}
 \\ \frac{e\_{j+1} - \varphi}{e\_{j+1} - e_j} & e_j \< \varphi \le
 e\_{j+1} \\ 0 & \text{otherwise.} \end{cases}\$\$ Log filter-bank
 energies and the orthonormal discrete cosine transform (DCT-II),
-coefficient 0 (the mean level) dropped: \$\$E\_{tj} = \log
-\max\Big(\sum_k H_j(\varphi_k) P\_{tk}, 10^{-300}\Big), \quad c\_{tr} =
-\sqrt{\frac{2}{J}} \sum\_{j=1}^{J} E\_{tj} \cos\Big(\frac{\pi r (j -
-1/2)}{J}\Big), \quad r = 1, \dots, R.\$\$ Deltas are the least-squares
-slopes over \\\pm k\\ frames, the end frames repeated beyond the ends;
-double deltas the same applied to the deltas: \$\$\Delta c\_{tr} =
-\frac{\sum\_{i=1}^{k} i\\(c\_{t+i,r} - c\_{t-i,r})}{2 \sum\_{i=1}^{k}
-i^2}.\$\$
+coefficient 0 (the mean level) dropped: \$\$\begin{aligned} E\_{tj} &=
+\log \max\Big(\sum_k H_j(\varphi_k) P\_{tk}, 10^{-300}\Big), \\ c\_{tr}
+&= \sqrt{\frac{2}{J}} \sum\_{j=1}^{J} E\_{tj} \cos\Big(\frac{\pi r (j -
+1/2)}{J}\Big), \\ r &= 1, \dots, R. \end{aligned}\$\$ Deltas are the
+least-squares slopes over \\\pm k\\ frames, the end frames repeated
+beyond the ends; double deltas the same applied to the deltas:
+\$\$\Delta c\_{tr} = \frac{\sum\_{i=1}^{k} i\\(c\_{t+i,r} -
+c\_{t-i,r})}{2 \sum\_{i=1}^{k} i^2}.\$\$
 
 ## Algorithm
 

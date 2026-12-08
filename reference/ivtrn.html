@@ -187,11 +187,14 @@ final \(T\) (step 4 of the appendix).</p>
 
 
 <p>\(T\) starts from standard normal draws (R's generator set by
-<code>seed</code>, filled column by column, so `set.seed(seed); matrix(rnorm(G * M</p><ul><li><p>r), G * M)<code>is the start);</code>maxit<code>EM iterations, each with the minimum-divergence step when</code>md<code>is</code>TRUE`; Q is the lower Cholesky
+<code>seed</code>, filled column by column, so
+<code>set.seed(seed); matrix(rnorm(G * M * r), G * M)</code> is the start);
+<code>maxit</code> EM iterations, each with the
+minimum-divergence step when <code>md</code> is <code>TRUE</code>; Q is the lower Cholesky
 factor. No convergence test: the chapter gives none, and the
 likelihood is not monitored. Responsibilities on the log scale.
-Cost per iteration \(O(J (G M R^2 + R^3) + G R^3)\); statistics once, \(O(N G M)\).</p></li>
-</ul></div>
+Cost per iteration \(O(J (G M R^2 + R^3) + G R^3)\); statistics once, \(O(N G M)\).</p>
+    </div>
     <div class="section level2">
     <h2 id="assumptions-and-limits">Assumptions and limits<a class="anchor" aria-label="anchor" href="#assumptions-and-limits"></a></h2>
 

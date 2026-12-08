@@ -40,20 +40,21 @@ A list of class `anchv`: `scores` (\\C\\, `NA` when it is an interval),
 
 **Definition.** For respondent \\i\\ with self-rating \\y_i\\ and
 vignette ratings \\z\_{i1}, \dots, z\_{iJ}\\ (the columns of `V`, in the
-assumed order of increasing level), the \\2J + 1\\ conditions are \$\$c
-= 1: y_i \< z\_{i1}; \quad c = 2j: y_i = z\_{ij}\\ (j = 1, \dots, J);
-\quad c = 2j + 1: z\_{ij} \< y_i \< z\_{i,j+1}\\ (j = 1, \dots, J - 1);
-\quad c = 2J + 1: y_i \> z\_{iJ},\$\$ and \\C\_{s,i}\\ and \\C\_{e,i}\\
-are the smallest and the largest \\c\\ whose condition holds (at least
-one always holds). When the vignette ratings are strictly increasing
-exactly one holds and \\C_i = C\_{s,i} = C\_{e,i}\\; otherwise the
-interval may span several values (for \\J = 2\\, \\z_2 \< y \< z_1\\
-gives \\\[1, 5\]\\). `scores` is \\C_i\\ when the interval is a single
-value and `NA` otherwise; `incons` is `TRUE` when the ratings of
-respondent \\i\\ are not strictly increasing across the columns (a tie
-or an order violation); `order` lists the vignettes by increasing mean
-rating over the respondents who rated them (ties in column order, a
-vignette rated by no one last), a check on the assumed order.
+assumed order of increasing level), the \\2J + 1\\ conditions are
+\$\$\begin{aligned} c &= 1: && y_i \< z\_{i1}; \\ c &= 2j: && y_i =
+z\_{ij}\\ (j = 1, \dots, J); \\ c &= 2j + 1: && z\_{ij} \< y_i \<
+z\_{i,j+1}\\ (j = 1, \dots, J - 1); \\ c &= 2J + 1: && y_i \> z\_{iJ},
+\end{aligned}\$\$ and \\C\_{s,i}\\ and \\C\_{e,i}\\ are the smallest and
+the largest \\c\\ whose condition holds (at least one always holds).
+When the vignette ratings are strictly increasing exactly one holds and
+\\C_i = C\_{s,i} = C\_{e,i}\\; otherwise the interval may span several
+values (for \\J = 2\\, \\z_2 \< y \< z_1\\ gives \\\[1, 5\]\\). `scores`
+is \\C_i\\ when the interval is a single value and `NA` otherwise;
+`incons` is `TRUE` when the ratings of respondent \\i\\ are not strictly
+increasing across the columns (a tie or an order violation); `order`
+lists the vignettes by increasing mean rating over the respondents who
+rated them (ties in column order, a vignette rated by no one last), a
+check on the assumed order.
 
 **Missing values.** A respondent with a missing self-rating or any
 missing vignette rating gets `NA` in `scores`, `cs`, `ce` and `incons`;

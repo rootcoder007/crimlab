@@ -104,30 +104,31 @@ n_j\\; outcome \\y\_{ij} \in \\0, 1\\\\, the row \\x\_{ij} \in
 \mathbb{R}^p\\ of the design (a 1, then the covariates; a factor
 contributes an indicator of each level but the first), a fixed case
 weight \\w\_{ij} \ge 0\\ (1 without `w`), \\W = \sum w\_{ij}\\. With
-\\F(t) = 1 / (1 + e^{-t})\\, \$\$P(y\_{ij} = 1 \mid u_j) =
-F(x\_{ij}^\top\beta + u_j), \qquad u_j \sim N(0, \sigma^2) \\
-\mathrm{independent},\$\$ the \\y\_{ij}\\ independent given \\u_j\\. The
-parameters are \\\theta = (\beta, \tau)\\ with \\\tau = \log \sigma\\:
-the scale on which the fit and `vcov` work. `sigma` is the standard
-deviation \\\sigma\\ (as 'lme4' prints it); Stata's `melogit` reports
-the variance \\\sigma^2\\. \\\exp(\beta_k)\\ (`or`) is an odds ratio
-within a group (at \\u_j\\ fixed), larger in absolute value than the
-population-averaged one.
+\\F(t) = 1 / (1 + e^{-t})\\, \$\$\begin{aligned} P(y\_{ij} = 1 \mid u_j)
+&= F(x\_{ij}^\top\beta + u_j), \\ & u_j \sim N(0, \sigma^2) \\
+\mathrm{independent}, \end{aligned}\$\$ the \\y\_{ij}\\ independent
+given \\u_j\\. The parameters are \\\theta = (\beta, \tau)\\ with \\\tau
+= \log \sigma\\: the scale on which the fit and `vcov` work. `sigma` is
+the standard deviation \\\sigma\\ (as 'lme4' prints it); Stata's
+`melogit` reports the variance \\\sigma^2\\. \\\exp(\beta_k)\\ (`or`) is
+an odds ratio within a group (at \\u_j\\ fixed), larger in absolute
+value than the population-averaged one.
 
 ## Estimator
 
 With \\v = u / \sigma\\, the likelihood of group \\j\\ is
-\$\$L_j(\theta) = \int\_{-\infty}^{\infty} \exp\\h_j(v)\\\\ dv, \qquad
-h_j(v) = \sum\_{i} w\_{ij} \big\[y\_{ij} \eta\_{ij} - \log(1 +
-e^{\eta\_{ij}})\big\] - \frac{v^2}{2} - \frac{1}{2}\log(2\pi),\$\$
-\\\eta\_{ij} = x\_{ij}^\top\beta + \sigma v\\. It is approximated by
-adaptive Gauss-Hermite quadrature (Pinheiro and Bates 1995) with the
-`nq` nodes \\z_k\\ and weights \\\omega_k\\ of the rule for \\\int
-e^{-z^2} f(z)\\ dz\\, centred and scaled at the mode of \\h_j\\:
-\$\$\tilde L_j = \sqrt{2}\\ \hat s_j \sum\_{k = 1}^{nq} \omega_k\\
-e^{z_k^2} \exp\\h_j(\hat v_j + \sqrt{2}\\ \hat s_j z_k)\\, \qquad \hat
-v_j = \arg\max_v h_j(v), \quad \hat s_j = \\-h_j''(\hat
-v_j)\\^{-1/2},\$\$ where \\h_j'(v) = \sigma \sum_i w\_{ij}(y\_{ij} -
+\$\$\begin{aligned} L_j(\theta) &= \int\_{-\infty}^{\infty}
+\exp\\h_j(v)\\\\ dv, \\ h_j(v) &= \sum\_{i} w\_{ij} \big\[y\_{ij}
+\eta\_{ij} - \log(1 + e^{\eta\_{ij}})\big\] - \frac{v^2}{2} -
+\frac{1}{2}\log(2\pi), \end{aligned}\$\$ \\\eta\_{ij} =
+x\_{ij}^\top\beta + \sigma v\\. It is approximated by adaptive
+Gauss-Hermite quadrature (Pinheiro and Bates 1995) with the `nq` nodes
+\\z_k\\ and weights \\\omega_k\\ of the rule for \\\int e^{-z^2} f(z)\\
+dz\\, centred and scaled at the mode of \\h_j\\: \$\$\begin{aligned}
+\tilde L_j &= \sqrt{2}\\ \hat s_j \sum\_{k = 1}^{nq} \omega_k\\
+e^{z_k^2} \exp\\h_j(\hat v_j + \sqrt{2}\\ \hat s_j z_k)\\, \\ \hat v_j
+&= \arg\max_v h_j(v), \\ \hat s_j &= \\-h_j''(\hat v_j)\\^{-1/2},
+\end{aligned}\$\$ where \\h_j'(v) = \sigma \sum_i w\_{ij}(y\_{ij} -
 \pi\_{ij}) - v\\ and \\h_j''(v) = -\sigma^2 \sum_i w\_{ij} \pi\_{ij}(1 -
 \pi\_{ij}) - 1\\, \\\pi\_{ij} = F(\eta\_{ij})\\. `nq = 1` (\\z_1 = 0\\,
 \\\omega_1 = \sqrt\pi\\) is the Laplace approximation \\\tilde L_j =
@@ -146,19 +147,19 @@ coefficients, `z` \\= \hat\beta / se\\, `p` \\= 2\Phi(-\|z\|)\\, and the
 interval of `or` is \\\exp(\hat\beta \pm z\_{(1 + c)/2}\\ se)\\ at
 `level` \\c\\. For the spread, the interval is formed on the log scale
 and transformed: with \\se\_\tau\\ the standard error of \\\hat\tau\\,
-\$\$\sigma: \\ \hat\sigma \exp(\pm z\\ se\_\tau), \qquad se(\hat\sigma)
-= \hat\sigma\\ se\_\tau,\$\$ and the two measures below, increasing in
-\\\sigma\\, take their interval from its ends. The intraclass
-correlation on the latent scale (the share of the variance of the latent
-propensity \\x^\top\beta + u + \varepsilon\\, \\\varepsilon\\ standard
-logistic with variance \\\pi^2 / 3\\, that lies between groups) and the
-median odds ratio of Larsen and Merlo (2005) are \$\$\rho =
-\frac{\sigma^2}{\sigma^2 + \pi^2 / 3}, \qquad MOR =
-\exp\\\sqrt{2\sigma^2}\\ \Phi^{-1}(0.75)\\:\$\$ the MOR is the median,
-over pairs of groups drawn at random, of the odds ratio between the same
-person in the group of higher and of lower propensity (the difference of
-two intercepts is \\N(0, 2\sigma^2)\\; the median of its absolute value
-is \\\sqrt{2\sigma^2}\\ \Phi^{-1}(0.75)\\).
+\$\$\begin{aligned} & \sigma: \\ \hat\sigma \exp(\pm z\\ se\_\tau), \\
+se(\hat\sigma) &= \hat\sigma\\ se\_\tau, \end{aligned}\$\$ and the two
+measures below, increasing in \\\sigma\\, take their interval from its
+ends. The intraclass correlation on the latent scale (the share of the
+variance of the latent propensity \\x^\top\beta + u + \varepsilon\\,
+\\\varepsilon\\ standard logistic with variance \\\pi^2 / 3\\, that lies
+between groups) and the median odds ratio of Larsen and Merlo (2005) are
+\$\$\begin{aligned} \rho &= \frac{\sigma^2}{\sigma^2 + \pi^2 / 3}, \\
+MOR &= \exp\\\sqrt{2\sigma^2}\\ \Phi^{-1}(0.75)\\: \end{aligned}\$\$ the
+MOR is the median, over pairs of groups drawn at random, of the odds
+ratio between the same person in the group of higher and of lower
+propensity (the difference of two intercepts is \\N(0, 2\sigma^2)\\; the
+median of its absolute value is \\\sqrt{2\sigma^2}\\ \Phi^{-1}(0.75)\\).
 
 ## Test of no group differences
 
@@ -167,8 +168,9 @@ is \\\sqrt{2\sigma^2}\\ \Phi^{-1}(0.75)\\).
 log-likelihood of the logistic regression without random intercepts. As
 0 is on the boundary of the parameter space, the asymptotic null
 distribution is the mixture \\\frac{1}{2}\chi^2_0 +
-\frac{1}{2}\chi^2_1\\ (Self and Liang 1987), so \$\$p = \frac{1}{2}
-P(\chi^2_1 \> LR) \\ \\ (LR \> 0), \qquad p = 1 \\ \\ (LR = 0).\$\$
+\frac{1}{2}\chi^2_1\\ (Self and Liang 1987), so \$\$\begin{aligned} p &=
+\frac{1}{2} P(\chi^2_1 \> LR) \\ \\ (LR \> 0), \\ p &= 1 \\ \\ (LR = 0).
+\end{aligned}\$\$
 
 ## Group effects and predicted probabilities
 
@@ -176,14 +178,15 @@ P(\chi^2_1 \> LR) \\ \\ (LR \> 0), \qquad p = 1 \\ \\ (LR = 0).\$\$
 v\\ given its data at \\\hat\theta\\, whose density in \\v\\ is
 \\\exp\\h_j(v)\\ / L_j\\: the mode \\\hat\sigma \hat v_j\\ (the
 conditional mode 'lme4' reports), and the mean and standard deviation by
-the same quadrature, \$\$E(v \mid y_j) \approx \sum_k q\_{jk} v\_{jk},
-\quad Var(v \mid y_j) \approx \sum_k q\_{jk} v\_{jk}^2 - \Big(\sum_k
-q\_{jk} v\_{jk}\Big)^2, \quad q\_{jk} \propto \omega_k e^{z_k^2}
-\exp\\h_j( v\_{jk})\\,\$\$ \\v\_{jk} = \hat v_j + \sqrt{2}\\ \hat s_j
-z_k\\, \\\sum_k q\_{jk} = 1\\, times \\\hat\sigma\\ (for `nq = 1`: the
-mode and \\\hat\sigma \hat s_j\\), with the interval mean \\\pm z\\ sd.
-They take \\\hat\theta\\ as known (no allowance for its error) and are
-shrunk towards 0, the more so the smaller the group.
+the same quadrature, \$\$\begin{aligned} E(v \mid y_j) &\approx \sum_k
+q\_{jk} v\_{jk}, \\ Var(v \mid y_j) &\approx \sum_k q\_{jk} v\_{jk}^2 -
+\Big(\sum_k q\_{jk} v\_{jk}\Big)^2, \\ q\_{jk} &\propto \omega_k
+e^{z_k^2} \exp\\h_j( v\_{jk})\\, \end{aligned}\$\$ \\v\_{jk} = \hat
+v_j + \sqrt{2}\\ \hat s_j z_k\\, \\\sum_k q\_{jk} = 1\\, times
+\\\hat\sigma\\ (for `nq = 1`: the mode and \\\hat\sigma \hat s_j\\),
+with the interval mean \\\pm z\\ sd. They take \\\hat\theta\\ as known
+(no allowance for its error) and are shrunk towards 0, the more so the
+smaller the group.
 [`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws them in
 order with their intervals.
 
@@ -194,10 +197,11 @@ population-averaged probability \$\$p(x) = \int F(x^\top\hat\beta +
 points \\v = -9, -8.991, \dots, 9\\ (the integrand is analytic, so the
 rule converges geometrically: exact to rounding for \\\sigma\\ below
 50). Its standard error is by the delta method, \\\sqrt{g^\top \hat V
-g}\\, with \$\$\frac{\partial p}{\partial \beta} = x \int F'(\cdot)\\
-\phi(v)\\ dv, \qquad \frac{\partial p}{\partial \tau} = \sigma \int v\\
-F'(\cdot)\\ \phi(v)\\ dv, \qquad F' = F(1 - F),\$\$ and the interval \\p
-\pm z\\ se\\ cut at 0 and 1. `p` is nearer 1/2 than `cond`.
+g}\\, with \$\$\begin{aligned} \frac{\partial p}{\partial \beta} &= x
+\int F'(\cdot)\\ \phi(v)\\ dv, \\ \frac{\partial p}{\partial \tau} &=
+\sigma \int v\\ F'(\cdot)\\ \phi(v)\\ dv, \\ F' &= F(1 - F),
+\end{aligned}\$\$ and the interval \\p \pm z\\ se\\ cut at 0 and 1. `p`
+is nearer 1/2 than `cond`.
 
 ## Algorithm
 

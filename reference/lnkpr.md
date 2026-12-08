@@ -57,12 +57,12 @@ behaviours.
 ## Details
 
 For crimes \\i\\ and \\j\\ with behaviour sets \\M_i\\ and \\M_j\\, the
-measures and the model are \$\$d\_{ij} = \\p_i - p_j\\, \quad
-\Delta\_{ij} = \|t_i - t_j\|, \quad J\_{ij} = \frac{\|M_i \cap
-M_j\|}{\|M_i \cup M_j\|}, \quad \mathrm{logit} \Pr(\mathrm{linked}) =
-\beta_0 + \beta_1 d\_{ij} + \beta_2 \Delta\_{ij} + \beta_3 J\_{ij},\$\$
-with \\p_i\\ the place (Euclidean distance, in the units of `x`) and the
-model fitted as
+measures and the model are \$\$\begin{aligned} d\_{ij} &= \\p_i - p_j\\,
+\\ \Delta\_{ij} &= \|t_i - t_j\|, \\ J\_{ij} &= \frac{\|M_i \cap
+M_j\|}{\|M_i \cup M_j\|}, \\ \mathrm{logit} \Pr(\mathrm{linked}) &=
+\beta_0 + \beta_1 d\_{ij} + \beta_2 \Delta\_{ij} + \beta_3 J\_{ij},
+\end{aligned}\$\$ with \\p_i\\ the place (Euclidean distance, in the
+units of `x`) and the model fitted as
 [`lgtreg()`](https://rootcoder007.github.io/crimlab/reference/lgtreg.md)
 fits it (no \\J\\ term without `mo`). Each AUC is the Mann-Whitney
 statistic \$\$\mathrm{AUC} = \frac{R_1 - n_1 (n_1 + 1) / 2}{n_1

@@ -141,10 +141,10 @@ used as the attribute <code>centre</code>; <code>lon</code> and <code>lat</code>
 \(\lambda\) the longitude difference and
 \(\Delta\varphi = \varphi - \varphi_0\) (Snyder
 1987, eqs. 24-2 to 24-4, rearranged so that nothing cancels),
-$$k' = \sqrt{\frac{2}{1 + \sin\varphi_0 \sin\varphi + \cos\varphi_0
-  \cos\varphi \cos\lambda}}, \quad x = r k' \cos\varphi \sin\lambda,
-  \quad y = r k' \{\cos\varphi_0 \sin\varphi - \sin\varphi_0 \cos\varphi
-  \cos\lambda\}.$$
+$$\begin{aligned} k' &amp;= \sqrt{\frac{2}{1 + \sin\varphi_0 \sin\varphi +
+  \cos\varphi_0 \cos\varphi \cos\lambda}}, \\ x &amp;= r k' \cos\varphi
+  \sin\lambda, \\ y &amp;= r k' \{\cos\varphi_0 \sin\varphi - \sin\varphi_0
+  \cos\varphi \cos\lambda\}. \end{aligned}$$
 The point opposite the centre has no image (an error). Notation:
 \(\varphi\) latitude, \(\lambda\) longitude
 difference in radians, \(r\) = <code>r</code>. Algorithm: closed form per point

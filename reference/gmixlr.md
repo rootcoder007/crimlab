@@ -131,13 +131,14 @@ seen are kept as positions no one carries.
 In symbols, for genotypes \\g\\ of the contributors at a marker,
 \$\$s(a) = (1 - \xi) \sum_k m_k n_k(a) d(a) + \xi \sum_k m_k n_k(a + 1)
 d(a + 1),\$\$ (\\\xi = 0\\ without stutter) and the marker's likelihood
-is \$\$L = \sum\_{g} P(g) \prod\_{a: y_a \ge T,\\ s(a) \> 0}
-f\_\Gamma(y_a) \prod\_{a: y_a \< T,\\ s(a) \> 0} F\_\Gamma(T) \prod\_{a:
-y_a \ge T,\\ s(a) = 0} p_c\\ p_a\\ \lambda e^{-\lambda (y_a - T)} \cdot
-(1 - p_c)^{1(\text{no drop-in})},\$\$ with \\y_a\\ the height at \\a\\,
-\\T\\ the threshold `at`, \\f\_\Gamma\\ and \\F\_\Gamma\\ the density
-and distribution function of the gamma of shape \\s(a)/\omega^2\\ and
-scale \\\mu\omega^2\\, and \\P(g)\\ the product, over the alleles of the
+is \$\$\begin{aligned} L = \sum\_{g} P(g) &\prod\_{a: y_a \ge T,\\ s(a)
+\> 0} f\_\Gamma(y_a) \prod\_{a: y_a \< T,\\ s(a) \> 0} F\_\Gamma(T) \\
+&\times \prod\_{a: y_a \ge T,\\ s(a) = 0} p_c\\ p_a\\ \lambda
+e^{-\lambda (y_a - T)} \cdot (1 - p_c)^{1(\text{no drop-in})},
+\end{aligned}\$\$ with \\y_a\\ the height at \\a\\, \\T\\ the threshold
+`at`, \\f\_\Gamma\\ and \\F\_\Gamma\\ the density and distribution
+function of the gamma of shape \\s(a)/\omega^2\\ and scale
+\\\mu\omega^2\\, and \\P(g)\\ the product, over the alleles of the
 unknowns drawn in turn, of \$\$\frac{x_a \theta + (1 - \theta) p_a}{1 +
 (n - 1)\theta},\$\$ with \\x_a\\ the copies of \\a\\ among the \\n\\
 alleles of the profiles and of the unknowns drawn before it, and a

@@ -163,9 +163,9 @@ bootstrap ends of the metrics and of the ratios.</p>
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>In group \(g\), with \(TP\), \(FP\), \(TN\), \(FN\) the counts
 of true and false positives and negatives and \(n\) the group's size,
-$$acc = \frac{TP + TN}{n}, \quad tpr = \frac{TP}{TP + FN}, \quad
-  tnr = \frac{TN}{TN + FP}, \quad ppv = \frac{TP}{TP + FP}, \quad
-  npv = \frac{TN}{TN + FN},$$
+$$\begin{aligned} acc &amp;= \frac{TP + TN}{n}, \\ tpr &amp;= \frac{TP}{TP +
+  FN}, \\ tnr &amp;= \frac{TN}{TN + FP}, \\ ppv &amp;= \frac{TP}{TP + FP}, \\ npv &amp;=
+  \frac{TN}{TN + FN}, \end{aligned}$$
 \(fpr = 1 - tnr\), \(fnr = 1 - tpr\), \(ppos = (TP + FP) / n\),
 \(npos = TP + FP\) and
 $$mcc = \frac{TP \cdot TN - FP \cdot FN}{\sqrt{(TP + FP)(TP + FN)

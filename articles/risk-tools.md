@@ -642,7 +642,7 @@ ph <- predict(fit, data.frame(x), type = "response")
 rskval(ph[out], fail[out], grp = len[out])$cal[c("grp", "oe", "citl")]
 #>       grp        oe          citl
 #> 1     all 0.9129802 -1.299215e-01
-#> 2 lenient 1.0000000 -4.927915e-14
+#> 2 lenient 1.0000000 -4.928977e-14
 #> 3  middle 1.0061151  8.450780e-03
 #> 4  strict 0.6714978 -5.367977e-01
 try(rskval(c(0.1, 0.2), c(1, 1)))
@@ -723,10 +723,10 @@ r <- cstcut(s, y, ratio = 5)
 r$cut
 #> [1] 0.245505
 r$tab
-#>    group   n tp  fp  tn fn   use       tpr       fpr       ppv       npv fpfn      fpt
-#> tp   all 500 74 105 300 21 0.358 0.7789474 0.2592593 0.4134078 0.9345794    5 1.418919
-#>    loss
-#> tp 0.42
+#>   group   n tp  fp  tn fn   use       tpr       fpr       ppv       npv fpfn      fpt
+#> 1   all 500 74 105 300 21 0.358 0.7789474 0.2592593 0.4134078 0.9345794    5 1.418919
+#>   loss
+#> 1 0.42
 cstcut(s, y, ratio = 5, cap = 0.3)$capped
 #> [1] TRUE
 cstcut(s, y, cap = 0.1, nboot = 99, seed = 1)$cuthi

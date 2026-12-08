@@ -227,9 +227,10 @@ effect, the one that completes <code>nde0</code> to <code>te</code>. <code>pm</c
 group shares \(\hat P(a \mid c)\) and covariate shares
 \(\hat P(c)\), all weighted by \(w\), the mediation formula
 (Pearl 2001)
-$$\hat\Psi(a, a^*) = \sum_c \hat P(c) \sum_m \hat\mu(a, m, c)\,
-  \hat p(m \mid a^*, c), \qquad \widehat{\mathrm{cde}}(m) = \sum_c
-  \hat P(c) \big(\hat\mu(a_1, m, c) - \hat\mu(a_0, m, c)\big).$$
+$$\begin{aligned} \hat\Psi(a, a^*) &amp;= \sum_c \hat P(c) \sum_m \hat\mu(a,
+  m, c)\, \hat p(m \mid a^*, c), \\ \widehat{\mathrm{cde}}(m) &amp;= \sum_c \hat
+  P(c) \big(\hat\mu(a_1, m, c) - \hat\mu(a_0, m, c)\big).
+  \end{aligned}$$
 With <code>n</code>, <code>y</code> is the count of outcomes equal to 1 among <code>n</code> people of
 the row (a cell table): the row becomes two rows of outcome 1 and 0
 with weights \(w y\) and \(w (n - y)\).</p>
@@ -240,9 +241,10 @@ with weights \(w y\) and \(w (n - y)\).</p>
 
 <p>Numeric \(M\) (and numeric or factor columns \(C\)): weighted least
 squares fits of
-$$E[Y \mid a, m, c] = \theta_0 + \theta_1' d + \theta_2 m +
-  \theta_3' d\, m + \theta_4' c, \qquad E[M \mid a, c] = \beta_0 +
-  \beta_1' d + \beta_2' c,$$
+$$\begin{aligned} E[Y \mid a, m, c] &amp;= \theta_0 + \theta_1' d + \theta_2
+  m + \theta_3' d\, m + \theta_4' c, \\ E[M \mid a, c] &amp;= \beta_0 + \beta_1'
+  d
+  + \beta_2' c, \end{aligned}$$
 \(d\) the indicators of the non-reference groups. For group \(g\)
 with \(\bar c\) the weighted mean of \(C\) and \(b = \beta_0 +
 \beta_2'\bar c\) (VanderWeele 2015, ch. 2, averaged

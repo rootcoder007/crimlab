@@ -70,19 +70,20 @@ the metrics and of the ratios.
 ## Details
 
 In group \\g\\, with \\TP\\, \\FP\\, \\TN\\, \\FN\\ the counts of true
-and false positives and negatives and \\n\\ the group's size, \$\$acc =
-\frac{TP + TN}{n}, \quad tpr = \frac{TP}{TP + FN}, \quad tnr =
-\frac{TN}{TN + FP}, \quad ppv = \frac{TP}{TP + FP}, \quad npv =
-\frac{TN}{TN + FN},\$\$ \\fpr = 1 - tnr\\, \\fnr = 1 - tpr\\, \\ppos =
-(TP + FP) / n\\, \\npos = TP + FP\\ and \$\$mcc = \frac{TP \cdot TN - FP
-\cdot FN}{\sqrt{(TP + FP)(TP + FN) (TN + FP)(TN + FN)}}.\$\$ Each of the
-first eight is a proportion \\x / m\\; its Wilson interval is the set of
-\\p\\ with \\(x - m p)^2 \le z^2 m p (1 - p)\\, that is \\c \pm h\\ with
-\\c = (x + z^2/2) / (m + z^2)\\ and \\h = \frac{z}{m + z^2} \sqrt{x (m -
-x) / m + z^2 / 4}\\, \\z\\ the normal quantile of \\(1 + conf) / 2\\.
-The ratios are plain divisions by the base group's value (`Inf` or `NaN`
-when that value is 0). The rates describe the tool on these cases; they
-say nothing about any one person scored.
+and false positives and negatives and \\n\\ the group's size,
+\$\$\begin{aligned} acc &= \frac{TP + TN}{n}, \\ tpr &= \frac{TP}{TP +
+FN}, \\ tnr &= \frac{TN}{TN + FP}, \\ ppv &= \frac{TP}{TP + FP}, \\ npv
+&= \frac{TN}{TN + FN}, \end{aligned}\$\$ \\fpr = 1 - tnr\\, \\fnr = 1 -
+tpr\\, \\ppos = (TP + FP) / n\\, \\npos = TP + FP\\ and \$\$mcc =
+\frac{TP \cdot TN - FP \cdot FN}{\sqrt{(TP + FP)(TP + FN) (TN + FP)(TN +
+FN)}}.\$\$ Each of the first eight is a proportion \\x / m\\; its Wilson
+interval is the set of \\p\\ with \\(x - m p)^2 \le z^2 m p (1 - p)\\,
+that is \\c \pm h\\ with \\c = (x + z^2/2) / (m + z^2)\\ and \\h =
+\frac{z}{m + z^2} \sqrt{x (m - x) / m + z^2 / 4}\\, \\z\\ the normal
+quantile of \\(1 + conf) / 2\\. The ratios are plain divisions by the
+base group's value (`Inf` or `NaN` when that value is 0). The rates
+describe the tool on these cases; they say nothing about any one person
+scored.
 
 The column `fnfp` is \\FN / FP\\, the false negatives per false
 positive: the cost ratio row of the tables of Berk (2019, sec. 7.3), and

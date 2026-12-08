@@ -152,10 +152,11 @@ s\_{is}\\\$\$ (`"own"`); `"nbr"` gives row \\(i, t)\\ the \\S\\ of its
 neighbour on the same day, and `"raw"` keeps \\S\_{it} = h\_{it}\\.
 Smoke PM2.5 is \\spm\_{it} = S\_{it} \max(p\_{it} - b\_{it}, 0)\\, with
 \\b\_{it}\\ the place-season mean or median of the days without a plume;
-with `cf = "childs"`, \$\$b\_{it} = \mbox{median}\\p\_{iu}: h\_{iu} = 0,
-\\ m(u) = m(t), \\ \|y(u) - y(t)\| \le 1\\, \qquad spm\_{it} = h\_{it}
-\max(p\_{it} - b\_{it}, 0),\$\$ \\m(u)\\ and \\y(u)\\ the calendar month
-and year of day \\u\\.
+with `cf = "childs"`, \$\$\begin{aligned} b\_{it} &=
+\mbox{median}\\p\_{iu}: h\_{iu} = 0, \\ m(u) = m(t), \\ \|y(u) - y(t)\|
+\le 1\\, \\ spm\_{it} &= h\_{it} \max(p\_{it} - b\_{it}, 0),
+\end{aligned}\$\$ \\m(u)\\ and \\y(u)\\ the calendar month and year of
+day \\u\\.
 
 The instrument must move the exposure (a first stage, see
 [`ivfe()`](https://rootcoder007.github.io/crimlab/reference/ivfe.md))

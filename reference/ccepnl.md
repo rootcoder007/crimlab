@@ -149,22 +149,23 @@ model \\y\_{it} = x\_{it}'b_i + d_t'\alpha_i + f_t'\gamma_i + e\_{it}\\
 with unobserved factors \\f_t\\; the estimand is \\b = E\[b_i\]\\.
 
 With \\D\\ the observed factors, \\\bar y\_{wt} = \sum_j w_j y\_{jt}\\
-and \\\bar X\_{wt}\\ the weighted averages of period \\t\\, \$\$H = (D,
-\bar y_w, \bar X_w), \qquad M = I - H (H'H)^{-} H', \qquad \hat b_i =
-(X_i' M X_i)^{-1} X_i' M y_i,\$\$ \$\$\hat b\_{MG} = \frac{1}{N} \sum_i
-\hat b_i, \qquad \widehat{Var}(\hat b\_{MG}) = \frac{\sum_i (\hat b_i -
-\hat b\_{MG})(\hat b_i - \hat b\_{MG})'}{N (N - 1)}, \qquad \hat b_P =
-\Big(\sum_i w_i X_i' M X_i\Big)^{-1} \sum_i w_i X_i' M y_i\$\$
-(\\(H'H)^{-}\\ a generalized inverse, \\N\\ the units; \\M\\ is eq 15 of
-Pesaran 2006). The mean group estimator `CCEMG` is their mean (eq 53),
-with the nonparametric variance `sum (b_i - b_MG)(b_i -`
-`b_MG)' / (N (N - 1))` (eq 58). The pooled estimator `CCEP` is
-`(sum w_i X_i'M X_i)^-1 sum` `w_i X_i'M y_i`, the pooling weights equal
-to the averaging weights as Theorem 3 requires, with the variance of eqs
-67-69, `sum w_i^2 Psi^-1 R Psi^-1`, `Psi = sum w_i X_i'M X_i / T` and
-`R = sum wt_i^2 (X_i'M X_i /` `T) (b_i - b_MG)(b_i - b_MG)'`
-`(X_i'M X_i / T) / (N - 1)`, `wt_i = w_i / sqrt(mean(w^2))`. Inference
-is normal.
+and \\\bar X\_{wt}\\ the weighted averages of period \\t\\,
+\$\$\begin{aligned} H &= (D, \bar y_w, \bar X_w), \\ M &= I - H
+(H'H)^{-} H', \\ \hat b_i &= (X_i' M X_i)^{-1} X_i' M y_i,
+\end{aligned}\$\$ \$\$\begin{aligned} \hat b\_{MG} &= \frac{1}{N} \sum_i
+\hat b_i, \\ \widehat{Var}(\hat b\_{MG}) &= \frac{\sum_i (\hat b_i -
+\hat b\_{MG})(\hat b_i - \hat b\_{MG})'}{N (N - 1)}, \\ \hat b_P &=
+\Big(\sum_i w_i X_i' M X_i\Big)^{-1} \sum_i w_i X_i' M y_i
+\end{aligned}\$\$ (\\(H'H)^{-}\\ a generalized inverse, \\N\\ the units;
+\\M\\ is eq 15 of Pesaran 2006). The mean group estimator `CCEMG` is
+their mean (eq 53), with the nonparametric variance
+`sum (b_i - b_MG)(b_i -` `b_MG)' / (N (N - 1))` (eq 58). The pooled
+estimator `CCEP` is `(sum w_i X_i'M X_i)^-1 sum` `w_i X_i'M y_i`, the
+pooling weights equal to the averaging weights as Theorem 3 requires,
+with the variance of eqs 67-69, `sum w_i^2 Psi^-1 R Psi^-1`,
+`Psi = sum w_i X_i'M X_i / T` and `R = sum wt_i^2 (X_i'M X_i /`
+`T) (b_i - b_MG)(b_i - b_MG)'` `(X_i'M X_i / T) / (N - 1)`,
+`wt_i = w_i / sqrt(mean(w^2))`. Inference is normal.
 
 Pesaran (2006) derives the estimators for a balanced panel. An
 unbalanced one is handled as standard implementations handle it (Ditzen

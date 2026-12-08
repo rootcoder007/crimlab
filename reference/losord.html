@@ -128,18 +128,19 @@ individual \(i = 1, \dots, p\) to object \(j = 1,
 k\), \(m = 1, \dots, q(q-1)/2\), in
 the order of the upper triangle taken column by column (<code>pairs</code>).</p>
 <p><strong>Procedure</strong> (section "Procedure", items 1-9):
-$$s^*_{im} = r_{ij} + r_{ik}, \qquad d^*_{im} = |r_{ij} -
-r_{ik}|;$$
+$$\begin{aligned} s^*_{im} &amp;= r_{ij} + r_{ik}, \\ d^*_{im} &amp;= |r_{ij} -
+  r_{ik}|; \end{aligned}$$
 \(S\) sorts each column of \(S^*\) increasingly and \(D\)
 each column of \(D^*\) decreasingly, so row \(h\) is a level,
 not an individual; \(B = S + D\) and the cumulative
-matrices $$\hat b_{gm} = \sum_{h=1}^g b_{hm}, \quad \hat s_{gm} =
-\sum_{h=1}^g s_{hm}, \quad \hat d_{gm} = \sum_{h=1}^g d_{hm}.$$
+matrices $$\begin{aligned} \hat b_{gm} &amp;= \sum_{h=1}^g b_{hm}, \\ \hat
+  s_{gm} &amp;= \sum_{h=1}^g s_{hm}, \\ \hat d_{gm} &amp;= \sum_{h=1}^g d_{hm}.
+  \end{aligned}$$
 For each row \(g\) of \(\hat B\),
-$$\mathrm{DISCRIM}_g = \frac{\#\{\text{distinct } \hat b_{gm}\} -
-1}{q(q-1)/2 - 1}, \quad \mathrm{DENSE}_g = \frac{p - g}{p - 1}, \quad
-\mathrm{ADEQU}_g = \mathrm{DISCRIM}_g \,
-\mathrm{DENSE}_g^{\mathrm{EXPO}}.$$
+$$\begin{aligned} \mathrm{DISCRIM}_g &amp;= \frac{\#\{\text{distinct } \hat
+  b_{gm}\} - 1}{q(q-1)/2 - 1}, \\ \mathrm{DENSE}_g &amp;= \frac{p - g}{p - 1}, \\
+  \mathrm{ADEQU}_g &amp;= \mathrm{DISCRIM}_g \, \mathrm{DENSE}_g^{\mathrm{EXPO}}.
+  \end{aligned}$$
 Rows are examined in turn; when ADEQU has not increased for
 \(\max(4, p/150)\) rows the search stops and the row
 \(g\) with the largest ADEQU (the first such row on ties) orders the

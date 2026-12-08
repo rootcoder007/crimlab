@@ -63,27 +63,29 @@ I)\\ about the datum; \\E = \sqrt{2 \log 2}\\\sigma \approx
 1.1774\\\sigma\\ is the radius of the circle holding half of it. Search
 \\s\\ spreads the effort \\Z_s\\ (sweep width times track length) evenly
 over the square \\Q_s\\ of half side \\f_s E\\ centred on the datum,
-with relative effort \\z_s = Z_s / E^2\\ and coverage \$\$C_s =
-\frac{z_s}{(2 f_s)^2}, \qquad \mathrm{POD}(C) = \begin{cases} 1 - e^{-C}
-& \text{random} \\ \min(C, 1) & \text{definite} \\
-\operatorname{erf}(\sqrt{\pi}\\ C / 2) & \text{inverse cube} \\ C\\ (C
-\< m),\\ 1 - (1 - m)^{C/m}\\ (C \ge m) & \text{M-Beta} \end{cases}\$\$
+with relative effort \\z_s = Z_s / E^2\\ and coverage
+\$\$\begin{aligned} C_s &= \frac{z_s}{(2 f_s)^2}, \\ \mathrm{POD}(C) &=
+\begin{cases} 1 - e^{-C} & \text{random} \\ \min(C, 1) & \text{definite}
+\\ \operatorname{erf}(\sqrt{\pi}\\ C / 2) & \text{inverse cube} \\ C\\
+(C \< m),\\ 1 - (1 - m)^{C/m}\\ (C \ge m) & \text{M-Beta} \end{cases}
+\end{aligned}\$\$
 
 **Optimisation.** With \\g_s(h)\\ the (unnormalised) mass of the
 position density left after searches \\1, \dots, s - 1\\ inside the
-centred square of half side \\h\\, \$\$g_1(h) = \big(2\Phi(h/\sigma) -
-1\big)^2, \qquad \text{the density in } Q_r \text{ multiplied by } 1 -
-\mathrm{POD}(C_r) \text{ after search } r,\$\$ (computed exactly over
-the nested shells between the earlier squares), \\f_s\\ maximises
-\\g_s(f E)\\ \mathrm{POD}(z_s / (2f)^2)\\: the best of 241 values of
-\\f\\ equally spaced in \\\log f\\ on \\\[0.02, 10\]\\, refined by
-Brent's minimiser on the two neighbouring grid points (tolerance
-\\10^{-10}\\); a maximum outside \\\[0.02, 10\]\\ is not found. With
-\\\ell\_{s}\\ the mass not yet found before search \\s\\ (\\\ell_1 =
-1\\), \$\$\mathrm{poc}\_s = \frac{g_s(f_s E)}{\ell_s}, \quad
-\mathrm{pos}\_s = \mathrm{poc}\_s\\ \mathrm{POD}(C_s), \quad \ell\_{s+1}
-= \ell_s - g_s(f_s E)\\\mathrm{POD}(C_s), \quad \mathrm{cumpos}\_s = 1 -
-\ell\_{s+1},\$\$ so `poc` and `pos` are conditional on the earlier
+centred square of half side \\h\\, \$\$\begin{aligned} g_1(h) &=
+\big(2\Phi(h/\sigma) - 1\big)^2, \\ & \text{the density in } Q_r \text{
+multiplied by } 1 - \mathrm{POD}(C_r) \text{ after search } r,
+\end{aligned}\$\$ (computed exactly over the nested shells between the
+earlier squares), \\f_s\\ maximises \\g_s(f E)\\ \mathrm{POD}(z_s /
+(2f)^2)\\: the best of 241 values of \\f\\ equally spaced in \\\log f\\
+on \\\[0.02, 10\]\\, refined by Brent's minimiser on the two
+neighbouring grid points (tolerance \\10^{-10}\\); a maximum outside
+\\\[0.02, 10\]\\ is not found. With \\\ell\_{s}\\ the mass not yet found
+before search \\s\\ (\\\ell_1 = 1\\), \$\$\begin{aligned}
+\mathrm{poc}\_s &= \frac{g_s(f_s E)}{\ell_s}, \\ \mathrm{pos}\_s &=
+\mathrm{poc}\_s\\ \mathrm{POD}(C_s), \\ \ell\_{s+1} &= \ell_s - g_s(f_s
+E)\\\mathrm{POD}(C_s), \\ \mathrm{cumpos}\_s &= 1 - \ell\_{s+1},
+\end{aligned}\$\$ so `poc` and `pos` are conditional on the earlier
 searches having failed and `cumpos` is unconditional. Each search is
 optimal given the ones before (a greedy sequence), which need not be
 optimal for the total effort; for that, see

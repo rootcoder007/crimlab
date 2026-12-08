@@ -234,10 +234,10 @@ half\); and <code>n</code> is the number of a
 period's sources that reach it. Under <code>"angle"</code>, with \(\bar s_p\)
 the mean of the coordinates of the \(n_p\) sources of period
 \(p\),
-$$\bar\theta_p = \mbox{atan2}\Big(\sum_s \sin\theta_s, \sum_s
-  \cos\theta_s\Big), \qquad angle_{rp} = \delta(\beta(\bar s_p, r),
-  \bar\theta_p), \qquad dist_{rp} = \frac{1}{k_{rp}} \sum_{s: d(s, r) &gt;
-  0} d(s, r),$$
+$$\begin{aligned} \bar\theta_p &amp;= \mbox{atan2}\Big(\sum_s \sin\theta_s,
+  \sum_s \cos\theta_s\Big), \\ angle_{rp} &amp;= \delta(\beta(\bar s_p, r),
+  \bar\theta_p), \\ dist_{rp} &amp;= \frac{1}{k_{rp}} \sum_{s: d(s, r) &gt; 0} d(s,
+  r), \end{aligned}$$
 the mean of unit vectors (wind speed plays no part), \(k_{rp}\)
 the sources not at the place (with <code>wrap = FALSE</code> the angle is
 \(|\beta - \bar\theta_p|\), 0 to 360). Planar

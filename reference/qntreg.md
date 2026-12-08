@@ -132,26 +132,26 @@ fixed; under a pure location shift it is the same at every \\\tau\\.
 
 ## Estimator
 
-\$\$\hat\beta(\tau) \in \arg\min\_{b} \sum\_{i = 1}^{n} w_i\\
-\rho\_\tau(y_i - x_i^\top b), \qquad \rho\_\tau(e) = e\\\\\tau - 1(e \<
-0)\\\$\$ (`obj` is the minimum). As \\w \rho\_\tau(e) = \rho\_\tau(w
-e)\\, this is the unweighted problem on the rows \\\tilde y_i = w_i
-y_i\\, \\\tilde x_i = w_i x_i\\, written \\y\\, \\X\\ below. It is a
-linear programme whose dual is \\\max_a y^\top a\\ subject to \\X^\top a
-= (1 - \tau) X^\top 1\\, \\a \in \[0, 1\]^n\\. A minimum is attained at
-a vertex \\b = X_h^{-1} y_h\\, the fit through a set \\h\\ of \\p\\
-rows, and a vertex with residuals \\r = y - Xb\\ is a minimum if and
-only if, with \\a_i = 1\\ where \\r_i \> 0\\ and \\a_i = 0\\ where \\r_i
-\< 0\\ (for a row off \\h\\ with \\r_i = 0\\, some choice of 0 or 1),
-\$\$a_h = X_h^{-\top}\Big\\(1 - \tau) X^\top 1 - \sum\_{i \notin h} a_i
-x_i\Big\\ \in \[0, 1\]^p.\$\$ The fit returned satisfies this
-certificate (to \\10^{-10}\\), so it is an exact minimum and does not
-rest on a tolerance of convergence. On data in general position the
-minimum is unique and is the one any exact method gives. It may not be
-unique when a component of \\a_h\\ is at 0 or 1 (as for the median of an
-even number of rows): `uniq` is then `FALSE`, `obj` is still the
-minimum, the vertex reported is the one the algorithm below reaches, and
-another order of the rows may give another minimiser.
+\$\$\begin{aligned} & \hat\beta(\tau) \in \arg\min\_{b} \sum\_{i =
+1}^{n} w_i\\ \rho\_\tau(y_i - x_i^\top b), \\ \rho\_\tau(e) &=
+e\\\\\tau - 1(e \< 0)\\ \end{aligned}\$\$ (`obj` is the minimum). As \\w
+\rho\_\tau(e) = \rho\_\tau(w e)\\, this is the unweighted problem on the
+rows \\\tilde y_i = w_i y_i\\, \\\tilde x_i = w_i x_i\\, written \\y\\,
+\\X\\ below. It is a linear programme whose dual is \\\max_a y^\top a\\
+subject to \\X^\top a = (1 - \tau) X^\top 1\\, \\a \in \[0, 1\]^n\\. A
+minimum is attained at a vertex \\b = X_h^{-1} y_h\\, the fit through a
+set \\h\\ of \\p\\ rows, and a vertex with residuals \\r = y - Xb\\ is a
+minimum if and only if, with \\a_i = 1\\ where \\r_i \> 0\\ and \\a_i =
+0\\ where \\r_i \< 0\\ (for a row off \\h\\ with \\r_i = 0\\, some
+choice of 0 or 1), \$\$a_h = X_h^{-\top}\Big\\(1 - \tau) X^\top 1 -
+\sum\_{i \notin h} a_i x_i\Big\\ \in \[0, 1\]^p.\$\$ The fit returned
+satisfies this certificate (to \\10^{-10}\\), so it is an exact minimum
+and does not rest on a tolerance of convergence. On data in general
+position the minimum is unique and is the one any exact method gives. It
+may not be unique when a component of \\a_h\\ is at 0 or 1 (as for the
+median of an even number of rows): `uniq` is then `FALSE`, `obj` is
+still the minimum, the vertex reported is the one the algorithm below
+reaches, and another order of the rows may give another minimiser.
 
 ## Algorithm
 
@@ -195,22 +195,24 @@ the dependence within a judge or a court. A sample whose design is not
 of full rank (a rare level absent) is left out and counted in `notes`.
 
 `"iid"`: errors \\y_i - x_i^\top\beta(\tau)\\ with one distribution
-whatever \\x\\ (Koenker and Bassett 1978), \$\$\hat V(\tau) = \tau(1 -
-\tau)\\ \hat s(\tau)^2\\ (X^\top X)^{-1}, \qquad \hat s(\tau) =
-\frac{\hat Q(\tau + h) - \hat Q(\tau - h)}{2h},\$\$ \\\hat s\\ the
-difference-quotient estimate (Siddiqui 1960) of the sparsity \\s(\tau) =
-1 / f(F^{-1}(\tau))\\, with \\\hat Q\\ the sample quantile (type 7 of
+whatever \\x\\ (Koenker and Bassett 1978), \$\$\begin{aligned} \hat
+V(\tau) &= \tau(1 - \tau)\\ \hat s(\tau)^2\\ (X^\top X)^{-1}, \\ \hat
+s(\tau) &= \frac{\hat Q(\tau + h) - \hat Q(\tau - h)}{2h},
+\end{aligned}\$\$ \\\hat s\\ the difference-quotient estimate (Siddiqui
+1960) of the sparsity \\s(\tau) = 1 / f(F^{-1}(\tau))\\, with \\\hat Q\\
+the sample quantile (type 7 of
 [`stats::quantile()`](https://rdrr.io/r/stats/quantile.html)) of the
 residuals \\\|r_i\| \ge \sqrt{\epsilon}\\ (\\\epsilon\\ the machine
 precision: the \\p\\ or more residuals that are 0 at the fit are set
 aside).
 
 `"nid"`: errors whose density at the quantile varies with \\x\\, the
-sandwich (Hendricks and Koenker 1992; Koenker 2005) \$\$\hat V(\tau) =
-\tau(1 - \tau)\\ H^{-1} X^\top X H^{-1}, \quad H = \sum_i \hat f_i\\ x_i
-x_i^\top, \quad \hat f_i = \max\Big\[0,
+sandwich (Hendricks and Koenker 1992; Koenker 2005) \$\$\begin{aligned}
+\hat V(\tau) &= \tau(1 - \tau)\\ H^{-1} X^\top X H^{-1}, \\ H &= \sum_i
+\hat f_i\\ x_i x_i^\top, \\ \hat f_i &= \max\Big\[0,
 \frac{2h}{x_i^\top\\\hat\beta(\tau + h) - \hat\beta(\tau - h)\\ -
-\sqrt{\epsilon}}\Big\],\$\$ from two further fits at \\\tau \pm h\\.
+\sqrt{\epsilon}}\Big\], \end{aligned}\$\$ from two further fits at
+\\\tau \pm h\\.
 
 In both, \\h\\ is the bandwidth of Hall and Sheather (1988) at \\\alpha
 = 0.05\\, \$\$h = n^{-1/3}\\ z\_{0.975}^{2/3} \left\[\frac{1.5\\

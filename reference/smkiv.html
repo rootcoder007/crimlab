@@ -224,9 +224,9 @@ $$S_{it} = h_{it} \, 1\{p_{it} &gt; \bar p_{is} + z \, s_{is}\}$$
 on the same day, and <code>"raw"</code> keeps \(S_{it} = h_{it}\). Smoke PM2.5
 is \(spm_{it} = S_{it} \max(p_{it} - b_{it}, 0)\), with \(b_{it}\) the place-season mean or
 median of the days without a plume; with <code>cf = "childs"</code>,
-$$b_{it} = \mbox{median}\{p_{iu}: h_{iu} = 0, \ m(u) = m(t), \
-  |y(u) - y(t)| \le 1\}, \qquad spm_{it} = h_{it} \max(p_{it} -
-  b_{it}, 0),$$
+$$\begin{aligned} b_{it} &amp;= \mbox{median}\{p_{iu}: h_{iu} = 0, \ m(u) =
+  m(t), \ |y(u) - y(t)| \le 1\}, \\ spm_{it} &amp;= h_{it} \max(p_{it} - b_{it},
+  0), \end{aligned}$$
 \(m(u)\) and \(y(u)\) the calendar month and year of day \(u\).</p>
 <p>The instrument must move the exposure (a first stage, see <code><a href="ivfe.html">ivfe()</a></code>) and
 change the outcome only through it: smoke may also keep people indoors

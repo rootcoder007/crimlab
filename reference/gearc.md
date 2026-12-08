@@ -58,12 +58,13 @@ returns them, \\\bar x\\ the mean; \\S_0 = \sum\_{ij} w\_{ij}\\, \\S_1 =
 
 **Variances.** With \\m_2 = \sum_i (x_i - \bar x)^2\\ and the kurtosis
 \\b_2 = n \sum_i (x_i - \bar x)^4 / m_2^2\\, \$\$V_N = \frac{(2 S_1 +
-S_2)(n - 1) - 4 S_0^2}{2 (n + 1) S_0^2},\$\$ \$\$V_R = \frac{(n - 1) S_1
-(n^2 - 3n + 3 - (n - 1) b_2) - \tfrac14 (n - 1) S_2 (n^2 + 3n - 6 -
-(n^2 - n + 2) b_2) + S_0^2 (n^2 - 3 - (n - 1)^2 b_2)}{n (n - 2)(n - 3)
-S_0^2},\$\$ `zn` \\= (1 - C) / \sqrt{V_N}\\, `zr` likewise with \\V_R\\,
-and `pn`, `pr` their upper normal tails (a one-sided test against
-positive autocorrelation, asymptotic).
+S_2)(n - 1) - 4 S_0^2}{2 (n + 1) S_0^2},\$\$ \$\$\begin{aligned} V_R =
+\frac{1}{n (n - 2)(n - 3) S_0^2} \Big\[ &(n - 1) S_1 (n^2 - 3n + 3 -
+(n - 1) b_2) \\ &- \tfrac14 (n - 1) S_2 (n^2 + 3n - 6 - (n^2 - n + 2)
+b_2) \\ &+ S_0^2 (n^2 - 3 - (n - 1)^2 b_2) \Big\], \end{aligned}\$\$
+`zn` \\= (1 - C) / \sqrt{V_N}\\, `zr` likewise with \\V_R\\, and `pn`,
+`pr` their upper normal tails (a one-sided test against positive
+autocorrelation, asymptotic).
 
 **Algorithm.** Closed form over the sparse weights. The permutation
 p-value shuffles \\x\\ over the units `nsim` times (Fisher-Yates, the

@@ -191,12 +191,13 @@ Rows \\i = 1, \dots, n\\ have predictors \\x_i\\ and a class \\c_i \in
     N_k(t)\\, is a leaf when \\N(t) \le minnode\\ or all its rows are of
     one class. Otherwise `mtry` columns are drawn without replacement
     and the node is split on the column and cut that give the largest
-    decrease of the Gini mass \$\$\Delta = I(t) - I(t_L) - I(t_R),
-    \qquad I(t) = N(t) - \frac{\sum_k N_k(t)^2}{N(t)} = N(t) \sum_k q_k
-    (1 - q_k), \quad q_k = \frac{N_k(t)}{N(t)},\$\$ over the cuts
-    between neighbouring values of a numeric column held by the node
-    (rows with \\x \le s\\ go left) and the divisions of the levels of a
-    categorical column into two sets, as in
+    decrease of the Gini mass \$\$\begin{aligned} \Delta &= I(t) -
+    I(t_L) - I(t_R), \\ I(t) &= N(t) - \frac{\sum_k N_k(t)^2}{N(t)} =
+    N(t) \sum_k q_k (1 - q_k), \\ q_k &= \frac{N_k(t)}{N(t)},
+    \end{aligned}\$\$ over the cuts between neighbouring values of a
+    numeric column held by the node (rows with \\x \le s\\ go left) and
+    the divisions of the levels of a categorical column into two sets,
+    as in
     [`cartr()`](https://rootcoder007.github.io/crimlab/reference/cartr.md).
     A node none of whose drawn columns has a split with \\\Delta \>
     10^{-10} I(t)\\ is a leaf. Trees are not pruned.
@@ -218,20 +219,21 @@ the unpruned tree of
 Let \\O_i\\ be the trees whose bag does not hold row \\i\\ (`noob` is
 their number) and \\T_b(x)\\ the class tree \\b\\ votes for at \\x\\.
 The out-of-bag vote share, the forecast and the margin (Breiman 2001) of
-row \\i\\ are \$\$v\_{ik} = \frac{\\\\b \in O_i : T_b(x_i) = k\\}{\\
-O_i}, \qquad \hat c_i = \arg\max_k v\_{ik}, \qquad m_i = v\_{i c_i} -
-\max\_{k \ne c_i} v\_{ik}\$\$ (the lowest class on ties; `NA` for a row
-in every bag). A row is forecast correctly exactly when \\m_i \> 0\\ or
-it ties in favour of its class; with two classes \\m_i = 2 v\_{i c_i} -
-1\\. For a new row the shares are taken over all \\B\\ trees. `conf`
-crosses the true class (rows) with \\\hat c_i\\ (columns), \\n\_{kj}\\
-rows of class \\k\\ forecast as \\j\\; `err` gives for each class the
-classification error \\1 - n\_{kk} / \sum_j n\_{kj}\\ (`cerr`, read
-along a row: how often a true \\k\\ is missed) and the forecasting error
-\\1 - n\_{kk} / \sum_j n\_{jk}\\ (`ferr`, read down a column: how often
-a forecast of \\k\\ is wrong), as Berk (2019, sec. 5.4) reads the table.
-Because no tree votes on a row it was grown on, the table estimates the
-errors on new rows from the same population; it carries no interval (see
+row \\i\\ are \$\$\begin{aligned} v\_{ik} &= \frac{\\\\b \in O_i :
+T_b(x_i) = k\\}{\\ O_i}, \\ \hat c_i &= \arg\max_k v\_{ik}, \\ m_i &=
+v\_{i c_i} - \max\_{k \ne c_i} v\_{ik} \end{aligned}\$\$ (the lowest
+class on ties; `NA` for a row in every bag). A row is forecast correctly
+exactly when \\m_i \> 0\\ or it ties in favour of its class; with two
+classes \\m_i = 2 v\_{i c_i} - 1\\. For a new row the shares are taken
+over all \\B\\ trees. `conf` crosses the true class (rows) with \\\hat
+c_i\\ (columns), \\n\_{kj}\\ rows of class \\k\\ forecast as \\j\\;
+`err` gives for each class the classification error \\1 - n\_{kk} /
+\sum_j n\_{kj}\\ (`cerr`, read along a row: how often a true \\k\\ is
+missed) and the forecasting error \\1 - n\_{kk} / \sum_j n\_{jk}\\
+(`ferr`, read down a column: how often a forecast of \\k\\ is wrong), as
+Berk (2019, sec. 5.4) reads the table. Because no tree votes on a row it
+was grown on, the table estimates the errors on new rows from the same
+population; it carries no interval (see
 [`fair()`](https://rootcoder007.github.io/crimlab/reference/fair.md) for
 intervals on a two-class table).
 

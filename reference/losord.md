@@ -45,23 +45,25 @@ and `expo`.
 \< k\\, \\m = 1, \dots, q(q-1)/2\\, in the order of the upper triangle
 taken column by column (`pairs`).
 
-**Procedure** (section "Procedure", items 1-9): \$\$s^\*\_{im} =
-r\_{ij} + r\_{ik}, \qquad d^\*\_{im} = \|r\_{ij} - r\_{ik}\|;\$\$ \\S\\
-sorts each column of \\S^\*\\ increasingly and \\D\\ each column of
-\\D^\*\\ decreasingly, so row \\h\\ is a level, not an individual; \\B =
-S + D\\ and the cumulative matrices \$\$\hat b\_{gm} = \sum\_{h=1}^g
-b\_{hm}, \quad \hat s\_{gm} = \sum\_{h=1}^g s\_{hm}, \quad \hat d\_{gm}
-= \sum\_{h=1}^g d\_{hm}.\$\$ For each row \\g\\ of \\\hat B\\,
-\$\$\mathrm{DISCRIM}\_g = \frac{\\\\\text{distinct } \hat b\_{gm}\\ -
-1}{q(q-1)/2 - 1}, \quad \mathrm{DENSE}\_g = \frac{p - g}{p - 1}, \quad
-\mathrm{ADEQU}\_g = \mathrm{DISCRIM}\_g \\
-\mathrm{DENSE}\_g^{\mathrm{EXPO}}.\$\$ Rows are examined in turn; when
-ADEQU has not increased for \\\max(4, p/150)\\ rows the search stops and
-the row \\g\\ with the largest ADEQU (the first such row on ties) orders
-the pairs: the smaller \\\hat b\_{gm}\\, the more similar the pair.
-`rank` holds the ranks of the pairs (ties share their average rank),
-`diss` the values \\\hat b\_{gm}\\ (any monotone transform carries the
-same order). Distinct values are counted with exact equality.
+**Procedure** (section "Procedure", items 1-9): \$\$\begin{aligned}
+s^\*\_{im} &= r\_{ij} + r\_{ik}, \\ d^\*\_{im} &= \|r\_{ij} - r\_{ik}\|;
+\end{aligned}\$\$ \\S\\ sorts each column of \\S^\*\\ increasingly and
+\\D\\ each column of \\D^\*\\ decreasingly, so row \\h\\ is a level, not
+an individual; \\B = S + D\\ and the cumulative matrices
+\$\$\begin{aligned} \hat b\_{gm} &= \sum\_{h=1}^g b\_{hm}, \\ \hat
+s\_{gm} &= \sum\_{h=1}^g s\_{hm}, \\ \hat d\_{gm} &= \sum\_{h=1}^g
+d\_{hm}. \end{aligned}\$\$ For each row \\g\\ of \\\hat B\\,
+\$\$\begin{aligned} \mathrm{DISCRIM}\_g &= \frac{\\\\\text{distinct }
+\hat b\_{gm}\\ - 1}{q(q-1)/2 - 1}, \\ \mathrm{DENSE}\_g &= \frac{p -
+g}{p - 1}, \\ \mathrm{ADEQU}\_g &= \mathrm{DISCRIM}\_g \\
+\mathrm{DENSE}\_g^{\mathrm{EXPO}}. \end{aligned}\$\$ Rows are examined
+in turn; when ADEQU has not increased for \\\max(4, p/150)\\ rows the
+search stops and the row \\g\\ with the largest ADEQU (the first such
+row on ties) orders the pairs: the smaller \\\hat b\_{gm}\\, the more
+similar the pair. `rank` holds the ranks of the pairs (ties share their
+average rank), `diss` the values \\\hat b\_{gm}\\ (any monotone
+transform carries the same order). Distinct values are counted with
+exact equality.
 
 **Goodness of fit.** `rho` is the Spearman correlation of \\\hat
 s\_{g\cdot}\\ and \\\hat d\_{g\cdot}\\ (average ranks for ties): under

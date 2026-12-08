@@ -142,30 +142,31 @@ after Meeus (1998, chapters 25 and 28), angles in degrees:
 \$\$\begin{aligned} L_0 &= 280.46646 + T (36000.76983 + 0.0003032 T)
 \pmod{360},\\ M &= 357.52911 + T (35999.05029 - 0.0001537 T),\\ e &=
 0.016708634 - T (0.000042037 + 0.0000001267 T),\\ C &= (1.914602 - T
-(0.004817 + 0.000014 T)) \sin M + (0.019993 - 0.000101 T) \sin 2M +
-0.000289 \sin 3M,\\ \Omega &= 125.04 - 1934.136 T,\\ \lambda &= L_0 +
-C - 0.00569 - 0.00478 \sin \Omega,\\ \varepsilon &= 23 + \\26 +
-(21.448 - T (46.815 + T (0.00059 - 0.001813 T))) / 60\\ / 60 + 0.00256
-\cos \Omega,\\ \delta &= \arcsin(\sin \varepsilon \sin \lambda), \qquad
-y = \tan^2(\varepsilon / 2),\\ E &= 4\\ \frac{180}{\pi} \\y \sin 2L_0 -
-2 e \sin M + 4 e y \sin M \cos 2L_0 - \tfrac12 y^2 \sin 4L_0 - \tfrac54
-e^2 \sin 2M\\, \end{aligned}\$\$ \\\delta\\ the declination and \\E\\
-the equation of time in minutes. At latitude \\\varphi\\ and longitude
-\\\ell\\ (east positive) the sun is at zenith distance \\z\\ at the hour
-angle \$\$H = \arccos\Big(\frac{\cos z}{\cos\varphi \cos\delta} -
-\tan\varphi \tan\delta\Big),\$\$ and the morning and evening events are
-at \\m = 720 - 4 (\ell \pm H) - E\\ minutes UTC (\\+\\ in the morning).
-Sunrise and sunset use \\z = 90.833\\ degrees (the upper limb on the
-horizon with 34 minutes of arc of refraction), the start and end of
-twilight \\z\\ = `zen` (96 for civil twilight, the sun 6 degrees below
-the horizon). Each event is computed three times, from \\T\\ at solar
-noon and then at the event found, and the local clock time is \\m / 60
-+\\ `tz`. The times are within a minute of published tables for
-latitudes up to about 72 degrees and dates from 1800 to 2100 (the
-accuracy NOAA states for these equations); observed times vary with the
-atmosphere by more than that. When the argument of the arc cosine is
-below \\-1\\ the sun stays above that altitude all day, and above 1
-below it: the event does not exist and is `NA`.
+(0.004817 + 0.000014 T)) \sin M \\ &\qquad + (0.019993 - 0.000101 T)
+\sin 2M + 0.000289 \sin 3M,\\ \Omega &= 125.04 - 1934.136 T,\\ \lambda
+&= L_0 + C - 0.00569 - 0.00478 \sin \Omega,\\ \varepsilon &= 23 + \\26 +
+(21.448 - T (46.815 + T (0.00059 - 0.001813 T))) / 60\\ / 60 \\
+&\qquad + 0.00256 \cos \Omega,\\ \delta &= \arcsin(\sin \varepsilon \sin
+\lambda),\\ y &= \tan^2(\varepsilon / 2),\\ E &= 4\\ \frac{180}{\pi} \\y
+\sin 2L_0 - 2 e \sin M + 4 e y \sin M \cos 2L_0 \\ &\qquad - \tfrac12
+y^2 \sin 4L_0 - \tfrac54 e^2 \sin 2M\\, \end{aligned}\$\$ \\\delta\\ the
+declination and \\E\\ the equation of time in minutes. At latitude
+\\\varphi\\ and longitude \\\ell\\ (east positive) the sun is at zenith
+distance \\z\\ at the hour angle \$\$H = \arccos\Big(\frac{\cos
+z}{\cos\varphi \cos\delta} - \tan\varphi \tan\delta\Big),\$\$ and the
+morning and evening events are at \\m = 720 - 4 (\ell \pm H) - E\\
+minutes UTC (\\+\\ in the morning). Sunrise and sunset use \\z =
+90.833\\ degrees (the upper limb on the horizon with 34 minutes of arc
+of refraction), the start and end of twilight \\z\\ = `zen` (96 for
+civil twilight, the sun 6 degrees below the horizon). Each event is
+computed three times, from \\T\\ at solar noon and then at the event
+found, and the local clock time is \\m / 60 +\\ `tz`. The times are
+within a minute of published tables for latitudes up to about 72 degrees
+and dates from 1800 to 2100 (the accuracy NOAA states for these
+equations); observed times vary with the atmosphere by more than that.
+When the argument of the arc cosine is below \\-1\\ the sun stays above
+that altitude all day, and above 1 below it: the event does not exist
+and is `NA`.
 
 ## Window and classification
 

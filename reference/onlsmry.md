@@ -60,19 +60,20 @@ x_B - \bar x_A\\ and \\n = n_A + n_B\\, as \$\$\bar x = \bar x_A +
 \delta \frac{n_B}{n}, \qquad M_2 = M\_{2A} + M\_{2B} + \delta^2
 \frac{n_A n_B}{n},\$\$ \$\$M_3 = M\_{3A} + M\_{3B} + \delta^3 \frac{n_A
 n_B (n_A - n_B)}{n^2} + 3 \delta \frac{n_A M\_{2B} - n_B
-M\_{2A}}{n},\$\$ \$\$M_4 = M\_{4A} + M\_{4B} + \delta^4 \frac{n_A n_B
-(n_A^2 - n_A n_B + n_B^2)}{n^3} + 6 \delta^2 \frac{n_A^2 M\_{2B} + n_B^2
-M\_{2A}}{n^2} + 4 \delta \frac{n_A M\_{3B} - n_B M\_{3A}}{n}.\$\$
-Notation: \\n_A\\, \\n_B\\ the counts of the two states. Algorithm: per
-block two passes, then one merge, \\O(\text{block})\\ work and \\O(1)\\
-memory. No assumption about the data: these are descriptions.
-`smrystat()` reports the sample variance \\M_2 / (n - 1)\\, the moment
-skewness \\g_1 = (M_3/n) / (M_2/n)^{3/2}\\ and the excess kurtosis \\g_2
-= (M_4/n) / (M_2/n)^2 - 3\\ (the biased moment estimators, without
-small-sample correction). `NA` values are dropped from every block.
-Undefined quantities are `NaN`: the mean for \\n = 0\\, the variance for
-\\n \< 2\\, the skewness for \\n \< 3\\ and the kurtosis for \\n \< 4\\,
-and both shape statistics for a constant column.
+M\_{2A}}{n},\$\$ \$\$\begin{aligned} M_4 = M\_{4A} + M\_{4B} &+ \delta^4
+\frac{n_A n_B (n_A^2 - n_A n_B + n_B^2)}{n^3} \\ &+ 6 \delta^2
+\frac{n_A^2 M\_{2B} + n_B^2 M\_{2A}}{n^2} + 4 \delta \frac{n_A M\_{3B} -
+n_B M\_{3A}}{n}. \end{aligned}\$\$ Notation: \\n_A\\, \\n_B\\ the counts
+of the two states. Algorithm: per block two passes, then one merge,
+\\O(\text{block})\\ work and \\O(1)\\ memory. No assumption about the
+data: these are descriptions. `smrystat()` reports the sample variance
+\\M_2 / (n - 1)\\, the moment skewness \\g_1 = (M_3/n) / (M_2/n)^{3/2}\\
+and the excess kurtosis \\g_2 = (M_4/n) / (M_2/n)^2 - 3\\ (the biased
+moment estimators, without small-sample correction). `NA` values are
+dropped from every block. Undefined quantities are `NaN`: the mean for
+\\n = 0\\, the variance for \\n \< 2\\, the skewness for \\n \< 3\\ and
+the kurtosis for \\n \< 4\\, and both shape statistics for a constant
+column.
 
 The object is a plain list and is copied on assignment like any other R
 value, so `smryupd()` returns the new accumulator, which must be kept:

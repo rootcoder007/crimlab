@@ -50,11 +50,12 @@ With \\e\\ the residuals of \\y\\ on \\X\\ (\\n\\ units, \\k\\ columns),
 \\M = I - X(X'X)^{-1}X'\\, \\W\\ the weights and \\S_0\\ their sum,
 Moran's I of the residuals is \\I = (n / S_0)\\ e'We / e'e\\, with its
 exact mean and variance under independent normal errors (Cliff and Ord
-1981, as `spdep::lm.morantest()`): \$\$E(I) = \frac{n}{S_0}
-\frac{tr(MW)}{n - k}, \quad Var(I) = \left(\frac{n}{S_0}\right)^2
-\frac{tr(MWMW') + tr(MWMW) + tr(MW)^2}{(n - k)(n - k + 2)} - E(I)^2,\$\$
-and \\z = (I - E(I)) / \sqrt{Var(I)}\\ with its upper normal tail
-(residuals of neighbours alike). These are not the moments of
+1981, as `spdep::lm.morantest()`): \$\$\begin{aligned} E(I) &=
+\frac{n}{S_0} \frac{tr(MW)}{n - k}, \\ Var(I) &=
+\left(\frac{n}{S_0}\right)^2 \frac{tr(MWMW') + tr(MWMW) + tr(MW)^2}{(n -
+k)(n - k + 2)} - E(I)^2, \end{aligned}\$\$ and \\z = (I - E(I)) /
+\sqrt{Var(I)}\\ with its upper normal tail (residuals of neighbours
+alike). These are not the moments of
 [`gmoran()`](https://rootcoder007.github.io/crimlab/reference/gmoran.md),
 which are those of a raw variable.
 

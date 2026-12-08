@@ -70,15 +70,16 @@ share of stays \\x_i \le\\ `thr`.
 The fits use the \\m\\ stays above 0 (weighted). With \\\hat\mu\\ and
 \\\hat\sigma^2\\ the mean and variance (on \\m\\) of \\\log x\\,
 \\\hat\lambda = m / \sum x\\ and \\x\_{\min}\\ the smallest positive
-stay, \$\$\ell\_{LN} = -\sum \log x - \frac{m}{2} \log(2 \pi
-\hat\sigma^2) - \frac{m}{2}, \quad \ell\_{E} = m \log\hat\lambda -
-\hat\lambda \sum x, \quad \ell\_{P} = m \log\hat\alpha + m \hat\alpha
-\log x\_{\min} - (\hat\alpha + 1) \sum \log x,\$\$ with the Pareto
-exponent \\\hat\alpha = m / \sum \log(x / x\_{\min})\\ (Clauset, Shalizi
-and Newman 2009, with \\x\_{\min}\\ fixed at the smallest stay rather
-than chosen), and \\\mathrm{AIC} = 2k - 2\ell\\ with \\k\\ = 2, 1 and 2
-parameters; `best` marks the least AIC. AIC ranks the three laws; it
-does not test that any of them fits.
+stay, \$\$\begin{aligned} \ell\_{LN} &= -\sum \log x - \frac{m}{2}
+\log(2 \pi \hat\sigma^2) - \frac{m}{2}, \\ \ell\_{E} &= m
+\log\hat\lambda - \hat\lambda \sum x, \\ \ell\_{P} &= m \log\hat\alpha +
+m \hat\alpha \log x\_{\min} - (\hat\alpha + 1) \sum \log x,
+\end{aligned}\$\$ with the Pareto exponent \\\hat\alpha = m / \sum
+\log(x / x\_{\min})\\ (Clauset, Shalizi and Newman 2009, with
+\\x\_{\min}\\ fixed at the smallest stay rather than chosen), and
+\\\mathrm{AIC} = 2k - 2\ell\\ with \\k\\ = 2, 1 and 2 parameters; `best`
+marks the least AIC. AIC ranks the three laws; it does not test that any
+of them fits.
 
 **Notation.** Stays \\x_i\\, \\i = 1, \dots, n\\, frequency weights
 \\w_i\\; the sums in the log-likelihoods are weighted, \\\sum \log x =

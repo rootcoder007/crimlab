@@ -111,25 +111,26 @@ w_i 1\\t_i \ge t\_{(j)}\\\\ the number at risk just before \\t\_{(j)}\\,
 ## Estimator
 
 The Aalen-Johansen estimator (Aalen and Johansen 1978) of the
-competing-risks model is \$\$\hat S(t\_{(j)}) = \prod\_{l \le j}
-\Big(1 - \frac{d_l}{n_l}\Big), \qquad \hat F_k(t) = \sum\_{t\_{(j)} \le
-t} \hat S(t\_{(j-1)})\\ \frac{d\_{kj}}{n_j},\$\$ with \\\hat S(t\_{(0)})
-= 1\\: the all-cause Kaplan-Meier estimate just before each time, times
-the share ending by cause \\k\\ there. `cif` has one row per distinct
-time of the group (times at which only censoring happened too) and
-cause.
+competing-risks model is \$\$\begin{aligned} \hat S(t\_{(j)}) &=
+\prod\_{l \le j} \Big(1 - \frac{d_l}{n_l}\Big), \\ \hat F_k(t) &=
+\sum\_{t\_{(j)} \le t} \hat S(t\_{(j-1)})\\ \frac{d\_{kj}}{n_j},
+\end{aligned}\$\$ with \\\hat S(t\_{(0)}) = 1\\: the all-cause
+Kaplan-Meier estimate just before each time, times the share ending by
+cause \\k\\ there. `cif` has one row per distinct time of the group
+(times at which only censoring happened too) and cause.
 
 ## Variance and interval
 
 Taking the endings at each time as multinomial given the number at risk
 and applying the delta method to \\\hat F_k(t)\\ as a function of the
 shares \\d\_{kj} / n_j\\ gives the Greenwood-type estimate
-\$\$\widehat{\mathrm{var}}\\\hat F_k(t) = \sum\_{t\_{(j)} \le t} \Big\[
-\\\hat F_k(t) - \hat F_k(t\_{(j)})\\^2 \frac{d_j}{n_j (n_j - d_j)} +
-\hat S(t\_{(j-1)})^2 \frac{d\_{kj} (n_j - d\_{kj})}{n_j^3} - 2 \\\hat
-F_k(t) - \hat F_k(t\_{(j)})\\\\ \hat S(t\_{(j-1)}) \frac{d\_{kj}}{n_j^2}
-\Big\],\$\$ the first term taken as 0 where \\n_j = d_j\\. `se` is its
-square root. It is the variance
+\$\$\begin{aligned} \widehat{\mathrm{var}}\\\hat F_k(t) =
+\sum\_{t\_{(j)} \le t} \Big\[ &\\\hat F_k(t) - \hat F_k(t\_{(j)})\\^2
+\frac{d_j}{n_j (n_j - d_j)} + \hat S(t\_{(j-1)})^2 \frac{d\_{kj} (n_j -
+d\_{kj})}{n_j^3} \\ &- 2 \\\hat F_k(t) - \hat F_k(t\_{(j)})\\\\ \hat
+S(t\_{(j-1)}) \frac{d\_{kj}}{n_j^2} \Big\], \end{aligned}\$\$ the first
+term taken as 0 where \\n_j = d_j\\. `se` is its square root. It is the
+variance
 [`survival::survfit()`](https://rdrr.io/pkg/survival/man/survfit.html)
 reports for its multi-state estimate on unweighted data;
 `cmprsk::cuminc()` gives the same estimate with another variance
@@ -146,40 +147,42 @@ that \\F\_{kg}\\ is the same function in every group, tested through the
 hazard of the subdistribution \\dF_k / (1 - F_k)\\ (Gray 1988, with
 weight 1: his \\\rho = 0\\). At each distinct time \\t\\ of all groups,
 with \\n_g\\, \\d\_{kg}\\, the endings of other causes \\o_g\\, \\\hat
-S_g\\ and \\\hat F\_{kg}\\ of group \\g\\ as above, \$\$h_g =
-\frac{n_g}{\hat S_g(t-)}, \quad R_g = h_g \\1 - \hat F\_{kg}(t-)\\,
-\quad D = \sum_g d\_{kg}, \quad d\hat F^0 = \frac{D}{\sum_g h_g}, \quad
-d\hat\Gamma = \frac{d\hat F^0}{1 - \hat F^0(t-)},\$\$ \\\hat F^0\\ the
-running sum of \\d\hat F^0\\, the pooled estimate under the null
-hypothesis (\\h_g = 0\\ once a group has nobody at risk). The score of
-group \\g\\ is the endings of cause \\k\\ observed less those expected
-were the subdistribution hazard common, \$\$z_g = \sum_t
+S_g\\ and \\\hat F\_{kg}\\ of group \\g\\ as above, \$\$\begin{aligned}
+h_g &= \frac{n_g}{\hat S_g(t-)}, \\ R_g &= h_g \\1 - \hat F\_{kg}(t-)\\,
+\\ D &= \sum_g d\_{kg}, \\ d\hat F^0 &= \frac{D}{\sum_g h_g}, \\
+d\hat\Gamma &= \frac{d\hat F^0}{1 - \hat F^0(t-)}, \end{aligned}\$\$
+\\\hat F^0\\ the running sum of \\d\hat F^0\\, the pooled estimate under
+the null hypothesis (\\h_g = 0\\ once a group has nobody at risk). The
+score of group \\g\\ is the endings of cause \\k\\ observed less those
+expected were the subdistribution hazard common, \$\$z_g = \sum_t
 \Big\\d\_{kg}(t) - R_g(t) \frac{D(t)}{\sum_l R_l(t)}\Big\\.\$\$ Its
 covariance follows Gray's representation of the scores as integrals
 against the martingales of the two kinds of ending in each group \\l\\;
-with \$\$e\_{gl}(t) = h_g \Big(1\\g = l\\ - \frac{h_l}{\sum_m h_m}\Big),
-\qquad c\_{gl}(t) = \sum\_{u \> t} e\_{gl}(u)\\ d\hat\Gamma(u), \qquad
-b_l(t) = 1 - \frac{1 - \hat F^0(t)}{\hat S_l(t)},\$\$ (\\b_l = 0\\ where
-\\\hat S_l(t) = 0\\) and the variances of the increments \$\$v\_{1l}(t)
-= \frac{d\hat F^0}{h_l}\\ \tau_l, \qquad v\_{2l}(t) = \frac{\\1 - \hat
-F^0(t)\\^2\\ o_l}{(n_l - d_l)^2} \cdot \frac{n_l - o_l}{\max(n_l - 1,
-1)},\$\$ where \\d_l = d\_{kl} + o_l\\, \\v\_{2l} = 0\\ when \\n_l =
-d_l\\, and the correction for tied endings of cause \\k\\ is \\\tau_l =
-1\\ when \\D \le 1\\ and otherwise \\\tau_l = \max(m_l - D, 0) / (m_l -
-1)\\ with \\m_l = \hat S_l(t-) \sum_g h_g\\ (0 when \\m_l \le 1\\), the
-covariance is \$\$V\_{gg'} = \sum_l \sum_t \big\[(e\_{gl} + c\_{gl}
-b_l)(e\_{g'l} + c\_{g'l} b_l)\\ v\_{1l} + c\_{gl}\\ c\_{g'l}\\
-v\_{2l}\big\].\$\$ The statistic is \\z^\top V^{-1} z\\ over the first
-\\G - 1\\ groups (it does not depend on which group is left out),
-referred to the chi-square distribution on \\G - 1\\ degrees of freedom
-(asymptotic); `stat` is `NA` when \\V\\ is not positive definite. The
-second term is how the endings from other causes enter: they change who
-is still counted at risk in the subdistribution. The finite-sample forms
-of \\b_l\\, \\v\_{1l}\\, \\v\_{2l}\\ and \\\tau_l\\ are those of
-`cmprsk::cuminc()`, whose statistic this reproduces with and without
-tied times; Gray (1988) gives the asymptotic form. Without competing
-endings or censoring the score is that of the log-rank test. A
-stratified test and other weights \\\rho\\ are not offered.
+with \$\$\begin{aligned} e\_{gl}(t) &= h_g \Big(1\\g = l\\ -
+\frac{h_l}{\sum_m h_m}\Big), \\ c\_{gl}(t) &= \sum\_{u \> t}
+e\_{gl}(u)\\ d\hat\Gamma(u), \\ b_l(t) &= 1 - \frac{1 - \hat
+F^0(t)}{\hat S_l(t)}, \end{aligned}\$\$ (\\b_l = 0\\ where \\\hat S_l(t)
+= 0\\) and the variances of the increments \$\$\begin{aligned}
+v\_{1l}(t) &= \frac{d\hat F^0}{h_l}\\ \tau_l, \\ v\_{2l}(t) &=
+\frac{\\1 - \hat F^0(t)\\^2\\ o_l}{(n_l - d_l)^2} \cdot \frac{n_l -
+o_l}{\max(n_l - 1, 1)}, \end{aligned}\$\$ where \\d_l = d\_{kl} + o_l\\,
+\\v\_{2l} = 0\\ when \\n_l = d_l\\, and the correction for tied endings
+of cause \\k\\ is \\\tau_l = 1\\ when \\D \le 1\\ and otherwise \\\tau_l
+= \max(m_l - D, 0) / (m_l - 1)\\ with \\m_l = \hat S_l(t-) \sum_g h_g\\
+(0 when \\m_l \le 1\\), the covariance is \$\$V\_{gg'} = \sum_l \sum_t
+\big\[(e\_{gl} + c\_{gl} b_l)(e\_{g'l} + c\_{g'l} b_l)\\ v\_{1l} +
+c\_{gl}\\ c\_{g'l}\\ v\_{2l}\big\].\$\$ The statistic is \\z^\top V^{-1}
+z\\ over the first \\G - 1\\ groups (it does not depend on which group
+is left out), referred to the chi-square distribution on \\G - 1\\
+degrees of freedom (asymptotic); `stat` is `NA` when \\V\\ is not
+positive definite. The second term is how the endings from other causes
+enter: they change who is still counted at risk in the subdistribution.
+The finite-sample forms of \\b_l\\, \\v\_{1l}\\, \\v\_{2l}\\ and
+\\\tau_l\\ are those of `cmprsk::cuminc()`, whose statistic this
+reproduces with and without tied times; Gray (1988) gives the asymptotic
+form. Without competing endings or censoring the score is that of the
+log-rank test. A stratified test and other weights \\\rho\\ are not
+offered.
 
 ## Algorithm
 

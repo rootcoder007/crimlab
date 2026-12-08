@@ -102,7 +102,7 @@ above <code>current</code>; <code>FALSE</code> when <code>latest</code> is <code
 a day, unless the notice has been turned off (see the section "Notice
 of a newer release" of <a href="crimlab-package.html">crimlab-package</a>).</p>
 <p>The request is one HTTP HEAD of
-<code>https://github.com/rootcoder007/crimlab/releases/latest</code>
+<a href="https://github.com/rootcoder007/crimlab/releases/latest" class="external-link">https://github.com/rootcoder007/crimlab/releases/latest</a>
 (<code><a href="https://rdrr.io/r/base/curlGetHeaders.html" class="external-link">curlGetHeaders()</a></code>, redirects not followed, <code>timeout</code> 2 seconds); the
 version is read from the <code>Location</code> header (<code>.../releases/tag/v&lt;x.y.z&gt;</code>)
 and compared with <code><a href="https://rdrr.io/r/utils/compareVersion.html" class="external-link">utils::compareVersion()</a></code>. Any failure (no network,

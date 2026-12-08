@@ -26,7 +26,7 @@ newer release" of
 [crimlab-package](https://rootcoder007.github.io/crimlab/reference/crimlab-package.md)).
 
 The request is one HTTP HEAD of
-`https://github.com/rootcoder007/crimlab/releases/latest`
+<https://github.com/rootcoder007/crimlab/releases/latest>
 ([`curlGetHeaders()`](https://rdrr.io/r/base/curlGetHeaders.html),
 redirects not followed, `timeout` 2 seconds); the version is read from
 the `Location` header (`.../releases/tag/v<x.y.z>`) and compared with

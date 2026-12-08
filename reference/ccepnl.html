@@ -238,12 +238,13 @@ the estimand is \(b = E[b_i]\).</p>
 <p>With \(D\) the observed factors, \(\bar y_{wt} = \sum_j w_j
 y_{jt}\) and \(\bar X_{wt}\) the
 weighted averages of period \(t\),
-$$H = (D, \bar y_w, \bar X_w), \qquad M = I - H (H'H)^{-} H', \qquad
-  \hat b_i = (X_i' M X_i)^{-1} X_i' M y_i,$$
-$$\hat b_{MG} = \frac{1}{N} \sum_i \hat b_i, \qquad
-  \widehat{Var}(\hat b_{MG}) = \frac{\sum_i (\hat b_i - \hat b_{MG})(\hat
-  b_i - \hat b_{MG})'}{N (N - 1)}, \qquad \hat b_P = \Big(\sum_i w_i X_i'
-  M X_i\Big)^{-1} \sum_i w_i X_i' M y_i$$
+$$\begin{aligned} H &amp;= (D, \bar y_w, \bar X_w), \\ M &amp;= I - H (H'H)^{-}
+  H', \\ \hat b_i &amp;= (X_i' M X_i)^{-1} X_i' M y_i, \end{aligned}$$
+$$\begin{aligned} \hat b_{MG} &amp;= \frac{1}{N} \sum_i \hat b_i, \\
+  \widehat{Var}(\hat b_{MG}) &amp;= \frac{\sum_i (\hat b_i - \hat b_{MG})(\hat
+  b_i
+  - \hat b_{MG})'}{N (N - 1)}, \\ \hat b_P &amp;= \Big(\sum_i w_i X_i' M
+  X_i\Big)^{-1} \sum_i w_i X_i' M y_i \end{aligned}$$
 (\((H'H)^{-}\) a generalized inverse, \(N\) the units;
 \(M\) is eq 15 of Pesaran 2006). The mean group estimator <code>CCEMG</code> is their
 mean (eq 53),

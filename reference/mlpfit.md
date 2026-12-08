@@ -149,19 +149,20 @@ c_h\\.
 ## Estimator and algorithm
 
 \\\hat\theta\\ is a local minimum, reached from the starting weights, of
-\$\$E(\theta) = \sum_i w_i \\y_i - \hat f(x_i)\\^2 + \lambda \lVert
-\theta \rVert^2 \quad \text{or} \quad E(\theta) = -\sum_i w_i \\y_i \log
-\hat f(x_i) + (1 - y_i) \log(1 - \hat f(x_i))\\ + \lambda \lVert \theta
-\rVert^2,\$\$ \\\lambda\\ the `decay` (every weight, biases included).
-The gradient is computed exactly by back-propagation and \\E\\ minimised
-by the variable-metric method of `optim(method = "BFGS")` (Nash 1990,
-the `vmmin` routine, ported line by line): line searches by step halving
-to a fifth with acceptance at \\10^{-4}\\ of the predicted decrease, the
-inverse Hessian reset to the identity when an update fails. It stops
-when \\E \le\\ `abstol`, when the change of \\E\\ is at most `reltol`
-\\(\|E\| + \\`reltol`\\)\\, or after `maxit` iterations (`conv = FALSE`,
-with a warning). The starting weights are `wts`, or uniform on
-\\\[-rang, rang\]\\ from the package's generator seeded by `seed`.
+\$\$\begin{aligned} E(\theta) &= \sum_i w_i \\y_i - \hat f(x_i)\\^2 +
+\lambda \lVert \theta \rVert^2 \quad \text{or} \\ E(\theta) &= -\sum_i
+w_i \\y_i \log \hat f(x_i) + (1 - y_i) \log(1 - \hat f(x_i))\\ + \lambda
+\lVert \theta \rVert^2, \end{aligned}\$\$ \\\lambda\\ the `decay` (every
+weight, biases included). The gradient is computed exactly by
+back-propagation and \\E\\ minimised by the variable-metric method of
+`optim(method = "BFGS")` (Nash 1990, the `vmmin` routine, ported line by
+line): line searches by step halving to a fifth with acceptance at
+\\10^{-4}\\ of the predicted decrease, the inverse Hessian reset to the
+identity when an update fails. It stops when \\E \le\\ `abstol`, when
+the change of \\E\\ is at most `reltol` \\(\|E\| + \\`reltol`\\)\\, or
+after `maxit` iterations (`conv = FALSE`, with a warning). The starting
+weights are `wts`, or uniform on \\\[-rang, rang\]\\ from the package's
+generator seeded by `seed`.
 
 ## The finish
 

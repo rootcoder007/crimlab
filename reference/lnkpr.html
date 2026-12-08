@@ -157,10 +157,10 @@ number of behaviours.</p>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>For crimes \(i\) and \(j\) with behaviour sets \(M_i\) and
-\(M_j\), the measures and the model are $$d_{ij} = \|p_i - p_j\|,
-\quad \Delta_{ij} = |t_i - t_j|, \quad J_{ij} = \frac{|M_i \cap
-M_j|}{|M_i \cup M_j|}, \quad \mathrm{logit} \Pr(\mathrm{linked}) =
-\beta_0 + \beta_1 d_{ij} + \beta_2 \Delta_{ij} + \beta_3 J_{ij},$$
+\(M_j\), the measures and the model are $$\begin{aligned} d_{ij} &amp;=
+  \|p_i - p_j\|, \\ \Delta_{ij} &amp;= |t_i - t_j|, \\ J_{ij} &amp;= \frac{|M_i \cap
+  M_j|}{|M_i \cup M_j|}, \\ \mathrm{logit} \Pr(\mathrm{linked}) &amp;= \beta_0 +
+  \beta_1 d_{ij} + \beta_2 \Delta_{ij} + \beta_3 J_{ij}, \end{aligned}$$
 with \(p_i\) the place (Euclidean distance, in the units of <code>x</code>) and
 the model fitted as <code><a href="lgtreg.html">lgtreg()</a></code> fits it (no \(J\) term without <code>mo</code>). Each
 AUC is the Mann-Whitney statistic $$\mathrm{AUC} = \frac{R_1 - n_1

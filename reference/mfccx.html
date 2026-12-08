@@ -166,10 +166,10 @@ e_{j-1}} &amp; e_{j-1} \le \varphi \le e_j \\ \frac{e_{j+1} - \varphi}{e_{j+1}
 \end{cases}$$
 Log filter-bank energies and the orthonormal discrete cosine transform
 (DCT-II), coefficient 0 (the mean level) dropped:
-$$E_{tj} = \log \max\Big(\sum_k H_j(\varphi_k) P_{tk},
-10^{-300}\Big), \quad c_{tr} = \sqrt{\frac{2}{J}} \sum_{j=1}^{J}
-E_{tj} \cos\Big(\frac{\pi r (j - 1/2)}{J}\Big), \quad r = 1, \dots,
-R.$$
+$$\begin{aligned} E_{tj} &amp;= \log \max\Big(\sum_k H_j(\varphi_k) P_{tk},
+  10^{-300}\Big), \\ c_{tr} &amp;= \sqrt{\frac{2}{J}} \sum_{j=1}^{J} E_{tj}
+  \cos\Big(\frac{\pi r (j - 1/2)}{J}\Big), \\ r &amp;= 1, \dots, R.
+  \end{aligned}$$
 Deltas are the least-squares slopes over \(\pm k\) frames, the
 end frames repeated beyond the ends; double deltas the same applied to
 the deltas:

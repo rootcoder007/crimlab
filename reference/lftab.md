@@ -55,18 +55,19 @@ open band) and `ci`.
 
 With \\n_j\\ the cases entering band \\j\\, from \\l_j\\ to \\u_j\\, of
 width \\h_j\\, \\d_j\\ ending and \\c_j\\ censored in it (Cutler and
-Ederer 1958): \$\$n'\_j = n_j - \frac{c_j}{2}, \quad q_j =
-\frac{d_j}{n'\_j}, \quad S_j = \prod\_{i \le j} (1 - q_i), \quad
-\widehat{V}(S_j) = S_j^2 \sum\_{i \le j} \frac{d_i}{n'\_i (n'\_i -
-d_i)}, \quad \lambda_j = \frac{d_j}{h_j (n'\_j - d_j / 2)},\$\$ with
-\\q_j\\ capped at 1 and the hazard `NA` in an open last band. With \\g_j
-= \sqrt{\widehat V(S_j)} / S_j\\ and \\z\\ the normal quantile of the
-`level`, the intervals are \\S_j \pm z\\ \mathrm{se}\_j\\ (`"plain"`,
-clipped to 0 and 1), \\S_j e^{\pm z g_j}\\ (`"log"`, capped at 1) and
-\\S_j^{\exp(\pm z g_j / \log S_j)}\\ (`"log-log"`, inside 0 and 1); `NA`
-when \\S_j\\ is 0 or 1. The median is \\l_j + h_j (S\_{j-1} - 1/2) /
-(S\_{j-1} - S_j)\\ in the first band where \\S_j \le 1/2\\. The
-half-case rule assumes the censored leave evenly over their band.
+Ederer 1958): \$\$\begin{aligned} n'\_j &= n_j - \frac{c_j}{2}, \\ q_j
+&= \frac{d_j}{n'\_j}, \\ S_j &= \prod\_{i \le j} (1 - q_i), \\
+\widehat{V}(S_j) &= S_j^2 \sum\_{i \le j} \frac{d_i}{n'\_i (n'\_i -
+d_i)}, \\ \lambda_j &= \frac{d_j}{h_j (n'\_j - d_j / 2)},
+\end{aligned}\$\$ with \\q_j\\ capped at 1 and the hazard `NA` in an
+open last band. With \\g_j = \sqrt{\widehat V(S_j)} / S_j\\ and \\z\\
+the normal quantile of the `level`, the intervals are \\S_j \pm z\\
+\mathrm{se}\_j\\ (`"plain"`, clipped to 0 and 1), \\S_j e^{\pm z g_j}\\
+(`"log"`, capped at 1) and \\S_j^{\exp(\pm z g_j / \log S_j)}\\
+(`"log-log"`, inside 0 and 1); `NA` when \\S_j\\ is 0 or 1. The median
+is \\l_j + h_j (S\_{j-1} - 1/2) / (S\_{j-1} - S_j)\\ in the first band
+where \\S_j \le 1/2\\. The half-case rule assumes the censored leave
+evenly over their band.
 
 From published conditional probabilities: `q` in place of `events` gives
 the \\q_j\\ directly (a table that reports the share of the cases

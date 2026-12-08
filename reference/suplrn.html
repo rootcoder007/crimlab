@@ -204,10 +204,11 @@ times, on the rows outside each fold, and predicts the fold left out,
 giving the cross-fitted prediction \(\hat f_\ell^{(-k(i))}(x_i)\)
 of row \(i\) from the fit without its fold \(k(i)\). The risk of a
 learner and the meta-weights are
-$$R_\ell = \frac{1}{n} \sum_i \{y_i - \hat f_\ell^{(-k(i))}(x_i)\}^2,
-  \qquad \tilde\beta = \arg\min_{\beta \ge 0} \sum_i \Big\{y_i - \sum_\ell
-  \beta_\ell \hat f_\ell^{(-k(i))}(x_i)\Big\}^2, \qquad \hat\beta_\ell =
-  \frac{\tilde\beta_\ell}{\sum_m \tilde\beta_m},$$
+$$\begin{aligned} R_\ell &amp;= \frac{1}{n} \sum_i \{y_i - \hat
+  f_\ell^{(-k(i))}(x_i)\}^2, \\ \tilde\beta &amp;= \arg\min_{\beta \ge 0} \sum_i
+  \Big\{y_i - \sum_\ell \beta_\ell \hat f_\ell^{(-k(i))}(x_i)\Big\}^2, \\
+  \hat\beta_\ell &amp;= \frac{\tilde\beta_\ell}{\sum_m \tilde\beta_m},
+  \end{aligned}$$
 a non-negative least squares fit without intercept (Lawson and Hanson
 1974), as the <code>method.NNLS</code> of 'SuperLearner'. With <code>disc = TRUE</code>, or
 when every \(\tilde\beta_\ell\) is 0, all the weight goes to the
@@ -230,9 +231,10 @@ penalty's inner folds are dealt as without weights), <code>"forest"</code> draws
 its bootstrap bags with probabilities \(w_i / \sum_k w_k\) (as <code><a href="rfor.html">rfor()</a></code> with <code>w</code> and <code>repl = TRUE</code>), and <code>"cart"</code> and
 <code>"boost"</code> take them as the case weights of <code><a href="cartr.html">cartr()</a></code> and <code><a href="sgbst.html">sgbst()</a></code>. The
 risk and the meta-weights become
-$$R_\ell = \frac{\sum_i w_i \{y_i - \hat f_\ell^{(-k(i))}(x_i)\}^2}
-  {\sum_i w_i}, \qquad \tilde\beta = \arg\min_{\beta \ge 0} \sum_i w_i
-  \Big\{y_i - \sum_\ell \beta_\ell \hat f_\ell^{(-k(i))}(x_i)\Big\}^2,$$
+$$\begin{aligned} R_\ell &amp;= \frac{\sum_i w_i \{y_i - \hat
+  f_\ell^{(-k(i))}(x_i)\}^2} {\sum_i w_i}, \\ \tilde\beta &amp;= \arg\min_{\beta
+  \ge 0} \sum_i w_i \Big\{y_i - \sum_\ell \beta_\ell \hat
+  f_\ell^{(-k(i))}(x_i)\Big\}^2, \end{aligned}$$
 the non-negative least squares fit to the rows scaled by
 \(\sqrt{w_i}\). The folds are dealt as without weights.
 Without <code>w</code> every row weighs 1 and all is as above. The weights are

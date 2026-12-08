@@ -134,6 +134,6 @@ lrdec(lr = c(10, 1e4, 1e7), prior = 1e-3)
 #> 0.100 0.999    NA 
 #> 
 lrdec(lr = 1e5, prior = 1e-3, rl = 100)$tab
-#>         lr prior      post       eu1   eu2       eu3 dec lrmin  act
-#> post 1e+05 0.001 0.9901088 0.9901088 0.999 0.9900989 inc 99900 TRUE
+#>      lr prior      post       eu1   eu2       eu3 dec lrmin  act
+#> 1 1e+05 0.001 0.9901088 0.9901088 0.999 0.9900989 inc 99900 TRUE
 ```

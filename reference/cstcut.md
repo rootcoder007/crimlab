@@ -258,10 +258,10 @@ r <- cstcut(s, y, ratio = 5)
 r$cut
 #> [1] 0.245505
 r$tab
-#>    group   n tp  fp  tn fn   use       tpr       fpr       ppv       npv fpfn
-#> tp   all 500 74 105 300 21 0.358 0.7789474 0.2592593 0.4134078 0.9345794    5
-#>         fpt loss
-#> tp 1.418919 0.42
+#>   group   n tp  fp  tn fn   use       tpr       fpr       ppv       npv fpfn
+#> 1   all 500 74 105 300 21 0.358 0.7789474 0.2592593 0.4134078 0.9345794    5
+#>        fpt loss
+#> 1 1.418919 0.42
 cstcut(s, y, ratio = 5, cap = 0.3)$capped
 #> [1] TRUE
 cstcut(s, y, cap = 0.1, nboot = 99, seed = 1)$cuthi

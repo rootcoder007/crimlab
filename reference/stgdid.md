@@ -111,18 +111,19 @@ and the comparison units \\C\_{gt}\\ those never treated
 (`ctrl = "never"`) or not yet treated by period \\\max(t, b)\\
 (`"notyet"`, outside cohort \\g\\). For `mthd = "csa"` the group-time
 effect is the cohort's mean change from the base period \\b\\ less the
-comparison units', \$\$\widehat{\mathrm{ATT}}(g, t) = \frac{1}{n_g}
-\sum\_{i \in g} \Delta_i - \frac{1}{\|C\_{gt}\|} \sum\_{i \in C\_{gt}}
-\Delta_i, \qquad \Delta_i = Y\_{it} - Y\_{ib},\$\$ with \\b = g - 1\\
-from adoption on (\\t \ge g\\) and \\b = t - 1\\ before (the `"varying"`
-base of the 'did' package), so an effect before adoption is a placebo
-over one period. With `adj`, parallel trends need hold only given the
-covariates \\X_i\\, taken at the base period, and each cell is the
-estimator of Sant'Anna and Zhao (2020) on the cohort and its comparison
-units: \$\$\widehat{\mathrm{ATT}}\_{dr}(g, t) = \frac{1}{n_g} \sum\_{i
-\in g} \\\Delta_i - \hat m(X_i)\\ - \frac{\sum\_{i \in C} \omega_i
-\\\Delta_i - \hat m(X_i)\\}{\sum\_{i \in C} \omega_i}, \qquad \omega_i =
-\frac{\hat p(X_i)}{1 - \hat p(X_i)},\$\$ with \\\hat m\\ the
+comparison units', \$\$\begin{aligned} \widehat{\mathrm{ATT}}(g, t) &=
+\frac{1}{n_g} \sum\_{i \in g} \Delta_i - \frac{1}{\|C\_{gt}\|} \sum\_{i
+\in C\_{gt}} \Delta_i, \\ \Delta_i &= Y\_{it} - Y\_{ib},
+\end{aligned}\$\$ with \\b = g - 1\\ from adoption on (\\t \ge g\\) and
+\\b = t - 1\\ before (the `"varying"` base of the 'did' package), so an
+effect before adoption is a placebo over one period. With `adj`,
+parallel trends need hold only given the covariates \\X_i\\, taken at
+the base period, and each cell is the estimator of Sant'Anna and Zhao
+(2020) on the cohort and its comparison units: \$\$\begin{aligned}
+\widehat{\mathrm{ATT}}\_{dr}(g, t) &= \frac{1}{n_g} \sum\_{i \in g}
+\\\Delta_i - \hat m(X_i)\\ - \frac{\sum\_{i \in C} \omega_i \\\Delta_i -
+\hat m(X_i)\\}{\sum\_{i \in C} \omega_i}, \\ \omega_i &= \frac{\hat
+p(X_i)}{1 - \hat p(X_i)}, \end{aligned}\$\$ with \\\hat m\\ the
 least-squares fit of \\\Delta\\ on \\X\\ among the comparison units and
 \\\hat p\\ the logistic propensity of belonging to the cohort, fitted on
 the cohort and its comparison units (capped at \\1 - 10^{-6}\\). `"ipw"`
@@ -142,26 +143,27 @@ treated, the periods from the last adoption on are left out.
 The overall effect averages the effects after adoption weighted by
 cohort size (the `"simple"` aggregation of 'did'), and the effect at
 event time \\e\\ averages over the cohorts observed at \\e\\:
-\$\$\hat\theta = \frac{\sum\_{(g, t): t \ge g} n_g
-\widehat{\mathrm{ATT}}(g, t)}{\sum\_{(g, t): t \ge g} n_g}, \qquad
-\hat\theta(e) = \frac{\sum_g n_g \widehat{\mathrm{ATT}}(g, g + e)}
-{\sum_g n_g},\$\$ over the cells that could be estimated. Event time
-counts observed periods, so \\e \< 0\\ are the placebo cells. Units
-treated from the first period are left out.
+\$\$\begin{aligned} \hat\theta &= \frac{\sum\_{(g, t): t \ge g} n_g
+\widehat{\mathrm{ATT}}(g, t)}{\sum\_{(g, t): t \ge g} n_g}, \\
+\hat\theta(e) &= \frac{\sum_g n_g \widehat{\mathrm{ATT}}(g, g + e)}
+{\sum_g n_g}, \end{aligned}\$\$ over the cells that could be estimated.
+Event time counts observed periods, so \\e \< 0\\ are the placebo cells.
+Units treated from the first period are left out.
 
 For `mthd = "dcdh"`, in each period \\t\\ the \\N\_{+,t}\\ units that
 switch into treatment are compared with the units untreated in \\t - 1\\
 and \\t\\, and the \\N\_{-,t}\\ units that switch out with the units
-treated in both: \$\$\mathrm{DID}\_{+,t} = \bar\Delta\_{\mathrm{join}} -
-\bar\Delta\_{\mathrm{stay\\0}}, \qquad \mathrm{DID}\_{-,t} =
-\bar\Delta\_{\mathrm{stay\\1}} - \bar\Delta\_{\mathrm{leave}}, \qquad
-\mathrm{DID}\_M = \frac{\sum_t (N\_{+,t} \mathrm{DID}\_{+,t} + N\_{-,t}
-\mathrm{DID}\_{-,t})}{\sum_t (N\_{+,t} + N\_{-,t})},\$\$ with
-\\\bar\Delta\\ the mean change \\Y\_{it} - Y\_{i,t-1}\\ of each group; a
-period enters only for the switchers that have a comparison group in it,
-and `n` counts those switchers. The placebo runs the same comparison one
-period earlier (change from \\t - 2\\ to \\t - 1\\), for units whose
-treatment did not change over those two periods; it should be near zero.
+treated in both: \$\$\begin{aligned} \mathrm{DID}\_{+,t} &=
+\bar\Delta\_{\mathrm{join}} - \bar\Delta\_{\mathrm{stay\\0}}, \\
+\mathrm{DID}\_{-,t} &= \bar\Delta\_{\mathrm{stay\\1}} -
+\bar\Delta\_{\mathrm{leave}}, \\ \mathrm{DID}\_M &= \frac{\sum_t
+(N\_{+,t} \mathrm{DID}\_{+,t} + N\_{-,t} \mathrm{DID}\_{-,t})}{\sum_t
+(N\_{+,t} + N\_{-,t})}, \end{aligned}\$\$ with \\\bar\Delta\\ the mean
+change \\Y\_{it} - Y\_{i,t-1}\\ of each group; a period enters only for
+the switchers that have a comparison group in it, and `n` counts those
+switchers. The placebo runs the same comparison one period earlier
+(change from \\t - 2\\ to \\t - 1\\), for units whose treatment did not
+change over those two periods; it should be near zero.
 
 Standard errors are the standard deviations (on \\R - 1\\) over the
 \\R\\ = `reps` bootstrap samples of the clusters (units by default),

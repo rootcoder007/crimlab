@@ -142,10 +142,10 @@ crosses it in an open band) and <code>ci</code>.</p>
 \(u_j\), of width \(h_j\), \(d_j\) ending and \(c_j\) censored
 in it
 (Cutler and Ederer 1958):
-$$n'_j = n_j - \frac{c_j}{2}, \quad q_j = \frac{d_j}{n'_j}, \quad
-  S_j = \prod_{i \le j} (1 - q_i), \quad \widehat{V}(S_j) = S_j^2
-  \sum_{i \le j} \frac{d_i}{n'_i (n'_i - d_i)}, \quad \lambda_j =
-  \frac{d_j}{h_j (n'_j - d_j / 2)},$$
+$$\begin{aligned} n'_j &amp;= n_j - \frac{c_j}{2}, \\ q_j &amp;=
+  \frac{d_j}{n'_j}, \\ S_j &amp;= \prod_{i \le j} (1 - q_i), \\ \widehat{V}(S_j)
+  &amp;= S_j^2 \sum_{i \le j} \frac{d_i}{n'_i (n'_i - d_i)}, \\ \lambda_j &amp;=
+  \frac{d_j}{h_j (n'_j - d_j / 2)}, \end{aligned}$$
 with \(q_j\) capped at 1 and the hazard <code>NA</code> in an open last band.
 With \(g_j = \sqrt{\widehat V(S_j)} / S_j\) and
 \(z\) the normal quantile of the <code>level</code>, the intervals are

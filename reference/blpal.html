@@ -131,11 +131,13 @@ none, the options in force are returned.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p><code>blpal()</code>: a character vector of colours as <code>"#RRGGBB"</code> hex
 strings, of length <code>n</code> (or the palette's own 8, 3, 5 or 5). The
-colours: <code>"okabe"</code> <code>#0072B2 #D55E00 #009E73 #E69F00 #CC79A7 #56B4E9 #F0E442 #000000</code>; <code>"diverging"</code> <code>#2166AC #8C8C8C #D6604D</code>;
-<code>"sequential"</code> <code>#C6DBEF #6BAED6 #2171B5 #08306B #041E42</code>; <code>"grey"</code>
-<code>#000000 #636363 #969696 #3D3D3D #B0B0B0</code>. Interpolation is linear in
+colours: <code>"okabe"</code> <code>#0072B2</code> <code>#D55E00</code> <code>#009E73</code> <code>#E69F00</code> <code>#CC79A7</code>
+<code>#56B4E9</code> <code>#F0E442</code> <code>#000000</code>; <code>"diverging"</code> <code>#2166AC</code> <code>#8C8C8C</code>
+<code>#D6604D</code>; <code>"sequential"</code> <code>#C6DBEF</code> <code>#6BAED6</code> <code>#2171B5</code> <code>#08306B</code>
+<code>#041E42</code>; <code>"grey"</code> <code>#000000</code> <code>#636363</code> <code>#969696</code> <code>#3D3D3D</code> <code>#B0B0B0</code>.
+Interpolation is linear in
 RGB between consecutive anchors (<code><a href="https://rdrr.io/r/grDevices/colorRamp.html" class="external-link">grDevices::colorRampPalette()</a></code>), so
-<code>blpal("diverging", 4)</code> is <code>#2166AC #687F96 #A47D77 #D6604D</code>; <code>n = 1</code>
+<code>blpal("diverging", 4)</code> is <code>#2166AC</code> <code>#687F96</code> <code>#A47D77</code> <code>#D6604D</code>; <code>n = 1</code>
 gives the first anchor. <code>plotopt()</code>: the named list of the six options
 in force, invisibly when setting.</p>
 <p><code>yoypals()</code>: the names of the change-table palettes.</p>

@@ -156,16 +156,16 @@ were equally likely beforehand.</p>
 
 <p>With \(\theta\) = <code>theta</code> above 0, the alleles of the two
 people that are not identical by descent are drawn by the sampling
-formula \(\Pr(y \mid n_y \text{ of } n) = [n_y \theta + (1 -
-\theta) p_y] / [1 + (n - 1) \theta]\) (Weir 2020, eq. 12.3), as
+formula
+$$\Pr(y \mid n_y \text{ of } n) = \frac{n_y \theta + (1 - \theta)
+p_y}{1 + (n - 1) \theta}$$ (Weir 2020, eq. 12.3), as
 Weir (2020, sec. 12.2.2.1) does for related people in a structured
 population. For \(G_1 = ab\) and \(G_2 = cd\),
 with \(\Pr(\cdot \mid S)\) the formula after the
 alleles \(S\),
-$$P_0 = m \Pr(c \mid ab) \Pr(d \mid abc), \quad P_1 =
-\sum_{(x, y)} \frac{n_x(ab)}{2} \Pr(y \mid ab), \quad
-\mathrm{KI} = k_0 + k_1 \frac{P_1}{P_0} + k_2 \frac{1(G_2 =
-G_1)}{P_0},$$
+$$\begin{aligned} P_0 &amp;= m \Pr(c \mid ab) \Pr(d \mid abc), \\ P_1 &amp;=
+  \sum_{(x, y)} \frac{n_x(ab)}{2} \Pr(y \mid ab), \\ \mathrm{KI} &amp;= k_0 + k_1
+  \frac{P_1}{P_0} + k_2 \frac{1(G_2 = G_1)}{P_0}, \end{aligned}$$
 where \(m\) is 2 for a heterozygous \(G_2\) and 1 otherwise,
 the sum runs over the orderings \((x, y)\) of \(G_2\) (one
 for a homozygote: \(x\) the allele shared by descent, \(y\) the

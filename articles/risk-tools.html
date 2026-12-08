@@ -696,7 +696,7 @@ two kinds of error (Berk 2019, sec. 5.4).</p>
 <span><span class="fu"><a href="../reference/rskval.html">rskval</a></span><span class="op">(</span><span class="va">ph</span><span class="op">[</span><span class="va">out</span><span class="op">]</span>, <span class="va">fail</span><span class="op">[</span><span class="va">out</span><span class="op">]</span>, grp <span class="op">=</span> <span class="va">len</span><span class="op">[</span><span class="va">out</span><span class="op">]</span><span class="op">)</span><span class="op">$</span><span class="va">cal</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"grp"</span>, <span class="st">"oe"</span>, <span class="st">"citl"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;       grp        oe          citl</span></span>
 <span><span class="co">#&gt; 1     all 0.9129802 -1.299215e-01</span></span>
-<span><span class="co">#&gt; 2 lenient 1.0000000 -4.927915e-14</span></span>
+<span><span class="co">#&gt; 2 lenient 1.0000000 -4.928977e-14</span></span>
 <span><span class="co">#&gt; 3  middle 1.0061151  8.450780e-03</span></span>
 <span><span class="co">#&gt; 4  strict 0.6714978 -5.367977e-01</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu"><a href="../reference/rskval.html">rskval</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">0.2</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
@@ -769,10 +769,10 @@ choosing the cut.</p>
 <span><span class="va">r</span><span class="op">$</span><span class="va">cut</span></span>
 <span><span class="co">#&gt; [1] 0.245505</span></span>
 <span><span class="va">r</span><span class="op">$</span><span class="va">tab</span></span>
-<span><span class="co">#&gt;    group   n tp  fp  tn fn   use       tpr       fpr       ppv       npv fpfn      fpt</span></span>
-<span><span class="co">#&gt; tp   all 500 74 105 300 21 0.358 0.7789474 0.2592593 0.4134078 0.9345794    5 1.418919</span></span>
-<span><span class="co">#&gt;    loss</span></span>
-<span><span class="co">#&gt; tp 0.42</span></span>
+<span><span class="co">#&gt;   group   n tp  fp  tn fn   use       tpr       fpr       ppv       npv fpfn      fpt</span></span>
+<span><span class="co">#&gt; 1   all 500 74 105 300 21 0.358 0.7789474 0.2592593 0.4134078 0.9345794    5 1.418919</span></span>
+<span><span class="co">#&gt;   loss</span></span>
+<span><span class="co">#&gt; 1 0.42</span></span>
 <span><span class="fu"><a href="../reference/cstcut.html">cstcut</a></span><span class="op">(</span><span class="va">s</span>, <span class="va">y</span>, ratio <span class="op">=</span> <span class="fl">5</span>, cap <span class="op">=</span> <span class="fl">0.3</span><span class="op">)</span><span class="op">$</span><span class="va">capped</span></span>
 <span><span class="co">#&gt; [1] TRUE</span></span>
 <span><span class="fu"><a href="../reference/cstcut.html">cstcut</a></span><span class="op">(</span><span class="va">s</span>, <span class="va">y</span>, cap <span class="op">=</span> <span class="fl">0.1</span>, nboot <span class="op">=</span> <span class="fl">99</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">$</span><span class="va">cuthi</span></span>

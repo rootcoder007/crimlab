@@ -230,9 +230,10 @@ others fixed; under a pure location shift it is the same at every
     <h2 id="estimator">Estimator<a class="anchor" aria-label="anchor" href="#estimator"></a></h2>
 
 
-<p>$$\hat\beta(\tau) \in \arg\min_{b} \sum_{i = 1}^{n} w_i\,
-\rho_\tau(y_i - x_i^\top b), \qquad \rho_\tau(e) = e\,\{\tau - 1(e &lt;
-0)\}$$
+<p>$$\begin{aligned} &amp; \hat\beta(\tau) \in \arg\min_{b} \sum_{i = 1}^{n}
+  w_i\, \rho_\tau(y_i - x_i^\top b), \\ \rho_\tau(e) &amp;= e\,\{\tau - 1(e &lt;
+  0)\}
+  \end{aligned}$$
 (<code>obj</code> is the minimum). As \(w \rho_\tau(e) = \rho_\tau(w e)\), this is the unweighted problem on the rows
 \(\tilde y_i = w_i y_i\), \(\tilde x_i = w_i
 x_i\), written \(y\), \(X\) below. It is a linear
@@ -301,8 +302,9 @@ within a judge or a court. A sample whose design is not of full rank
 (a rare level absent) is left out and counted in <code>notes</code>.</p>
 <p><code>"iid"</code>: errors \(y_i - x_i^\top\beta(\tau)\) with
 one distribution whatever \(x\) (Koenker and Bassett 1978),
-$$\hat V(\tau) = \tau(1 - \tau)\, \hat s(\tau)^2\, (X^\top X)^{-1},
-\qquad \hat s(\tau) = \frac{\hat Q(\tau + h) - \hat Q(\tau - h)}{2h},$$
+$$\begin{aligned} \hat V(\tau) &amp;= \tau(1 - \tau)\, \hat s(\tau)^2\,
+  (X^\top X)^{-1}, \\ \hat s(\tau) &amp;= \frac{\hat Q(\tau + h) - \hat Q(\tau -
+  h)}{2h}, \end{aligned}$$
 \(\hat s\) the difference-quotient estimate (Siddiqui 1960) of
 the sparsity \(s(\tau) = 1 / f(F^{-1}(\tau))\), with \(\hat Q\) the sample quantile (type 7 of
 <code><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">stats::quantile()</a></code>) of the residuals \(|r_i| \ge
@@ -311,10 +313,10 @@ precision: the \(p\) or more residuals that are 0 at the fit are set
 aside).</p>
 <p><code>"nid"</code>: errors whose density at the quantile varies with \(x\),
 the sandwich (Hendricks and Koenker 1992; Koenker 2005)
-$$\hat V(\tau) = \tau(1 - \tau)\, H^{-1} X^\top X H^{-1}, \quad H =
-\sum_i \hat f_i\, x_i x_i^\top, \quad \hat f_i = \max\Big[0,
-\frac{2h}{x_i^\top\{\hat\beta(\tau + h) - \hat\beta(\tau - h)\} -
-\sqrt{\epsilon}}\Big],$$
+$$\begin{aligned} \hat V(\tau) &amp;= \tau(1 - \tau)\, H^{-1} X^\top X
+  H^{-1}, \\ H &amp;= \sum_i \hat f_i\, x_i x_i^\top, \\ \hat f_i &amp;= \max\Big[0,
+  \frac{2h}{x_i^\top\{\hat\beta(\tau + h) - \hat\beta(\tau - h)\} -
+  \sqrt{\epsilon}}\Big], \end{aligned}$$
 from two further fits at \(\tau \pm h\).</p>
 <p>In both, \(h\) is the bandwidth of Hall and Sheather (1988) at
 \(\alpha = 0.05\),

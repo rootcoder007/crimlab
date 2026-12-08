@@ -196,8 +196,8 @@ the covariates; a factor contributes an indicator of each level but the
 first), a fixed case weight \(w_{ij} \ge 0\) (1 without
 <code>w</code>), \(W = \sum w_{ij}\). With \(F(t) = 1 / (1 +
 e^{-t})\),
-$$P(y_{ij} = 1 \mid u_j) = F(x_{ij}^\top\beta + u_j), \qquad u_j
-\sim N(0, \sigma^2) \ \mathrm{independent},$$
+$$\begin{aligned} P(y_{ij} = 1 \mid u_j) &amp;= F(x_{ij}^\top\beta + u_j),
+  \\ &amp; u_j \sim N(0, \sigma^2) \ \mathrm{independent}, \end{aligned}$$
 the \(y_{ij}\) independent given \(u_j\). The parameters are
 \(\theta = (\beta, \tau)\) with \(\tau = \log
 \sigma\): the scale on which the fit and <code>vcov</code> work.
@@ -213,15 +213,16 @@ value than the population-averaged one.</p>
 
 <p>With \(v = u / \sigma\), the likelihood of group
 \(j\) is
-$$L_j(\theta) = \int_{-\infty}^{\infty} \exp\{h_j(v)\}\, dv, \qquad
-h_j(v) = \sum_{i} w_{ij} \big[y_{ij} \eta_{ij} - \log(1 +
-e^{\eta_{ij}})\big] - \frac{v^2}{2} - \frac{1}{2}\log(2\pi),$$
+$$\begin{aligned} L_j(\theta) &amp;= \int_{-\infty}^{\infty}
+  \exp\{h_j(v)\}\, dv, \\ h_j(v) &amp;= \sum_{i} w_{ij} \big[y_{ij} \eta_{ij} -
+  \log(1 + e^{\eta_{ij}})\big] - \frac{v^2}{2} - \frac{1}{2}\log(2\pi),
+  \end{aligned}$$
 \(\eta_{ij} = x_{ij}^\top\beta + \sigma v\). It is approximated by adaptive Gauss-Hermite quadrature (Pinheiro
 and Bates 1995) with the <code>nq</code> nodes \(z_k\) and weights \(\omega_k\) of the rule for \(\int e^{-z^2} f(z)\, dz\), centred and scaled at the mode of \(h_j\):
-$$\tilde L_j = \sqrt{2}\, \hat s_j \sum_{k = 1}^{nq} \omega_k\,
-e^{z_k^2} \exp\{h_j(\hat v_j + \sqrt{2}\, \hat s_j z_k)\}, \qquad
-\hat v_j = \arg\max_v h_j(v), \quad \hat s_j = \{-h_j''(\hat
-v_j)\}^{-1/2},$$
+$$\begin{aligned} \tilde L_j &amp;= \sqrt{2}\, \hat s_j \sum_{k = 1}^{nq}
+  \omega_k\, e^{z_k^2} \exp\{h_j(\hat v_j + \sqrt{2}\, \hat s_j z_k)\}, \\
+  \hat v_j &amp;= \arg\max_v h_j(v), \\ \hat s_j &amp;= \{-h_j''(\hat v_j)\}^{-1/2},
+  \end{aligned}$$
 where \(h_j'(v) = \sigma \sum_i w_{ij}(y_{ij} - \pi_{ij}) - v\) and \(h_j''(v) =
 -\sigma^2 \sum_i w_{ij} \pi_{ij}(1 - \pi_{ij}) - 1\), \(\pi_{ij} =
 F(\eta_{ij})\). <code>nq = 1</code> (\(z_1 = 0\), \(\omega_1
@@ -243,8 +244,8 @@ logistic regression (<code>ll0</code>).</p>
 For the spread, the interval is formed on the log scale and
 transformed: with \(se_\tau\) the standard error of
 \(\hat\tau\),
-$$\sigma: \ \hat\sigma \exp(\pm z\, se_\tau), \qquad se(\hat\sigma)
-= \hat\sigma\, se_\tau,$$
+$$\begin{aligned} &amp; \sigma: \ \hat\sigma \exp(\pm z\, se_\tau), \\
+  se(\hat\sigma) &amp;= \hat\sigma\, se_\tau, \end{aligned}$$
 and the two measures below, increasing in \(\sigma\), take
 their interval from its ends. The intraclass correlation on the latent
 scale (the share of the variance of the latent propensity
@@ -252,8 +253,8 @@ scale (the share of the variance of the latent propensity
 \(\varepsilon\) standard logistic with variance \(\pi^2 /
 3\), that lies between groups) and the median odds ratio of
 Larsen and Merlo (2005) are
-$$\rho = \frac{\sigma^2}{\sigma^2 + \pi^2 / 3}, \qquad MOR =
-\exp\{\sqrt{2\sigma^2}\, \Phi^{-1}(0.75)\}:$$
+$$\begin{aligned} \rho &amp;= \frac{\sigma^2}{\sigma^2 + \pi^2 / 3}, \\ MOR
+  &amp;= \exp\{\sqrt{2\sigma^2}\, \Phi^{-1}(0.75)\}: \end{aligned}$$
 the MOR is the median, over pairs of groups drawn at random, of the
 odds ratio between the same person in the group of higher and of lower
 propensity (the difference of two intercepts is \(N(0,
@@ -272,8 +273,8 @@ As 0 is on the boundary of the parameter space, the asymptotic null
 distribution is the mixture \(\frac{1}{2}\chi^2_0 +
 \frac{1}{2}\chi^2_1\) (Self and
 Liang 1987), so
-$$p = \frac{1}{2} P(\chi^2_1 &gt; LR) \ \ (LR &gt; 0), \qquad p = 1 \ \
-(LR = 0).$$</p>
+$$\begin{aligned} p &amp;= \frac{1}{2} P(\chi^2_1 &gt; LR) \ \ (LR &gt; 0), \\ p
+  &amp;= 1 \ \ (LR = 0). \end{aligned}$$</p>
     </div>
     <div class="section level2">
     <h2 id="group-effects-and-predicted-probabilities">Group effects and predicted probabilities<a class="anchor" aria-label="anchor" href="#group-effects-and-predicted-probabilities"></a></h2>
@@ -284,10 +285,10 @@ $$p = \frac{1}{2} P(\chi^2_1 &gt; LR) \ \ (LR &gt; 0), \qquad p = 1 \ \
 whose density in \(v\) is \(\exp\{h_j(v)\} / L_j\): the mode \(\hat\sigma \hat v_j\) (the conditional
 mode 'lme4' reports), and the mean and standard deviation by the same
 quadrature,
-$$E(v \mid y_j) \approx \sum_k q_{jk} v_{jk}, \quad Var(v \mid
-y_j) \approx \sum_k q_{jk} v_{jk}^2 - \Big(\sum_k q_{jk}
-v_{jk}\Big)^2, \quad q_{jk} \propto \omega_k e^{z_k^2} \exp\{h_j(
-v_{jk})\},$$
+$$\begin{aligned} E(v \mid y_j) &amp;\approx \sum_k q_{jk} v_{jk}, \\ Var(v
+  \mid y_j) &amp;\approx \sum_k q_{jk} v_{jk}^2 - \Big(\sum_k q_{jk}
+  v_{jk}\Big)^2, \\ q_{jk} &amp;\propto \omega_k e^{z_k^2} \exp\{h_j( v_{jk})\},
+  \end{aligned}$$
 \(v_{jk} = \hat v_j + \sqrt{2}\, \hat s_j z_k\), \(\sum_k q_{jk} = 1\), times
 \(\hat\sigma\) (for <code>nq = 1</code>: the mode and \(\hat\sigma
 \hat s_j\)), with the interval mean \(\pm z\) sd.
@@ -304,9 +305,10 @@ by the trapezoid rule on the 2001 points \(v = -9, -8.991, \dots,
 converges geometrically: exact to rounding for \(\sigma\)
 below 50). Its standard error is by the delta method, \(\sqrt{g^\top
 \hat V g}\), with
-$$\frac{\partial p}{\partial \beta} = x \int F'(\cdot)\, \phi(v)\,
-dv, \qquad \frac{\partial p}{\partial \tau} = \sigma \int v\,
-F'(\cdot)\, \phi(v)\, dv, \qquad F' = F(1 - F),$$
+$$\begin{aligned} \frac{\partial p}{\partial \beta} &amp;= x \int
+  F'(\cdot)\, \phi(v)\, dv, \\ \frac{\partial p}{\partial \tau} &amp;= \sigma
+  \int
+  v\, F'(\cdot)\, \phi(v)\, dv, \\ F' &amp;= F(1 - F), \end{aligned}$$
 and the interval \(p \pm z\, se\) cut at 0 and 1. <code>p</code> is
 nearer 1/2 than <code>cond</code>.</p>
     </div>

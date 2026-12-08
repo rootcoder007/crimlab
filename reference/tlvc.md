@@ -59,13 +59,13 @@ x_i)(x\_{ij} - \bar x_i)', \quad C = \frac{S_B - (m - 1) U}{n - \sum_i
 n_i^2 / n},\$\$ with \\S_B = \sum_i n_i (\bar x_i - \mu)(\bar x_i -
 \mu)'\\. For item means \\a\\, \\b\\ from \\n_a\\, \\n_b\\ replicates,
 \\n_t = n_a + n_b\\ and \\w = (n_a a + n_b b) / n_t\\, write \\Q(r, M) =
-r' M^{-1} r + \log\det M\\. Then \$\$\log LR = \frac{1}{2} \[Q(a - \mu,
-U / n_a + C) + Q(b - \mu, U / n_b + C) - Q(a - b, U / n_a + U / n_b) -
-Q(w - \mu, U / n_t + C)\],\$\$ the normal form of Aitken and Lucy
-(2004). A positive value supports the same source, a negative one
-different sources; its size depends on the background collection as much
-as on the two items, so the value is evidence to weigh, not a decision
-on identity.
+r' M^{-1} r + \log\det M\\. Then \$\$\begin{aligned} \log LR =
+\tfrac{1}{2} \[ &Q(a - \mu, U / n_a + C) + Q(b - \mu, U / n_b + C) \\ &-
+Q(a - b, U / n_a + U / n_b) - Q(w - \mu, U / n_t + C)\],
+\end{aligned}\$\$ the normal form of Aitken and Lucy (2004). A positive
+value supports the same source, a negative one different sources; its
+size depends on the background collection as much as on the two items,
+so the value is evidence to weigh, not a decision on identity.
 
 **Notation.** Items \\i = 1, \dots, m\\ of the reference collection,
 replicates \\j = 1, \dots, n_i\\, \\x\_{ij} \in \mathbb{R}^r\\ the \\r\\

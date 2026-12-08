@@ -135,29 +135,31 @@ variance \\s^2\_{dg}\\ (divisor \\n\_{dg} - 1\\): \$\$\hat V(\pi) =
 \sum_g P_g \\\pi_g \bar Y\_{1g} + (1 - \pi_g) \bar Y\_{0g}\\ - n^{-1}
 \sum_i \pi_i c_i,\$\$ \$\$\widehat{se}^2 = \sum_g P_g^2 \left\\\pi_g^2
 \frac{s^2\_{1g}}{n\_{1g}} + (1 - \pi_g)^2 \frac{s^2\_{0g}}{n\_{0g}}
-\right\\,\$\$ \$\$\hat V(\pi) - \hat V(\pi') = \sum_g P_g (\pi_g -
-\pi'\_g) (\bar Y\_{1g} - \bar Y\_{0g}) - n^{-1} \sum_i (\pi_i - \pi'\_i)
-c_i, \quad \widehat{se}^2 = \sum_g P_g^2 (\pi_g - \pi'\_g)^2 \left(
-\frac{s^2\_{1g}}{n\_{1g}} + \frac{s^2\_{0g}}{n\_{0g}}\right).\$\$ A term
-with weight 0 is left out, so a rule needs treated rows only where it
-treats. The shares \\P_g\\ and the costs are taken as fixed: the
-standard errors are conditional on the covariates. For a 0/1 rule this
-is the estimator of the tutorial of the Golub Capital Social Impact Lab
-(2023, ch. 5). It is unbiased when the treatment was assigned at random
-with one probability for every row; with a probability that varies with
-\\X_i\\, or observational data, use the scores.
+\right\\,\$\$ \$\$\begin{aligned} \hat V(\pi) - \hat V(\pi') &= \sum_g
+P_g (\pi_g - \pi'\_g) (\bar Y\_{1g} - \bar Y\_{0g}) - n^{-1} \sum_i
+(\pi_i - \pi'\_i) c_i, \\ \widehat{se}^2 &= \sum_g P_g^2 (\pi_g -
+\pi'\_g)^2 \left( \frac{s^2\_{1g}}{n\_{1g}} +
+\frac{s^2\_{0g}}{n\_{0g}}\right). \end{aligned}\$\$ A term with weight 0
+is left out, so a rule needs treated rows only where it treats. The
+shares \\P_g\\ and the costs are taken as fixed: the standard errors are
+conditional on the covariates. For a 0/1 rule this is the estimator of
+the tutorial of the Golub Capital Social Impact Lab (2023, ch. 5). It is
+unbiased when the treatment was assigned at random with one probability
+for every row; with a probability that varies with \\X_i\\, or
+observational data, use the scores.
 
 ## Doubly robust scores
 
 With \\\hat m_d(x)\\ estimating \\E\[Y_i \mid X_i = x, D_i = d\]\\ and
-\\\hat e(x)\\ estimating \\P(D_i = 1 \mid X_i = x)\\, \$\$\Gamma\_{i1} =
-\hat m_1(X_i) + \frac{D_i \\Y_i - \hat m_1(X_i)\\}{ \hat e(X_i)}, \quad
-\Gamma\_{i0} = \hat m_0(X_i) + \frac{(1 - D_i) \\Y_i - \hat
-m_0(X_i)\\}{1 - \hat e(X_i)},\$\$ or the columns of `score` (one per
-action). With \\v_i = \sum_a \pi\_{ia} (\Gamma\_{ia} - c\_{ia})\\,
-\$\$\hat V(\pi) = \frac{1}{n} \sum_i v_i, \quad \widehat{se} =
-\left\\\frac{1}{n (n - 1)} \sum_i (v_i - \hat V)^2\right\\^{1/2},\$\$
-and the difference of two policies is the same with \\v_i - v'\_i\\. The
+\\\hat e(x)\\ estimating \\P(D_i = 1 \mid X_i = x)\\,
+\$\$\begin{aligned} \Gamma\_{i1} &= \hat m_1(X_i) + \frac{D_i \\Y_i -
+\hat m_1(X_i)\\}{ \hat e(X_i)}, \\ \Gamma\_{i0} &= \hat m_0(X_i) +
+\frac{(1 - D_i) \\Y_i - \hat m_0(X_i)\\}{1 - \hat e(X_i)},
+\end{aligned}\$\$ or the columns of `score` (one per action). With \\v_i
+= \sum_a \pi\_{ia} (\Gamma\_{ia} - c\_{ia})\\, \$\$\begin{aligned} \hat
+V(\pi) &= \frac{1}{n} \sum_i v_i, \\ \widehat{se} &= \left\\\frac{1}{n
+(n - 1)} \sum_i (v_i - \hat V)^2\right\\^{1/2}, \end{aligned}\$\$ and
+the difference of two policies is the same with \\v_i - v'\_i\\. The
 estimate is consistent and asymptotically normal when the treatment is
 unconfounded given \\X_i\\ (\\\\Y_i(0), Y_i(1)\\\\ independent of
 \\D_i\\ given \\X_i\\), the propensity is bounded away from 0 and 1

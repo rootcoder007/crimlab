@@ -180,10 +180,10 @@ of change (<code>cost</code>).</p>
 
 
 <p>For a flagged person, the recourse problem
-$$\min_{\Delta} \sum_{j \in A} c_j |\Delta_j| \quad \text{s.t.} \quad
-  b + w'(x_i + \Delta) \le t,\ l_j \le x_{ij} + \Delta_j \le u_j,\
-  \Delta_j \in h_j \mathbb{Z} \ (h_j &gt; 0),\ \Delta_j = 0\ (j \notin
-  A).$$
+$$\begin{aligned} &amp;\min_{\Delta} \sum_{j \in A} c_j |\Delta_j| \quad
+  \text{s.t.} \quad b + w'(x_i + \Delta) \le t,\ l_j \le x_{ij} +
+  \Delta_j \le u_j, \\ &amp;\Delta_j \in h_j \mathbb{Z} \ (h_j &gt; 0),\
+  \Delta_j = 0\ (j \notin A). \end{aligned}$$
 Reaching the cut exactly counts as not flagged. Its optimal cost is
 <code>cost</code>; <code>feasible</code> is <code>FALSE</code> when no \(\Delta\) satisfies the
 constraints (<code>cost</code> <code>Inf</code>).</p>

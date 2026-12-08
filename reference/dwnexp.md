@@ -153,21 +153,21 @@ two directions (0 to 180), place \\r\\ is reached by source \\s\\ under
 \\\delta(\beta(s, r), \theta_s) \le half\\; and `n` is the number of a
 period's sources that reach it. Under `"angle"`, with \\\bar s_p\\ the
 mean of the coordinates of the \\n_p\\ sources of period \\p\\,
-\$\$\bar\theta_p = \mbox{atan2}\Big(\sum_s \sin\theta_s, \sum_s
-\cos\theta_s\Big), \qquad angle\_{rp} = \delta(\beta(\bar s_p, r),
-\bar\theta_p), \qquad dist\_{rp} = \frac{1}{k\_{rp}} \sum\_{s: d(s, r)
-\> 0} d(s, r),\$\$ the mean of unit vectors (wind speed plays no part),
-\\k\_{rp}\\ the sources not at the place (with `wrap = FALSE` the angle
-is \\\|\beta - \bar\theta_p\|\\, 0 to 360). Planar bearings are
-\\\mbox{atan2}(\Delta x, \Delta y)\\; with `lonlat`, \\\beta =
-\mbox{atan2}(\sin\Delta\lambda \cos\phi_1, \cos\phi_0 \sin\phi_1 -
-\sin\phi_0 \cos\phi_1 \cos\Delta\lambda)\\ and \\d = 2R
-\arcsin\sqrt{\sin^2(\Delta\phi / 2) + \cos\phi_0 \cos\phi_1
-\sin^2(\Delta\lambda / 2)}\\, \\R = 6371.0088\\ km, \\\phi\\ the
-latitudes and \\\lambda\\ the longitudes of the start (0) and the end
-(1). The mean point \\\bar s_p\\ is the plain mean of longitudes and
-latitudes, close to the centre only for sources near one another (not
-across the 180th meridian).
+\$\$\begin{aligned} \bar\theta_p &= \mbox{atan2}\Big(\sum_s
+\sin\theta_s, \sum_s \cos\theta_s\Big), \\ angle\_{rp} &=
+\delta(\beta(\bar s_p, r), \bar\theta_p), \\ dist\_{rp} &=
+\frac{1}{k\_{rp}} \sum\_{s: d(s, r) \> 0} d(s, r), \end{aligned}\$\$ the
+mean of unit vectors (wind speed plays no part), \\k\_{rp}\\ the sources
+not at the place (with `wrap = FALSE` the angle is \\\|\beta -
+\bar\theta_p\|\\, 0 to 360). Planar bearings are \\\mbox{atan2}(\Delta
+x, \Delta y)\\; with `lonlat`, \\\beta = \mbox{atan2}(\sin\Delta\lambda
+\cos\phi_1, \cos\phi_0 \sin\phi_1 - \sin\phi_0 \cos\phi_1
+\cos\Delta\lambda)\\ and \\d = 2R \arcsin\sqrt{\sin^2(\Delta\phi / 2) +
+\cos\phi_0 \cos\phi_1 \sin^2(\Delta\lambda / 2)}\\, \\R = 6371.0088\\
+km, \\\phi\\ the latitudes and \\\lambda\\ the longitudes of the start
+(0) and the end (1). The mean point \\\bar s_p\\ is the plain mean of
+longitudes and latitudes, close to the centre only for sources near one
+another (not across the 180th meridian).
 
 The choices the papers leave open, as arguments:
 

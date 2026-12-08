@@ -218,13 +218,14 @@ W\\) and the loss of forecasting class \\j\\ for a row of class \\k\\ is
 class \\k\\ carries the factor \\f_k = \pi_k W / N_k\\, which is 1 under
 the default priors.
 
-The class shares of a node, its risk and its forecast are \$\$p(k \mid
-t) = \frac{f_k N_k(t)}{\sum_l f_l N_l(t)}, \qquad R(t) = \min_j \sum_k
-L(k, j) f_k N_k(t), \qquad \hat c(t) = \arg\min_j \sum_k L(k, j) f_k
-N_k(t)\$\$ (the lowest class on ties); with the defaults \\R(t)\\ is the
-weight of the rows of \\t\\ outside its largest class. For a numeric
-outcome \$\$\bar y(t) = \frac{\sum\_{i \in t} w_i y_i}{\sum\_{i \in t}
-w_i}, \qquad R(t) = \sum\_{i \in t} w_i \\y_i - \bar y(t)\\^2.\$\$
+The class shares of a node, its risk and its forecast are
+\$\$\begin{aligned} p(k \mid t) &= \frac{f_k N_k(t)}{\sum_l f_l N_l(t)},
+\\ R(t) &= \min_j \sum_k L(k, j) f_k N_k(t), \\ \hat c(t) &= \arg\min_j
+\sum_k L(k, j) f_k N_k(t) \end{aligned}\$\$ (the lowest class on ties);
+with the defaults \\R(t)\\ is the weight of the rows of \\t\\ outside
+its largest class. For a numeric outcome \$\$\bar y(t) = \frac{\sum\_{i
+\in t} w_i y_i}{\sum\_{i \in t} w_i}, \qquad R(t) = \sum\_{i \in t} w_i
+\\y_i - \bar y(t)\\^2.\$\$
 
 ## Splits
 
@@ -236,15 +237,15 @@ altered priors (Breiman et al. 1984, sec. 4.4): with \\L_k = \sum_j L(k,
 j)\\ and \\\tilde\pi_k = \pi_k L_k / \sum_l \pi_l L_l\\, a row of class
 \\k\\ weighs \\v_i = w_i \tilde\pi_k W / N_k\\, \\V_k(t)\\ is the sum of
 \\v_i\\ over the rows of \\t\\ in class \\k\\ and \\V(t) = \sum_k
-V_k(t)\\. The impurity of a node is \$\$I(t) = V(t) - \frac{\sum_k
-V_k(t)^2}{V(t)} \quad \text{(Gini)}, \qquad I(t) = -\sum_k V_k(t) \log
-\frac{V_k(t)}{V(t)} \quad \text{(entropy)}, \qquad I(t) = R(t) \quad
-\text{(numeric)},\$\$ that is, \\V(t)\\ times the Gini index \\\sum_k
-q_k (1 - q_k)\\ or the entropy \\-\sum_k q_k \log q_k\\ of the shares
-\\q_k = V_k(t) / V(t)\\. The split chosen has the largest gain
-\$\$\Delta = I(t) - I(t_L) - I(t_R),\$\$ reported as `gain`, and must
-have \\\Delta \> 10^{-10} I(t)\\; of splits whose gains differ by less
-than that, the first column and the lowest cut are kept. With two
+V_k(t)\\. The impurity of a node is \$\$\begin{aligned} I(t) &= V(t) -
+\frac{\sum_k V_k(t)^2}{V(t)} && \text{(Gini)}, \\ I(t) &= -\sum_k V_k(t)
+\log \frac{V_k(t)}{V(t)} && \text{(entropy)}, \\ I(t) &= R(t) &&
+\text{(numeric)}, \end{aligned}\$\$ that is, \\V(t)\\ times the Gini
+index \\\sum_k q_k (1 - q_k)\\ or the entropy \\-\sum_k q_k \log q_k\\
+of the shares \\q_k = V_k(t) / V(t)\\. The split chosen has the largest
+gain \$\$\Delta = I(t) - I(t_L) - I(t_R),\$\$ reported as `gain`, and
+must have \\\Delta \> 10^{-10} I(t)\\; of splits whose gains differ by
+less than that, the first column and the lowest cut are kept. With two
 classes the altered priors carry the loss matrix exactly; with more,
 only its row sums enter the splits, while the whole matrix enters
 \\R(t)\\ and the forecast.

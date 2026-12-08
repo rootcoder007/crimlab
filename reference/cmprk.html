@@ -209,9 +209,9 @@ at risk just before \(t_{(j)}\), \(d_{kj}\) the
 
 <p>The Aalen-Johansen estimator (Aalen and Johansen 1978) of the
 competing-risks model is
-$$\hat S(t_{(j)}) = \prod_{l \le j} \Big(1 - \frac{d_l}{n_l}\Big),
-  \qquad \hat F_k(t) = \sum_{t_{(j)} \le t} \hat S(t_{(j-1)})\,
-  \frac{d_{kj}}{n_j},$$
+$$\begin{aligned} \hat S(t_{(j)}) &amp;= \prod_{l \le j} \Big(1 -
+  \frac{d_l}{n_l}\Big), \\ \hat F_k(t) &amp;= \sum_{t_{(j)} \le t} \hat
+  S(t_{(j-1)})\, \frac{d_{kj}}{n_j}, \end{aligned}$$
 with \(\hat S(t_{(0)}) = 1\): the all-cause
 Kaplan-Meier estimate just before each time, times the share ending
 by cause \(k\) there. <code>cif</code> has one row per distinct time of the
@@ -225,11 +225,11 @@ group (times at which only censoring happened too) and cause.</p>
 risk and applying the delta method to \(\hat F_k(t)\) as a
 function of the shares \(d_{kj} / n_j\) gives the
 Greenwood-type estimate
-$$\widehat{\mathrm{var}}\,\hat F_k(t) = \sum_{t_{(j)} \le t} \Big[
-  \{\hat F_k(t) - \hat F_k(t_{(j)})\}^2 \frac{d_j}{n_j (n_j - d_j)} +
-  \hat S(t_{(j-1)})^2 \frac{d_{kj} (n_j - d_{kj})}{n_j^3} - 2 \{\hat
-  F_k(t) - \hat F_k(t_{(j)})\}\, \hat S(t_{(j-1)}) \frac{d_{kj}}{n_j^2}
-  \Big],$$
+$$\begin{aligned} \widehat{\mathrm{var}}\,\hat F_k(t) = \sum_{t_{(j)}
+  \le t} \Big[ &amp;\{\hat F_k(t) - \hat F_k(t_{(j)})\}^2 \frac{d_j}{n_j (n_j
+  - d_j)} + \hat S(t_{(j-1)})^2 \frac{d_{kj} (n_j - d_{kj})}{n_j^3} \\ &amp;-
+  2 \{\hat F_k(t) - \hat F_k(t_{(j)})\}\, \hat S(t_{(j-1)})
+  \frac{d_{kj}}{n_j^2} \Big], \end{aligned}$$
 the first term taken as 0 where \(n_j = d_j\). <code>se</code> is its square
 root. It is the variance <code><a href="https://rdrr.io/pkg/survival/man/survfit.html" class="external-link">survival::survfit()</a></code> reports for its
 multi-state estimate on unweighted data; <code>cmprsk::cuminc()</code> gives the
@@ -253,10 +253,10 @@ in every group, tested through the hazard of the subdistribution
 \(n_g\), \(d_{kg}\), the endings of other causes
 \(o_g\), \(\hat S_g\) and \(\hat F_{kg}\) of group
 \(g\) as above,
-$$h_g = \frac{n_g}{\hat S_g(t-)}, \quad R_g = h_g \{1 - \hat
-  F_{kg}(t-)\}, \quad D = \sum_g d_{kg}, \quad d\hat F^0 =
-  \frac{D}{\sum_g h_g}, \quad d\hat\Gamma = \frac{d\hat F^0}{1 - \hat
-  F^0(t-)},$$
+$$\begin{aligned} h_g &amp;= \frac{n_g}{\hat S_g(t-)}, \\ R_g &amp;= h_g \{1 -
+  \hat F_{kg}(t-)\}, \\ D &amp;= \sum_g d_{kg}, \\ d\hat F^0 &amp;= \frac{D}{\sum_g
+  h_g}, \\ d\hat\Gamma &amp;= \frac{d\hat F^0}{1 - \hat F^0(t-)},
+  \end{aligned}$$
 \(\hat F^0\) the running sum of \(d\hat F^0\), the
 pooled estimate under the null hypothesis (\(h_g = 0\) once a
 group has nobody at risk). The score of group \(g\) is the
@@ -267,14 +267,14 @@ $$z_g = \sum_t \Big\{d_{kg}(t) - R_g(t) \frac{D(t)}{\sum_l
 Its covariance follows Gray's representation of the scores as
 integrals against the martingales of the two kinds of ending in each
 group \(l\); with
-$$e_{gl}(t) = h_g \Big(1\{g = l\} - \frac{h_l}{\sum_m h_m}\Big),
-  \qquad c_{gl}(t) = \sum_{u &gt; t} e_{gl}(u)\, d\hat\Gamma(u), \qquad
-  b_l(t) = 1 - \frac{1 - \hat F^0(t)}{\hat S_l(t)},$$
+$$\begin{aligned} e_{gl}(t) &amp;= h_g \Big(1\{g = l\} - \frac{h_l}{\sum_m
+  h_m}\Big), \\ c_{gl}(t) &amp;= \sum_{u &gt; t} e_{gl}(u)\, d\hat\Gamma(u), \\
+  b_l(t) &amp;= 1 - \frac{1 - \hat F^0(t)}{\hat S_l(t)}, \end{aligned}$$
 (\(b_l = 0\) where \(\hat S_l(t) = 0\)) and the
 variances of the increments
-$$v_{1l}(t) = \frac{d\hat F^0}{h_l}\, \tau_l, \qquad v_{2l}(t) =
-  \frac{\{1 - \hat F^0(t)\}^2\, o_l}{(n_l - d_l)^2} \cdot \frac{n_l -
-  o_l}{\max(n_l - 1, 1)},$$
+$$\begin{aligned} v_{1l}(t) &amp;= \frac{d\hat F^0}{h_l}\, \tau_l, \\
+  v_{2l}(t) &amp;= \frac{\{1 - \hat F^0(t)\}^2\, o_l}{(n_l - d_l)^2} \cdot
+  \frac{n_l - o_l}{\max(n_l - 1, 1)}, \end{aligned}$$
 where \(d_l = d_{kl} + o_l\), \(v_{2l} =
 0\) when \(n_l = d_l\), and the correction for tied
 endings of cause \(k\) is \(\tau_l = 1\) when \(D

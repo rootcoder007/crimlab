@@ -306,9 +306,9 @@ row of class \(k\) is \(L(k, j)\) (default 1 for \(j \ne k\), 0 for \(j = k\)). 
 \(f_k = \pi_k W / N_k\), which is 1 under the default
 priors.</p>
 <p>The class shares of a node, its risk and its forecast are
-$$p(k \mid t) = \frac{f_k N_k(t)}{\sum_l f_l N_l(t)}, \qquad
-  R(t) = \min_j \sum_k L(k, j) f_k N_k(t), \qquad \hat c(t) =
-  \arg\min_j \sum_k L(k, j) f_k N_k(t)$$
+$$\begin{aligned} p(k \mid t) &amp;= \frac{f_k N_k(t)}{\sum_l f_l
+  N_l(t)}, \\ R(t) &amp;= \min_j \sum_k L(k, j) f_k N_k(t), \\ \hat c(t) &amp;=
+  \arg\min_j \sum_k L(k, j) f_k N_k(t) \end{aligned}$$
 (the lowest class on ties); with the defaults \(R(t)\) is the weight
 of the rows of \(t\) outside its largest class. For a numeric
 outcome
@@ -329,10 +329,9 @@ and \(\tilde\pi_k = \pi_k L_k / \sum_l \pi_l L_l\), a row of class \(k\) weighs 
 \tilde\pi_k W / N_k\), \(V_k(t)\) is the sum
 of \(v_i\) over the rows of \(t\) in class \(k\) and \(V(t) =
 \sum_k V_k(t)\). The impurity of a node is
-$$I(t) = V(t) - \frac{\sum_k V_k(t)^2}{V(t)} \quad
-  \text{(Gini)}, \qquad I(t) = -\sum_k V_k(t) \log \frac{V_k(t)}{V(t)}
-  \quad \text{(entropy)}, \qquad I(t) = R(t) \quad
-  \text{(numeric)},$$
+$$\begin{aligned} I(t) &amp;= V(t) - \frac{\sum_k V_k(t)^2}{V(t)} &amp;&amp;
+  \text{(Gini)}, \\ I(t) &amp;= -\sum_k V_k(t) \log \frac{V_k(t)}{V(t)} &amp;&amp;
+  \text{(entropy)}, \\ I(t) &amp;= R(t) &amp;&amp; \text{(numeric)}, \end{aligned}$$
 that is, \(V(t)\) times the Gini index \(\sum_k q_k (1 -
 q_k)\) or the entropy \(-\sum_k q_k \log
 q_k\) of the shares \(q_k = V_k(t) / V(t)\). The

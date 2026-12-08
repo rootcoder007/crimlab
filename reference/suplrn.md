@@ -125,19 +125,20 @@ Each learner \\\ell = 1, \dots, L\\ is fitted \\K\\ times, on the rows
 outside each fold, and predicts the fold left out, giving the
 cross-fitted prediction \\\hat f\_\ell^{(-k(i))}(x_i)\\ of row \\i\\
 from the fit without its fold \\k(i)\\. The risk of a learner and the
-meta-weights are \$\$R\_\ell = \frac{1}{n} \sum_i \\y_i - \hat
-f\_\ell^{(-k(i))}(x_i)\\^2, \qquad \tilde\beta = \arg\min\_{\beta \ge 0}
-\sum_i \Big\\y_i - \sum\_\ell \beta\_\ell \hat
-f\_\ell^{(-k(i))}(x_i)\Big\\^2, \qquad \hat\beta\_\ell =
-\frac{\tilde\beta\_\ell}{\sum_m \tilde\beta_m},\$\$ a non-negative least
-squares fit without intercept (Lawson and Hanson 1974), as the
-`method.NNLS` of 'SuperLearner'. With `disc = TRUE`, or when every
-\\\tilde\beta\_\ell\\ is 0, all the weight goes to the learner of least
-\\R\_\ell\\: the discrete super learner. The prediction at a new row is
-\\\sum\_\ell \hat\beta\_\ell \hat f\_\ell(x)\\, with each \\\hat
-f\_\ell\\ of positive weight refitted on all the rows. Everything, the
-folds included, is computed in the compiled core and is the same for the
-same `seed`; with one learner the stack is that learner, bit for bit.
+meta-weights are \$\$\begin{aligned} R\_\ell &= \frac{1}{n} \sum_i
+\\y_i - \hat f\_\ell^{(-k(i))}(x_i)\\^2, \\ \tilde\beta &=
+\arg\min\_{\beta \ge 0} \sum_i \Big\\y_i - \sum\_\ell \beta\_\ell \hat
+f\_\ell^{(-k(i))}(x_i)\Big\\^2, \\ \hat\beta\_\ell &=
+\frac{\tilde\beta\_\ell}{\sum_m \tilde\beta_m}, \end{aligned}\$\$ a
+non-negative least squares fit without intercept (Lawson and Hanson
+1974), as the `method.NNLS` of 'SuperLearner'. With `disc = TRUE`, or
+when every \\\tilde\beta\_\ell\\ is 0, all the weight goes to the
+learner of least \\R\_\ell\\: the discrete super learner. The prediction
+at a new row is \\\sum\_\ell \hat\beta\_\ell \hat f\_\ell(x)\\, with
+each \\\hat f\_\ell\\ of positive weight refitted on all the rows.
+Everything, the folds included, is computed in the compiled core and is
+the same for the same `seed`; with one learner the stack is that
+learner, bit for bit.
 
 For a 0/1 outcome the learners predict probabilities (logistic
 regression, the binomial elastic net, the forest's mean), the risk
@@ -160,14 +161,14 @@ case weights of
 [`cartr()`](https://rootcoder007.github.io/crimlab/reference/cartr.md)
 and
 [`sgbst()`](https://rootcoder007.github.io/crimlab/reference/sgbst.md).
-The risk and the meta-weights become \$\$R\_\ell = \frac{\sum_i w_i
-\\y_i - \hat f\_\ell^{(-k(i))}(x_i)\\^2} {\sum_i w_i}, \qquad
-\tilde\beta = \arg\min\_{\beta \ge 0} \sum_i w_i \Big\\y_i - \sum\_\ell
-\beta\_\ell \hat f\_\ell^{(-k(i))}(x_i)\Big\\^2,\$\$ the non-negative
-least squares fit to the rows scaled by \\\sqrt{w_i}\\. The folds are
-dealt as without weights. Without `w` every row weighs 1 and all is as
-above. The weights are not a sampling design; no variance is computed
-from them.
+The risk and the meta-weights become \$\$\begin{aligned} R\_\ell &=
+\frac{\sum_i w_i \\y_i - \hat f\_\ell^{(-k(i))}(x_i)\\^2} {\sum_i w_i},
+\\ \tilde\beta &= \arg\min\_{\beta \ge 0} \sum_i w_i \Big\\y_i -
+\sum\_\ell \beta\_\ell \hat f\_\ell^{(-k(i))}(x_i)\Big\\^2,
+\end{aligned}\$\$ the non-negative least squares fit to the rows scaled
+by \\\sqrt{w_i}\\. The folds are dealt as without weights. Without `w`
+every row weighs 1 and all is as above. The weights are not a sampling
+design; no variance is computed from them.
 
 Read `risk` to compare the learners and `wt` to see which the stack
 relies on. The weights are not a test of which predictors matter, and a

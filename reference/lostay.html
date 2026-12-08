@@ -161,10 +161,10 @@ skewed. The median and quartiles are the type-7 quantiles of
 and \(\hat\sigma^2\) the mean and variance (on \(m\)) of
 \(\log x\), \(\hat\lambda = m / \sum x\)
 and \(x_{\min}\) the smallest positive stay,
-$$\ell_{LN} = -\sum \log x - \frac{m}{2} \log(2 \pi \hat\sigma^2) -
-  \frac{m}{2}, \quad \ell_{E} = m \log\hat\lambda - \hat\lambda \sum x,
-  \quad \ell_{P} = m \log\hat\alpha + m \hat\alpha \log x_{\min} -
-  (\hat\alpha + 1) \sum \log x,$$
+$$\begin{aligned} \ell_{LN} &amp;= -\sum \log x - \frac{m}{2} \log(2 \pi
+  \hat\sigma^2) - \frac{m}{2}, \\ \ell_{E} &amp;= m \log\hat\lambda - \hat\lambda
+  \sum x, \\ \ell_{P} &amp;= m \log\hat\alpha + m \hat\alpha \log x_{\min} -
+  (\hat\alpha + 1) \sum \log x, \end{aligned}$$
 with the Pareto exponent \(\hat\alpha = m / \sum \log(x /
 x_{\min})\) (Clauset, Shalizi and Newman
 2009, with \(x_{\min}\) fixed at the smallest stay rather than

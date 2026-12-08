@@ -129,9 +129,9 @@ tail); <code>fit</code> (<code>n</code>, <code>k</code>, <code>s2</code> the res
 \(I = (n / S_0)\, e'We / e'e\), with its exact mean and variance under
 independent normal errors (Cliff and Ord 1981, as
 <code>spdep::lm.morantest()</code>):
-$$E(I) = \frac{n}{S_0} \frac{tr(MW)}{n - k}, \quad
-  Var(I) = \left(\frac{n}{S_0}\right)^2 \frac{tr(MWMW') + tr(MWMW) +
-  tr(MW)^2}{(n - k)(n - k + 2)} - E(I)^2,$$
+$$\begin{aligned} E(I) &amp;= \frac{n}{S_0} \frac{tr(MW)}{n - k}, \\ Var(I)
+  &amp;= \left(\frac{n}{S_0}\right)^2 \frac{tr(MWMW') + tr(MWMW) + tr(MW)^2}{(n -
+  k)(n - k + 2)} - E(I)^2, \end{aligned}$$
 and \(z = (I - E(I)) / \sqrt{Var(I)}\) with
 its upper normal tail
 (residuals of neighbours alike). These are not the moments of

@@ -130,32 +130,33 @@ Narayanan (2023, ch. 5); these two do not add up to `te` unless `int` is
 Discrete \\M\\ and \\C\\: with cell means \\\hat\mu(a, m, c)\\ of \\y\\,
 mediator shares \\\hat p(m \mid a, c)\\, group shares \\\hat P(a \mid
 c)\\ and covariate shares \\\hat P(c)\\, all weighted by \\w\\, the
-mediation formula (Pearl 2001) \$\$\hat\Psi(a, a^\*) = \sum_c \hat P(c)
-\sum_m \hat\mu(a, m, c)\\ \hat p(m \mid a^\*, c), \qquad
-\widehat{\mathrm{cde}}(m) = \sum_c \hat P(c) \big(\hat\mu(a_1, m, c) -
-\hat\mu(a_0, m, c)\big).\$\$ With `n`, `y` is the count of outcomes
-equal to 1 among `n` people of the row (a cell table): the row becomes
-two rows of outcome 1 and 0 with weights \\w y\\ and \\w (n - y)\\.
+mediation formula (Pearl 2001) \$\$\begin{aligned} \hat\Psi(a, a^\*) &=
+\sum_c \hat P(c) \sum_m \hat\mu(a, m, c)\\ \hat p(m \mid a^\*, c), \\
+\widehat{\mathrm{cde}}(m) &= \sum_c \hat P(c) \big(\hat\mu(a_1, m, c) -
+\hat\mu(a_0, m, c)\big). \end{aligned}\$\$ With `n`, `y` is the count of
+outcomes equal to 1 among `n` people of the row (a cell table): the row
+becomes two rows of outcome 1 and 0 with weights \\w y\\ and \\w (n -
+y)\\.
 
 ## Estimator est = "reg"
 
 Numeric \\M\\ (and numeric or factor columns \\C\\): weighted least
-squares fits of \$\$E\[Y \mid a, m, c\] = \theta_0 + \theta_1' d +
-\theta_2 m + \theta_3' d\\ m + \theta_4' c, \qquad E\[M \mid a, c\] =
-\beta_0 + \beta_1' d + \beta_2' c,\$\$ \\d\\ the indicators of the
-non-reference groups. For group \\g\\ with \\\bar c\\ the weighted mean
-of \\C\\ and \\b = \beta_0 + \beta_2'\bar c\\ (VanderWeele 2015, ch. 2,
-averaged over \\C\\ at its mean because the formulas are linear in
-\\c\\): \$\$\begin{aligned} \mathrm{nde0} &= \theta\_{1g} + \theta\_{3g}
-b, & \mathrm{nie1} &= \beta\_{1g} (\theta_2 + \theta\_{3g}), \\
-\mathrm{nde1} &= \theta\_{1g} + \theta\_{3g} (b + \beta\_{1g}), &
-\mathrm{nie0} &= \beta\_{1g} \theta_2, \\ \mathrm{int} &= \theta\_{3g}
-\beta\_{1g}, & \mathrm{cde}(m) &= \theta\_{1g} + \theta\_{3g} m .
-\end{aligned}\$\$ Only the mean of \\M\\ given \\a, c\\ enters, so a 0/1
-mediator fitted as a linear probability model is allowed; the outcome is
-on the difference scale (a 0/1 outcome as a linear probability model).
-The logistic forms of VanderWeele (2015) and weighting estimators are
-not implemented.
+squares fits of \$\$\begin{aligned} E\[Y \mid a, m, c\] &= \theta_0 +
+\theta_1' d + \theta_2 m + \theta_3' d\\ m + \theta_4' c, \\ E\[M \mid
+a, c\] &= \beta_0 + \beta_1' d + \beta_2' c, \end{aligned}\$\$ \\d\\ the
+indicators of the non-reference groups. For group \\g\\ with \\\bar c\\
+the weighted mean of \\C\\ and \\b = \beta_0 + \beta_2'\bar c\\
+(VanderWeele 2015, ch. 2, averaged over \\C\\ at its mean because the
+formulas are linear in \\c\\): \$\$\begin{aligned} \mathrm{nde0} &=
+\theta\_{1g} + \theta\_{3g} b, & \mathrm{nie1} &= \beta\_{1g}
+(\theta_2 + \theta\_{3g}), \\ \mathrm{nde1} &= \theta\_{1g} +
+\theta\_{3g} (b + \beta\_{1g}), & \mathrm{nie0} &= \beta\_{1g} \theta_2,
+\\ \mathrm{int} &= \theta\_{3g} \beta\_{1g}, & \mathrm{cde}(m) &=
+\theta\_{1g} + \theta\_{3g} m . \end{aligned}\$\$ Only the mean of \\M\\
+given \\a, c\\ enters, so a 0/1 mediator fitted as a linear probability
+model is allowed; the outcome is on the difference scale (a 0/1 outcome
+as a linear probability model). The logistic forms of VanderWeele (2015)
+and weighting estimators are not implemented.
 
 ## Variance and tests
 

@@ -3,14 +3,15 @@
 The mean direction of a set of directions, the mean resultant length `R`
 (from 0, directions spread evenly, to 1, all the same), the circular
 variance `1 - R` and the circular standard deviation (Mardia and Jupp
-2000): with weights \\w_i\\ and angles \\\theta_i\\, \$\$\bar C =
-\frac{\sum w_i \cos\theta_i}{\sum w_i}, \quad \bar S = \frac{\sum w_i
-\sin\theta_i}{\sum w_i}, \quad \bar\theta = \operatorname{atan2}(\bar S,
-\bar C), \quad R = \sqrt{\bar C^2 + \bar S^2}, \quad \mathrm{sd} =
-\sqrt{-2 \log R}.\$\$ Directions are given as angles, or as points seen
-from an origin (the directions of incidents from an offender's base,
-say). The mean direction of points depends on the origin chosen. That
-`R` lies in `[0, 1]` is proved in Lean: see `proof("dirmn")`.
+2000): with weights \\w_i\\ and angles \\\theta_i\\, \$\$\begin{aligned}
+\bar C &= \frac{\sum w_i \cos\theta_i}{\sum w_i}, \\ \bar S &=
+\frac{\sum w_i \sin\theta_i}{\sum w_i}, \\ \bar\theta &=
+\operatorname{atan2}(\bar S, \bar C), \\ R &= \sqrt{\bar C^2 + \bar
+S^2}, \\ \mathrm{sd} &= \sqrt{-2 \log R}. \end{aligned}\$\$ Directions
+are given as angles, or as points seen from an origin (the directions of
+incidents from an offender's base, say). The mean direction of points
+depends on the origin chosen. That `R` lies in `[0, 1]` is proved in
+Lean: see `proof("dirmn")`.
 
 ## Usage
 

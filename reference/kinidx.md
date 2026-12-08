@@ -73,21 +73,22 @@ relationship were equally likely beforehand.
 ## Coancestry
 
 With \\\theta\\ = `theta` above 0, the alleles of the two people that
-are not identical by descent are drawn by the sampling formula \\\Pr(y
-\mid n_y \text{ of } n) = \[n_y \theta + (1 - \theta) p_y\] / \[1 +
-(n - 1) \theta\]\\ (Weir 2020, eq. 12.3), as Weir (2020, sec. 12.2.2.1)
+are not identical by descent are drawn by the sampling formula \$\$\Pr(y
+\mid n_y \text{ of } n) = \frac{n_y \theta + (1 - \theta) p_y}{1 +
+(n - 1) \theta}\$\$ (Weir 2020, eq. 12.3), as Weir (2020, sec. 12.2.2.1)
 does for related people in a structured population. For \\G_1 = ab\\ and
 \\G_2 = cd\\, with \\\Pr(\cdot \mid S)\\ the formula after the alleles
-\\S\\, \$\$P_0 = m \Pr(c \mid ab) \Pr(d \mid abc), \quad P_1 =
-\sum\_{(x, y)} \frac{n_x(ab)}{2} \Pr(y \mid ab), \quad \mathrm{KI} =
-k_0 + k_1 \frac{P_1}{P_0} + k_2 \frac{1(G_2 = G_1)}{P_0},\$\$ where
-\\m\\ is 2 for a heterozygous \\G_2\\ and 1 otherwise, the sum runs over
-the orderings \\(x, y)\\ of \\G_2\\ (one for a homozygote: \\x\\ the
-allele shared by descent, \\y\\ the other), and \\n_x(ab)\\ counts \\x\\
-in \\G_1\\. With \\\theta = 0\\ this is the index above. For example
-\\G_1 = uv\\, \\G_2 = uw\\ gives \\k_0 + k_1 (1 + 2\theta) / (4
-\[\theta + (1 - \theta) p_u\])\\. The frequency of an allele of \\G_2\\
-that \\G_1\\ lacks cancels, so `freq` still holds only those of `g1`.
+\\S\\, \$\$\begin{aligned} P_0 &= m \Pr(c \mid ab) \Pr(d \mid abc), \\
+P_1 &= \sum\_{(x, y)} \frac{n_x(ab)}{2} \Pr(y \mid ab), \\ \mathrm{KI}
+&= k_0 + k_1 \frac{P_1}{P_0} + k_2 \frac{1(G_2 = G_1)}{P_0},
+\end{aligned}\$\$ where \\m\\ is 2 for a heterozygous \\G_2\\ and 1
+otherwise, the sum runs over the orderings \\(x, y)\\ of \\G_2\\ (one
+for a homozygote: \\x\\ the allele shared by descent, \\y\\ the other),
+and \\n_x(ab)\\ counts \\x\\ in \\G_1\\. With \\\theta = 0\\ this is the
+index above. For example \\G_1 = uv\\, \\G_2 = uw\\ gives \\k_0 + k_1
+(1 + 2\theta) / (4 \[\theta + (1 - \theta) p_u\])\\. The frequency of an
+allele of \\G_2\\ that \\G_1\\ lacks cancels, so `freq` still holds only
+those of `g1`.
 
 The index weighs the DNA for one relationship against one alternative;
 it is not the probability that the people are related, and `post`

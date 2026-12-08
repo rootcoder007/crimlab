@@ -143,9 +143,10 @@ $$\bar x = \bar x_A + \delta \frac{n_B}{n}, \qquad M_2 = M_{2A} +
   M_{2B} + \delta^2 \frac{n_A n_B}{n},$$
 $$M_3 = M_{3A} + M_{3B} + \delta^3 \frac{n_A n_B (n_A - n_B)}{n^2} +
   3 \delta \frac{n_A M_{2B} - n_B M_{2A}}{n},$$
-$$M_4 = M_{4A} + M_{4B} + \delta^4 \frac{n_A n_B (n_A^2 - n_A n_B
-  + n_B^2)}{n^3} + 6 \delta^2 \frac{n_A^2 M_{2B} + n_B^2 M_{2A}}{n^2} + 4
-  \delta \frac{n_A M_{3B} - n_B M_{3A}}{n}.$$
+$$\begin{aligned} M_4 = M_{4A} + M_{4B} &amp;+ \delta^4 \frac{n_A n_B
+  (n_A^2 - n_A n_B + n_B^2)}{n^3} \\ &amp;+ 6 \delta^2 \frac{n_A^2 M_{2B} +
+  n_B^2 M_{2A}}{n^2} + 4 \delta \frac{n_A M_{3B} - n_B M_{3A}}{n}.
+  \end{aligned}$$
 Notation: \(n_A\), \(n_B\) the counts of the two states. Algorithm:
 per block two passes, then one merge, \(O(\text{block})\)
 work and \(O(1)\) memory. No assumption about the data: these are

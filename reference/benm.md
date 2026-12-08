@@ -80,10 +80,11 @@ the share of assets that are neither current nor plant; \\SGI = sales_t
 ppe)\\, the rate of depreciation; \\SGAI = (sga_t / sales_t) /
 (sga\_{t-1} / sales\_{t-1})\\; \\LVGI = (debt_t / ta_t) / (debt\_{t-1} /
 ta\_{t-1})\\; and \\TATA = (ni_t - cfo_t) / ta_t\\, total accruals to
-total assets, in the form of Beneish, Lee and Nichols (2013). \$\$M =
--4.84 + 0.920\\DSRI + 0.528\\GMI + 0.404\\AQI + 0.892\\SGI +
-0.115\\DEPI - 0.172\\SGAI + 4.679\\TATA - 0.327\\LVGI.\$\$ A score above
-`cut`, -1.78 by default (Beneish, Lee and Nichols 2013), is flagged.
+total assets, in the form of Beneish, Lee and Nichols (2013).
+\$\$\begin{aligned} M = -4.84 &+ 0.920\\DSRI + 0.528\\GMI + 0.404\\AQI +
+0.892\\SGI \\ &+ 0.115\\DEPI - 0.172\\SGAI + 4.679\\TATA - 0.327\\LVGI.
+\end{aligned}\$\$ A score above `cut`, -1.78 by default (Beneish, Lee
+and Nichols 2013), is flagged.
 
 The score is a screen with many false alarms: a firm that grows fast for
 honest reasons scores high. It is a reason to read the accounts.

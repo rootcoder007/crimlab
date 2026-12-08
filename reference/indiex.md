@@ -12,8 +12,8 @@ lists, and with `load = TRUE` loads the first.
 
 ``` r
 indiex(
-  name = c("health", "mentalhealth", "wellbeing", "suicide", "censuspop", "censushh",
-    "lifeexp", "infantmort"),
+  name = c("health", "mentalhealth", "wellbeing", "suicide", "censuspop",
+    "censushh", "lifeexp", "infantmort"),
   load = FALSE,
   base = getOption("crimlab.data", "https://data.crimlab.dev")
 )

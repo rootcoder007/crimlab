@@ -17,7 +17,8 @@ agencies of a state, with their ORI codes).
 
 ``` r
 fbiget(
-  what = c("summarized", "arrest", "hate", "nibrs", "shr", "property", "pe", "agency"),
+  what = c("summarized", "arrest", "hate", "nibrs", "shr", "property",
+    "pe", "agency"),
   place = NULL,
   offense = NULL,
   from = NULL,

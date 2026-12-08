@@ -66,27 +66,28 @@ standard error, \\(\sum_g w_g)^{-1/2}\\), `q`, `df`, `p_value`, `i2`,
 ## Details
 
 With estimates \\y_g\\, standard errors \\s_g\\ from the published
-intervals and weights \\w_g = 1/s_g^2\\, \$\$s_g = \frac{hi_g - lo_g}{2
-z}, \qquad \bar y_w = \frac{\sum_g w_g y_g}{\sum_g w_g}, \qquad Q =
-\sum_g w_g (y_g - \bar y_w)^2, \qquad I^2 = \max\Big(0, \frac{Q - (G -
-1)}{Q}\Big),\$\$ \\z\\ the normal quantile of `conflvl` (the intervals
-are read as symmetric normal ones). Cochran's \\Q\\ has a chi-squared
-distribution on \\G - 1\\ degrees of freedom when the groups share one
-value, and \\I^2\\ is the share of the spread that is real rather than
-sampling error (Higgins and Thompson 2002). A pooled figure is a
-weighted mean of different populations whenever \\I^2\\ is large; a
-population-weighted total also depends on how many people are in each
-group, so it is mostly the largest group's figure. Rows that pool groups
-are left out (`pooled`, or labels starting with "Total", "Indigenous
-identity", "Aboriginal identity", "Total Indigenous" or "Indigenous
-population"); every other row is included, so drop a reference group
-yourself, and never test overlapping groups (`"alone"` beside “alone or
-in combination”) together: they are not independent. Rows with a quality
-flag `"F"`, `"x"`, `".."` or `"..."` (suppressed) are left out; other
-flags than those and `"E"` are treated as usable, with a warning. An
-estimate outside its own interval is not compared, with a warning. With
-two or three groups the test has little power and \\I^2\\ is imprecise;
-a large \\p\\ is not evidence that the groups are the same.
+intervals and weights \\w_g = 1/s_g^2\\, \$\$\begin{aligned} s_g &=
+\frac{hi_g - lo_g}{2 z}, \\ \bar y_w &= \frac{\sum_g w_g y_g}{\sum_g
+w_g}, \\ Q &= \sum_g w_g (y_g - \bar y_w)^2, \\ I^2 &= \max\Big(0,
+\frac{Q - (G - 1)}{Q}\Big), \end{aligned}\$\$ \\z\\ the normal quantile
+of `conflvl` (the intervals are read as symmetric normal ones).
+Cochran's \\Q\\ has a chi-squared distribution on \\G - 1\\ degrees of
+freedom when the groups share one value, and \\I^2\\ is the share of the
+spread that is real rather than sampling error (Higgins and Thompson
+2002). A pooled figure is a weighted mean of different populations
+whenever \\I^2\\ is large; a population-weighted total also depends on
+how many people are in each group, so it is mostly the largest group's
+figure. Rows that pool groups are left out (`pooled`, or labels starting
+with "Total", "Indigenous identity", "Aboriginal identity", "Total
+Indigenous" or "Indigenous population"); every other row is included, so
+drop a reference group yourself, and never test overlapping groups
+(`"alone"` beside “alone or in combination”) together: they are not
+independent. Rows with a quality flag `"F"`, `"x"`, `".."` or `"..."`
+(suppressed) are left out; other flags than those and `"E"` are treated
+as usable, with a warning. An estimate outside its own interval is not
+compared, with a warning. With two or three groups the test has little
+power and \\I^2\\ is imprecise; a large \\p\\ is not evidence that the
+groups are the same.
 
 ## Setting and notation
 

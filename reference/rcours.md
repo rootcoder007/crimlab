@@ -88,12 +88,13 @@ continuous feature) and \\c_j \ge 0\\ the cost of one unit of change
 
 ## Estimand
 
-For a flagged person, the recourse problem \$\$\min\_{\Delta} \sum\_{j
-\in A} c_j \|\Delta_j\| \quad \text{s.t.} \quad b + w'(x_i + \Delta) \le
-t,\\ l_j \le x\_{ij} + \Delta_j \le u_j,\\ \Delta_j \in h_j \mathbb{Z}
-\\ (h_j \> 0),\\ \Delta_j = 0\\ (j \notin A).\$\$ Reaching the cut
-exactly counts as not flagged. Its optimal cost is `cost`; `feasible` is
-`FALSE` when no \\\Delta\\ satisfies the constraints (`cost` `Inf`).
+For a flagged person, the recourse problem \$\$\begin{aligned}
+&\min\_{\Delta} \sum\_{j \in A} c_j \|\Delta_j\| \quad \text{s.t.} \quad
+b + w'(x_i + \Delta) \le t,\\ l_j \le x\_{ij} + \Delta_j \le u_j, \\
+&\Delta_j \in h_j \mathbb{Z} \\ (h_j \> 0),\\ \Delta_j = 0\\ (j \notin
+A). \end{aligned}\$\$ Reaching the cut exactly counts as not flagged.
+Its optimal cost is `cost`; `feasible` is `FALSE` when no \\\Delta\\
+satisfies the constraints (`cost` `Inf`).
 
 ## Algorithm
 

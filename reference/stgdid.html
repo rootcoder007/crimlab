@@ -197,19 +197,19 @@ with <code>n</code>, the switchers); <code>dynamic</code>, by event time (<code>
 (<code>ctrl = "never"</code>) or not yet treated by period \(\max(t, b)\) (<code>"notyet"</code>, outside cohort \(g\)). For <code>mthd = "csa"</code> the
 group-time effect is the cohort's mean change from the base period
 \(b\) less the comparison units',
-$$\widehat{\mathrm{ATT}}(g, t) = \frac{1}{n_g} \sum_{i \in g}
-  \Delta_i - \frac{1}{|C_{gt}|} \sum_{i \in C_{gt}} \Delta_i, \qquad
-  \Delta_i = Y_{it} - Y_{ib},$$
+$$\begin{aligned} \widehat{\mathrm{ATT}}(g, t) &amp;= \frac{1}{n_g} \sum_{i
+  \in g} \Delta_i - \frac{1}{|C_{gt}|} \sum_{i \in C_{gt}} \Delta_i, \\
+  \Delta_i &amp;= Y_{it} - Y_{ib}, \end{aligned}$$
 with \(b = g - 1\) from adoption on (\(t \ge g\)) and
 \(b = t - 1\) before (the <code>"varying"</code> base of the 'did' package), so an
 effect before adoption is a placebo over one period. With <code>adj</code>,
 parallel trends need hold only given the covariates \(X_i\), taken at
 the base period, and each cell is the estimator of Sant'Anna and Zhao
 (2020) on the cohort and its comparison units:
-$$\widehat{\mathrm{ATT}}_{dr}(g, t) = \frac{1}{n_g} \sum_{i \in g}
-  \{\Delta_i - \hat m(X_i)\} - \frac{\sum_{i \in C} \omega_i \{\Delta_i -
-  \hat m(X_i)\}}{\sum_{i \in C} \omega_i}, \qquad \omega_i = \frac{\hat
-  p(X_i)}{1 - \hat p(X_i)},$$
+$$\begin{aligned} \widehat{\mathrm{ATT}}_{dr}(g, t) &amp;= \frac{1}{n_g}
+  \sum_{i \in g} \{\Delta_i - \hat m(X_i)\} - \frac{\sum_{i \in C} \omega_i
+  \{\Delta_i - \hat m(X_i)\}}{\sum_{i \in C} \omega_i}, \\ \omega_i &amp;=
+  \frac{\hat p(X_i)}{1 - \hat p(X_i)}, \end{aligned}$$
 with \(\hat m\) the least-squares fit of \(\Delta\) on \(X\)
 among the comparison units and \(\hat p\) the logistic propensity of
 belonging to the cohort, fitted on the cohort and its comparison units
@@ -228,10 +228,10 @@ adoption on are left out.</p>
 <p>The overall effect averages the effects after adoption weighted by
 cohort size (the <code>"simple"</code> aggregation of 'did'), and the effect at
 event time \(e\) averages over the cohorts observed at \(e\):
-$$\hat\theta = \frac{\sum_{(g, t): t \ge g} n_g
-  \widehat{\mathrm{ATT}}(g, t)}{\sum_{(g, t): t \ge g} n_g}, \qquad
-  \hat\theta(e) = \frac{\sum_g n_g \widehat{\mathrm{ATT}}(g, g + e)}
-  {\sum_g n_g},$$
+$$\begin{aligned} \hat\theta &amp;= \frac{\sum_{(g, t): t \ge g} n_g
+  \widehat{\mathrm{ATT}}(g, t)}{\sum_{(g, t): t \ge g} n_g}, \\ \hat\theta(e)
+  &amp;= \frac{\sum_g n_g \widehat{\mathrm{ATT}}(g, g + e)} {\sum_g n_g},
+  \end{aligned}$$
 over the cells that could be estimated. Event time counts observed
 periods, so \(e &lt; 0\) are the placebo cells. Units treated from the
 first period are left out.</p>
@@ -239,11 +239,11 @@ first period are left out.</p>
 units that switch into treatment are compared with the units untreated
 in \(t - 1\) and \(t\), and the \(N_{-,t}\) units that
 switch out with the units treated in both:
-$$\mathrm{DID}_{+,t} = \bar\Delta_{\mathrm{join}} -
-  \bar\Delta_{\mathrm{stay\,0}}, \qquad \mathrm{DID}_{-,t} =
-  \bar\Delta_{\mathrm{stay\,1}} - \bar\Delta_{\mathrm{leave}}, \qquad
-  \mathrm{DID}_M = \frac{\sum_t (N_{+,t} \mathrm{DID}_{+,t} + N_{-,t}
-  \mathrm{DID}_{-,t})}{\sum_t (N_{+,t} + N_{-,t})},$$
+$$\begin{aligned} \mathrm{DID}_{+,t} &amp;= \bar\Delta_{\mathrm{join}} -
+  \bar\Delta_{\mathrm{stay\,0}}, \\ \mathrm{DID}_{-,t} &amp;=
+  \bar\Delta_{\mathrm{stay\,1}} - \bar\Delta_{\mathrm{leave}}, \\
+  \mathrm{DID}_M &amp;= \frac{\sum_t (N_{+,t} \mathrm{DID}_{+,t} + N_{-,t}
+  \mathrm{DID}_{-,t})}{\sum_t (N_{+,t} + N_{-,t})}, \end{aligned}$$
 with \(\bar\Delta\) the mean change \(Y_{it} -
 Y_{i,t-1}\) of each group; a period enters only for the
 switchers that have a comparison group in it, and <code>n</code> counts those
