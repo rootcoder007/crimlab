@@ -966,6 +966,11 @@ SEXP C_clab_r_ncvpwy(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_ncvrg(SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_ncvfr(SEXP, SEXP, SEXP);
 SEXP C_clab_r_ncvjk(SEXP, SEXP);
+SEXP C_clab_r_dppool(SEXP, SEXP);
+SEXP C_clab_r_dpgh(SEXP);
+SEXP C_clab_r_dpll(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_dpfit(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_dpape(SEXP, SEXP, SEXP);
 
 static const R_CallMethodDef calls[] = {
     {"C_clab_r_svgmap", fn<&C_clab_r_svgmap>(), 4},
@@ -1489,6 +1494,11 @@ static const R_CallMethodDef calls[] = {
     {"C_clab_r_ncvrg", fn<&C_clab_r_ncvrg>(), 5},
     {"C_clab_r_ncvfr", fn<&C_clab_r_ncvfr>(), 3},
     {"C_clab_r_ncvjk", fn<&C_clab_r_ncvjk>(), 2},
+    {"C_clab_r_dppool", fn<&C_clab_r_dppool>(), 2},
+    {"C_clab_r_dpgh", fn<&C_clab_r_dpgh>(), 1},
+    {"C_clab_r_dpll", fn<&C_clab_r_dpll>(), 7},
+    {"C_clab_r_dpfit", fn<&C_clab_r_dpfit>(), 8},
+    {"C_clab_r_dpape", fn<&C_clab_r_dpape>(), 3},
     {nullptr, nullptr, 0}};
 
 void R_init_crimlab(DllInfo *dll) {
