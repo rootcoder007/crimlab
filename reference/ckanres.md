@@ -204,12 +204,13 @@ cookie, no cache): `ckanres()` `<portal>/api/3/action/package_show?id=`;
 `<layer>/query?where=1=1&returnCountOnly=true&f=json`; `scres()`
 `https://www150.statcan.gc.ca/t1/wds/rest/getFullTableDownloadCSV/`
 `<pid>/<lang>`; `srcurl()` the request of its source's kind (none for a
-page or a portal); `srcget()` `url` itself, written to `dest.part` and
-renamed to `dest` only when complete. A metadata request waits at most
-60 seconds. When a portal is unreachable, slow or answers with an error
-or with something that is not its JSON, the call stops with an error
-naming the host; nothing is returned and no file is left at `dest`.
-`srcls()` makes no request.
+page or a portal); `srcget()` `url` itself, written in a new folder
+beside `dest` that only the user can open and renamed to `dest` only
+when complete. A metadata request waits at most 60 seconds. When a
+portal is unreachable, slow or answers with an error or with something
+that is not its JSON, the call stops with an error naming the host;
+nothing is returned and no file is left at `dest`. `srcls()` makes no
+request.
 
 ## Large files and poor connections
 
