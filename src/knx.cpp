@@ -45,6 +45,8 @@ void cells(const std::vector<int> &pi, const std::vector<int> &pj, const std::ve
 int clab_knxnr(const double *x, const double *y, const double *t, int n, const double *ds, int ks,
                const double *dt, int kt, int nsim, unsigned int seed, double *out) CLAB_TRY {
   if (n < 3 || ks < 1 || kt < 1 || nsim < 0) return CLAB_EARG;
+  // the ks * kt cells of the table are counted in int
+  if (static_cast<double>(ks) * kt > kutil::maxcell) return CLAB_EARG;
   if (!edges(ds, ks) || !edges(dt, kt)) return CLAB_EDOM;
   for (int i = 0; i < n; ++i) {
     if (!std::isfinite(x[i]) || !std::isfinite(y[i]) || !std::isfinite(t[i])) {

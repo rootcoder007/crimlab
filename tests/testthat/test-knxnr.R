@@ -95,7 +95,11 @@ test_that("knxnr() refuses bad input in words", {
          dt = numeric(0)),
     list("`t`", p, t = 1:4, ds = 1, dt = 1),
     list("`dt`", p, t = 1:5, ds = 1, dt = 0),
-    list("`nsim`", p, t = 1:5, ds = 1, dt = 1, nsim = -1)
+    list("`nsim`", p, t = 1:5, ds = 1, dt = 1, nsim = -1),
+    # 65536 x 65537 cells is 2^32 + 65536: an int count wrapped to 65536
+    # and the kernel wrote past the table
+    list("time bands \\(4295032832\\) must be at most", p,
+         t = 1:5, ds = 1:65536, dt = 1:65537)
   ))
 })
 

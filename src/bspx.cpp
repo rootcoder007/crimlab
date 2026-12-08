@@ -13,6 +13,7 @@
 #include <vector>
 
 #include "crimlab.h"
+#include "kutil.h"
 #include "rchk.h"
 #include "spin.h"
 
@@ -238,6 +239,10 @@ SEXP C_clab_r_knxnr(SEXP x, SEXP y, SEXP t, SEXP ds, SEXP dt, SEXP nsim, SEXP se
   const int ks = static_cast<int>(XLENGTH(sv)), kt = static_cast<int>(XLENGTH(bv));
   const int ns = clab::whole(nsim, "nsim", 0);
   const unsigned int sd = ns > 0 ? csp::seed(seed) : 0u;
+  if (static_cast<double>(ks) * kt > kutil::maxcell) {
+    fail("the distance bands times the time bands (%.0f) must be at most %.0f.", static_cast<double>(ks) * kt,
+         kutil::maxcell);
+  }
   const int m = ks * kt;
   SEXP o = PROTECT(real(3 * static_cast<R_xlen_t>(m) + 1));
   kc(clab_knxnr(p.x, p.y, REAL(tv), n, REAL(sv), ks, REAL(bv), kt, ns, sd, REAL(o)),
