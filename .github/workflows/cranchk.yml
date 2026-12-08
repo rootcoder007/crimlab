@@ -72,6 +72,17 @@ jobs:
           extra-packages: any::V8
           needs: check
           cache: false
+      # TinyTeX is minimal and R CMD Rd2pdf cannot install what it lacks:
+      # the LaTeX packages the manual loads beyond it (\mathscr in the
+      # equations, the inconsolata and times fonts), as CRAN's full TeX Live
+      # has them
+      - name: the LaTeX packages of the manual
+        shell: Rscript {0}
+        run: |
+          tinytex::tlmgr_install(c("mathrsfs", "rsfs", "inconsolata",
+            "psnfss", "times", "helvetic", "courier", "bm", "tools",
+            "amsfonts", "amsmath", "url", "xkeyval", "etoolbox", "hyperref",
+            "makeindex", "ae", "upquote"))
       - name: R CMD check --as-cran, timed
         shell: bash
         run: |
