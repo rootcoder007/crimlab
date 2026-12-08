@@ -17,8 +17,22 @@ tab <- utils::read.csv(file.path(a[1], "tol.csv"), stringsAsFactors = FALSE)
 sf <- file.path(a[2], "status.csv")
 st <- if (file.exists(sf)) utils::read.csv(sf, stringsAsFactors = FALSE)
 
-# one leaf: o stored, n regenerated
-one <- function(o, n, kind, tol) {
+# the machine a fixture was written on: the architecture in its second
+# header line ("# On R version ..., x86_64-redhat-linux-gnu, ...")
+arch <- function(file) {
+  l <- grep("^# On R version", readLines(file, n = 5L), value = TRUE)
+  if (!length(l)) return(NA_character_)
+  sub("-.*", "", trimws(strsplit(l[1], ",", fixed = TRUE)[[1]][2]))
+}
+
+# Values written on another architecture are compared exactly only up to
+# its rounding: fused multiply-add (arm64) rounds a few bits differently
+# from x86-64, in the reference packages as much as anywhere. An exact
+# leaf then passes within 1e-12 relative or 1e-13 absolute, and says so.
+xtol <- function(r) r$rel <= 1e-12 || r$abs <= 1e-13
+
+# one leaf: o stored, n regenerated; cross: written on other machines
+one <- function(o, n, kind, tol, cross = FALSE) {
   r <- list(abs = 0, rel = 0, same = identical(o, n), ok = TRUE, note = "")
   if (r$same) return(r)
   r[c("abs", "rel")] <- NA_real_
@@ -43,13 +57,14 @@ one <- function(o, n, kind, tol) {
   eq <- function(x, y) isTRUE(all.equal(x, y, tolerance = tol))
   r$ok <- switch(kind,
     report = TRUE,
-    exact = FALSE,
+    exact = cross && xtol(r),
     equal = eq(o, n),
     each = all(mapply(eq, o, n)),
     maxrel = r$rel <= tol,
     maxabs = r$abs <= tol,
     stop("unknown kind ", kind)
   )
+  if (kind == "exact" && r$ok) r$note <- "within cross-architecture rounding"
   r
 }
 
@@ -68,6 +83,7 @@ for (f in unique(tab$fixture)) {
     ))
     next
   }
+  cross <- !identical(arch(of), arch(nf))
   ol <- dget(of)
   nl <- dget(nf)
   pk <- paste(names(nl$pkgs), nl$pkgs, collapse = ", ")
@@ -81,7 +97,7 @@ for (f in unique(tab$fixture)) {
     kind <- if (is.na(i[j])) "exact" else t$kind[i[j]]
     tol <- if (is.na(i[j])) 0 else t$tol[i[j]]
     r <- if (p %in% names(nl)) {
-      one(ol[[j]], nl[[p]], kind, tol)
+      one(ol[[j]], nl[[p]], kind, tol, cross)
     } else {
       list(abs = NA, rel = NA, same = FALSE, ok = FALSE, note = "missing")
     }
