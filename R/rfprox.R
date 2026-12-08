@@ -126,17 +126,15 @@ rfimp <- function(x, y, iter = 5, ntree = 300, seed = 1, ...) {
 #' @noRd
 .rfi1 <- function(v, na, P) {
   o <- which(!na)
-  for (i in which(na)) {
-    pw <- P[i, o]
-    if (sum(pw) <= 0) next
-    if (is.numeric(v)) {
-      v[i] <- sum(pw * v[o]) / sum(pw)
-    } else {
-      u <- if (is.factor(v)) levels(v) else sort(unique(v[o]))
-      s <- tapply(pw, factor(v[o], u), sum)
-      s[is.na(s)] <- 0
-      v[i] <- u[which.max(s)]
-    }
+  i <- which(na)
+  fac <- !is.numeric(v)
+  u <- if (fac) {
+    if (is.factor(v)) levels(v) else sort(unique(v[o]))
+  }
+  k <- .Call(C_clab_r_rfi1, P, i, o,
+             if (fac) match(v[o], u) else as.double(v[o]), fac, length(u))
+  if (any(k$ok)) {
+    v[i[k$ok]] <- if (fac) u[k$val[k$ok]] else k$val[k$ok]
   }
   v
 }
