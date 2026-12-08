@@ -63,6 +63,59 @@ function Install-Crimlab {
     if ($b -ge 1KB) { return ('{0:N1} KiB' -f ($b / 1KB)) }
     return "$b B"
   }
+  # The logo's motif, the name and the tagline after the file table,
+  # then the first commands: 24-bit colour in Windows Terminal or where
+  # COLORTERM says so, the same characters uncoloured otherwise. Rows are
+  # tokens (cRRGGBB a colour, else a hex code point), from dev/banner.py.
+  function Write-Row([string]$row, [string]$tail = '') {
+    $e = [char]27
+    $c = $env:WT_SESSION -or ($env:COLORTERM -in 'truecolor', '24bit')
+    $s = ''
+    foreach ($t in ($row -split ' ')) {
+      if ($t -eq '') { continue }
+      if ($t[0] -eq 'c' -and $t.Length -eq 7) {
+        if ($c) {
+          $v = [Convert]::ToInt32($t.Substring(1), 16)
+          $s += "${e}[38;2;$(($v -shr 16) -band 255);$(($v -shr 8) -band 255);$($v -band 255)m"
+        }
+      } else { $s += [string][char][Convert]::ToInt32($t, 16) }
+    }
+    if ($c) { $s += "${e}[0m" }
+    [Console]::Error.WriteLine("  $s$tail")
+  }
+  function Write-ClabBanner([string]$ver) {
+    $enc = [Console]::OutputEncoding
+    try {
+      [Console]::OutputEncoding = [Text.Encoding]::UTF8
+      [Console]::Error.WriteLine('')
+      foreach ($r in @(
+    '',
+    '',
+    '20 20 20 20 20 20 20 20 ce9e3d3 25cb 20 25cb 20 20 ce0533d 25cf 20 20 ce9e3d3 25cb 20 25cb',
+    '20 20 20 20 20 20 20 ce9e3d3 2501 2501 2501 2501 2501 20 2501 2501 2501 2501 2501 2501 2501',
+    '20 20 20 20 20 20 20 20 20 ce9e3d3 25a3 20 20 20 20 20 20 25a3',
+    '20 20 20 20 20 20 20 20 ce9e3d3 2501 2501 2501 2501 2501 2501 2501 2501 2501 2501 2501',
+    '20 20 20 20 20 20 20 20 20 20 20 ce9e3d3 2523 2501 2501 20 ce0533d 2588 2588',
+    '20 20 20 20 20 20 20 c8a8f98 2501 2501 2501 2501 2501 2501 2501 2501 2501 2501 2501 2501 2501 2501',
+    '',
+    '')) {
+        Write-Row $r
+        Start-Sleep -Milliseconds 40
+      }
+      [Console]::Error.WriteLine('')
+      Write-Row ('ce9e3d3 43 ce9e3d3 52 ce9e3d3 49 ce9e3d3 4d ce0533d 4c ce9e3d3 41 ce9e3d3 42' -replace ' (c[0-9a-f]{6})', ' 20 $1') "  $ver"
+      [Console]::Error.WriteLine("  criminology and sociolegal statistics from the shell")
+    } finally { [Console]::OutputEncoding = $enc }
+  }
+  function Write-ClabNext {
+    [Console]::Error.WriteLine('')
+    foreach ($n in @(
+    @('every function:', 'crimlab -l'),
+    @('one function:', 'crimlab help orrisk'),
+    @('all options:', 'crimlab -h'))) {
+      [Console]::Error.WriteLine(('  {0,-16}{1}' -f $n[0], $n[1]))
+    }
+  }
   function Fail([string]$m) { throw "crimlab install: error: $m; nothing was installed" }
   function Get-File([string]$url, [string]$dest, [switch]$Bar) {
     $old = $ProgressPreference
@@ -177,11 +230,13 @@ function Install-Crimlab {
     Copy-Item -LiteralPath $exe -Destination (Join-Path $bin 'crimlab.exe') -Force
     if ($script:clabTty) {
       [Console]::Error.WriteLine('')
-      [Console]::Error.WriteLine((' {0,-40} {1,-10} {2}' -f 'File', 'Size', 'Check'))
-      [Console]::Error.WriteLine((' {0,-40} {1,-10} {2}' -f 'SHA256SUMS',
+      # the first column as wide as the longest file name, so the columns hold
+      $fmt = ' {0,-' + [Math]::Max(10, $name.Length) + '}  {1,-10} {2}'
+      [Console]::Error.WriteLine(($fmt -f 'File', 'Size', 'Check'))
+      [Console]::Error.WriteLine(($fmt -f 'SHA256SUMS',
           (Get-Size (Join-Path $tmp 'SHA256SUMS')), 'signature: see step 2'))
-      [Console]::Error.WriteLine((' {0,-40} {1,-10} {2}' -f $name, (Get-Size $zip),
-          'SHA-256 matches'))
+      [Console]::Error.WriteLine(($fmt -f $name, (Get-Size $zip), 'SHA-256 matches'))
+      Write-ClabBanner $ver
       [Console]::Error.WriteLine('')
       Mark " crimlab $ver" 'Green' "($target) installed into $prefix"
     } else {
@@ -194,6 +249,7 @@ function Install-Crimlab {
       Say "add $bin to PATH (for your user, new windows):"
       Say "  [Environment]::SetEnvironmentVariable('PATH', `"$bin;`" + [Environment]::GetEnvironmentVariable('PATH', 'User'), 'User')"
     }
+    if ($script:clabTty) { Write-ClabNext }
   } finally {
     Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
   }
