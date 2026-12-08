@@ -578,7 +578,7 @@ odls <- function(
   on.exit({
     sink(if (m == 2L) NULL else getConnection(m), type = "message")
     close(z)
-  })
+  }, add = TRUE)
   tryCatch(readBin(con, "raw", k), error = identity, warning = identity)
 }
 
