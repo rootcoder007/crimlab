@@ -962,6 +962,8 @@ SEXP C_clab_r_svgmap(SEXP, SEXP, SEXP, SEXP);
 // slice f4
 SEXP C_clab_r_bwpop(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_bwind(SEXP);
+SEXP C_clab_r_ladrbd(SEXP, SEXP);
+SEXP C_clab_r_rfi1(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 
 static const R_CallMethodDef calls[] = {
     {"C_clab_r_svgmap", fn<&C_clab_r_svgmap>(), 4},
@@ -1481,6 +1483,8 @@ static const R_CallMethodDef calls[] = {
     // slice f4
     {"C_clab_r_bwpop", fn<&C_clab_r_bwpop>(), 7},
     {"C_clab_r_bwind", fn<&C_clab_r_bwind>(), 1},
+    {"C_clab_r_ladrbd", fn<&C_clab_r_ladrbd>(), 2},
+    {"C_clab_r_rfi1", fn<&C_clab_r_rfi1>(), 6},
     {nullptr, nullptr, 0}};
 
 void R_init_crimlab(DllInfo *dll) {

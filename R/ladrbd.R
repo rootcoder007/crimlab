@@ -54,12 +54,7 @@ ladrbd <- function(loss, eta = 0.01) {
   fn <- "ladrbd"
   loss <- .cknum(loss, "loss", fn, scalar = FALSE)
   eta <- .cknum(eta, "eta", fn, positive = TRUE)
-  rel <- numeric(length(loss))
-  best <- Inf
-  for (t in seq_along(loss)) {
-    if (loss[t] < best - eta) best <- eta * round(loss[t] / eta)
-    rel[t] <- best
-  }
+  rel <- .Call(C_clab_r_ladrbd, as.double(loss), eta)
   new <- c(TRUE, rel[-1L] != rel[-length(rel)])
   structure(list(tab = data.frame(t = seq_along(loss), loss = loss,
                                   released = rel, new = new),
