@@ -524,10 +524,10 @@ odls <- function(
             class = "data.frame", row.names = .set_row_names(nr))
 }
 
-#' The bytes the gzip bytes b hold, to a bounded size: inflated in
-#' pieces, as .vpunzip() does, so that a small file that inflates to
-#' gigabytes (a gzip bomb) is refused as it grows, then checked against
-#' the CRC-32 and length at its end.
+#' The bytes the gzip bytes b hold, inflated in pieces to the size the
+#' file declares at its end and no further, so that a small file that
+#' would inflate to gigabytes (a gzip bomb) stops there, then checked
+#' against the CRC-32 and length at its end.
 #' @noRd
 .odbytes <- function(b, key, fn) {
   # a gzip file has 18 bytes at least (memDecompress() crashed R on fewer)
@@ -535,28 +535,51 @@ odls <- function(
   if (n < 18L || !identical(b[1:2], as.raw(c(0x1f, 0x8b)))) {
     .ckstop(fn, "`%s` could not be read: it is not a gzip file", key)
   }
-  # ponytail: the ceiling of .vpunzip() without its 1 GiB cap; a real table
-  # that compresses more than 200 to 1 and is over 64 MiB would be refused
-  lim <- min(2^31 - 2, max(64 * 2^20, 200 * n))
   bad <- function(why) .ckstop(fn, "`%s` could not be read: %s", key, why)
+  # the length at the end (modulo 2^32) is part of the file whose SHA-256
+  # the manifest lists, so as sure as the manifest: a table that compresses
+  # well is read whole, whatever its ratio, and R holds at most 2^31 - 1
+  # bytes in one vector
+  lim <- sum(as.numeric(b[(n - 3L):n]) * 256^(0:3))
+  if (lim > 2^31 - 2) bad("it inflates to more than R can hold in memory")
   con <- gzcon(rawConnection(b))
   on.exit(close(con), add = TRUE)
+  rd <- function(k) {
+    p <- .odrd(con, k)
+    if (inherits(p, "condition")) bad(conditionMessage(p))
+    p
+  }
   out <- list()
   tot <- 0
-  repeat {
-    p <- tryCatch(readBin(con, "raw", 4194304L), error = function(e) {
-      bad(conditionMessage(e))
-    }, warning = function(w) bad(conditionMessage(w)))
+  while (tot < lim) {
+    p <- rd(min(4194304, lim - tot))
     if (!length(p)) break
     tot <- tot + length(p)
-    if (tot > lim) bad("it inflates to more than the size limit")
     out[[length(out) + 1L]] <- p
   }
   out <- do.call(c, c(list(raw()), out))
   if (!.Call(C_clab_r_gzend, out, b[(n - 7L):n])) {
     bad("it is truncated or damaged (its data do not match its CRC-32)")
   }
+  if (length(rd(1L))) bad("it inflates to more than the length it declares")
   out
+}
+
+#' k bytes more from the gzip connection con, or the condition its reader
+#' raised. gzcon() writes "crc error" to standard error, not as a warning,
+#' when the CRC-32 at the end is not the data's: that goes nowhere here,
+#' as .odbytes() checks the CRC-32 itself and refuses the table in words.
+#' The sink is undone before any refusal, which it would otherwise hide.
+#' @noRd
+.odrd <- function(con, k) {
+  z <- file(nullfile(), "w")
+  m <- sink.number(type = "message")
+  sink(z, type = "message")
+  on.exit({
+    sink(if (m == 2L) NULL else getConnection(m), type = "message")
+    close(z)
+  })
+  tryCatch(readBin(con, "raw", k), error = identity, warning = identity)
 }
 
 #' The refusal of a table that is not CSV, from the reader's status: the

@@ -406,7 +406,7 @@ test_that("a kept file that cannot be opened is refused in words", {
   }
 })
 
-test_that("a table is inflated to a bounded size, and checked at its end", {
+test_that("a table is inflated to its declared size, and checked at its end", {
   gz <- function(r) {
     f <- tempfile()
     on.exit(unlink(f))
@@ -415,18 +415,39 @@ test_that("a table is inflated to a bounded size, and checked at its end", {
     close(con)
     readBin(f, "raw", file.size(f))
   }
+  # the refusal alone: gzcon() writes nothing to standard error
+  quiet <- function(b) {
+    msg <- utils::capture.output(
+      r <- tryCatch(.odbytes(b, "db/t", "odtab"), error = conditionMessage),
+      type = "message"
+    )
+    expect_identical(msg, character())
+    r
+  }
   ok <- charToRaw("a,b\n1,2\n")
   expect_identical(.odbytes(gz(ok), "db/t", "odtab"), ok)
-  # 80 MiB of zeros is some 80 KB of gzip: more than 200 times its size
-  # and over the 64 MiB floor, so it is refused as it inflates
-  expect_error(.odbytes(gz(raw(80 * 2^20)), "db/t", "odtab"),
-               "inflates to more than the size limit")
+  # 80 MiB of zeros is some 80 KB of gzip, over 1000 to 1: within the size
+  # it declares, it is read whole
+  z <- raw(80 * 2^20)
+  expect_identical(.odbytes(gz(z), "db/t", "odtab"), z)
+  # the same file declaring the CRC-32 and length of its first 1 MiB: never
+  # inflated past that, and refused
+  b <- gz(z)
+  b[length(b) - 7:0] <- utils::tail(gz(raw(2^20)), 8L)
+  expect_match(quiet(b), "inflates to more than the length it declares")
+  # a length past what R holds is refused before anything is inflated
+  b[length(b) - 3:0] <- as.raw(255)
+  expect_match(quiet(b), "more than R can hold")
+  rm(z, b)
   # a file cut short, and one whose CRC-32 is wrong
   b <- gz(ok)
-  expect_error(.odbytes(b[-(length(b) - 0:2)], "db/t", "odtab"),
-               "could not be read")
+  expect_match(quiet(b[-(length(b) - 0:2)]), "could not be read")
   b[length(b) - 5L] <- xor(b[length(b) - 5L], as.raw(1))
-  expect_error(.odbytes(b, "db/t", "odtab"), "truncated or damaged")
+  expect_match(quiet(b), "truncated or damaged")
+  # a wrong length: the data end first
+  b <- gz(ok)
+  b[length(b) - 3L] <- as.raw(9)
+  expect_match(quiet(b), "truncated or damaged")
 })
 
 test_that("escapes of one to four bytes, and a comma that ends the file", {
