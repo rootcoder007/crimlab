@@ -116,7 +116,7 @@ endif
 $(B)/web.o: web.cpp jrun.h ../src/json.h | $(B)
 	$(CXX) $(WARN) $(CPPFLAGS) $(CXXFLAGS) $(WEBDEF) $(UPDDEF) -fPIC -I../src -MMD -MP -c $< -o $@
 
-$(B)/main.o: main.cpp fdoc.h jrun.h ../src/json.h ../src/crimlab.h ../DESCRIPTION | $(B)
+$(B)/main.o: main.cpp fdoc.h jrun.h jweb.h ../src/json.h ../src/crimlab.h ../DESCRIPTION | $(B)
 	$(CXX) $(WARN) $(CPPFLAGS) $(CXXFLAGS) $(UPDDEF) -I../src -DCLAB_VER='"$(VER)"' -MMD -MP -c $< -o $@
 
 # the proof table of the R binding

@@ -2118,23 +2118,6 @@ bool fbiblk(Ctx &c, Val &out) {
 
 // ---- updchk() (R/upd.R) --------------------------------------------------
 
-// utils::compareVersion(a, b) > 0
-bool vlater(const std::string &a, const std::string &b) {
-  std::size_t i = 0, j = 0;
-  while (i < a.size() || j < b.size()) {
-    long x = 0, y = 0;
-    bool hx = i < a.size(), hy = j < b.size();
-    while (i < a.size() && a[i] != '.') x = x * 10 + (a[i++] - '0');
-    while (j < b.size() && b[j] != '.') y = y * 10 + (b[j++] - '0');
-    if (hx && !hy) return true;
-    if (!hx && hy) return false;
-    if (x != y) return x > y;
-    ++i;
-    ++j;
-  }
-  return false;
-}
-
 // updver(): the version in a Location line, or ""
 std::string updver(const std::string &loc) {
   std::string l = loc;

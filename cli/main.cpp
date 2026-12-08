@@ -51,6 +51,7 @@
 #include <mach-o/dyld.h>
 #endif
 #endif
+#include "jweb.h"
 #endif
 
 #ifndef CLAB_VER
@@ -386,20 +387,6 @@ int fail(const std::string &m, int rc) {
 // program asks only when told to (--update).
 #define CLAB_REL "https://github.com/rootcoder007/crimlab/releases/"
 
-// Is version a later than version b (numbers between dots).
-bool later(const std::string &a, const std::string &b) {
-  std::size_t i = 0, j = 0;
-  while (i < a.size() || j < b.size()) {
-    unsigned long x = 0, y = 0;
-    while (i < a.size() && a[i] >= '0' && a[i] <= '9') x = x * 10 + static_cast<unsigned long>(a[i++] - '0');
-    while (j < b.size() && b[j] >= '0' && b[j] <= '9') y = y * 10 + static_cast<unsigned long>(b[j++] - '0');
-    if (x != y) return x > y;
-    ++i;
-    ++j;
-  }
-  return false;
-}
-
 /* The address the page of the latest release redirects to, in buf (cap
  * bytes, ended with 0); the length, or 0 when it cannot be had within secs
  * seconds. Nothing is linked for this: Windows asks through WinHTTP, which
@@ -618,7 +605,7 @@ int selfupd(bool insec) {
                          "for GitHub or the mirror can install a program in place of this one\n");
   }
   const std::string v = latest(10);
-  if (!v.empty() && !later(v, CLAB_VER)) {
+  if (!v.empty() && !vlater(v, CLAB_VER)) {
     std::printf("crimlab %s is up to date.\n", CLAB_VER);
     return 0;
   }
@@ -772,7 +759,7 @@ static int mainb(int argc, char **argv) {
 #ifdef CLAB_UPD
     const std::string v = latest(10);
     if (v.empty()) return fail("the latest release could not be asked for (no network, or nothing to ask with).", 1);
-    if (later(v, CLAB_VER)) {
+    if (vlater(v, CLAB_VER)) {
       std::printf("crimlab %s is available (this is %s): " CLAB_REL "latest\n", v.c_str(), CLAB_VER);
     } else {
       std::printf("crimlab %s is up to date.\n", CLAB_VER);

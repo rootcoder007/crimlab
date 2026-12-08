@@ -270,5 +270,12 @@ bad("fbiblk", list(a200('{"publication-year":"2023"}'), a200(sts)), set = "nibrs
 ok("updchk", list(list(code = 302L, loc = "https://github.com/rootcoder007/crimlab/releases/tag/v9.1.0")))
 ok("updchk", list(list(code = 302L, loc = "https://github.com/rootcoder007/crimlab/releases/tag/v0.0.9")))
 ok("updchk", list(list(code = 200L)))
+# parts above 2^63, leading zeros and a part 0 more: compared as digits,
+# never overflowed
+rel <- "https://github.com/rootcoder007/crimlab/releases/tag/v"
+for (v in c("9223372036854775808.0", "0.1.000000000000000000000000001",
+            "0.0.99999999999999999999999", "0.1.0.0")) {
+  ok("updchk", list(list(code = 302L, loc = paste0(rel, v))))
+}
 
 cat(cases, sep = "\n")

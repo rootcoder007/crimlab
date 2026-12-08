@@ -3,7 +3,9 @@
 //
 // The headers jweb.inc (the network clients' requests and answers) needs
 // beyond those jrun.cpp includes: jrun.cpp includes the .inc files inside
-// its namespace, where no standard header may be included.
+// its namespace, where no standard header may be included. Also the
+// comparison of release numbers that updchk() and the command line's
+// --update and update share.
 #ifndef CLAB_JWEB_H
 #define CLAB_JWEB_H
 #include <sys/stat.h>
@@ -95,5 +97,27 @@ inline const std::string &wfkey() {
     for (int i = 0; i < 8; ++i) k += static_cast<char>(rd() & 255u);
   }
   return k;
+}
+
+// Whether release number a is above b: utils::compareVersion(a, b) > 0 as
+// updgt() of R/upd.R has it, so that no part is too large to compare.
+// Part by part between dots, a missing part 0, each part as text without
+// its leading zeros: the longer the larger, else the later in byte order.
+inline bool vlater(const std::string &a, const std::string &b) {
+  const auto part = [](const std::string &s, std::size_t &i) {
+    if (i > s.size()) return std::string("0");
+    std::size_t e = s.find('.', i);
+    if (e == std::string::npos) e = s.size();
+    std::size_t z = i;
+    while (z + 1 < e && s[z] == '0') ++z;
+    i = e + 1;
+    return s.substr(z, e - z);
+  };
+  std::size_t i = 0, j = 0;
+  while (i <= a.size() || j <= b.size()) {
+    const std::string p = part(a, i), q = part(b, j);
+    if (p != q) return p.size() != q.size() ? p.size() > q.size() : p > q;
+  }
+  return false;
 }
 #endif
