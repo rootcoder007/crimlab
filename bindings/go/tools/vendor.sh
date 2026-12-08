@@ -31,7 +31,12 @@ done
   awk -F'"' '
     FNR == NR {
       if (substr($0, 1, 3) == "@@ ") { cur = substr($0, 4); next }
-      if (cur != "") d[cur] = d[cur] ($0 == "" ? "//" : "// " $0) "\n"
+      # a line that starts with + - or * and a space is a list item to
+      # gofmt, which turns its sign into "-"; close the gap so a formula
+      # that wraps before a sign keeps it
+      l = $0
+      if (match(l, /^[ \t]*[-+*][ \t]/)) l = substr(l, 1, RLENGTH - 1) substr(l, RLENGTH + 1)
+      if (cur != "") d[cur] = d[cur] (l == "" ? "//" : "// " l) "\n"
       next
     }
     /const Ent ents\[\] = \{/ { on = 1; next }

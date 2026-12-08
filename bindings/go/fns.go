@@ -31,7 +31,7 @@ package crimlab
 // Cramer's V is V = sqrt(X^2 / (n (k - 1))), X^2 Pearson's
 // uncorrected statistic, n the total and k the smaller dimension.
 // Bergsma's correction, with phi2 = max(0, X^2/n - (r - 1)(c - 1)/(n
-// - 1)), rt = r - (r - 1)^2/(n - 1) and ct the same for columns, is
+// -1)), rt = r - (r - 1)^2/(n - 1) and ct the same for columns, is
 // sqrt(phi2 / (min(rt, ct) - 1)). In a small table V is biased upward
 // (it cannot be negative, so sampling noise alone gives a positive
 // value); with 'biascor = TRUE', the default, 'v' is Bergsma's
@@ -70,7 +70,7 @@ package crimlab
 //
 // lo =
 // min(1, sqrt(lambda_L / (n (k - 1)))), hi = min(1, sqrt(lambda_U / (n (k
-// - 1)))).
+// -1)))).
 //
 // This maps the noncentrality alone to V; some texts add the degrees
 // of freedom, sqrt((lambda + nu) / (n (k - 1))), which gives a wider
@@ -2956,8 +2956,9 @@ func Altz(args string) (string, error) { return Jrun("altz", args) }
 // the form of Beneish, Lee and Nichols (2013).
 //
 // \begin{aligned} M = -4.84 &+ 0.920\,DSRI + 0.528\,GMI + 0.404\,AQI
-//   - 0.892\,SGI \\ &+ 0.115\,DEPI - 0.172\,SGAI + 4.679\,TATA -
-//     0.327\,LVGI. \end{aligned}
+//
+//	+0.892\,SGI \\ &+ 0.115\,DEPI - 0.172\,SGAI + 4.679\,TATA -
+//	0.327\,LVGI. \end{aligned}
 //
 // A score above 'cut', -1.78 by default (Beneish, Lee and Nichols
 // 2013), is flagged.
@@ -3062,54 +3063,52 @@ func Benm(args string) (string, error) { return Jrun("benm", args) }
 // p_hat = x / n and B(q; a, b) the q quantile of the beta
 // distribution, the methods for a proportion:
 //
-//   - '"wilson"' (the default with 'n'): the score interval of
-//     Wilson (1927),
+//	*'"wilson"' (the default with 'n'): the score interval of
+//	  Wilson (1927),
 //
-//     ((p_hat + z^2 / (2n) +/- z sqrt(p_hat (1 -
-//     p_hat) / n + z^2 / (4 n^2))) / (1 + z^2 / n));
+//	  ((p_hat + z^2 / (2n) +/- z sqrt(p_hat (1 -
+//	  p_hat) / n + z^2 / (4 n^2))) / (1 + z^2 / n));
 //
-//   - '"cp"': the exact interval of Clopper and Pearson (1934),
-//     B(alpha / 2; x, n - x + 1) to B(1 - alpha / 2; x + 1, n -
-//     x), 0 below when x = 0 and 1 above when x = n;
+//	*'"cp"': the exact interval of Clopper and Pearson (1934),
+//	  B(alpha / 2; x, n - x + 1) to B(1 - alpha / 2; x + 1, n -
+//	  x), 0 below when x = 0 and 1 above when x = n;
 //
-//   - '"ac"': the interval of Agresti and Coull (1998), the
-//     Wald interval at n_tilde = n + z^2 and p_tilde = (x + z^2
-//     / 2) / n_tilde, p_tilde +/- z sqrt(p_tilde (1 - p_tilde)
-//     / n_tilde), kept within 0 and 1;
+//	*'"ac"': the interval of Agresti and Coull (1998), the
+//	  Wald interval at n_tilde = n + z^2 and p_tilde = (x + z^2
+//	  / 2) / n_tilde, p_tilde +/- z sqrt(p_tilde (1 - p_tilde)
+//	  / n_tilde), kept within 0 and 1;
 //
-//   - '"jeffreys"': the quantiles of the Jeffreys posterior,
-//     B(alpha / 2; x + 1/2, n - x + 1/2) to B(1 - alpha / 2; x
+//	*'"jeffreys"': the quantiles of the Jeffreys posterior,
+//	  B(alpha / 2; x + 1/2, n - x + 1/2) to B(1 - alpha / 2; x
+//	  +1/2, n - x + 1/2), with the lower end 0 when x = 0 and
+//	  the upper end 1 when x = n, as Brown, Cai and DasGupta
+//	  (2001) set it;
 //
-//   - 1/2, n - x + 1/2), with the lower end 0 when x = 0 and
-//     the upper end 1 when x = n, as Brown, Cai and DasGupta
-//     (2001) set it;
-//
-//   - '"midp"': the mid-p interval (Berry and Armitage 1995),
-//     the proportions p at which P(X > x) + P(X = x) / 2 and
-//     P(X < x) + P(X = x) / 2, for X binomial on n and p, equal
-//     alpha / 2: the exact interval with half the chance of the
-//     count observed, less conservative than '"cp"'. Each end
-//     is found by bisection on [0, 1] until the halves meet in
-//     the last digit of a double.
+//	*'"midp"': the mid-p interval (Berry and Armitage 1995),
+//	  the proportions p at which P(X > x) + P(X = x) / 2 and
+//	  P(X < x) + P(X = x) / 2, for X binomial on n and p, equal
+//	  alpha / 2: the exact interval with half the chance of the
+//	  count observed, less conservative than '"cp"'. Each end
+//	  is found by bisection on [0, 1] until the halves meet in
+//	  the last digit of a double.
 //
 // For a count, without 'n':
 //
-//   - '"garwood"' (the default without 'n'): the exact interval
-//     of Garwood (1936), G(alpha / 2; x) to G(1 - alpha / 2; x
+//	*'"garwood"' (the default without 'n'): the exact interval
+//	  of Garwood (1936), G(alpha / 2; x) to G(1 - alpha / 2; x
+//	  +1), G(q; a) the q quantile of the gamma distribution of
+//	  shape a (half the chi-square quantiles on 2x and 2x + 2
+//	  degrees of freedom), 0 below when x = 0;
 //
-//   - 1), G(q; a) the q quantile of the gamma distribution of
-//     shape a (half the chi-square quantiles on 2x and 2x + 2
-//     degrees of freedom), 0 below when x = 0;
+//	*'"byar"': Byar's approximation to it, as Rothman and
+//	  Boice (1979) give it and the SEER*Stat help of the
+//	  National Cancer Institute writes it out,
 //
-//   - '"byar"': Byar's approximation to it, as Rothman and
-//     Boice (1979) give it and the SEER*Stat help of the
-//     National Cancer Institute writes it out,
+//	  x (1 - (1 / (9x)) - (z / (3
+//	  sqrt(x))))^3 to (x + 1) (1 - (1 / (9(x + 1))) + (z / (3 sqrt(x + 1))))^3,
 //
-//     x (1 - (1 / (9x)) - (z / (3
-//     sqrt(x))))^3 to (x + 1) (1 - (1 / (9(x + 1))) + (z / (3 sqrt(x + 1))))^3,
-//
-//     the lower end 0 when x = 0 (and when the cube would be
-//     below 0, at a level far above 0.99).
+//	  the lower end 0 when x = 0 (and when the cube would be
+//	  below 0, at a level far above 0.99).
 //
 // With 'expo' the count's interval is divided by the exposure and
 // multiplied by 'per': the rate per 'per' units of exposure (1e5 for
@@ -3271,7 +3270,7 @@ func Smlci(args string) (string, error) { return Jrun("smlci", args) }
 //
 // *Algorithm.* Closed form, no iteration. For the difference, e =
 // ybar_1 - ybar_0, V = s_1^2 / r_1 + s_0^2 / r_0, C = w_1 (1 - pi_1)
-// - w_0 (1 - pi_0) and Q = w_1 pi_1 (1 - pi_1) / n_1 + w_0 pi_0 (1 -
+// -w_0 (1 - pi_0) and Q = w_1 pi_1 (1 - pi_1) / n_1 + w_0 pi_0 (1 -
 // pi_0) / n_0, with (w_1, w_0) = (1, 0), (0, 1) or (1, 1) for 'arm' =
 // '"treated"', '"control"', '"both"'; for one mean e = ybar, V = s^2
 // / r, C = 1 - pi, Q = pi (1 - pi) / n. Each row is e + C delta +/- z
@@ -3285,7 +3284,7 @@ func Smlci(args string) (string, error) { return Jrun("smlci", args) }
 // C delta)^2 = z^2 (V + Q delta^2), m the null and z the normal
 // quantile; 'NA' where there is none (no missing outcomes, say). The
 // quadratic A delta^2 + B delta + K = 0, A = C^2 - z^2 Q, B = 2 C (e
-// - m), K = (e - m)^2 - z^2 V, is solved directly (as a line when A =
+// -m), K = (e - m)^2 - z^2 V, is solved directly (as a line when A =
 // 0); 'down' is the largest negative root and 'up' the smallest
 // positive one, so a root at exactly 0 is not reported.
 //
@@ -4678,7 +4677,7 @@ func Splfit(args string) (string, error) { return Jrun("splfit", args) }
 //
 // The spread of the judges' true effects, net of the noise, is
 // estimated by the method of moments, tau^2 = max(0, sum_j a_j^2 / J
-// - sum_j v_j / J), whose root is the standard deviation of judge
+// -sum_j v_j / J), whose root is the standard deviation of judge
 // effects in the sense of Anderson, Kling and Stith (1999) and
 // Fischman (2014): the noise of small caseloads is not counted as
 // disparity. The empirical-Bayes rate shrinks each effect toward 0 by
@@ -5318,7 +5317,7 @@ func Fct2k(args string) (string, error) { return Jrun("fct2k", args) }
 // Bang, Ni and Davis (2004) give an index per arm: with n in the arm,
 // p_c the share who guessed their arm and p_w the share who guessed
 // the other, BI = p_c - p_w and se^2 = (p_c (1 - p_c) + p_w (1 - p_w)
-// + 2 p_c p_w) / n. It reads 0 as guessing at random (or not
+// +2 p_c p_w) / n. It reads 0 as guessing at random (or not
 // knowing), 1 as everyone right (unblinded) and -1 as everyone wrong
 // (unblinded in the opposite direction, sometimes a sign of a strong
 // placebo response). Intervals are normal, two-sided at 'level'.
@@ -5634,31 +5633,31 @@ func Rctanc(args string) (string, error) { return Jrun("rctanc", args) }
 // asks for it. Oral studies estimate the apparent volume V/F; the
 // table pairs it with F = 1, which gives the same curve.
 //
-//   - '"psilocin"' (the active form, after oral psilocybin;
-//     give the dose of psilocin, or of psilocybin with 'f' for
-//     its conversion): t_{1/2} 1.8 h, the unconjugated psilocin
-//     after 25 mg of psilocybin (Becker et al. 2022, table 2;
-//     1.8, 1.4 and 1.8 h after 15, 25 and 30 mg in Holze et al.
-//     2023; Brown et al. 2017 reported 3 h). 'f', 'vd' and
-//     'tabs': not given there.
+//	*'"psilocin"' (the active form, after oral psilocybin;
+//	  give the dose of psilocin, or of psilocybin with 'f' for
+//	  its conversion): t_{1/2} 1.8 h, the unconjugated psilocin
+//	  after 25 mg of psilocybin (Becker et al. 2022, table 2;
+//	  1.8, 1.4 and 1.8 h after 15, 25 and 30 mg in Holze et al.
+//	  2023; Brown et al. 2017 reported 3 h). 'f', 'vd' and
+//	  'tabs': not given there.
 //
-//   - '"lsd"': t_{1/2} 2.6 h, V/F 46 L in all (not per kg; the
-//     subjects weighed 68 kg on average) and k_a 1.4 per hour,
-//     so t_(1/2,a) = ln 2 / 1.4 h: the geometric means of the
-//     one-compartment fit after 100 mug by mouth (Dolder et al.
-//     2017, table 1).
+//	*'"lsd"': t_{1/2} 2.6 h, V/F 46 L in all (not per kg; the
+//	  subjects weighed 68 kg on average) and k_a 1.4 per hour,
+//	  so t_(1/2,a) = ln 2 / 1.4 h: the geometric means of the
+//	  one-compartment fit after 100 mug by mouth (Dolder et al.
+//	  2017, table 1).
 //
-//   - '"mdma"': t_{1/2} 6.9 h and V/F 5.5 L/kg after 1.0 mg/kg
-//     by mouth (Kolbrich et al. 2008, tables 2-3); 'tabs': not
-//     given (the analysis had no compartments). MDMA's kinetics
-//     are not linear: the concentration rises more than in
-//     proportion to the dose (de la Torre et al. 2000), which
-//     this model does not follow.
+//	*'"mdma"': t_{1/2} 6.9 h and V/F 5.5 L/kg after 1.0 mg/kg
+//	  by mouth (Kolbrich et al. 2008, tables 2-3); 'tabs': not
+//	  given (the analysis had no compartments). MDMA's kinetics
+//	  are not linear: the concentration rises more than in
+//	  proportion to the dose (de la Torre et al. 2000), which
+//	  this model does not follow.
 //
-//   - '"ketamine"': t_{1/2} 186 min, the terminal half-life of
-//     a two-compartment fit, and F 0.17 by mouth (0.93 by
-//     intramuscular injection) (Clements, Nimmo and Grant
-//     1982); 'vd' and 'tabs': not given in that abstract.
+//	*'"ketamine"': t_{1/2} 186 min, the terminal half-life of
+//	  a two-compartment fit, and F 0.17 by mouth (0.93 by
+//	  intramuscular injection) (Clements, Nimmo and Grant
+//	  1982); 'vd' and 'tabs': not given in that abstract.
 //
 // Errors: 't', 'dose' or 'tdose' not finite numbers (from 0; 'dose'
 // positive), or 'dose' neither one value nor one per time of 'tdose';
@@ -5760,19 +5759,19 @@ func Pkconc(args string) (string, error) { return Jrun("pkconc", args) }
 // as "low", "moderate" and "high" in one agreed table, so none is
 // given: each row is a dose a named study gave.
 //
-//   - Psilocybin 0.3, 0.45 and 0.6 mg/kg by mouth, and the
-//     fixed 25 mg that their simulation found to approximate
-//     the exposure of 0.3 mg/kg (Brown et al. 2017).
+//	*Psilocybin 0.3, 0.45 and 0.6 mg/kg by mouth, and the
+//	  fixed 25 mg that their simulation found to approximate
+//	  the exposure of 0.3 mg/kg (Brown et al. 2017).
 //
-//   - Psilocybin 20 and 30 mg/70 kg (weight-adjusted), and
-//     about 25 mg fixed, in ten studies of 288 participants,
-//     where body weight (49 to 113 kg) did not change the
-//     subjective effects (Garcia-Romeu et al. 2021).
+//	*Psilocybin 20 and 30 mg/70 kg (weight-adjusted), and
+//	  about 25 mg fixed, in ten studies of 288 participants,
+//	  where body weight (49 to 113 kg) did not change the
+//	  subjective effects (Garcia-Romeu et al. 2021).
 //
-//   - Psilocybin 15, 25 and 30 mg fixed (Holze et al. 2023).
+//	*Psilocybin 15, 25 and 30 mg fixed (Holze et al. 2023).
 //
-//   - LSD 25, 50, 100 and 200 mug by mouth (Holze et al. 2021)
-//     and 100 and 200 mug (Dolder et al. 2017).
+//	*LSD 25, 50, 100 and 200 mug by mouth (Holze et al. 2021)
+//	  and 100 and 200 mug (Dolder et al. 2017).
 //
 // Mushrooms: psilocybin and psilocin together ran from 0.1% to nearly
 // 2% of the dry weight across collections of the species in use in
@@ -6429,7 +6428,7 @@ func Wdlng(args string) (string, error) { return Jrun("wdlng", args) }
 // with 'y' present), y_it >= 0, O_i = {t in T_i : y_it > 0} with a_i
 // = |O_i|; 'first', 'last' the least and greatest t in T_i, 'onset' =
 // min O_i, 'lastoff' = max O_i, 'gap' the largest difference t_(m+1)
-// - t_(m) of successive elements of O_i ('NA' with fewer than two),
+// -t_(m) of successive elements of O_i ('NA' with fewer than two),
 // and 'status' '"desisted"' when at least k periods of T_i come after
 // 'lastoff', '"active"' otherwise. 'cum' at t: the share of the n_t
 // persons observed at t with min O_i <= t. Nothing is estimated: no
@@ -6806,44 +6805,44 @@ func Crcar(args string) (string, error) { return Jrun("crcar", args) }
 // victimisations of the type in interview i, 0 for an interview
 // without one:
 //
-//   - '"ovam"' (the default), the one-victimization adjustment
-//     method that BJS uses from _Criminal Victimization, 2023_
-//     on (Berg and Tapp 2024; Berzofsky, Zimmer and Krebs 2024,
-//     sections 3.1, 4.1.1 and 5.2): an interview of a
-//     non-victim starts at p^0_i = w_i; an interview with a
-//     victimisation at p0_i = v0_i / 2; the other interview of
-//     a victim interviewed twice and victimised in one
-//     interview only takes v0 / 2 of the interview with the
-//     victimisation. Then, O the victims with exactly one
-//     victimisation in the year (series counts included, Berg
-//     and Tapp 2024, "Series adjustment") and N the
-//     non-victims, the victims' weights are multiplied by f1 =
-//     sum_O v0 / sum_O p0 over the interviews of O (the
-//     victimisation weights of their victimisations, one per
-//     interview, over their initial weights) and the
-//     non-victims' by f2 = (sum w - sum_victims p1) / sum_N p1,
-//     so that the weights still sum to the population.
+//	*'"ovam"' (the default), the one-victimization adjustment
+//	  method that BJS uses from _Criminal Victimization, 2023_
+//	  on (Berg and Tapp 2024; Berzofsky, Zimmer and Krebs 2024,
+//	  sections 3.1, 4.1.1 and 5.2): an interview of a
+//	  non-victim starts at p^0_i = w_i; an interview with a
+//	  victimisation at p0_i = v0_i / 2; the other interview of
+//	  a victim interviewed twice and victimised in one
+//	  interview only takes v0 / 2 of the interview with the
+//	  victimisation. Then, O the victims with exactly one
+//	  victimisation in the year (series counts included, Berg
+//	  and Tapp 2024, "Series adjustment") and N the
+//	  non-victims, the victims' weights are multiplied by f1 =
+//	  sum_O v0 / sum_O p0 over the interviews of O (the
+//	  victimisation weights of their victimisations, one per
+//	  interview, over their initial weights) and the
+//	  non-victims' by f2 = (sum w - sum_victims p1) / sum_N p1,
+//	  so that the weights still sum to the population.
 //
-//   - '"old"', the method of BJS's reports through _Criminal
-//     Victimization, 2022_: p_i = w_i (Berzofsky, Zimmer and
-//     Krebs 2024, section 2.2.1; Berg and Tapp 2024).
+//	*'"old"', the method of BJS's reports through _Criminal
+//	  Victimization, 2022_: p_i = w_i (Berzofsky, Zimmer and
+//	  Krebs 2024, section 2.2.1; Berg and Tapp 2024).
 //
-//   - '"oiam"', the one-interview adjustment method the same
-//     report evaluated and did not recommend (sections 3.2 and
-//     5.3): with the halves of the year (quarters 1-2 and 3-4
-//     of 'YEARQ'), phat_2 the weighted share, among those
-//     interviewed in both halves and not victimised in the
-//     first, of those victimised in the second, and p_hat_8 the
-//     share, among those interviewed in both and not victimised
-//     in the second, of those victimised in the first, the
-//     victims' weights are multiplied by (T1 + p2 W2 + p8 W8) /
-//     T1, T_1 the weights of the victims and W_2, W_8 those of
-//     the non-victims interviewed in the first or the second
-//     half only; the victims' interviews in time in sample 1 by
-//     the bounding factor mean(r_2..r_7) / r_1, r_t the
-//     prevalence of the interviews in time in sample t with
-//     these weights; and the non-victims' as in '"ovam"'. It
-//     needs 'tis'.
+//	*'"oiam"', the one-interview adjustment method the same
+//	  report evaluated and did not recommend (sections 3.2 and
+//	  5.3): with the halves of the year (quarters 1-2 and 3-4
+//	  of 'YEARQ'), phat_2 the weighted share, among those
+//	  interviewed in both halves and not victimised in the
+//	  first, of those victimised in the second, and p_hat_8 the
+//	  share, among those interviewed in both and not victimised
+//	  in the second, of those victimised in the first, the
+//	  victims' weights are multiplied by (T1 + p2 W2 + p8 W8) /
+//	  T1, T_1 the weights of the victims and W_2, W_8 those of
+//	  the non-victims interviewed in the first or the second
+//	  half only; the victims' interviews in time in sample 1 by
+//	  the bounding factor mean(r_2..r_7) / r_1, r_t the
+//	  prevalence of the interviews in time in sample t with
+//	  these weights; and the non-victims' as in '"ovam"'. It
+//	  needs 'tis'.
 //
 // The documents leave three cases open, read here as follows: the
 // victimisations of one interview carry one 'WGTVICCY' (twice the
@@ -7709,77 +7708,77 @@ func Ncvgvf(args string) (string, error) { return Jrun("ncvgvf", args) }
 // 2), each reported per area, 'NA' when what it needs is not given
 // (then the criterion is not assessed, never guessed):
 //
-//   - 2.1 coverage (pp. 5-6): from 'cov', a row per area and
-//     critical subdomain with W, the sum of the NCVS weights of
-//     the subdomain in the area and years ('wt'), and N, the
-//     population control of a gold-standard source such as the
-//     American Community Survey ('ctl'), the coverage ratio is
-//     c = W / N. The guide summarises it on the scale of its
-//     tables A.1 and A.2 (p. 30): -3 below 0.5, -2 from 0.5 to
-//     below 0.75, -1 from 0.75 to below 0.90, 0 from 0.90 to
-//     1.1, 1 above 1.1 to 1.25, 2 above 1.25 to 1.5, 3 above
-//     1.5. A subdomain is flagged when its code is not 0, a
-//     ratio outside 0.90 to 1.1 (the guide's "coverage ratios
-//     are near 1", and "undercoverage by more than 10%", p. 6).
+//	*2.1 coverage (pp. 5-6): from 'cov', a row per area and
+//	  critical subdomain with W, the sum of the NCVS weights of
+//	  the subdomain in the area and years ('wt'), and N, the
+//	  population control of a gold-standard source such as the
+//	  American Community Survey ('ctl'), the coverage ratio is
+//	  c = W / N. The guide summarises it on the scale of its
+//	  tables A.1 and A.2 (p. 30): -3 below 0.5, -2 from 0.5 to
+//	  below 0.75, -1 from 0.75 to below 0.90, 0 from 0.90 to
+//	  1.1, 1 above 1.1 to 1.25, 2 above 1.25 to 1.5, 3 above
+//	  1.5. A subdomain is flagged when its code is not 0, a
+//	  ratio outside 0.90 to 1.1 (the guide's "coverage ratios
+//	  are near 1", and "undercoverage by more than 10%", p. 6).
 //
-//   - 2.2 response rates (pp. 6-7): from 'rsp', a row per area,
-//     characteristic 'var' and level 'lvl' with the eligible
-//     sample e ('elig') and the respondents r ('resp'), the
-//     response rate is 100 r / e, on the scale of tables A.3
-//     and A.4 (p. 32): 1 below 50%, 2 from 50 to below 60, 3
-//     from 60 to below 70, 4 from 70 to below 80, 5 from 80. It
-//     is flagged below 'rrmin', 70 by default: the guide finds
-//     rates "70% or higher for most states and subdomains" and
-//     asks for caution with low ones, without a bound of its
-//     own. Person-level rates within responding households
-//     understate the overall rate, the product of the household
-//     and person rates (p. 6): give the counts that fit the
-//     analysis.
+//	*2.2 response rates (pp. 6-7): from 'rsp', a row per area,
+//	  characteristic 'var' and level 'lvl' with the eligible
+//	  sample e ('elig') and the respondents r ('resp'), the
+//	  response rate is 100 r / e, on the scale of tables A.3
+//	  and A.4 (p. 32): 1 below 50%, 2 from 50 to below 60, 3
+//	  from 60 to below 70, 4 from 70 to below 80, 5 from 80. It
+//	  is flagged below 'rrmin', 70 by default: the guide finds
+//	  rates "70% or higher for most states and subdomains" and
+//	  asks for caution with low ones, without a bound of its
+//	  own. Person-level rates within responding households
+//	  understate the overall rate, the product of the household
+//	  and person rates (p. 6): give the counts that fit the
+//	  analysis.
 //
-//   - 2.3 relative bias (p. 7): within area and 'var', with p_r
-//     = 100 r_k / sum r the percentage of the respondents and
-//     p_s = 100 e_k / sum e that of the sample at level k,
+//	*2.3 relative bias (p. 7): within area and 'var', with p_r
+//	  = 100 r_k / sum r the percentage of the respondents and
+//	  p_s = 100 e_k / sum e that of the sample at level k,
 //
-//     RB = 100 (p_r - p_s) / p_s,
+//	                 RB = 100 (p_r - p_s) / p_s,
 //
-//     the guide's comparison of the respondents with the
-//     overall sample (its example: 48% of respondents and 50%
-//     of the sample male give -4%); the levels of a 'var' must
-//     partition the sample. The guide gives no bound: it is
-//     flagged at |RB| > 'rbmax' only when 'rbmax' is given, and
-//     is otherwise not assessed (its values are still
-//     reported).
+//	  the guide's comparison of the respondents with the
+//	  overall sample (its example: 48% of respondents and 50%
+//	  of the sample male give -4%); the levels of a 'var' must
+//	  partition the sample. The guide gives no bound: it is
+//	  flagged at |RB| > 'rbmax' only when 'rbmax' is given, and
+//	  is otherwise not assessed (its values are still
+//	  reported).
 //
-//   - 2.4 unweighted sample size (p. 7): 'small' when the
-//     estimate rests on 'nmin' or fewer sample cases, 10 by
-//     default (BJS's convention), 15 within a Census Research
-//     Data Center because of its rounding rules. The sample
-//     cases are the victimisations of the estimate (of the
-//     denominator for a percentage) with their series counts,
-//     as the direct-variance guide counts them (Shook-Sa,
-//     Couzens and Berzofsky 2015, section 4; the state guide
-//     does not define them).
+//	*2.4 unweighted sample size (p. 7): 'small' when the
+//	  estimate rests on 'nmin' or fewer sample cases, 10 by
+//	  default (BJS's convention), 15 within a Census Research
+//	  Data Center because of its rounding rules. The sample
+//	  cases are the victimisations of the estimate (of the
+//	  denominator for a percentage) with their series counts,
+//	  as the direct-variance guide counts them (Shook-Sa,
+//	  Couzens and Berzofsky 2015, section 4; the state guide
+//	  does not define them).
 //
-//   - 2.5 standard error and relative standard error (pp. 7-8):
-//     'cv', 100 s / theta, and 'hirse' when it is 'cvmax' or
-//     more, 50 by default ("an RSE of 50% or greater", p. 8;
-//     the Census Bureau flags 30% or more, and 10 or 30 may be
-//     used), or not defined (an estimate of 0).
+//	*2.5 standard error and relative standard error (pp. 7-8):
+//	  'cv', 100 s / theta, and 'hirse' when it is 'cvmax' or
+//	  more, 50 by default ("an RSE of 50% or greater", p. 8;
+//	  the Census Bureau flags 30% or more, and 10 or 30 may be
+//	  used), or not defined (an estimate of 0).
 //
-//   - 2.6 outliers (pp. 8-9): with y_i the series-adjusted
-//     victimisation weights of interview i (one respondent in
-//     one reporting period) in the area, 'top' is the largest
-//     share of one respondent,
+//	*2.6 outliers (pp. 8-9): with y_i the series-adjusted
+//	  victimisation weights of interview i (one respondent in
+//	  one reporting period) in the area, 'top' is the largest
+//	  share of one respondent,
 //
-//     top = 100 max y / sum y
+//	                   top = 100 max y / sum y
 //
-//     (of the victimisations of the type, also for a
-//     percentage); 'outl' when it is 20 or more ("flag
-//     estimates where one respondent within a reporting period
-//     contributes 20% or more"), and the verdict '"pause"' at
-//     50 or more ("give pause to presenting an estimate"). The
-//     guide's example, 12 victimisations of weight 1,500 among
-//     60,000, is 30%.
+//	  (of the victimisations of the type, also for a
+//	  percentage); 'outl' when it is 20 or more ("flag
+//	  estimates where one respondent within a reporting period
+//	  contributes 20% or more"), and the verdict '"pause"' at
+//	  50 or more ("give pause to presenting an estimate"). The
+//	  guide's example, 12 victimisations of weight 1,500 among
+//	  60,000, is 30%.
 //
 // *Verdict* (sections 2.7 and 3.1, pp. 9-10). The guide gives no
 // decision table: it asks for "a holistic view". 'vrd' takes its
@@ -8148,7 +8147,7 @@ func Gbtrj(args string) (string, error) { return Jrun("gbtrj", args) }
 // between a profile a and the reference r is 100 (p_a - p_r)
 // percentage points, gradient 100 (g_a - g_r); a ratio p_a / p_r has
 // its interval exp(log(p_a / p_r) +/- z s), s^2 = h'Vh, h = g_a / p_a
-// - g_r / p_r, and 'se' is (p_a / p_r) s. With 'nsim > 0' the
+// -g_r / p_r, and 'se' is (p_a / p_r) s. With 'nsim > 0' the
 // intervals are instead the quantiles ('quantile()”s type 7) of the
 // quantities computed at 'nsim' coefficient vectors theta + L z, L L'
 // = V, z standard normal by the Box-Muller transform of 'cunif()”s
@@ -8364,7 +8363,7 @@ func Acatlg(args string) (string, error) { return Jrun("acatlg", args) }
 //
 // E(I) = (n / S_0) (tr(MW) / (n -
 // k)), Var(I) = (n / S_0)^2 ((tr(MWMW') + tr(MWMW) + tr(MW)^2) / ((n - k)(n - k
-// + 2))) - E(I)^2,
+// +2))) - E(I)^2,
 //
 // and z = (I - E(I)) / sqrt(Var(I)) with its upper normal tail
 // (residuals of neighbours alike). These are not the moments of
@@ -9015,7 +9014,7 @@ func Dyadrt(args string) (string, error) { return Jrun("dyadrt", args) }
 // for a homozygote and
 //
 // 2 [theta + (1 - theta) p] [theta + (1
-// - theta) q] / ((1 + theta)(1 + 2 theta))
+// -theta) q] / ((1 + theta)(1 + 2 theta))
 //
 // for a heterozygote (Balding and Nichols 1994; National Research
 // Council 1996, equations 4.10). The profile's match probability is
@@ -9191,7 +9190,7 @@ func Gtmp(args string) (string, error) { return Jrun("gtmp", args) }
 // LR_j,
 //
 // Cllr = (1/2) ((1 / N_s) sum_i log2(1 + 1 / LR_i)
-// + (1 / N_d) sum_j log2(1 + LR_j)).
+// +(1 / N_d) sum_j log2(1 + LR_j)).
 //
 // A same-source ratio below 1 or a different-source ratio above 1
 // adds more than 1 bit; a value above 1 overall means the ratios do
@@ -9482,7 +9481,7 @@ func Mixlr(args string) (string, error) { return Jrun("mixlr", args) }
 // factor moved from the prior odds to the likelihood ratio when the
 // second pair replaces the first: 'lrd = fac * lrs'. With 'pop' the
 // priors are uniform, pi = 1/N and delta = n/N, which gives lrs = (N
-// - 1) / ((N - n) m), lrd = 1 / (n m) and the 'post' above. With n =
+// -1) / ((N - n) m), lrd = 1 / (n m) and the 'post' above. With n =
 // N ('delta' of 1), 'lrs' is infinite and 'post'
 //
 //  1. The match probability is treated as known and the same
@@ -10506,7 +10505,7 @@ func Misrd(args string) (string, error) { return Jrun("misrd", args) }
 // weighted mean of 'x2 - x1' at the selected places), 'mirror' (the
 // mean of 'x1 - x2' at places with 'x2 > cut'), 'sym' (the change in
 // the data with its swapped copy; never positive), 'excess' ('change
-// - sym'), 'low' (the mean change at places with 'x1 < cut') and
+// -sym'), 'low' (the mean change at places with 'x1 < cut') and
 // 'lowsym' (its swapped-copy version; never negative). 'mirror',
 // 'low' and 'lowsym' are 'NaN' when no place qualifies for them.
 //
@@ -10775,7 +10774,7 @@ func Sellab(args string) (string, error) { return Jrun("sellab", args) }
 // lower bound on their stay, so the mean over everyone admitted is at
 // least 'lower', the mean of the completed stays and the elapsed
 // times together; the released-only mean falls short of it by 'm / (n
-// + m)' times the excess of the mean elapsed time over the released
+// +m)' times the excess of the mean elapsed time over the released
 // mean, and understates the truth for certain when that excess is
 // positive. No upper bound exists without a cap on how long the
 // current stays will last. See 'proof("losbnd")'.
@@ -11156,7 +11155,7 @@ func Sqrtlw(args string) (string, error) { return Jrun("sqrtlw", args) }
 // Each of the first eight is a proportion x / m; its Wilson interval
 // is the set of p with (x - m p)^2 <= z^2 m p (1 - p), that is c +/-
 // h with c = (x + z^2/2) / (m + z^2) and h = z / (m + z^2) sqrt(x (m
-// - x) / m + z^2 / 4), z the normal quantile of (1 + conf) / 2. The
+// -x) / m + z^2 / 4), z the normal quantile of (1 + conf) / 2. The
 // ratios are plain divisions by the base group's value ('Inf' or
 // 'NaN' when that value is 0). The rates describe the tool on these
 // cases; they say nothing about any one person scored.
@@ -12097,7 +12096,7 @@ func Fairsim(args string) (string, error) { return Jrun("fairsim", args) }
 // V_B. So se(exp)^2 = b_B' V(D) b_B + D' V_B D, and likewise for each
 // part with its own pair; on a line of 'by' the variance is D_j^2
 // [V_B]_jj + b_B,j^2 [V(D)]_jj ('expse') and xbar_A,j^2 [V(Delta)]_jj
-// + Delta_j^2 [V(xbar_A)]_jj ('unexpse'). The gap's s_g^2 has divisor
+// +Delta_j^2 [V(xbar_A)]_jj ('unexpse'). The gap's s_g^2 has divisor
 // n_g - 1.
 //
 // *Algorithm.* Each group's least squares fit is a Householder QR
@@ -12164,7 +12163,7 @@ func Oaxbd(args string) (string, error) { return Jrun("oaxbd", args) }
 //
 // 'tlvc()' estimates the background of the two-level normal model of
 // Aitken and Lucy (2004) from a reference collection, 'x_ij = theta_i
-// + e_ij', items 'theta_i ~ N(mu, C)' and measurements within an item
+// +e_ij', items 'theta_i ~ N(mu, C)' and measurements within an item
 // 'e_ij ~ N(0, U)': the overall mean, the pooled within-item
 // covariance and the ANOVA between-item covariance (unbiased for any
 // pattern of replication). 'tlvlr()' gives the likelihood ratio of
@@ -12266,7 +12265,7 @@ func Tlvc(args string) (string, error) { return Jrun("tlvc", args) }
 //
 // 'tlvc()' estimates the background of the two-level normal model of
 // Aitken and Lucy (2004) from a reference collection, 'x_ij = theta_i
-// + e_ij', items 'theta_i ~ N(mu, C)' and measurements within an item
+// +e_ij', items 'theta_i ~ N(mu, C)' and measurements within an item
 // 'e_ij ~ N(0, U)': the overall mean, the pooled within-item
 // covariance and the ANOVA between-item covariance (unbiased for any
 // pattern of replication). 'tlvlr()' gives the likelihood ratio of
@@ -12832,12 +12831,13 @@ func Rptc(args string) (string, error) { return Jrun("rptc", args) }
 // and T^- = S_1 - T,
 //
 // Gamma_c = 2 T^2 / (2 T T- + z^2 S_2 + z sqrt(S_2 (z^2 S_2
-//   - 4 T T-))).
+//
+//	+4 T T-))).
 //
 // For 'rshl()', with W_(1) <= ... <= W_(M) the M = n (n + 1) / 2
 // Walsh averages (d_i + d_j) / 2, i <= j, of all n differences, each
 // bound is (W_(ceil a) + W_(floor a + 1)) / 2, with a = M Gamma / (1
-// + Gamma) for 'hi' and a = M / (1 + Gamma) for 'lo'. A large 'gcrit'
+// +Gamma) for 'hi' and a = M / (1 + Gamma) for 'lo'. A large 'gcrit'
 // means only a strong hidden bias could explain the result away; it
 // does not show that no such bias exists.
 //
@@ -12921,12 +12921,13 @@ func Rswp(args string) (string, error) { return Jrun("rswp", args) }
 // and T^- = S_1 - T,
 //
 // Gamma_c = 2 T^2 / (2 T T- + z^2 S_2 + z sqrt(S_2 (z^2 S_2
-//   - 4 T T-))).
+//
+//	+4 T T-))).
 //
 // For 'rshl()', with W_(1) <= ... <= W_(M) the M = n (n + 1) / 2
 // Walsh averages (d_i + d_j) / 2, i <= j, of all n differences, each
 // bound is (W_(ceil a) + W_(floor a + 1)) / 2, with a = M Gamma / (1
-// + Gamma) for 'hi' and a = M / (1 + Gamma) for 'lo'. A large 'gcrit'
+// +Gamma) for 'hi' and a = M / (1 + Gamma) for 'lo'. A large 'gcrit'
 // means only a strong hidden bias could explain the result away; it
 // does not show that no such bias exists.
 //
@@ -13858,24 +13859,24 @@ func Mvtem(args string) (string, error) { return Jrun("mvtem", args) }
 //
 // Details:
 //
-//   - Nodes are identified by their labels, compared as text
-//     ('as.character()'; a factor by its labels, unused levels
-//     ignored). Results have one row per node, in the order
-//     nodes first appear: each edge's 'from', then its 'to',
-//     edge by edge. With 'nodes', the order is that of 'nodes',
-//     which must hold every label of the edges once; labels in
-//     'nodes' that no edge names are isolated nodes.
+//	*Nodes are identified by their labels, compared as text
+//	  ('as.character()'; a factor by its labels, unused levels
+//	  ignored). Results have one row per node, in the order
+//	  nodes first appear: each edge's 'from', then its 'to',
+//	  edge by edge. With 'nodes', the order is that of 'nodes',
+//	  which must hold every label of the edges once; labels in
+//	  'nodes' that no edge names are isolated nodes.
 //
-//   - A self-loop ('from[k] == to[k]') is dropped; its node
-//     stays.
+//	*A self-loop ('from[k] == to[k]') is dropped; its node
+//	  stays.
 //
-//   - Repeated edges (the same pair, in either direction when
-//     undirected) are merged into one edge whose weight is the
-//     sum of their weights (1 each when 'w' is 'NULL'). So
-//     'deg' counts distinct neighbours and 'wdeg' counts edges
-//     or their weight.
+//	*Repeated edges (the same pair, in either direction when
+//	  undirected) are merged into one edge whose weight is the
+//	  sum of their weights (1 each when 'w' is 'NULL'). So
+//	  'deg' counts distinct neighbours and 'wdeg' counts edges
+//	  or their weight.
 //
-//   - A missing value in any argument is an error.
+//	*A missing value in any argument is an error.
 //
 // Undirected, the degree of node v is d_v = |N(v)|, the count of its
 // distinct neighbours N(v), and its strength is s_v = sum_(u in N(v))
@@ -14761,7 +14762,8 @@ func Catchk(args string) (string, error) { return Jrun("catchk", args) }
 // (taken in [-180, 180]) and dphi = phi2 - phi1,
 //
 // d = r atan2(sqrt(a^2
-//   - b^2), cos(dphi) - cos(phi1) cos(phi2) (1 - cos(lambda))),
+//
+//	+b^2), cos(dphi) - cos(phi1) cos(phi2) (1 - cos(lambda))),
 //
 // a = cos(phi2) sin(lambda), b = sin(dphi) + sin(phi1) cos(phi2) (1 -
 // cos(lambda)): the angle between the two unit vectors, from their
@@ -15779,7 +15781,7 @@ func Fzmode(args string) (string, error) { return Jrun("fzmode", args) }
 // pp. 8.40-8.41) seeds from a 100 by 100 grid over the points'
 // bounding box: the cells are taken by decreasing count, and a cell's
 // centroid becomes a seed when it is at least the separation t * 0.5
-// * sqrt(A / N) from every earlier seed (A the area of the region, N
+// *sqrt(A / N) from every earlier seed (A the area of the region, N
 // the points, t 2.358 in the formula and 4 by default in the
 // routine); then points go to the nearest seed and each seed moves to
 // its cluster's centre of minimum distance until no point changes
@@ -16001,7 +16003,7 @@ func Nnhclu(args string) (string, error) { return Jrun("nnhclu", args) }
 // Details:
 //
 // The grid nodes are g_ab = (xmin + a (xmax - xmin) / (nx - 1), ymin
-// + b (ymax - ymin) / (ny - 1)), a = 0, ..., nx - 1, b = 0, ..., ny -
+// +b (ymax - ymin) / (ny - 1)), a = 0, ..., nx - 1, b = 0, ..., ny -
 // 1, numbered q = a + nx b, and the circle of node q holds S_q = {i :
 // |p_i - g_q| <= r} (with 'count', a zone counts its 'count').
 // Circles are ranked by |S_q| decreasing (then q increasing); the
@@ -16417,7 +16419,7 @@ func Jtcal(args string) (string, error) { return Jrun("jtcal", args) }
 //
 // The grid has N = nx ny cells of size dx = (xmax - xmin) / nx by dy;
 // the base (hx, hy) lies in cell (floor((hx - xmin) / dx), floor((hy
-// - ymin) / dy)) (a base on the upper or right edge in the last
+// -ymin) / dy)) (a base on the upper or right edge in the last
 // cell). With p_h the value of that cell and p_c those of all cells,
 //
 // hitbest = (1 +
@@ -16841,7 +16843,7 @@ func Lmorn(args string) (string, error) { return Jrun("lmorn", args) }
 //	x_j - W*_i xbar) / (s sqrt((n S1*_i - W*_i^2) / (n - 1))),
 //
 // with xbar_(i) and s_(i) the mean and standard deviation (divisor n
-// - 1, their number) of the values other than x_i, xbar and s
+// -1, their number) of the values other than x_i, xbar and s
 // (divisor n) those of all, and w* the weights with w*_ii = 1 added.
 // With 'star = TRUE' the weights are best binary ('style = "raw"').
 // The z values are screens over many overlapping neighbourhoods, not
@@ -16942,7 +16944,7 @@ func Locgi(args string) (string, error) { return Jrun("locgi", args) }
 //
 // *Notation.* Directions theta_i, i = 1, ..., n, in radians
 // anticlockwise from east; for points, theta_i = atan2(y_i - oy, x_i
-// - ox) from the origin o (planar; with 'lonlat = TRUE' from the
+// -ox) from the origin o (planar; with 'lonlat = TRUE' from the
 // degrees as for 'cgstat()'); weights w_i >= 0, 1 each by default.
 //
 // *Algorithm.* Closed form; 'theta' is reduced to [0, 2 pi) and
@@ -17107,7 +17109,8 @@ func Hdbang(args string) (string, error) { return Jrun("hdbang", args) }
 // symmetric turning (mean sine 0),
 //
 // E(R_k^2) = k E(l^2) + 2 (E l)^2 c / (1 - c) (k - (1
-//   - c^k) / (1 - c)),
+//
+//	-c^k) / (1 - c)),
 //
 // with l the step length and c the mean cosine of the turns (the
 // limit as c -> 1 for straight walks), next to the observed mean over
@@ -18417,7 +18420,7 @@ func Cconc(args string) (string, error) { return Jrun("cconc", args) }
 // counts the maximum likelihood estimate of the discrete law is the
 // default, its normalising constant the Hurwitz zeta function
 // zeta(alpha, xmin); 'approx = TRUE' gives the closed form with xmin
-// - 1/2, and 'discrete = FALSE' the continuous Hill estimator for
+// -1/2, and 'discrete = FALSE' the continuous Hill estimator for
 // measurements such as distances. 'ks' is the Kolmogorov-Smirnov
 // distance between the tail and the fitted law: an exponent is only
 // as good as that fit. The values at or below 0 are left out.
@@ -18451,13 +18454,13 @@ func Cconc(args string) (string, error) { return Jrun("cconc", args) }
 // standard error 1 / sqrt(-l”(alpha)), the second derivative taken
 // by a central difference of step 1e-4. 'approx = TRUE' gives alpha =
 // 1 + n / sum log(x / (xmin - 1/2)) and 'discrete = FALSE' alpha = 1
-// + n / sum log(x / xmin) (Hill 1975), each with standard error
+// +n / sum log(x / xmin) (Hill 1975), each with standard error
 // (alpha - 1) / sqrt(n). 'ks' is max |S(x) - P(x)| over the tail
 // values, S the empirical and P the fitted distribution function of
 // the tail (Clauset, Shalizi and Newman 2009, section 3). With
 // 'approx = TRUE' the count k carries the mass of the continuous law
 // on [k - 1/2, k + 1/2], so P(u) = 1 - ((u + 1/2) / (xmin - 1/2))^(1
-// - alpha) (Clauset, Shalizi and Newman 2009, appendix B).
+// -alpha) (Clauset, Shalizi and Newman 2009, appendix B).
 //
 // Value:
 //
@@ -18637,24 +18640,24 @@ func Crcap(args string) (string, error) { return Jrun("crcap", args) }
 //
 // Details:
 //
-//   - With a survey rate 'v' and a recorded rate 'r', and
-//     survey false positives at most 'amax' and false negatives
-//     at most 'bmax', the true rate lies in [max(r, (v - amax)
-//     / (1 - amax)), min(1, v / (1 - bmax))] and the dark
-//     figure (true minus recorded) in that interval shifted by
-//     'r'. Given 'thr', 'brk' is the largest 'bmax' under which
-//     the conclusion "the true rate is below 'thr'" survives:
-//     '1 - v / thr'.
+//	*With a survey rate 'v' and a recorded rate 'r', and
+//	  survey false positives at most 'amax' and false negatives
+//	  at most 'bmax', the true rate lies in [max(r, (v - amax)
+//	  / (1 - amax)), min(1, v / (1 - bmax))] and the dark
+//	  figure (true minus recorded) in that interval shifted by
+//	  'r'. Given 'thr', 'brk' is the largest 'bmax' under which
+//	  the conclusion "the true rate is below 'thr'" survives:
+//	  '1 - v / thr'.
 //
-//   - When the survey covers only some offences (type A, 'va'
-//     of them, 'ra' recorded) and the recorded count of the
-//     rest is 'rb', recorded at no less than 'lam' times A's
-//     rate, the total and the dark figure have the bounds in
-//     'cmp'.
+//	*When the survey covers only some offences (type A, 'va'
+//	  of them, 'ra' recorded) and the recorded count of the
+//	  rest is 'rb', recorded at no less than 'lam' times A's
+//	  rate, the total and the dark figure have the bounds in
+//	  'cmp'.
 //
-//   - With 'k', the number of offences in each recorded
-//     incident, the hierarchy rule's arithmetic: one incident
-//     in the counts stands for between 1 and 'max(k)' offences.
+//	*With 'k', the number of offences in each recorded
+//	  incident, the hierarchy rule's arithmetic: one incident
+//	  in the counts stands for between 1 and 'max(k)' offences.
 //
 // See 'proof("dkfig")'.
 //
@@ -19220,7 +19223,7 @@ func Tpbhm(args string) (string, error) { return Jrun("tpbhm", args) }
 // Gamma(alpha_j, 1) independent, X / T ~ Dirichlet(alpha),
 //
 // with density Gamma(alpha0) / prod Gamma(alpha_j) prod u_j^(alpha_j
-// - 1) on the simplex u = X / T, and
+// -1) on the simplex u = X / T, and
 //
 // E X_j = T alpha_j / alpha0, Var
 // X_j = T^2 alpha_j (alpha0 - alpha_j) / (alpha0^2 (alpha0 + 1)),
@@ -20251,7 +20254,7 @@ func Cartr(args string) (string, error) { return Jrun("cartr", args) }
 //     and cut that give the largest decrease of the Gini mass
 //
 //     D = I(t) - I(t_L) - I(t_R), I(t) = N(t)
-//     - sum_k N_k(t)^2 / N(t) = N(t) sum_k q_k (1 - q_k), q_k = N_k(t) /
+//     -sum_k N_k(t)^2 / N(t) = N(t) sum_k q_k (1 - q_k), q_k = N_k(t) /
 //     N(t),
 //
 //     over the cuts between neighbouring values of a numeric
@@ -20803,7 +20806,7 @@ func Sgbst(args string) (string, error) { return Jrun("sgbst", args) }
 // Sequential minimal optimisation: from a = 0, each iteration picks
 // i, the row of largest -y_i G_i among those whose a_i may move up in
 // y_i a_i, and j, among those that may move down with b_ij = -y_i G_i
-// + y_j G_j > 0, the row minimising -b_ij^2 / (2 - 2 K(x_i, x_j))
+// +y_j G_j > 0, the row minimising -b_ij^2 / (2 - 2 K(x_i, x_j))
 // (the second-order choice of Fan, Chen and Lin 2005); the two
 // coefficients are moved to the optimum of the problem in them alone,
 // clipped to the box. It stops when max_up (-y_i G_i) + max_low (y_j
@@ -20932,7 +20935,7 @@ func Svmfit(args string) (string, error) { return Jrun("svmfit", args) }
 //
 // and the output is f(x) = eta(x) ('"gaussian"') or s(eta(x))
 // ('"binomial"', an estimate of P(y = 1 | x)). The weights theta, h(p
-// + 2) + 1 of them, are stored as 'nnet' stores them: b_1,
+// +2) + 1 of them, are stored as 'nnet' stores them: b_1,
 // a_11..a_1p, b_2, ..., a_hp, c_0, c_1..c_h.
 //
 // Estimator and algorithm:
@@ -20971,7 +20974,7 @@ func Svmfit(args string) (string, error) { return Jrun("svmfit", args) }
 //  1. at theta, the gradient g = grad E(theta) by
 //     back-propagation and the Hessian H from central
 //     differences of it, H[, j] = (g(theta + d_j e_j) - g(theta
-//     - d_j e_j)) / (2 d_j), d_j = eps^(1/3) max(|theta_j|, 1),
+//     -d_j e_j)) / (2 d_j), d_j = eps^(1/3) max(|theta_j|, 1),
 //     eps the machine epsilon, made symmetric;
 //
 //  2. the Cholesky factor of H; if there is none (H not
@@ -21181,7 +21184,7 @@ func Mlpfit(args string) (string, error) { return Jrun("mlpfit", args) }
 // rejected); then every leaf value is drawn from N((S / sigma^2) / (W
 // / sigma^2 + 1 / tau^2), 1 / (W / sigma^2 + 1 / tau^2)). Then
 // sigma^2 is drawn from its inverse gamma full conditional, shape (nu
-// + n) / 2, rate (nu lambda + sum w_i (y*_i - f_i)^2) / 2 (numeric),
+// +n) / 2, rate (nu lambda + sum w_i (y*_i - f_i)^2) / 2 (numeric),
 // or the z_i from their truncated normal full conditionals (classes;
 // by rejection, Robert 1995). The first 'nskip' iterations are
 // dropped and the next 'ndpost' kept; draws come from the package's
@@ -21283,7 +21286,7 @@ func Bartfx(args string) (string, error) { return Jrun("bartfx", args) }
 //
 // Notation: sites s_1, ..., s_n in the plane, (j, k) = argmax over j
 // < k of ||s_j - s_k|| (Euclidean), centre (s_j + s_k) / 2, r = ||s_j
-// - s_k|| / 2. Algorithm: all n(n-1)/2 pairs, O(n^2), no iteration.
+// -s_k|| / 2. Algorithm: all n(n-1)/2 pairs, O(n^2), no iteration.
 // Assumptions: the sites belong to one offender, are complete (an
 // unrecorded offence can move the circle), and the projection keeps
 // distances; the hypothesis itself is an empirical generalisation
@@ -21988,7 +21991,7 @@ func Evlx(args string) (string, error) { return Jrun("evlx", args) }
 // (is detained by the lenient judge and released by the strict one).
 // With a share of defiers 's' whose effect is 'e', the compliers
 // number the first stage plus 's' and their effect is '(wald * fs + s
-// * e) / (fs + s)'; 'sens' gives it over a grid, so a reader sees how
+// *e) / (fs + s)'; 'sens' gives it over a grid, so a reader sees how
 // far the conclusion rests on monotonicity (de Chaisemartin 2017).
 // Code 'z' so that the first stage is positive (1 for the judge whose
 // decision is more often 1); 'ceff' is 'NA' wherever the complier
@@ -23175,7 +23178,8 @@ func Safbc(args string) (string, error) { return Jrun("safbc", args) }
 //	sum sqrt(k Npred), w0 = 1 / (1 + Nw0 / Np), w1 = 1 / (1 + Nw1 / Np),
 //
 // N0 = w0 Np + (1 - w0) X, N1 = w1 Np
-//   - (1 - w1) X, Nexp = (N0 + N1) / 2,
+//
+//	+(1 - w1) X, Nexp = (N0 + N1) / 2,
 //
 // w_0 treating the sites' crash frequencies as independent, w_1 as
 // perfectly correlated, and the estimate the mean of the two. A
@@ -24248,7 +24252,7 @@ func Mxlgt(args string) (string, error) { return Jrun("mxlgt", args) }
 //
 // For a rate the approximate interval is r_g exp(-+ z / sqrt(x_g))
 // and the exact one Garwood's Poisson interval, [G(alpha/2; x_g), G(1
-// - alpha/2; x_g + 1)] / n_g with G(q; a) the q quantile of a gamma
+// -alpha/2; x_g + 1)] / n_g with G(q; a) the q quantile of a gamma
 // distribution of shape a (lower limit 0 when x_g = 0), as
 // 'stats::poisson.test()'. The ratio R = r_g / r_0 has the log-normal
 // interval
@@ -24271,7 +24275,7 @@ func Mxlgt(args string) (string, error) { return Jrun("mxlgt", args) }
 // cut to [0, 1], and the exact one Clopper-Pearson's beta-quantile
 // interval ('stats::binom.test()'). The ratio's interval is
 // log-normal with Katz et al.'s variance 1 / x_g - 1 / n_g + 1 / x_0
-// - 1 / n_0, with no exact interval ('NA'). The difference has
+// -1 / n_0, with no exact interval ('NA'). The difference has
 // Newcombe's hybrid score interval: with [l_g, u_g] and [l_0, u_0]
 // the Wilson limits,
 //
@@ -24784,7 +24788,7 @@ func Ctabx(args string) (string, error) { return Jrun("ctabx", args) }
 // permutations. With R_j and Q_j the risk and outcome ranks of area j
 // of m, the gap is g_j = Q_j - R_j, Spearman's statistic S = sum_j
 // (R_j - Q_j)^2, rho the Pearson correlation of the ranks (equal to 1
-// - 6 S / (m^3 - m) without ties; with ties, mid-ranks, S still the
+// -6 S / (m^3 - m) without ties; with ties, mid-ranks, S still the
 // sum of squared gaps and rho the tie-corrected form, so
 // 'stats::cor.test(method = "spearman")', which reports (m^3 - m)(1 -
 // rho) / 6 as its S, differs there) and t = rho sqrt((m - 2) / (1 -
@@ -24981,24 +24985,24 @@ func Scrdsp(args string) (string, error) { return Jrun("scrdsp", args) }
 //
 // Details:
 //
-//   - With outcomes 'y' in [lo, hi]: if judges are nested (a
-//     stricter judge detains everyone a more lenient one
-//     detains), the outcome means of two judges differ by at
-//     most '(hi - lo)' times the difference in their rates:
-//     |y_j - y_k| <= (hi - lo) |d_j - d_k|. Every pair is
-//     checked; a violation refutes the nesting of that pair.
-//     The ratio 'late', (y_j - y_k) / (d_j - d_k), is the
-//     effect on the marginal cases between them.
+//	*With outcomes 'y' in [lo, hi]: if judges are nested (a
+//	  stricter judge detains everyone a more lenient one
+//	  detains), the outcome means of two judges differ by at
+//	  most '(hi - lo)' times the difference in their rates:
+//	  |y_j - y_k| <= (hi - lo) |d_j - d_k|. Every pair is
+//	  checked; a violation refutes the nesting of that pair.
+//	  The ratio 'late', (y_j - y_k) / (d_j - d_k), is the
+//	  effect on the marginal cases between them.
 //
-//   - With groups of cases 'grp': nested judges are ordered the
-//     same way in every group. For each pair of judges with at
-//     least 'minn' cases in a group, the stricter judge overall
-//     should not be more lenient there; 'z' is the pooled
-//     two-proportion statistic of the lenient judge's group
-//     rate over the stricter's, its one-sided p-value is
-//     adjusted over all comparisons, and 'slopes' regresses
-//     each group's rates on the overall ones (Frandsen, Lefgren
-//     and Leslie 2023).
+//	*With groups of cases 'grp': nested judges are ordered the
+//	  same way in every group. For each pair of judges with at
+//	  least 'minn' cases in a group, the stricter judge overall
+//	  should not be more lenient there; 'z' is the pooled
+//	  two-proportion statistic of the lenient judge's group
+//	  rate over the stricter's, its one-sided p-value is
+//	  adjusted over all comparisons, and 'slopes' regresses
+//	  each group's rates on the overall ones (Frandsen, Lefgren
+//	  and Leslie 2023).
 //
 // See 'proof("jmono")'.
 //
@@ -25104,15 +25108,15 @@ func Jmono(args string) (string, error) { return Jrun("jmono", args) }
 //
 // Details:
 //
-//   - 'stays': the share of placements;
+//	*'stays': the share of placements;
 //
-//   - 'people': the share of people with at least one
-//     qualifying placement;
+//	*'people': the share of people with at least one
+//	  qualifying placement;
 //
-//   - 'cumul': the share of people whose days in segregation
-//     add up to more than 'thr', counting the stays that may
-//     qualify: not those 'excl' marks (contact meeting the
-//     rules), nor those 'elig' leaves out.
+//	*'cumul': the share of people whose days in segregation
+//	  add up to more than 'thr', counting the stays that may
+//	  qualify: not those 'excl' marks (contact meeting the
+//	  rules), nor those 'elig' leaves out.
 //
 // With only the length of each stay, a stay qualifies when it is
 // longer than 'thr' days, and with 'alert', also when it carries at
@@ -25416,7 +25420,7 @@ func Yoypx(args string) (string, error) { return Jrun("yoypx", args) }
 //
 //	pi
 //	sigma^2) - m/2, l_E = m log(lambda) - lambda sum x, l_P = m log(alpha)
-//	+ m alpha log(xmin) - (alpha + 1) sum log x,
+//	+m alpha log(xmin) - (alpha + 1) sum log x,
 //
 // with the Pareto exponent alpha = m / sum log(x / xmin) (Clauset,
 // Shalizi and Newman 2009, with xmin fixed at the smallest stay
@@ -25549,7 +25553,8 @@ func Lostay(args string) (string, error) { return Jrun("lostay", args) }
 // statistic of outcome j, with scores c_t and p its overall share, is
 //
 // Z^2 = (sum n_tj c_t
-//   - p sum N_t c_t)^2 / (p (1 - p) (sum N_t c_t^2 - N cbar^2))
+//
+//	-p sum N_t c_t)^2 / (p (1 - p) (sum N_t c_t^2 - N cbar^2))
 //
 // on 1 degree of freedom (cbar weighted by N_t; 'NA' with fewer than
 // three periods), and 'change' is the last share less the first. The
@@ -26118,7 +26123,7 @@ func Bandx(args string) (string, error) { return Jrun("bandx", args) }
 //
 // For a published count x rounded to base r = 'rnd', the true count
 // lies in [max(0, x - r/2), x + r/2] for '"nearest"' and in [max(0, x
-// - (r - 1)), x + (r - 1)] for '"random"'. A cell suppressed below k
+// -(r - 1)), x + (r - 1)] for '"random"'. A cell suppressed below k
 // lies in [0, k - 1]. With the bounds [L_1, U_1] now and [L_0, U_0]
 // before, the change lies in [L_1 - U_0, U_1 - L_0] and the percent
 // change in [100 (L1 / U0 - 1), 100 (U1 / L0 - 1)] ('NA' where the
@@ -26234,7 +26239,7 @@ func Pbbnd(args string) (string, error) { return Jrun("pbbnd", args) }
 // length 'per' ('"cycle"'),
 //
 // nu(t) = exp(a0 + a1 t / hor
-// + a2 sin(2 pi t / per) + a3 cos(2 pi t / per)),
+// +a2 sin(2 pi t / per) + a3 cos(2 pi t / per)),
 //
 // whose integral is taken by Simpson's rule on steps of at most 'per
 // / 16'. The log-likelihood is
@@ -26459,8 +26464,9 @@ func Trndrr(args string) (string, error) { return Jrun("trndrr", args) }
 // count,
 //
 // z = (y - m) / sqrt(m), z = (y
-//   - 3 m + 2 sqrt(y m)) / (2 sqrt(m)), z = 1.5 (y^(2/3) - m^(2/3)) /
-//     m^(1/6)
+//
+//	-3 m + 2 sqrt(y m)) / (2 sqrt(m)), z = 1.5 (y^(2/3) - m^(2/3)) /
+//	m^(1/6)
 //
 // for '"std"', Rossi's transform ('"rossi"', Rossi et al. 1999) and
 // Anscombe's ('"anscombe"'); '"none"' takes z_t = y_t, for 'k' and
@@ -26586,7 +26592,7 @@ func Cusrv(args string) (string, error) { return Jrun("cusrv", args) }
 // (their changes with 'dif').
 //
 // *Algorithm.* Closed form; the t-test p-value of r sqrt((n - 2) / (1
-// - r^2)) on n - 2 degrees of freedom.
+// -r^2)) on n - 2 degrees of freedom.
 //
 // *Assumptions.* Fisher's interval and the t-test assume independent
 // bivariate normal pairs; serial correlation in the series makes both
@@ -27267,7 +27273,7 @@ func Mvhwk(args string) (string, error) { return Jrun("mvhwk", args) }
 // gradient by BFGS over the logarithms of 'mu', 'beta', 'sigma' and
 // the logit of 'eta' (so a fit has 0 < eta < 1), from two starts or
 // 'start'; standard errors from the numerical Hessian; 'aic' is -2 l
-// + 8 (four parameters). With 'par' nothing is fitted: the
+// +8 (four parameters). With 'par' nothing is fitted: the
 // log-likelihood is evaluated there. 'at' gives the conditional
 // intensity at query points, from the events strictly before each.
 // 'hwksim()' simulates from a fit. Events at one instant do not
@@ -28341,35 +28347,34 @@ func Sdidx(args string) (string, error) { return Jrun("sdidx", args) }
 // picks the average effect ('"ate"'), the effect on the treated
 // ('"att"') or on the controls ('"atc"').
 //
-//   - '"ipw"': the weighted mean of the treated less that of
-//     the controls, each normalised to sum to one (Hajek), with
-//     weights '1 / e' and '1 / (1 - e)' (ATE), '1' and 'e / (1
+//	*'"ipw"': the weighted mean of the treated less that of
+//	  the controls, each normalised to sum to one (Hajek), with
+//	  weights '1 / e' and '1 / (1 - e)' (ATE), '1' and 'e / (1
+//	  -e)' (ATT), '(1 - e) / e' and '1' (ATC).
 //
-//   - e)' (ATT), '(1 - e) / e' and '1' (ATC).
+//	*'"gcomp"': least squares of 'y' on 'x' in each arm; the
+//	  mean difference of the two predictions over the target
+//	  units.
 //
-//   - '"gcomp"': least squares of 'y' on 'x' in each arm; the
-//     mean difference of the two predictions over the target
-//     units.
+//	*'"sub"': 'nsub' subclasses cut at the quantiles of the
+//	  propensity among the target units; the subclasses'
+//	  differences of means weighted by their target units.
 //
-//   - '"sub"': 'nsub' subclasses cut at the quantiles of the
-//     propensity among the target units; the subclasses'
-//     differences of means weighted by their target units.
+//	*'"psm"': greedy 'k':1 matching without replacement on the
+//	  propensity, the treated (ATT) or the controls (ATC) in
+//	  decreasing propensity ('MatchIt''s default order), within
+//	  'calip' standard deviations of the propensity. The
+//	  estimate is the mean over the matched units of the
+//	  treated outcome less its controls' mean; 'med' is their
+//	  median, the median causal effect of the matched pairs;
+//	  the standard error is that of a mean of independent
+//	  matched sets.
 //
-//   - '"psm"': greedy 'k':1 matching without replacement on the
-//     propensity, the treated (ATT) or the controls (ATC) in
-//     decreasing propensity ('MatchIt”s default order), within
-//     'calip' standard deviations of the propensity. The
-//     estimate is the mean over the matched units of the
-//     treated outcome less its controls' mean; 'med' is their
-//     median, the median causal effect of the matched pairs;
-//     the standard error is that of a mean of independent
-//     matched sets.
-//
-//   - '"ebal"': entropy balancing (Hainmueller 2012): control
-//     weights proportional to exp(l'x), the nearest to uniform
-//     in entropy whose weighted means equal the treated means
-//     exactly; the ATT is the treated mean less the weighted
-//     control mean.
+//	*'"ebal"': entropy balancing (Hainmueller 2012): control
+//	  weights proportional to exp(l'x), the nearest to uniform
+//	  in entropy whose weighted means equal the treated means
+//	  exactly; the ATT is the treated mean less the weighted
+//	  control mean.
 //
 // For the ATE, with propensity e_i = P(d_i = 1 | x_i), the IPW
 // estimate is
@@ -28393,55 +28398,55 @@ func Sdidx(args string) (string, error) { return Jrun("sdidx", args) }
 //
 // Options (each off by default):
 //
-//   - 'norm = FALSE' gives the Horvitz-Thompson form of
-//     '"ipw"': each arm's weighted sum of outcomes divided by
-//     the number of target units (n, n_1 or n_0 for the ATE,
-//     ATT, ATC) instead of by the sum of its weights, mu1 =
-//     sum(a y) / n rather than sum(a y) / sum(a) (Horvitz and
-//     Thompson 1952). It is unbiased for known propensities but
-//     varies more; the Hajek form is the usual choice.
+//	*'norm = FALSE' gives the Horvitz-Thompson form of
+//	  '"ipw"': each arm's weighted sum of outcomes divided by
+//	  the number of target units (n, n_1 or n_0 for the ATE,
+//	  ATT, ATC) instead of by the sum of its weights, mu1 =
+//	  sum(a y) / n rather than sum(a y) / sum(a) (Horvitz and
+//	  Thompson 1952). It is unbiased for known propensities but
+//	  varies more; the Hajek form is the usual choice.
 //
-//   - 'se = "if"' (with '"ipw"') replaces the bootstrap by the
-//     influence-function standard error with the propensities
-//     taken as known (Lunceford and Davidian 2004),
-//     sqrt(sum(phi^2)) / n with phi = phi1 - phi0, each arm's a
-//     (y - mu) / p (Hajek) or (a y - b mu) / p
-//     (Horvitz-Thompson), a the arm's weight, b 1 for a target
-//     unit and p the share of target units (1 for the ATE). For
-//     the ATE with propensities fitted by a correct model it is
-//     conservative; given 'ps' from elsewhere, it is the error
-//     of the design. 'reps' is then not used.
+//	*'se = "if"' (with '"ipw"') replaces the bootstrap by the
+//	  influence-function standard error with the propensities
+//	  taken as known (Lunceford and Davidian 2004),
+//	  sqrt(sum(phi^2)) / n with phi = phi1 - phi0, each arm's a
+//	  (y - mu) / p (Hajek) or (a y - b mu) / p
+//	  (Horvitz-Thompson), a the arm's weight, b 1 for a target
+//	  unit and p the share of target units (1 for the ATE). For
+//	  the ATE with propensities fitted by a correct model it is
+//	  conservative; given 'ps' from elsewhere, it is the error
+//	  of the design. 'reps' is then not used.
 //
-//   - 'w' gives inverse probability weights of the average
-//     effect ('1 / e' for the treated, '1 / (1 - e)' for the
-//     controls, each above 1) in place of 'ps'; the
-//     propensities are recovered from them. A weight of exactly
-//     1 is a propensity of 1 or 0, which 'ps' refuses as well:
-//     the logit of such a unit is infinite ('calsc = "logit"'),
-//     and it has no counterpart in the other arm. 'hjkipw()'
-//     uses its weights as they are and so accepts 1.
+//	*'w' gives inverse probability weights of the average
+//	  effect ('1 / e' for the treated, '1 / (1 - e)' for the
+//	  controls, each above 1) in place of 'ps'; the
+//	  propensities are recovered from them. A weight of exactly
+//	  1 is a propensity of 1 or 0, which 'ps' refuses as well:
+//	  the logit of such a unit is infinite ('calsc = "logit"'),
+//	  and it has no counterpart in the other arm. 'hjkipw()'
+//	  uses its weights as they are and so accepts 1.
 //
-//   - 'x' may be 'NULL' for '"ipw"', '"sub"' and '"psm"' when
-//     'ps' or 'w' is given: the covariates are then not needed.
+//	*'x' may be 'NULL' for '"ipw"', '"sub"' and '"psm"' when
+//	  'ps' or 'w' is given: the covariates are then not needed.
 //
-//   - 'repl = TRUE' matches with replacement ('"psm"'): every
-//     focal unit takes its 'k' nearest units whatever the
-//     others took. The standard error is then that of Abadie
-//     and Imbens (2006) for the population effect, sqrt(sum
-//     (tau_i - tau)^2 + sum_j (K_j^2 - K'_j) s_j^2) / m over
-//     the m matched focal units and the units j of the other
-//     arm, K_j the sum of 1 / k_i over the focal units that j
-//     matches (k_i their number of matches), K'_j the sum of 1
-//     / k_i^2, and s_j^2 = (y_j - y_l)^2 / 2, l the nearest
-//     other unit of j's arm (as 'Matching::Match(replace =
-//     TRUE, Var.calc = 1, sample = FALSE)'); 'w' returns the
-//     match weights, 1 for a matched focal unit and K_j for the
-//     others. The scores are taken as known.
+//	*'repl = TRUE' matches with replacement ('"psm"'): every
+//	  focal unit takes its 'k' nearest units whatever the
+//	  others took. The standard error is then that of Abadie
+//	  and Imbens (2006) for the population effect, sqrt(sum
+//	  (tau_i - tau)^2 + sum_j (K_j^2 - K'_j) s_j^2) / m over
+//	  the m matched focal units and the units j of the other
+//	  arm, K_j the sum of 1 / k_i over the focal units that j
+//	  matches (k_i their number of matches), K'_j the sum of 1
+//	  / k_i^2, and s_j^2 = (y_j - y_l)^2 / 2, l the nearest
+//	  other unit of j's arm (as 'Matching::Match(replace =
+//	  TRUE, Var.calc = 1, sample = FALSE)'); 'w' returns the
+//	  match weights, 1 for a matched focal unit and K_j for the
+//	  others. The scores are taken as known.
 //
-//   - 'calsc = "logit"' measures the matching distance and the
-//     caliper's standard deviation on the logit of the
-//     propensity, as Austin (2011) advises (a caliper of 0.2
-//     standard deviations of the logit).
+//	*'calsc = "logit"' measures the matching distance and the
+//	  caliper's standard deviation on the logit of the
+//	  propensity, as Austin (2011) advises (a caliper of 0.2
+//	  standard deviations of the logit).
 //
 // A 'clpre' list from 'clprep()' may be given as 'y': its elements
 // fill the arguments by name (the otis-*-cbatt presets).
@@ -29067,55 +29072,55 @@ func Wystep(args string) (string, error) { return Jrun("wystep", args) }
 // The models are those of 'DoubleML', with its scores and its
 // defaults:
 //
-//   - '"plr"', the partially linear regression y = theta d +
-//     g(x) + e, score '"po"' (partialling out: nuisances 'l =
-//     E[y | x]', 'm = E[d | x]') or '"iv"' (IV-type: also 'g',
-//     learned on y - theta0 d with 'theta0' from the
-//     partialling-out score);
+//	*'"plr"', the partially linear regression y = theta d +
+//	  g(x) + e, score '"po"' (partialling out: nuisances 'l =
+//	  E[y | x]', 'm = E[d | x]') or '"iv"' (IV-type: also 'g',
+//	  learned on y - theta0 d with 'theta0' from the
+//	  partialling-out score);
 //
-//   - '"pliv"', the partially linear IV model with one
-//     instrument 'z' (nuisances 'l', 'm = E[z | x]', r = E[d |
-//     x], and 'g' for '"iv"');
+//	*'"pliv"', the partially linear IV model with one
+//	  instrument 'z' (nuisances 'l', 'm = E[z | x]', r = E[d |
+//	  x], and 'g' for '"iv"');
 //
-//   - '"irm"', the interactive regression model for a 0/1
-//     treatment, score '"ate"' or '"atte"' (nuisances 'g0',
-//     'g1', the outcome regressions among the untreated and the
-//     treated, and the propensity 'm');
+//	*'"irm"', the interactive regression model for a 0/1
+//	  treatment, score '"ate"' or '"atte"' (nuisances 'g0',
+//	  'g1', the outcome regressions among the untreated and the
+//	  treated, and the propensity 'm');
 //
-//   - '"iivm"', the interactive IV model (local average effect)
-//     for a 0/1 treatment and a 0/1 instrument ('g0', 'g1', 'm
-//     = P(z = 1 | x)', 'r0', 'r1', the treatment probabilities
-//     given 'z');
+//	*'"iivm"', the interactive IV model (local average effect)
+//	  for a 0/1 treatment and a 0/1 instrument ('g0', 'g1', 'm
+//	  = P(z = 1 | x)', 'r0', 'r1', the treatment probabilities
+//	  given 'z');
 //
-//   - '"did"', difference in differences on a panel: 'y' is the
-//     change in the outcome, 'd' the 0/1 group (nuisances 'g0',
-//     the change among the untreated, and 'm'), with the
-//     in-sample normalised observational score of 'DoubleML'
-//     for 'Python' (Sant'Anna and Zhao 2020; Chang 2020);
+//	*'"did"', difference in differences on a panel: 'y' is the
+//	  change in the outcome, 'd' the 0/1 group (nuisances 'g0',
+//	  the change among the untreated, and 'm'), with the
+//	  in-sample normalised observational score of 'DoubleML'
+//	  for 'Python' (Sant'Anna and Zhao 2020; Chang 2020);
 //
-//   - '"didcs"', the same on repeated cross-sections, 't' the
-//     0/1 period (nuisances 'g00', 'g01', 'g10', 'g11', the
-//     outcome regressions in each group and period, and 'm');
+//	*'"didcs"', the same on repeated cross-sections, 't' the
+//	  0/1 period (nuisances 'g00', 'g01', 'g10', 'g11', the
+//	  outcome regressions in each group and period, and 'm');
 //
-//   - '"ssm"', the average effect when the outcome is observed
-//     only where 's' is 1, missing at random given 'd' and 'x'
-//     (Bia, Huber and Laffers 2024; nuisances 'pi = P(s = 1 |
-//     d, x)', 'm', 'g0', 'g1');
+//	*'"ssm"', the average effect when the outcome is observed
+//	  only where 's' is 1, missing at random given 'd' and 'x'
+//	  (Bia, Huber and Laffers 2024; nuisances 'pi = P(s = 1 |
+//	  d, x)', 'm', 'g0', 'g1');
 //
-//   - '"aipw"' and '"tmle"', the average effect of a 0/1
-//     treatment from the nuisances of '"irm"': augmented
-//     inverse probability weighting, with the standard error of
-//     the 'AIPW' package (the standard deviation of the
-//     influence function), and targeted maximum likelihood with
-//     the fluctuation of the 'tmle' package (Gruber and van der
-//     Laan 2012).
+//	*'"aipw"' and '"tmle"', the average effect of a 0/1
+//	  treatment from the nuisances of '"irm"': augmented
+//	  inverse probability weighting, with the standard error of
+//	  the 'AIPW' package (the standard deviation of the
+//	  influence function), and targeted maximum likelihood with
+//	  the fluctuation of the 'tmle' package (Gruber and van der
+//	  Laan 2012).
 //
 // The partialling-out score is Neyman-orthogonal, the AIPW term is
 // unbiased when either nuisance is right, and the estimate is the
 // root of the empirical score: see 'proof("dmlx")'.
 //
 // Every score is linear in the parameter, psi_i(theta) = psia_i theta
-// + psib_i, with the nuisances at their out-of-fold predictions. For
+// +psib_i, with the nuisances at their out-of-fold predictions. For
 // '"plr"' with '"po"', psia_i = -(d_i - m_i)^2 and psib_i = (y_i -
 // l_i)(d_i - m_i); for '"irm"' with '"ate"', psia_i = -1 and
 //
@@ -29478,7 +29483,7 @@ func Suplrn(args string) (string, error) { return Jrun("suplrn", args) }
 // regression 'm(x) = E[y | x]' and the propensity 'e(x) = P(d = 1 |
 // x)' are learned out of fold, as in 'dmlx()', each fold predicted by
 // learners fitted on the others; the pseudo-outcome 'u = (y - m) / (d
-// - e)' has expectation 'tau(x)' given 'x' when the treatment is
+// -e)' has expectation 'tau(x)' given 'x' when the treatment is
 // unconfounded given 'x'; and 'tau' is the learner 'lrnt' fitted to
 // 'u' on all the rows. The mean of 'tau' over the rows is reported as
 // 'ate'.
@@ -30163,7 +30168,7 @@ func Ebshr(args string) (string, error) { return Jrun("ebshr", args) }
 // time are independent, and scores the Poisson log-likelihood ratio
 //
 // LLR = c log(c / e) + (n
-// - c) log((n - c) / (n - e)) for c > e, 0 otherwise
+// -c) log((n - c) / (n - e)) for c > e, 0 otherwise
 //
 // (Kulldorff 1997). The most likely cluster has the largest ratio;
 // secondary clusters follow in order of their ratio, each the best of
@@ -30312,7 +30317,7 @@ func Kscan(args string) (string, error) { return Jrun("kscan", args) }
 // VR
 //
 //	= (n ((n^2 - 3n + 3) S1 - n S2 + 3 S0^2) - b2 ((n^2 - n) S1 - 2 n S2
-//	+ 6 S0^2)) / ((n - 1)(n - 2)(n - 3) S0^2) - E^2,
+//	+6 S0^2)) / ((n - 1)(n - 2)(n - 3) S0^2) - E^2,
 //
 // E = -1 / (n - 1), z = (I - E) / sqrt(V), p = 1 - Phi(z). Algorithm:
 // sums over the nonzero weights, one shuffle per permutation from
@@ -30393,7 +30398,7 @@ func Gmoran(args string) (string, error) { return Jrun("gmoran", args) }
 //
 // A named numeric vector: 'i', 'mean' and 'sd' (of the permuted
 // statistics), 'z' ('(i - mean) / sd'), 'p' ((1 + #{I* >= I}) / (nsim
-// + 1)) and 'ptwo' ((1 + min(#{I* >= I}, #{I* <= I})) / (nsim + 1));
+// +1)) and 'ptwo' ((1 + min(#{I* >= I}, #{I* <= I})) / (nsim + 1));
 // 'NaN' without permutations.
 //
 // References:
@@ -30503,7 +30508,7 @@ func Sarml(args string) (string, error) { return Jrun("sarml", args) }
 // Description:
 //
 // In a model with a spatial lag of the outcome, y = rho W y + X beta
-// + W X theta + e, a change in covariate k at every unit moves the
+// +W X theta + e, a change in covariate k at every unit moves the
 // outcomes by
 //
 //	S_k = (I - rho W)^-1 (beta_k I + theta_k W):
@@ -30516,7 +30521,7 @@ func Sarml(args string) (string, error) { return Jrun("sarml", args) }
 // theta_k) / (1 - rho), proved in Lean: see 'proof("spill")'.
 // Standard errors are by the delta method in 'rho', 'beta_k' and
 // 'theta_k', with the exact derivatives d (I - rho W)^-1 / d rho = (I
-// - rho W)^-1 W (I - rho W)^-1. The effects are those of
+// -rho W)^-1 W (I - rho W)^-1. The effects are those of
 // 'spatialreg::impacts()', which gives simulated rather than
 // delta-method standard errors. Notation: n units, 1 the vector of
 // ones, covariate k. Algorithm: one dense inverse of I - rho W,
@@ -30621,7 +30626,7 @@ func Spill(args string) (string, error) { return Jrun("spill", args) }
 //	(2 sigma^2)),
 //
 // pbar_m the share of type m among all n points, with the p-value (1
-// + #{T* >= T}) / (nsim + 1) from 'nsim' random relabellings of the
+// +#{T* >= T}) / (nsim + 1) from 'nsim' random relabellings of the
 // types, the statistic of 'spatstat.explore::segregation.test()'. A
 // small p-value says the mix of types varies over the area more than
 // random labels would make it.
@@ -30690,7 +30695,7 @@ func Crossk(args string) (string, error) { return Jrun("crossk", args) }
 //	X2 = sum_k (n_k - e)^2 / e, e = n / K,
 //
 // n_k the count of tile k, n the points and K = nx ny the tiles, on K
-// - 1 degrees of freedom: the upper tail against clustering and the
+// -1 degrees of freedom: the upper tail against clustering and the
 // two-sided p-value (twice the smaller tail, 'quadrat.test()”s
 // default), which also flags regular patterns. A point on an inner
 // tile boundary goes to the tile above or to its right, one on the
@@ -31255,80 +31260,80 @@ func Bufas(args string) (string, error) { return Jrun("bufas", args) }
 //
 // Details:
 //
-//   - The outcome (hit-rate) test of Knowles, Persico and Todd
-//     (2001): if officers search whenever the chance of finding
-//     something is high enough, a group searched on less
-//     evidence shows a lower hit rate. The hit rate h_g = H_g /
-//     S_g of each group (H_g hits in S_g searches) is compared
-//     with the reference group's by z = (h_g - h_0) / sqrt(h_g
-//     (1 - h_g) / S_g + h_0 (1 - h_0) / S_0) (difference,
-//     unpooled Wald standard error, z and two-sided normal p),
-//     and all groups together by Pearson's chi-square of hits
-//     and misses among the searched. A hit rate can differ
-//     between groups that face the same threshold when their
-//     risks are spread differently (the problem of
-//     infra-marginality), which the threshold test addresses.
+//	*The outcome (hit-rate) test of Knowles, Persico and Todd
+//	  (2001): if officers search whenever the chance of finding
+//	  something is high enough, a group searched on less
+//	  evidence shows a lower hit rate. The hit rate h_g = H_g /
+//	  S_g of each group (H_g hits in S_g searches) is compared
+//	  with the reference group's by z = (h_g - h_0) / sqrt(h_g
+//	  (1 - h_g) / S_g + h_0 (1 - h_0) / S_0) (difference,
+//	  unpooled Wald standard error, z and two-sided normal p),
+//	  and all groups together by Pearson's chi-square of hits
+//	  and misses among the searched. A hit rate can differ
+//	  between groups that face the same threshold when their
+//	  risks are spread differently (the problem of
+//	  infra-marginality), which the threshold test addresses.
 //
-//   - The threshold test of Simoiu, Corbett-Davies and Goel
-//     (2017), in the fast form of Pierson, Corbett-Davies and
-//     Goel (2017). Each stopped person carries a signal, normal
-//     with mean 'delta' for those who carry contraband (a share
-//     'phi' of the stopped) and mean 0 for the rest; the
-//     officer's estimate of the chance of a hit is the
-//     posterior given the signal (a "discriminant
-//     distribution"), and a search follows when that chance
-//     exceeds the threshold 't'. In each group and area 'phi',
-//     'delta' and 't' are the logistic ('phi', 't') or
-//     exponential ('delta') of a group term plus an area term,
-//     so a group's threshold may differ from another's by the
-//     same amount on the logit scale in every area. With 'fit =
-//     "ml"' (the default) the model is fitted by maximum
-//     likelihood to the binomial counts of searches among stops
-//     and hits among searches. A lower threshold for a group is
-//     evidence of discrimination against it. 'thr' is each
-//     group's threshold averaged over the areas, weighted by
-//     the areas' stops, with a delta-method standard error; the
-//     likelihood-ratio test compares the fit with one threshold
-//     for every group. The model is fitted only when it has
-//     more rates (two per group and area with stops) than
-//     parameters ('3 (groups + areas - 1)'): with 'area' 'NULL'
-//     it is not.
+//	*The threshold test of Simoiu, Corbett-Davies and Goel
+//	  (2017), in the fast form of Pierson, Corbett-Davies and
+//	  Goel (2017). Each stopped person carries a signal, normal
+//	  with mean 'delta' for those who carry contraband (a share
+//	  'phi' of the stopped) and mean 0 for the rest; the
+//	  officer's estimate of the chance of a hit is the
+//	  posterior given the signal (a "discriminant
+//	  distribution"), and a search follows when that chance
+//	  exceeds the threshold 't'. In each group and area 'phi',
+//	  'delta' and 't' are the logistic ('phi', 't') or
+//	  exponential ('delta') of a group term plus an area term,
+//	  so a group's threshold may differ from another's by the
+//	  same amount on the logit scale in every area. With 'fit =
+//	  "ml"' (the default) the model is fitted by maximum
+//	  likelihood to the binomial counts of searches among stops
+//	  and hits among searches. A lower threshold for a group is
+//	  evidence of discrimination against it. 'thr' is each
+//	  group's threshold averaged over the areas, weighted by
+//	  the areas' stops, with a delta-method standard error; the
+//	  likelihood-ratio test compares the fit with one threshold
+//	  for every group. The model is fitted only when it has
+//	  more rates (two per group and area with stops) than
+//	  parameters ('3 (groups + areas - 1)'): with 'area' 'NULL'
+//	  it is not.
 //
-//   - The tests of Anwar and Fang (2006), when 'off' gives the
-//     officer's group. If officers of no group are prejudiced
-//     relative to the others, the ranking of the officer groups
-//     by search rate is the same for people of every group, and
-//     likewise the ranking by hit rate (Proposition 3; Section
-//     2.1.2). 'mono' is their test of monolithic behaviour
-//     (Proposition 2, equations 3 and 4; Section 3.2.3): for
-//     each group of the people stopped and each measure,
-//     Pearson's chi-square of equal rates across the officer
-//     groups, on (officer groups - 1) df. With 'rank = "pair"'
-//     (the default) each pair of officer groups is taken alone:
-//     for each measure the z statistics of the difference
-//     across the suspects' groups are given, and 'rej' is
-//     'TRUE' when one is significantly positive and another
-//     significantly negative at 'level' (two-sided), a ranking
-//     that changes with the suspect's group. With 'rank =
-//     "joint"' the ranking of all officer groups is tested at
-//     once, as the paper states it: each one-sided z of their
-//     equation 7 (the difference of two rates over the root of
-//     the sum of the sample variances of the 0/1 outcomes over
-//     the counts) beyond the normal quantile at 'level' orders
-//     two officer groups among the people of one group; the
-//     null of no prejudice holds when one ranking agrees with
-//     every such order in every group, and is rejected ('rej')
-//     when the orders form a cycle (a above b in one group, b
-//     above c in another, c above a in a third, or a reversed
-//     pair). The common 'rank' (1 the highest rate, ties broken
-//     by the pooled rate) is given when it is not rejected. As
-//     the paper notes, the test has power below one: a group of
-//     officers prejudiced against every group alike is not
-//     detected. The paper's p-values come from the normal and
-//     chi-square distributions, as here; its resampling
-//     (Section 2.2) that balances the officers' assignment
-//     across stations needs data on single officers and is not
-//     done.
+//	*The tests of Anwar and Fang (2006), when 'off' gives the
+//	  officer's group. If officers of no group are prejudiced
+//	  relative to the others, the ranking of the officer groups
+//	  by search rate is the same for people of every group, and
+//	  likewise the ranking by hit rate (Proposition 3; Section
+//	  2.1.2). 'mono' is their test of monolithic behaviour
+//	  (Proposition 2, equations 3 and 4; Section 3.2.3): for
+//	  each group of the people stopped and each measure,
+//	  Pearson's chi-square of equal rates across the officer
+//	  groups, on (officer groups - 1) df. With 'rank = "pair"'
+//	  (the default) each pair of officer groups is taken alone:
+//	  for each measure the z statistics of the difference
+//	  across the suspects' groups are given, and 'rej' is
+//	  'TRUE' when one is significantly positive and another
+//	  significantly negative at 'level' (two-sided), a ranking
+//	  that changes with the suspect's group. With 'rank =
+//	  "joint"' the ranking of all officer groups is tested at
+//	  once, as the paper states it: each one-sided z of their
+//	  equation 7 (the difference of two rates over the root of
+//	  the sum of the sample variances of the 0/1 outcomes over
+//	  the counts) beyond the normal quantile at 'level' orders
+//	  two officer groups among the people of one group; the
+//	  null of no prejudice holds when one ranking agrees with
+//	  every such order in every group, and is rejected ('rej')
+//	  when the orders form a cycle (a above b in one group, b
+//	  above c in another, c above a in a third, or a reversed
+//	  pair). The common 'rank' (1 the highest rate, ties broken
+//	  by the pooled rate) is given when it is not rejected. As
+//	  the paper notes, the test has power below one: a group of
+//	  officers prejudiced against every group alike is not
+//	  detected. The paper's p-values come from the normal and
+//	  chi-square distributions, as here; its resampling
+//	  (Section 2.2) that balances the officers' assignment
+//	  across stations needs data on single officers and is not
+//	  done.
 //
 // With 'fit = "bayes"' the threshold test is fitted as the papers fit
 // it, by Bayesian inference. The signal distributions are those
@@ -31469,37 +31474,37 @@ func Thrtst(args string) (string, error) { return Jrun("thrtst", args) }
 // search theory, as used in the U.S. Coast Guard and IAMSAR planning
 // methods):
 //
-//   - 'ltrlrng()' (lateral range): the probability that a
-//     sensor passing at distance 'x' detects the object, under
-//     the inverse cube, definite range or M-Beta model with
-//     sweep width 'W';
+//	*'ltrlrng()' (lateral range): the probability that a
+//	  sensor passing at distance 'x' detects the object, under
+//	  the inverse cube, definite range or M-Beta model with
+//	  sweep width 'W';
 //
-//   - 'swpwdth()' (sweep width): the area under a sampled
-//     lateral range curve;
+//	*'swpwdth()' (sweep width): the area under a sampled
+//	  lateral range curve;
 //
-//   - 'srchpod()' (search POD): the probability of detection
-//     from coverage, for random search, a definite-range sweep
-//     and an inverse cube parallel sweep;
+//	*'srchpod()' (search POD): the probability of detection
+//	  from coverage, for random search, a definite-range sweep
+//	  and an inverse cube parallel sweep;
 //
-//   - 'pswppod()' (parallel sweep POD): the POD of a parallel
-//     sweep at track spacing 'S', computed for any model, with
-//     optional normal navigation error;
+//	*'pswppod()' (parallel sweep POD): the POD of a parallel
+//	  sweep at track spacing 'S', computed for any model, with
+//	  optional normal navigation error;
 //
-//   - 'srchscs()' (search success): the probability of success,
-//     the cumulative POD of repeated searches and the
-//     containment probabilities updated after an unsuccessful
-//     search;
+//	*'srchscs()' (search success): the probability of success,
+//	  the cumulative POD of repeated searches and the
+//	  containment probabilities updated after an unsuccessful
+//	  search;
 //
-//   - 'datumpmap()' (datum probability map): the probability
-//     that each grid cell contains the object, for a point,
-//     line or area datum;
+//	*'datumpmap()' (datum probability map): the probability
+//	  that each grid cell contains the object, for a point,
+//	  line or area datum;
 //
-//   - 'optcrcsrch()' (optimal circular search): Koopman's
-//     optimal effort for a circular normal datum;
+//	*'optcrcsrch()' (optimal circular search): Koopman's
+//	  optimal effort for a circular normal datum;
 //
-//   - 'opteffort()' (optimal effort): the allocation of a fixed
-//     effort over cells that maximises the probability of
-//     success.
+//	*'opteffort()' (optimal effort): the allocation of a fixed
+//	  effort over cells that maximises the probability of
+//	  success.
 //
 // Arguments:
 //
@@ -31559,7 +31564,7 @@ func Thrtst(args string) (string, error) { return Jrun("thrtst", args) }
 // 'npts' points) the probability that at least one of the tracks
 // '-ntrk, ..., ntrk' detects the object; for the inverse cube model
 // the tracks beyond 'ntrk' are added in closed form from sum_k 1 / (x
-// - k S)^2 = (pi / S)^2 / sin^2(pi x / S). With 'navsd > 0' the
+// -k S)^2 = (pi / S)^2 / sin^2(pi x / S). With 'navsd > 0' the
 // lateral range curve is averaged over a normal cross-track error
 // (40-point Gauss-Hermite quadrature, nodes by the Golub-Welsch
 // method). Without navigation error the inverse cube result equals
@@ -31678,37 +31683,37 @@ func Ltrlrng(args string) (string, error) { return Jrun("ltrlrng", args) }
 // search theory, as used in the U.S. Coast Guard and IAMSAR planning
 // methods):
 //
-//   - 'ltrlrng()' (lateral range): the probability that a
-//     sensor passing at distance 'x' detects the object, under
-//     the inverse cube, definite range or M-Beta model with
-//     sweep width 'W';
+//	*'ltrlrng()' (lateral range): the probability that a
+//	  sensor passing at distance 'x' detects the object, under
+//	  the inverse cube, definite range or M-Beta model with
+//	  sweep width 'W';
 //
-//   - 'swpwdth()' (sweep width): the area under a sampled
-//     lateral range curve;
+//	*'swpwdth()' (sweep width): the area under a sampled
+//	  lateral range curve;
 //
-//   - 'srchpod()' (search POD): the probability of detection
-//     from coverage, for random search, a definite-range sweep
-//     and an inverse cube parallel sweep;
+//	*'srchpod()' (search POD): the probability of detection
+//	  from coverage, for random search, a definite-range sweep
+//	  and an inverse cube parallel sweep;
 //
-//   - 'pswppod()' (parallel sweep POD): the POD of a parallel
-//     sweep at track spacing 'S', computed for any model, with
-//     optional normal navigation error;
+//	*'pswppod()' (parallel sweep POD): the POD of a parallel
+//	  sweep at track spacing 'S', computed for any model, with
+//	  optional normal navigation error;
 //
-//   - 'srchscs()' (search success): the probability of success,
-//     the cumulative POD of repeated searches and the
-//     containment probabilities updated after an unsuccessful
-//     search;
+//	*'srchscs()' (search success): the probability of success,
+//	  the cumulative POD of repeated searches and the
+//	  containment probabilities updated after an unsuccessful
+//	  search;
 //
-//   - 'datumpmap()' (datum probability map): the probability
-//     that each grid cell contains the object, for a point,
-//     line or area datum;
+//	*'datumpmap()' (datum probability map): the probability
+//	  that each grid cell contains the object, for a point,
+//	  line or area datum;
 //
-//   - 'optcrcsrch()' (optimal circular search): Koopman's
-//     optimal effort for a circular normal datum;
+//	*'optcrcsrch()' (optimal circular search): Koopman's
+//	  optimal effort for a circular normal datum;
 //
-//   - 'opteffort()' (optimal effort): the allocation of a fixed
-//     effort over cells that maximises the probability of
-//     success.
+//	*'opteffort()' (optimal effort): the allocation of a fixed
+//	  effort over cells that maximises the probability of
+//	  success.
 //
 // Arguments:
 //
@@ -31752,7 +31757,7 @@ func Ltrlrng(args string) (string, error) { return Jrun("ltrlrng", args) }
 // 'npts' points) the probability that at least one of the tracks
 // '-ntrk, ..., ntrk' detects the object; for the inverse cube model
 // the tracks beyond 'ntrk' are added in closed form from sum_k 1 / (x
-// - k S)^2 = (pi / S)^2 / sin^2(pi x / S). With 'navsd > 0' the
+// -k S)^2 = (pi / S)^2 / sin^2(pi x / S). With 'navsd > 0' the
 // lateral range curve is averaged over a normal cross-track error
 // (40-point Gauss-Hermite quadrature, nodes by the Golub-Welsch
 // method). Without navigation error the inverse cube result equals
@@ -31871,37 +31876,37 @@ func Swpwdth(args string) (string, error) { return Jrun("swpwdth", args) }
 // search theory, as used in the U.S. Coast Guard and IAMSAR planning
 // methods):
 //
-//   - 'ltrlrng()' (lateral range): the probability that a
-//     sensor passing at distance 'x' detects the object, under
-//     the inverse cube, definite range or M-Beta model with
-//     sweep width 'W';
+//	*'ltrlrng()' (lateral range): the probability that a
+//	  sensor passing at distance 'x' detects the object, under
+//	  the inverse cube, definite range or M-Beta model with
+//	  sweep width 'W';
 //
-//   - 'swpwdth()' (sweep width): the area under a sampled
-//     lateral range curve;
+//	*'swpwdth()' (sweep width): the area under a sampled
+//	  lateral range curve;
 //
-//   - 'srchpod()' (search POD): the probability of detection
-//     from coverage, for random search, a definite-range sweep
-//     and an inverse cube parallel sweep;
+//	*'srchpod()' (search POD): the probability of detection
+//	  from coverage, for random search, a definite-range sweep
+//	  and an inverse cube parallel sweep;
 //
-//   - 'pswppod()' (parallel sweep POD): the POD of a parallel
-//     sweep at track spacing 'S', computed for any model, with
-//     optional normal navigation error;
+//	*'pswppod()' (parallel sweep POD): the POD of a parallel
+//	  sweep at track spacing 'S', computed for any model, with
+//	  optional normal navigation error;
 //
-//   - 'srchscs()' (search success): the probability of success,
-//     the cumulative POD of repeated searches and the
-//     containment probabilities updated after an unsuccessful
-//     search;
+//	*'srchscs()' (search success): the probability of success,
+//	  the cumulative POD of repeated searches and the
+//	  containment probabilities updated after an unsuccessful
+//	  search;
 //
-//   - 'datumpmap()' (datum probability map): the probability
-//     that each grid cell contains the object, for a point,
-//     line or area datum;
+//	*'datumpmap()' (datum probability map): the probability
+//	  that each grid cell contains the object, for a point,
+//	  line or area datum;
 //
-//   - 'optcrcsrch()' (optimal circular search): Koopman's
-//     optimal effort for a circular normal datum;
+//	*'optcrcsrch()' (optimal circular search): Koopman's
+//	  optimal effort for a circular normal datum;
 //
-//   - 'opteffort()' (optimal effort): the allocation of a fixed
-//     effort over cells that maximises the probability of
-//     success.
+//	*'opteffort()' (optimal effort): the allocation of a fixed
+//	  effort over cells that maximises the probability of
+//	  success.
 //
 // Arguments:
 //
@@ -31971,7 +31976,7 @@ func Swpwdth(args string) (string, error) { return Jrun("swpwdth", args) }
 // 'npts' points) the probability that at least one of the tracks
 // '-ntrk, ..., ntrk' detects the object; for the inverse cube model
 // the tracks beyond 'ntrk' are added in closed form from sum_k 1 / (x
-// - k S)^2 = (pi / S)^2 / sin^2(pi x / S). With 'navsd > 0' the
+// -k S)^2 = (pi / S)^2 / sin^2(pi x / S). With 'navsd > 0' the
 // lateral range curve is averaged over a normal cross-track error
 // (40-point Gauss-Hermite quadrature, nodes by the Golub-Welsch
 // method). Without navigation error the inverse cube result equals
@@ -32090,37 +32095,37 @@ func Srchpod(args string) (string, error) { return Jrun("srchpod", args) }
 // search theory, as used in the U.S. Coast Guard and IAMSAR planning
 // methods):
 //
-//   - 'ltrlrng()' (lateral range): the probability that a
-//     sensor passing at distance 'x' detects the object, under
-//     the inverse cube, definite range or M-Beta model with
-//     sweep width 'W';
+//	*'ltrlrng()' (lateral range): the probability that a
+//	  sensor passing at distance 'x' detects the object, under
+//	  the inverse cube, definite range or M-Beta model with
+//	  sweep width 'W';
 //
-//   - 'swpwdth()' (sweep width): the area under a sampled
-//     lateral range curve;
+//	*'swpwdth()' (sweep width): the area under a sampled
+//	  lateral range curve;
 //
-//   - 'srchpod()' (search POD): the probability of detection
-//     from coverage, for random search, a definite-range sweep
-//     and an inverse cube parallel sweep;
+//	*'srchpod()' (search POD): the probability of detection
+//	  from coverage, for random search, a definite-range sweep
+//	  and an inverse cube parallel sweep;
 //
-//   - 'pswppod()' (parallel sweep POD): the POD of a parallel
-//     sweep at track spacing 'S', computed for any model, with
-//     optional normal navigation error;
+//	*'pswppod()' (parallel sweep POD): the POD of a parallel
+//	  sweep at track spacing 'S', computed for any model, with
+//	  optional normal navigation error;
 //
-//   - 'srchscs()' (search success): the probability of success,
-//     the cumulative POD of repeated searches and the
-//     containment probabilities updated after an unsuccessful
-//     search;
+//	*'srchscs()' (search success): the probability of success,
+//	  the cumulative POD of repeated searches and the
+//	  containment probabilities updated after an unsuccessful
+//	  search;
 //
-//   - 'datumpmap()' (datum probability map): the probability
-//     that each grid cell contains the object, for a point,
-//     line or area datum;
+//	*'datumpmap()' (datum probability map): the probability
+//	  that each grid cell contains the object, for a point,
+//	  line or area datum;
 //
-//   - 'optcrcsrch()' (optimal circular search): Koopman's
-//     optimal effort for a circular normal datum;
+//	*'optcrcsrch()' (optimal circular search): Koopman's
+//	  optimal effort for a circular normal datum;
 //
-//   - 'opteffort()' (optimal effort): the allocation of a fixed
-//     effort over cells that maximises the probability of
-//     success.
+//	*'opteffort()' (optimal effort): the allocation of a fixed
+//	  effort over cells that maximises the probability of
+//	  success.
 //
 // Arguments:
 //
@@ -32182,7 +32187,7 @@ func Srchpod(args string) (string, error) { return Jrun("srchpod", args) }
 // 'npts' points) the probability that at least one of the tracks
 // '-ntrk, ..., ntrk' detects the object; for the inverse cube model
 // the tracks beyond 'ntrk' are added in closed form from sum_k 1 / (x
-// - k S)^2 = (pi / S)^2 / sin^2(pi x / S). With 'navsd > 0' the
+// -k S)^2 = (pi / S)^2 / sin^2(pi x / S). With 'navsd > 0' the
 // lateral range curve is averaged over a normal cross-track error
 // (40-point Gauss-Hermite quadrature, nodes by the Golub-Welsch
 // method). Without navigation error the inverse cube result equals
@@ -32301,37 +32306,37 @@ func Pswppod(args string) (string, error) { return Jrun("pswppod", args) }
 // search theory, as used in the U.S. Coast Guard and IAMSAR planning
 // methods):
 //
-//   - 'ltrlrng()' (lateral range): the probability that a
-//     sensor passing at distance 'x' detects the object, under
-//     the inverse cube, definite range or M-Beta model with
-//     sweep width 'W';
+//	*'ltrlrng()' (lateral range): the probability that a
+//	  sensor passing at distance 'x' detects the object, under
+//	  the inverse cube, definite range or M-Beta model with
+//	  sweep width 'W';
 //
-//   - 'swpwdth()' (sweep width): the area under a sampled
-//     lateral range curve;
+//	*'swpwdth()' (sweep width): the area under a sampled
+//	  lateral range curve;
 //
-//   - 'srchpod()' (search POD): the probability of detection
-//     from coverage, for random search, a definite-range sweep
-//     and an inverse cube parallel sweep;
+//	*'srchpod()' (search POD): the probability of detection
+//	  from coverage, for random search, a definite-range sweep
+//	  and an inverse cube parallel sweep;
 //
-//   - 'pswppod()' (parallel sweep POD): the POD of a parallel
-//     sweep at track spacing 'S', computed for any model, with
-//     optional normal navigation error;
+//	*'pswppod()' (parallel sweep POD): the POD of a parallel
+//	  sweep at track spacing 'S', computed for any model, with
+//	  optional normal navigation error;
 //
-//   - 'srchscs()' (search success): the probability of success,
-//     the cumulative POD of repeated searches and the
-//     containment probabilities updated after an unsuccessful
-//     search;
+//	*'srchscs()' (search success): the probability of success,
+//	  the cumulative POD of repeated searches and the
+//	  containment probabilities updated after an unsuccessful
+//	  search;
 //
-//   - 'datumpmap()' (datum probability map): the probability
-//     that each grid cell contains the object, for a point,
-//     line or area datum;
+//	*'datumpmap()' (datum probability map): the probability
+//	  that each grid cell contains the object, for a point,
+//	  line or area datum;
 //
-//   - 'optcrcsrch()' (optimal circular search): Koopman's
-//     optimal effort for a circular normal datum;
+//	*'optcrcsrch()' (optimal circular search): Koopman's
+//	  optimal effort for a circular normal datum;
 //
-//   - 'opteffort()' (optimal effort): the allocation of a fixed
-//     effort over cells that maximises the probability of
-//     success.
+//	*'opteffort()' (optimal effort): the allocation of a fixed
+//	  effort over cells that maximises the probability of
+//	  success.
 //
 // Arguments:
 //
@@ -32379,7 +32384,7 @@ func Pswppod(args string) (string, error) { return Jrun("pswppod", args) }
 // 'npts' points) the probability that at least one of the tracks
 // '-ntrk, ..., ntrk' detects the object; for the inverse cube model
 // the tracks beyond 'ntrk' are added in closed form from sum_k 1 / (x
-// - k S)^2 = (pi / S)^2 / sin^2(pi x / S). With 'navsd > 0' the
+// -k S)^2 = (pi / S)^2 / sin^2(pi x / S). With 'navsd > 0' the
 // lateral range curve is averaged over a normal cross-track error
 // (40-point Gauss-Hermite quadrature, nodes by the Golub-Welsch
 // method). Without navigation error the inverse cube result equals
@@ -32498,37 +32503,37 @@ func Srchscs(args string) (string, error) { return Jrun("srchscs", args) }
 // search theory, as used in the U.S. Coast Guard and IAMSAR planning
 // methods):
 //
-//   - 'ltrlrng()' (lateral range): the probability that a
-//     sensor passing at distance 'x' detects the object, under
-//     the inverse cube, definite range or M-Beta model with
-//     sweep width 'W';
+//	*'ltrlrng()' (lateral range): the probability that a
+//	  sensor passing at distance 'x' detects the object, under
+//	  the inverse cube, definite range or M-Beta model with
+//	  sweep width 'W';
 //
-//   - 'swpwdth()' (sweep width): the area under a sampled
-//     lateral range curve;
+//	*'swpwdth()' (sweep width): the area under a sampled
+//	  lateral range curve;
 //
-//   - 'srchpod()' (search POD): the probability of detection
-//     from coverage, for random search, a definite-range sweep
-//     and an inverse cube parallel sweep;
+//	*'srchpod()' (search POD): the probability of detection
+//	  from coverage, for random search, a definite-range sweep
+//	  and an inverse cube parallel sweep;
 //
-//   - 'pswppod()' (parallel sweep POD): the POD of a parallel
-//     sweep at track spacing 'S', computed for any model, with
-//     optional normal navigation error;
+//	*'pswppod()' (parallel sweep POD): the POD of a parallel
+//	  sweep at track spacing 'S', computed for any model, with
+//	  optional normal navigation error;
 //
-//   - 'srchscs()' (search success): the probability of success,
-//     the cumulative POD of repeated searches and the
-//     containment probabilities updated after an unsuccessful
-//     search;
+//	*'srchscs()' (search success): the probability of success,
+//	  the cumulative POD of repeated searches and the
+//	  containment probabilities updated after an unsuccessful
+//	  search;
 //
-//   - 'datumpmap()' (datum probability map): the probability
-//     that each grid cell contains the object, for a point,
-//     line or area datum;
+//	*'datumpmap()' (datum probability map): the probability
+//	  that each grid cell contains the object, for a point,
+//	  line or area datum;
 //
-//   - 'optcrcsrch()' (optimal circular search): Koopman's
-//     optimal effort for a circular normal datum;
+//	*'optcrcsrch()' (optimal circular search): Koopman's
+//	  optimal effort for a circular normal datum;
 //
-//   - 'opteffort()' (optimal effort): the allocation of a fixed
-//     effort over cells that maximises the probability of
-//     success.
+//	*'opteffort()' (optimal effort): the allocation of a fixed
+//	  effort over cells that maximises the probability of
+//	  success.
 //
 // Arguments:
 //
@@ -32594,7 +32599,7 @@ func Srchscs(args string) (string, error) { return Jrun("srchscs", args) }
 // 'npts' points) the probability that at least one of the tracks
 // '-ntrk, ..., ntrk' detects the object; for the inverse cube model
 // the tracks beyond 'ntrk' are added in closed form from sum_k 1 / (x
-// - k S)^2 = (pi / S)^2 / sin^2(pi x / S). With 'navsd > 0' the
+// -k S)^2 = (pi / S)^2 / sin^2(pi x / S). With 'navsd > 0' the
 // lateral range curve is averaged over a normal cross-track error
 // (40-point Gauss-Hermite quadrature, nodes by the Golub-Welsch
 // method). Without navigation error the inverse cube result equals
@@ -32713,37 +32718,37 @@ func Datumpmap(args string) (string, error) { return Jrun("datumpmap", args) }
 // search theory, as used in the U.S. Coast Guard and IAMSAR planning
 // methods):
 //
-//   - 'ltrlrng()' (lateral range): the probability that a
-//     sensor passing at distance 'x' detects the object, under
-//     the inverse cube, definite range or M-Beta model with
-//     sweep width 'W';
+//	*'ltrlrng()' (lateral range): the probability that a
+//	  sensor passing at distance 'x' detects the object, under
+//	  the inverse cube, definite range or M-Beta model with
+//	  sweep width 'W';
 //
-//   - 'swpwdth()' (sweep width): the area under a sampled
-//     lateral range curve;
+//	*'swpwdth()' (sweep width): the area under a sampled
+//	  lateral range curve;
 //
-//   - 'srchpod()' (search POD): the probability of detection
-//     from coverage, for random search, a definite-range sweep
-//     and an inverse cube parallel sweep;
+//	*'srchpod()' (search POD): the probability of detection
+//	  from coverage, for random search, a definite-range sweep
+//	  and an inverse cube parallel sweep;
 //
-//   - 'pswppod()' (parallel sweep POD): the POD of a parallel
-//     sweep at track spacing 'S', computed for any model, with
-//     optional normal navigation error;
+//	*'pswppod()' (parallel sweep POD): the POD of a parallel
+//	  sweep at track spacing 'S', computed for any model, with
+//	  optional normal navigation error;
 //
-//   - 'srchscs()' (search success): the probability of success,
-//     the cumulative POD of repeated searches and the
-//     containment probabilities updated after an unsuccessful
-//     search;
+//	*'srchscs()' (search success): the probability of success,
+//	  the cumulative POD of repeated searches and the
+//	  containment probabilities updated after an unsuccessful
+//	  search;
 //
-//   - 'datumpmap()' (datum probability map): the probability
-//     that each grid cell contains the object, for a point,
-//     line or area datum;
+//	*'datumpmap()' (datum probability map): the probability
+//	  that each grid cell contains the object, for a point,
+//	  line or area datum;
 //
-//   - 'optcrcsrch()' (optimal circular search): Koopman's
-//     optimal effort for a circular normal datum;
+//	*'optcrcsrch()' (optimal circular search): Koopman's
+//	  optimal effort for a circular normal datum;
 //
-//   - 'opteffort()' (optimal effort): the allocation of a fixed
-//     effort over cells that maximises the probability of
-//     success.
+//	*'opteffort()' (optimal effort): the allocation of a fixed
+//	  effort over cells that maximises the probability of
+//	  success.
 //
 // Arguments:
 //
@@ -32796,7 +32801,7 @@ func Datumpmap(args string) (string, error) { return Jrun("datumpmap", args) }
 // 'npts' points) the probability that at least one of the tracks
 // '-ntrk, ..., ntrk' detects the object; for the inverse cube model
 // the tracks beyond 'ntrk' are added in closed form from sum_k 1 / (x
-// - k S)^2 = (pi / S)^2 / sin^2(pi x / S). With 'navsd > 0' the
+// -k S)^2 = (pi / S)^2 / sin^2(pi x / S). With 'navsd > 0' the
 // lateral range curve is averaged over a normal cross-track error
 // (40-point Gauss-Hermite quadrature, nodes by the Golub-Welsch
 // method). Without navigation error the inverse cube result equals
@@ -32915,37 +32920,37 @@ func Optcrcsrch(args string) (string, error) { return Jrun("optcrcsrch", args) }
 // search theory, as used in the U.S. Coast Guard and IAMSAR planning
 // methods):
 //
-//   - 'ltrlrng()' (lateral range): the probability that a
-//     sensor passing at distance 'x' detects the object, under
-//     the inverse cube, definite range or M-Beta model with
-//     sweep width 'W';
+//	*'ltrlrng()' (lateral range): the probability that a
+//	  sensor passing at distance 'x' detects the object, under
+//	  the inverse cube, definite range or M-Beta model with
+//	  sweep width 'W';
 //
-//   - 'swpwdth()' (sweep width): the area under a sampled
-//     lateral range curve;
+//	*'swpwdth()' (sweep width): the area under a sampled
+//	  lateral range curve;
 //
-//   - 'srchpod()' (search POD): the probability of detection
-//     from coverage, for random search, a definite-range sweep
-//     and an inverse cube parallel sweep;
+//	*'srchpod()' (search POD): the probability of detection
+//	  from coverage, for random search, a definite-range sweep
+//	  and an inverse cube parallel sweep;
 //
-//   - 'pswppod()' (parallel sweep POD): the POD of a parallel
-//     sweep at track spacing 'S', computed for any model, with
-//     optional normal navigation error;
+//	*'pswppod()' (parallel sweep POD): the POD of a parallel
+//	  sweep at track spacing 'S', computed for any model, with
+//	  optional normal navigation error;
 //
-//   - 'srchscs()' (search success): the probability of success,
-//     the cumulative POD of repeated searches and the
-//     containment probabilities updated after an unsuccessful
-//     search;
+//	*'srchscs()' (search success): the probability of success,
+//	  the cumulative POD of repeated searches and the
+//	  containment probabilities updated after an unsuccessful
+//	  search;
 //
-//   - 'datumpmap()' (datum probability map): the probability
-//     that each grid cell contains the object, for a point,
-//     line or area datum;
+//	*'datumpmap()' (datum probability map): the probability
+//	  that each grid cell contains the object, for a point,
+//	  line or area datum;
 //
-//   - 'optcrcsrch()' (optimal circular search): Koopman's
-//     optimal effort for a circular normal datum;
+//	*'optcrcsrch()' (optimal circular search): Koopman's
+//	  optimal effort for a circular normal datum;
 //
-//   - 'opteffort()' (optimal effort): the allocation of a fixed
-//     effort over cells that maximises the probability of
-//     success.
+//	*'opteffort()' (optimal effort): the allocation of a fixed
+//	  effort over cells that maximises the probability of
+//	  success.
 //
 // Arguments:
 //
@@ -33010,7 +33015,7 @@ func Optcrcsrch(args string) (string, error) { return Jrun("optcrcsrch", args) }
 // 'npts' points) the probability that at least one of the tracks
 // '-ntrk, ..., ntrk' detects the object; for the inverse cube model
 // the tracks beyond 'ntrk' are added in closed form from sum_k 1 / (x
-// - k S)^2 = (pi / S)^2 / sin^2(pi x / S). With 'navsd > 0' the
+// -k S)^2 = (pi / S)^2 / sin^2(pi x / S). With 'navsd > 0' the
 // lateral range curve is averaged over a normal cross-track error
 // (40-point Gauss-Hermite quadrature, nodes by the Golub-Welsch
 // method). Without navigation error the inverse cube result equals
@@ -33300,23 +33305,23 @@ func Srchfig(args string) (string, error) { return Jrun("srchfig", args) }
 // an industrial site (for example when relating air quality to health
 // or justice outcomes by neighbourhood):
 //
-//   - 'pgsig()': how wide and how tall a plume has grown at a
-//     given distance, by atmospheric stability class;
+//	*'pgsig()': how wide and how tall a plume has grown at a
+//	  given distance, by atmospheric stability class;
 //
-//   - 'briggs()': how far a hot plume rises above the stack
-//     top;
+//	*'briggs()': how far a hot plume rises above the stack
+//	  top;
 //
-//   - 'gplume()': the steady concentration at receptor points
-//     from a continuous release;
+//	*'gplume()': the steady concentration at receptor points
+//	  from a continuous release;
 //
-//   - 'gspuff()': the concentration from a single instantaneous
-//     release, some time after it;
+//	*'gspuff()': the concentration from a single instantaneous
+//	  release, some time after it;
 //
-//   - 'advdif2d()': a concentration field on a grid moved by
-//     wind and spread by diffusion, step by step;
+//	*'advdif2d()': a concentration field on a grid moved by
+//	  wind and spread by diffusion, step by step;
 //
-//   - 'lagrprt()': the same physics as a random walk of many
-//     particles.
+//	*'lagrprt()': the same physics as a random walk of many
+//	  particles.
 //
 // They are screening models with textbook assumptions (flat terrain,
 // steady uniform wind, no chemistry or deposition), not regulatory
@@ -33474,7 +33479,7 @@ func Srchfig(args string) (string, error) { return Jrun("srchfig", args) }
 //
 // c'_ij = c_ij - a_x Dx_ij - a_y Dy_ij + d_x
 // (c_(i+1,j) - 2 c_ij + c_(i-1,j)) + d_y (c_(i,j+1) - 2 c_ij + c_(i,j-1))
-// + s_ij dt,
+// +s_ij dt,
 //
 // Dx_ij = c_ij - c_(i-1,j) when u >= 0 and c_(i+1,j) - c_ij otherwise
 // (upwind; likewise in y), and the outer ring 0. With the stability
@@ -33562,23 +33567,23 @@ func Pgsig(args string) (string, error) { return Jrun("pgsig", args) }
 // an industrial site (for example when relating air quality to health
 // or justice outcomes by neighbourhood):
 //
-//   - 'pgsig()': how wide and how tall a plume has grown at a
-//     given distance, by atmospheric stability class;
+//	*'pgsig()': how wide and how tall a plume has grown at a
+//	  given distance, by atmospheric stability class;
 //
-//   - 'briggs()': how far a hot plume rises above the stack
-//     top;
+//	*'briggs()': how far a hot plume rises above the stack
+//	  top;
 //
-//   - 'gplume()': the steady concentration at receptor points
-//     from a continuous release;
+//	*'gplume()': the steady concentration at receptor points
+//	  from a continuous release;
 //
-//   - 'gspuff()': the concentration from a single instantaneous
-//     release, some time after it;
+//	*'gspuff()': the concentration from a single instantaneous
+//	  release, some time after it;
 //
-//   - 'advdif2d()': a concentration field on a grid moved by
-//     wind and spread by diffusion, step by step;
+//	*'advdif2d()': a concentration field on a grid moved by
+//	  wind and spread by diffusion, step by step;
 //
-//   - 'lagrprt()': the same physics as a random walk of many
-//     particles.
+//	*'lagrprt()': the same physics as a random walk of many
+//	  particles.
 //
 // They are screening models with textbook assumptions (flat terrain,
 // steady uniform wind, no chemistry or deposition), not regulatory
@@ -33747,7 +33752,7 @@ func Pgsig(args string) (string, error) { return Jrun("pgsig", args) }
 //
 // c'_ij = c_ij - a_x Dx_ij - a_y Dy_ij + d_x
 // (c_(i+1,j) - 2 c_ij + c_(i-1,j)) + d_y (c_(i,j+1) - 2 c_ij + c_(i,j-1))
-// + s_ij dt,
+// +s_ij dt,
 //
 // Dx_ij = c_ij - c_(i-1,j) when u >= 0 and c_(i+1,j) - c_ij otherwise
 // (upwind; likewise in y), and the outer ring 0. With the stability
@@ -33835,23 +33840,23 @@ func Briggs(args string) (string, error) { return Jrun("briggs", args) }
 // an industrial site (for example when relating air quality to health
 // or justice outcomes by neighbourhood):
 //
-//   - 'pgsig()': how wide and how tall a plume has grown at a
-//     given distance, by atmospheric stability class;
+//	*'pgsig()': how wide and how tall a plume has grown at a
+//	  given distance, by atmospheric stability class;
 //
-//   - 'briggs()': how far a hot plume rises above the stack
-//     top;
+//	*'briggs()': how far a hot plume rises above the stack
+//	  top;
 //
-//   - 'gplume()': the steady concentration at receptor points
-//     from a continuous release;
+//	*'gplume()': the steady concentration at receptor points
+//	  from a continuous release;
 //
-//   - 'gspuff()': the concentration from a single instantaneous
-//     release, some time after it;
+//	*'gspuff()': the concentration from a single instantaneous
+//	  release, some time after it;
 //
-//   - 'advdif2d()': a concentration field on a grid moved by
-//     wind and spread by diffusion, step by step;
+//	*'advdif2d()': a concentration field on a grid moved by
+//	  wind and spread by diffusion, step by step;
 //
-//   - 'lagrprt()': the same physics as a random walk of many
-//     particles.
+//	*'lagrprt()': the same physics as a random walk of many
+//	  particles.
 //
 // They are screening models with textbook assumptions (flat terrain,
 // steady uniform wind, no chemistry or deposition), not regulatory
@@ -34024,7 +34029,7 @@ func Briggs(args string) (string, error) { return Jrun("briggs", args) }
 //
 // c'_ij = c_ij - a_x Dx_ij - a_y Dy_ij + d_x
 // (c_(i+1,j) - 2 c_ij + c_(i-1,j)) + d_y (c_(i,j+1) - 2 c_ij + c_(i,j-1))
-// + s_ij dt,
+// +s_ij dt,
 //
 // Dx_ij = c_ij - c_(i-1,j) when u >= 0 and c_(i+1,j) - c_ij otherwise
 // (upwind; likewise in y), and the outer ring 0. With the stability
@@ -34112,23 +34117,23 @@ func Gplume(args string) (string, error) { return Jrun("gplume", args) }
 // an industrial site (for example when relating air quality to health
 // or justice outcomes by neighbourhood):
 //
-//   - 'pgsig()': how wide and how tall a plume has grown at a
-//     given distance, by atmospheric stability class;
+//	*'pgsig()': how wide and how tall a plume has grown at a
+//	  given distance, by atmospheric stability class;
 //
-//   - 'briggs()': how far a hot plume rises above the stack
-//     top;
+//	*'briggs()': how far a hot plume rises above the stack
+//	  top;
 //
-//   - 'gplume()': the steady concentration at receptor points
-//     from a continuous release;
+//	*'gplume()': the steady concentration at receptor points
+//	  from a continuous release;
 //
-//   - 'gspuff()': the concentration from a single instantaneous
-//     release, some time after it;
+//	*'gspuff()': the concentration from a single instantaneous
+//	  release, some time after it;
 //
-//   - 'advdif2d()': a concentration field on a grid moved by
-//     wind and spread by diffusion, step by step;
+//	*'advdif2d()': a concentration field on a grid moved by
+//	  wind and spread by diffusion, step by step;
 //
-//   - 'lagrprt()': the same physics as a random walk of many
-//     particles.
+//	*'lagrprt()': the same physics as a random walk of many
+//	  particles.
 //
 // They are screening models with textbook assumptions (flat terrain,
 // steady uniform wind, no chemistry or deposition), not regulatory
@@ -34303,7 +34308,7 @@ func Gplume(args string) (string, error) { return Jrun("gplume", args) }
 //
 // c'_ij = c_ij - a_x Dx_ij - a_y Dy_ij + d_x
 // (c_(i+1,j) - 2 c_ij + c_(i-1,j)) + d_y (c_(i,j+1) - 2 c_ij + c_(i,j-1))
-// + s_ij dt,
+// +s_ij dt,
 //
 // Dx_ij = c_ij - c_(i-1,j) when u >= 0 and c_(i+1,j) - c_ij otherwise
 // (upwind; likewise in y), and the outer ring 0. With the stability
@@ -34391,23 +34396,23 @@ func Gspuff(args string) (string, error) { return Jrun("gspuff", args) }
 // an industrial site (for example when relating air quality to health
 // or justice outcomes by neighbourhood):
 //
-//   - 'pgsig()': how wide and how tall a plume has grown at a
-//     given distance, by atmospheric stability class;
+//	*'pgsig()': how wide and how tall a plume has grown at a
+//	  given distance, by atmospheric stability class;
 //
-//   - 'briggs()': how far a hot plume rises above the stack
-//     top;
+//	*'briggs()': how far a hot plume rises above the stack
+//	  top;
 //
-//   - 'gplume()': the steady concentration at receptor points
-//     from a continuous release;
+//	*'gplume()': the steady concentration at receptor points
+//	  from a continuous release;
 //
-//   - 'gspuff()': the concentration from a single instantaneous
-//     release, some time after it;
+//	*'gspuff()': the concentration from a single instantaneous
+//	  release, some time after it;
 //
-//   - 'advdif2d()': a concentration field on a grid moved by
-//     wind and spread by diffusion, step by step;
+//	*'advdif2d()': a concentration field on a grid moved by
+//	  wind and spread by diffusion, step by step;
 //
-//   - 'lagrprt()': the same physics as a random walk of many
-//     particles.
+//	*'lagrprt()': the same physics as a random walk of many
+//	  particles.
 //
 // They are screening models with textbook assumptions (flat terrain,
 // steady uniform wind, no chemistry or deposition), not regulatory
@@ -34579,7 +34584,7 @@ func Gspuff(args string) (string, error) { return Jrun("gspuff", args) }
 //
 // c'_ij = c_ij - a_x Dx_ij - a_y Dy_ij + d_x
 // (c_(i+1,j) - 2 c_ij + c_(i-1,j)) + d_y (c_(i,j+1) - 2 c_ij + c_(i,j-1))
-// + s_ij dt,
+// +s_ij dt,
 //
 // Dx_ij = c_ij - c_(i-1,j) when u >= 0 and c_(i+1,j) - c_ij otherwise
 // (upwind; likewise in y), and the outer ring 0. With the stability
@@ -34667,23 +34672,23 @@ func Advdif2d(args string) (string, error) { return Jrun("advdif2d", args) }
 // an industrial site (for example when relating air quality to health
 // or justice outcomes by neighbourhood):
 //
-//   - 'pgsig()': how wide and how tall a plume has grown at a
-//     given distance, by atmospheric stability class;
+//	*'pgsig()': how wide and how tall a plume has grown at a
+//	  given distance, by atmospheric stability class;
 //
-//   - 'briggs()': how far a hot plume rises above the stack
-//     top;
+//	*'briggs()': how far a hot plume rises above the stack
+//	  top;
 //
-//   - 'gplume()': the steady concentration at receptor points
-//     from a continuous release;
+//	*'gplume()': the steady concentration at receptor points
+//	  from a continuous release;
 //
-//   - 'gspuff()': the concentration from a single instantaneous
-//     release, some time after it;
+//	*'gspuff()': the concentration from a single instantaneous
+//	  release, some time after it;
 //
-//   - 'advdif2d()': a concentration field on a grid moved by
-//     wind and spread by diffusion, step by step;
+//	*'advdif2d()': a concentration field on a grid moved by
+//	  wind and spread by diffusion, step by step;
 //
-//   - 'lagrprt()': the same physics as a random walk of many
-//     particles.
+//	*'lagrprt()': the same physics as a random walk of many
+//	  particles.
 //
 // They are screening models with textbook assumptions (flat terrain,
 // steady uniform wind, no chemistry or deposition), not regulatory
@@ -34857,7 +34862,7 @@ func Advdif2d(args string) (string, error) { return Jrun("advdif2d", args) }
 //
 // c'_ij = c_ij - a_x Dx_ij - a_y Dy_ij + d_x
 // (c_(i+1,j) - 2 c_ij + c_(i-1,j)) + d_y (c_(i,j+1) - 2 c_ij + c_(i,j-1))
-// + s_ij dt,
+// +s_ij dt,
 //
 // Dx_ij = c_ij - c_(i-1,j) when u >= 0 and c_(i+1,j) - c_ij otherwise
 // (upwind; likewise in y), and the outer ring 0. With the stability
@@ -38356,37 +38361,37 @@ func Dstfit(args string) (string, error) { return Jrun("dstfit", args) }
 //
 // Two options follow Ridgeway and MacDonald (2009) further:
 //
-//   - 'dr = TRUE', the doubly robust benchmark: the propensity
-//     weights are kept, and a logistic regression of the
-//     outcome on an indicator of the officer's stops and on
-//     'x', weighted 1 for the officer's stops and 'e / (1 - e)'
-//     for the others, adjusts for what the weights leave
-//     unbalanced. The benchmark is the mean of its fitted
-//     chances for the officer's stops with the indicator set to
-//     0 (the same stops made by the others), and 'z' is the
-//     officer's rate less the benchmark over the sandwich
-//     (robust) standard error of that difference from the
-//     weighted fit. The estimate is right when either the
-//     propensity model or the outcome model is. This is the
-//     propensity-weighted regression of the first author's
-//     fastDR package (which fits the propensity by boosting,
-//     where a logistic regression is used here).
+//	*'dr = TRUE', the doubly robust benchmark: the propensity
+//	  weights are kept, and a logistic regression of the
+//	  outcome on an indicator of the officer's stops and on
+//	  'x', weighted 1 for the officer's stops and 'e / (1 - e)'
+//	  for the others, adjusts for what the weights leave
+//	  unbalanced. The benchmark is the mean of its fitted
+//	  chances for the officer's stops with the indicator set to
+//	  0 (the same stops made by the others), and 'z' is the
+//	  officer's rate less the benchmark over the sandwich
+//	  (robust) standard error of that difference from the
+//	  weighted fit. The estimate is right when either the
+//	  propensity model or the outcome model is. This is the
+//	  propensity-weighted regression of the first author's
+//	  fastDR package (which fits the propensity by boosting,
+//	  where a logistic regression is used here).
 //
-//   - 'local = TRUE', the local false discovery rate of Efron
-//     (2004) for each tested officer: the chance that an
-//     officer with that 'z' is one of the unremarkable
-//     majority. The density of all the officers' 'z' is fitted
-//     by a Poisson regression on a natural spline of 7 df over
-//     a histogram of 120 breaks, the null density is a normal
-//     'N(delta, sigma^2)' fitted by maximum likelihood to the
-//     middle of the 'z' values (the empirical null, which
-//     absorbs spread that the benchmark misses), and lfdr = p0
-//     f0(z) / f(z), as in the defaults of the package locfdr;
-//     'null' gives 'delta', 'sigma' and 'p0'. 'flag' then marks
-//     the officers with 'lfdr' below 'fdr' (Efron suggests
-//     0.2). The method is meant for many officers, hundreds
-//     rather than tens; when the null cannot be fitted the
-//     function refuses.
+//	*'local = TRUE', the local false discovery rate of Efron
+//	  (2004) for each tested officer: the chance that an
+//	  officer with that 'z' is one of the unremarkable
+//	  majority. The density of all the officers' 'z' is fitted
+//	  by a Poisson regression on a natural spline of 7 df over
+//	  a histogram of 120 breaks, the null density is a normal
+//	  'N(delta, sigma^2)' fitted by maximum likelihood to the
+//	  middle of the 'z' values (the empirical null, which
+//	  absorbs spread that the benchmark misses), and lfdr = p0
+//	  f0(z) / f(z), as in the defaults of the package locfdr;
+//	  'null' gives 'delta', 'sigma' and 'p0'. 'flag' then marks
+//	  the officers with 'lfdr' below 'fdr' (Efron suggests
+//	  0.2). The method is meant for many officers, hundreds
+//	  rather than tens; when the null cannot be fitted the
+//	  function refuses.
 //
 // The comparison is only as good as 'x': circumstances that differ
 // between officers and are not in 'x' are left in the difference. An
@@ -38520,10 +38525,10 @@ func Ibench(args string) (string, error) { return Jrun("ibench", args) }
 //
 //	 pauc = sum_r (f_r - f_(r-1)) (h_r + h_(r-1)) / 2.
 //
-//	* 'roc': the hit rate 'hr', false alarm rate 'far' and
+//	*'roc': the hit rate 'hr', false alarm rate 'far' and
 //	  diagnosticity ratio 'dr = hr / far' at each cut.
 //
-//	* 'pauc': the partial area under the curve from a false
+//	*'pauc': the partial area under the curve from a false
 //	  alarm rate of 0 to 'far' (by default the smallest of the
 //	  procedures' largest false alarm rates, so all are
 //	  compared over the same range), by the trapezoid rule. A
@@ -38543,7 +38548,7 @@ func Ibench(args string) (string, error) { return Jrun("ibench", args) }
 //	  as the false alarm rates of their Table 3 are: with
 //	  'size', 'size * pauc' is on their scale.
 //
-//	* 'cac': the confidence-accuracy characteristic (Mickes
+//	*'cac': the confidence-accuracy characteristic (Mickes
 //	  2015): at each confidence level alone, the share of
 //	  suspect identifications that are correct, acc = h_c /
 //	  (h_c + f_c), with h_c and f_c the hit and false alarm
@@ -38568,28 +38573,28 @@ func Ibench(args string) (string, error) { return Jrun("ibench", args) }
 // Liu, Kafadar, Garrett and Yaffe (2020, ch. 21) add three summaries
 // of each point of the curve, given here as columns of 'roc':
 //
-//   - 'dprime', the discriminability d' = z(hr) - z(far) (their
-//     eq. 21.2), z the standard normal quantile; infinite when
-//     a rate is 0 or 1. Under the equal-variance normal model
-//     it equals sqrt(2) z(AUC); that model is not checked here.
+//	*'dprime', the discriminability d' = z(hr) - z(far) (their
+//	  eq. 21.2), z the standard normal quantile; infinite when
+//	  a rate is 0 or 1. Under the equal-variance normal model
+//	  it equals sqrt(2) z(AUC); that model is not checked here.
 //
-//   - 'dpp', the deviation from perfect performance of Smith et
-//     al. (2019) as their eq. 21.6 gives it, DPP(c) = (1 -
-//     hr(c)) + far(c), 0 for a perfect procedure; the column
-//     'dpp' of 'pauc' is its mean over the procedure's cuts,
-//     the index of the whole curve.
+//	*'dpp', the deviation from perfect performance of Smith et
+//	  al. (2019) as their eq. 21.6 gives it, DPP(c) = (1 -
+//	  hr(c)) + far(c), 0 for a perfect procedure; the column
+//	  'dpp' of 'pauc' is its mean over the procedure's cuts,
+//	  the index of the whole curve.
 //
-//   - With 'prev', the chance p that the suspect is the
-//     culprit, the positive and negative predictive values of
-//     an identification at the cut (their eqs. 21.20 to 21.23),
+//	*With 'prev', the chance p that the suspect is the
+//	  culprit, the positive and negative predictive values of
+//	  an identification at the cut (their eqs. 21.20 to 21.23),
 //
-//     ppv = hr p / (hr p + far (1 - p)), npv = (1 - far) (1 - p)
-//     / ((1 - hr) p + (1 - far) (1 - p)),
+//	  ppv = hr p / (hr p + far (1 - p)), npv = (1 - far) (1 - p)
+//	    / ((1 - hr) p + (1 - far) (1 - p)),
 //
-//     that is 1 / (1 + 1 / (O dr)) and 1 / (1 + O LR-) with O =
-//     p / (1 - p) and LR- = (1 - hr) / (1 - far). The value of
-//     p is an assumption about how often the police put the
-//     culprit in a lineup, which the experiment does not show.
+//	  that is 1 / (1 + 1 / (O dr)) and 1 / (1 + O LR-) with O =
+//	  p / (1 - p) and LR- = (1 - hr) / (1 - far). The value of
+//	  p is an assumption about how often the police put the
+//	  culprit in a lineup, which the experiment does not show.
 //
 // No intervals are given for these columns, and the simultaneous
 // confidence bands and the over/underconfidence statistic that
@@ -38691,39 +38696,39 @@ func Lnroc(args string) (string, error) { return Jrun("lnroc", args) }
 //
 // Details:
 //
-//   - 'psusp', the share of the 'n' who picked the suspect, and
-//     'pbin', the binomial chance of that many or more among
-//     the 'm' if each member were picked with chance '1 / k',
-//     Pr(X >= o_s) for X binomial with size m and chance 1/k,
-//     o_s the suspect's choices (a small 'pbin' is bias against
-//     the suspect);
+//	*'psusp', the share of the 'n' who picked the suspect, and
+//	  'pbin', the binomial chance of that many or more among
+//	  the 'm' if each member were picked with chance '1 / k',
+//	  Pr(X >= o_s) for X binomial with size m and chance 1/k,
+//	  o_s the suspect's choices (a small 'pbin' is bias against
+//	  the suspect);
 //
-//   - 'fsize', the functional size of Wells, Leippe and Ostrom
-//     (1979), 'n' over the number who picked the suspect ('k'
-//     for a fair lineup);
+//	*'fsize', the functional size of Wells, Leippe and Ostrom
+//	  (1979), 'n' over the number who picked the suspect ('k'
+//	  for a fair lineup);
 //
-//   - 'esize', the effective size of Malpass (1981), ka - sum
-//     |o_i - ea| / (2 ea): the members nobody chose (null
-//     foils) are left out, 'ka' is the number of members chosen
-//     at least once, 'ea = m / ka', and the sum runs over those
-//     'ka' members; it reduces the size by how far members are
-//     chosen below chance. 'esizeb' is the same without the
-//     adjustment ('k' and 'e = m / k', the sum over all
-//     members), the form Tredoux (1996, Chapter 6, equation 5;
-//     1999, p. S13) prefers because a member can go unchosen by
-//     chance;
+//	*'esize', the effective size of Malpass (1981), ka - sum
+//	  |o_i - ea| / (2 ea): the members nobody chose (null
+//	  foils) are left out, 'ka' is the number of members chosen
+//	  at least once, 'ea = m / ka', and the sum runs over those
+//	  'ka' members; it reduces the size by how far members are
+//	  chosen below chance. 'esizeb' is the same without the
+//	  adjustment ('k' and 'e = m / k', the sum over all
+//	  members), the form Tredoux (1996, Chapter 6, equation 5;
+//	  1999, p. S13) prefers because a member can go unchosen by
+//	  chance;
 //
-//   - 'etr', the effective size of Tredoux (1998), with p_i =
-//     o_i / m,
+//	*'etr', the effective size of Tredoux (1998), with p_i =
+//	  o_i / m,
 //
-//     E' = 1 / (1 - I) = 1 / sum_i p_i^2,
-//     Var(I) = 4 (sum_i p_i^3 - (sum_i p_i^2)^2) / m,
+//	    E' = 1 / (1 - I) = 1 / sum_i p_i^2,
+//	    Var(I) = 4 (sum_i p_i^3 - (sum_i p_i^2)^2) / m,
 //
-//     with its interval: the large-sample interval I +/- z
-//     sqrt(Var(I)) (Agresti and Agresti 1978), z the normal
-//     quantile at 'level', with both ends taken to 1 / (1 - I)
-//     (Tredoux 1996, Chapter 6, equations 8, 9 and 11). 'etrhi'
-//     is 'Inf' when the upper end of 'I' reaches 1.
+//	  with its interval: the large-sample interval I +/- z
+//	  sqrt(Var(I)) (Agresti and Agresti 1978), z the normal
+//	  quantile at 'level', with both ends taken to 1 / (1 - I)
+//	  (Tredoux 1996, Chapter 6, equations 8, 9 and 11). 'etrhi'
+//	  is 'Inf' when the upper end of 'I' reaches 1.
 //
 // The tests reproduce Tables 4.1 (p. 67), 4.2 (p. 70) and 6.6 (p.
 // 144) of Tredoux (1996) and Table 1 (p. S10) of Tredoux (1999). Two
@@ -38819,24 +38824,24 @@ func Lnsize(args string) (string, error) { return Jrun("lnsize", args) }
 //
 // Details:
 //
-//   - incidence, prevalence and concentration (Trickett,
-//     Osborn, Seymour and Pease 1992): incidents per target at
-//     risk, victims per target at risk, and incidents per
-//     victim; and the repeats, the incidents beyond each
-//     victim's first, with their share of all incidents;
+//	*incidence, prevalence and concentration (Trickett,
+//	  Osborn, Seymour and Pease 1992): incidents per target at
+//	  risk, victims per target at risk, and incidents per
+//	  victim; and the repeats, the incidents beyond each
+//	  victim's first, with their share of all incidents;
 //
-//   - the victims by number of victimisations, against the
-//     numbers a Poisson count with the same mean over the 'pop'
-//     targets at risk would give: more victims with two or more
-//     than the Poisson expects ('ratio' above 1) is
-//     victimisation concentrated beyond chance, the classic
-//     finding for burglary;
+//	*the victims by number of victimisations, against the
+//	  numbers a Poisson count with the same mean over the 'pop'
+//	  targets at risk would give: more victims with two or more
+//	  than the Poisson expects ('ratio' above 1) is
+//	  victimisation concentrated beyond chance, the classic
+//	  finding for burglary;
 //
-//   - the time between a target's successive incidents: their
-//     number, mean and median, and with 'brk' the share of
-//     repeats falling in each interval since the previous
-//     incident, which for burglary is highest soon after
-//     (Johnson 2008).
+//	*the time between a target's successive incidents: their
+//	  number, mean and median, and with 'brk' the share of
+//	  repeats falling in each interval since the previous
+//	  incident, which for burglary is highest soon after
+//	  (Johnson 2008).
 //
 // A count of victims misses the targets never victimised: 'pop'
 // supplies them. The Poisson comparison assumes every target has the
@@ -38922,24 +38927,24 @@ func Rptvic(args string) (string, error) { return Jrun("rptvic", args) }
 //
 //	= a0 / c0 - a1 / c1, tne = (a0 c1 / c0 - a1) + (b0 c1 / c0 - b1).
 //
-//	      * 'sm', the success measure, is the change in the treated
+//	      *'sm', the success measure, is the change in the treated
 //	        area relative to the control; negative when the
 //	        intervention worked;
 //
-//	      * 'bdm', the buffer displacement measure, is positive when
+//	      *'bdm', the buffer displacement measure, is positive when
 //	        crime rose in the buffer (displacement), negative when it
 //	        fell (diffusion);
 //
-//	      * 'wdq', the weighted displacement quotient: with 'sm'
+//	      *'wdq', the weighted displacement quotient: with 'sm'
 //	        negative, 'wdq' above 0 is a diffusion of benefits, below
 //	        0 displacement, and below -1 displacement larger than the
 //	        gain in the treated area;
 //
-//	      * 'ge', the gross effect, is the fall in the treated area,
+//	      *'ge', the gross effect, is the fall in the treated area,
 //	        and 'ne', the net effect (that is -sm), the fall relative
 //	        to the control;
 //
-//	      * 'tne', the total net effect, is the crimes prevented in
+//	      *'tne', the total net effect, is the crimes prevented in
 //	        the treated area and the buffer together (positive when
 //	        crime was prevented), with ea = a0 c1 / c0 and eb = b0 c1
 //	        / c0 the counts expected after had both areas followed
@@ -39103,21 +39108,21 @@ func Hlmfit(args string) (string, error) { return Jrun("hlmfit", args) }
 // A data frame with one row per offence and these columns, in this
 // order:
 //
-//   - 'uid', character: the source's identifier of the offence.
+//	*'uid', character: the source's identifier of the offence.
 //
-//   - 'date', 'Date': 'date_single', or the date 'year',
-//     'month' and 'day' name, or 'NA'.
+//	*'date', 'Date': 'date_single', or the date 'year',
+//	  'month' and 'day' name, or 'NA'.
 //
-//   - 'year', 'month', 'day', integer.
+//	*'year', 'month', 'day', integer.
 //
-//   - 'offence_against', 'offence_group', 'offence_code',
-//     'location_type', character.
+//	*'offence_against', 'offence_group', 'offence_code',
+//	  'location_type', character.
 //
-//   - 'longitude', 'latitude', numeric, 'NA' where the source
-//     has none.
+//	*'longitude', 'latitude', numeric, 'NA' where the source
+//	  has none.
 //
-//   - 'geometry', character: WKT 'POINT' from 'ptwkt()', 'NA'
-//     where a coordinate is missing.
+//	*'geometry', character: WKT 'POINT' from 'ptwkt()', 'NA'
+//	  where a coordinate is missing.
 //
 // The columns of 'd' not named above follow these, unchanged.
 //
@@ -40821,7 +40826,8 @@ func Crsof(args string) (string, error) { return Jrun("crsof", args) }
 // error). For 3857, with R = 6378137 m and (x, y) in metres,
 //
 // lon = (180 / pi) x / R, lat = (180 / pi) (2 atan(exp(y / R))
-//   - pi / 2)
+//
+//	-pi / 2)
 //
 // in degrees; 4326 coordinates are copied. The centre is the
 // arithmetic mean of the n longitudes and of the n latitudes, (mean
@@ -41004,7 +41010,7 @@ func Spsamp(args string) (string, error) { return Jrun("spsamp", args) }
 // *Setting and notation.* Incidents j at s_j and times t_j; 'win' =
 // (x0, x1, y0, y1); the grid has n_x = ceiling((x1 - x0) / cell)
 // columns and n_y rows likewise, cell (a, b) the half-open square [x0
-// + a cell, x0 + (a + 1) cell) x [y0 + b cell, y0 + (b + 1) cell)
+// +a cell, x0 + (a + 1) cell) x [y0 + b cell, y0 + (b + 1) cell)
 // with centre u, so the last column and row may reach past 'win'; d_j
 // = ||u - s_j|| (Euclidean), C = n_x n_y. A test incident counts in N
 // when its time is in [at, at + ahead) and it lies in a cell of the
@@ -41462,22 +41468,22 @@ func Apcie(args string) (string, error) { return Jrun("apcie", args) }
 //
 // Details:
 //
-//   - the hit rate 'n / N', the share of the crimes of the
-//     evaluation period ('obs') in hot cells, and the
-//     predictive accuracy index 'PAI = (n / N) / (a / A)', the
-//     hit rate over the hot share of the area (Chainey, Tompson
-//     and Uhlig 2008);
+//	*the hit rate 'n / N', the share of the crimes of the
+//	  evaluation period ('obs') in hot cells, and the
+//	  predictive accuracy index 'PAI = (n / N) / (a / A)', the
+//	  hit rate over the hot share of the area (Chainey, Tompson
+//	  and Uhlig 2008);
 //
-//   - the predictive efficiency index 'PEI = n / nmax', the
-//     crimes caught over the most an area of the same size
-//     could have caught, its cells taken by observed crimes per
-//     unit area, of equal density the larger first (Drawve
-//     2016): 1 for a perfect map of that size;
+//	*the predictive efficiency index 'PEI = n / nmax', the
+//	  crimes caught over the most an area of the same size
+//	  could have caught, its cells taken by observed crimes per
+//	  unit area, of equal density the larger first (Drawve
+//	  2016): 1 for a perfect map of that size;
 //
-//   - with 'prev', the counts of the period the map was made
-//     from, the recapture rate index of Levine (2008), '(n /
-//     n_prev) / (N / N_prev)': whether the hot cells kept their
-//     crimes better than the whole area.
+//	*with 'prev', the counts of the period the map was made
+//	  from, the recapture rate index of Levine (2008), '(n /
+//	  n_prev) / (N / N_prev)': whether the hot cells kept their
+//	  crimes better than the whole area.
 //
 // In symbols, with H the hot cells, a = sum of the hot areas of total
 // area A, n = hot crimes of N crimes in the evaluation period, and
@@ -42077,7 +42083,7 @@ func Trccmpl(args string) (string, error) { return Jrun("trccmpl", args) }
 // to that count's year end, N = 'total', r = c / T the rate, (r_l,
 // r_u) its exact Poisson interval (qchisq(alpha/2, 2c) / (2T),
 // qchisq(1 - alpha/2, 2c + 2) / (2T)), and the projected year y_last
-// + (N - c) / r at each rate.
+// +(N - c) / r at each rate.
 //
 // Algorithm:
 //
@@ -42605,7 +42611,7 @@ func Commidx(args string) (string, error) { return Jrun("commidx", args) }
 // and distress sides (rows with no side are not counted),
 //
 // shrdef_g = D_g / (W_g + D_g), shrdef = sum D_g / sum (W_g
-// + D_g), defonly = {g : W_g = 0},
+// +D_g), defonly = {g : W_g = 0},
 //
 // ('NA' for a group with neither). The counts are of indicators, not
 // of their values or weights; a group with no rows is not listed.
@@ -42661,19 +42667,19 @@ func Frmaud(args string) (string, error) { return Jrun("frmaud", args) }
 // Each label of the statistics column is read as an estimate or as
 // one of its measures of precision, in every form the tables use:
 //
-//   - '"Low 95% confidence interval"';
+//	*'"Low 95% confidence interval"';
 //
-//   - '"High 95% confidence interval, age-standardized rate"';
+//	*'"High 95% confidence interval, age-standardized rate"';
 //
-//   - '"Confidence interval lower bound of count"';
+//	*'"Confidence interval lower bound of count"';
 //
-//   - '"95% confidence interval (upper limit)"';
+//	*'"95% confidence interval (upper limit)"';
 //
-//   - '"95% confidence interval lower bound, 2020"';
+//	*'"95% confidence interval lower bound, 2020"';
 //
-//   - '"Coefficient of variation for percent"';
+//	*'"Coefficient of variation for percent"';
 //
-//   - '"Standard error"'.
+//	*'"Standard error"'.
 //
 // A limit that names its measure is matched to it (ignoring case and
 // spacing); one that names none, or a name that fits several measures
@@ -42790,7 +42796,7 @@ func Scests(args string) (string, error) { return Jrun("scests", args) }
 // delta, the share rating higher less the share rating lower.
 //
 // Its variance is that of the two-sample U statistic, sigma_1^2 / n_1
-// + sigma_0^2 / n_0, with sigma_1^2 the variance over the group of
+// +sigma_0^2 / n_0, with sigma_1^2 the variance over the group of
 // each category's placement in the reference and sigma_0^2 the
 // converse (Brunner and Munzel 2000). The sample sizes are the
 // effective ones the published limits imply: for each category, n =
@@ -43394,29 +43400,29 @@ func Cnsprof(args string) (string, error) { return Jrun("cnsprof", args) }
 // approximation built from what is known about how the counts were
 // made:
 //
-//   - a long-form ("25% sample") count is estimated from a
-//     sample of about one household in four, so the share has
-//     variance d (1 - f) p (1 - p) / (f N) for a sampling
-//     fraction f ('smpfrac', 0.25) of a population of N (the
-//     denominator) and a design effect d ('deff', 1 by default:
-//     the clustering of people in households raises it, and a
-//     value of 1.5 to 2 is prudent for characteristics shared
-//     within a household). On reserves (rows whose 'residence'
-//     is '"On reserve"') every household got the long form, so
-//     f = 1 there and the sampling term vanishes;
+//	*a long-form ("25% sample") count is estimated from a
+//	  sample of about one household in four, so the share has
+//	  variance d (1 - f) p (1 - p) / (f N) for a sampling
+//	  fraction f ('smpfrac', 0.25) of a population of N (the
+//	  denominator) and a design effect d ('deff', 1 by default:
+//	  the clustering of people in households raises it, and a
+//	  value of 1.5 to 2 is prudent for characteristics shared
+//	  within a household). On reserves (rows whose 'residence'
+//	  is '"On reserve"') every household got the long form, so
+//	  f = 1 there and the sampling term vanishes;
 //
-//   - every count is randomly rounded, up or down without bias,
-//     to a multiple of b ('roubase', 5). Averaged over the
-//     remainders, that adds variance c = (b^2 - 1)/6 to each
-//     count (4 for b = 5), so c (1 + p^2) / N^2 to the share
-//     (the only error of a full-count share).
+//	*every count is randomly rounded, up or down without bias,
+//	  to a multiple of b ('roubase', 5). Averaged over the
+//	  remainders, that adds variance c = (b^2 - 1)/6 to each
+//	  count (4 for b = 5), so c (1 + p^2) / N^2 to the share
+//	  (the only error of a full-count share).
 //
 // In all,
 //
 //	V = d (1 - f) p (1 - p) / (f N) + c (1 + p^2) / N^2.
 //
 // The interval is Wilson's at the effective sample size n_e = max(p(1
-// - p), 1/N) / V (the floor 1/N keeps a share of 0 or 100% from an
+// -p), 1/N) / V (the floor 1/N keeps a share of 0 or 100% from an
 // infinite n_e), so it stays inside 0 and 100. It does not carry
 // non-response (see 'tnrlf') or the edit and imputation error, so it
 // is narrower than the full error; treat it as a lower bound on the
@@ -44548,7 +44554,7 @@ func Cmdsf(args string) (string, error) { return Jrun("cmdsf", args) }
 // y_s the current coordinates: no linear system, more iterations,
 // stress still non-increasing. '"auto"' takes it when n > 50, as
 // their algorithm does. 'relax = TRUE' tries the relaxed update 2 X+
-// - Y (De Leeuw and Heiser 1980) at each step and keeps it when its
+// -Y (De Leeuw and Heiser 1980) at each step and keeps it when its
 // stress is the lower (so the descent property is kept). Neither
 // applies with 'cons'. 'eps0' sets e0 of the smoothing schedule in
 // place of the rule above.
@@ -47006,7 +47012,8 @@ func Sarfc(args string) (string, error) { return Jrun("sarfc", args) }
 // its mean over the units,
 //
 // r_pq = sum_u (c_up - cbar_p)(c_uq - cbar_q) / sqrt(sum_u (c_up
-//   - cbar_p)^2 sum_u (c_uq - cbar_q)^2).
+//
+//	-cbar_p)^2 sum_u (c_uq - cbar_q)^2).
 //
 // Only units with at least one event of some category enter, so a
 // place with no event of any kind does not count. Larger units have
@@ -47329,7 +47336,7 @@ func Lvfit(args string) (string, error) { return Jrun("lvfit", args) }
 //	sum_(i != j) w_ij v_i v_j / sum_(i != j) v_i v_j.
 //
 // Under random assignment of the values to the points, E(I_k) = -1/(n
-// - 1), E(C_k) = 1 and E(G_k) = S0_k / (n (n - 1)).
+// -1), E(C_k) = 1 and E(G_k) = S0_k / (n (n - 1)).
 //
 // Inference:
 //
@@ -47558,7 +47565,7 @@ func Kdsurf2(args string) (string, error) { return Jrun("kdsurf2", args) }
 // (the sum of the segment lengths of 'seg', or 'len'); d_i = min_(j
 // != i) d(i, j) the distance from incident i to its nearest
 // neighbour, along the network ('dist = "network"') or as |x_i - x_j|
-// + |y_i - y_j| ('dist = "manhattan"'). Then
+// +|y_i - y_j| ('dist = "manhattan"'). Then
 //
 //	dbar = mean(d_i), E_ran = 0.5 L / (N - 1), LNNI = dbar / E_ran
 //
@@ -47794,7 +47801,7 @@ func Grvty(args string) (string, error) { return Jrun("grvty", args) }
 // 'z' the Wald statistics with two-sided normal 'p'; 'lo', 'hi' the
 // Wald interval of level 'level' for b, exponentiated. 'll0' = -sum_n
 // log |C_n| is the log likelihood at b = 0 (equal shares), 'rho2' = 1
-// - ll / ll0 McFadden's pseudo R-squared, 'aic' = -2 ll + 2 p.
+// -ll / ll0 McFadden's pseudo R-squared, 'aic' = -2 ll + 2 p.
 //
 // Algorithm:
 //
@@ -47924,7 +47931,7 @@ func Clgt(args string) (string, error) { return Jrun("clgt", args) }
 // One Cholesky factorisation (O(N^3), N <= 4000), one LU solve of the
 // kriging system for all targets, then per draw N normal deviates
 // drawn as R's 'rnorm()' draws them after 'set.seed(seed)', and O(N^2
-// + n m). The draws are reproducible across languages for a given
+// +n m). The draws are reproducible across languages for a given
 // seed.
 //
 // Assumptions and failure cases:
@@ -48140,9 +48147,9 @@ func Mgwreg(args string) (string, error) { return Jrun("mgwreg", args) }
 //
 // y_i ~ Poisson(E_i mu_i), log mu_i = x_i'b
 //
-//   - phi_i + e_i, e_i ~ N(0, 1 / tau_e),
+//	+phi_i + e_i, e_i ~ N(0, 1 / tau_e),
 //
-//     phi_i | rest ~ N(mean of the neighbours' phi, 1 / (tau_p m_i))
+//	 phi_i | rest ~ N(mean of the neighbours' phi, 1 / (tau_p m_i))
 //
 // (the intrinsic CAR of Besag, York and Mollie 1991, identified by
 // sum phi = 0), flat priors on b and tau ~ Gamma(a0, rate b0). 'rr'
@@ -48485,7 +48492,7 @@ func Asymds(args string) (string, error) { return Jrun("asymds", args) }
 // 'weight', c_s = sum_i a_is (z_i't_s)^2, r_s = sum_i z_i't_s (x_s
 // a_is - b_is), q = w0 + (r - C w0) / max_s c_s and w = sqrt(m) q /
 // |q|; a weight below 'wmin' is set to 'wmin' and the other to sqrt(m
-// - wmin^2) (eqs. 24-28). With 'rotate', C_s = w_s^2 sum_i a_is z_i
+// -wmin^2) (eqs. 24-28). With 'rotate', C_s = w_s^2 sum_i a_is z_i
 // z_i', r_s = w_s sum_i z_i (x_s a_is - b_is), p_s = lambda_s t_s0 +
 // r_s - C_s t_s0 (lambda_s the largest eigenvalue of C_s) and T = K
 // L' from the singular value decomposition P = K Phi L' (eqs. 29-31).
@@ -48722,12 +48729,12 @@ func Losord(args string) (string, error) { return Jrun("losord", args) }
 //
 // *Projection.* With (u, v, w) the box coordinates, u = 2 (x - xmin)
 // / (xmax - xmin) - 1, v likewise from y and w = e (2 (z - z0) / (z1
-// - z0) - 1) (e = 'expand', z0 the floor, z1 the top), the page
+// -z0) - 1) (e = 'expand', z0 the floor, z1 the top), the page
 // coordinates are, for theta, phi the angles,
 //
 // a = u cos(theta)
-// - v sin(theta), b = u sin(theta) + v cos(theta), sx = a, sy = w cos(phi)
-// + b sin(phi)
+// -v sin(theta), b = u sin(theta) + v cos(theta), sx = a, sy = w cos(phi)
+// +b sin(phi)
 //
 // (an orthographic view) and the depth is depth = -b cos(phi) + w
 // sin(phi), larger nearer the viewer.
@@ -49042,7 +49049,7 @@ func Shpsrf(args string) (string, error) { return Jrun("shpsrf", args) }
 // with b = sum delta d / sum d^2 (their p. 238).
 //
 // *Methods.* '"smooth"': r_max smoothed fits with e_r = e0 (r_max - r
-// + 1) / r_max, each stopped after 'maxit' iterations or when
+// +1) / r_max, each stopped after 'maxit' iterations or when
 // sigma_e^2 / eta^2 changes by less than 1e-6, then the unsmoothed
 // fit (as 'smacf()' with 'smooth'). '"smacof"': the majorisation of
 // 'smacf()' for the Minkowski exponent, stopped when sigma^2 / eta^2
@@ -49326,7 +49333,7 @@ func Smxsim(args string) (string, error) { return Jrun("smxsim", args) }
 // phi_k) d_ij(X*_k) + phi~_k d_ij(Y)],
 //
 // alpha = lambda / ((s(Y) - s*) eta_delta^2), beta_k = 1 / (r (omega
-// + P_k(Y))), phi_k = 2 (1 - 1/r) / P_k(Y), phi~_k = (2 - 1/r) /
+// +P_k(Y))), phi_k = 2 (1 - 1/r) / P_k(Y), phi~_k = (2 - 1/r) /
 // P_k(Y); A^- = (A + 11'/n)^-1 on centred right-hand sides. Two
 // printed slips were corrected by re-deriving eq. 24: the factor e
 // has omega + P_k(Y) (printed 1 + P_k(Y)) and phi~_k has no sum over
@@ -50522,7 +50529,7 @@ func Webip(args string) (string, error) { return Jrun("webip", args) }
 // columns), the Eckart-Young solution; any X M, Y M^-T fits as well
 // (Borg and Groenen 2005, p. 340), so the scaling chosen here is a
 // convention, not an estimate. External: Y = P'X (X'X)^-1. 'fit' = 1
-// - L / ||P||^2. With 'ctr = TRUE' each individual's column is
+// -L / ||P||^2. With 'ctr = TRUE' each individual's column is
 // centred first (the usual MDPREF practice; the book's loss is on P
 // as given).
 //
@@ -51123,7 +51130,7 @@ func Qrfor(args string) (string, error) { return Jrun("qrfor", args) }
 //	        '"poisson"' (log). Default '"gaussian"'.
 //
 //	  nseg: The segments of each spline's range (the basis has 'nseg
-//	        + 3' B-splines, one fewer after centring): from 1 to 100.
+//	        +3' B-splines, one fewer after centring): from 1 to 100.
 //	        Default '20'.
 //
 //	lambda: 'NULL' to choose the penalties by GCV, or one number from
@@ -51550,7 +51557,7 @@ func Xgbst(args string) (string, error) { return Jrun("xgbst", args) }
 // With a^{(0)} = x, hidden layers a_l = s(W_l' [1, a_(l-1)]) for l =
 // 1, ..., L (s the logistic function or max(0, u)), and the output
 // eta = W_(L+1)' [1, a_L]: the forecast is eta ('"gaussian"'), 1 / (1
-// + exp(-eta)) ('"binomial"'), or the softmax of the K outputs
+// +exp(-eta)) ('"binomial"'), or the softmax of the K outputs
 // ('"multinom"'). The weights theta minimise
 //
 //	E = sum_i w_i loss(y_i, f(x_i)) + lambda ||theta||^2
@@ -51731,16 +51738,16 @@ func Svmkr(args string) (string, error) { return Jrun("svmkr", args) }
 //
 // Details:
 //
-//   - monotone treatment response (MTR): each person's outcome
-//     does not fall as the sentence gets harsher (code 'y' so
-//     that this holds); then those who got a milder sentence 'u
-//     < t' would have at least their observed outcome under
-//     't', and those who got a harsher one at most theirs;
+//	*monotone treatment response (MTR): each person's outcome
+//	  does not fall as the sentence gets harsher (code 'y' so
+//	  that this holds); then those who got a milder sentence 'u
+//	  < t' would have at least their observed outcome under
+//	  't', and those who got a harsher one at most theirs;
 //
-//   - monotone treatment selection (MTS): those who received
-//     harsher sentences would, on average, have had outcomes at
-//     least as high under any one sentence (the courts sentence
-//     higher-risk people more harshly).
+//	*monotone treatment selection (MTS): those who received
+//	  harsher sentences would, on average, have had outcomes at
+//	  least as high under any one sentence (the courts sentence
+//	  higher-risk people more harshly).
 //
 // With P(u) the (weighted) share and m(u) the mean outcome of those
 // who received sentence u, z the sentence received, and outcomes
@@ -54216,9 +54223,9 @@ func Cqnt(args string) (string, error) { return Jrun("cqnt", args) }
 // (type 1 of Joanes and Gill, 1998).
 //
 // Notation: x_i the values, xbar the mean of 'cmn()', s = max_i |x_i
-// - xbar| the scale and z_i = (x_i - xbar) / s; then m_k = s^k sum_i
+// -xbar| the scale and z_i = (x_i - xbar) / s; then m_k = s^k sum_i
 // z_i^k / n with the sums in extended precision, s^2 sum_i z_i^2 / (n
-// - 1) the variance, and the ratios free of s. One pass after the
+// -1) the variance, and the ratios free of s. One pass after the
 // mean, O(n). The ratios are descriptions; as estimators of
 // population skewness and kurtosis they are biased in small samples
 // (Joanes and Gill 1998 compare the corrected forms).
@@ -54838,7 +54845,7 @@ func Clprep(args string) (string, error) { return Jrun("clprep", args) }
 // each marker a sum of the frequencies above 1 + 1e-9 is refused.
 // Under '"step"' a sum below 1 - 1e-6 is refused and the frequencies
 // are divided by their sum. Under '"none"' and '"equal"' a sum s < 1
-// - 1e-9 gets the rest 1 - s as one more allele, however small (so it
+// -1e-9 gets the rest 1 - s as one more allele, however small (so it
 // adds an allele to mutate to under '"equal"'), and a sum within 1e-9
 // of 1 is divided by its sum.
 //
@@ -55978,7 +55985,8 @@ func Ivfe(args string) (string, error) { return Jrun("ivfe", args) }
 // and the second stage is the Poisson pseudo-likelihood fit of
 //
 // E[y_it | .] = exp(log o_it
-//   - beta e_it + w_it' theta + rho vhat_it + a_i + g_t)
+//
+//	+beta e_it + w_it' theta + rho vhat_it + a_i + g_t)
 //
 // for '"cf"' (rho is the vhat: row; rho = 0 is the test of
 // exogeneity), or of the same mean with e_hat_it in place of e_{it}
@@ -56540,38 +56548,38 @@ func Invsn(args string) (string, error) { return Jrun("invsn", args) }
 // places are points ('rx', 'ry') or, for 'rule = "wedge"', polygons
 // whose vertices are the rows of each 'rid' in order. Three rules:
 //
-//   - '"sector"': a place is downwind of a source when the
-//     bearing from the source to the place is within 'half'
-//     degrees of the direction the wind blows to, and the place
-//     within 'rad' of the source (a place at the source
-//     counts). This is the point ("centroid") instrument of Bao
-//     and Da (2026, sec. 3.3), each county collapsed to one
-//     point and "the great-circle bearing from the plume anchor
-//     to that point" within 30 degrees either side of the mean
-//     wind to-direction ('half = 30', 'rad = Inf').
+//	*'"sector"': a place is downwind of a source when the
+//	  bearing from the source to the place is within 'half'
+//	  degrees of the direction the wind blows to, and the place
+//	  within 'rad' of the source (a place at the source
+//	  counts). This is the point ("centroid") instrument of Bao
+//	  and Da (2026, sec. 3.3), each county collapsed to one
+//	  point and "the great-circle bearing from the plume anchor
+//	  to that point" within 30 degrees either side of the mean
+//	  wind to-direction ('half = 30', 'rad = Inf').
 //
-//   - '"wedge"': a place's polygon meets the wedge of
-//     half-angle 'half' and radius 'rad' about that direction
-//     from the source: their baseline instrument, "a
-//     wedge-shaped transport corridor" with a half-angle of 30
-//     degrees and a radius of 1,000 km, a county downwind "if
-//     its census polygon intersects this wedge" (sec. 3.3).
-//     Planar coordinates only (projected, 'rad' in their unit).
-//     The polygon meets the wedge when a vertex lies in it, the
-//     apex lies in the polygon, or an edge crosses a side or
-//     the arc.
+//	*'"wedge"': a place's polygon meets the wedge of
+//	  half-angle 'half' and radius 'rad' about that direction
+//	  from the source: their baseline instrument, "a
+//	  wedge-shaped transport corridor" with a half-angle of 30
+//	  degrees and a radius of 1,000 km, a county downwind "if
+//	  its census polygon intersects this wedge" (sec. 3.3).
+//	  Planar coordinates only (projected, 'rad' in their unit).
+//	  The polygon meets the wedge when a vertex lies in it, the
+//	  apex lies in the polygon, or an edge crosses a side or
+//	  the arc.
 //
-//   - '"angle"': per period, the angle between the bearing from
-//     the mean point of the sources to the place and the
-//     direction of their mean wind vector, and the mean
-//     distance from the place to the sources (those at its own
-//     location left out): Ayesh's (2023, sec. 4) instrument,
-//     "the absolute value of 'lat_j - DirT_t'" with 'DirT_t'
-//     the "average annual wind direction ... from the twelve
-//     rice growing districts", weighted by "the mean distance
-//     from the rice growing districts" (for a source district
-//     "the mean distance from eleven other rice growing
-//     districts", n. 23).
+//	*'"angle"': per period, the angle between the bearing from
+//	  the mean point of the sources to the place and the
+//	  direction of their mean wind vector, and the mean
+//	  distance from the place to the sources (those at its own
+//	  location left out): Ayesh's (2023, sec. 4) instrument,
+//	  "the absolute value of 'lat_j - DirT_t'" with 'DirT_t'
+//	  the "average annual wind direction ... from the twelve
+//	  rice growing districts", weighted by "the mean distance
+//	  from the rice growing districts" (for a source district
+//	  "the mean distance from eleven other rice growing
+//	  districts", n. 23).
 //
 // For '"sector"' and '"wedge"', 'n' counts the period's sources that
 // reach the place and 'any' is 1 when one does; Bao and Da's
@@ -56620,26 +56628,26 @@ func Invsn(args string) (string, error) { return Jrun("invsn", args) }
 //
 // The choices the papers leave open, as arguments:
 //
-//   - 'from': Bao and Da convert the "from-direction" to a
-//     "to-direction" by adding 180 degrees; Ayesh subtracts the
-//     wind direction from the azimuth without saying which way
-//     the direction is recorded. 'from = TRUE' (the default)
-//     adds 180 degrees, so that the angle is 0 for a place
-//     straight downwind; 'from = FALSE' uses 'sdir' as given.
+//	*'from': Bao and Da convert the "from-direction" to a
+//	  "to-direction" by adding 180 degrees; Ayesh subtracts the
+//	  wind direction from the azimuth without saying which way
+//	  the direction is recorded. 'from = TRUE' (the default)
+//	  adds 180 degrees, so that the angle is 0 for a place
+//	  straight downwind; 'from = FALSE' uses 'sdir' as given.
 //
-//   - 'wrap': the angle about the circle, at most 180 (the
-//     default), or the plain absolute difference of the two
-//     bearings in [0, 360), Ayesh's formula as written.
+//	*'wrap': the angle about the circle, at most 180 (the
+//	  default), or the plain absolute difference of the two
+//	  bearings in [0, 360), Ayesh's formula as written.
 //
-//   - 'dwt': Ayesh does not say how the mean distance weights
-//     the angle: '"mult"' (the default) gives 'z = angle *
-//     dist', '"div"' 'angle / dist', '"none"' the angle alone.
+//	*'dwt': Ayesh does not say how the mean distance weights
+//	  the angle: '"mult"' (the default) gives 'z = angle *
+//	  dist', '"div"' 'angle / dist', '"none"' the angle alone.
 //
-//   - 'lonlat': with 'TRUE', 'x' and 'y' are longitude and
-//     latitude in degrees, bearings are initial great-circle
-//     bearings and distances kilometres (haversine, radius
-//     6371.0088 km); else planar, distances in the coordinates'
-//     unit.
+//	*'lonlat': with 'TRUE', 'x' and 'y' are longitude and
+//	  latitude in degrees, bearings are initial great-circle
+//	  bearings and distances kilometres (haversine, radius
+//	  6371.0088 km); else planar, distances in the coordinates'
+//	  unit.
 //
 // The direction of the wind at a source is the user's: Bao and Da
 // take the speed-weighted circular mean of the to-direction over the
@@ -57105,7 +57113,7 @@ func Asrule(args string) (string, error) { return Jrun("asrule", args) }
 // # A dynamic panel
 //
 // y_it = mu_i + sum_l lambda_l,i y_i,t-l + sum_l beta_l,i x_i,t-l
-// + averages + e_it
+// +averages + e_it
 //
 // fitted unit by unit ('ccepnl()' with 'ylag' lags of 'y' and the
 // lags of 'x' as columns of its 'x'; "averages" are the
@@ -57665,41 +57673,41 @@ func Ovrpar(args string) (string, error) { return Jrun("ovrpar", args) }
 // digit, not ending in a stop or a comma); a report without the
 // heading leaves the field missing. The rules:
 //
-//   - 'after': the text after a cue (past spaces and a colon),
-//     up to a comma, a semicolon, a full stop or the end of the
-//     line.
+//	*'after': the text after a cue (past spaces and a colon),
+//	  up to a comma, a semicolon, a full stop or the end of the
+//	  line.
 //
-//   - 'num': the first number (digits, or a number word in
-//     English or French up to twenty) within 40 characters
-//     after a cue on its line.
+//	*'num': the first number (digits, or a number word in
+//	  English or French up to twenty) within 40 characters
+//	  after a cue on its line.
 //
-//   - 'date': the first date ('ovrdte()') in the sentence of a
-//     cue, or with no cue the first date in the section.
+//	*'date': the first date ('ovrdte()') in the sentence of a
+//	  cue, or with no cue the first date in the section.
 //
-//   - 'tag': the highest number of a numbered tag ('"WO #3"',
-//     '"WO 3"', '"AT no 3"'): the count of the people the tags
-//     number.
+//	*'tag': the highest number of a numbered tag ('"WO #3"',
+//	  '"WO 3"', '"AT no 3"'): the count of the people the tags
+//	  number.
 //
-//   - 'sent': the sentence that holds the first cue.
+//	*'sent': the sentence that holds the first cue.
 //
-//   - 'prev': the line before the last line that is a cue (a
-//     signature: the name above a title).
+//	*'prev': the line before the last line that is a cue (a
+//	  signature: the name above a title).
 //
-//   - 'lines': every line that starts with a cue, distinct,
-//     joined by '"; "'.
+//	*'lines': every line that starts with a cue, distinct,
+//	  joined by '"; "'.
 //
-//   - 'name': a name of up to four capitalised words that ends
-//     in a cue ('"Barrie Police Service"' for the cue '"Police
-//     Service"'), without a leading "The".
+//	*'name': a name of up to four capitalised words that ends
+//	  in a cue ('"Barrie Police Service"' for the cue '"Police
+//	  Service"'), without a leading "The".
 //
-//   - 'flag': 'FALSE' when a phrase of 'alt' occurs, else
-//     'TRUE' when a cue does.
+//	*'flag': 'FALSE' when a phrase of 'alt' occurs, else
+//	  'TRUE' when a cue does.
 //
-//   - 'before': the number just before a cue ('"34"' in
-//     '"34-year-old"').
+//	*'before': the number just before a cue ('"34"' in
+//	  '"34-year-old"').
 //
-//   - 'word': the word just after a cue ('"man"' in
-//     '"34-year-old man"').
+//	*'word': the word just after a cue ('"man"' in
+//	  '"34-year-old man"').
 //
 // The preset '"siu"' reads the director's reports of Ontario's
 // Special Investigations Unit as published in English since 2020: the
@@ -59578,7 +59586,7 @@ func Blkprm(args string) (string, error) { return Jrun("blkprm", args) }
 // = sigma_m / sigma, sigma_m the standard deviation of the group
 // means about their mean (divisor k) and sigma the common standard
 // deviation. The power is the chance that it passes 'fcrit' c = qf(1
-// - alpha, df1, df2), the upper 'alpha' quantile of the central F.
+// -alpha, df1, df2), the upper 'alpha' quantile of the central F.
 // The noncentral upper tail is the Poisson mixture of beta upper
 // tails (Johnson, Kotz and Balakrishnan 1995, ch. 30),
 //
@@ -59739,7 +59747,7 @@ func Pwranv(args string) (string, error) { return Jrun("pwranv", args) }
 //
 // Errors: 'n' not whole numbers from 2 to 1000000, 'eff' not finite,
 // 'sd' or 'mu0' not above 0, 'p0' or 'p0 + eff' outside 0 to 1, 'mu0
-// + eff' below 0, 'ratio' not above 0 or rounding to a treated arm
+// +eff' below 0, 'ratio' not above 0 or rounding to a treated arm
 // outside 2 to 1000000, 'alpha', 'level', 'nsim' or 'nperm' out of
 // range, 'nperm' too few for 'alpha'.
 //
@@ -60216,11 +60224,11 @@ func Specrv(args string) (string, error) { return Jrun("specrv", args) }
 //	e_i = min(1 - t, max(t, plogis(b0 + x_i'b))),
 //
 // and a trial unit's weight is w_i = 1 / e_i (generalise) or w_i = (1
-// - e_i) / e_i (transport). With T the target rows (N_T of them), n_1
+// -e_i) / e_i (transport). With T the target rows (N_T of them), n_1
 // the trial units and l_i = logit(e_i),
 //
 // smd = (mean_trial(l)
-// - mean_T(l)) / sd_T(l), gindex = sum_b sqrt(f_1b f_Tb), ess = (sum w)^2 /
+// -mean_T(l)) / sd_T(l), gindex = sum_b sqrt(f_1b f_Tb), ess = (sum w)^2 /
 // sum w^2,
 //
 // with sd_T the standard deviation (divisor N_T - 1) in the target
@@ -60510,7 +60518,7 @@ func Trnsp(args string) (string, error) { return Jrun("trnsp", args) }
 // *Setting and notation.* Participants i = 1, ..., n with outcome
 // y_i, treatment d_i in {0, 1} and covariates x_i; the estimand is
 // tau = E[Y(1) - Y(0)]. A continuous outcome is scaled to y~_i = (y_i
-// - l) / (u - l), (l, u) = 'bounds', and Q~_di the scaled predictions
+// -l) / (u - l), (l, u) = 'bounds', and Q~_di the scaled predictions
 // clamped to [b, 1 - b], b = 'qbound'; H_i = d_i / g_i - (1 - d_i) /
 // (1 - g_i). The fluctuation eps maximises
 //
@@ -60781,7 +60789,7 @@ func Rscchi(args string) (string, error) { return Jrun("rscchi", args) }
 // quantile at 'level', 'p' the two-sided p-value of Qbar / sqrt(T)
 // against t_nu, 'riv' the relative increase in variance r = (1 + 1/m)
 // B / Ubar and 'fmi' the fraction of missing information (r + 2 / (nu
-// + 3)) / (r + 1), as the 'mice' package pools.
+// +3)) / (r + 1), as the 'mice' package pools.
 //
 // The method assumes the values are missing at random given the
 // columns used ('y' and 'x'): a value whose chance of being missing
@@ -61094,40 +61102,40 @@ func Ifesc(args string) (string, error) { return Jrun("ifesc", args) }
 //
 // The choices, with the paper's own first:
 //
-//   - 'tol': 60 degrees in the paper's main results (p. 12); 30
-//     to 90 in its robustness table (pp. 15-16).
+//	*'tol': 60 degrees in the paper's main results (p. 12); 30
+//	  to 90 in its robustness table (pp. 15-16).
 //
-//   - 'band': one mile (1609 m) in the paper (footnote 23); a
-//     quarter mile to one mile in its robustness table. 'dist'
-//     (breaks of distance) gives one downwind coefficient per
-//     ring instead, the paper's finding that the effect
-//     declines with distance.
+//	*'band': one mile (1609 m) in the paper (footnote 23); a
+//	  quarter mile to one mile in its robustness table. 'dist'
+//	  (breaks of distance) gives one downwind coefficient per
+//	  ring instead, the paper's finding that the effect
+//	  declines with distance.
 //
-//   - 'twin', areas within 'band' of two sources: '"drop"' as
-//     the paper (p. 11-12); '"near"' gives them to the nearer
-//     source; '"keep"' counts them for each source.
+//	*'twin', areas within 'band' of two sources: '"drop"' as
+//	  the paper (p. 11-12); '"near"' gives them to the nearer
+//	  source; '"keep"' counts them for each source.
 //
-//   - 'norm', the outcome: '"mean"', counts divided by their
-//     mean over the rows used, least squares (the paper's main
-//     tables: the coefficient is a share of the mean count);
-//     '"none"', raw counts, least squares; '"log"', 'log(1 +
-//     y)', least squares; '"pois"', the Poisson
-//     pseudo-likelihood of 'ppmlfe()' (the paper's appendix
-//     table A.1).
+//	*'norm', the outcome: '"mean"', counts divided by their
+//	  mean over the rows used, least squares (the paper's main
+//	  tables: the coefficient is a share of the mean count);
+//	  '"none"', raw counts, least squares; '"log"', 'log(1 +
+//	  y)', least squares; '"pois"', the Poisson
+//	  pseudo-likelihood of 'ppmlfe()' (the paper's appendix
+//	  table A.1).
 //
-//   - 'wx': weather columns interacted with the side effects,
-//     the paper's equation (4), p. 14, which lets each side
-//     respond to the weather in its own way (one side's
-//     interactions are left out: the route-date effects absorb
-//     the weather itself).
+//	*'wx': weather columns interacted with the side effects,
+//	  the paper's equation (4), p. 14, which lets each side
+//	  respond to the weather in its own way (one side's
+//	  interactions are left out: the route-date effects absorb
+//	  the weather itself).
 //
-//   - 'se': '"hc1"' (the default), robust errors as the paper
-//     reports; '"cluster"' (by 'clus', such as side-month or
-//     side-year as in its appendix table A.2), '"twoway"',
-//     '"nw"' (Newey-West within each side over days, its
-//     appendix too) or '"boot"', as in 'ppmlfe()'. Stata's
-//     robust errors use 'n / (n - K)'; here that is 'ssc =
-//     "nk"'.
+//	*'se': '"hc1"' (the default), robust errors as the paper
+//	  reports; '"cluster"' (by 'clus', such as side-month or
+//	  side-year as in its appendix table A.2), '"twoway"',
+//	  '"nw"' (Newey-West within each side over days, its
+//	  appendix too) or '"boot"', as in 'ppmlfe()'. Stata's
+//	  robust errors use 'n / (n - K)'; here that is 'ssc =
+//	  "nk"'.
 //
 // The estimate is the paper's equation (3), p. 12,
 //
@@ -61319,61 +61327,61 @@ func Expjn(args string) (string, error) { return Jrun("expjn", args) }
 //
 // The choices and their sources:
 //
-//   - 'adj = "raw"': the plume indicator as given. Kircheis
-//     (2026, p. 4) instruments daily PM2.5 by "a daily binary
-//     indicator of predicted ground-level wildfire smoke
-//     presence" from a machine-learning product; Lee and Lee
-//     (2026, p. 6) use the same smoke days and, as a robustness
-//     check, NOAA's Hazard Mapping System plumes alone.
+//	*'adj = "raw"': the plume indicator as given. Kircheis
+//	  (2026, p. 4) instruments daily PM2.5 by "a daily binary
+//	  indicator of predicted ground-level wildfire smoke
+//	  presence" from a machine-learning product; Lee and Lee
+//	  (2026, p. 6) use the same smoke days and, as a robustness
+//	  check, NOAA's Hazard Mapping System plumes alone.
 //
-//   - 'adj = "own"': a plume day counts only when the place's
-//     PM2.5 is more than 'z' standard deviations above its
-//     background, the mean of its days without a plume in the
-//     same season (Burkhardt et al. 2019, footnote 13: the
-//     own-county adjusted variable, 1.64 standard deviations,
-//     the 95th percentile under normality).
+//	*'adj = "own"': a plume day counts only when the place's
+//	  PM2.5 is more than 'z' standard deviations above its
+//	  background, the mean of its days without a plume in the
+//	  same season (Burkhardt et al. 2019, footnote 13: the
+//	  own-county adjusted variable, 1.64 standard deviations,
+//	  the 95th percentile under normality).
 //
-//   - 'adj = "nbr"': the same test made with the plume and the
-//     PM2.5 of the nearest neighbouring place ('nbr'),
-//     Burkhardt et al.'s preferred neighbour-adjusted variable
-//     (p. 11-12), which avoids using the place's own PM2.5 in
-//     its instrument.
+//	*'adj = "nbr"': the same test made with the plume and the
+//	  PM2.5 of the nearest neighbouring place ('nbr'),
+//	  Burkhardt et al.'s preferred neighbour-adjusted variable
+//	  (p. 11-12), which avoids using the place's own PM2.5 in
+//	  its instrument.
 //
-//   - 'seas': the season of the background. Burkhardt et al.
-//     say "three month seasonal mean" without naming the
-//     months; the default is the meteorological seasons
-//     (December to February, ...) from a date column, pooled
-//     over years; give your own column to choose otherwise.
+//	*'seas': the season of the background. Burkhardt et al.
+//	  say "three month seasonal mean" without naming the
+//	  months; the default is the meteorological seasons
+//	  (December to February, ...) from a date column, pooled
+//	  over years; give your own column to choose otherwise.
 //
-//   - 'dens': density classes (HMS "light", "medium", "heavy")
-//     become one indicator each. Lee and Lee (2026, footnote 4)
-//     warn that HMS density before 2018 has large measurement
-//     error, and use presence only.
+//	*'dens': density classes (HMS "light", "medium", "heavy")
+//	  become one indicator each. Lee and Lee (2026, footnote 4)
+//	  warn that HMS density before 2018 has large measurement
+//	  error, and use presence only.
 //
-//   - 'spm': smoke-attributable PM2.5, PM2.5 less the
-//     place-season background ('cf = "mean"', Burkhardt et
-//     al.'s background, or '"median"'), on adjusted smoke days
-//     and at least 0; 0 on other days. This counterfactual is
-//     crimlab's construction from Burkhardt et al.'s
-//     background. 'cf = "childs"' is instead the definition of
-//     Childs et al. (2022, equations 1-3, p. 13609): the
-//     background is the median PM2.5 of the same place and
-//     calendar month over the year and the years either side
-//     (three years) on days without smoke ('plume' 0), and
-//     smoke PM2.5 is PM2.5 above it on smoke days ('plume' 1),
-//     at least 0, and 0 on other days; a place-month-year with
-//     no smoke-free days in its window gets 'NA', with a
-//     warning. It needs 'day' as dates and ignores 'seas' and
-//     'adj' (their smoke days are the plume column as given).
-//     Their machine-learned gridded smoke PM2.5 is a data
-//     product to be supplied as a column, not rebuilt here.
+//	*'spm': smoke-attributable PM2.5, PM2.5 less the
+//	  place-season background ('cf = "mean"', Burkhardt et
+//	  al.'s background, or '"median"'), on adjusted smoke days
+//	  and at least 0; 0 on other days. This counterfactual is
+//	  crimlab's construction from Burkhardt et al.'s
+//	  background. 'cf = "childs"' is instead the definition of
+//	  Childs et al. (2022, equations 1-3, p. 13609): the
+//	  background is the median PM2.5 of the same place and
+//	  calendar month over the year and the years either side
+//	  (three years) on days without smoke ('plume' 0), and
+//	  smoke PM2.5 is PM2.5 above it on smoke days ('plume' 1),
+//	  at least 0, and 0 on other days; a place-month-year with
+//	  no smoke-free days in its window gets 'NA', with a
+//	  warning. It needs 'day' as dates and ignores 'seas' and
+//	  'adj' (their smoke days are the plume column as given).
+//	  Their machine-learned gridded smoke PM2.5 is a data
+//	  product to be supplied as a column, not rebuilt here.
 //
-//   - 'by': with a group (place and month), the counts of smoke
-//     days and of each density class, and the means of 'bg' and
-//     'spm', per group (rows in the order the groups first
-//     appear), Burkhardt et al.'s county-month instrument, "the
-//     number of days a county is affected by a fire smoke plume
-//     in a given month" (p. 10).
+//	*'by': with a group (place and month), the counts of smoke
+//	  days and of each density class, and the means of 'bg' and
+//	  'spm', per group (rows in the order the groups first
+//	  appear), Burkhardt et al.'s county-month instrument, "the
+//	  number of days a county is affected by a fire smoke plume
+//	  in a given month" (p. 10).
 //
 // Bao and Da (2026, sec. 3.3) keep only "Medium and Heavy plumes"
 // because "including Light plumes badly overstates surface-smoke
@@ -61473,7 +61481,7 @@ func Smkiv(args string) (string, error) { return Jrun("smkiv", args) }
 // makes the indicators of the first, second, ... day of a run.
 // 'runfx()' fits a model with them: the effect by day in the run, as
 // Lee and Lee (2026, equation 3, p. 12) estimate it, Crime = b1 Day1
-// + b2 Day2 + b3 Day3+ + ..., which shows whether the effect fades as
+// +b2 Day2 + b3 Day3+ + ..., which shows whether the effect fades as
 // people adapt (it rises on the first and second smoke days and falls
 // from the third in their 21 cities).
 //
@@ -61514,7 +61522,7 @@ func Smkiv(args string) (string, error) { return Jrun("smkiv", args) }
 // t - step. 'runfx()' fits
 //
 //	log E(y_it) = sum_k<c b_k 1{r_it = k} + b_c 1{r_it >= c} + w_it'g
-//	+ effects
+//	+effects
 //
 // with c the 'cap' and w the 'ctrl' columns (the identity link with
 // 'ivfe()'); exp(b_k) is the rate ratio of the k-th exposed day in a
@@ -61819,8 +61827,9 @@ func Lmdix(args string) (string, error) { return Jrun("lmdix", args) }
 // variance,
 //
 // beta_j = b_j s_xj / s_y, VIF_j = 1 / (1
-//   - R2_j), slope(m) = b_a + b_ab m, se^2 = V_aa + m^2 V_ab,ab + 2 m
-//     V_a,ab,
+//
+//	-R2_j), slope(m) = b_a + b_ab m, se^2 = V_aa + m^2 V_ab,ab + 2 m
+//	V_a,ab,
 //
 // JB = n / 6 (S^2 + (K - 3)^2 / 4), S = m3 / m2^(3/2), K = m4 / m2^2,
 //
@@ -62219,7 +62228,7 @@ func Olsdx(args string) (string, error) { return Jrun("olsdx", args) }
 // equation is the first difference of two such rows in consecutive
 // periods ('trans = "fd"'), or the forward orthogonal deviation of a
 // row from the mean of the unit's later rows, scaled by 'sqrt(T / (T
-// + 1))' and dated one period later ('trans = "fod"', Arellano and
+// +1))' and dated one period later ('trans = "fod"', Arellano and
 // Bover 1995, sec. 3; Roodman 2009, eq 21),
 //
 // w*_i,t+1 = sqrt(T_it /
@@ -62526,7 +62535,7 @@ func Gmmpnl(args string) (string, error) { return Jrun("gmmpnl", args) }
 //	de_it = rho de_i,t-1 + eps_it, F = ((rho + 0.5) / se(rho))^2
 //
 // (de the residuals 'e_it' of the differenced regression) on 1 and 'G
-// - 1' degrees of freedom, 'G' the units with a pair; a small p-value
+// -1' degrees of freedom, 'G' the units with a pair; a small p-value
 // says the errors in levels are serially correlated, and standard
 // errors that assume no serial correlation are then too small. A
 // difference needs the period before, so a gap removes two
@@ -62996,7 +63005,7 @@ func Ccepnl(args string) (string, error) { return Jrun("ccepnl", args) }
 // heteroskedasticity-robust, or '"cluster"' by 'clus'. 'ssc = "G"'
 // multiplies the sandwich by (G / (G - 1)) (m - 1) / (m - k), G the
 // clusters in the window (for '"hc1"' G = m, so the factor is m / (m
-// - k)), the factor of 'sandwich::vcovCL(type = "HC1")' on that
+// -k)), the factor of 'sandwich::vcovCL(type = "HC1")' on that
 // regression (Zeileis, Koll and Graham 2020) and of Stata's regress,
 // vce(robust) and 'vce(cluster)'; '"none"' gives the plain sandwich
 // (HC0, CR0). 'rdrobust' applies its HC1 factor on each side
@@ -63019,7 +63028,7 @@ func Ccepnl(args string) (string, error) { return Jrun("ccepnl", args) }
 // exclusion. With X the weighted design, W = diag(K(r_i / h)) and e_i
 // the residuals, the '"hc1"' variance is c [(X'WX)^-1 X'W diag(e^2)
 // WX (X'WX)^-1]_tau with c = (G / (G - 1)) (m - 1) / (m - k) = m / (m
-// - k) under 'ssc = "G"' (G = m, the rows of positive weight) and 1
+// -k) under 'ssc = "G"' (G = m, the rows of positive weight) and 1
 // under '"none"'. Algorithm: weighted least squares in closed form;
 // the IK bandwidth is the closed-form sequence of steps above,
 // nothing is iterated.
@@ -63137,7 +63146,7 @@ func Rdloc(args string) (string, error) { return Jrun("rdloc", args) }
 // Notation and algorithm: n rows, bins j with midpoints X_j and
 // heights Y_j; on each side the intercept at the cutoff of the
 // weighted least squares line of Y_j on X_j - c with weights max(0, 1
-// - |X_j - c| / h) gives f+-; closed form, no iteration. Assumptions:
+// -|X_j - c| / h) gives f+-; closed form, no iteration. Assumptions:
 // the density of the running variable is smooth on each side; the
 // standard error is McCrary's asymptotic one and treats the rows as
 // independent.
@@ -63281,7 +63290,7 @@ func Rddens(args string) (string, error) { return Jrun("rddens", args) }
 //	= (G'WG)^-1 G'W S W G (G'WG)^-1 (one),
 //
 // times G_c / (G_c - 1) for 'ssc = "G"', and J = g(b)' S^-1 g(b) on q
-// - k degrees of freedom, q the moment conditions and k the
+// -k degrees of freedom, q the moment conditions and k the
 // coefficients (with the effects in both, the excluded instruments
 // less the endogenous columns). A small J p-value says the
 // instruments disagree; a large one does not show they are valid.
@@ -63369,7 +63378,7 @@ func Expgmm(args string) (string, error) { return Jrun("expgmm", args) }
 // makes the indicators of the first, second, ... day of a run.
 // 'runfx()' fits a model with them: the effect by day in the run, as
 // Lee and Lee (2026, equation 3, p. 12) estimate it, Crime = b1 Day1
-// + b2 Day2 + b3 Day3+ + ..., which shows whether the effect fades as
+// +b2 Day2 + b3 Day3+ + ..., which shows whether the effect fades as
 // people adapt (it rises on the first and second smoke days and falls
 // from the third in their 21 cities).
 //
@@ -63417,7 +63426,7 @@ func Expgmm(args string) (string, error) { return Jrun("expgmm", args) }
 // t - step. 'runfx()' fits
 //
 //	log E(y_it) = sum_k<c b_k 1{r_it = k} + b_c 1{r_it >= c} + w_it'g
-//	+ effects
+//	+effects
 //
 // with c the 'cap' and w the 'ctrl' columns (the identity link with
 // 'ivfe()'); exp(b_k) is the rate ratio of the k-th exposed day in a
@@ -63645,7 +63654,7 @@ func Hetfx(args string) (string, error) { return Jrun("hetfx", args) }
 // compared by two-sample z-tests (fit each subset, or 'hetfx()' with
 // 'how = "split"'), and two-pollutant models (two exposures in 'x'),
 // reporting percent changes per interquartile range, 100 (exp(b IQR)
-// - 1). Their weighted quantile sum regression and air quality score
+// -1). Their weighted quantile sum regression and air quality score
 // are not built.
 //
 // The model: with y_{it} the count of place i on day t and s(i, t)
@@ -63672,7 +63681,7 @@ func Hetfx(args string) (string, error) { return Jrun("hetfx", args) }
 // The choices: 'strat = "ymw"' (place, year, month and weekday) or
 // '"ym"' (place, year and month, the plain time-stratified design);
 // 'ma', the columns to replace by their mean over the day and the 'k
-// - 1' days before (2 in Ju et al. and in Heo et al. 2026, "lag01"; a
+// -1' days before (2 in Ju et al. and in Heo et al. 2026, "lag01"; a
 // day whose earlier days are missing is dropped); 'est', 'ppmlfe()'
 // for an exposure taken as exogenous or 'ppmlcf()' for the
 // instrumented design of Ju et al. (give 'endo' and 'inst').
@@ -64064,7 +64073,8 @@ func Dosebin(args string) (string, error) { return Jrun("dosebin", args) }
 // values are
 //
 // p~_(i)(Holm) = max_j<=i min(1, (m - j
-//   - 1) p_(j)), p~_(i)(BH) = min_j>=i min(1, m p_(j) / j),
+//
+//	+1) p_(j)), p~_(i)(BH) = min_j>=i min(1, m p_(j) / j),
 //
 // and min(1, m p_i) for Bonferroni. Reject at level alpha the
 // outcomes with 'padj' below alpha.
@@ -65085,87 +65095,87 @@ func Plotvln(args string) (string, error) { return Jrun("plotvln", args) }
 // machine ('scope = "machine"', the battery) or the total over the
 // devices ('kind = "total"'). 'how' is one of
 //
-//   - '"measured counter"': the difference of an energy
-//     counter;
+//	*'"measured counter"': the difference of an energy
+//	  counter;
 //
-//   - '"measured power integrated"': power read at every
-//     sample, integrated by the trapezoid rule;
+//	*'"measured power integrated"': power read at every
+//	  sample, integrated by the trapezoid rule;
 //
-//   - '"rated x utilisation"': an estimate, a rated power times
-//     the measured utilisation, with the factors 'flo' and
-//     'fhi' between which the true figure may lie (0.4 and 2.9:
-//     CodeCarbon's load-times-TDP estimate deviated from RAPL
-//     by -57% to +187% over the load points of the four Linux
-//     CPUs of its own comparison, machine mode, runs of January
-//     2025; the factors round that range outward);
+//	*'"rated x utilisation"': an estimate, a rated power times
+//	  the measured utilisation, with the factors 'flo' and
+//	  'fhi' between which the true figure may lie (0.4 and 2.9:
+//	  CodeCarbon's load-times-TDP estimate deviated from RAPL
+//	  by -57% to +187% over the load points of the four Linux
+//	  CPUs of its own comparison, machine mode, runs of January
+//	  2025; the factors round that range outward);
 //
-//   - '"unknown"', with the reason in 'why'.
+//	*'"unknown"', with the reason in 'why'.
 //
 // The sources, by system:
 //
-//   - Linux, CPU and memory: the RAPL counters of the powercap
-//     tree (/sys/class/powercap, 'energy_uj' in microjoules).
-//     Only the top-level 'package' domains are counted for the
-//     CPU and the 'dram' domain for memory; 'core', 'uncore'
-//     and 'psys' are never added (they are parts of a package
-//     or more than the CPU). A counter that passes its range
-//     ('max_energy_range_uj') is unwrapped; a fall that would
-//     mean more than half the range, and more than 1 kW could
-//     use over the interval, is a reset, and a reading above
-//     the range is not a measurement (the row says why). A
-//     counter file must be a regular file holding a whole
-//     decimal number; anything else is "malformed" or "not a
-//     regular file", and is not waited on. A package seen
-//     through both the MSR and the MMIO interface is counted
-//     once, and per-die copies of one counter (multi-die AMD
-//     parts) are counted once. Most distributions let only the
-//     administrator read 'energy_uj'; the row then says "not
-//     readable: needs read access to the powercap files", and
-//     the estimate, when one is made, uses the package's rated
-//     power from its 'constraint_0_max_power_uw'.
+//	*Linux, CPU and memory: the RAPL counters of the powercap
+//	  tree (/sys/class/powercap, 'energy_uj' in microjoules).
+//	  Only the top-level 'package' domains are counted for the
+//	  CPU and the 'dram' domain for memory; 'core', 'uncore'
+//	  and 'psys' are never added (they are parts of a package
+//	  or more than the CPU). A counter that passes its range
+//	  ('max_energy_range_uj') is unwrapped; a fall that would
+//	  mean more than half the range, and more than 1 kW could
+//	  use over the interval, is a reset, and a reading above
+//	  the range is not a measurement (the row says why). A
+//	  counter file must be a regular file holding a whole
+//	  decimal number; anything else is "malformed" or "not a
+//	  regular file", and is not waited on. A package seen
+//	  through both the MSR and the MMIO interface is counted
+//	  once, and per-die copies of one counter (multi-die AMD
+//	  parts) are counted once. Most distributions let only the
+//	  administrator read 'energy_uj'; the row then says "not
+//	  readable: needs read access to the powercap files", and
+//	  the estimate, when one is made, uses the package's rated
+//	  power from its 'constraint_0_max_power_uw'.
 //
-//   - Linux, GPUs: AMD ('amdgpu') from the hwmon
-//     'power1_average' or 'power1_input' (microwatts) and
-//     'gpu_busy_percent'; Intel ('i915', 'xe') from the hwmon
-//     'energy1_input' (microjoules) where the kernel has it.
-//     Intel's integrated graphics are part of the CPU package
-//     figure and are not added again.
+//	*Linux, GPUs: AMD ('amdgpu') from the hwmon
+//	  'power1_average' or 'power1_input' (microwatts) and
+//	  'gpu_busy_percent'; Intel ('i915', 'xe') from the hwmon
+//	  'energy1_input' (microjoules) where the kernel has it.
+//	  Intel's integrated graphics are part of the CPU package
+//	  figure and are not added again.
 //
-//   - NVIDIA GPUs (Linux, Windows): the driver's management
-//     library ('libnvidia-ml.so.1', 'nvml.dll'), loaded at run
-//     time: the total energy counter (millijoules), else the
-//     power (milliwatts) integrated; the GPU's utilisation and
-//     the process's share of its compute samples. Without the
-//     library, on Linux, 'nvidia-smi' (power, utilisation,
-//     name). A library that is not NVML or does not start, and
-//     an 'nvidia-smi' that fails, add no GPU row.
+//	*NVIDIA GPUs (Linux, Windows): the driver's management
+//	  library ('libnvidia-ml.so.1', 'nvml.dll'), loaded at run
+//	  time: the total energy counter (millijoules), else the
+//	  power (milliwatts) integrated; the GPU's utilisation and
+//	  the process's share of its compute samples. Without the
+//	  library, on Linux, 'nvidia-smi' (power, utilisation,
+//	  name). A library that is not NVML or does not start, and
+//	  an 'nvidia-smi' that fails, add no GPU row.
 //
-//   - macOS on Apple silicon: the energy counters of the
-//     IOReport "Energy Model" group (CPU, GPU, neural engine
-//     and DRAM), read without administrator rights. IOReport is
-//     not a documented public interface of Apple's, so it may
-//     change with any release; 'skip = "ioreport"' turns it
-//     off. A counter that stops changing before the end of the
-//     interval, or whose first step carries energy from before
-//     it (a fault reported on newer macOS), is not reported; a
-//     pause caught up within the interval is spread over it.
-//     The GPU's utilisation comes from 'ioreg'.
+//	*macOS on Apple silicon: the energy counters of the
+//	  IOReport "Energy Model" group (CPU, GPU, neural engine
+//	  and DRAM), read without administrator rights. IOReport is
+//	  not a documented public interface of Apple's, so it may
+//	  change with any release; 'skip = "ioreport"' turns it
+//	  off. A counter that stops changing before the end of the
+//	  interval, or whose first step carries energy from before
+//	  it (a fault reported on newer macOS), is not reported; a
+//	  pause caught up within the interval is spread over it.
+//	  The GPU's utilisation comes from 'ioreg'.
 //
-//   - Windows, CPU and memory: the Energy Meter Interface, the
-//     channels named PKG (CPU packages) and DRAM (memory);
-//     other channels are listed and not added. Whether a
-//     machine has such a meter, and whether an ordinary user
-//     may open it, varies; the row says which.
+//	*Windows, CPU and memory: the Energy Meter Interface, the
+//	  channels named PKG (CPU packages) and DRAM (memory);
+//	  other channels are listed and not added. Whether a
+//	  machine has such a meter, and whether an ordinary user
+//	  may open it, varies; the row says which.
 //
-//   - The whole machine: the battery's discharge (Linux
-//     /sys/class/power_supply, macOS 'ioreg', Windows the
-//     battery's discharge rate), only while it runs on battery.
-//     It stands beside the devices and is not added to them.
+//	*The whole machine: the battery's discharge (Linux
+//	  /sys/class/power_supply, macOS 'ioreg', Windows the
+//	  battery's discharge rate), only while it runs on battery.
+//	  It stands beside the devices and is not added to them.
 //
-//   - The process's share of a CPU package: the CPU time of
-//     'pid' and its descendants (Linux; on macOS and Windows
-//     the calling process with its finished children) over the
-//     busy CPU time of the machine, times the package's energy.
+//	*The process's share of a CPU package: the CPU time of
+//	  'pid' and its descendants (Linux; on macOS and Windows
+//	  the calling process with its finished children) over the
+//	  busy CPU time of the machine, times the package's energy.
 //
 // Not measurable anywhere here: CPU energy on Linux without read
 // access to the powercap files; most virtual machines and cloud
@@ -68058,7 +68068,7 @@ func Mnlogt(args string) (string, error) { return Jrun("mnlogt", args) }
 //	=
 //	1 | u_j) = F(x_ij'b
 //
-// + u_j), u_j ~ N(0, sigma^2) independent,
+// +u_j), u_j ~ N(0, sigma^2) independent,
 //
 // the y_ij independent given u_j. The parameters are theta = (b, tau)
 // with tau = log sigma: the scale on which the fit and 'vcov' work.
@@ -68073,7 +68083,7 @@ func Mnlogt(args string) (string, error) { return Jrun("mnlogt", args) }
 //
 // L_j(theta)
 // = integral of exp(h_j(v)) dv, h_j(v) = sum_i w_ij (y_ij eta_ij - log(1
-// + exp(eta_ij))) - v^2 / 2 - log(2 pi) / 2,
+// +exp(eta_ij))) - v^2 / 2 - log(2 pi) / 2,
 //
 // eta_ij = x_ij'b + sigma v. It is approximated by adaptive
 // Gauss-Hermite quadrature (Pinheiro and Bates 1995) with the 'nq'
@@ -68081,7 +68091,7 @@ func Mnlogt(args string) (string, error) { return Jrun("mnlogt", args) }
 // f(z) dz, centred and scaled at the mode of h_j:
 //
 // L~_j = sqrt(2) s_j sum_k omega_k exp(z_k^2) exp(h_j(v_j
-// + sqrt(2) s_j z_k)), v_j = argmax h_j, s_j = (-h_j”(v_j))^(-1/2),
+// +sqrt(2) s_j z_k)), v_j = argmax h_j, s_j = (-h_j”(v_j))^(-1/2),
 //
 // where h_j'(v) = sigma sum_i w_ij (y_ij - pi_ij) - v and h_j”(v) =
 // -sigma^2 sum_i w_ij pi_ij (1 - pi_ij) - 1, pi_ij = F(eta_ij). 'nq =
@@ -68122,7 +68132,7 @@ func Mnlogt(args string) (string, error) { return Jrun("mnlogt", args) }
 // Test of no group differences:
 //
 // 'lr' tests H0: sigma = 0 against sigma > 0 with LR = 2 (l~(theta^)
-// - l0), l0 the maximised log-likelihood of the logistic regression
+// -l0), l0 the maximised log-likelihood of the logistic regression
 // without random intercepts. As 0 is on the boundary of the parameter
 // space, the asymptotic null distribution is the mixture 1/2
 // chi-square(0) + 1/2 chi-square(1) (Self and Liang 1987), so
@@ -68429,7 +68439,7 @@ func Mlvlgt(args string) (string, error) { return Jrun("mlvlgt", args) }
 // (Koenker and Bassett 1978),
 //
 // V(tau) = tau (1 - tau) s(tau)^2 (X'X)^-1, s(tau) = (Q(tau + h) - Q(tau
-// - h)) / (2 h),
+// -h)) / (2 h),
 //
 // s the difference-quotient estimate (Siddiqui 1960) of the sparsity
 // s(tau) = 1 / f(F^-1(tau)), with Q the sample quantile (type 7 of
@@ -68454,7 +68464,7 @@ func Mlvlgt(args string) (string, error) { return Jrun("mlvlgt", args) }
 //
 // h =
 // n^(-1/3) qnorm(0.975)^(2/3) (1.5 dnorm(qnorm(tau))^2 / (2 qnorm(tau)^2
-// + 1))^(1/3),
+// +1))^(1/3),
 //
 // halved until 0 < tau - h and tau + h < 1; with weights the formulas
 // are applied to the rows multiplied by their weights (y, X, r as
@@ -68688,7 +68698,7 @@ func Qntreg(args string) (string, error) { return Jrun("qntreg", args) }
 // 'surv'); 'sch', one row per event in order of stratum and time
 // ('strata', 'time', then a column per coefficient); 'var' and
 // 'nvar', the variance matrices (the same without 'clus'); 'lp', (x_i
-// - xbar)' beta^ for each row; 'means', the column means xbar;
+// -xbar)' beta^ for each row; 'means', the column means xbar;
 // 'risk', 'NULL' without 'at', otherwise one row per stratum, row and
 // time ('strata', 'row', 'time', 'lp', here x' beta^, and 'risk');
 // 'n', 'nevent', 'ncl' (0 without 'clus'), 'iter', 'conv' (1 when
@@ -69362,7 +69372,7 @@ func Cmprk(args string) (string, error) { return Jrun("cmprk", args) }
 // rel = sum_b n_b (pbar_b -
 //
 //	obar_b)^2 / N, res = sum_b n_b (obar_b - obar)^2 / N, unc = obar (1
-//	- obar),
+//	-obar),
 //
 // and BS = rel - res + unc exactly when every bin holds one value of
 // the score (at most 'bins' distinct values); with more values the
@@ -69421,7 +69431,7 @@ func Cmprk(args string) (string, error) { return Jrun("cmprk", args) }
 // lo =
 //
 //	qbeta(alpha / 2, x, n - x + 1), hi = qbeta(1 - alpha / 2, x + 1, n
-//	- x),
+//	-x),
 //
 // qbeta the quantile of the beta distribution and alpha = 1 - level
 // (0 at x = 0, 1 at x = n).
@@ -70027,14 +70037,14 @@ func Dynprb(args string) (string, error) { return Jrun("dynprb", args) }
 // L0 = 280.46646 + T (36000.76983 + 0.0003032 T) mod
 //
 //	360; M = 357.52911 + T (35999.05029 - 0.0001537 T); e = 0.016708634
-//	- T (0.000042037 + 0.0000001267 T); C = (1.914602 - T (0.004817 +
+//	-T (0.000042037 + 0.0000001267 T); C = (1.914602 - T (0.004817 +
 //	0.000014 T)) sin(M) + (0.019993 - 0.000101 T) sin(2M) + 0.000289
 //	sin(3M); Omega = 125.04 - 1934.136 T; lambda = L0 + C - 0.00569 -
 //	0.00478 sin(Omega); eps = 23 + (26 + (21.448 - T (46.815 + T
 //	(0.00059 - 0.001813 T))) / 60) / 60 + 0.00256 cos(Omega); delta =
 //	asin(sin(eps) sin(lambda)); y = tan(eps / 2)^2; E = 4 (180 / pi) (y
 //	sin(2 L0) - 2 e sin(M) + 4 e y sin(M) cos(2 L0) - y^2 sin(4 L0) / 2
-//	- 5 e^2 sin(2M) / 4),
+//	-5 e^2 sin(2M) / 4),
 //
 // delta the declination and E the equation of time in minutes. At
 // latitude phi and longitude l (east positive) the sun is at zenith
@@ -70131,11 +70141,11 @@ func Dynprb(args string) (string, error) { return Jrun("dynprb", args) }
 // ends with fitted odds beyond exp(15) (separation, as when a group
 // is seen only in darkness) gives 'NA' for the group and a warning.
 // The variance is the inverse information (X'WX)^-1, W = diag(p_i (1
-// - p_i)), or with 'clus' the cluster-robust
+// -p_i)), or with 'clus' the cluster-robust
 //
 // Q / (Q -
 //  1. (X'WX)^-1 (sum_q u_q u_q') (X'WX)^-1, u_q = sum_(i in q) x_i (y_i
-//     - p_i),
+//     -p_i),
 //
 // over the Q clusters (dates or officers, say; Liang and Zeger 1986),
 // 'sandwich::vcovCL(type = "HC0")'.
@@ -70380,7 +70390,7 @@ func Vodprp(args string) (string, error) { return Jrun("vodprp", args) }
 //
 // 'chk' describes the residuals r_i (response residuals for '"ols"',
 // the transformed rows' residuals for '"pw"', Pearson residuals (y_i
-// - mu_i) / sqrt(mu_i) for counts; of the series of interest with
+// -mu_i) / sqrt(mu_i) for counts; of the series of interest with
 // 'ctl'): the Durbin-Watson statistic sum_(i>=2) (r_i - r_(i-1))^2 /
 // sum_i r_i^2 (near 2 without first-order autocorrelation; no p-value
 // is given), and the Ljung-Box statistic Q = n (n + 2) sum_(l=1..h)
@@ -70866,7 +70876,7 @@ func Locqt(args string) (string, error) { return Jrun("locqt", args) }
 // / lam (the abandonment rate over the arrival rate). An arrival that
 // finds k = c + j in the system (PASTA) moves to the head of the
 // queue and into service after j + 1 steps whose rates are r_i = c mu
-// + i theta, i = j, ..., 0, while its own patience tau ~ Exp(theta)
+// +i theta, i = j, ..., 0, while its own patience tau ~ Exp(theta)
 // runs; with T the sum of those steps, P(T <= t, T < tau) =
 // E[exp(-theta T) 1(T <= t)], and from the Laplace transform of T,
 //
@@ -71031,7 +71041,7 @@ func Erlq(args string) (string, error) { return Jrun("erlq", args) }
 // in c, so the search goes up from c_0 one server at a time and stops
 // at the first c that meets the target, or refuses the call when none
 // up to 'cmax' does. The Halfin-Whitt square-root rule c = ceiling(a
-// + beta sqrt(a)) for a probability of waiting alpha takes beta
+// +beta sqrt(a)) for a probability of waiting alpha takes beta
 // solving
 //
 //	alpha = 1 / (1 + beta Phi(beta) / phi(beta)),
@@ -71180,7 +71190,7 @@ func Erlstf(args string) (string, error) { return Jrun("erlstf", args) }
 //
 //	    aww: 'NULL' (Wilson and Weiss: A = D L - T), or the paid hours
 //	         of the average week (Police Allocation Manual: A = D W/7
-//	         - T): positive numbers.
+//	         -T): positive numbers.
 //
 //	   days: The days in the year: one number in [1, 366] (default
 //	         365).
@@ -71486,9 +71496,9 @@ func Ptstaf(args string) (string, error) { return Jrun("ptstaf", args) }
 //
 // With partial sums y_t = sum_{j<=t} x_j (y_{-1} = 0, y_{T-1} = S the
 // total) the cover of hour h is y_h - y_{h-L} for h >= L - 1 and y_h
-// + S - y_{h-L+T} for h < L - 1, so for a fixed S the constraints,
+// +S - y_{h-L+T} for h < L - 1, so for a fixed S the constraints,
 // with y_t - y_t-1 >= 0, y_j - y_j-1 <= 0 for j not in J and y_{T-1}
-// - y_{-1} = S, are all of the form y_a - y_b >= w: a system of
+// -y_{-1} = S, are all of the form y_a - y_b >= w: a system of
 // difference constraints, feasible exactly when its constraint graph
 // has no negative cycle, and then the shortest-path distances from a
 // source joined to every node by 0 are a solution, whole numbers
@@ -71889,9 +71899,10 @@ func Rtpct(args string) (string, error) { return Jrun("rtpct", args) }
 // Series y_1..y_n with period m ('per'). Additive form, for t > m:
 //
 // yhat_t = l_{t-1} + b_{t-1} + s_{t-m}; l_t = alpha (y_t
-//   - s_{t-m}) + (1 - alpha)(l_{t-1} + b_{t-1}); b_t = beta (l_t -
-//     l_{t-1}) + (1 - beta) b_{t-1}; s_t = gamma (y_t - l_t) + (1 - gamma)
-//     s_{t-m};
+//
+//	-s_{t-m}) + (1 - alpha)(l_{t-1} + b_{t-1}); b_t = beta (l_t -
+//	l_{t-1}) + (1 - beta) b_{t-1}; s_t = gamma (y_t - l_t) + (1 - gamma)
+//	s_{t-m};
 //
 // multiplicative form: yhat_t = (l_{t-1} + b_{t-1}) s_{t-m}, with y_t
 // / s_{t-m} and y_t / l_t in place of the differences. Without a
@@ -71920,7 +71931,7 @@ func Rtpct(args string) (string, error) { return Jrun("rtpct", args) }
 // From the last level a, trend b and seasonal values the forecast h
 // steps ahead is a + h b + s(h) (times the seasonal value in the
 // multiplicative form). With sigma^2 the variance (denominator n - m
-// - 1) of the one-step errors and psi_j = alpha (1 + j beta) + gamma
+// -1) of the one-step errors and psi_j = alpha (1 + j beta) + gamma
 // (1 - alpha) 1(j mod m = 0), the additive interval is
 //
 //	yhat +- z sigma sqrt(1 + sum_{j<h} psi_j^2),
@@ -75731,7 +75742,7 @@ func Cstcrv(args string) (string, error) { return Jrun("cstcrv", args) }
 //
 // With m(x) = E[Y_i | X_i = x] and e(x) = P(D_i = 1 | X_i = x),
 // unconfoundedness gives Robinson's form Y_i - m(X_i) = tau(X_i) (D_i
-// - e(X_i)) + eps_i, E[eps_i | X_i, D_i] = 0.
+// -e(X_i)) + eps_i, E[eps_i | X_i, D_i] = 0.
 //
 // Cross-fitting and nuisances:
 //
@@ -75814,7 +75825,7 @@ func Cstcrv(args string) (string, error) { return Jrun("cstcrv", args) }
 // max(V_B, V_W) sqrt(2 / G): V + s dnorm(V / s) / pnorm(V / s) (the
 // debiasing of 'grf'). It is 'NA' with fewer than two little bags.
 // The nuisances are treated as known. The interval is tau +- qnorm(1
-// - (1 - level) / 2) sqrt(var); its coverage is asymptotic and in
+// -(1 - level) / 2) sqrt(var); its coverage is asymptotic and in
 // practice below nominal where tau varies sharply (the forest's bias
 // is not in the variance).
 //
@@ -75822,7 +75833,7 @@ func Cstcrv(args string) (string, error) { return Jrun("cstcrv", args) }
 //
 // With nuisances, m0 = m - e tau, m1 = m + (1 - e) tau (all out of
 // fold) and the AIPW scores G_i1 = m1 + D_i (Y_i - m1) / e, G_i0 = m0
-// + (1 - D_i) (Y_i - m0) / (1 - e); the average effect is mean(G_i1 -
+// +(1 - D_i) (Y_i - m0) / (1 - e); the average effect is mean(G_i1 -
 // G_i0) with standard error sd(G_i1 - G_i0) / sqrt(n) and a normal
 // interval. With 'score' the same is computed from the scores given.
 //
@@ -76447,7 +76458,7 @@ func Flgcmp(args string) (string, error) { return Jrun("flgcmp", args) }
 // One draw u = cunif(G + 2 n, seed): the clusters, in sorted label
 // order, take 'u[1:G]' and those with the smallest values are held;
 // case i takes 'u[G + i]' for step 3 (the smallest held) and 'u[G + n
-// + i]' for step 4 (dealt in ascending order). The command line and
+// +i]' for step 4 (dealt in ascending order). The command line and
 // Python give the same parts for the same seed.
 //
 // What is not done:
@@ -77926,7 +77937,7 @@ func Sslr(args string) (string, error) { return Jrun("sslr", args) }
 //
 // '"gauss"' (equations 20.19 to 20.22 of Morrison et al. 2020): the
 // class means mu_s, mu_d and the pooled variance sigma2 = (sum_i (s_i
-// - mu_s)^2 + sum_j (d_j - mu_d)^2) / (N - 2) give
+// -mu_s)^2 + sum_j (d_j - mu_d)^2) / (N - 2) give
 //
 // log LR(x) = a + b x, b = (mu_s - mu_d) / sigma2, a = -b
 // (mu_s + mu_d) / 2.
@@ -79467,7 +79478,7 @@ func Ewacc(args string) (string, error) { return Jrun("ewacc", args) }
 // ASTM match interval (mthd = "astm"):
 //
 // s*_j = max(c xbar_j, s_j) (raw) or max(c, s_j) (log), L_j = xbar_j
-// - k s*_j, U_j = xbar_j + k s*_j,
+// -k s*_j, U_j = xbar_j + k s*_j,
 //
 // with k = 'nsd' (4 for E2330 and E2927, 3 for E2926) and c = 'rsd'
 // (0.03: the "minimum SD"; on the log scale a relative SD of 3
@@ -79483,7 +79494,7 @@ func Ewacc(args string) (string, error) { return Jrun("ewacc", args) }
 //
 // xbar_j - ybar_j +/- qt((1 + level) / 2, m + n - 2)
 // s_pj sqrt(1 / m + 1 / n), s_pj^2 = ((m - 1) s_xj^2 + (n - 1) s_yj^2) / (m
-// + n - 2),
+// +n - 2),
 //
 // level = 'level' (the handbook compares 0.95, 0.998 and 0.999);
 // 'match' when every interval holds 0. The handbook shows these
@@ -79498,7 +79509,7 @@ func Ewacc(args string) (string, error) { return Jrun("ewacc", args) }
 //
 // T^2 = (m n / (m + n))
 // d' S_p^{-1} d, F = (m + n - p - 1) / ((m + n - 2) p) T^2 ~ F(p, m + n - p
-// - 1)
+// -1)
 //
 // under H0: mu_X = mu_Y, exactly for normal replicates with a common
 // covariance (Hotelling 1931); 'p' is the upper tail. 'match' when p
@@ -79837,7 +79848,7 @@ func Detcrv(args string) (string, error) { return Jrun("detcrv", args) }
 //
 // 'ptail' is P(X >= x) for X drawn from the prior predictive
 // distribution: beta-binomial, P(X = k) = choose(n, k) B(k + alpha, n
-// - k + beta) / B(alpha, beta), summed over k >= x; or negative
+// -k + beta) / B(alpha, beta), summed over k >= x; or negative
 // binomial,
 //
 // P(X = k) = Gamma(alpha + k) / (k! Gamma(alpha)) (beta /
@@ -79939,7 +79950,7 @@ func Cjpost(args string) (string, error) { return Jrun("cjpost", args) }
 // and z_q = qnorm(q):
 //
 // power = Phi(Delta - z_(1-alpha/2)) + Phi(-Delta
-// - z_(1-alpha/2)) (two-sided); Phi(Delta - z_(1-alpha)) (greater);
+// -z_(1-alpha/2)) (two-sided); Phi(Delta - z_(1-alpha)) (greater);
 // Phi(-Delta - z_(1-alpha)) (less)
 //
 // and beta = 1 - power; the rejection region is |D| >= c sigma_d,
@@ -80543,7 +80554,7 @@ func Pmeta(args string) (string, error) { return Jrun("pmeta", args) }
 // interpolated linearly in temperature at each grid time,
 //
 // L_T(u_g) = ((T*_(k+1) - T) L_Tk(u_g) + (T
-// - T*_k) L_T(k+1)(u_g)) / (T*_(k+1) - T*_k),
+// -T*_k) L_T(k+1)(u_g)) / (T*_(k+1) - T*_k),
 //
 // and linearly in u between grid times. This differs from the
 // handbook's interpolation: Pigoli et al. first register the curves
@@ -81129,7 +81140,7 @@ func Dtamet(args string) (string, error) { return Jrun("dtamet", args) }
 //	y = D beta_b + X1 a + e_b, y = D beta_f + X1 c + X2 gamma + e
 //
 // and the auxiliary fits of each column of X_2 on Z, X2_j = D Gamma_j
-// + X1 h_j + u_j, give the omitted-variable identity, exact in every
+// +X1 h_j + u_j, give the omitted-variable identity, exact in every
 // sample:
 //
 // beta_b - beta_f = Gamma gamma =
@@ -81339,7 +81350,8 @@ func Gelbd(args string) (string, error) { return Jrun("gelbd", args) }
 // fits of
 //
 // E[Y | a, m, c] = th0 + th1'd + th2 m + th3'd m
-//   - th4'c, E[M | a, c] = b0 + b1'd + b2'c,
+//
+//	+th4'c, E[M | a, c] = b0 + b1'd + b2'c,
 //
 // d the indicators of the non-reference groups. For group g with cbar
 // the weighted mean of C and b = b0 + b2'cbar (VanderWeele 2015, ch.
@@ -81672,7 +81684,7 @@ func Cfair(args string) (string, error) { return Jrun("cfair", args) }
 //
 // Loss of model j: '"brier"' L_j = mean((p_ij - y_i)^2); '"err"'
 // mean(dec_ij != y_i); '"cost"' mean(c_fp dec_ij (1 - y_i) + c_fn (1
-// - dec_ij) y_i). Disparity of model j for group g: with r_g the
+// -dec_ij) y_i). Disparity of model j for group g: with r_g the
 // share flagged ('"dp"', '"di"'), the true positive rate ('"dtpr"')
 // or the false positive rate ('"dfpr"') of group g, the gap r_g - r_b
 // or, for '"di"', the ratio r_g / r_b; with more than two groups the
@@ -83667,7 +83679,7 @@ func Cxsim(args string) (string, error) { return Jrun("cxsim", args) }
 //
 // N0 is drawn by the package's C++ core as R's 'rbinom(1, N, pi0)'
 // draws it (inversion of the distribution function below N min(pi0, 1
-// - pi0) = 30, BTPE of Kachitvichyanukul and Schmeiser (1988) from
+// -pi0) = 30, BTPE of Kachitvichyanukul and Schmeiser (1988) from
 // 30, the corrected Stirling term of R 4.7), from the session's
 // stream (set from 'seed' when it is given), which then passes on to
 // 'sim0(N0)' and 'sim1(N - N0)': the draws of R's own 'rbinom()'
@@ -84078,7 +84090,7 @@ func Lrncmp(args string) (string, error) { return Jrun("lrncmp", args) }
 // numeric split sends a row x to its left child when x_(j_k) <= c_k;
 // a split of 'rfcls()' on a column of L categories sends category l
 // (from 0; -1 for one the forest did not see) left when 'cs[cat_k + l
-// + 1]' is 1. For 'rfor()' the forecast is the mean of the leaf
+// +1]' is 1. For 'rfor()' the forecast is the mean of the leaf
 // values reached,
 //
 //	f(x) = (1 / B) sum_(b = 1..B) v_(l_b(x)),
@@ -84195,44 +84207,44 @@ func Rfprd(args string) (string, error) { return Jrun("rfprd", args) }
 // training rows other than what f^ needs is kept. The six forms, with
 // the quantities of the learners' help pages:
 //
-//   - 'cartr()': a binary tree, node k (from 0, depth-first,
-//     the left child of a split at k + 1) a split on column j_k
-//     (j_k = -1: a leaf) with cut point c_k, or for a column of
-//     L categories the set of levels sent left (the entry
-//     'cs[cat_k + l + 1]' is 1 for level l from 0, and l = -1
-//     for a level the tree did not see). A row stops at the
-//     first node t on its path that is a leaf or whose
-//     complexity is g(t) / R(root) <= cp ('cmpl'), so the
-//     subtree pruned at the 'cp' chosen by the fit is walked.
-//     The forecast is ybar_t ('yval'), for classes the class of
-//     largest loss-weighted share; 'type = "prob"' gives p(k |
-//     t) ('prob'), 'type = "node"' the node number ('id').
+//	*'cartr()': a binary tree, node k (from 0, depth-first,
+//	  the left child of a split at k + 1) a split on column j_k
+//	  (j_k = -1: a leaf) with cut point c_k, or for a column of
+//	  L categories the set of levels sent left (the entry
+//	  'cs[cat_k + l + 1]' is 1 for level l from 0, and l = -1
+//	  for a level the tree did not see). A row stops at the
+//	  first node t on its path that is a leaf or whose
+//	  complexity is g(t) / R(root) <= cp ('cmpl'), so the
+//	  subtree pruned at the 'cp' chosen by the fit is walked.
+//	  The forecast is ybar_t ('yval'), for classes the class of
+//	  largest loss-weighted share; 'type = "prob"' gives p(k |
+//	  t) ('prob'), 'type = "node"' the node number ('id').
 //
-//   - 'sgbst()': F_M(x) = F_0 + sum_(m = 1..M) nu h_m(x), the
-//     shrinkage nu already in the leaf values 'val' of the M =
-//     'ntree' trees (laid out as in 'rfprd()', 'lft' and 'rgt'
-//     explicit); the response is F, plogis(F) (binomial),
-//     exp(F) (poisson) or plogis(2 F) (adaboost); 'type =
-//     "link"' gives F, 'type = "class"' the second class where
-//     F > 0.
+//	*'sgbst()': F_M(x) = F_0 + sum_(m = 1..M) nu h_m(x), the
+//	  shrinkage nu already in the leaf values 'val' of the M =
+//	  'ntree' trees (laid out as in 'rfprd()', 'lft' and 'rgt'
+//	  explicit); the response is F, plogis(F) (binomial),
+//	  exp(F) (poisson) or plogis(2 F) (adaboost); 'type =
+//	  "link"' gives F, 'type = "class"' the second class where
+//	  F > 0.
 //
-//   - 'svmfit()': f(x) = sum_s beta_s K(x_s, x) - rho with K(u,
-//     v) = exp(-gamma |u - v|^2), over the support vectors x_s
-//     (rows of 'x') and beta_s = y_s alpha_s ('coef'); the
-//     class is the second where f(x) > 0; 'type = "dec"' gives
-//     f(x).
+//	*'svmfit()': f(x) = sum_s beta_s K(x_s, x) - rho with K(u,
+//	  v) = exp(-gamma |u - v|^2), over the support vectors x_s
+//	  (rows of 'x') and beta_s = y_s alpha_s ('coef'); the
+//	  class is the second where f(x) > 0; 'type = "dec"' gives
+//	  f(x).
 //
-//   - 'mlpfit()': one hidden layer of H = 'size' logistic
-//     units, the weights 'wts' in the order of 'mlpfit()”s
-//     help (H (p + 2) + 1 values); the output is linear
-//     (gaussian) or logistic (binomial, the second class where
-//     it exceeds 0.5 with 'type = "class"').
+//	*'mlpfit()': one hidden layer of H = 'size' logistic
+//	  units, the weights 'wts' in the order of 'mlpfit()''s
+//	  help (H (p + 2) + 1 values); the output is linear
+//	  (gaussian) or logistic (binomial, the second class where
+//	  it exceeds 0.5 with 'type = "class"').
 //
-//   - 'poltr()', 'ctrhon()': a tree, node k (from 0) sending a
-//     row left when x_(j_k) <= c_k, its children 'lft' and
-//     'rgt' (-1 at a leaf); the forecast is the action of the
-//     leaf ('act', from 1) or its estimated effect ('est', 'NA'
-//     for a leaf without estimation rows).
+//	*'poltr()', 'ctrhon()': a tree, node k (from 0) sending a
+//	  row left when x_(j_k) <= c_k, its children 'lft' and
+//	  'rgt' (-1 at a leaf); the forecast is the action of the
+//	  leaf ('act', from 1) or its estimated effect ('est', 'NA'
+//	  for a leaf without estimation rows).
 //
 // The kept models of 'ldafit()', 'knnfit()', 'nbfit()', 'qrfor()' and
 // 'gamfit()' (their 'mdl', the fit itself, or JSON of either from
@@ -86894,7 +86906,7 @@ func Proof(args string) (string, error) { return Jrun("proof", args) }
 // data: it says nothing about coverage at one given x, and it fails
 // when the new rows come from a different population or period
 // (drift) than the calibration rows. A group with fewer than 1/alpha
-// - 1 calibration rows gets an infinite interval (every class, for
+// -1 calibration rows gets an infinite interval (every class, for
 // sets). A group of 'newgrp' absent from 'grp' is refused. Ties among
 // scores keep the lower bound. An empty set of classes can occur (no
 // class probable enough) and is returned as such. Adaptive (APS/RAPS)
@@ -87017,7 +87029,7 @@ func Cnfprd(args string) (string, error) { return Jrun("cnfprd", args) }
 // Isotonic regression:
 //
 // g_hat is the non-decreasing step function minimising sum_i w_i (y_i
-// - g(s_i))^2 (Zadrozny and Elkan 2002), computed by pool adjacent
+// -g(s_i))^2 (Zadrozny and Elkan 2002), computed by pool adjacent
 // violators over the distinct scores in increasing order (rows with
 // equal scores form one block, of their weighted mean): adjacent
 // blocks whose means do not increase are merged into one of their
@@ -87662,7 +87674,7 @@ func Svyrat(args string) (string, error) { return Jrun("svyrat", args) }
 //	the ordered pivotal method (Deville and Tillé 1998;
 //	Chauvet 2012): units with 0 < pi < 1 in frame order; the
 //	current unit a meets the next b in a duel, with s = pi_a
-//	+ pi_b and the next uniform u: if s < 1, (pi_a, pi_b) ->
+//	+pi_b and the next uniform u: if s < 1, (pi_a, pi_b) ->
 //	(s, 0) when u < pi_a / s, else (0, s); if s >= 1, (1, s -
 //	1) when u < (1 - pi_b) / (2 - s), else (s - 1, 1). The
 //	unit left fractional meets the next. Each duel keeps
@@ -87980,9 +87992,9 @@ func Gform(args string) (string, error) { return Jrun("gform", args) }
 // deviation s_k over all units (a constant column is refused).
 // Newton's method from l = 0: the gradient g = sum_C w G is the
 // imbalance of the standardised moments, the Hessian H = sum_C w G G'
-// - g g', the step D = -H^-1 g (Cholesky; a singular H names the
+// -g g', the step D = -H^-1 g (Cholesky; a singular H names the
 // balance function collinear with those before it), halved until L(l
-// + t D) <= L(l) + 1e-4 t g'D (at most 60 halvings), the log-sum-exp
+// +t D) <= L(l) + 1e-4 t g'D (at most 60 halvings), the log-sum-exp
 // formed about its largest term. It stops when max |g_k| < 'tol' (the
 // imbalance in standard deviations); after 'maxit' steps without
 // that, the treated moments lie outside (or on the edge of) what
@@ -88901,7 +88913,7 @@ func Pnmrd(args string) (string, error) { return Jrun("pnmrd", args) }
 //
 // I+-(a, b)
 // = sum exp(-|(a, b) - (x, y)|^2 / (2 L^2)) B+-(x, y) / sum exp(-|(a, b)
-// - (x, y)|^2 / (2 L^2));
+// -(x, y)|^2 / (2 L^2));
 //
 // global: one block, the whole image. Then I~ = (I - I-) / (I+ - I-).
 // Filters: Gaussian smoothing with standard deviation 'sig' pixels,
@@ -89864,7 +89876,7 @@ func Rspfit(args string) (string, error) { return Jrun("rspfit", args) }
 //	(8 pi),
 //
 // with (E + lambda I) delta + T a = y, T' delta = 0, E_ij = eta(|t_i
-// - t_j|), T = [1, t_1, t_2]; then J(f) = delta' E delta. A plane is
+// -t_j|), T = [1, t_1, t_2]; then J(f) = delta' E delta. A plane is
 // not penalised: as lambda -> Inf the fit goes to the least-squares
 // plane, as lambda -> 0 to the interpolating spline.
 //
@@ -89961,7 +89973,7 @@ func Tpsreg(args string) (string, error) { return Jrun("tpsreg", args) }
 //
 // An object of class 'krrfit', a list: 'fit', 'pred' (at 'newx', or
 // 'NULL'), 'alpha', 'b', 'lambda', 'df', 'rss', 'sigma' (sqrt(RSS/(n
-// - df))), 'gcv', 'grid' (the GCV grid, or 'NULL'), 'kern', 'ksig'
+// -df))), 'gcv', 'grid' (the GCV grid, or 'NULL'), 'kern', 'ksig'
 // (the kernel's sigma), 'degree', 'x', 'y'. 'predict()' returns f at
 // 'newx'; 'print()' its argument invisibly.
 //
@@ -90232,7 +90244,7 @@ func Ssinf(args string) (string, error) { return Jrun("ssinf", args) }
 // until no move s_j d_j^2 reaches 'tol' (at most 'maxit' passes in
 // all, else 'conv' is 'FALSE'), warm starts along the path. Without
 // 'lambda' the path has 'nlam' values from lambda_max = max_j |x_j'(y
-// - ybar)| / (n w_j) (which zeroes every penalised coefficient when
+// -ybar)| / (n w_j) (which zeroes every penalised coefficient when
 // none is unpenalised) down to 'lmr' times it, evenly on the log
 // scale. With 'fold' K >= 2 the rows are dealt into folds (position q
 // of 'sample.int(n)' after 'set.seed(seed)' goes to fold q mod K);
@@ -90324,7 +90336,7 @@ func Adlas(args string) (string, error) { return Jrun("adlas", args) }
 // Model and estimator:
 //
 // Rows i = 1, ..., n, x_i in R^p, y_i; kernel K: radial exp(-gamma |u
-// - v|^2), linear u'v, polynomial (gamma u'v + c0)^d. The primal
+// -v|^2), linear u'v, polynomial (gamma u'v + c0)^d. The primal
 // problem (Vapnik 1995; Smola and Schoelkopf 2004) is min |w|^2 / 2 +
 // C sum_i |y_i - f(x_i)|_eps with |r|_eps = max(0, |r| - eps); its
 // dual is
@@ -90575,7 +90587,7 @@ func Gastep(args string) (string, error) { return Jrun("gastep", args) }
 // chosen columns: '"ols"', least squares, loss (y - yhat)^2;
 // '"logit"', logistic regression by Newton's method (at most 50
 // steps, relative tolerance 10^{-10}), loss the deviance -2 (y log p
-// + (1 - y) log(1 - p)), p kept in [10^{-10}, 1 - 10^{-10}]; summed
+// +(1 - y) log(1 - p)), p kept in [10^{-10}, 1 - 10^{-10}]; summed
 // over the held-out rows of all folds and divided by n. A failed fit
 // (singular, or no convergence, as under separation) has loss +Inf.
 // Folds: the row at position q of 'sample.int(n)' after
@@ -90782,7 +90794,7 @@ func Gasel(args string) (string, error) { return Jrun("gasel", args) }
 //	min(n, s(t)) mu + (n - s(t))+ theta,
 //
 // on the states 0, ..., N, N = ceiling(max s_i + a* + 10 sqrt(a* + 1)
-// + 20), a* = max lam(t) / mu, no arrival admitted at N (the largest
+// +20), a* = max lam(t) / mu, no arrival admitted at N (the largest
 // p_N(t) seen is 'ptop' in 'tab'), are integrated by the classical
 // fourth-order Runge-Kutta method with lam(t) evaluated at the stage
 // times, between breakpoints (period starts, record points and the
@@ -90955,7 +90967,7 @@ func Erlcyc(args string) (string, error) { return Jrun("erlcyc", args) }
 // / w ('lag', Green, Kolesar and Soares 2001, equation 4). For steps
 // lam_j on cells of length D, within cell j m(t_j + u) = lam_j / mu +
 // (m_j - lam_j / mu) exp(-mu u) (for linear cells of slope b_j: m = A
-// + B u + (m_j - A) exp(-mu u), B = b / mu, A = (lam_j - B) / mu),
+// +B u + (m_j - A) exp(-mu u), B = b / mu, A = (lam_j - B) / mu),
 // and the periodic m_0 = M / (1 - exp(-mu T)), M the value after one
 // cycle from 0. 'tpk' and 'mpk' are the time and value of the peak of
 // m (exact for the sinusoid, on the 'n' points for steps). Not done:
@@ -91322,26 +91334,26 @@ func Erlisa(args string) (string, error) { return Jrun("erlisa", args) }
 // mu for service and 'pat' for patience unless 'm' is given; for the
 // empirical law it is the mean of the data. With mean m and c2:
 //
-//   - '"exp"': rate 1 / m, c2 = 1.
+//	*'"exp"': rate 1 / m, c2 = 1.
 //
-//   - '"erlang"': k = 1 / c2 phases (a whole number), gamma
-//     with shape k and scale m / k.
+//	*'"erlang"': k = 1 / c2 phases (a whole number), gamma
+//	  with shape k and scale m / k.
 //
-//   - '"h2"': with probability p exponential of mean m / (2 p),
-//     else of mean m / (2 (1 - p)), p = (1 + sqrt((c2 - 1) /
-//     (c2 + 1))) / 2 (balanced means: each phase carries half
-//     of the mean), c2 >= 1.
+//	*'"h2"': with probability p exponential of mean m / (2 p),
+//	  else of mean m / (2 (1 - p)), p = (1 + sqrt((c2 - 1) /
+//	  (c2 + 1))) / 2 (balanced means: each phase carries half
+//	  of the mean), c2 >= 1.
 //
-//   - '"lnorm"': log S ~ N(log m - s2 / 2, s2), s2 = log(1 +
-//     c2).
+//	*'"lnorm"': log S ~ N(log m - s2 / 2, s2), s2 = log(1 +
+//	  c2).
 //
-//   - '"gamma"': shape 1 / c2, scale m c2.
+//	*'"gamma"': shape 1 / c2, scale m c2.
 //
-//   - '"weibull"': shape k solving G(1 + 2/k) / G(1 + 1/k)^2 =
-//     1 + c2 (bisection on log k over [log 0.05, log 1e4], 200
-//     halvings), scale m / G(1 + 1/k).
+//	*'"weibull"': shape k solving G(1 + 2/k) / G(1 + 1/k)^2 =
+//	  1 + c2 (bisection on log k over [log 0.05, log 1e4], 200
+//	  halvings), scale m / G(1 + 1/k).
 //
-//   - '"det"': every duration equals m, c2 = 0.
+//	*'"det"': every duration equals m, c2 = 0.
 //
 // Random numbers come from the core generator, the Mersenne twister
 // of R seeded as 'set.seed(seed)' seeds it, with the transformations
@@ -92392,7 +92404,7 @@ func Crstn(args string) (string, error) { return Jrun("crstn", args) }
 // Algorithm:
 //
 // Optimal partitioning F(t) = min over s < t of F(s) + C(y_(s+1..t))
-// + pen, F(0) = -pen, with segment costs from cumulative sums of the
+// +pen, F(0) = -pen, with segment costs from cumulative sums of the
 // centred series, and the PELT pruning: s is dropped for good once
 // F(s) + C(y_(s+1..t)) > F(t) (valid because adding a change never
 // raises this cost). Exact; O(n) expected when changes are spread
@@ -92475,7 +92487,7 @@ func Cpelt(args string) (string, error) { return Jrun("cpelt", args) }
 //	sigma_(i-1)) (1 - sigma_i)),
 //
 // W_i = L_i / lam_i, and the delay beyond the class's own service W_i
-// - 1/mu_i ('wq': time waiting or interrupted). Class 1 is an M/G/1
+// -1/mu_i ('wq': time waiting or interrupted). Class 1 is an M/G/1
 // queue on its own. For two exponential classes this is the White and
 // Christie (1958) result L_2 = (rho_2 - rho_1 rho_2 + rho_1 rho_2
 // mu_2 / mu_1) / ((1 - rho_1) (1 - rho_1 - rho_2)).
@@ -93126,7 +93138,7 @@ func Etsfit(args string) (string, error) { return Jrun("etsfit", args) }
 // the residuals a_t = w_t - mu - sum_i phi_i (w_(t-i) - mu) - sum_j
 // theta_j a_(t-j) for t > p (earlier a = 0), and the parameters
 // minimise S = sum a_t^2 (conditional sum of squares). s2 = S / (n_a
-// - k) over the n_a residuals and k parameters.
+// -k) over the n_a residuals and k parameters.
 //
 // Variance:
 //
