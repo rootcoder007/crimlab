@@ -3385,7 +3385,7 @@ export interface Fns {
    */
   benm(args?: Record<string, unknown> | string): Json;
   /**
-   * `smlci()` of the R package (arguments: x? n? expo? method? level? per?; ? marks an optional one).
+   * `smlci()` of the R package (arguments: x n? expo? method? level? per?; ? marks an optional one).
    *
    * Small-sample intervals for a proportion, a count or a rate.
    *
@@ -8539,7 +8539,7 @@ export interface Fns {
    */
   ncvdf(args?: Record<string, unknown> | string): Json;
   /**
-   * `ncvgvf()` of the R package (arguments: x? n? a? b? c? est? np? rhoy? test? rho? level? ci? year? set? crime? table?; ? marks an optional one).
+   * `ncvgvf()` of the R package (arguments: x n? a? b? c? est? np? rhoy? test? rho? level? ci? year? set? crime? table?; ? marks an optional one).
    *
    * NCVS standard errors from generalised variance functions.
    *
@@ -46549,7 +46549,12 @@ export interface Fns {
    *
    * Fits 'y ~ x + (1 | group)' by restricted maximum likelihood, or by
    * maximum likelihood with 'REML = FALSE'. One grouping factor and a
-   * random intercept; random slopes are not implemented.
+   * random intercept: the formula carries exactly one random term, '(1
+   * | g)' with 'g' one variable. Random slopes ('(x | g)', '(0 + x |
+   * g)'), a second random term ('(1 | a) + (1 | b)') and nested or
+   * crossed groupings ('(1 | a/b)', '(1 | a:b)') are not implemented
+   * and are refused, never dropped. The grouping variable needs at
+   * least two groups.
    *
    * Details:
    *
@@ -60969,7 +60974,7 @@ export interface Fns {
    */
   addcst(args?: Record<string, unknown> | string): Json;
   /**
-   * `ldafit()` of the R package (arguments: x? y? type? prior? newx? mdl?; ? marks an optional one).
+   * `ldafit()` of the R package (arguments: x y type? prior? newx? mdl?; ? marks an optional one).
    *
    * Linear and quadratic discriminant analysis.
    *
@@ -61109,7 +61114,7 @@ export interface Fns {
    */
   ldafit(args?: Record<string, unknown> | string): Json;
   /**
-   * `knnfit()` of the R package (arguments: x? y? task? k? scale? newx? mdl?; ? marks an optional one).
+   * `knnfit()` of the R package (arguments: x y task? k? scale? newx? mdl?; ? marks an optional one).
    *
    * k-nearest-neighbour classification and regression.
    *
@@ -61216,7 +61221,7 @@ export interface Fns {
    */
   knnfit(args?: Record<string, unknown> | string): Json;
   /**
-   * `nbfit()` of the R package (arguments: x? ncat? y? laplace? prior? newx? mdl?; ? marks an optional one).
+   * `nbfit()` of the R package (arguments: x ncat? y laplace? prior? newx? mdl?; ? marks an optional one).
    *
    * Naive Bayes classifier.
    *
@@ -61316,7 +61321,7 @@ export interface Fns {
    */
   nbfit(args?: Record<string, unknown> | string): Json;
   /**
-   * `qrfor()` of the R package (arguments: x? y? newx? tau? ntree? seed? mtry? minnode? frac? repl? hon? imb? w? mdl?; ? marks an optional one).
+   * `qrfor()` of the R package (arguments: x y newx? tau? ntree? seed? mtry? minnode? frac? repl? hon? imb? w? mdl?; ? marks an optional one).
    *
    * Quantile regression forests.
    *
@@ -61418,7 +61423,7 @@ export interface Fns {
    */
   qrfor(args?: Record<string, unknown> | string): Json;
   /**
-   * `gamfit()` of the R package (arguments: x? y? fam? nseg? lambda? w? newx? mdl?; ? marks an optional one).
+   * `gamfit()` of the R package (arguments: x y fam? nseg? lambda? w? newx? mdl?; ? marks an optional one).
    *
    * Generalised additive model with a penalised spline for every column.
    *
@@ -77900,7 +77905,7 @@ export interface Fns {
    */
   hwpwr(args?: Record<string, unknown> | string): Json;
   /**
-   * `co2fp()` of the R package (arguments: durs? cputms? loc? mthd? cpupwrw? usage? loadcur? cores? memgb? mempwrwpergb? pue? devices? rapl? stat?; ? marks an optional one).
+   * `co2fp()` of the R package (arguments: durs cputms? loc? mthd? cpupwrw? usage? loadcur? cores? memgb? mempwrwpergb? pue? devices? rapl? stat?; ? marks an optional one).
    *
    * Energy and carbon footprint of a computation.
    *

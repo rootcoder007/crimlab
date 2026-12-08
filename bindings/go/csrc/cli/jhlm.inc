@@ -45,6 +45,7 @@ bool hlmfitj(Ctx &c, Val &out) {
       g[i] = static_cast<int>(it - lv.begin());
     }
   }
+  if (lv.size() < 2) return c.fail("`grp` needs at least two groups; it has %lld.", sat<long long>(lv.size()));
   bool reml = true;
   if (c.has("reml")) {
     if (c["reml"].t != Val::BOOL) return c.fail("`reml` must be TRUE or FALSE.");

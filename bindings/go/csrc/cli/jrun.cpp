@@ -2151,7 +2151,7 @@ const Ent ents[] = {
     {"svyqual", "cv n d? cvlo? cvhi? nmin? dmin?", vr::svyqual},
     {"altz", "wc re ebit eq ta tl sales? model?", vr::altz},
     {"benm", "rec sales cogs ca ppe ta dep sga debt ni cfo cut?", vr::benm},
-    {"smlci", "x? n? expo? method? level? per?", vr::smlci},
+    {"smlci", "x n? expo? method? level? per?", vr::smlci},
     {"mnarsn", "y d? delta? arm? lim? null? level?", vr::mnarsn},
     {"hjkipw", "y d ps? w? tgt? trim? level?", vr::hjkipw},
     {"aipwx", "y d ps? m1? m0? x? fam? trim? level?", vr::aipwx},
@@ -2178,7 +2178,7 @@ const Ent ents[] = {
     {"ncvrt", "inc pop type? by? year? abroad? cap? level? est? pool? var? fay? cvmax? ci? ygrp? prev? tis?", vr::ncvrt},
     {"ncvpc", "inc pop chr val? type? by? year? abroad? cap? level? pool? var? fay? cvmax? ygrp? est? na?", vr::ncvpc},
     {"ncvdf", "inc pop a b type? by? grp? est? abroad? cap? ygrp? prev? tis? var? chr? val? na?", vr::ncvdf},
-    {"ncvgvf", "x? n? a? b? c? est? np? rhoy? test? rho? level? ci? year? set? crime? table?", vr::ncvgvf},
+    {"ncvgvf", "x n? a? b? c? est? np? rhoy? test? rho? level? ci? year? set? crime? table?", vr::ncvgvf},
     {"ncvst", "inc pop by type? est? chr? val? pool? abroad? cap? level? cvmax? nmin? ci? ygrp? cov? rsp? rrmin? rbmax? test? var?", vr::ncvst},
     {"gbtrj", "d id y time? k? deg? model? lo? hi? starts? maxit? tol?", vr::gbtrj},
     {"goprob", "fit at ref? x? level? nsim? seed?", vr::goprob},
@@ -2601,11 +2601,11 @@ const Ent ents[] = {
     {"webip", "X D mass? maxit? tol?", webip},
     {"vecunf", "P ndim? ctr? xs? unit? maxit? tol?", vecunf},
     {"addcst", "D type? ndim? c0? maxit? tol?", addcst},
-    {"ldafit", "x? y? type? prior? newx? mdl?", ldafit},
-    {"knnfit", "x? y? task? k? scale? newx? mdl?", knnfit},
-    {"nbfit", "x? ncat? y? laplace? prior? newx? mdl?", nbfit},
-    {"qrfor", "x? y? newx? tau? ntree? seed? mtry? minnode? frac? repl? hon? imb? w? mdl?", qrfor},
-    {"gamfit", "x? y? fam? nseg? lambda? w? newx? mdl?", gamfit},
+    {"ldafit", "x y type? prior? newx? mdl?", ldafit},
+    {"knnfit", "x y task? k? scale? newx? mdl?", knnfit},
+    {"nbfit", "x ncat? y laplace? prior? newx? mdl?", nbfit},
+    {"qrfor", "x y newx? tau? ntree? seed? mtry? minnode? frac? repl? hon? imb? w? mdl?", qrfor},
+    {"gamfit", "x y fam? nseg? lambda? w? newx? mdl?", gamfit},
     {"rsfor", "time event x ntree? mtry? minnode? nsplit? imp? nm? newx? seed?", rsfor},
     {"xgbst", "x y fam? ntree? eta? depth? lambda? alpha? gamma? minchild? subsample? colsample? lev? nm? newx? seed?", xgbst},
     {"dnnfit", "x y size? fam? act? decay? w? wts? rang? maxit? reltol? lev? nm? newx? seed?", dnnfit},
@@ -2749,7 +2749,7 @@ const Ent ents[] = {
     {"plotrdg", "x grp? bw?", plotrdg},
     {"plotvln", "x grp? bw?", plotvln},
     {"hwpwr", "dt? since? step? rated? pid? skip? paths?", hwpwr},
-    {"co2fp", "durs? cputms? loc? mthd? cpupwrw? usage? loadcur? cores? memgb? mempwrwpergb? pue? devices? rapl? stat?", co2fp},
+    {"co2fp", "durs cputms? loc? mthd? cpupwrw? usage? loadcur? cores? memgb? mempwrwpergb? pue? devices? rapl? stat?", co2fp},
     {"plothex", "x y bins?", plothex},
     {"plotevgrid", "x", plotevgrid},
     {"plotcoh", "y unit time first win? ma? norm?", plotcoh},
@@ -3086,8 +3086,17 @@ int run(const char *fn, const char *in, std::string &res, const Cbf *cb = nullpt
       return CLAB_EARG;
     }
   }
+  // these refuse a missing argument themselves, where R does: smlci() takes
+  // an x given as null for NA, co2fp() makes the refusals R makes before it
+  // evaluates its expression first, ncvgvf(table = TRUE) needs no x, and a
+  // learner given a kept model (mdl) needs no x or y. The table lists those
+  // arguments as needed, so that the command line reads standard input for
+  // them and its help shows them so.
+  static const char *const own[] = {"smlci", "ncvgvf", "co2fp", "ldafit", "knnfit", "nbfit", "qrfor", "gamfit"};
+  bool self = false;
+  for (const char *o : own) self = self || std::strcmp(o, e->name) == 0;
   for (const std::string &a : as) {
-    if (a.back() != '?' && !c.has(a.c_str())) {
+    if (!self && a.back() != '?' && !c.has(a.c_str())) {
       c.fail("`%s` is missing.", a.c_str());
       res = c.err;
       return CLAB_EARG;

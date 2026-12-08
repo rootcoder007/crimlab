@@ -3099,7 +3099,7 @@ digits of the amounts themselves.
 smlci
 .nf
 smlci: Small-sample intervals for a proportion, a count or a rate
-(arguments: x? n? expo? method? level? per?; ? marks an optional one)
+(arguments: x n? expo? method? level? per?; ? marks an optional one)
 
 Description:
 
@@ -7502,7 +7502,7 @@ variance functions, 'ncvplt()' to compare p-values.
 ncvgvf
 .nf
 ncvgvf: NCVS standard errors from generalised variance functions
-(arguments: x? n? a? b? c? est? np? rhoy? test? rho? level? ci? year? set? crime? table?; ? marks an optional one)
+(arguments: x n? a? b? c? est? np? rhoy? test? rho? level? ci? year? set? crime? table?; ? marks an optional one)
 
 Description:
 
@@ -39832,7 +39832,12 @@ Description:
 
 Fits 'y ~ x + (1 | group)' by restricted maximum likelihood, or by
 maximum likelihood with 'REML = FALSE'. One grouping factor and a
-random intercept; random slopes are not implemented.
+random intercept: the formula carries exactly one random term, '(1
+| g)' with 'g' one variable. Random slopes ('(x | g)', '(0 + x |
+g)'), a second random term ('(1 | a) + (1 | b)') and nested or
+crossed groupings ('(1 | a/b)', '(1 | a:b)') are not implemented
+and are refused, never dropped. The grouping variable needs at
+least two groups.
 
 Details:
 
@@ -51844,7 +51849,7 @@ Other scaling: 'amscal()', 'anchv()', 'anomin()', 'asymds()',
 ldafit
 .nf
 ldafit: Linear and quadratic discriminant analysis
-(arguments: x? y? type? prior? newx? mdl?; ? marks an optional one)
+(arguments: x y type? prior? newx? mdl?; ? marks an optional one)
 
 Description:
 
@@ -51958,7 +51963,7 @@ See Also:
 knnfit
 .nf
 knnfit: k-nearest-neighbour classification and regression
-(arguments: x? y? task? k? scale? newx? mdl?; ? marks an optional one)
+(arguments: x y task? k? scale? newx? mdl?; ? marks an optional one)
 
 Description:
 
@@ -52055,7 +52060,7 @@ See Also:
 nbfit
 .nf
 nbfit: Naive Bayes classifier
-(arguments: x? ncat? y? laplace? prior? newx? mdl?; ? marks an optional one)
+(arguments: x ncat? y laplace? prior? newx? mdl?; ? marks an optional one)
 
 Description:
 
@@ -52139,7 +52144,7 @@ See Also:
 qrfor
 .nf
 qrfor: Quantile regression forests
-(arguments: x? y? newx? tau? ntree? seed? mtry? minnode? frac? repl? hon? imb? w? mdl?; ? marks an optional one)
+(arguments: x y newx? tau? ntree? seed? mtry? minnode? frac? repl? hon? imb? w? mdl?; ? marks an optional one)
 
 Description:
 
@@ -52227,7 +52232,7 @@ See Also:
 gamfit
 .nf
 gamfit: Generalised additive model with a penalised spline for every column
-(arguments: x? y? fam? nseg? lambda? w? newx? mdl?; ? marks an optional one)
+(arguments: x y fam? nseg? lambda? w? newx? mdl?; ? marks an optional one)
 
 Description:
 
@@ -66745,7 +66750,7 @@ Evaluation of Computing Systems_, 3(2), 1-26.
 co2fp
 .nf
 co2fp: Energy and carbon footprint of a computation
-(arguments: durs? cputms? loc? mthd? cpupwrw? usage? loadcur? cores? memgb? mempwrwpergb? pue? devices? rapl? stat?; ? marks an optional one)
+(arguments: durs cputms? loc? mthd? cpupwrw? usage? loadcur? cores? memgb? mempwrwpergb? pue? devices? rapl? stat?; ? marks an optional one)
 
 Description:
 

@@ -3315,7 +3315,7 @@ public final class Fns {
   }
 
   /**
-   * {@code smlci()} of the R package (arguments: x? n? expo? method? level? per?; ? marks an optional one).
+   * {@code smlci()} of the R package (arguments: x n? expo? method? level? per?; ? marks an optional one).
    *
    * Small-sample intervals for a proportion, a count or a rate.
    *
@@ -7934,7 +7934,7 @@ public final class Fns {
   }
 
   /**
-   * {@code ncvgvf()} of the R package (arguments: x? n? a? b? c? est? np? rhoy? test? rho? level? ci? year? set? crime? table?; ? marks an optional one).
+   * {@code ncvgvf()} of the R package (arguments: x n? a? b? c? est? np? rhoy? test? rho? level? ci? year? set? crime? table?; ? marks an optional one).
    *
    * NCVS standard errors from generalised variance functions.
    *
@@ -42571,7 +42571,12 @@ public final class Fns {
    *
    * Fits 'y ~ x + (1 | group)' by restricted maximum likelihood, or by
    * maximum likelihood with 'REML = FALSE'. One grouping factor and a
-   * random intercept; random slopes are not implemented.
+   * random intercept: the formula carries exactly one random term, '(1
+   * | g)' with 'g' one variable. Random slopes ('(x | g)', '(0 + x |
+   * g)'), a second random term ('(1 | a) + (1 | b)') and nested or
+   * crossed groupings ('(1 | a/b)', '(1 | a:b)') are not implemented
+   * and are refused, never dropped. The grouping variable needs at
+   * least two groups.
    *
    * Details:
    *
@@ -55660,7 +55665,7 @@ public final class Fns {
   }
 
   /**
-   * {@code ldafit()} of the R package (arguments: x? y? type? prior? newx? mdl?; ? marks an optional one).
+   * {@code ldafit()} of the R package (arguments: x y type? prior? newx? mdl?; ? marks an optional one).
    *
    * Linear and quadratic discriminant analysis.
    *
@@ -55782,7 +55787,7 @@ public final class Fns {
   }
 
   /**
-   * {@code knnfit()} of the R package (arguments: x? y? task? k? scale? newx? mdl?; ? marks an optional one).
+   * {@code knnfit()} of the R package (arguments: x y task? k? scale? newx? mdl?; ? marks an optional one).
    *
    * k-nearest-neighbour classification and regression.
    *
@@ -55887,7 +55892,7 @@ public final class Fns {
   }
 
   /**
-   * {@code nbfit()} of the R package (arguments: x? ncat? y? laplace? prior? newx? mdl?; ? marks an optional one).
+   * {@code nbfit()} of the R package (arguments: x ncat? y laplace? prior? newx? mdl?; ? marks an optional one).
    *
    * Naive Bayes classifier.
    *
@@ -55979,7 +55984,7 @@ public final class Fns {
   }
 
   /**
-   * {@code qrfor()} of the R package (arguments: x? y? newx? tau? ntree? seed? mtry? minnode? frac? repl? hon? imb? w? mdl?; ? marks an optional one).
+   * {@code qrfor()} of the R package (arguments: x y newx? tau? ntree? seed? mtry? minnode? frac? repl? hon? imb? w? mdl?; ? marks an optional one).
    *
    * Quantile regression forests.
    *
@@ -56075,7 +56080,7 @@ public final class Fns {
   }
 
   /**
-   * {@code gamfit()} of the R package (arguments: x? y? fam? nseg? lambda? w? newx? mdl?; ? marks an optional one).
+   * {@code gamfit()} of the R package (arguments: x y fam? nseg? lambda? w? newx? mdl?; ? marks an optional one).
    *
    * Generalised additive model with a penalised spline for every column.
    *
@@ -71745,7 +71750,7 @@ public final class Fns {
   }
 
   /**
-   * {@code co2fp()} of the R package (arguments: durs? cputms? loc? mthd? cpupwrw? usage? loadcur? cores? memgb? mempwrwpergb? pue? devices? rapl? stat?; ? marks an optional one).
+   * {@code co2fp()} of the R package (arguments: durs cputms? loc? mthd? cpupwrw? usage? loadcur? cores? memgb? mempwrwpergb? pue? devices? rapl? stat?; ? marks an optional one).
    *
    * Energy and carbon footprint of a computation.
    *

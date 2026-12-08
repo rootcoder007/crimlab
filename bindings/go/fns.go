@@ -3013,7 +3013,7 @@ func Altz(args string) (string, error) { return Jrun("altz", args) }
 // digits of the amounts themselves.
 func Benm(args string) (string, error) { return Jrun("benm", args) }
 
-// Smlci runs smlci() of the R package (arguments: x? n? expo? method? level? per?; ? marks an optional one).
+// Smlci runs smlci() of the R package (arguments: x n? expo? method? level? per?; ? marks an optional one).
 //
 // Description:
 //
@@ -7339,7 +7339,7 @@ func Ncvpc(args string) (string, error) { return Jrun("ncvpc", args) }
 // variance functions, 'ncvplt()' to compare p-values.
 func Ncvdf(args string) (string, error) { return Jrun("ncvdf", args) }
 
-// Ncvgvf runs ncvgvf() of the R package (arguments: x? n? a? b? c? est? np? rhoy? test? rho? level? ci? year? set? crime? table?; ? marks an optional one).
+// Ncvgvf runs ncvgvf() of the R package (arguments: x n? a? b? c? est? np? rhoy? test? rho? level? ci? year? set? crime? table?; ? marks an optional one).
 //
 // Description:
 //
@@ -39050,7 +39050,12 @@ func Svgmap(args string) (string, error) { return Jrun("svgmap", args) }
 //
 // Fits 'y ~ x + (1 | group)' by restricted maximum likelihood, or by
 // maximum likelihood with 'REML = FALSE'. One grouping factor and a
-// random intercept; random slopes are not implemented.
+// random intercept: the formula carries exactly one random term, '(1
+// | g)' with 'g' one variable. Random slopes ('(x | g)', '(0 + x |
+// g)'), a second random term ('(1 | a) + (1 | b)') and nested or
+// crossed groupings ('(1 | a/b)', '(1 | a:b)') are not implemented
+// and are refused, never dropped. The grouping variable needs at
+// least two groups.
 //
 // Details:
 //
@@ -50732,7 +50737,7 @@ func Vecunf(args string) (string, error) { return Jrun("vecunf", args) }
 // 'unfstr()', 'vecunf()', 'votagr()', 'webip()', 'wrdfsh()'
 func Addcst(args string) (string, error) { return Jrun("addcst", args) }
 
-// Ldafit runs ldafit() of the R package (arguments: x? y? type? prior? newx? mdl?; ? marks an optional one).
+// Ldafit runs ldafit() of the R package (arguments: x y type? prior? newx? mdl?; ? marks an optional one).
 //
 // Description:
 //
@@ -50843,7 +50848,7 @@ func Addcst(args string) (string, error) { return Jrun("addcst", args) }
 // 'knnfit()', 'nbfit()', 'lgtreg()', 'rfcls()'.
 func Ldafit(args string) (string, error) { return Jrun("ldafit", args) }
 
-// Knnfit runs knnfit() of the R package (arguments: x? y? task? k? scale? newx? mdl?; ? marks an optional one).
+// Knnfit runs knnfit() of the R package (arguments: x y task? k? scale? newx? mdl?; ? marks an optional one).
 //
 // Description:
 //
@@ -50937,7 +50942,7 @@ func Ldafit(args string) (string, error) { return Jrun("ldafit", args) }
 // 'ldafit()', 'nbfit()', 'rfcls()'.
 func Knnfit(args string) (string, error) { return Jrun("knnfit", args) }
 
-// Nbfit runs nbfit() of the R package (arguments: x? ncat? y? laplace? prior? newx? mdl?; ? marks an optional one).
+// Nbfit runs nbfit() of the R package (arguments: x ncat? y laplace? prior? newx? mdl?; ? marks an optional one).
 //
 // Description:
 //
@@ -51018,7 +51023,7 @@ func Knnfit(args string) (string, error) { return Jrun("knnfit", args) }
 // 'ldafit()', 'knnfit()', 'rcalib()'.
 func Nbfit(args string) (string, error) { return Jrun("nbfit", args) }
 
-// Qrfor runs qrfor() of the R package (arguments: x? y? newx? tau? ntree? seed? mtry? minnode? frac? repl? hon? imb? w? mdl?; ? marks an optional one).
+// Qrfor runs qrfor() of the R package (arguments: x y newx? tau? ntree? seed? mtry? minnode? frac? repl? hon? imb? w? mdl?; ? marks an optional one).
 //
 // Description:
 //
@@ -51104,7 +51109,7 @@ func Nbfit(args string) (string, error) { return Jrun("nbfit", args) }
 // 'rfor()', 'cnfprd()'.
 func Qrfor(args string) (string, error) { return Jrun("qrfor", args) }
 
-// Gamfit runs gamfit() of the R package (arguments: x? y? fam? nseg? lambda? w? newx? mdl?; ? marks an optional one).
+// Gamfit runs gamfit() of the R package (arguments: x y fam? nseg? lambda? w? newx? mdl?; ? marks an optional one).
 //
 // Description:
 //
@@ -65249,7 +65254,7 @@ func Plotvln(args string) (string, error) { return Jrun("plotvln", args) }
 // <https://doi.org/10.1145/3177754>
 func Hwpwr(args string) (string, error) { return Jrun("hwpwr", args) }
 
-// Co2fp runs co2fp() of the R package (arguments: durs? cputms? loc? mthd? cpupwrw? usage? loadcur? cores? memgb? mempwrwpergb? pue? devices? rapl? stat?; ? marks an optional one).
+// Co2fp runs co2fp() of the R package (arguments: durs cputms? loc? mthd? cpupwrw? usage? loadcur? cores? memgb? mempwrwpergb? pue? devices? rapl? stat?; ? marks an optional one).
 //
 // Description:
 //

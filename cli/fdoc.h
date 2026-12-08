@@ -3037,7 +3037,7 @@ static const Fdoc fdoc[] = {
   },
   {"smlci",
     "smlci: Small-sample intervals for a proportion, a count or a rate\n"
-    "(arguments: x? n? expo? method? level? per?; ? marks an optional one)\n"
+    "(arguments: x n? expo? method? level? per?; ? marks an optional one)\n"
     "\n"
     "Description:\n"
     "\n"
@@ -7386,7 +7386,7 @@ static const Fdoc fdoc[] = {
   },
   {"ncvgvf",
     "ncvgvf: NCVS standard errors from generalised variance functions\n"
-    "(arguments: x? n? a? b? c? est? np? rhoy? test? rho? level? ci? year? set? crime? table?; ? marks an optional one)\n"
+    "(arguments: x n? a? b? c? est? np? rhoy? test? rho? level? ci? year? set? crime? table?; ? marks an optional one)\n"
     "\n"
     "Description:\n"
     "\n"
@@ -39140,7 +39140,12 @@ static const Fdoc fdoc[] = {
     "\n"
     "Fits 'y ~ x + (1 | group)' by restricted maximum likelihood, or by\n"
     "maximum likelihood with 'REML = FALSE'. One grouping factor and a\n"
-    "random intercept; random slopes are not implemented.\n"
+    "random intercept: the formula carries exactly one random term, '(1\n"
+    "| g)' with 'g' one variable. Random slopes ('(x | g)', '(0 + x |\n"
+    "g)'), a second random term ('(1 | a) + (1 | b)') and nested or\n"
+    "crossed groupings ('(1 | a/b)', '(1 | a:b)') are not implemented\n"
+    "and are refused, never dropped. The grouping variable needs at\n"
+    "least two groups.\n"
     "\n"
     "Details:\n"
     "\n"
@@ -50882,7 +50887,7 @@ static const Fdoc fdoc[] = {
   },
   {"ldafit",
     "ldafit: Linear and quadratic discriminant analysis\n"
-    "(arguments: x? y? type? prior? newx? mdl?; ? marks an optional one)\n"
+    "(arguments: x y type? prior? newx? mdl?; ? marks an optional one)\n"
     "\n"
     "Description:\n"
     "\n"
@@ -50994,7 +50999,7 @@ static const Fdoc fdoc[] = {
   },
   {"knnfit",
     "knnfit: k-nearest-neighbour classification and regression\n"
-    "(arguments: x? y? task? k? scale? newx? mdl?; ? marks an optional one)\n"
+    "(arguments: x y task? k? scale? newx? mdl?; ? marks an optional one)\n"
     "\n"
     "Description:\n"
     "\n"
@@ -51089,7 +51094,7 @@ static const Fdoc fdoc[] = {
   },
   {"nbfit",
     "nbfit: Naive Bayes classifier\n"
-    "(arguments: x? ncat? y? laplace? prior? newx? mdl?; ? marks an optional one)\n"
+    "(arguments: x ncat? y laplace? prior? newx? mdl?; ? marks an optional one)\n"
     "\n"
     "Description:\n"
     "\n"
@@ -51171,7 +51176,7 @@ static const Fdoc fdoc[] = {
   },
   {"qrfor",
     "qrfor: Quantile regression forests\n"
-    "(arguments: x? y? newx? tau? ntree? seed? mtry? minnode? frac? repl? hon? imb? w? mdl?; ? marks an optional one)\n"
+    "(arguments: x y newx? tau? ntree? seed? mtry? minnode? frac? repl? hon? imb? w? mdl?; ? marks an optional one)\n"
     "\n"
     "Description:\n"
     "\n"
@@ -51257,7 +51262,7 @@ static const Fdoc fdoc[] = {
   },
   {"gamfit",
     "gamfit: Generalised additive model with a penalised spline for every column\n"
-    "(arguments: x? y? fam? nseg? lambda? w? newx? mdl?; ? marks an optional one)\n"
+    "(arguments: x y fam? nseg? lambda? w? newx? mdl?; ? marks an optional one)\n"
     "\n"
     "Description:\n"
     "\n"
@@ -65487,7 +65492,7 @@ static const Fdoc fdoc[] = {
   },
   {"co2fp",
     "co2fp: Energy and carbon footprint of a computation\n"
-    "(arguments: durs? cputms? loc? mthd? cpupwrw? usage? loadcur? cores? memgb? mempwrwpergb? pue? devices? rapl? stat?; ? marks an optional one)\n"
+    "(arguments: durs cputms? loc? mthd? cpupwrw? usage? loadcur? cores? memgb? mempwrwpergb? pue? devices? rapl? stat?; ? marks an optional one)\n"
     "\n"
     "Description:\n"
     "\n"

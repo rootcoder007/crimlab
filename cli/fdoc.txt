@@ -37761,7 +37761,12 @@ Description:
 
 Fits 'y ~ x + (1 | group)' by restricted maximum likelihood, or by
 maximum likelihood with 'REML = FALSE'. One grouping factor and a
-random intercept; random slopes are not implemented.
+random intercept: the formula carries exactly one random term, '(1
+| g)' with 'g' one variable. Random slopes ('(x | g)', '(0 + x |
+g)'), a second random term ('(1 | a) + (1 | b)') and nested or
+crossed groupings ('(1 | a/b)', '(1 | a:b)') are not implemented
+and are refused, never dropped. The grouping variable needs at
+least two groups.
 
 Details:
 
