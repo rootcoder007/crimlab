@@ -585,12 +585,12 @@ bool jdgdsp(Ctx &c, Val &out) {
     std::sort(ku.begin(), ku.end());
     ku.erase(std::unique(ku.begin(), ku.end()), ku.end());
     std::vector<double> un(ku.size(), 0.0), ur(ku.size(), 0.0), ug(ku.size(), NA);
-    std::vector<std::size_t> m(n);
+    std::vector<std::size_t> ix(n);
     for (std::size_t i = 0; i < n; ++i) {
-      m[i] = sat<std::size_t>(std::lower_bound(ku.begin(), ku.end(), k[i]) - ku.begin());
-      un[m[i]] += 1;
-      ur[m[i]] += d[i];
-      ug[m[i]] = gl[i] > 0 ? gl[i] : NA;
+      ix[i] = sat<std::size_t>(std::lower_bound(ku.begin(), ku.end(), k[i]) - ku.begin());
+      un[ix[i]] += 1;
+      ur[ix[i]] += d[i];
+      ug[ix[i]] = gl[i] > 0 ? gl[i] : NA;
     }
     std::vector<std::string> us, uj;
     std::vector<double> rt;
@@ -609,7 +609,7 @@ bool jdgdsp(Ctx &c, Val &out) {
     std::vector<double> lc(n), lgo(n);
     for (std::size_t i = 0; i < n; ++i) {
       lc[i] = gl[i] > 0 ? gl[i] : NA;
-      lgo[i] = un[m[i]] > 1 ? (ur[m[i]] - d[i]) / (un[m[i]] - 1) : NA;
+      lgo[i] = un[ix[i]] > 1 ? (ur[ix[i]] - d[i]) / (un[ix[i]] - 1) : NA;
     }
     put(out, "len", vnums(lc));
     put(out, "loo", vnums(lgo));

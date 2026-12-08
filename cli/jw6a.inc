@@ -473,7 +473,8 @@ bool cpelt(Ctx &c, Val &out) {
   }
   const peltk::Pelt pr = peltk::pelt(y.v, pen, s2, ms);
   if (!std::isfinite(pr.cost)) return ckstop(c, "no segmentation with `minseg`");
-  std::vector<double> cp(pr.cp.begin(), pr.cp.end());
+  std::vector<double> cp;
+  for (std::size_t v : pr.cp) cp.push_back(static_cast<double>(v));
   std::vector<double> st{1}, en, nn, mn;
   for (double e : cp) st.push_back(e + 1);
   for (double e : cp) en.push_back(e);
@@ -817,7 +818,7 @@ bool ediv(Ctx &c, Val &out) {
   }
   std::sort(cp.begin(), cp.end());
   std::vector<double> st{1}, en, nn;
-  for (double e : cp) st.push_back(e + 1);
+  for (double x : cp) st.push_back(x + 1);
   en = cp;
   en.push_back(static_cast<double>(T));
   for (std::size_t i = 0; i < st.size(); ++i) nn.push_back(en[i] - st[i] + 1);
