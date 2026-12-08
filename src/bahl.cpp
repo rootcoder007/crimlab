@@ -15,11 +15,6 @@
 
 namespace {
 
-void kc(int rc) {
-  clab::ichk(rc);
-  if (rc != CLAB_OK) clab::fail("%s", clab_strerror(rc));
-}
-
 }  // namespace
 
 extern "C" {
@@ -32,7 +27,7 @@ SEXP C_clab_r_crfpar(SEXP pm, SEXP out) {
   SEXP r = PROTECT(Rf_allocVector(VECSXP, 3));
   SET_VECTOR_ELT(r, 1, Rf_allocVector(REALSXP, 3));
   SET_VECTOR_ELT(r, 2, Rf_allocVector(REALSXP, 2));
-  kc(clab_crfpar(Rf_asInteger(pm), Rf_asInteger(out), &form, REAL(VECTOR_ELT(r, 1)), REAL(VECTOR_ELT(r, 2))));
+  clab::kc(clab_crfpar(Rf_asInteger(pm), Rf_asInteger(out), &form, REAL(VECTOR_ELT(r, 1)), REAL(VECTOR_ELT(r, 2))));
   SET_VECTOR_ELT(r, 0, Rf_ScalarInteger(form));
   UNPROTECT(1);
   return r;
@@ -44,13 +39,13 @@ SEXP C_clab_r_crfpar(SEXP pm, SEXP out) {
 SEXP C_clab_r_pbarea(SEXP e, SEXP pop, SEXP br, SEXP key, SEXP rare, SEXP hirate) {
   clab::who = "polbrdarea";
   const int n = clab::xlen(e, "expcol");
-  if (XLENGTH(pop) != n || XLENGTH(br) != n || XLENGTH(key) != 2) kc(CLAB_EARG);
+  if (XLENGTH(pop) != n || XLENGTH(br) != n || XLENGTH(key) != 2) clab::kc(CLAB_EARG);
   SEXP r = PROTECT(Rf_allocVector(VECSXP, 6));
   for (int j = 0; j < 4; ++j) SET_VECTOR_ELT(r, j, Rf_allocVector(REALSXP, n));
   SET_VECTOR_ELT(r, 5, Rf_allocVector(INTSXP, n));
   std::vector<std::int64_t> o(static_cast<std::size_t>(n), 0);
   std::int64_t bad = 0;
-  kc(clab_pbarea(static_cast<std::size_t>(n), REAL(e), REAL(pop), REAL(br), INTEGER(key)[0], INTEGER(key)[1],
+  clab::kc(clab_pbarea(static_cast<std::size_t>(n), REAL(e), REAL(pop), REAL(br), INTEGER(key)[0], INTEGER(key)[1],
                  Rf_asLogical(rare) == TRUE ? 1 : 0, Rf_asLogical(hirate) == TRUE ? 1 : 0, REAL(VECTOR_ELT(r, 0)),
                  REAL(VECTOR_ELT(r, 1)), REAL(VECTOR_ELT(r, 2)), REAL(VECTOR_ELT(r, 3)), o.data(), &bad));
   for (int i = 0; i < n; ++i) INTEGER(VECTOR_ELT(r, 5))[i] = static_cast<int>(o[static_cast<std::size_t>(i)]);

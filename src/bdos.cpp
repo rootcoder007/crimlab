@@ -41,22 +41,7 @@ SEXP real(R_xlen_t n) { return Rf_allocVector(REALSXP, n); }
 SEXP ints(R_xlen_t n) { return Rf_allocVector(INTSXP, n); }
 int len(SEXP x, const char *nm) { return clab::xlen(x, nm); }
 
-void kc(int rc, const char *msg) {
-  if (rc != CLAB_OK) fail("%s", msg);
-}
-
 // a data frame of k double columns of length n
-SEXP dframe(int k, int n, const char *const *nm, double **col) {
-  SEXP v = PROTECT(Rf_allocVector(VECSXP, k));
-  for (int j = 0; j < k; ++j) {
-    SET_VECTOR_ELT(v, j, real(n));
-    col[j] = REAL(VECTOR_ELT(v, j));
-  }
-  SEXP f = clab::frame(v, nm);
-  UNPROTECT(1);
-  return f;
-}
-
 // prepend a character column (labels) to the data frame f, named first
 SEXP withlab(SEXP f, SEXP lab, const char *first) {
   const R_xlen_t k = XLENGTH(f);
@@ -289,7 +274,7 @@ SEXP C_clab_r_fair(SEXP score, SEXP y, SEXP grp, SEXP cut, SEXP base,
   double *cnt = REAL(w), *met = cnt + 5 * gx, *rat = met + 11 * gx, *lo = rat + 11 * gx,
          *hi = lo + 8 * gx, *blo = hi + 8 * gx, *bhi = blo + 11 * gx, *rlo = bhi + 11 * gx,
          *rhi = rlo + 11 * gx, *wk = rhi + 11 * gx;
-  kc(clab_fairb(REAL_RO(s), INTEGER(yv), INTEGER(g.code), n, G, ct.data(), b, z, B, sv, cnt,
+  clab::km(clab_fairb(REAL_RO(s), INTEGER(yv), INTEGER(g.code), n, G, ct.data(), b, z, B, sv, cnt,
                 met, rat, lo, hi, B > 0 ? blo : nullptr, B > 0 ? bhi : nullptr,
                 B > 0 ? rlo : nullptr, B > 0 ? rhi : nullptr, B > 0 ? wk : nullptr),
      "the kernel refused the input.");
@@ -302,7 +287,7 @@ SEXP C_clab_r_fair(SEXP score, SEXP y, SEXP grp, SEXP cut, SEXP base,
   SEXP out = PROTECT(Rf_allocVector(VECSXP, nf));
   for (int t = 0; t < nf; ++t) {
     double *c[11];
-    SEXP f = PROTECT(dframe(wd[t], G, t == 0 ? cn : mn, c));
+    SEXP f = PROTECT(clab::dframe(wd[t], G, t == 0 ? cn : mn, c));
     for (int k = 0; k < wd[t]; ++k) {
       for (int j = 0; j < G; ++j) c[k][j] = src[t][k * G + j];
     }
@@ -339,7 +324,7 @@ SEXP C_clab_r_fairdf(SEXP pred, SEXP grp, SEXP y, SEXP base, SEXP conf,
   const int G = g.g;
   SEXP w = PROTECT(real(48 * static_cast<R_xlen_t>(G) + 11 + 2 * static_cast<R_xlen_t>(B)));
   double *cnt = REAL(w), *met = cnt + 6 * G, *sum = met + 31 * G, *wk = sum + 11;
-  kc(clab_fairdf(INTEGER(pv), hy ? INTEGER(yv) : nullptr, INTEGER(g.code), n, G, b, z, B, s,
+  clab::km(clab_fairdf(INTEGER(pv), hy ? INTEGER(yv) : nullptr, INTEGER(g.code), n, G, b, z, B, s,
                  cnt, met, sum, wk),
      "the kernel refused the input.");
   static const char *const mn[] = {"n", "npos", "ppos", "lo", "hi", "dp", "dplo", "dphi",
@@ -349,7 +334,7 @@ SEXP C_clab_r_fairdf(SEXP pred, SEXP grp, SEXP y, SEXP base, SEXP conf,
                                    "dnpv", "dnpvlo", "dnpvhi"};
   const int k = hy ? 31 : 11;
   double *c[31] = {};
-  SEXP f = PROTECT(dframe(k, G, mn, c));
+  SEXP f = PROTECT(clab::dframe(k, G, mn, c));
   for (int t = 0; t < k; ++t) {
     for (int j = 0; j < G; ++j) c[t][j] = met[t * G + j];
   }
@@ -415,7 +400,7 @@ SEXP C_clab_r_tmpaud(SEXP pred, SEXP grp, SEXP period, SEXP city, SEXP base) {
   ++np;
   double *co = REAL(w), *yo = co + 6 * static_cast<R_xlen_t>(nc), *sum = yo + 9 * ncity,
          *wk = sum + 3;
-  kc(clab_tmpaud(INTEGER(pv), INTEGER(g.code), INTEGER(cell), n, g.g, nc, INTEGER(cy), ncity, b,
+  clab::km(clab_tmpaud(INTEGER(pv), INTEGER(g.code), INTEGER(cell), n, g.g, nc, INTEGER(cy), ncity, b,
                  co, yo, sum, wk),
      "the kernel refused the input.");
   cols a(8, nc);
@@ -536,7 +521,7 @@ SEXP C_clab_r_lipaud(SEXP h, SEXP d, SEXP pairs, SEXP lip) {
   double *cd = f.dbl("d"), *gap = f.dbl("gap"), *rat = f.dbl("ratio");
   int *vi = f.in("viol", LGLSXP);
   double sum[6];
-  kc(clab_lipaud(REAL(hv), n, INTEGER(pi), INTEGER(pj), Rf_isNull(dv) ? nullptr : REAL(dv), m, L,
+  clab::km(clab_lipaud(REAL(hv), n, INTEGER(pi), INTEGER(pj), Rf_isNull(dv) ? nullptr : REAL(dv), m, L,
                  gap, rat, vi, sum),
      "the kernel refused the input.");
   for (int k = 0; k < m; ++k) {
@@ -582,7 +567,7 @@ SEXP C_clab_r_nsbnd(SEXP pobs, SEXP a, SEXP b) {
   f.put("rate", lab);
   double *po = f.dbl("pobs"), *lo = f.dbl("lo"), *hi = f.dbl("hi"), *wd = f.dbl("width");
   SEXP ord = PROTECT(ints(m)), bdv = PROTECT(real(m));
-  kc(clab_nsbnd(REAL(pv), n, alo, ahi, blo, bhi, lo, hi, INTEGER(ord), REAL(bdv)),
+  clab::km(clab_nsbnd(REAL(pv), n, alo, ahi, blo, bhi, lo, hi, INTEGER(ord), REAL(bdv)),
      "the kernel refused the input.");
   for (int i = 0; i < n; ++i) {
     po[i] = REAL(pv)[i];
@@ -643,7 +628,7 @@ SEXP C_clab_r_impfpr(SEXP p, SEXP ppv, SEXP fnr) {
     if (!(REAL(x[2])[i] >= 0.0 && REAL(x[2])[i] < 1.0)) fail("`fnr` must be in [0, 1).");
   }
   SEXP out = PROTECT(real(m));
-  kc(clab_impfpr(REAL(x[0]), REAL(x[1]), REAL(x[2]), m, REAL(out)), "the kernel refused the input.");
+  clab::km(clab_impfpr(REAL(x[0]), REAL(x[1]), REAL(x[2]), m, REAL(out)), "the kernel refused the input.");
   for (int t = 0; t < 3; ++t) {
     SEXP nm = Rf_getAttrib(uv[t], R_NamesSymbol);
     if (XLENGTH(v[t]) == m && !Rf_isNull(nm)) {
@@ -667,7 +652,7 @@ SEXP C_clab_r_rnkres(SEXP est, SEXP hw) {
   for (int i = 0; i < n; ++i) REAL(hh)[i] = REAL(hv)[XLENGTH(hv) == 1 ? 0 : i];
   SEXP id = PROTECT(Rf_allocMatrix(LGLSXP, n, n));
   double o[4];
-  kc(clab_rnkres(REAL(ev), REAL(hh), n, LOGICAL(id), o), "the kernel refused the input.");
+  clab::km(clab_rnkres(REAL(ev), REAL(hh), n, LOGICAL(id), o), "the kernel refused the input.");
   for (R_xlen_t k = 0; k < static_cast<R_xlen_t>(n) * n; ++k) {
     if (LOGICAL(id)[k] < 0) LOGICAL(id)[k] = NA_LOGICAL;
   }
@@ -764,7 +749,7 @@ SEXP C_clab_r_calaud(SEXP area, SEXP risk, SEXP outcome, SEXP group,
                              Rf_isNull(pp) ? nullptr : REAL(pp), n, na, G, B, s, ar, gr, st,
                              INTEGER(iw), wk);
   if (rc == CLAB_EDOM) fail("`population` must take one value within each area.");
-  kc(rc, "the kernel refused the input.");
+  clab::km(rc, "the kernel refused the input.");
   cols fa(8, na);
   fa.put("area", a.lev);
   int *an = fa.in("n");
@@ -825,7 +810,7 @@ SEXP C_clab_r_scrdsp(SEXP score, SEXP group, SEXP ref, SEXP conf) {
   SEXP iw = PROTECT(ints(n));
   SEXP w = PROTECT(real(6 * static_cast<R_xlen_t>(G) + 9));
   double *gs = REAL(w), *st = gs + 6 * G;
-  kc(clab_scrdsp(REAL(xv), INTEGER(g.code), n, G, r, gs, st, INTEGER(iw)),
+  clab::km(clab_scrdsp(REAL(xv), INTEGER(g.code), n, G, r, gs, st, INTEGER(iw)),
      "the kernel refused the input.");
   const double q = st[2] > 0.0 ? Rf_qt(0.5 + 0.5 * cf, st[2], 1, 0) : qnan;
   cols f(9, G);
@@ -878,7 +863,7 @@ SEXP C_clab_r_nordet(SEXP x, SEXP off, SEXP radius, SEXP p, SEXP draw, SEXP seed
   int *k = f.in("k");
   double *pr = f.dbl("prob");
   int *det = dr ? f.in("det") : nullptr;
-  kc(clab_nordet(REAL(cx), REAL(cy), n, m > 0 ? REAL(ox) : nullptr, m > 0 ? REAL(oy) : nullptr, m,
+  clab::km(clab_nordet(REAL(cx), REAL(cy), n, m > 0 ? REAL(ox) : nullptr, m > 0 ? REAL(oy) : nullptr, m,
                  r, pd, dr ? 1 : 0, s, k, pr, det),
      "the kernel refused the input.");
   SEXP out = f.done();
@@ -925,7 +910,7 @@ SEXP C_clab_r_fairsim(SEXP n, SEXP groups, SEXP props, SEXP nareas, SEXP base,
   f.put("group", gs);
   int *tr = f.in("truth"), *dt = f.in("det");
   double *rk = f.dbl("risk");
-  kc(clab_fairsim(N, G, Rf_isNull(pv) ? nullptr : REAL(pv), na, b0, bs, s, INTEGER(ai), INTEGER(gi),
+  clab::km(clab_fairsim(N, G, Rf_isNull(pv) ? nullptr : REAL(pv), na, b0, bs, s, INTEGER(ai), INTEGER(gi),
                   tr, dt, rk),
      "the kernel refused the input.");
   for (int i = 0; i < N; ++i) {
@@ -1018,7 +1003,7 @@ SEXP C_clab_r_oaxbd(SEXP y, SEXP x, SEXP grp, SEXP ref, SEXP conf) {
   const int rc = clab_oaxbd(REAL(yv), Rf_isNull(xv) ? nullptr : REAL(xv), INTEGER(g.code), n, p, r,
                             xm, bb, bse, dec, var, wk);
   if (rc == CLAB_EDOM) fail("a covariate is constant, or a combination of the others, within a group.");
-  kc(rc, "the kernel refused the input.");
+  clab::km(rc, "the kernel refused the input.");
   SEXP gl = PROTECT(Rf_allocVector(STRSXP, 2));
   SET_STRING_ELT(gl, 0, STRING_ELT(g.lev, 1 - r));
   SET_STRING_ELT(gl, 1, STRING_ELT(g.lev, r));
@@ -1085,7 +1070,7 @@ SEXP C_clab_r_tlvc(SEXP x, SEXP item) {
   SEXP u = PROTECT(Rf_allocMatrix(REALSXP, p, p));
   SEXP c = PROTECT(Rf_allocMatrix(REALSXP, p, p));
   SEXP wk = PROTECT(real(static_cast<R_xlen_t>(g.g) * p + 2 * g.g));
-  kc(clab_tlvc(REAL(xv), n, p, INTEGER(g.code), g.g, REAL(mu), REAL(u), REAL(c),
+  clab::km(clab_tlvc(REAL(xv), n, p, INTEGER(g.code), g.g, REAL(mu), REAL(u), REAL(c),
                REAL(wk)),
      "the kernel refused the input.");
   SEXP out = PROTECT(Rf_allocVector(VECSXP, 3));
@@ -1116,7 +1101,7 @@ SEXP C_clab_r_tlvlr(SEXP xa, SEXP xb, SEXP na, SEXP nb, SEXP bg) {
   const double mb = clab::one(nb, "nb", 0.0, std::numeric_limits<double>::infinity());
   SEXP wk = PROTECT(real(static_cast<R_xlen_t>(p) * p + 2 * p));
   double o[2];
-  kc(clab_tlvlr(REAL(u), REAL(c), REAL_RO(mu), p, REAL_RO(a), ma, REAL_RO(b), mb,
+  clab::km(clab_tlvlr(REAL(u), REAL(c), REAL_RO(mu), p, REAL_RO(a), ma, REAL_RO(b), mb,
                 o, REAL(wk)),
      "a covariance matrix of the model is not positive definite.");
   static const char *const nm[] = {"ln", "log10"};
@@ -1171,7 +1156,7 @@ SEXP C_clab_r_aorwt(SEXP from, SEXP to, SEXP bw, SEXP nb, SEXP origin,
   SEXP wm = PROTECT(ea ? Rf_allocMatrix(REALSXP, n, k) : R_NilValue);
   SEXP tot = PROTECT(real(k));
   int cnt[5];
-  kc(clab_aorwt(REAL(f), REAL(t), n, REAL(ttv), REAL(tov), nt, REAL_RO(o0)[0],
+  clab::km(clab_aorwt(REAL(f), REAL(t), n, REAL(ttv), REAL(tov), nt, REAL_RO(o0)[0],
                 REAL(org)[0], w, k, l, h, ea ? REAL(wm) : nullptr, REAL(tot), cnt),
      "`tt` must be strictly increasing, with finite offsets.");
   double c[5];
@@ -1202,7 +1187,7 @@ SEXP C_clab_r_bdig(SEXP x, SEXP nd, SEXP dp, SEXP sgn) {
   const int s = csp::pick(sgn, "sgn", so, 3);
   SEXP dig = PROTECT(ints(n));
   int cnt[4];
-  kc(clab_bdig(REAL_RO(v), n, d, static_cast<int>(dv), s == 0 ? 1 : (s == 1 ? -1 : 0),
+  clab::km(clab_bdig(REAL_RO(v), n, d, static_cast<int>(dv), s == 0 ? 1 : (s == 1 ? -1 : 0),
                INTEGER(dig), cnt),
      "the kernel refused the input.");
   double c[4];
@@ -1238,10 +1223,10 @@ SEXP C_clab_r_bnft(SEXP dig, SEXP nd, SEXP nsim, SEXP seed) {
   SEXP obs = PROTECT(real(k));
   SEXP wk = PROTECT(real(k));
   double o[6];
-  kc(clab_bnft(INTEGER(iv), n, d, ns, s, REAL(obs), REAL(wk), o), "the kernel refused the input.");
+  clab::km(clab_bnft(INTEGER(iv), n, d, ns, s, REAL(obs), REAL(wk), o), "the kernel refused the input.");
   static const char *const tn[] = {"digit", "count", "exp"};
   double *c[3];
-  SEXP tab = PROTECT(dframe(3, k, tn, c));
+  SEXP tab = PROTECT(clab::dframe(3, k, tn, c));
   for (int j = 0; j < k; ++j) {
     c[0][j] = lo + j;
     c[1][j] = REAL(obs)[j];
@@ -1271,7 +1256,7 @@ SEXP C_clab_r_skp(SEXP x, SEXP s2, SEXP alpha, SEXP nsim, SEXP seed) {
   SEXP iw = PROTECT(ints(3 * static_cast<R_xlen_t>(n)));
   SEXP wk = PROTECT(real(2 * static_cast<R_xlen_t>(n)));
   int ng = 0;
-  kc(clab_skp(REAL_RO(v), n, s, a, ns, sv, INTEGER(grp), &ng, INTEGER(iw), REAL(wk)),
+  clab::km(clab_skp(REAL_RO(v), n, s, a, ns, sv, INTEGER(grp), &ng, INTEGER(iw), REAL(wk)),
      "the kernel refused the input.");
   UNPROTECT(4);
   return grp;
@@ -1307,7 +1292,7 @@ SEXP C_clab_r_rptc(SEXP unit, SEXP year, SEXP rep, SEXP y0, SEXP y1,
   SEXP fl = PROTECT(ints(u.g));
   SEXP wk = PROTECT(ints(static_cast<R_xlen_t>(u.g) * (a1 - a0 + 1)));
   int nc = 0;
-  kc(clab_rptc(INTEGER(u.code), INTEGER(yi), INTEGER(ri), n, u.g, a0, a1, mr,
+  clab::km(clab_rptc(INTEGER(u.code), INTEGER(yi), INTEGER(ri), n, u.g, a0, a1, mr,
                INTEGER(fl), &nc, INTEGER(wk)),
      "the kernel refused the input.");
   SEXP lg = PROTECT(Rf_allocVector(LGLSXP, u.g));
@@ -1333,11 +1318,11 @@ SEXP C_clab_r_rswp(SEXP d, SEXP gam, SEXP alpha) {
   double gc = 0, ts = 0;
   static const char *const nm[] = {"gam", "plo", "pup"};
   double *c[3];
-  SEXP f = PROTECT(dframe(3, ng, nm, c));
+  SEXP f = PROTECT(clab::dframe(3, ng, nm, c));
   std::memcpy(c[0], REAL_RO(g), ng * sizeof(double));
   SEXP wk = PROTECT(real(n));
   SEXP iw = PROTECT(ints(n));
-  kc(clab_rswp(REAL_RO(v), n, REAL_RO(g), ng, z, c[1], c[2], &gc, &ts, REAL(wk),
+  clab::km(clab_rswp(REAL_RO(v), n, REAL_RO(g), ng, z, c[1], c[2], &gc, &ts, REAL(wk),
                INTEGER(iw)),
      "the kernel refused the input.");
   SEXP out = PROTECT(Rf_allocVector(VECSXP, 3));
@@ -1357,10 +1342,10 @@ SEXP C_clab_r_rshl(SEXP d, SEXP gam) {
   const int ng = len(g, "gam");
   static const char *const nm[] = {"gam", "lo", "hi"};
   double *c[3];
-  SEXP f = PROTECT(dframe(3, ng, nm, c));
+  SEXP f = PROTECT(clab::dframe(3, ng, nm, c));
   std::memcpy(c[0], REAL_RO(g), ng * sizeof(double));
   SEXP wk = PROTECT(real(n));
-  kc(clab_rshl(REAL_RO(v), n, REAL_RO(g), ng, c[1], c[2], REAL(wk)),
+  clab::km(clab_rshl(REAL_RO(v), n, REAL_RO(g), ng, c[1], c[2], REAL(wk)),
      "`d` must hold at most 2^26 values.");
   UNPROTECT(4);
   return f;
@@ -1400,7 +1385,7 @@ SEXP C_clab_r_lwss(SEXP x, SEXP y, SEXP f, SEXP iter, SEXP delta) {
   if (!(dl >= 0) || !std::isfinite(dl)) fail("`delta` must be one number from 0.");
   SEXP fit = PROTECT(real(n));
   SEXP wk = PROTECT(real(3 * static_cast<R_xlen_t>(n)));
-  kc(clab_lwss(REAL(sx), REAL(sy), n, sp, it, dl, REAL(fit), REAL(wk)),
+  clab::km(clab_lwss(REAL(sx), REAL(sy), n, sp, it, dl, REAL(fit), REAL(wk)),
      "the kernel refused the input.");
   SEXP out = PROTECT(real(n));
   for (int i = 0; i < n; ++i) REAL(out)[ord[i]] = REAL(fit)[i];
@@ -1423,7 +1408,7 @@ SEXP C_clab_r_chmb(SEXP a, SEXP b, SEXP wopt, SEXP wval, SEXP coarse) {
   double u = 0, p = 0;
   const int rc = clab_chmb(REAL_RO(av), na, REAL_RO(bv), nb, wo, wv, co, &ns, &nd, &u,
                            &p, REAL(wk));
-  kc(rc, rc == CLAB_EARG ? "a trimmed profile is shorter than `wopt`."
+  clab::km(rc, rc == CLAB_EARG ? "a trimmed profile is shorter than `wopt`."
                          : "every window is flat: the profiles carry no marks.");
   double o[4] = {static_cast<double>(ns), static_cast<double>(nd), u, p};
   static const char *const nm[] = {"nsame", "ndiff", "u", "p"};
@@ -1456,12 +1441,12 @@ SEXP C_clab_r_gstr(SEXP cnt, SEXP ex, SEXP rad, SEXP nsim, SEXP seed) {
   SEXP o = PROTECT(real(7 * m));
   SEXP wk = PROTECT(real(m));
   SEXP iw = PROTECT(ints(2 * q * q + 3 * m));
-  kc(clab_gstr(REAL(cv), REAL(ev), nr, nc, rd, ns, s, REAL(o), REAL(wk), INTEGER(iw)),
+  clab::km(clab_gstr(REAL(cv), REAL(ev), nr, nc, rd, ns, s, REAL(o), REAL(wk), INTEGER(iw)),
      "`cnt` must be whole numbers from 0, `ex` numbers from 0, with at least 2 "
      "cells of positive exposure.");
   static const char *const nm[] = {"row", "col", "gz", "pz", "qz", "pp", "ze", "pe", "qe"};
   double *c[9];
-  SEXP f = PROTECT(dframe(9, static_cast<int>(m), nm, c));
+  SEXP f = PROTECT(clab::dframe(9, static_cast<int>(m), nm, c));
   for (R_xlen_t i = 0; i < m; ++i) {
     c[0][i] = static_cast<double>(i % nr + 1);
     c[1][i] = static_cast<double>(i / nr + 1);
@@ -1494,11 +1479,11 @@ SEXP C_clab_r_sptst(SEXP a, SEXP b, SEXP nboot, SEXP seed, SEXP alpha,
   SEXP wk = PROTECT(real(6 * static_cast<R_xlen_t>(n)));
   SEXP iw = PROTECT(ints(4 * static_cast<R_xlen_t>(n)));
   double g[8];
-  kc(clab_sptst(REAL(av), REAL(bv), n, nbt, s, al, sc, REAL(o), g, REAL(wk), INTEGER(iw)),
+  clab::km(clab_sptst(REAL(av), REAL(bv), n, nbt, s, al, sc, REAL(o), g, REAL(wk), INTEGER(iw)),
      "`a` and `b` must be whole numbers from 0 (NA leaves a unit out).");
   static const char *const cn3[] = {"diff", "p", "flag"};
   double *c[3];
-  SEXP f = PROTECT(dframe(3, n, cn3, c));
+  SEXP f = PROTECT(clab::dframe(3, n, cn3, c));
   for (int j = 0; j < 3; ++j) std::memcpy(c[j], REAL(o) + static_cast<R_xlen_t>(j) * n, n * sizeof(double));
   static const char *const gn[] = {"left", "empty", "elig", "flagged", "s", "z", "p", "nboot"};
   SEXP gv = PROTECT(clab::nvec(8, gn, g));
@@ -1527,15 +1512,15 @@ SEXP C_clab_r_tfrp(SEXP par, SEXP deffect, SEXP tdist, SEXP ymax, SEXP nsim,
   const double h = clab::val1(hl);
   const int q = clab::whole(nq, "nq", 1);
   int wl = 0;
-  kc(clab_tfrw(REAL_RO(pv), de, td, ym, h, q, &wl),
+  clab::km(clab_tfrw(REAL_RO(pv), de, td, ym, h, q, &wl),
      "`par` is outside the model's domain, or `hl` is outside 1e-4 to 1, or "
      "`nq` above 100000.");
   SEXP wk = PROTECT(real(wl));
   static const char *const nm[] = {"y", "p", "se"};
   double *c[3];
-  SEXP f = PROTECT(dframe(3, ym + 1, nm, c));
+  SEXP f = PROTECT(clab::dframe(3, ym + 1, nm, c));
   double cut[2];
-  kc(clab_tfrp(REAL_RO(pv), de, td, ym, ns, s, h, q, c[1], c[2], cut, REAL(wk)),
+  clab::km(clab_tfrp(REAL_RO(pv), de, td, ym, ns, s, h, q, c[1], c[2], cut, REAL(wk)),
      "the kernel refused the input.");
   for (int j = 0; j <= ym; ++j) c[0][j] = j;
   static const char *const cn[] = {"time", "grid"};
@@ -1606,7 +1591,7 @@ SEXP C_clab_r_zgll(SEXP y, SEXP x, SEXP z, SEXP par, SEXP prob, SEXP off) {
   SEXP post = PROTECT(Rf_allocMatrix(REALSXP, a.n, a.ng));
   SEXP wk = PROTECT(real(2 * static_cast<R_xlen_t>(a.nt)));
   double ll = 0;
-  kc(clab_zgll(REAL(a.y), a.n, a.nt, Rf_isNull(a.off) ? nullptr : REAL(a.off), REAL(a.x),
+  clab::km(clab_zgll(REAL(a.y), a.n, a.nt, Rf_isNull(a.off) ? nullptr : REAL(a.off), REAL(a.x),
                a.p, REAL(a.z), a.q, a.ng, REAL(a.par), REAL(a.prob), REAL(post), &ll,
                REAL(wk)),
      "`y` must hold whole counts from 0 (NA or a negative value is missing).");
@@ -1630,7 +1615,7 @@ SEXP C_clab_r_zgem(SEXP y, SEXP x, SEXP z, SEXP par, SEXP prob, SEXP off,
   std::memcpy(REAL(pm), REAL(a.par), static_cast<std::size_t>(pq) * a.ng * sizeof(double));
   double ll = 0;
   int it = 0;
-  kc(clab_zgem(REAL(a.y), a.n, a.nt, Rf_isNull(a.off) ? nullptr : REAL(a.off), REAL(a.x),
+  clab::km(clab_zgem(REAL(a.y), a.n, a.nt, Rf_isNull(a.off) ? nullptr : REAL(a.off), REAL(a.x),
                a.p, REAL(a.z), a.q, a.ng, REAL(pm), REAL(a.prob), REAL(post), &ll, mi, tl,
                &it, REAL(wk)),
      "`y` must hold whole counts from 0 (NA or a negative value is missing).");
@@ -1658,7 +1643,7 @@ SEXP C_clab_r_mvtll(SEXP y, SEXP x, SEXP beta, SEXP sig, SEXP prob) {
   SEXP post = PROTECT(Rf_allocMatrix(REALSXP, n, ng));
   SEXP wk = PROTECT(real(static_cast<R_xlen_t>(r) * r + r));
   double ll = 0;
-  kc(clab_mvtll(REAL(yv), n, nt, r, REAL(xv), p, ng, REAL(bv), REAL(sv), REAL(pv),
+  clab::km(clab_mvtll(REAL(yv), n, nt, r, REAL(xv), p, ng, REAL(bv), REAL(sv), REAL(pv),
                 REAL(post), &ll, REAL(wk)),
      "a covariance in `sig` is not positive definite.");
   SEXP el[2] = {PROTECT(Rf_ScalarReal(ll)), post};
@@ -1692,7 +1677,7 @@ SEXP C_clab_r_mvtem(SEXP y, SEXP x, SEXP beta, SEXP sig, SEXP prob, SEXP maxit,
                          static_cast<R_xlen_t>(r) * r + r));
   double ll = 0;
   int it = 0;
-  kc(clab_mvtem(REAL(yv), n, nt, r, REAL(xv), p, ng, REAL(bv), REAL(sv), REAL(pv),
+  clab::km(clab_mvtem(REAL(yv), n, nt, r, REAL(xv), p, ng, REAL(bv), REAL(sv), REAL(pv),
                 REAL(post), &ll, mi, tl, &it, REAL(wk)),
      "a weighted design is singular, a residual variance is 0, or a covariance "
      "is not positive definite.");

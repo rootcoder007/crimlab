@@ -730,4 +730,39 @@ SEXP nlist(SEXP x, const char *const *nm) {
   return x;
 }
 
+SEXP lst(int n, const char *const *nm, SEXP *v) {
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, n));
+  SEXP s = PROTECT(Rf_allocVector(STRSXP, n));
+  for (int i = 0; i < n; ++i) {
+    SET_VECTOR_ELT(out, i, v[i]);
+    SET_STRING_ELT(s, i, Rf_mkChar(nm[i]));
+  }
+  Rf_setAttrib(out, R_NamesSymbol, s);
+  UNPROTECT(2);
+  return out;
+}
+
+SEXP dframe(int k, int n, const char *const *nm, double **col) {
+  SEXP v = PROTECT(Rf_allocVector(VECSXP, k));
+  for (int j = 0; j < k; ++j) {
+    SET_VECTOR_ELT(v, j, Rf_allocVector(REALSXP, n));
+    col[j] = REAL(VECTOR_ELT(v, j));
+  }
+  SEXP f = frame(v, nm);
+  UNPROTECT(1);
+  return f;
+}
+
+void kc(int rc, const char *dom) {
+  ichk(rc);
+  if (rc == CLAB_EDOM && dom) fail("%s", dom);
+  if (rc != CLAB_OK) fail("%s", clab_strerror(rc));
+}
+
+void km(int rc, const char *msg) {
+  if (rc == CLAB_OK) return;
+  if (msg == nullptr) msg = clab_strerror(rc);
+  fail("%s", msg);
+}
+
 }  // namespace clab

@@ -217,6 +217,18 @@ SEXP frame(SEXP cols, const char *const *nm, bool late = false);
 SEXP nvec(int n, const char *const *nm, const double *v);
 // A named list of the n elements already in x.
 SEXP nlist(SEXP x, const char *const *nm);
+// A named list of the n values v (unprotected, as Rf_allocVector()).
+SEXP lst(int n, const char *const *nm, SEXP *v);
+// A data frame of k double columns of length n, named nm; col[j] points
+// at column j, to be filled.
+SEXP dframe(int k, int n, const char *const *nm, double **col);
+// The return code rc of a kernel: an interrupt is raised, and a failure
+// is an error with the message of clab_strerror(), or with dom for
+// CLAB_EDOM when dom is given.
+void kc(int rc, const char *dom = nullptr);
+// The same without the check for an interrupt: a failure is an error
+// with msg, or with the message of clab_strerror() when msg is null.
+void km(int rc, const char *msg = nullptr);
 
 }  // namespace clab
 

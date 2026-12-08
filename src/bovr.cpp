@@ -20,11 +20,6 @@ const char *u8(SEXP x, R_xlen_t i, int64_t *n) {
   return s;
 }
 
-void kc(int rc) {
-  clab::ichk(rc);
-  if (rc != CLAB_OK) clab::fail("%s", clab_strerror(rc));
-}
-
 }  // namespace
 
 extern "C" {
@@ -44,7 +39,7 @@ SEXP C_clab_r_ovrtxt(SEXP x, SEXP html) {
     int64_t m = 0, len = 0;
     const char *s = u8(x, i, &m);
     char *b = R_alloc(static_cast<std::size_t>(m) + 1, 1);
-    kc(clab_ovrtxt(s, m, h, b, &len));
+    clab::kc(clab_ovrtxt(s, m, h, b, &len));
     SET_STRING_ELT(out, i, Rf_mkCharLenCE(b, static_cast<int>(len), CE_UTF8));
   }
   UNPROTECT(1);
@@ -66,7 +61,7 @@ SEXP C_clab_r_ovrdte(SEXP x) {
     if (STRING_ELT(x, i) == NA_STRING) continue;
     int64_t m = 0;
     const char *s = u8(x, i, &m);
-    kc(clab_ovrdte(s, m, b));
+    clab::kc(clab_ovrdte(s, m, b));
     if (b[0]) SET_STRING_ELT(out, i, Rf_mkChar(b));
   }
   UNPROTECT(1);
@@ -119,10 +114,10 @@ SEXP C_clab_r_ovrpar(SEXP x, SEXP html, SEXP rule, SEXP cue, SEXP alt, SEXP sect
     int64_t m = 0, tl = 0, len = 0;
     const char *s = u8(x, i, &m);
     char *t = R_alloc(static_cast<std::size_t>(m) + 1, 1);
-    kc(clab_ovrtxt(s, m, h, t, &tl));
+    clab::kc(clab_ovrtxt(s, m, h, t, &tl));
     char *b = R_alloc(2 * static_cast<std::size_t>(tl) + 64, 1);
     for (R_xlen_t j = 0; j < k; ++j) {
-      kc(clab_ovrfld(t, tl, INTEGER(rule)[j], Rf_translateCharUTF8(STRING_ELT(cue, j)),
+      clab::kc(clab_ovrfld(t, tl, INTEGER(rule)[j], Rf_translateCharUTF8(STRING_ELT(cue, j)),
                      Rf_translateCharUTF8(STRING_ELT(alt, j)), Rf_translateCharUTF8(STRING_ELT(sect, j)), b, &len));
       if (len >= 0) SET_STRING_ELT(VECTOR_ELT(out, j), i, Rf_mkCharLenCE(b, static_cast<int>(len), CE_UTF8));
     }
@@ -156,9 +151,9 @@ SEXP C_clab_r_ovrsoc(SEXP x, SEXP html, SEXP tag, SEXP term, SEXP wtag, SEXP hea
     int64_t m = 0, tl = 0;
     const char *s = u8(x, i, &m);
     char *t = R_alloc(static_cast<std::size_t>(m) + 1, 1);
-    kc(clab_ovrtxt(s, m, h, t, &tl));
+    clab::kc(clab_ovrtxt(s, m, h, t, &tl));
     int c = 0, r = 0;
-    kc(clab_ovrsoc(t, tl, a[0], a[1], a[2], a[3], &c, &r, w, sizeof w));
+    clab::kc(clab_ovrsoc(t, tl, a[0], a[1], a[2], a[3], &c, &r, w, sizeof w));
     INTEGER(cnt)[i] = c < 0 ? NA_INTEGER : c;
     INTEGER(rul)[i] = r;
     SET_STRING_ELT(why, i, Rf_mkCharCE(w, CE_UTF8));
@@ -218,11 +213,11 @@ SEXP C_clab_r_ovrkwd(SEXP x, SEXP html, SEXP terms) {
     if (!na) {
       const char *s = u8(x, i, &m);
       t = R_alloc(static_cast<std::size_t>(m) + 1, 1);
-      kc(clab_ovrtxt(s, m, h, t, &tl));
+      clab::kc(clab_ovrtxt(s, m, h, t, &tl));
     }
     for (R_xlen_t j = 0; j < k; ++j) {
       int64_t c = 0;
-      if (!na) kc(clab_ovrkwd(t, tl, Rf_translateCharUTF8(STRING_ELT(terms, j)), &c));
+      if (!na) clab::kc(clab_ovrkwd(t, tl, Rf_translateCharUTF8(STRING_ELT(terms, j)), &c));
       INTEGER(out)[i + j * n] = na ? NA_INTEGER : static_cast<int>(c);
     }
   }
@@ -251,7 +246,7 @@ SEXP C_clab_r_ovrchk(SEXP x, SEXP kind, SEXP shape) {
     int64_t m = 0;
     int ok = 0;
     const char *s = u8(x, i, &m);
-    kc(clab_ovrchk(s, m, k, sh, &ok));
+    clab::kc(clab_ovrchk(s, m, k, sh, &ok));
     LOGICAL(out)[i] = ok;
   }
   UNPROTECT(1);

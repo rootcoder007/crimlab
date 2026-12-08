@@ -23,21 +23,6 @@ namespace {
 SEXP real(R_xlen_t n) { return Rf_allocVector(REALSXP, n); }
 SEXP ints(R_xlen_t n) { return Rf_allocVector(INTSXP, n); }
 
-void kc(int rc, const char *msg) {
-  if (rc != CLAB_OK) fail("%s", msg);
-}
-
-SEXP dframe(int k, int n, const char *const *nm, double **col) {
-  SEXP v = PROTECT(Rf_allocVector(VECSXP, k));
-  for (int j = 0; j < k; ++j) {
-    SET_VECTOR_ELT(v, j, real(n));
-    col[j] = REAL(VECTOR_ELT(v, j));
-  }
-  SEXP f = clab::frame(v, nm);
-  UNPROTECT(1);
-  return f;
-}
-
 }  // namespace
 
 extern "C" {
@@ -63,7 +48,7 @@ SEXP C_clab_r_hdbang(SEXP x, SEXP y, SEXP v, SEXP w, SEXP nn, SEXP ang,
   SEXP iw = PROTECT(ints(2 * static_cast<R_xlen_t>(n) + 2 + static_cast<R_xlen_t>(n) * k + 3 * T));
   SEXP wk = PROTECT(real(static_cast<R_xlen_t>(n) * k + n + 5 * T));
   SEXP out = PROTECT(real(n));
-  kc(clab_hdbang(p.x, p.y, REAL(vv), Rf_isNull(wv) ? nullptr : REAL(wv), n, k, a, nt, it,
+  clab::km(clab_hdbang(p.x, p.y, REAL(vv), Rf_isNull(wv) ? nullptr : REAL(wv), n, k, a, nt, it,
                  INTEGER(iw), REAL(wk), REAL(out)),
      "the kernel refused the input.");
   UNPROTECT(6 + nb);
@@ -82,18 +67,18 @@ SEXP C_clab_r_crwalk(SEXP x, SEXP y, SEXP h, SEXP nsim, SEXP seed,
   SEXP st = PROTECT(real(n - 1));
   SEXP tu = PROTECT(real(n - 2));
   double f[5];
-  kc(clab_crwfit(p.x, p.y, n, REAL(st), REAL(tu), f),
+  clab::km(clab_crwfit(p.x, p.y, n, REAL(st), REAL(tu), f),
      "two successive locations coincide: a repeated location has no heading; "
      "drop repeats first.");
   static const char *const mn[] = {"k", "obs", "exp", "x", "y", "sdx", "sdy"};
   double *c[7];
-  SEXP m = PROTECT(dframe(7, hh, mn, c));
-  kc(clab_crwmsd(p.x, p.y, n, f[0], f[1], f[2], hh, c[1], c[2]), "the kernel refused the input.");
+  SEXP m = PROTECT(clab::dframe(7, hh, mn, c));
+  clab::km(clab_crwmsd(p.x, p.y, n, f[0], f[1], f[2], hh, c[1], c[2]), "the kernel refused the input.");
   // the simulated paths are the result (sim$x, sim$y): made once, at the
   // size asked, or refused cleanly
   SEXP px = PROTECT(clab::xalloc(REALSXP, static_cast<R_xlen_t>(hh) * ns, "h` times `nsim"));
   SEXP py = PROTECT(clab::xalloc(REALSXP, static_cast<R_xlen_t>(hh) * ns, "h` times `nsim"));
-  kc(clab_crwsim(REAL(st), n - 1, REAL(tu), n - 2, p.x[n - 1], p.y[n - 1], f[4], hh, ns, sd,
+  clab::km(clab_crwsim(REAL(st), n - 1, REAL(tu), n - 2, p.x[n - 1], p.y[n - 1], f[4], hh, ns, sd,
                  REAL(px), REAL(py)),
      "the kernel refused the input.");
   for (int k = 0; k < hh; ++k) {
@@ -170,13 +155,13 @@ SEXP C_clab_r_rnnhcl(SEXP x, SEXP y, SEXP base, SEXP bw, SEXP h, SEXP pv,
   SEXP cl = PROTECT(ints(n));
   SEXP cs = PROTECT(real(8 * static_cast<R_xlen_t>(n)));
   int nc = 0;
-  kc(clab_rnnhcl(p.x, p.y, n, bx, by, REAL(ones), b.n, hb, z, mp, kk, cc, INTEGER(iw),
+  clab::km(clab_rnnhcl(p.x, p.y, n, bx, by, REAL(ones), b.n, hb, z, mp, kk, cc, INTEGER(iw),
                  REAL(wk), REAL(thr), INTEGER(cl), &nc, REAL(cs)),
      "`bw` must have a positive sum, and `p` must leave a positive threshold.");
   for (int i = 0; i < n; ++i) INTEGER(cl)[i] = INTEGER(cl)[i] >= 0 ? INTEGER(cl)[i] + 1 : NA_INTEGER;
   static const char *const cn[] = {"points", "mx", "my", "wx", "wy", "a", "b", "angle"};
   double *col[8];
-  SEXP ct = PROTECT(dframe(8, nc, cn, col));
+  SEXP ct = PROTECT(clab::dframe(8, nc, cn, col));
   for (int i = 0; i < nc; ++i)
     for (int j = 0; j < 8; ++j) col[j][i] = REAL(cs)[8 * static_cast<R_xlen_t>(i) + j];
   csp::back(p, col[1], col[2], nc);

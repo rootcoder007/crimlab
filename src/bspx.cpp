@@ -31,23 +31,8 @@ namespace {
 
 SEXP real(R_xlen_t n) { return Rf_allocVector(REALSXP, n); }
 
-void kc(int rc, const char *msg) {
-  if (rc != CLAB_OK) fail("%s", msg);
-}
-
 // a data frame of k double columns of length n, named nm; col[j] gives
 // each column's storage
-SEXP dframe(int k, int n, const char *const *nm, double **col) {
-  SEXP v = PROTECT(Rf_allocVector(VECSXP, k));
-  for (int j = 0; j < k; ++j) {
-    SET_VECTOR_ELT(v, j, real(n));
-    col[j] = REAL(VECTOR_ELT(v, j));
-  }
-  SEXP f = clab::frame(v, nm);
-  UNPROTECT(1);
-  return f;
-}
-
 // band edges: positive, finite and increasing (returned protected)
 SEXP edges(SEXP e, const char *nm) {
   SEXP v = PROTECT(num(e, nm, -1, 0.0, true));
@@ -245,11 +230,11 @@ SEXP C_clab_r_knxnr(SEXP x, SEXP y, SEXP t, SEXP ds, SEXP dt, SEXP nsim, SEXP se
   }
   const int m = ks * kt;
   SEXP o = PROTECT(real(3 * static_cast<R_xlen_t>(m) + 1));
-  kc(clab_knxnr(p.x, p.y, REAL(tv), n, REAL(sv), ks, REAL(bv), kt, ns, sd, REAL(o)),
+  clab::km(clab_knxnr(p.x, p.y, REAL(tv), n, REAL(sv), ks, REAL(bv), kt, ns, sd, REAL(o)),
      "the kernel refused the input.");
   static const char *const tn[] = {"dlo", "dhi", "tlo", "thi", "obs", "exp", "ratio", "p", "ppois"};
   double *c[9];
-  SEXP tab = PROTECT(dframe(9, m, tn, c));
+  SEXP tab = PROTECT(clab::dframe(9, m, tn, c));
   const double *ob = REAL(o), *ex = REAL(o) + m, *pp = REAL(o) + 2 * m;
   for (int b = 0; b < kt; ++b) {
     for (int s = 0; s < ks; ++s) {
@@ -315,7 +300,7 @@ SEXP C_clab_r_kdsurf(SEXP x, SEXP y, SEXP w, SEXP h, SEXP win, SEXP nx, SEXP ny,
     }
     csp::pts q = own ? p : csp::xy(at, R_NilValue, R_NilValue, csp::planar);
     SEXP z = PROTECT(real(q.n));
-    kc(clab_kdsurf(p.x, p.y, pw, n, hh[0], hh[1], q.x, q.n, q.y, q.n, 0, hw ? wn : nullptr, ed,
+    clab::km(clab_kdsurf(p.x, p.y, pw, n, hh[0], hh[1], q.x, q.n, q.y, q.n, 0, hw ? wn : nullptr, ed,
                    own ? 1 : 0, REAL(z)),
        "a point lies where its window holds none of its kernel.");
     out = PROTECT(Rf_allocVector(VECSXP, 5));
@@ -345,7 +330,7 @@ SEXP C_clab_r_kdsurf(SEXP x, SEXP y, SEXP w, SEXP h, SEXP win, SEXP nx, SEXP ny,
     for (int a = 0; a < ax; ++a) REAL(gx)[a] = b[0] + a * (b[1] - b[0]) / (ax - 1);
     for (int a = 0; a < ay; ++a) REAL(gy)[a] = b[2] + a * (b[3] - b[2]) / (ay - 1);
     SEXP z = PROTECT(Rf_allocMatrix(REALSXP, ax, ay));
-    kc(clab_kdsurf(p.x, p.y, pw, n, hh[0], hh[1], REAL(gx), ax, REAL(gy), ay, 1, hw ? wn : nullptr,
+    clab::km(clab_kdsurf(p.x, p.y, pw, n, hh[0], hh[1], REAL(gx), ax, REAL(gy), ay, 1, hw ? wn : nullptr,
                    ed, 0, REAL(z)),
        "a point lies where its window holds none of its kernel.");
     // the smallest sets of cells holding each share of the surface's mass
@@ -358,7 +343,7 @@ SEXP C_clab_r_kdsurf(SEXP x, SEXP y, SEXP w, SEXP h, SEXP win, SEXP nx, SEXP ny,
     const int nc = static_cast<int>(XLENGTH(cv));
     static const char *const rn[] = {"cover", "level", "area", "share"};
     double *rc[4];
-    SEXP reg = PROTECT(dframe(4, nc, rn, rc));
+    SEXP reg = PROTECT(clab::dframe(4, nc, rn, rc));
     for (int k = 0; k < nc; ++k) {
       double run = 0;
       R_xlen_t q = 0;
@@ -393,7 +378,7 @@ SEXP C_clab_r_dbscn(SEXP x, SEXP y, SEXP eps, SEXP minpts, SEXP border, SEXP lon
   SEXP cl = PROTECT(Rf_allocVector(INTSXP, n));
   SEXP co = PROTECT(Rf_allocVector(LGLSXP, n));
   int k = 0;
-  kc(clab_dbscn(p.x, p.y, n, e, mp, bd ? 1 : 0, INTEGER(cl), LOGICAL(co), &k),
+  clab::km(clab_dbscn(p.x, p.y, n, e, mp, bd ? 1 : 0, INTEGER(cl), LOGICAL(co), &k),
      "the kernel refused the input.");
   SEXP sz = PROTECT(Rf_allocVector(INTSXP, k));
   std::fill(INTEGER(sz), INTEGER(sz) + k, 0);
@@ -440,7 +425,7 @@ SEXP C_clab_r_hsper(SEXP x, SEXP y, SEXP prd, SEXP cell, SEXP top, SEXP org, SEX
   SEXP per = PROTECT(real(9 * static_cast<R_xlen_t>(np)));
   SEXP cv = PROTECT(real(3 * static_cast<R_xlen_t>(n)));
   int nc = 0;
-  kc(clab_hsper(p.x, p.y, INTEGER(g.code), n, np, cs, o[0], o[1], tp, INTEGER(cid), REAL(ix),
+  clab::km(clab_hsper(p.x, p.y, INTEGER(g.code), n, np, cs, o[0], o[1], tp, INTEGER(cid), REAL(ix),
                 REAL(iy), &nc, INTEGER(hot), REAL(per), REAL(cv)),
      "the cells are too many for the grid: choose a larger `cell` or an `org` nearer the points.");
   static const char *const pn[] = {"period", "n",      "active",  "nhalf",  "shalf",
@@ -455,7 +440,7 @@ SEXP C_clab_r_hsper(SEXP x, SEXP y, SEXP prd, SEXP cell, SEXP top, SEXP org, SEX
   SEXP pf = PROTECT(clab::frame(pc, pn));
   static const char *const cn[] = {"x", "y", "n", "nhot", "run"};
   double *cc[5];
-  SEXP cf = PROTECT(dframe(5, nc, cn, cc));
+  SEXP cf = PROTECT(clab::dframe(5, nc, cn, cc));
   for (int j = 0; j < nc; ++j) {
     cc[0][j] = o[0] + (REAL(ix)[j] + 0.5) * cs;
     cc[1][j] = o[1] + (REAL(iy)[j] + 0.5) * cs;
@@ -507,7 +492,7 @@ SEXP C_clab_r_ebshr(SEXP y, SEXP v, SEXP w, SEXP b) {
   const double bb = Rf_isNull(b) ? std::numeric_limits<double>::quiet_NaN() : clab::p01(b, "b");
   double fit[6];
   SEXP sh = PROTECT(real(n)), fa = PROTECT(real(n));
-  kc(clab_ebshr(REAL(yv), pw, n, nv, bb, fit, REAL(sh), REAL(fa)), "`w` must have a positive sum.");
+  clab::km(clab_ebshr(REAL(yv), pw, n, nv, bb, fit, REAL(sh), REAL(fa)), "`w` must have a positive sum.");
   static const char *const fn[] = {"mean", "total", "noise", "signal", "bstar", "b"};
   static const char *const en[] = {"y", "shrunk", "fall"};
   SEXP ec = PROTECT(Rf_allocVector(VECSXP, 3));
@@ -543,12 +528,12 @@ SEXP C_clab_r_kscan(SEXP x, SEXP y, SEXP t, SEXP r, SEXP tw, SEXP minc, SEXP top
   const int tq = tp < n ? tp : n;
   SEXP o = PROTECT(real(10 * static_cast<R_xlen_t>(tq)));
   int nc = 0;
-  kc(clab_kscan(p.x, p.y, REAL(tv), n, REAL(rv), nr, REAL(wv), nw, mc, ns, sd, tq, REAL(o), &nc),
+  clab::km(clab_kscan(p.x, p.y, REAL(tv), n, REAL(rv), nr, REAL(wv), nw, mc, ns, sd, tq, REAL(o), &nc),
      "the kernel refused the input.");
   static const char *const cn[] = {"x",   "y",     "r",    "start", "end", "n",
                                    "exp", "ncirc", "nwin", "rr",    "llr", "p"};
   double *c[12];
-  SEXP cl = PROTECT(dframe(12, nc, cn, c));
+  SEXP cl = PROTECT(clab::dframe(12, nc, cn, c));
   SEXP mb = PROTECT(Rf_allocVector(INTSXP, n));
   for (int i = 0; i < n; ++i) INTEGER(mb)[i] = NA_INTEGER;
   for (int k = nc - 1; k >= 0; --k) {
@@ -593,7 +578,7 @@ SEXP C_clab_r_gmoran(SEXP x, SEXP w, SEXP nsim, SEXP seed) {
   const int ns = clab::whole(nsim, "nsim", 0);
   const unsigned int sd = ns > 0 ? csp::seed(seed) : 0u;
   SEXP o = PROTECT(real(10 * static_cast<R_xlen_t>(k)));
-  kc(clab_gmoran(REAL(xv), n, k, c.rp, c.ci, c.w, ns, sd, REAL(o)),
+  clab::km(clab_gmoran(REAL(xv), n, k, c.rp, c.ci, c.w, ns, sd, REAL(o)),
      "`w` has no positive weight: Moran's I is undefined.");
   static const char *const nm[] = {"var", "i",  "e",  "vn",    "vr", "zn",
                                    "zr",  "pn", "pr", "pperm", "s0"};
@@ -619,7 +604,7 @@ SEXP C_clab_r_bvmor(SEXP x, SEXP y, SEXP w, SEXP nsim, SEXP seed) {
   const int ns = clab::whole(nsim, "nsim", 0);
   const unsigned int sd = ns > 0 ? csp::seed(seed) : 0u;
   double o[6];
-  kc(clab_bvmor(REAL(xv), REAL(yv), n, c.rp, c.ci, c.w, ns, sd, o),
+  clab::km(clab_bvmor(REAL(xv), REAL(yv), n, c.rp, c.ci, c.w, ns, sd, o),
      "`x` or `y` is constant, or `w` has no positive weight: the statistic is undefined.");
   static const char *const nm[] = {"i", "mean", "sd", "z", "p", "ptwo"};
   UNPROTECT(3);
@@ -703,7 +688,7 @@ SEXP C_clab_r_sarml(SEXP y, SEXP x, SEXP w, SEXP model, SEXP durbin, SEXP method
   SEXP cf = PROTECT(real(4 * static_cast<R_xlen_t>(p) + 4));
   SEXP vc = PROTECT(Rf_allocMatrix(REALSXP, k, k));
   double st[5];
-  kc(clab_sarml(REAL(yv), REAL(X), n, p, c.rp, c.ci, c.w, md, mt, mt == 1 ? REAL(H) : nullptr, ni,
+  clab::km(clab_sarml(REAL(yv), REAL(X), n, p, c.rp, c.ci, c.w, md, mt, mt == 1 ? REAL(H) : nullptr, ni,
                 REAL(cf), REAL(vc), st),
      "the model cannot be fitted: `x` is collinear (after filtering), or `w` has no positive "
      "weight.");
@@ -775,7 +760,7 @@ SEXP C_clab_r_spill(SEXP w, SEXP rho, SEXP b, SEXP th, SEXP vc, SEXP nm) {
   // vc comes from spill(), which takes it from the fit, m x m
   SEXP vv = Rf_isNull(vc) ? PROTECT(R_NilValue) : mnum(vc, "vcov");
   SEXP o = PROTECT(real(6 * static_cast<R_xlen_t>(k)));
-  kc(clab_spill(n, c.rp, c.ci, c.w, r, REAL(bv), Rf_isNull(tv) ? nullptr : REAL(tv), k,
+  clab::km(clab_spill(n, c.rp, c.ci, c.w, r, REAL(bv), Rf_isNull(tv) ? nullptr : REAL(tv), k,
                 Rf_isNull(vv) ? nullptr : REAL(vv), REAL(o)),
      "I - rho W is singular: no spillover multiplier.");
   static const char *const cn[] = {"term", "direct", "indirect", "total", "sed", "sei", "set"};
@@ -818,9 +803,9 @@ SEXP C_clab_r_crossk(SEXP x, SEXP y, SEXP marks, SEXP i, SEXP j, SEXP win, SEXP 
   const unsigned int se = sg && ns > 0 ? csp::seed(seed) : 0u;
   static const char *const kn[] = {"r", "k", "l", "theo"};
   double *c[4];
-  SEXP kf = PROTECT(dframe(4, nr, kn, c));
+  SEXP kf = PROTECT(clab::dframe(4, nr, kn, c));
   double seg[2];
-  kc(clab_crossk(p.x, p.y, INTEGER(g.code), n, ti - 1, tj - 1, wn, REAL(rv), nr, sd, ns, se, c[1],
+  clab::km(clab_crossk(p.x, p.y, INTEGER(g.code), n, ti - 1, tj - 1, wn, REAL(rv), nr, sd, ns, se, c[1],
                  seg),
      "type `i` needs a point and type `j` another, or the kernel weights of a point vanish: "
      "widen `sigma`.");
@@ -863,7 +848,7 @@ SEXP C_clab_r_qdrtst(SEXP x, SEXP y, SEXP win, SEXP nx, SEXP ny) {
   }
   SEXP cn = PROTECT(Rf_allocMatrix(REALSXP, ay, ax));
   double st[3];
-  kc(clab_qdrtst(p.x, p.y, n, wn, ax, ay, REAL(cn), st), "the kernel refused the input.");
+  clab::km(clab_qdrtst(p.x, p.y, n, wn, ax, ay, REAL(cn), st), "the kernel refused the input.");
   const double up = Rf_pchisq(st[0], st[1], 0, 0);
   static const char *const sn[] = {"x2", "df", "p", "ptwo", "lambda"};
   const double v[5] = {st[0], st[1], up, std::fmin(1.0, 2 * std::fmin(up, 1 - up)), st[2]};
@@ -883,7 +868,7 @@ SEXP C_clab_r_morsta(SEXP counts, SEXP crit) {
   if (n < 2) fail("at least 2 quadrats are needed.");
   const double a = clab::one(crit, "crit", 0.0, 1.0);
   double o[5];
-  kc(clab_morsta(REAL(cv), n, Rf_qchisq(1 - a / 2, n - 1, 0, 0), Rf_qchisq(a / 2, n - 1, 0, 0), o),
+  clab::km(clab_morsta(REAL(cv), n, Rf_qchisq(1 - a / 2, n - 1, 0, 0), Rf_qchisq(a / 2, n - 1, 0, 0), o),
      "the counts must add up to more than 1.");
   static const char *const nm[] = {"imor", "mclu", "muni", "imst", "chi", "p"};
   const double v[6] = {o[0], o[1], o[2], o[3], o[4], Rf_pchisq(o[4], n - 1, 0, 0)};
@@ -904,7 +889,7 @@ SEXP C_clab_r_dissix(SEXP x, SEXP delta, SEXP w) {
   SEXP d = PROTECT(Rf_allocMatrix(REALSXP, g, g));
   SEXP dm = PROTECT(hw ? Rf_allocMatrix(REALSXP, g, g) : R_NilValue);
   SEXP gr = PROTECT(real(4 * static_cast<R_xlen_t>(g)));
-  kc(clab_dissix(REAL(xv), n, g, dl, c.rp, c.ci, c.w, REAL(d), REAL(gr), hw ? REAL(dm) : nullptr),
+  clab::km(clab_dissix(REAL(xv), n, g, dl, c.rp, c.ci, c.w, REAL(d), REAL(gr), hw ? REAL(dm) : nullptr),
      "every group needs a positive total, and `w` a positive weight.");
   SEXP dn = PROTECT(Rf_allocVector(VECSXP, 2));
   SET_VECTOR_ELT(dn, 0, gn);
@@ -977,7 +962,7 @@ SEXP C_clab_r_pinpl(SEXP x, SEXP y, SEXP poly, SEXP pop) {
   SEXP pv = PROTECT(Rf_isNull(pop) ? R_NilValue : num(pop, "pop", np, 0.0));
   SEXP reg = PROTECT(Rf_allocVector(INTSXP, n));
   SEXP nreg = PROTECT(Rf_allocVector(INTSXP, n));
-  kc(clab_pinpl(p.x, p.y, n, sx.data(), sy.data(), sp.data(), sr.data(), nv, np, INTEGER(reg),
+  clab::km(clab_pinpl(p.x, p.y, n, sx.data(), sy.data(), sp.data(), sr.data(), nv, np, INTEGER(reg),
                 INTEGER(nreg)),
      "the kernel refused the input.");
   SEXP lab = PROTECT(Rf_allocVector(STRSXP, n));
@@ -1065,7 +1050,7 @@ SEXP C_clab_r_arwt(SEXP x, SEXP id, SEXP from, SEXP to, SEXP area, SEXP top) {
   std::vector<double> sh(np);
   std::vector<int> mn(ns);
   double lost = 0;
-  kc(clab_arwt(val.data(), ns, fi.data(), INTEGER(tg.code), ar.data(), np, nt, REAL(ov), sh.data(),
+  clab::km(clab_arwt(val.data(), ns, fi.data(), INTEGER(tg.code), ar.data(), np, nt, REAL(ov), sh.data(),
                mn.data(), &lost),
      "the kernel refused the input.");
   SEXP oc = PROTECT(Rf_allocVector(VECSXP, 2));
@@ -1158,7 +1143,7 @@ SEXP C_clab_r_bufas(SEXP x, SEXP y, SEXP site, SEXP comp, SEXP r, SEXP buf, SEXP
   const double bf = REAL(bv)[0];
   SEXP gi = PROTECT(Rf_allocVector(INTSXP, n));
   SEXP ds = PROTECT(real(n)), dc = PROTECT(real(n));
-  kc(clab_bufas(p.x, p.y, n, sx, sy, s.n, cx, cy, c.n, rr, bf, INTEGER(gi), REAL(ds), REAL(dc)),
+  clab::km(clab_bufas(p.x, p.y, n, sx, sy, s.n, cx, cy, c.n, rr, bf, INTEGER(gi), REAL(ds), REAL(dc)),
      "the kernel refused the input.");
   // the groups as a factor
   SEXP lv = PROTECT(Rf_allocVector(STRSXP, 3));

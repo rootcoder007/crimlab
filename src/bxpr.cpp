@@ -17,24 +17,6 @@
 
 namespace {
 
-void kc(int rc, const char *dom = nullptr) {
-  clab::ichk(rc);
-  if (rc == CLAB_EDOM && dom) clab::fail("%s", dom);
-  if (rc != CLAB_OK) clab::fail("%s", clab_strerror(rc));
-}
-
-SEXP lst(int n, const char *const *nm, SEXP *v) {
-  SEXP out = PROTECT(Rf_allocVector(VECSXP, n));
-  SEXP s = PROTECT(Rf_allocVector(STRSXP, n));
-  for (int i = 0; i < n; ++i) {
-    SET_VECTOR_ELT(out, i, v[i]);
-    SET_STRING_ELT(s, i, Rf_mkChar(nm[i]));
-  }
-  Rf_setAttrib(out, R_NamesSymbol, s);
-  UNPROTECT(2);
-  return out;
-}
-
 unsigned int sd(SEXP seed) { return static_cast<unsigned int>(Rf_asReal(seed)); }
 
 }  // namespace
@@ -49,10 +31,10 @@ SEXP C_clab_r_rndalc(SEXP cnt, SEXP ratio, SEXP block, SEXP seed) {
   SEXP v[2];
   v[0] = PROTECT(Rf_allocVector(INTSXP, tot));
   v[1] = PROTECT(Rf_allocVector(INTSXP, tot));
-  kc(clab_rndalc(ns, INTEGER(cnt), k, INTEGER(ratio), INTEGER(block), nb, sd(seed), INTEGER(v[0]),
+  clab::kc(clab_rndalc(ns, INTEGER(cnt), k, INTEGER(ratio), INTEGER(block), nb, sd(seed), INTEGER(v[0]),
                  INTEGER(v[1])));
   static const char *const nms[] = {"arm", "block"};
-  SEXP out = lst(2, nms, v);
+  SEXP out = clab::lst(2, nms, v);
   UNPROTECT(2);
   return out;
 }
@@ -69,11 +51,11 @@ SEXP C_clab_r_blkprm(SEXP y, SEXP d, SEXP blk, SEXP nb, SEXP stat, SEXP alt, SEX
   // with ci (n nd checked by the wrapper): the interval and the arrangements
   v[2] = PROTECT(Rf_allocVector(REALSXP, wc ? 4 : 0));
   v[3] = PROTECT(wc ? Rf_allocMatrix(LGLSXP, n, nd) : Rf_allocVector(LGLSXP, 0));
-  kc(clab_blkprmz(REAL(y), INTEGER(d), INTEGER(blk), n, Rf_asInteger(nb), Rf_asInteger(stat),
+  clab::kc(clab_blkprmz(REAL(y), INTEGER(d), INTEGER(blk), n, Rf_asInteger(nb), Rf_asInteger(stat),
                   Rf_asInteger(alt), nd, ex, ex ? 0u : sd(seed), nd, Rf_asReal(level), REAL(v[0]), REAL(v[1]),
                   wc ? REAL(v[2]) : nullptr, wc ? LOGICAL(v[3]) : nullptr));
   static const char *const nms[] = {"st", "dist", "ci", "z"};
-  SEXP out = lst(wc ? 4 : 2, nms, v);
+  SEXP out = clab::lst(wc ? 4 : 2, nms, v);
   UNPROTECT(4);
   return out;
 }
@@ -82,7 +64,7 @@ SEXP C_clab_r_pwranv(SEXP k, SEXP n, SEXP f, SEXP alpha, SEXP power) {
   clab::who = "pwranv";
   const int m = Rf_length(f);
   SEXP o = PROTECT(Rf_allocVector(REALSXP, static_cast<R_xlen_t>(m) * 6));
-  kc(clab_pwranv(Rf_asInteger(k), m, Rf_isNull(n) ? nullptr : REAL(n), REAL(f), Rf_asReal(alpha),
+  clab::kc(clab_pwranv(Rf_asInteger(k), m, Rf_isNull(n) ? nullptr : REAL(n), REAL(f), Rf_asReal(alpha),
                  Rf_asReal(power), REAL(o)));
   UNPROTECT(1);
   return o;
@@ -93,7 +75,7 @@ SEXP C_clab_r_pwr2s(SEXP d, SEXP sdv, SEXP n1, SEXP n2, SEXP a, SEXP power, SEXP
   clab::who = "pwr2s";
   const int m = Rf_length(d);
   SEXP o = PROTECT(Rf_allocVector(REALSXP, static_cast<R_xlen_t>(m) * 5));
-  kc(clab_pwr2s(m, REAL(d), Rf_asReal(sdv), Rf_isNull(n1) ? nullptr : REAL(n1), Rf_isNull(n2) ? nullptr : REAL(n2),
+  clab::kc(clab_pwr2s(m, REAL(d), Rf_asReal(sdv), Rf_isNull(n1) ? nullptr : REAL(n1), Rf_isNull(n2) ? nullptr : REAL(n2),
                 REAL(a), Rf_asReal(power), Rf_asReal(ratio), Rf_asInteger(alt), Rf_asInteger(test), REAL(o)),
      "no sample size up to 1e7 reaches `power`.");
   UNPROTECT(1);
@@ -105,7 +87,7 @@ SEXP C_clab_r_pwrsim(SEXP fam, SEXP par, SEXP n0, SEXP n1, SEXP eff, SEXP test, 
   clab::who = "pwrsim";
   const int m = Rf_length(eff);
   SEXP o = PROTECT(Rf_allocVector(REALSXP, static_cast<R_xlen_t>(m) * 5));
-  kc(clab_pwrsim(Rf_asInteger(fam), Rf_asReal(par), m, INTEGER(n0), INTEGER(n1), REAL(eff),
+  clab::kc(clab_pwrsim(Rf_asInteger(fam), Rf_asReal(par), m, INTEGER(n0), INTEGER(n1), REAL(eff),
                  Rf_asInteger(test), Rf_asInteger(alt), Rf_asReal(alpha), Rf_asInteger(nsim),
                  Rf_asInteger(nperm), Rf_asReal(level), sd(seed), REAL(o)));
   UNPROTECT(1);
@@ -117,7 +99,7 @@ SEXP C_clab_r_falsctl(SEXP x, SEXP d, SEXP y, SEXP ctl, SEXP hc, SEXP level, SEX
   clab::who = "falsctl";
   const int n = Rf_length(d), p = Rf_ncols(x), m = Rf_ncols(y), np = Rf_asInteger(nperm);
   SEXP o = PROTECT(Rf_allocVector(REALSXP, static_cast<R_xlen_t>(m) * 8));
-  kc(clab_falsctl(REAL(x), n, p, REAL(d), REAL(y), m, INTEGER(ctl), Rf_asLogical(hc), Rf_asReal(level),
+  clab::kc(clab_falsctl(REAL(x), n, p, REAL(d), REAL(y), m, INTEGER(ctl), Rf_asLogical(hc), Rf_asReal(level),
                   Rf_asInteger(adj), np, np > 0 ? sd(seed) : 0u, REAL(o)),
      "the covariates are collinear, or `d` does not vary once they are taken out.");
   UNPROTECT(1);
@@ -128,7 +110,7 @@ SEXP C_clab_r_plntfx(SEXP x, SEXP y, SEXP d, SEXP eff, SEXP nrep, SEXP hc, SEXP 
   clab::who = "plntfx";
   const int n = Rf_length(y), p = Rf_ncols(x), ne = Rf_length(eff);
   SEXP o = PROTECT(Rf_allocVector(REALSXP, static_cast<R_xlen_t>(ne) * 5));
-  kc(clab_plntfx(REAL(x), n, p, REAL(y), REAL(d), REAL(eff), ne, Rf_asInteger(nrep), Rf_asLogical(hc),
+  clab::kc(clab_plntfx(REAL(x), n, p, REAL(y), REAL(d), REAL(eff), ne, Rf_asInteger(nrep), Rf_asLogical(hc),
                  Rf_asReal(level), sd(seed), REAL(o)),
      "the covariates are collinear, or `d` does not vary once they are taken out.");
   UNPROTECT(1);
@@ -144,11 +126,11 @@ SEXP C_clab_r_specrv(SEXP x, SEXP nx, SEXP m, SEXP y, SEXP d, SEXP hc, SEXP leve
   v[0] = PROTECT(Rf_allocVector(REALSXP, K * 6));
   v[1] = PROTECT(Rf_allocVector(REALSXP, 8));
   v[2] = PROTECT(Rf_allocVector(REALSXP, static_cast<R_xlen_t>(ns) * 3));
-  kc(clab_specrv(REAL(x), n, Rf_asInteger(nx), mm, REAL(y), ny, REAL(d), Rf_asLogical(hc), Rf_asReal(level),
+  clab::kc(clab_specrv(REAL(x), n, Rf_asInteger(nx), mm, REAL(y), ny, REAL(d), Rf_asLogical(hc), Rf_asReal(level),
                  Rf_asLogical(boot), ns, sd(seed), REAL(v[0]), REAL(v[1]), REAL(v[2])),
      "the covariates are collinear, or `d` does not vary once they are taken out.");
   static const char *const nms[] = {"spec", "st", "dist"};
-  SEXP out = lst(3, nms, v);
+  SEXP out = clab::lst(3, nms, v);
   UNPROTECT(3);
   return out;
 }
@@ -162,12 +144,12 @@ SEXP C_clab_r_gensw(SEXP x, SEXP s, SEXP target, SEXP trim, SEXP bins) {
   v[2] = PROTECT(Rf_allocVector(REALSXP, p + 1));
   v[3] = PROTECT(Rf_allocVector(REALSXP, 6));
   v[4] = PROTECT(Rf_allocVector(REALSXP, static_cast<R_xlen_t>(p) * 5));
-  kc(clab_gensw(REAL(x), n, p, INTEGER(s), Rf_asLogical(target), Rf_asReal(trim), Rf_asInteger(bins),
+  clab::kc(clab_gensw(REAL(x), n, p, INTEGER(s), Rf_asLogical(target), Rf_asReal(trim), Rf_asInteger(bins),
                 REAL(v[0]), REAL(v[1]), REAL(v[2]), REAL(v[3]), REAL(v[4])),
      "the sampling model cannot be fitted: the covariates separate the trial from the rest, or are "
      "collinear.");
   static const char *const nms[] = {"ps", "w", "coef", "st", "bal"};
-  SEXP out = lst(5, nms, v);
+  SEXP out = clab::lst(5, nms, v);
   UNPROTECT(5);
   return out;
 }
@@ -183,12 +165,12 @@ SEXP C_clab_r_trnsp(SEXP x, SEXP y, SEXP d, SEXP s, SEXP gen, SEXP trim, SEXP nb
   v[4] = PROTECT(Rf_allocVector(REALSXP, n));
   v[5] = PROTECT(Rf_allocVector(REALSXP, 1));
   // gen: TRUE to generalise, which clab_gensw() numbers 0
-  kc(clab_trnsp(REAL(x), n, p, REAL(y), INTEGER(d), INTEGER(s), Rf_asLogical(gen) ? 0 : 1, Rf_asReal(trim), nb,
+  clab::kc(clab_trnsp(REAL(x), n, p, REAL(y), INTEGER(d), INTEGER(s), Rf_asLogical(gen) ? 0 : 1, Rf_asReal(trim), nb,
                 nb > 0 ? sd(seed) : 0u, REAL(v[0]), REAL(v[1]), REAL(v[2]), REAL(v[3]), REAL(v[4]), REAL(v[5])),
      "a model cannot be fitted: an arm of the trial has too few rows for the covariates, or the covariates "
      "separate the trial from the rest.");
   static const char *const nms[] = {"est", "se", "draws", "ps", "w", "nfail"};
-  SEXP out = lst(6, nms, v);
+  SEXP out = clab::lst(6, nms, v);
   UNPROTECT(6);
   return out;
 }
@@ -200,13 +182,13 @@ SEXP C_clab_r_rcttml(SEXP x, SEXP y, SEXP d, SEXP bin, SEXP inter, SEXP gx, SEXP
   SEXP v[2];
   v[0] = PROTECT(Rf_allocVector(REALSXP, 6));
   v[1] = PROTECT(Rf_allocVector(REALSXP, 3));
-  kc(clab_rcttmls(REAL(x), n, p, REAL(y), INTEGER(d), Rf_asLogical(bin), Rf_asLogical(inter), Rf_asLogical(gx),
+  clab::kc(clab_rcttmls(REAL(x), n, p, REAL(y), INTEGER(d), Rf_asLogical(bin), Rf_asLogical(inter), Rf_asLogical(gx),
                   Rf_asReal(g), Rf_asReal(gbound), REAL(bounds)[0], REAL(bounds)[1], Rf_asReal(qbound),
                   Rf_asInteger(se), REAL(v[0]), REAL(v[1])),
      "the outcome or treatment model cannot be fitted: the covariates are collinear, or separate the outcome or "
      "the arms.");
   static const char *const nms[] = {"out", "aux"};
-  SEXP out = lst(2, nms, v);
+  SEXP out = clab::lst(2, nms, v);
   UNPROTECT(2);
   return out;
 }
@@ -284,11 +266,11 @@ SEXP C_clab_r_rscchi(SEXP x, SEXP y, SEXP w, SEXP strata, SEXP psu, SEXP fpc, SE
   v[6] = PROTECT(Rf_ScalarInteger(nst));
   v[7] = PROTECT(Rf_ScalarInteger(nps));
   np += 6;
-  kc(clab_rscchi(INTEGER(lx.code), INTEGER(ly.code), lx.g, ly.g, n, wv.data(), st.data(), lon, nst, ps.data(), nps,
+  clab::kc(clab_rscchi(INTEGER(lx.code), INTEGER(ly.code), lx.g, ly.g, n, wv.data(), st.data(), lon, nst, ps.data(), nps,
                  fv.empty() ? nullptr : fv.data(), REAL(v[0]), REAL(v[3]), REAL(v[4]), REAL(v[5])),
      "the design effects cannot be found: a margin of the table, or its variance, is 0.");
   static const char *const nms[] = {"tab", "xlev", "ylev", "test", "deff", "aux", "nstrata", "npsu"};
-  SEXP out = lst(8, nms, v);
+  SEXP out = clab::lst(8, nms, v);
   UNPROTECT(np);
   return out;
 }
@@ -306,11 +288,11 @@ SEXP C_clab_r_mipmm(SEXP x, SEXP tg, SEXP m, SEXP k, SEXP maxit, SEXP ridge, SEX
   SEXP v[2];
   v[0] = PROTECT(Rf_allocVector(REALSXP, nmis * mm));
   v[1] = PROTECT(Rf_allocVector(REALSXP, static_cast<R_xlen_t>(f >= 0 ? nfx + 1 : nt) * 8));
-  kc(clab_mipmm(REAL(x), n, q, INTEGER(tg), nt, mm, Rf_asInteger(k), Rf_asInteger(maxit), Rf_asReal(ridge),
+  clab::kc(clab_mipmm(REAL(x), n, q, INTEGER(tg), nt, mm, Rf_asInteger(k), Rf_asInteger(maxit), Rf_asReal(ridge),
                 sd(seed), f, INTEGER(fx), nfx, Rf_asReal(level), REAL(v[0]), REAL(v[1])),
      "a column of `y` has too few observed values for its predictors, or they are collinear.");
   static const char *const nms[] = {"imp", "pool"};
-  SEXP out = lst(2, nms, v);
+  SEXP out = clab::lst(2, nms, v);
   UNPROTECT(2);
   return out;
 }

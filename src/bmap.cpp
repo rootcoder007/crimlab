@@ -15,24 +15,6 @@
 
 namespace {
 
-void kc(int rc, const char *dom = nullptr) {
-  clab::ichk(rc);
-  if (rc == CLAB_EDOM && dom) clab::fail("%s", dom);
-  if (rc != CLAB_OK) clab::fail("%s", clab_strerror(rc));
-}
-
-SEXP lst(int n, const char *const *nm, SEXP *v) {
-  SEXP out = PROTECT(Rf_allocVector(VECSXP, n));
-  SEXP s = PROTECT(Rf_allocVector(STRSXP, n));
-  for (int i = 0; i < n; ++i) {
-    SET_VECTOR_ELT(out, i, v[i]);
-    SET_STRING_ELT(s, i, Rf_mkChar(nm[i]));
-  }
-  Rf_setAttrib(out, R_NamesSymbol, s);
-  UNPROTECT(2);
-  return out;
-}
-
 }  // namespace
 
 // src/map.cpp: the breaks (br) and the class of each value (cls, 0 for
@@ -47,11 +29,11 @@ SEXP C_clab_r_mapbrk(SEXP fn, SEXP v, SEXP k, SEXP mthd, SEXP br) {
   if (m == 2) std::copy(REAL(br), REAL(br) + nb, REAL(b));
   SEXP v2[2];
   v2[1] = PROTECT(Rf_allocVector(INTSXP, n));
-  kc(clab_mapbrk(REAL(v), n, kk, m, REAL(b), &nb, INTEGER(v2[1])), "`v` has no finite value.");
+  clab::kc(clab_mapbrk(REAL(v), n, kk, m, REAL(b), &nb, INTEGER(v2[1])), "`v` has no finite value.");
   v2[0] = PROTECT(Rf_allocVector(REALSXP, nb));
   std::copy(REAL(b), REAL(b) + nb, REAL(v2[0]));
   static const char *const nms[] = {"br", "cls"};
-  SEXP out = lst(2, nms, v2);
+  SEXP out = clab::lst(2, nms, v2);
   UNPROTECT(3);
   return out;
 }
@@ -60,7 +42,7 @@ SEXP C_clab_r_mapbrk(SEXP fn, SEXP v, SEXP k, SEXP mthd, SEXP br) {
 SEXP C_clab_r_mapbb(SEXP fn, SEXP x, SEXP y) {
   clab::who = CHAR(STRING_ELT(fn, 0));
   SEXP bb = PROTECT(Rf_allocVector(REALSXP, 4));
-  kc(clab_mapbb(REAL(x), REAL(y), Rf_length(x), REAL(bb)), "no point has both coordinates.");
+  clab::kc(clab_mapbb(REAL(x), REAL(y), Rf_length(x), REAL(bb)), "no point has both coordinates.");
   UNPROTECT(1);
   return bb;
 }
@@ -78,9 +60,9 @@ SEXP C_clab_r_ptcen(SEXP x, SEXP y, SEXP cl, SEXP k) {
   v[0] = PROTECT(Rf_allocVector(REALSXP, kk));
   v[1] = PROTECT(Rf_allocVector(REALSXP, kk));
   v[2] = PROTECT(Rf_allocVector(INTSXP, kk));
-  kc(clab_ptcen(REAL(x), REAL(y), INTEGER(cl), n, kk, REAL(v[0]), REAL(v[1]), INTEGER(v[2])));
+  clab::kc(clab_ptcen(REAL(x), REAL(y), INTEGER(cl), n, kk, REAL(v[0]), REAL(v[1]), INTEGER(v[2])));
   static const char *const nms[] = {"x", "y", "n"};
-  SEXP out = lst(3, nms, v);
+  SEXP out = clab::lst(3, nms, v);
   UNPROTECT(3);
   return out;
 }
@@ -101,13 +83,13 @@ SEXP C_clab_r_mapsym(SEXP x, SEXP y, SEXP v, SEXP rmax) {
   SEXP od = PROTECT(Rf_allocVector(INTSXP, n));
   int no = 0;
   double rm = 0.0;
-  kc(clab_mapsym(REAL(x), REAL(y), REAL(v), n, Rf_asReal(rmax), REAL(o[0]), REAL(o[1]), INTEGER(od), &no, &rm),
+  clab::kc(clab_mapsym(REAL(x), REAL(y), REAL(v), n, Rf_asReal(rmax), REAL(o[0]), REAL(o[1]), INTEGER(od), &no, &rm),
      "`v` must have a value.");
   o[2] = PROTECT(Rf_allocVector(INTSXP, no));
   for (int q = 0; q < no; ++q) INTEGER(o[2])[q] = INTEGER(od)[q] + 1;
   o[3] = PROTECT(Rf_ScalarReal(rm));
   static const char *const nms[] = {"bb", "r", "ord", "rmax"};
-  SEXP out = lst(4, nms, o);
+  SEXP out = clab::lst(4, nms, o);
   UNPROTECT(5);
   return out;
 }
@@ -128,7 +110,7 @@ SEXP C_clab_r_eofst(SEXP z, SEXP k) {
   SEXP d2 = PROTECT(Rf_allocVector(REALSXP, s));
   double tot = 0.0;
   int kk = 0;
-  kc(clab_eofst(REAL(z), m, p, Rf_asInteger(k), REAL(ctr), REAL(ev), REAL(pc), REAL(d2), &tot, &kk),
+  clab::kc(clab_eofst(REAL(z), m, p, Rf_asInteger(k), REAL(ctr), REAL(ev), REAL(pc), REAL(d2), &tot, &kk),
      "`z` has no variation: every column is constant.");
   SEXP v[5];
   v[0] = ctr;
@@ -140,7 +122,7 @@ SEXP C_clab_r_eofst(SEXP z, SEXP k) {
   std::copy(REAL(d2), REAL(d2) + kk, REAL(v[3]));
   v[4] = PROTECT(Rf_ScalarReal(tot));
   static const char *const nms[] = {"center", "eofs", "pcs", "d2", "tot"};
-  SEXP out = lst(5, nms, v);
+  SEXP out = clab::lst(5, nms, v);
   UNPROTECT(8);
   return out;
 }
@@ -159,11 +141,11 @@ SEXP C_clab_r_tpsurf(SEXP x, SEXP y, SEXP z, SEXP lam, SEXP gx, SEXP gy) {
   v[1] = PROTECT(Rf_allocVector(REALSXP, 3));
   v[2] = PROTECT(Rf_allocVector(REALSXP, n));
   v[3] = PROTECT(Rf_allocMatrix(REALSXP, nx, ny));
-  kc(clab_tpsurf(REAL(x), REAL(y), REAL(z), n, Rf_asReal(lam), REAL(gx), nx, REAL(gy), ny, REAL(v[0]), REAL(v[1]),
+  clab::kc(clab_tpsurf(REAL(x), REAL(y), REAL(z), n, Rf_asReal(lam), REAL(gx), nx, REAL(gy), ny, REAL(v[0]), REAL(v[1]),
                  REAL(v[2]), REAL(v[3])),
      "the system is singular: the points lie on one line, or repeat with `lam` 0.");
   static const char *const nms[] = {"a", "b", "fit", "z"};
-  SEXP out = lst(4, nms, v);
+  SEXP out = clab::lst(4, nms, v);
   UNPROTECT(4);
   return out;
 }
@@ -178,18 +160,18 @@ SEXP C_clab_r_dagcol(SEXP from, SEXP to, SEXP nn) {
   clab::who = "dagcol";
   const int ne = Rf_length(from), n = Rf_asInteger(nn);
   int nc = 0, nd = 0;
-  kc(clab_dagcol(INTEGER(from), INTEGER(to), ne, n, 0, nullptr, nullptr, nullptr, nullptr, &nc, &nd),
+  clab::kc(clab_dagcol(INTEGER(from), INTEGER(to), ne, n, 0, nullptr, nullptr, nullptr, nullptr, &nc, &nd),
      "the edges have a cycle; a DAG has none.");
   SEXP v[5];
   v[0] = PROTECT(Rf_allocVector(INTSXP, nc));
   v[1] = PROTECT(Rf_allocVector(INTSXP, nc));
   v[2] = PROTECT(Rf_allocVector(INTSXP, nc));
   v[3] = PROTECT(Rf_allocVector(LGLSXP, nc));
-  kc(clab_dagcol(INTEGER(from), INTEGER(to), ne, n, nc, INTEGER(v[0]), INTEGER(v[1]), INTEGER(v[2]), LOGICAL(v[3]),
+  clab::kc(clab_dagcol(INTEGER(from), INTEGER(to), ne, n, nc, INTEGER(v[0]), INTEGER(v[1]), INTEGER(v[2]), LOGICAL(v[3]),
                  &nc, &nd));
   v[4] = PROTECT(Rf_ScalarInteger(nd));
   static const char *const nms[] = {"a", "c", "b", "sh", "nedge"};
-  SEXP out = lst(5, nms, v);
+  SEXP out = clab::lst(5, nms, v);
   UNPROTECT(5);
   return out;
 }
@@ -252,7 +234,7 @@ SEXP C_clab_r_dagbd(SEXP fc, SEXP tc, SEXP nn, SEXP xi, SEXP yi, SEXP adj, SEXP 
   }
   v[1] = Rf_ScalarLogical(big);
   static const char *const nms[] = {"over", "big", "valid", "open", "arw", "desc", "sets"};
-  SEXP out = lst(7, nms, v);
+  SEXP out = clab::lst(7, nms, v);
   UNPROTECT(np);
   return out;
 }

@@ -23,10 +23,6 @@ namespace {
 SEXP real(R_xlen_t n) { return Rf_allocVector(REALSXP, n); }
 SEXP ints(R_xlen_t n) { return Rf_allocVector(INTSXP, n); }
 
-void kc(int rc, const char *msg) {
-  if (rc != CLAB_OK) fail("%s", msg);
-}
-
 // an element of list x by name, or R_NilValue
 SEXP elt(SEXP x, const char *nm) {
   SEXP n = Rf_getAttrib(x, R_NamesSymbol);
@@ -199,7 +195,7 @@ SEXP C_clab_r_spwt(SEXP x, SEXP y, SEXP type, SEXP k, SEXP d, SEXP nb,
       rpv = PROTECT(ints(n + 1));
       civ = PROTECT(ints(m));
       dv = PROTECT(real(m));
-      kc(clab_swknb(p.x, p.y, n, kk, me, INTEGER(civ), REAL(dv), INTEGER(iw)),
+      clab::km(clab_swknb(p.x, p.y, n, kk, me, INTEGER(civ), REAL(dv), INTEGER(iw)),
          "the kernel refused the input.");
       for (int i = 0; i <= n; ++i) INTEGER(rpv)[i] = i * kk;
       // rows in increasing order of neighbour, as the statistics need
@@ -223,12 +219,12 @@ SEXP C_clab_r_spwt(SEXP x, SEXP y, SEXP type, SEXP k, SEXP d, SEXP nb,
       const double dm = clab::one(d, "d", 0.0, std::numeric_limits<double>::infinity());
       int nnz = 0;
       rpv = PROTECT(ints(n + 1));
-      kc(clab_swband(p.x, p.y, n, dm, me, 0, INTEGER(rpv), nullptr, nullptr, &nnz,
+      clab::km(clab_swband(p.x, p.y, n, dm, me, 0, INTEGER(rpv), nullptr, nullptr, &nnz,
                      INTEGER(iw)),
          "the kernel refused the input.");
       civ = PROTECT(ints(nnz));
       dv = PROTECT(real(nnz));
-      kc(clab_swband(p.x, p.y, n, dm, me, nnz, INTEGER(rpv), INTEGER(civ), REAL(dv),
+      clab::km(clab_swband(p.x, p.y, n, dm, me, nnz, INTEGER(rpv), INTEGER(civ), REAL(dv),
                      &nnz, INTEGER(iw)),
          "the kernel refused the input.");
     }
@@ -236,7 +232,7 @@ SEXP C_clab_r_spwt(SEXP x, SEXP y, SEXP type, SEXP k, SEXP d, SEXP nb,
   }
   const R_xlen_t m = XLENGTH(civ);
   SEXP wv = PROTECT(real(m));
-  kc(clab_swwt(INTEGER(rpv), REAL(dv), n, pw, rs, REAL(wv)),
+  clab::km(clab_swwt(INTEGER(rpv), REAL(dv), n, pw, rs, REAL(wv)),
      "inverse-distance weights need distinct points: two neighbours coincide.");
   SEXP iv = PROTECT(ints(m));
   SEXP jv = PROTECT(ints(m));
@@ -269,7 +265,7 @@ SEXP C_clab_r_gearc(SEXP x, SEXP w, SEXP nsim, SEXP seed) {
   const unsigned int s = ns > 0 ? csp::seed(seed) : 0u;
   SEXP wk = PROTECT(real(n));
   double o[9];
-  kc(clab_gearc(REAL_RO(xv), n, c.rp, c.ci, c.w, ns, s, REAL(wk), o),
+  clab::km(clab_gearc(REAL_RO(xv), n, c.rp, c.ci, c.w, ns, s, REAL(wk), o),
      "`x` is constant, or `w` has no positive weight: C is undefined.");
   static const char *const nm[] = {"c", "vn", "vr", "zn", "zr", "pn", "pr", "pperm", "s0"};
   UNPROTECT(3);
@@ -286,7 +282,7 @@ SEXP C_clab_r_gorg(SEXP x, SEXP w, SEXP nsim, SEXP seed) {
   const unsigned int s = ns > 0 ? csp::seed(seed) : 0u;
   SEXP wk = PROTECT(real(n));
   double o[6];
-  kc(clab_gorg(REAL_RO(xv), n, c.rp, c.ci, c.w, ns, s, REAL(wk), o),
+  clab::km(clab_gorg(REAL_RO(xv), n, c.rp, c.ci, c.w, ns, s, REAL(wk), o),
      "G is undefined: fewer than 2 positive values of `x`, or no positive weight.");
   static const char *const nm[] = {"g", "e", "v", "z", "p", "pperm"};
   UNPROTECT(3);
@@ -311,7 +307,7 @@ SEXP C_clab_r_lmorn(SEXP x, SEXP w, SEXP nsim, SEXP seed) {
     col[j] = REAL(VECTOR_ELT(v, j));
   }
   SEXP o = PROTECT(real(7 * static_cast<R_xlen_t>(n)));
-  kc(clab_lmorn(REAL_RO(xv), n, c.rp, c.ci, c.w, ns, s, INTEGER(iw), REAL(wk), REAL(o)),
+  clab::km(clab_lmorn(REAL_RO(xv), n, c.rp, c.ci, c.w, ns, s, INTEGER(iw), REAL(wk), REAL(o)),
      "`x` is constant: local Moran is undefined.");
   for (int j = 0; j < 7; ++j) {
     std::memcpy(col[j], REAL(o) + static_cast<R_xlen_t>(j) * n, n * sizeof(double));
@@ -329,7 +325,7 @@ SEXP C_clab_r_locgi(SEXP x, SEXP w, SEXP star) {
   csr c = wread(w, n);
   const bool st = csp::flag(star, "star");
   SEXP out = PROTECT(real(n));
-  kc(clab_locgi(REAL_RO(xv), n, c.rp, c.ci, c.w, st ? 1 : 0, REAL(out)),
+  clab::km(clab_locgi(REAL_RO(xv), n, c.rp, c.ci, c.w, st ? 1 : 0, REAL(out)),
      "`x` is constant: Gi is undefined.");
   UNPROTECT(3);
   return out;
@@ -378,7 +374,7 @@ SEXP C_clab_r_dirmn(SEXP x, SEXP y, SEXP origin, SEXP w, SEXP angle,
     ++np;
   }
   double o[5];
-  kc(clab_dirmn(REAL(a), wp, n, o), "`w` must have a positive sum.");
+  clab::km(clab_dirmn(REAL(a), wp, n, o), "`w` must have a positive sum.");
   // the compass bearing (degrees clockwise from north) of the mean
   const double pi = 3.14159265358979323846;
   double b = 90.0 - o[0] * 180.0 / pi;

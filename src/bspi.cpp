@@ -13,24 +13,6 @@
 
 namespace {
 
-void kc(int rc, const char *dom = nullptr) {
-  clab::ichk(rc);
-  if (rc == CLAB_EDOM && dom) clab::fail("%s", dom);
-  if (rc != CLAB_OK) clab::fail("%s", clab_strerror(rc));
-}
-
-SEXP lst(int n, const char *const *nm, SEXP *v) {
-  SEXP out = PROTECT(Rf_allocVector(VECSXP, n));
-  SEXP s = PROTECT(Rf_allocVector(STRSXP, n));
-  for (int i = 0; i < n; ++i) {
-    SET_VECTOR_ELT(out, i, v[i]);
-    SET_STRING_ELT(s, i, Rf_mkChar(nm[i]));
-  }
-  Rf_setAttrib(out, R_NamesSymbol, s);
-  UNPROTECT(2);
-  return out;
-}
-
 }  // namespace
 
 extern "C" {
@@ -45,12 +27,12 @@ SEXP C_clab_r_idwint(SEXP mx, SEXP my, SEXP mv, SEXP tx, SEXP ty, SEXP p, SEXP k
   v[1] = PROTECT(Rf_allocVector(REALSXP, nt));
   v[2] = PROTECT(Rf_allocVector(REALSXP, g));
   v[3] = PROTECT(Rf_allocVector(REALSXP, g));
-  kc(clab_idwint(nm, REAL(mx), REAL(my), REAL(mv), nt, REAL(tx), REAL(ty), Rf_asReal(p),
+  clab::kc(clab_idwint(nm, REAL(mx), REAL(my), REAL(mv), nt, REAL(tx), REAL(ty), Rf_asReal(p),
                  Rf_asInteger(k), Rf_asReal(rad), Rf_asLogical(ll),
                  Rf_isNull(zone) ? nullptr : INTEGER(zone), g, REAL(v[0]), REAL(v[1]),
                  g ? REAL(v[2]) : nullptr, g ? REAL(v[3]) : nullptr));
   static const char *const nms[] = {"val", "used", "zval", "zn"};
-  SEXP out = lst(4, nms, v);
+  SEXP out = clab::lst(4, nms, v);
   UNPROTECT(4);
   return out;
 }
@@ -65,7 +47,7 @@ SEXP C_clab_r_gtwreg(SEXP x, SEXP y, SEXP u, SEXP v, SEXP t, SEXP h, SEXP tau, S
   r[3] = PROTECT(Rf_allocVector(REALSXP, n));
   r[4] = PROTECT(Rf_allocVector(REALSXP, n));
   r[5] = PROTECT(Rf_allocVector(REALSXP, 7));
-  kc(clab_gtwreg(n, k, REAL(x), REAL(y), REAL(u), REAL(v), Rf_isNull(t) ? nullptr : REAL(t),
+  clab::kc(clab_gtwreg(n, k, REAL(x), REAL(y), REAL(u), REAL(v), Rf_isNull(t) ? nullptr : REAL(t),
                  Rf_asReal(h), Rf_asReal(tau), Rf_asLogical(ll), REAL(r[0]), REAL(r[1]),
                  REAL(r[2]), REAL(r[3]), REAL(r[4]), REAL(r[5])),
      "a local fit is singular: widen the bandwidth or drop a regressor.");
@@ -74,7 +56,7 @@ SEXP C_clab_r_gtwreg(SEXP x, SEXP y, SEXP u, SEXP v, SEXP t, SEXP h, SEXP tau, S
   for (int i = 0; i < 7; ++i) SET_STRING_ELT(s, i, Rf_mkChar(sn[i]));
   Rf_setAttrib(r[5], R_NamesSymbol, s);
   static const char *const nms[] = {"coef", "se", "fit", "hat", "loo", "stat"};
-  SEXP out = lst(6, nms, r);
+  SEXP out = clab::lst(6, nms, r);
   UNPROTECT(7);
   return out;
 }
@@ -90,7 +72,7 @@ SEXP C_clab_r_asrule(SEXP xc, SEXP nx, SEXP yc, SEXP ny, SEXP minsup, SEXP minco
   int *lh = reinterpret_cast<int *>(R_alloc(static_cast<size_t>(m), sizeof(int)));
   int *rh = reinterpret_cast<int *>(R_alloc(static_cast<size_t>(m), sizeof(int)));
   double *o = reinterpret_cast<double *>(R_alloc(static_cast<size_t>(m) * 5, sizeof(double)));
-  kc(clab_asrule(n, INTEGER(xc), a, INTEGER(yc), b, Rf_asReal(minsup), Rf_asReal(minconf),
+  clab::kc(clab_asrule(n, INTEGER(xc), a, INTEGER(yc), b, Rf_asReal(minsup), Rf_asReal(minconf),
                  Rf_asLogical(empty), &nr, lh, rh, o));
   SEXP v[3];
   v[0] = PROTECT(Rf_allocVector(INTSXP, nr));
@@ -102,7 +84,7 @@ SEXP C_clab_r_asrule(SEXP xc, SEXP nx, SEXP yc, SEXP ny, SEXP minsup, SEXP minco
     for (int j = 0; j < 5; ++j) REAL(v[2])[static_cast<size_t>(j) * nr + i] = o[i * 5 + j];
   }
   static const char *const nms[] = {"lhs", "rhs", "out"};
-  SEXP out = lst(3, nms, v);
+  SEXP out = clab::lst(3, nms, v);
   UNPROTECT(3);
   return out;
 }
@@ -127,7 +109,7 @@ SEXP C_clab_r_ifesc(SEXP y, SEXP x, SEXP a, SEXP r, SEXP rmax, SEXP maxit, SEXP 
   v[4] = PROTECT(Rf_allocVector(REALSXP, ne + 1));
   v[5] = PROTECT(Rf_allocMatrix(REALSXP, nb, ne + 1));
   v[6] = PROTECT(Rf_allocVector(REALSXP, 8));
-  kc(clab_ifesc(REAL(y), REAL(x), p, INTEGER(a), n, nt, rr, rx, Rf_asInteger(maxit), Rf_asReal(tol),
+  clab::kc(clab_ifesc(REAL(y), REAL(x), p, INTEGER(a), n, nt, rr, rx, Rf_asInteger(maxit), Rf_asReal(tol),
                 Rf_isNull(bm) ? nullptr : INTEGER(bm), nb, REAL(v[0]), REAL(v[1]), REAL(v[2]), REAL(v[3]),
                 REAL(v[4]), REAL(v[5]), REAL(v[6])),
      "a treated unit has too few periods before adoption for the factors, or a fit is singular.");
@@ -143,7 +125,7 @@ SEXP C_clab_r_ifesc(SEXP y, SEXP x, SEXP a, SEXP r, SEXP rmax, SEXP maxit, SEXP 
   for (R_xlen_t i = 0; i < static_cast<R_xlen_t>(nt) * r1; ++i) REAL(fc)[i] = REAL(v[2])[i];
   v[2] = fc;
   static const char *const nms[] = {"beta", "y0", "fac", "cv", "ef", "bef", "st"};
-  SEXP out = lst(7, nms, v);
+  SEXP out = clab::lst(7, nms, v);
   UNPROTECT(10);
   return out;
 }
@@ -155,9 +137,9 @@ SEXP C_clab_r_cemtch(SEXP code, SEXP tr, SEXP lcode) {
   v[0] = PROTECT(Rf_allocVector(INTSXP, n));
   v[1] = PROTECT(Rf_allocVector(REALSXP, n));
   v[2] = PROTECT(Rf_allocVector(REALSXP, 6));
-  kc(clab_cemtch(INTEGER(code), n, k, INTEGER(tr), INTEGER(lcode), lk, INTEGER(v[0]), REAL(v[1]), REAL(v[2])));
+  clab::kc(clab_cemtch(INTEGER(code), n, k, INTEGER(tr), INTEGER(lcode), lk, INTEGER(v[0]), REAL(v[1]), REAL(v[2])));
   static const char *const nms[] = {"strata", "w", "st"};
-  SEXP out = lst(3, nms, v);
+  SEXP out = clab::lst(3, nms, v);
   UNPROTECT(3);
   return out;
 }

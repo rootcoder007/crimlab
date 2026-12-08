@@ -33,12 +33,6 @@ SEXP ints(R_xlen_t n) { return Rf_allocVector(INTSXP, n); }
 
 // a kernel's code: CLAB_OK passes; otherwise the message msg, or the
 // kernel's own words when msg is null
-void kc(int rc, const char *msg = nullptr) {
-  if (rc == CLAB_OK) return;
-  if (msg == nullptr) msg = clab_strerror(rc);
-  fail("%s", msg);
-}
-
 // weights: NULL for none, otherwise n finite numbers >= 0 with a positive
 // sum
 const double *wts(SEXP w, int n, SEXP *keep) {
@@ -84,17 +78,6 @@ SEXP lst(SEXP v, const char *const *nm) { return clab::nlist(v, nm); }
 
 // a data frame of k double columns of length n, named nm; col[j] gives
 // each column's storage
-SEXP dframe(int k, int n, const char *const *nm, double **col) {
-  SEXP v = PROTECT(Rf_allocVector(VECSXP, k));
-  for (int j = 0; j < k; ++j) {
-    SET_VECTOR_ELT(v, j, real(n));
-    col[j] = REAL(VECTOR_ELT(v, j));
-  }
-  SEXP f = clab::frame(v, nm);
-  UNPROTECT(1);
-  return f;
-}
-
 }  // namespace
 
 extern "C" {
@@ -120,7 +103,7 @@ SEXP C_clab_r_hvdist(SEXP from, SEXP to, SEXP r) {
     q[2 * n + i] = b.x[b.n == 1 ? 0 : i];
     q[3 * n + i] = b.y[b.n == 1 ? 0 : i];
   }
-  kc(clab_hvdist(q, q + n, q + 2 * n, q + 3 * n, n, rad, REAL(d)));
+  clab::km(clab_hvdist(q, q + n, q + 2 * n, q + 3 * n, n, rad, REAL(d)));
   UNPROTECT(5);
   return d;
 }
@@ -143,8 +126,8 @@ SEXP C_clab_r_eqproj(SEXP x, SEXP y, SEXP lon0, SEXP lat0, SEXP r) {
   }
   static const char *const nm[] = {"x", "y"};
   double *col[2];
-  SEXP f = PROTECT(dframe(2, p.n, nm, col));
-  kc(clab_eqproj(p.x, p.y, p.n, c0, c1, rad, col[0], col[1]),
+  SEXP f = PROTECT(clab::dframe(2, p.n, nm, col));
+  clab::km(clab_eqproj(p.x, p.y, p.n, c0, c1, rad, col[0], col[1]),
      "a point lies at the antipode of the centre.");
   SEXP at = PROTECT(Rf_allocVector(REALSXP, 2));
   REAL(at)[0] = c0;
@@ -162,8 +145,8 @@ SEXP C_clab_r_eqinv(SEXP x, SEXP y, SEXP lon0, SEXP lat0, SEXP r) {
   const double c1 = in(lat0, "lat0", -90.0, 90.0);
   static const char *const nm[] = {"lon", "lat"};
   double *col[2];
-  SEXP f = PROTECT(dframe(2, p.n, nm, col));
-  kc(clab_eqinv(p.x, p.y, p.n, c0, c1, rad, col[0], col[1]),
+  SEXP f = PROTECT(clab::dframe(2, p.n, nm, col));
+  clab::km(clab_eqinv(p.x, p.y, p.n, c0, c1, rad, col[0], col[1]),
      "a point lies farther than 2 r from the centre.");
   UNPROTECT(2);
   return f;
@@ -191,7 +174,7 @@ SEXP C_clab_r_cgstat(SEXP x, SEXP y, SEXP w, SEXP k, SEXP lonlat) {
   PROTECT(keep);
   const int kk = kdiv(k, wsum(wp, p.n));
   double o[10];
-  kc(clab_cgstat(p.x, p.y, wp, p.n, kk, o));
+  clab::km(clab_cgstat(p.x, p.y, wp, p.n, kk, o));
   if (p.ll) {
     // the means of projected coordinates depend on their origin: not given
     csp::back(p, o + 1, o + 2, 1);
@@ -208,7 +191,7 @@ SEXP C_clab_r_cgmedn(SEXP x, SEXP y, SEXP lonlat) {
   csp::pts p = csp::xy(x, y, lonlat);
   SEXP work = PROTECT(real(p.n));
   double o[2];
-  kc(clab_cgmedn(p.x, p.y, p.n, REAL(work), o));
+  clab::km(clab_cgmedn(p.x, p.y, p.n, REAL(work), o));
   csp::back(p, o, o + 1, 1);
   static const char *const nm[] = {"x", "y"};
   UNPROTECT(2);
@@ -240,7 +223,7 @@ SEXP C_clab_r_webpt(SEXP x, SEXP y, SEXP w, SEXP start, SEXP tol,
   const double tl = posn(tol, "tol");
   const int mi = clab::whole(maxit, "maxit", 0);
   double o[6];
-  kc(clab_webpt(p.x, p.y, wp, p.n, has ? s : nullptr, tl, mi, o));
+  clab::km(clab_webpt(p.x, p.y, wp, p.n, has ? s : nullptr, tl, mi, o));
   csp::back(p, o, o + 1, 1);
   static const char *const nm[] = {"x", "y", "obj", "gap", "iter", "code"};
   UNPROTECT(2 + nb);
@@ -262,7 +245,7 @@ SEXP C_clab_r_sdell(SEXP x, SEXP y, SEXP w, SEXP k, SEXP c, SEXP lonlat) {
   const int kk = kdiv(k, wsum(wp, p.n));
   const double cc = posn(c, "c");
   double o[6];
-  kc(clab_sdell(p.x, p.y, wp, p.n, kk, cc, o));
+  clab::km(clab_sdell(p.x, p.y, wp, p.n, kk, cc, o));
   csp::back(p, o, o + 1, 1);
   static const char *const nm[] = {"mx", "my", "a", "b", "angle", "area"};
   UNPROTECT(2 + nb);
@@ -276,7 +259,7 @@ SEXP C_clab_r_cvhull(SEXP x, SEXP y, SEXP lonlat) {
   SEXP h = PROTECT(ints(2 * static_cast<R_xlen_t>(p.n)));
   int nh = 0;
   double o[2];
-  kc(clab_cvhull(p.x, p.y, p.n, INTEGER(iw), INTEGER(h), &nh, o),
+  clab::km(clab_cvhull(p.x, p.y, p.n, INTEGER(iw), INTEGER(h), &nh, o),
      "coordinates must be 0 or of magnitude from 1e-140 to 1e150.");
   SEXP out = PROTECT(Rf_allocVector(VECSXP, 3));
   SEXP id = ints(nh);
@@ -350,13 +333,13 @@ SEXP C_clab_r_nnidx(SEXP x, SEXP y, SEXP win, SEXP kmax, SEXP nsim,
                          (me ? nk : 0)));
   SEXP dv = PROTECT(dd ? real(static_cast<R_xlen_t>(n) * km) : R_NilValue);
   SEXP o = PROTECT(real(6 * static_cast<R_xlen_t>(km) + 4));
-  kc((me ? clab_nnidm : clab_nnidx)(p.x, p.y, n, w, km, ns, sd,
+  clab::km((me ? clab_nnidm : clab_nnidx)(p.x, p.y, n, w, km, ns, sd,
                                    dd ? REAL(dv) : nullptr, INTEGER(iw),
                                    REAL(wk), REAL(o)));
   static const char *const on[] = {"k", "mean", "exp", "ratio", "pclu",
                                    "preg", "sd"};
   double *c[7];
-  SEXP ord = PROTECT(dframe(7, km, on, c));
+  SEXP ord = PROTECT(clab::dframe(7, km, on, c));
   for (int k = 0; k < km; ++k) {
     c[0][k] = k + 1;
     for (int j = 0; j < 6; ++j) c[j + 1][k] = REAL(o)[6 * k + j];
@@ -400,8 +383,8 @@ SEXP C_clab_r_ripk(SEXP x, SEXP y, SEXP win, SEXP r, SEXP corr, SEXP metr) {
   SEXP wk = PROTECT(real(4 * static_cast<R_xlen_t>(m)));
   static const char *const nm[] = {"r", "k", "l"};
   double *c[3];
-  SEXP f = PROTECT(dframe(3, m, nm, c));
-  kc(clab_ripkm(p.x, p.y, p.n, w, REAL_RO(rv), m, co, me, INTEGER(iw),
+  SEXP f = PROTECT(clab::dframe(3, m, nm, c));
+  clab::km(clab_ripkm(p.x, p.y, p.n, w, REAL_RO(rv), m, co, me, INTEGER(iw),
                 REAL(wk), c[1]));
   // L(r) = r under randomness: K / pi (Euclidean), K / 2 (Manhattan, the
   // area of its ball being 2 r^2)
@@ -426,11 +409,11 @@ SEXP C_clab_r_ripenv(SEXP x, SEXP y, SEXP win, SEXP r, SEXP corr, SEXP nsim,
   SEXP iw = PROTECT(ints(2 * static_cast<R_xlen_t>(p.n) + 2));
   SEXP wk = PROTECT(real(5 * static_cast<R_xlen_t>(m) + 2 * static_cast<R_xlen_t>(p.n)));
   SEXP o = PROTECT(real(4 * static_cast<R_xlen_t>(m) + 2));
-  kc(clab_ripenv(p.x, p.y, p.n, w, REAL_RO(rv), m, co, ns, sd, INTEGER(iw),
+  clab::km(clab_ripenv(p.x, p.y, p.n, w, REAL_RO(rv), m, co, ns, sd, INTEGER(iw),
                  REAL(wk), REAL(o)));
   static const char *const en[] = {"r", "obs", "lo", "hi", "mean"};
   double *c[5];
-  SEXP env = PROTECT(dframe(5, m, en, c));
+  SEXP env = PROTECT(clab::dframe(5, m, en, c));
   for (int j = 0; j < m; ++j) {
     c[0][j] = REAL_RO(rv)[j];
     for (int b = 0; b < 4; ++b) c[b + 1][j] = REAL(o)[b * m + j];
@@ -536,7 +519,7 @@ void backcols(const csp::pts &p, double *a, double *b, int m) {
 SEXP ctab(const csp::pts &p, const double *cs, int nc, int w,
           const char *const *nm, int cx) {
   double *c[16];
-  SEXP f = PROTECT(dframe(w, nc, nm, c));
+  SEXP f = PROTECT(clab::dframe(w, nc, nm, c));
   for (int i = 0; i < nc; ++i) {
     for (int j = 0; j < w; ++j) c[j][i] = cs[static_cast<R_xlen_t>(i) * w + j];
   }
@@ -561,7 +544,7 @@ SEXP C_clab_r_fzmode(SEXP x, SEXP y, SEXP r, SEXP count, SEXP metr,
   SEXP iw = PROTECT(ints(2 * static_cast<R_xlen_t>(p.n) + 2));
   if (Rf_isNull(count) && me == 0) {
     SEXP out = PROTECT(ints(p.n));
-    kc(clab_fzmode(p.x, p.y, p.n, rad, INTEGER(iw), INTEGER(out)));
+    clab::km(clab_fzmode(p.x, p.y, p.n, rad, INTEGER(iw), INTEGER(out)));
     UNPROTECT(3);
     return out;
   }
@@ -571,11 +554,11 @@ SEXP C_clab_r_fzmode(SEXP x, SEXP y, SEXP r, SEXP count, SEXP metr,
   const double dm = rad > 0 ? rad : std::numeric_limits<double>::min();
   SEXP rp = PROTECT(ints(p.n + 1));
   int nnz = 0;
-  kc(clab_swband(p.x, p.y, p.n, dm, me, 0, INTEGER(rp), nullptr, nullptr, &nnz,
+  clab::km(clab_swband(p.x, p.y, p.n, dm, me, 0, INTEGER(rp), nullptr, nullptr, &nnz,
                  INTEGER(iw)));
   SEXP ci = PROTECT(ints(nnz));
   SEXP dv = PROTECT(real(nnz));
-  kc(clab_swband(p.x, p.y, p.n, dm, me, nnz, INTEGER(rp), INTEGER(ci), REAL(dv),
+  clab::km(clab_swband(p.x, p.y, p.n, dm, me, nnz, INTEGER(rp), INTEGER(ci), REAL(dv),
                  &nnz, INTEGER(iw)));
   const double *c = Rf_isNull(cv) ? nullptr : REAL(cv);
   SEXP out = PROTECT(c ? real(p.n) : ints(p.n));
@@ -637,13 +620,13 @@ SEXP C_clab_r_kmpart(SEXP x, SEXP y, SEXP k, SEXP init, SEXP cell, SEXP upd,
   SEXP iw = PROTECT(ints(2 * static_cast<R_xlen_t>(n)));
   SEXP wk = PROTECT(real(2 * static_cast<R_xlen_t>(n)));
   SEXP o = PROTECT(real(4 + 3 * static_cast<R_xlen_t>(kk)));
-  kc(clab_kmpart(pz.x, pz.y, n, kk, in0, par, sd, up, mi, REAL(cen),
+  clab::km(clab_kmpart(pz.x, pz.y, n, kk, in0, par, sd, up, mi, REAL(cen),
                  INTEGER(cl), INTEGER(iw), REAL(wk), REAL(o)),
      in0 == 1 ? "fewer distinct points than `k`."
               : "fewer than `k` cells hold points far enough apart.");
   static const char *const cn[] = {"x", "y", "n", "ss", "sd"};
   double *c[5];
-  SEXP ct = PROTECT(dframe(5, kk, cn, c));
+  SEXP ct = PROTECT(clab::dframe(5, kk, cn, c));
   for (int j = 0; j < kk; ++j) {
     c[0][j] = REAL(cen)[j];
     c[1][j] = REAL(cen)[kk + j];
@@ -698,7 +681,7 @@ SEXP C_clab_r_nnhclu(SEXP x, SEXP y, SEXP area, SEXP fixd, SEXP pv,
   SEXP cl = PROTECT(Rf_allocMatrix(INTSXP, n, mo));
   SEXP cs = PROTECT(real(11 * static_cast<R_xlen_t>(n)));
   int nc = 0;
-  kc(clab_nnhclu(pz.x, pz.y, n, ar, fd, z, mp, mh, mo, kk, cc, INTEGER(iw),
+  clab::km(clab_nnhclu(pz.x, pz.y, n, ar, fd, z, mp, mh, mo, kk, cc, INTEGER(iw),
                  REAL(wk), INTEGER(cl), &nc, REAL(cs)));
   int *q = INTEGER(cl);
   for (R_xlen_t i = 0; i < static_cast<R_xlen_t>(n) * mo; ++i) {
@@ -746,7 +729,7 @@ SEXP C_clab_r_stacel(SEXP x, SEXP y, SEXP win, SEXP nx, SEXP ny, SEXP r,
   SEXP cl = PROTECT(ints(n));
   SEXP cs = PROTECT(real(8 * n));
   int nc = 0;
-  kc(clab_stacel(pz.x, pz.y, pz.n, w, gx, gy, rad, tq, mp, kk, cc, INTEGER(iw),
+  clab::km(clab_stacel(pz.x, pz.y, pz.n, w, gx, gy, rad, tq, mp, kk, cc, INTEGER(iw),
                  REAL(wk), INTEGER(cl), &nc, REAL(cs)));
   static const char *const cn[] = {"points", "mx", "my", "wx", "wy",
                                    "a", "b", "angle"};
@@ -848,7 +831,7 @@ SEXP C_clab_r_mantst(SEXP x, SEXP y, SEXP t, SEXP cs, SEXP ct, SEXP nsim,
   const unsigned int sd = ns > 0 ? csp::seed(seed) : 0u;
   SEXP iw = PROTECT(ints(p.n));
   double o[5];
-  kc(clab_mantm(p.x, p.y, REAL_RO(tv), p.n, me, a, b, ns, sd, INTEGER(iw), o),
+  clab::km(clab_mantm(p.x, p.y, REAL_RO(tv), p.n, me, a, b, ns, sd, INTEGER(iw), o),
      "the distances or the time intervals are all equal: r is undefined.");
   static const char *const nm[] = {"r", "pairs", "pup", "plo", "p2"};
   UNPROTECT(3 + nb);
@@ -869,10 +852,10 @@ SEXP C_clab_r_stmavg(SEXP x, SEXP y, SEXP t, SEXP span, SEXP lonlat) {
   if (sp % 2 == 0) fail("`span` must be odd.");
   SEXP iw = PROTECT(ints(p.n));
   SEXP o = PROTECT(real(4 * static_cast<R_xlen_t>(p.n)));
-  kc(clab_stmavg(p.x, p.y, REAL_RO(tv), p.n, sp, INTEGER(iw), REAL(o)));
+  clab::km(clab_stmavg(p.x, p.y, REAL_RO(tv), p.n, sp, INTEGER(iw), REAL(o)));
   static const char *const nm[] = {"mx", "my", "n"};
   double *c[3];
-  SEXP f = PROTECT(dframe(3, p.n, nm, c));
+  SEXP f = PROTECT(clab::dframe(3, p.n, nm, c));
   for (int q = 0; q < p.n; ++q) {
     const double *r = REAL(o) + 4 * static_cast<R_xlen_t>(q);
     const int i = static_cast<int>(r[0]);
@@ -893,7 +876,7 @@ SEXP C_clab_r_jtdecay(SEXP d, SEXP type, SEXP par, SEXP tab) {
   const int n = clab::xlen(dv, "d");
   decay f = mkdecay(type, par, tab);
   SEXP out = PROTECT(real(n));
-  kc(clab_jtdecay(REAL_RO(dv), n, f.type, REAL_RO(f.par),
+  clab::km(clab_jtdecay(REAL_RO(dv), n, f.type, REAL_RO(f.par),
                   f.type == 5 ? REAL_RO(f.tab) : nullptr,
                   f.type == 5 ? static_cast<int>(XLENGTH(f.tab)) : 0, REAL(out)),
      "`par` is outside the domain of this decay type.");
@@ -914,7 +897,7 @@ SEXP C_clab_r_jtsurf(SEXP x, SEXP y, SEXP win, SEXP nx, SEXP ny, SEXP type,
   SEXP raw = PROTECT(Rf_allocMatrix(REALSXP, g.nx, g.ny));
   SEXP prob = PROTECT(Rf_allocMatrix(REALSXP, g.nx, g.ny));
   double pk[3];
-  kc(clab_jtsurf(p.x, p.y, p.n, g.nx, g.ny, g.x0, g.y0, g.dx, g.dy, me, md,
+  clab::km(clab_jtsurf(p.x, p.y, p.n, g.nx, g.ny, g.x0, g.y0, g.dx, g.dy, me, md,
                  f.type, REAL_RO(f.par), f.type == 5 ? REAL_RO(f.tab) : nullptr,
                  f.type == 5 ? static_cast<int>(XLENGTH(f.tab)) : 0, REAL(raw),
                  REAL(prob), pk),
@@ -952,7 +935,7 @@ SEXP C_clab_r_jtcal(SEXP d, SEXP t, SEXP h, SEXP w, SEXP kern, SEXP refl) {
                                    "uniform", "laplace"};
   const int kk = csp::pick(kern, "kern", ko, 5);
   SEXP out = PROTECT(real(k));
-  kc(clab_jtcal(REAL_RO(dv), wp, m, kk, bw, rf ? 1 : 0, REAL_RO(tv), k,
+  clab::km(clab_jtcal(REAL_RO(dv), wp, m, kk, bw, rf ? 1 : 0, REAL_RO(tv), k,
                 REAL(out)));
   UNPROTECT(4 + nb);
   return out;
@@ -972,7 +955,7 @@ SEXP C_clab_r_jtacc(SEXP prob, SEXP win, SEXP base) {
   double w[4] = {g.x0, g.x0 + g.dx * g.nx, g.y0, g.y0 + g.dy * g.ny};
   if (!csp::inside(w, hx, hy)) fail("`base` must lie inside `win`.");
   double o[6];
-  kc(clab_jtacc(REAL_RO(pv), g.nx, g.ny, g.x0, g.y0, g.dx, g.dy, hx, hy, o));
+  clab::km(clab_jtacc(REAL_RO(pv), g.nx, g.ny, g.x0, g.y0, g.dx, g.dy, hx, hy, o));
   o[4] += 1;
   o[5] += 1;
   static const char *const nm[] = {"p", "hitbest", "hitworst", "err",
@@ -1012,12 +995,12 @@ SEXP C_clab_r_bjtc(SEXP pj, SEXP od, SEXP dest) {
     INTEGER(di)[k] = static_cast<int>(v) - 1;
   }
   SEXP o = PROTECT(real(5 * static_cast<R_xlen_t>(no)));
-  kc(clab_bjtc(REAL_RO(pv), no, REAL(tr), nd, INTEGER(di), m, REAL(o)),
+  clab::km(clab_bjtc(REAL_RO(pv), no, REAL(tr), nd, INTEGER(di), m, REAL(o)),
      "a block sums to 0: no journey-to-crime value, no solved offence, or "
      "no solved offence in the series' zones.");
   static const char *const nm[] = {"pj", "po", "pod", "prod", "risk"};
   double *c[5];
-  SEXP f = PROTECT(dframe(5, no, nm, c));
+  SEXP f = PROTECT(clab::dframe(5, no, nm, c));
   for (int b = 0; b < 5; ++b) {
     std::memcpy(c[b], REAL(o) + static_cast<R_xlen_t>(b) * no, no * sizeof(double));
   }
