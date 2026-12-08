@@ -297,7 +297,8 @@ bool k_vdlk(const Node &a, Node &out, std::string &err) {
     err = "`y` and `cl` must have one value per row of `x`.";
     return false;
   }
-  const std::vector<int> cl(clv.begin(), clv.end());
+  std::vector<int> cl(clv.size());
+  for (std::size_t i = 0; i < clv.size(); i++) cl[i] = static_cast<int>(clv[i]);
   std::vector<double> b;
   vdk::Mat v;
   const bool ok = vdk::vdlgt(x.v, x.r, x.c, y, cl, hascl, b, v);

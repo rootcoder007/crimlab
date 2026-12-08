@@ -190,10 +190,16 @@ bool k_adbvot(const Node &a, Node &out, std::string &err) {
     return false;
   }
   Tr t;
-  t.var.assign(var.begin(), var.end());
-  t.lft.assign(lft.begin(), lft.end());
-  t.rgt.assign(rgt.begin(), rgt.end());
-  t.cls.assign(cls.begin(), cls.end());
+  // whole numbers sent as doubles; MSVC rejects the implicit conversion
+  const auto toi = [](const std::vector<double> &d) {
+    std::vector<int> r(d.size());
+    for (std::size_t i = 0; i < d.size(); i++) r[i] = static_cast<int>(d[i]);
+    return r;
+  };
+  t.var = toi(var);
+  t.lft = toi(lft);
+  t.rgt = toi(rgt);
+  t.cls = toi(cls);
   t.cut = cut;
   std::vector<double> v(z(x.r) * z(K), 0.0);
   for (std::size_t m = 0; m < al.size(); ++m) {

@@ -900,9 +900,11 @@ bool k_jdgk(const Node &a, Node &out, std::string &) {
     out.add("nskip", ivec(V(1, B.nskip)));
   } else if (op == "dm") {
     const V &rg = dv("rg");
+    std::vector<char> rgc(rg.size());
+    for (std::size_t i = 0; i < rg.size(); i++) rgc[i] = static_cast<char>(rg[i]);
     const jdg::Dm D = jdg::dm(dv("w"), dv("rel"), dv("y"), dv("v"), dv("jh"), dv("m"), static_cast<int>(dv("cells")[0]),
                               dv("alpha")[0], static_cast<int>(dv("bins")[0]), dv("rmax"),
-                              std::vector<char>(rg.begin(), rg.end()), static_cast<int>(dv("nq")[0]));
+                              rgc, static_cast<int>(dv("nq")[0]));
     out.add("c", vec(V(D.c, D.c + 4)));
     out.add("share", vec(V(D.sh, D.sh + 3)));
     Node t = list();
@@ -916,9 +918,11 @@ bool k_jdgk(const Node &a, Node &out, std::string &) {
     out.add("rj", num(D.rj));
   } else if (op == "lck") {
     const V &lk = dv("lock");
+    std::vector<char> lkc(lk.size());
+    for (std::size_t i = 0; i < lk.size(); i++) lkc[i] = static_cast<char>(lk[i]);
     std::vector<int> part, held;
     V sz;
-    jdg::lck(ints("cc"), static_cast<std::size_t>(dv("ng")[0]), std::vector<char>(lk.begin(), lk.end()),
+    jdg::lck(ints("cc"), static_cast<std::size_t>(dv("ng")[0]), lkc,
              dv("hcl")[0], dv("hca")[0], dv("ps"), dv("seed")[0], part, held, sz);
     out.add("part", ivec(V(part.begin(), part.end())));
     out.add("held", ivec(V(held.begin(), held.end())));

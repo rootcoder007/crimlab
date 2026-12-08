@@ -25,7 +25,9 @@ const std::vector<double> &dv(const Node &a, const char *k) {
 int iv(const Node &a, const char *k) { return static_cast<int>(dv(a, k)[0]); }
 std::vector<int> ints(const Node &a, const char *k) {
   const std::vector<double> &d = dv(a, k);
-  return std::vector<int>(d.begin(), d.end());
+  std::vector<int> r(d.size());
+  for (std::size_t i = 0; i < d.size(); i++) r[i] = static_cast<int>(d[i]);
+  return r;
 }
 Node mat(const std::vector<double> &v, std::size_t r, std::size_t c) {
   Node n = vec(v);
