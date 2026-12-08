@@ -58,6 +58,12 @@ hlmfit <- function(formula, data, REML = TRUE) {
   y <- stats::model.response(mf)
   X <- stats::model.matrix(parts$fixed, mf)
   g <- factor(mf[[gvar]])
+  # one group leaves the variance ratio unidentified: the search would stop
+  # at its bound and report that as an estimate
+  if (nlevels(g) < 2L) {
+    stop("the grouping variable `", gvar, "` needs at least two groups; ",
+         "it has ", nlevels(g), call. = FALSE)
+  }
   # the numbers are the kernel's (src/hlm.cpp), which is what the command line
   # and the other bindings call; the formula and the design matrix are R's
   fit <- .Call(C_clab_r_hlmfit, as.double(y), X, g, isTRUE(REML))

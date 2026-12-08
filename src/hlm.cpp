@@ -153,7 +153,8 @@ bool at_lambda(double lambda, const double *y, const double *x, size_t n,
 fit reml(const double *y, const double *x, size_t n, size_t p,
          const int *group, size_t ngroups, bool reml) {
   fit out;
-  if (n == 0 || p == 0 || ngroups == 0 || p >= n) return out;
+  // one group leaves lambda unidentified (the search would stop at its bound)
+  if (n == 0 || p == 0 || ngroups < 2 || p >= n) return out;
 
   // golden-section search on log lambda, which is a one-dimensional problem
   // with a single well-behaved maximum

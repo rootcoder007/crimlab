@@ -170,6 +170,7 @@ err "choice" 'sqrtlw: `metric` must be one of "euclid", "grid".' 1 "$c" sqrtlw -
 err "by name" 'impfpr: `ppv` must name the same units as `p`; `ppv` has no b.' 1 "$c" impfpr --p '{"a":0.3,"b":0.5}' --ppv '{"a":0.6,"c":0.7}' --fnr '{"a":0.1,"b":0.2}'
 err "no function" 'crimlab: no function nope (crimlab -l lists them).' 2 "$c" nope
 err "bad JSON" 'crimlab: --p: the value is not JSON: [1,' 2 "$c" cllr --p '[1,'
+err "one group" 'hlmfit: `grp` needs at least two groups; it has 1.' 1 "$c" hlmfit --y '[1,2,3,5]' --x '[[1],[1],[1],[1]]' --grp '[1,1,1,1]'
 # a fit that names more lags than it has terms, or fewer than none
 badfit='{"model":"lag","coef":{"term":["x","rho"],"est":[1,0.4]},"vcov":[[1,0,0],[0,1,0],[0,0,1]],"nlag":NL}'
 err "more lags than terms" 'spill: `fit` is not a sarml() fit.' 1 "$c" spill --fit "$(echo "$badfit" | sed 's/NL/5/')"

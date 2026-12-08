@@ -105,6 +105,12 @@ test_that("a formula with no fixed term fits the intercept", {
   expect_named(a$coefficients, "(Intercept)")
 })
 
+test_that("a single group is refused", {
+  d <- strong
+  d$g <- 1
+  expect_error(hlmfit(y ~ x + (1 | g), d), "at least two groups")
+})
+
 test_that("the printed form reports both variance components", {
   expect_output(print(hlmfit(y ~ x + (1 | g), strong)), "sd\\(group\\)")
 })
