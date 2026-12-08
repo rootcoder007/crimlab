@@ -487,74 +487,15 @@ print.dynprb <- function(x, ...) {
   list(keep = keep, notes = notes)
 }
 
-#' log Phi(z) and the derivative of it, phi(z) / Phi(z), for z cut at
-#' -35 (below it Phi underflows).
-#' @noRd
-.dpmills <- function(z) {
-  z <- pmax(z, -35)
-  lp <- stats::pnorm(z, log.p = TRUE)
-  lam <- exp(stats::dnorm(z, log = TRUE) - lp)
-  # the curvature lam (lam + z), in (0, 1), at the same cut z: with the
-  # uncut z it turns negative below -35
-  list(lp = lp, lam = lam, cc = lam * (lam + z))
-}
-
+#' The kernels below are in src/bdynprb.cpp.
 #' The pooled probit of y on Z by Newton-Raphson: coefficients,
 #' variance and log-likelihood, or NULL without a finite maximum.
 #' @noRd
-.dppool <- function(Z, y) {
-  q <- 2 * y - 1
-  b <- numeric(ncol(Z))
-  ll <- -Inf
-  for (it in 1:100) {
-    eta <- drop(Z %*% b)
-    m <- .dpmills(q * eta)
-    lam <- q * m[["lam"]]
-    v <- .evinv(crossprod(Z * m[["cc"]], Z))
-    if (is.null(v)) {
-      return(NULL)
-    }
-    st <- drop(v %*% crossprod(Z, lam))
-    ll <- sum(m[["lp"]])
-    if (max(abs(st)) < 1e-10) {
-      return(list(b = b, v = v, ll = ll))
-    }
-    b <- b + st
-    if (max(abs(b)) > 30) {
-      return(NULL)
-    }
-  }
-  NULL
-}
+.dppool <- function(Z, y) .Call(C_clab_r_dppool, Z, as.double(y))
 
 #' The Gauss-Hermite rule of n points for the weight exp(-x^2) (Golub-Welsch).
 #' @noRd
-.dpgh <- function(n) {
-  k <- seq_len(n - 1L)
-  J <- matrix(0, n, n)
-  J[cbind(k, k + 1L)] <- J[cbind(k + 1L, k)] <- sqrt(k / 2)
-  e <- eigen(J, symmetric = TRUE)
-  o <- order(e[["values"]])
-  list(x = e[["values"]][o], w = sqrt(pi) * e[["vectors"]][1L, o]^2)
-}
-
-#' The mode of each person's integrand in u and its scale there.
-#' @noRd
-.dpmode <- function(m, q, p, n, sg) {
-  u <- numeric(n)
-  h <- rep(1, n)
-  for (it in 1:50) {
-    eta <- m + sg * u[p]
-    ml <- .dpmills(q * eta)
-    lam <- q * ml[["lam"]]
-    g <- sg * as.numeric(rowsum(lam, p)) - u
-    h <- sg^2 * as.numeric(rowsum(ml[["cc"]], p)) + 1
-    st <- g / h
-    u <- u + st
-    if (max(abs(st)) < 1e-10) break
-  }
-  list(u = u, s = 1 / sqrt(h))
-}
+.dpgh <- function(n) .Call(C_clab_r_dpgh, n)
 
 #' The log-likelihood at par (the coefficients of Z, then sigma) by
 #' adaptive Gauss-Hermite quadrature with the rule gh, the persons'
@@ -562,47 +503,8 @@ print.dynprb <- function(x, ...) {
 #' fixed in the derivatives.
 #' @noRd
 .dpll <- function(a, par, gh) {
-  Z <- a[["Z"]]
-  p <- a[["p"]]
-  n <- a[["n"]]
-  nz <- ncol(Z)
-  sg <- par[nz + 1L]
-  q <- 2 * a[["y"]] - 1
-  m <- drop(Z %*% par[seq_len(nz)])
-  md <- .dpmode(m, q, p, n, sg)
-  K <- length(gh[["x"]])
-  U <- md[["u"]] + sqrt(2) * outer(md[["s"]], gh[["x"]])
-  eta <- m + sg * U[p, , drop = FALSE]
-  ml <- .dpmills(q * eta)
-  lam <- q * ml[["lam"]]
-  cc <- ml[["cc"]]
-  lw <- rowsum(ml[["lp"]], p) - U^2 / 2 +
-    outer(log(sqrt(2) * md[["s"]]) - log(2 * pi) / 2,
-          log(gh[["w"]]) + gh[["x"]]^2, "+")
-  mx <- apply(lw, 1L, max)
-  li <- mx + log(rowSums(exp(lw - mx)))
-  pk <- exp(lw - li)
-  # the score of each person at each node: columns of Z, then sigma
-  S <- array(0, c(n, K, nz + 1L))
-  for (j in seq_len(nz)) S[, , j] <- rowsum(lam * Z[, j], p)
-  S[, , nz + 1L] <- rowsum(lam, p) * U
-  G <- apply(S, 3L, function(s) rowSums(pk * s))
-  dim(G) <- c(n, nz + 1L)
-  pr <- pk[p, , drop = FALSE]
-  Ur <- U[p, , drop = FALSE]
-  H <- matrix(0, nz + 1L, nz + 1L)
-  i <- seq_len(nz)
-  H[i, i] <- -crossprod(Z * rowSums(pr * cc), Z)
-  H[i, nz + 1L] <- H[nz + 1L, i] <- -colSums(Z * rowSums(pr * cc * Ur))
-  H[nz + 1L, nz + 1L] <- -sum(pr * cc * Ur^2)
-  for (j in seq_len(nz + 1L)) {
-    for (k in seq_len(j)) {
-      v <- sum(pk * S[, , j] * S[, , k]) - sum(G[, j] * G[, k])
-      H[j, k] <- H[j, k] + v
-      if (k < j) H[k, j] <- H[k, j] + v
-    }
-  }
-  list(ll = sum(li), G = G, H = H)
+  .Call(C_clab_r_dpll, a[["Z"]], as.double(a[["y"]]), a[["p"]], a[["n"]],
+        as.double(par), gh[["x"]], gh[["w"]])
 }
 
 #' Newton-Raphson from the pooled probit b0 scaled to sigma 0.5; a step
@@ -611,66 +513,17 @@ print.dynprb <- function(x, ...) {
 #' definite.
 #' @noRd
 .dpfit <- function(a, b0, nq, maxit, tol) {
-  gh <- .dpgh(nq)
-  par <- c(b0 * sqrt(1.25), 0.5)
-  f <- .dpll(a, par, gh)
-  iter <- 0L
-  conv <- 0L
-  while (iter < maxit && conv == 0L) {
-    iter <- iter + 1L
-    v <- .evinv(-f[["H"]])
-    if (is.null(v)) v <- .evinv(crossprod(f[["G"]]))
-    if (is.null(v)) break
-    st <- drop(v %*% colSums(f[["G"]]))
-    if (max(abs(st)) < tol) conv <- 1L
-    # near the maximum the step is taken whole: the derivatives hold the
-    # nodes fixed, so the likelihood need not rise by its last digits
-    g <- .dpstep(a, par, st, f, gh, max(abs(st)) < 1e-3)
-    if (is.null(g)) break
-    par <- g[["par"]]
-    f <- g[["f"]]
-  }
-  # sigma enters as sigma^2 only: the fit at -sigma is the fit at sigma,
-  # with the sign of its score and cross derivatives flipped (no branch:
-  # a sigma that converges to about -1e-16 is a matter of rounding)
-  k <- length(par)
-  sg <- sign(par[k]) + (par[k] == 0)
-  par[k] <- sg * par[k]
-  f[["G"]][, k] <- sg * f[["G"]][, k]
-  f[["H"]][k, -k] <- sg * f[["H"]][k, -k]
-  f[["H"]][-k, k] <- sg * f[["H"]][-k, k]
-  c(f, list(par = par, iter = iter, conv = conv))
-}
-
-#' The point after the step st from par: the whole step when it is
-#' small, otherwise the first of st, st/2, ... that raises the
-#' likelihood; NULL when none does.
-#' @noRd
-.dpstep <- function(a, par, st, f, gh, small) {
-  for (h in 0:20) {
-    g <- .dpll(a, par + st, gh)
-    if (is.finite(g[["ll"]]) && (small || g[["ll"]] > f[["ll"]])) {
-      return(list(par = par + st, f = g))
-    }
-    st <- st / 2
-  }
-  NULL
+  .Call(C_clab_r_dpfit, a[["Z"]], as.double(a[["y"]]), a[["p"]], a[["n"]],
+        as.double(b0), nq, maxit, tol)
 }
 
 #' The average partial effect of the lagged outcome (column 1 of Z) at
 #' the coefficients b and sigma sg, with its gradient in (b, sigma).
 #' @noRd
 .dpape <- function(Z, b, sg) {
-  sc <- 1 / sqrt(1 + sg^2)
-  m0 <- drop(Z %*% b) - b[1L] * Z[, 1L]
-  m1 <- m0 + b[1L]
-  f1 <- stats::dnorm(m1 * sc)
-  f0 <- stats::dnorm(m0 * sc)
-  gb <- colMeans((f1 - f0) * sc * Z)
-  gb[1L] <- mean(f1 * sc)
-  gs <- mean(f1 * m1 - f0 * m0) * (-sg * sc^3)
-  list(est = mean(stats::pnorm(m1 * sc) - stats::pnorm(m0 * sc)),
-       grad = c(gb, gs))
+  r <- .Call(C_clab_r_dpape, Z, as.double(b), sg)
+  if (!is.null(colnames(Z))) names(r[["grad"]]) <- c(colnames(Z), "")
+  r
 }
 
 #' The result of dynprb().
