@@ -527,43 +527,18 @@ print.panatt <- function(x, ...) {
 #' The row of per for period t.
 #' @noRd
 .paper <- function(p, E, R, a, t, rng, level) {
-  b <- p[["b"]]
-  w <- (b * a)[R]
-  nr <- sum(R)
-  nn <- function(v) if (is.finite(v)) v else NA_real_
-  deff <- nn(nr * sum(w^2) / sum(w)^2)
-  out <- data.frame(time = p[["tl"]][t], elig = sum(E), resp = nr,
-                    rate = nn(sum(b[E & R]) / sum(b[E])),
-                    cum = sum(b[R]) / sum(b), effn = nr / deff, deff = deff,
-                    cv = if (is.na(deff) || deff - 1 < 1e-12) {
-                      # equal weights: 0, not the rounding of deff
-                      0 * deff
-                    } else {
-                      100 * sqrt(deff - 1)
-                    },
-                    stringsAsFactors = FALSE)
-  if (!p[["hasy"]]) {
+  y <- if (p[["hasy"]]) p[["Y"]][, t]
+  v <- .Call(C_clab_r_paper, p[["b"]], a, E, R, y, rng, level)
+  out <- data.frame(time = p[["tl"]][t], elig = sum(E), resp = sum(R),
+                    rate = v[[1L]], cum = v[[2L]], effn = v[[3L]],
+                    deff = v[[4L]], cv = v[[5L]], stringsAsFactors = FALSE)
+  if (is.null(y)) {
     return(out)
   }
-  y <- p[["Y"]][, t]
-  o <- R & !is.na(y)
-  out[["ny"]] <- sum(o)
-  out[["raw"]] <- nn(sum(b[o] * y[o]) / sum(b[o]))
-  out[["est"]] <- nn(sum((b * a)[o] * y[o]) / sum((b * a)[o]))
-  bd <- rep(NA_real_, 4L)
-  if (!is.null(rng) && any(o)) {
-    z <- stats::qnorm(0.5 + level / 2)
-    n <- length(b)
-    l <- vapply(rng, function(y0) {
-      v <- ifelse(o, y, y0)
-      m <- sum(b * v) / sum(b)
-      c(m, sqrt(n / (n - 1) * sum((b * (v - m))^2)) / sum(b))
-    }, c(0, 0))
-    bd <- c(l[1L, ], max(l[1L, 1L] - z * l[2L, 1L], rng[[1L]]),
-            min(l[1L, 2L] + z * l[2L, 2L], rng[[2L]]))
-    bd[!is.finite(bd)] <- NA_real_
-  }
-  out[c("lo", "hi", "blo", "bhi")] <- as.list(bd)
+  out[["ny"]] <- sum(R & !is.na(y))
+  out[["raw"]] <- v[[6L]]
+  out[["est"]] <- v[[7L]]
+  out[c("lo", "hi", "blo", "bhi")] <- as.list(v[8:11])
   out
 }
 
@@ -576,22 +551,10 @@ print.panatt <- function(x, ...) {
   if (!ncol(X) || !any(R)) {
     return(NULL)
   }
-  b <- p[["b"]]
-  wm <- function(w, k) colSums(X[k, , drop = FALSE] * w[k]) / sum(w[k])
-  all <- rep(TRUE, length(b))
-  m0 <- wm(b, all)
-  sd0 <- sqrt(colSums((X - rep(m0, each = nrow(X)))^2 * b) / sum(b))
-  sd0[sd0 == 0] <- NA_real_
-  m1 <- wm(b, R)
-  m2 <- wm(b * a, R)
-  # a difference within rounding of 0 (exact balance) is 0
-  smd <- function(m) {
-    z <- (m - m0) / sd0
-    z[which(abs(z) < 1e-12)] <- 0
-    z
-  }
+  v <- .Call(C_clab_r_pabal, X, p[["b"]], a, R)
   data.frame(time = rep(p[["tl"]][t], ncol(X)), term = colnames(X),
-             base = m0, raw = m1, adj = m2, smd0 = smd(m1), smd1 = smd(m2),
+             base = v[["base"]], raw = v[["raw"]], adj = v[["adj"]],
+             smd0 = v[["smd0"]], smd1 = v[["smd1"]],
              stringsAsFactors = FALSE, row.names = NULL)
 }
 
