@@ -82,7 +82,8 @@ first), a fixed case weight \eqn{w_{ij} \ge 0}{w_ij >= 0} (1 without
 \code{w}), \eqn{W = \sum w_{ij}}{W = sum w_ij}. With \eqn{F(t) = 1 / (1 +
 e^{-t})}{F(t) = 1 / (1 + exp(-t))},
 \deqn{\begin{aligned} P(y_{ij} = 1 \mid u_j) &= F(x_{ij}^\top\beta + u_j),
-  \\ & u_j \sim N(0, \sigma^2) \ \mathrm{independent}, \end{aligned}}{P(y_ij =
+  \\ & u_j \sim N(0, \sigma^2) \ \mathrm{independent}, \end{aligned}}{P(y_ij
+  =
   1 | u_j) = F(x_ij'b
 + u_j), u_j ~ N(0, sigma^2) independent,}
 the \eqn{y_{ij}}{y_ij} independent given \eqn{u_j}. The parameters are
@@ -210,7 +211,8 @@ converges geometrically: exact to rounding for \eqn{\sigma}{sigma}
 below 50). Its standard error is by the delta method, \eqn{\sqrt{g^\top
 \hat V g}}{sqrt(g' V g)}, with
 \deqn{\begin{aligned} \frac{\partial p}{\partial \beta} &= x \int
-  F'(\cdot)\, \phi(v)\, dv, \\ \frac{\partial p}{\partial \tau} &= \sigma \int
+  F'(\cdot)\, \phi(v)\, dv, \\ \frac{\partial p}{\partial \tau} &= \sigma
+  \int
   v\, F'(\cdot)\, \phi(v)\, dv, \\ F' &= F(1 - F), \end{aligned}}{dp / db = x
   integral
 of F'(.) phi(v) dv, dp / dtau = sigma integral of v F'(.) phi(v) dv,

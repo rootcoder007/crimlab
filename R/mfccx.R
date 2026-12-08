@@ -26,7 +26,8 @@
 #' \deqn{\begin{aligned} E_{tj} &= \log \max\Big(\sum_k H_j(\varphi_k) P_{tk},
 #'   10^{-300}\Big), \\ c_{tr} &= \sqrt{\frac{2}{J}} \sum_{j=1}^{J} E_{tj}
 #'   \cos\Big(\frac{\pi r (j - 1/2)}{J}\Big), \\ r &= 1, \dots, R.
-#'   \end{aligned}}{E_tj = log(max(sum_k H_j(phi_k) P_tk, 1e-300)), c_tr = sqrt(2
+#'   \end{aligned}}{E_tj = log(max(sum_k H_j(phi_k) P_tk, 1e-300)), c_tr =
+#'   sqrt(2
 #'   / J)
 #' sum_j E_tj cos(pi r (j - 1/2) / J), r = 1, ..., R.}
 #' Deltas are the least-squares slopes over \eqn{\pm k}{+-k} frames, the

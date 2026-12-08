@@ -33,7 +33,8 @@
 #'
 #' @section Estimator:
 #' \deqn{\begin{aligned} & \hat\beta(\tau) \in \arg\min_{b} \sum_{i = 1}^{n}
-#'   w_i\, \rho_\tau(y_i - x_i^\top b), \\ \rho_\tau(e) &= e\,\{\tau - 1(e < 0)\}
+#'   w_i\, \rho_\tau(y_i - x_i^\top b), \\ \rho_\tau(e) &= e\,\{\tau - 1(e <
+#'   0)\}
 #'   \end{aligned}}{b^(tau) in argmin_b sum_i w_i rho_tau(y_i - x_i'b),
 #'   rho_tau(e) =
 #' e (tau - 1(e < 0))}

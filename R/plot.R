@@ -43,7 +43,8 @@
 #'   colours: `"okabe"` `#0072B2` `#D55E00` `#009E73` `#E69F00` `#CC79A7`
 #'   `#56B4E9` `#F0E442` `#000000`; `"diverging"` `#2166AC` `#8C8C8C`
 #'   `#D6604D`; `"sequential"` `#C6DBEF` `#6BAED6` `#2171B5` `#08306B`
-#'   `#041E42`; `"grey"` `#000000` `#636363` `#969696` `#3D3D3D` `#B0B0B0`. Interpolation is linear in
+#'   `#041E42`; `"grey"` `#000000` `#636363` `#969696` `#3D3D3D` `#B0B0B0`.
+#'   Interpolation is linear in
 #'   RGB between consecutive anchors ([grDevices::colorRampPalette()]), so
 #'   `blpal("diverging", 4)` is `#2166AC` `#687F96` `#A47D77` `#D6604D`; `n = 1`
 #'   gives the first anchor. `plotopt()`: the named list of the six options

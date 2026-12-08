@@ -28,7 +28,8 @@ strings, of length \code{n} (or the palette's own 8, 3, 5 or 5). The
 colours: \code{"okabe"} \verb{#0072B2} \verb{#D55E00} \verb{#009E73} \verb{#E69F00} \verb{#CC79A7}
 \verb{#56B4E9} \verb{#F0E442} \verb{#000000}; \code{"diverging"} \verb{#2166AC} \verb{#8C8C8C}
 \verb{#D6604D}; \code{"sequential"} \verb{#C6DBEF} \verb{#6BAED6} \verb{#2171B5} \verb{#08306B}
-\verb{#041E42}; \code{"grey"} \verb{#000000} \verb{#636363} \verb{#969696} \verb{#3D3D3D} \verb{#B0B0B0}. Interpolation is linear in
+\verb{#041E42}; \code{"grey"} \verb{#000000} \verb{#636363} \verb{#969696} \verb{#3D3D3D} \verb{#B0B0B0}.
+Interpolation is linear in
 RGB between consecutive anchors (\code{\link[grDevices:colorRampPalette]{grDevices::colorRampPalette()}}), so
 \code{blpal("diverging", 4)} is \verb{#2166AC} \verb{#687F96} \verb{#A47D77} \verb{#D6604D}; \code{n = 1}
 gives the first anchor. \code{plotopt()}: the named list of the six options

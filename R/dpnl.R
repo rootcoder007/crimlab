@@ -546,7 +546,8 @@ print.wsctst <- function(x, ...) {
 #'   ybar_w, Xbar_w), M =
 #'   I - H (H'H)^- H', b_i = (X_i'M X_i)^-1 X_i'M y_i,}
 #' \deqn{\begin{aligned} \hat b_{MG} &= \frac{1}{N} \sum_i \hat b_i, \\
-#'   \widehat{Var}(\hat b_{MG}) &= \frac{\sum_i (\hat b_i - \hat b_{MG})(\hat b_i
+#'   \widehat{Var}(\hat b_{MG}) &= \frac{\sum_i (\hat b_i - \hat b_{MG})(\hat
+#'   b_i
 #'   - \hat b_{MG})'}{N (N - 1)}, \\ \hat b_P &= \Big(\sum_i w_i X_i' M
 #'   X_i\Big)^{-1} \sum_i w_i X_i' M y_i \end{aligned}}{b_MG = (1/N) sum_i b_i,
 #'   Var(b_MG)

@@ -454,7 +454,8 @@ dktflw <- function(
 #' \deqn{\begin{aligned} n'_j &= n_j - \frac{c_j}{2}, \\ q_j &=
 #'   \frac{d_j}{n'_j}, \\ S_j &= \prod_{i \le j} (1 - q_i), \\ \widehat{V}(S_j)
 #'   &= S_j^2 \sum_{i \le j} \frac{d_i}{n'_i (n'_i - d_i)}, \\ \lambda_j &=
-#'   \frac{d_j}{h_j (n'_j - d_j / 2)}, \end{aligned}}{n'_j = n_j - c_j / 2, q_j =
+#'   \frac{d_j}{h_j (n'_j - d_j / 2)}, \end{aligned}}{n'_j = n_j - c_j / 2, q_j
+#'   =
 #'   d_j /
 #'   n'_j, S_j = prod_(i <= j) (1 - q_i), V(S_j) = S_j^2 sum_(i <= j) d_i /
 #'   (n'_i (n'_i - d_i)), hazard_j = d_j / (h_j (n'_j - d_j / 2)),}

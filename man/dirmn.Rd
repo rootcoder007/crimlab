@@ -53,7 +53,8 @@ variance \code{1 - R} and the circular standard deviation (Mardia and Jupp
 2000): with weights \eqn{w_i} and angles \eqn{\theta_i}{theta_i},
 \deqn{\begin{aligned} \bar C &= \frac{\sum w_i \cos\theta_i}{\sum w_i}, \\
   \bar S &= \frac{\sum w_i \sin\theta_i}{\sum w_i}, \\ \bar\theta &=
-  \operatorname{atan2}(\bar S, \bar C), \\ R &= \sqrt{\bar C^2 + \bar S^2}, \\
+  \operatorname{atan2}(\bar S, \bar C), \\ R &= \sqrt{\bar C^2 + \bar S^2},
+  \\
   \mathrm{sd} &= \sqrt{-2 \log R}. \end{aligned}}{C = sum w cos(theta) / sum
   w, S = sum w sin(theta) / sum w, theta = atan2(S, C), R = sqrt(C^2 +
   S^2), sd = sqrt(-2 log R).} Directions are given as angles,

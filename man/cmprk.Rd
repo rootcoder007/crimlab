@@ -112,7 +112,8 @@ Greenwood-type estimate
   \le t} \Big[ &\{\hat F_k(t) - \hat F_k(t_{(j)})\}^2 \frac{d_j}{n_j (n_j
   - d_j)} + \hat S(t_{(j-1)})^2 \frac{d_{kj} (n_j - d_{kj})}{n_j^3} \\ &-
   2 \{\hat F_k(t) - \hat F_k(t_{(j)})\}\, \hat S(t_{(j-1)})
-  \frac{d_{kj}}{n_j^2} \Big], \end{aligned}}{var F_k(t) = sum_(t_(j) <= t) [(F_k(t) - F_k(t_(j)))^2 d_j /
+  \frac{d_{kj}}{n_j^2} \Big], \end{aligned}}{var F_k(t) = sum_(t_(j) <= t)
+  [(F_k(t) - F_k(t_(j)))^2 d_j /
   (n_j (n_j - d_j)) + S(t_(j-1))^2 d_kj (n_j - d_kj) / n_j^3 - 2
   (F_k(t) - F_k(t_(j))) S(t_(j-1)) d_kj / n_j^2],}
 the first term taken as 0 where \eqn{n_j = d_j}. \code{se} is its square

@@ -78,7 +78,8 @@ with \eqn{\Pr(\cdot \mid S)}{Pr(. | S)} the formula after the
 alleles \eqn{S},
 \deqn{\begin{aligned} P_0 &= m \Pr(c \mid ab) \Pr(d \mid abc), \\ P_1 &=
   \sum_{(x, y)} \frac{n_x(ab)}{2} \Pr(y \mid ab), \\ \mathrm{KI} &= k_0 + k_1
-  \frac{P_1}{P_0} + k_2 \frac{1(G_2 = G_1)}{P_0}, \end{aligned}}{P0 = m Pr(c |
+  \frac{P_1}{P_0} + k_2 \frac{1(G_2 = G_1)}{P_0}, \end{aligned}}{P0 = m Pr(c
+  |
   ab) Pr(d | abc), P1 = sum_(x, y) n_x(ab) / 2
 Pr(y | ab), KI = k0 + k1 P1 / P0 + k2 1(G2 = G1) / P0,}
 where \eqn{m} is 2 for a heterozygous \eqn{G_2}{G2} and 1 otherwise,

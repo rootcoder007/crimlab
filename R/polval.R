@@ -50,7 +50,8 @@
 #'   \right\},}{se^2 = sum_g P_g^2 (pi_g^2 s2_1g / n_1g + (1 - pi_g)^2
 #'   s2_0g / n_0g),}
 #' \deqn{\begin{aligned} \hat V(\pi) - \hat V(\pi') &= \sum_g P_g (\pi_g -
-#'   \pi'_g) (\bar Y_{1g} - \bar Y_{0g}) - n^{-1} \sum_i (\pi_i - \pi'_i) c_i, \\
+#'   \pi'_g) (\bar Y_{1g} - \bar Y_{0g}) - n^{-1} \sum_i (\pi_i - \pi'_i) c_i,
+#'   \\
 #'   \widehat{se}^2 &= \sum_g P_g^2 (\pi_g - \pi'_g)^2 \left(
 #'   \frac{s^2_{1g}}{n_{1g}} + \frac{s^2_{0g}}{n_{0g}}\right).
 #'   \end{aligned}}{V(pi) -
@@ -70,7 +71,8 @@
 #' D_i = d]}{E[Y_i | X_i = x, D_i = d]} and \eqn{\hat e(x)}{e(x)}
 #' estimating \eqn{P(D_i = 1 \mid X_i = x)}{P(D_i = 1 | X_i = x)},
 #' \deqn{\begin{aligned} \Gamma_{i1} &= \hat m_1(X_i) + \frac{D_i \{Y_i - \hat
-#'   m_1(X_i)\}}{ \hat e(X_i)}, \\ \Gamma_{i0} &= \hat m_0(X_i) + \frac{(1 - D_i)
+#'   m_1(X_i)\}}{ \hat e(X_i)}, \\ \Gamma_{i0} &= \hat m_0(X_i) + \frac{(1 -
+#'   D_i)
 #'   \{Y_i - \hat m_0(X_i)\}}{1 - \hat e(X_i)}, \end{aligned}}{G_i1 = m_1(X_i) +
 #'   D_i
 #'   (Y_i - m_1(X_i)) / e(X_i), G_i0 = m_0(X_i) + (1 - D_i) (Y_i -

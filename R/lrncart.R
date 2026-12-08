@@ -29,7 +29,8 @@
 #' The class shares of a node, its risk and its forecast are
 #' \deqn{\begin{aligned} p(k \mid t) &= \frac{f_k N_k(t)}{\sum_l f_l
 #'   N_l(t)}, \\ R(t) &= \min_j \sum_k L(k, j) f_k N_k(t), \\ \hat c(t) &=
-#'   \arg\min_j \sum_k L(k, j) f_k N_k(t) \end{aligned}}{p(k | t) = f_k N_k(t) / sum_l
+#'   \arg\min_j \sum_k L(k, j) f_k N_k(t) \end{aligned}}{p(k | t) = f_k N_k(t) /
+#'   sum_l
 #'   f_l N_l(t), R(t) = min_j sum_k L(k, j) f_k N_k(t), c^(t) = the j
 #'   attaining it}
 #' (the lowest class on ties); with the defaults \eqn{R(t)} is the weight
@@ -53,7 +54,8 @@
 #' \sum_k V_k(t)}{V(t) = sum_k V_k(t)}. The impurity of a node is
 #' \deqn{\begin{aligned} I(t) &= V(t) - \frac{\sum_k V_k(t)^2}{V(t)} &&
 #'   \text{(Gini)}, \\ I(t) &= -\sum_k V_k(t) \log \frac{V_k(t)}{V(t)} &&
-#'   \text{(entropy)}, \\ I(t) &= R(t) && \text{(numeric)}, \end{aligned}}{I(t) = V(t) - sum_k V_k(t)^2 / V(t) (Gini), I(t) =
+#'   \text{(entropy)}, \\ I(t) &= R(t) && \text{(numeric)}, \end{aligned}}{I(t)
+#'   = V(t) - sum_k V_k(t)^2 / V(t) (Gini), I(t) =
 #'   -sum_k V_k(t) log(V_k(t) / V(t)) (entropy), I(t) = R(t) (numeric),}
 #' that is, \eqn{V(t)} times the Gini index \eqn{\sum_k q_k (1 -
 #' q_k)}{sum_k q_k (1 - q_k)} or the entropy \eqn{-\sum_k q_k \log

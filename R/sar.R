@@ -727,7 +727,8 @@ print.opteffort <- function(x, ...) {
 #' coverage
 #' \deqn{\begin{aligned} C_s &= \frac{z_s}{(2 f_s)^2}, \\ \mathrm{POD}(C) &=
 #'   \begin{cases} 1 - e^{-C} & \text{random} \\ \min(C, 1) & \text{definite} \\
-#'   \operatorname{erf}(\sqrt{\pi}\, C / 2) & \text{inverse cube} \\ C\ (C < m),\
+#'   \operatorname{erf}(\sqrt{\pi}\, C / 2) & \text{inverse cube} \\ C\ (C <
+#'   m),\
 #'   1 - (1 - m)^{C/m}\ (C \ge m) & \text{M-Beta} \end{cases} \end{aligned}}{C_s
 #'   = z_s / (2 f_s)^2; POD(C) = 1 - exp(-C)
 #' (random), min(C, 1) (definite), erf(sqrt(pi) C / 2) (inverse cube), C
@@ -752,7 +753,8 @@ print.opteffort <- function(x, ...) {
 #' \deqn{\begin{aligned} \mathrm{poc}_s &= \frac{g_s(f_s E)}{\ell_s}, \\
 #'   \mathrm{pos}_s &= \mathrm{poc}_s\, \mathrm{POD}(C_s), \\ \ell_{s+1} &=
 #'   \ell_s - g_s(f_s E)\,\mathrm{POD}(C_s), \\ \mathrm{cumpos}_s &= 1 -
-#'   \ell_{s+1}, \end{aligned}}{poc_s = g_s(f_s E) / l_s, pos_s = poc_s POD(C_s),
+#'   \ell_{s+1}, \end{aligned}}{poc_s = g_s(f_s E) / l_s, pos_s = poc_s
+#'   POD(C_s),
 #'   l_(s+1)
 #' = l_s - g_s(f_s E) POD(C_s), cumpos_s = 1 - l_(s+1),}
 #' so `poc` and `pos` are conditional on the earlier searches having

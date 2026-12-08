@@ -134,7 +134,8 @@ with weights \eqn{w y} and \eqn{w (n - y)}{w (n - y)}.
 Numeric \eqn{M} (and numeric or factor columns \eqn{C}): weighted least
 squares fits of
 \deqn{\begin{aligned} E[Y \mid a, m, c] &= \theta_0 + \theta_1' d + \theta_2
-  m + \theta_3' d\, m + \theta_4' c, \\ E[M \mid a, c] &= \beta_0 + \beta_1' d
+  m + \theta_3' d\, m + \theta_4' c, \\ E[M \mid a, c] &= \beta_0 + \beta_1'
+  d
   + \beta_2' c, \end{aligned}}{E[Y | a, m, c] = th0 + th1'd + th2 m + th3'd m
   + th4'c, E[M | a, c] = b0 + b1'd + b2'c,}
 \eqn{d} the indicators of the non-reference groups. For group \eqn{g}
