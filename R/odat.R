@@ -663,16 +663,40 @@ odls <- function(
     headers
   )
   o <- .odopt()
-  web <- grepl("^https?://", url) && isTRUE(capabilities("libcurl")[[1L]])
-  if (web && !is.null(size) && !isTRUE(size <= o$chunk)) {
-    h <- .odhead(url, hdr)
-    ok <- !is.null(h) && isTRUE(h$status < 300) && h$ranges &&
-      is.na(h$enc) && isTRUE(h$len > o$chunk)
-    if (ok && .odparts(url, dest, h, hdr, what, fn, o, sleep)) {
-      return(invisible(dest))
-    }
+  if (.odrng(url, dest, size, hdr, what, fn, o, sleep)) {
+    return(invisible(dest))
   }
   .odone(url, dest, hdr, what, fn, o, sleep)
+}
+
+#' .odget() in ranges (.odparts()) when url is http(s), size is not
+#' NULL and not one chunk or less, and the server serves ranges of more
+#' than one chunk: TRUE when it did. A size from the server that is not
+#' size (the manifest's) is refused, before a part is asked for.
+#' @noRd
+.odrng <- function(url, dest, size, hdr, what, fn, o, sleep) {
+  web <- grepl("^https?://", url) && isTRUE(capabilities("libcurl")[[1L]])
+  if (!web || is.null(size) || isTRUE(size <= o$chunk)) {
+    return(FALSE)
+  }
+  h <- .odhead(url, hdr)
+  if (!.odhok(h, o)) {
+    return(FALSE)
+  }
+  if (isTRUE(is.finite(size)) && h$len != size) {
+    .ckstop(fn, paste("the server gives %s a size of %.0f bytes where",
+                      "the manifest lists %.0f: not used"),
+            what, h$len, size)
+  }
+  .odparts(url, dest, h, hdr, what, fn, o, sleep)
+}
+
+#' Whether the answer h of .odhead() offers ranges of a file of more than
+#' one chunk, sent as it is (no content encoding).
+#' @noRd
+.odhok <- function(h, o) {
+  !is.null(h) && isTRUE(h$status < 300) && isTRUE(h$ranges) &&
+    is.na(h$enc) && isTRUE(h$len > o$chunk)
 }
 
 #' The download options (see odtab(), "Large files and poor connections")
@@ -769,6 +793,12 @@ odls <- function(
   ))))
   pre <- file.path(dir, paste0(".crimlab-", substr(id, 1L, 16L)))
   side <- paste0(pre, ".txt")
+  # R reads a file of at most 2^31 - 1 bytes into memory, so a size above
+  # that (a broken or hostile server) is refused before it is planned
+  if (!isTRUE(h$len <= 2^31 - 1)) {
+    .ckstop(fn, paste("the server gives a size of %.0f bytes, more than",
+                      "a table can have"), h$len)
+  }
   from <- seq(0, by = o$chunk, length.out = ceiling(h$len / o$chunk))
   now <- c(url, sprintf("%.0f", c(h$len, o$chunk)), h$tag)
   was <- tryCatch(readLines(side, warn = FALSE), error = function(e) "",

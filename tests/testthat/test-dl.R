@@ -38,6 +38,7 @@ dlsrv <- function(body, tag = "\"v1\"", ranges = TRUE, fail = list(),
 
 dlbody <- function(n) as.raw(seq_len(n) %% 251)
 
+
 # .odget() of body by the server above, with chunks of 16 bytes and the
 # pauses written into log$waits instead of slept.
 dlrun <- function(dest, log, pool = 4, retries = 5, size = NA) {
@@ -486,4 +487,23 @@ test_that("chunked and one-stream downloads of a real table are the same", {
   .odget(u, file.path(d, "four"), 600, "`t`", "odtab", size = NA)
   expect_identical(.odhash(file.path(d, "one"), "t"),
                    .odhash(file.path(d, "four"), "t"))
+})
+
+test_that("a size from the server is checked before parts are planned", {
+  d <- dltmp()
+  on.exit(unlink(d, recursive = TRUE), add = TRUE)
+  log <- new.env()
+  local_mocked_bindings(!!!dlsrv(dlbody(100), log = log),
+                        .package = "crimlab")
+  dest <- file.path(d, "t.gz")
+  # not the manifest's size: refused, nothing asked for
+  expect_error(dlrun(dest, log, size = 90), "where the manifest lists 90")
+  expect_length(log$from, 0L)
+  # more than a table can have: refused without making a plan
+  o <- list(chunk = 16, pool = 1, tries = 1, wait = 1)
+  old <- options(crimlab.dl.dir = file.path(d, "dlp"))
+  on.exit(options(old), add = TRUE)
+  h <- list(len = 1e13, tag = "\"x\"")
+  expect_error(.odplan("http://x/y.csv.gz", dest, h, o, "odtab"),
+               "more than a table can have")
 })
