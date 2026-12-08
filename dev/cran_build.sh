@@ -79,7 +79,20 @@ if tar tzf "$out"/${pkg}_*.tar.gz | grep -E '^[^/]+/([.][^/]+|codecov[.]yml)(/|$
   echo "cran_build.sh: a hidden or CI file in the tarball (above); add it to .Rbuildignore" >&2
   exit 1
 fi
+# smaller without changing what is in it: the vignettes' PNGs re-encoded
+# losslessly, the tar compressed with zopfli (dev/tgz.py); CRAN notes a
+# tarball over 10,000,000 bytes
+if command -v uv >/dev/null 2>&1; then
+  uv run --quiet --with zopfli --with pyoxipng python3 "$src/dev/tgz.py" "$out"/${pkg}_*.tar.gz
+else
+  python3 "$src/dev/tgz.py" "$out"/${pkg}_*.tar.gz
+fi
 ls -la "$out"/${pkg}_*.tar.gz | awk '{printf "%s %.2f MiB\n", $9, $5/1048576}'
+sz=$(wc -c < "$out"/${pkg}_*.tar.gz)
+if [ "$sz" -ge 10000000 ]; then
+  echo "cran_build.sh: the tarball is $sz bytes, over CRAN's 10,000,000" >&2
+  exit 1
+fi
 tar tzf "$out"/${pkg}_*.tar.gz | grep -c 'inst/doc/.*[.]html$' | sed 's/^/vignettes in the tarball: /'
 # every image a help page shows is in the tarball's man/figures: CRAN's
 # reference manual serves the figures from there (refman/figures/), and a

@@ -76,6 +76,10 @@ for f in sorted(os.listdir(man)):
         if not by.get(key):
             sys.exit(f"rdmath: {f}: an equation R does not read the same: {s[i:j - 1][:60]}")
         m = by[key].pop(0)
+        # the TeX source KaTeX keeps in an <annotation> is never shown, and
+        # the page holds it already for the PDF and the text
+        m = re.sub(r'<annotation encoding="application/x-tex">.*?</annotation>',
+                   "", m, flags=re.S).replace("<semantics>", "").replace("</semantics>", "")
         m = m.replace("\\", "\\\\").replace("%", "\\%").replace("{", "\\{").replace("}", "\\}")
         out += [s[last:a], "\\ifelse{html}{\\out{", m, "}}{", s[a:b], "}"]
         last = b; n += 1
