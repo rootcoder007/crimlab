@@ -143,11 +143,14 @@ cateq <- function(tau, fold = NULL, y = NULL, d = NULL, m1 = NULL,
   n <- length(g)
   tau <- .pqvec(tau, "tau", fn, n)
   grp <- .pqgrp(fn, tau, .pqfold(fn, fold, n), q)
-  ng <- tabulate(grp, q)
-  est <- as.vector(tapply(g, grp, mean))
-  se <- sqrt(as.vector(tapply(g, grp, stats::var)) / ng)
+  # the means and variances of each group (src/bgrpmv.cpp)
+  a <- .Call(C_clab_r_grpmv, as.double(g), grp, as.integer(q))
+  ng <- a$n
+  est <- a$mean
+  se <- sqrt(a$var / ng)
   tb <- cbind(group = seq_len(q), n = ng,
-              tau = as.vector(tapply(tau, grp, mean)),
+              tau = .Call(C_clab_r_grpmv, as.double(tau), grp,
+                          as.integer(q))$mean,
               .pqci(seq_len(q), est, se, lv)[, 2:5])
   de <- est[-1L] - est[1L]
   ds <- sqrt(se[-1L]^2 + se[1L]^2)
