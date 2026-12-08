@@ -189,21 +189,11 @@ odtab <- function(
 ) {
   .soft({
     fn <- "odtab"
-    if (!is.character(key) || length(key) != 1L || is.na(key)) {
-      .ckstop(fn, "`key` must be a single table key, as odls() lists them")
-    }
     refresh <- .ckflag(refresh, "refresh", fn)
     base <- .odbase(base, fn)
-    d <- .odent(.odman(base, fn), key, base, fn)
-    want <- .odsha(d)
-    if (is.na(want)) {
-      .ckstop(
-        fn,
-        "%s lists `%s` without a SHA-256: it cannot be checked, so is not used",
-        base,
-        key
-      )
-    }
+    dw <- .odwant(key, base, fn)
+    d <- dw$d
+    want <- dw$want
     dir <- file.path(tools::R_user_dir("crimlab", "cache"), d[["db"]])
     path <- file.path(dir, paste0(d[["table"]], ".csv.gz"))
     if (file.exists(dir) || .odlnk(dir)) .oddir(dir, fn)
@@ -235,6 +225,26 @@ odls <- function(
     out$columns <- lapply(ds, function(d) as.character(unlist(d[["columns"]])))
     out
   })
+}
+
+#' The manifest's entry for one table key and its SHA-256, refused when
+#' the key is not one string or the entry has no SHA-256 to check against.
+#' @noRd
+.odwant <- function(key, base, fn) {
+  if (!is.character(key) || length(key) != 1L || is.na(key)) {
+    .ckstop(fn, "`key` must be a single table key, as odls() lists them")
+  }
+  d <- .odent(.odman(base, fn), key, base, fn)
+  want <- .odsha(d)
+  if (is.na(want)) {
+    .ckstop(
+      fn,
+      "%s lists `%s` without a SHA-256: it cannot be checked, so is not used",
+      base,
+      key
+    )
+  }
+  list(d = d, want = want)
 }
 
 #' The service's address: one http(s):// or file:// address, without the
