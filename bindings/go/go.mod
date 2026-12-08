@@ -3,4 +3,4 @@
 
 module github.com/rootcoder007/crimlab/bindings/go
 
-go 1.22
+go 1.26.12
