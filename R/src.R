@@ -106,8 +106,9 @@
 #' and `<layer>/query?where=1=1&returnCountOnly=true&f=json`; `scres()`
 #' `https://www150.statcan.gc.ca/t1/wds/rest/getFullTableDownloadCSV/`
 #' `<pid>/<lang>`; `srcurl()` the request of its source's kind (none for a
-#' page or a portal); `srcget()` `url` itself, written to `dest.part` and
-#' renamed to `dest` only when complete. A metadata request waits at most
+#' page or a portal); `srcget()` `url` itself, written in a new folder
+#' beside `dest` that only the user can open and renamed to `dest` only
+#' when complete. A metadata request waits at most
 #' 60 seconds. When a portal is unreachable, slow or answers with an error
 #' or with something that is not its JSON, the call stops with an error
 #' naming the host; nothing is returned and no file is left at `dest`.
@@ -329,18 +330,23 @@ srcget <- function(url, dest, over = FALSE, wait = 600) {
     url <- .srweb(url, "url", fn, file = TRUE)
     over <- .ckflag(over, "over", fn)
     .srdest(dest, wait, over, fn)
-    tmp <- paste0(dest, ".part")
-    .odget(url, tmp, wait, "the file", fn, size = NA)
-    if (!suppressWarnings(file.rename(tmp, dest))) {
-      unlink(tmp)
-      .ckstop(fn, "%s could not be written", dest)
-    }
-    invisible(list(
-      path = dest,
-      bytes = file.size(dest),
-      sha256 = .odhash(dest, fn),
-      url = url
-    ))
+    # the download goes into a new folder only this user can open, beside
+    # dest (never to dest.part, where a link could have been put), and is
+    # hashed there, before it gets dest's name
+    pd <- .odpriv(dirname(dest), fn)
+    tryCatch({
+      tmp <- file.path(pd, "part")
+      .odget(url, tmp, wait, "the file", fn, size = NA)
+      if (!file.exists(tmp)) {
+        .ckstop(fn, "%s could not be written", dest)
+      }
+      r <- list(path = dest, bytes = file.size(tmp),
+                sha256 = .odhash(tmp, fn), url = url)
+      if (!.odkeep(tmp, dest)) {
+        .ckstop(fn, "%s could not be written", dest)
+      }
+      invisible(r)
+    }, finally = unlink(pd, recursive = TRUE))
   })
 }
 

@@ -258,11 +258,12 @@ def ckanres(portal: Any, id: Any, fetch: Optional[Fetch] = None, resp: Optional[
     ``<layer>/query?where=1=1&returnCountOnly=true&f=json``; ``scres()``
     ``https://www150.statcan.gc.ca/t1/wds/rest/getFullTableDownloadCSV/``
     ``<pid>/<lang>``; ``srcurl()`` the request of its source's kind (none for a page or
-    a portal); ``srcget()`` ``url`` itself, written to ``dest.part`` and renamed to
-    ``dest`` only when complete. A metadata request waits at most 60 seconds. When a
-    portal is unreachable, slow or answers with an error or with something that is not
-    its JSON, the call stops with an error naming the host; nothing is returned and no
-    file is left at ``dest``. ``srcls()`` makes no request.
+    a portal); ``srcget()`` ``url`` itself, written in a new folder beside ``dest``
+    that only the user can open and renamed to ``dest`` only when complete. A metadata
+    request waits at most 60 seconds. When a portal is unreachable, slow or answers
+    with an error or with something that is not its JSON, the call stops with an error
+    naming the host; nothing is returned and no file is left at ``dest``. ``srcls()``
+    makes no request.
 
     **Large files and poor connections**
 
@@ -423,11 +424,12 @@ def ckanls(portal: Any, q: Any, rows: Any = None, fetch: Optional[Fetch] = None,
     ``<layer>/query?where=1=1&returnCountOnly=true&f=json``; ``scres()``
     ``https://www150.statcan.gc.ca/t1/wds/rest/getFullTableDownloadCSV/``
     ``<pid>/<lang>``; ``srcurl()`` the request of its source's kind (none for a page or
-    a portal); ``srcget()`` ``url`` itself, written to ``dest.part`` and renamed to
-    ``dest`` only when complete. A metadata request waits at most 60 seconds. When a
-    portal is unreachable, slow or answers with an error or with something that is not
-    its JSON, the call stops with an error naming the host; nothing is returned and no
-    file is left at ``dest``. ``srcls()`` makes no request.
+    a portal); ``srcget()`` ``url`` itself, written in a new folder beside ``dest``
+    that only the user can open and renamed to ``dest`` only when complete. A metadata
+    request waits at most 60 seconds. When a portal is unreachable, slow or answers
+    with an error or with something that is not its JSON, the call stops with an error
+    naming the host; nothing is returned and no file is left at ``dest``. ``srcls()``
+    makes no request.
 
     **Large files and poor connections**
 
@@ -577,11 +579,12 @@ def socres(domain: Any, id: Any, fetch: Optional[Fetch] = None, resp: Optional[l
     ``<layer>/query?where=1=1&returnCountOnly=true&f=json``; ``scres()``
     ``https://www150.statcan.gc.ca/t1/wds/rest/getFullTableDownloadCSV/``
     ``<pid>/<lang>``; ``srcurl()`` the request of its source's kind (none for a page or
-    a portal); ``srcget()`` ``url`` itself, written to ``dest.part`` and renamed to
-    ``dest`` only when complete. A metadata request waits at most 60 seconds. When a
-    portal is unreachable, slow or answers with an error or with something that is not
-    its JSON, the call stops with an error naming the host; nothing is returned and no
-    file is left at ``dest``. ``srcls()`` makes no request.
+    a portal); ``srcget()`` ``url`` itself, written in a new folder beside ``dest``
+    that only the user can open and renamed to ``dest`` only when complete. A metadata
+    request waits at most 60 seconds. When a portal is unreachable, slow or answers
+    with an error or with something that is not its JSON, the call stops with an error
+    naming the host; nothing is returned and no file is left at ``dest``. ``srcls()``
+    makes no request.
 
     **Large files and poor connections**
 
@@ -737,11 +740,12 @@ def arcres(layer: Any, fetch: Optional[Fetch] = None, resp: Optional[list] = Non
     ``<layer>/query?where=1=1&returnCountOnly=true&f=json``; ``scres()``
     ``https://www150.statcan.gc.ca/t1/wds/rest/getFullTableDownloadCSV/``
     ``<pid>/<lang>``; ``srcurl()`` the request of its source's kind (none for a page or
-    a portal); ``srcget()`` ``url`` itself, written to ``dest.part`` and renamed to
-    ``dest`` only when complete. A metadata request waits at most 60 seconds. When a
-    portal is unreachable, slow or answers with an error or with something that is not
-    its JSON, the call stops with an error naming the host; nothing is returned and no
-    file is left at ``dest``. ``srcls()`` makes no request.
+    a portal); ``srcget()`` ``url`` itself, written in a new folder beside ``dest``
+    that only the user can open and renamed to ``dest`` only when complete. A metadata
+    request waits at most 60 seconds. When a portal is unreachable, slow or answers
+    with an error or with something that is not its JSON, the call stops with an error
+    naming the host; nothing is returned and no file is left at ``dest``. ``srcls()``
+    makes no request.
 
     **Large files and poor connections**
 
@@ -900,11 +904,12 @@ def scres(pid: Any, lang: Any = None, fetch: Optional[Fetch] = None, resp: Optio
     ``<layer>/query?where=1=1&returnCountOnly=true&f=json``; ``scres()``
     ``https://www150.statcan.gc.ca/t1/wds/rest/getFullTableDownloadCSV/``
     ``<pid>/<lang>``; ``srcurl()`` the request of its source's kind (none for a page or
-    a portal); ``srcget()`` ``url`` itself, written to ``dest.part`` and renamed to
-    ``dest`` only when complete. A metadata request waits at most 60 seconds. When a
-    portal is unreachable, slow or answers with an error or with something that is not
-    its JSON, the call stops with an error naming the host; nothing is returned and no
-    file is left at ``dest``. ``srcls()`` makes no request.
+    a portal); ``srcget()`` ``url`` itself, written in a new folder beside ``dest``
+    that only the user can open and renamed to ``dest`` only when complete. A metadata
+    request waits at most 60 seconds. When a portal is unreachable, slow or answers
+    with an error or with something that is not its JSON, the call stops with an error
+    naming the host; nothing is returned and no file is left at ``dest``. ``srcls()``
+    makes no request.
 
     **Large files and poor connections**
 
@@ -1054,11 +1059,12 @@ def srcls() -> Any:
     ``<layer>/query?where=1=1&returnCountOnly=true&f=json``; ``scres()``
     ``https://www150.statcan.gc.ca/t1/wds/rest/getFullTableDownloadCSV/``
     ``<pid>/<lang>``; ``srcurl()`` the request of its source's kind (none for a page or
-    a portal); ``srcget()`` ``url`` itself, written to ``dest.part`` and renamed to
-    ``dest`` only when complete. A metadata request waits at most 60 seconds. When a
-    portal is unreachable, slow or answers with an error or with something that is not
-    its JSON, the call stops with an error naming the host; nothing is returned and no
-    file is left at ``dest``. ``srcls()`` makes no request.
+    a portal); ``srcget()`` ``url`` itself, written in a new folder beside ``dest``
+    that only the user can open and renamed to ``dest`` only when complete. A metadata
+    request waits at most 60 seconds. When a portal is unreachable, slow or answers
+    with an error or with something that is not its JSON, the call stops with an error
+    naming the host; nothing is returned and no file is left at ``dest``. ``srcls()``
+    makes no request.
 
     **Large files and poor connections**
 
@@ -1213,11 +1219,12 @@ def srcurl(key: Any, fetch: Optional[Fetch] = None, resp: Optional[list] = None)
     ``<layer>/query?where=1=1&returnCountOnly=true&f=json``; ``scres()``
     ``https://www150.statcan.gc.ca/t1/wds/rest/getFullTableDownloadCSV/``
     ``<pid>/<lang>``; ``srcurl()`` the request of its source's kind (none for a page or
-    a portal); ``srcget()`` ``url`` itself, written to ``dest.part`` and renamed to
-    ``dest`` only when complete. A metadata request waits at most 60 seconds. When a
-    portal is unreachable, slow or answers with an error or with something that is not
-    its JSON, the call stops with an error naming the host; nothing is returned and no
-    file is left at ``dest``. ``srcls()`` makes no request.
+    a portal); ``srcget()`` ``url`` itself, written in a new folder beside ``dest``
+    that only the user can open and renamed to ``dest`` only when complete. A metadata
+    request waits at most 60 seconds. When a portal is unreachable, slow or answers
+    with an error or with something that is not its JSON, the call stops with an error
+    naming the host; nothing is returned and no file is left at ``dest``. ``srcls()``
+    makes no request.
 
     **Large files and poor connections**
 
@@ -1380,11 +1387,12 @@ def srcget(url: Any, dest: Any, over: Any = None, wait: Any = None, fetch: Optio
     ``<layer>/query?where=1=1&returnCountOnly=true&f=json``; ``scres()``
     ``https://www150.statcan.gc.ca/t1/wds/rest/getFullTableDownloadCSV/``
     ``<pid>/<lang>``; ``srcurl()`` the request of its source's kind (none for a page or
-    a portal); ``srcget()`` ``url`` itself, written to ``dest.part`` and renamed to
-    ``dest`` only when complete. A metadata request waits at most 60 seconds. When a
-    portal is unreachable, slow or answers with an error or with something that is not
-    its JSON, the call stops with an error naming the host; nothing is returned and no
-    file is left at ``dest``. ``srcls()`` makes no request.
+    a portal); ``srcget()`` ``url`` itself, written in a new folder beside ``dest``
+    that only the user can open and renamed to ``dest`` only when complete. A metadata
+    request waits at most 60 seconds. When a portal is unreachable, slow or answers
+    with an error or with something that is not its JSON, the call stops with an error
+    naming the host; nothing is returned and no file is left at ``dest``. ``srcls()``
+    makes no request.
 
     **Large files and poor connections**
 

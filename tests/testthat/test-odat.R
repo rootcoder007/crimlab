@@ -29,6 +29,25 @@ test_that("odtab() loads a table as served and keeps it in the cache", {
   })
 })
 
+test_that("odtab() uses the bytes it checked, not the file read again", {
+  d <- odfix()
+  odrun(d, {
+    x <- odtab("db1/t1")
+    kept <- file.path(tools::R_user_dir("crimlab", "cache"), "db1",
+                      "t1.csv.gz")
+    evil <- file.path(d, "evil.csv.gz")
+    odgz(evil, c("Case_ID,offence type,year", "9,forged,1999",
+                 "8,forged,1999"))
+    # another file put under the kept copy's name right after the check
+    sum <- .odsum
+    local_mocked_bindings(.odsum = function(b) {
+      file.copy(evil, kept, overwrite = TRUE)
+      sum(b)
+    }, .package = "crimlab")
+    expect_identical(odtab("db1/t1"), x)
+  })
+})
+
 test_that("odtab() never uses a file that does not match the manifest", {
   d <- odfix()
   odgz(file.path(d, "db1", "t1.csv.gz"), c("Case_ID", "9"))
@@ -379,7 +398,7 @@ test_that("the manifest reader is JSON's grammar, of any depth", {
 })
 
 test_that("a kept file that cannot be opened is refused in words", {
-  expect_error(suppressWarnings(.odbytes(tempfile(), "db/t", "odtab")),
+  expect_error(.odbytes(as.raw(1:10), "db/t", "odtab"),
                "^odtab: `db/t` could not be read")
 })
 

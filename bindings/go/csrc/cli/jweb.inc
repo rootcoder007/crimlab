@@ -252,7 +252,7 @@ struct Web {
     if (!slurpf(p, b)) {
       put(a, "err", vstr("cannot open file '" + p + "': it cannot be read"));
     } else if (el(q, "dest").t == Val::STR) {
-      std::FILE *o = wfopen(el(q, "dest").s.c_str());
+      std::FILE *o = wfopenx(el(q, "dest").s.c_str());
       const bool ok = o != nullptr && std::fwrite(b.data(), 1, b.size(), o) == b.size();
       if ((o != nullptr && std::fclose(o) != 0) || !ok) {
         put(a, "err", vstr("cannot open destfile '" + el(q, "dest").s + "'"));
@@ -786,6 +786,17 @@ bool odhash(Ctx &c, const std::string &p, std::string &h, double &n) {
   return true;
 }
 
+// dest's download file in this process: dest.<16 hex>.part, the hex the
+// SHA-256 of a key drawn once per process (wfkey) and dest, so every run
+// of a client (one per answer) names the same file, and no one else can
+// guess it to put a file or a link there first
+std::string tmpof(const std::string &dest) {
+  const std::string m = wfkey() + dest;
+  unsigned char d[32];
+  clab_sha256(reinterpret_cast<const unsigned char *>(m.data()), m.size(), d);
+  return dest + "." + hex(d, 8) + ".part";
+}
+
 // srcget(url, dest, over, wait), its checks in R's order; fn is the name
 // the refusals carry (ovrget() calls it as R's .clas() renames them)
 bool srcget1(Ctx &c, Web &w, const Val &uv, const Val &dv, bool over, double wait, Val &res) {
@@ -794,24 +805,33 @@ bool srcget1(Ctx &c, Web &w, const Val &uv, const Val &dv, bool over, double wai
   const Val &d = v1(dv);
   if (d.t != Val::STR || d.s.empty()) return ckstop(c, "`dest` must be one file path");
   if (!std::isfinite(wait) || wait <= 0) return ckstop(c, "`wait` must be one positive number of seconds");
-  const std::string dest = d.s, tmp = dest + ".part";
+  const std::string dest = d.s;
   // the check is made before the file is asked for; an answer followed by
   // others was put in place by an earlier call (a client that fetches
   // several files, fbiblk(), is called again with every answer so far)
   if (!w.stored() && fexists(dest) && !over) return ckstop(c, "%s exists; `over = TRUE` replaces it", dest.c_str());
+  // the download goes to a new file of a name no one can guess (tmpof),
+  // made here, never to dest.part, where a link could have been put
+  const std::string tmp = tmpof(dest);
+  if (!w.stored() && !wfnew(tmp)) return ckstop(c, "%s could not be written", dest.c_str());
   Val q = req(url, std::max(wait, 60.0), FMAX);
   put(q, "dest", vstr(tmp));
   const Val *r = nullptr;
   ASK(odone(w, q, "the file", std::max(wait, 60.0), r));
   const bool again = w.stored();
+  std::string h;
+  double n = 0;
+  // the bytes hashed are the download's own, before they get dest's name
+  if (!again && (!wfmine(tmp) || !odhash(c, tmp, h, n))) {
+    std::remove(tmp.c_str());
+    return c.err.empty() ? ckstop(c, "%s could not be written", dest.c_str()) : false;
+  }
   if (!again) std::remove(dest.c_str());
   if (!again && std::rename(tmp.c_str(), dest.c_str()) != 0) {
     std::remove(tmp.c_str());
     return ckstop(c, "%s could not be written", dest.c_str());
   }
-  std::string h;
-  double n = 0;
-  CK(odhash(c, dest, h, n));
+  if (again) CK(odhash(c, dest, h, n));
   res = vobj();
   put(res, "path", vstr(dest));
   put(res, "bytes", vnum(n));
@@ -1417,11 +1437,16 @@ bool odtab1(Ctx &c, Web &w, const std::string &key, const Val &cols, bool refres
   }
   if (!fresh) {
     if (!mkdirs(dir)) return ckstop(c, "the cache folder %s cannot be made", dir.c_str());
-    const std::string tmp = path + ".part";
+    const std::string tmp = tmpof(path);
+    if (!w.stored() && !wfnew(tmp)) return ckstop(c, "the cache folder %s cannot be written", dir.c_str());
     Val q = req(base + "/" + el(*d, "db").s + "/" + el(*d, "table").s + ".csv.gz", 600, FMAX);
     put(q, "dest", vstr(tmp));
     const Val *r = nullptr;
     ASK(odone(w, q, "`" + key + "`", 600, r));
+    if (!wfmine(tmp)) {
+      std::remove(tmp.c_str());
+      return ckstop(c, "the download could not be kept in %s", dir.c_str());
+    }
     CK(odhash(c, tmp, have, nb));
     std::string ok = want.s;
     if (have != ok) {

@@ -113,7 +113,8 @@ updoff <- function(live = interactive()) {
 # `file`; the question is asked again after a day, by `get` (a test
 # gives its own) or by updget().
 updmsg <- function(cur, file, now = as.numeric(Sys.time()), get = NULL) {
-  old <- tryCatch(
+  # a link at the file is never read through, nor written through
+  old <- if (.odlnk(file)) character() else tryCatch(
     scan(file, what = "", n = 2L, quiet = TRUE),
     error = function(e) character(),
     warning = function(w) character()
@@ -123,11 +124,16 @@ updmsg <- function(cur, file, now = as.numeric(Sys.time()), get = NULL) {
   if (is.na(t) || now < t || now - t >= 86400) {
     v <- if (is.null(get)) updget() else get()
     dir.create(dirname(file), recursive = TRUE, showWarnings = FALSE)
-    tryCatch(
-      writeLines(paste(format(now, scientific = FALSE), v), file),
-      error = function(e) NULL,
-      warning = function(w) NULL
-    )
+    # written in a new private folder and renamed over the name
+    p <- tryCatch(.odpriv(dirname(file), "updmsg"), error = function(e) "")
+    if (nzchar(p)) {
+      f <- file.path(p, "f")
+      tryCatch({
+        writeLines(paste(format(now, scientific = FALSE), v), f)
+        .odkeep(f, file)
+      }, error = function(e) NULL, warning = function(w) NULL,
+      finally = unlink(p, recursive = TRUE))
+    }
   }
   ok <- !is.na(v) && grepl("^[0-9]+(\\.[0-9]+)*$", v)
   if (!ok || utils::compareVersion(v, cur) <= 0L) {

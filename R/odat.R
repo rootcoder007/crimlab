@@ -206,10 +206,13 @@ odtab <- function(
     }
     dir <- file.path(tools::R_user_dir("crimlab", "cache"), d[["db"]])
     path <- file.path(dir, paste0(d[["table"]], ".csv.gz"))
-    if (refresh || !file.exists(path) || .odhash(path, fn) != want) {
-      .odfetch(d, want, base, dir, path, fn)
+    if (file.exists(dir) || .odlnk(dir)) .oddir(dir, fn)
+    # the kept file is read once: the bytes hashed are the bytes used
+    b <- if (!refresh && file.exists(path)) .odraw(path, fn)
+    if (is.null(b) || .odsum(b) != want) {
+      b <- .odfetch(d, want, base, dir, path, fn)
     }
-    .odread(path, cols, d, fn)
+    .odread(b, cols, d, fn)
   })
 }
 
@@ -312,29 +315,148 @@ odls <- function(
 #' in chunks if a table's gzip file ever outgrows that.
 #' @noRd
 .odhash <- function(path, fn) {
+  .odsum(.odraw(path, fn))
+}
+
+#' The bytes of a file, read at once (up to 2^31 - 1 bytes).
+#' @noRd
+.odraw <- function(path, fn) {
   n <- file.size(path)
   if (is.na(n) || n > .Machine$integer.max) {
     .ckstop(fn, "%s is too large to check here", basename(path))
   }
-  paste(.Call(C_clab_r_sha256, readBin(path, "raw", n)), collapse = "")
+  readBin(path, "raw", n)
 }
 
-#' The table downloaded into the cache. A file whose SHA-256 is not the
-#' manifest's is checked against the manifest read once more, then
-#' deleted and refused; only a match replaces the kept copy.
+#' The SHA-256 of bytes, in lower-case hex.
+#' @noRd
+.odsum <- function(b) {
+  paste(.Call(C_clab_r_sha256, b), collapse = "")
+}
+
+#' A new folder in dir that only this user can open: made by one mkdir,
+#' which fails on any name already there (a file, a folder or a link put
+#' there first), with mode 0700. A download is written in it, so no
+#' other user can put a link where it goes, nor change it before it is
+#' hashed.
+#' @noRd
+.odpriv <- function(dir, fn) {
+  for (i in 1:8) {
+    p <- tempfile(".crimlab-", tmpdir = dir)
+    if (suppressWarnings(dir.create(p, mode = "0700"))) {
+      return(p)
+    }
+  }
+  .ckstop(fn, "no folder of the user's own could be made in %s", dir)
+}
+
+#' The folder the parts of ranged downloads are kept in between calls:
+#' option crimlab.dl.dir, else "dl" in the user's cache folder. It is the
+#' user's own and closed to others (0700), checked before every use, so
+#' no other user can put parts there for a later call to join.
+#' @noRd
+.oddl <- function(fn) {
+  d <- getOption("crimlab.dl.dir",
+                 file.path(tools::R_user_dir("crimlab", "cache"), "dl"))
+  if (!dir.exists(d)) {
+    dir.create(d, recursive = TRUE, mode = "0700", showWarnings = FALSE)
+  }
+  i <- file.info(d, extra_cols = TRUE)
+  ok <- isTRUE(i$isdir) && !.odlnk(d)
+  if (ok && .Platform$OS.type != "windows") {
+    ok <- identical(i$uname, Sys.info()[["effective_user"]]) &&
+      bitwAnd(as.integer(i$mode), 63L) == 0L
+  }
+  if (!ok) {
+    .ckstop(fn, paste(
+      "the download folder %s is not the user's alone (another owner,",
+      "open to others, or a link): not used"
+    ), d)
+  }
+  d
+}
+
+#' Whether path is a symbolic link (Sys.readlink() gives NA for a name
+#' that is not there).
+#' @noRd
+.odlnk <- function(path) {
+  l <- Sys.readlink(path)
+  !is.na(l) && nzchar(l)
+}
+
+#' The cache folder dir and the one above it: real folders (no link),
+#' the user's own, or a refusal; checked before the cache is read and
+#' written, so a link put in place of a folder never takes a table
+#' elsewhere.
+#' @noRd
+.oddir <- function(dir, fn) {
+  for (x in c(dirname(dir), dir)) {
+    i <- file.info(x, extra_cols = TRUE)
+    ok <- isTRUE(i$isdir) && !.odlnk(x)
+    if (ok && .Platform$OS.type != "windows") {
+      ok <- identical(i$uname, Sys.info()[["effective_user"]])
+    }
+    if (!ok) {
+      .ckstop(fn, "the cache folder %s is a link or not the user's: not used",
+              x)
+    }
+  }
+  invisible(dir)
+}
+
+#' The file f, in a private folder (.odpriv()), renamed to to's name in
+#' the folder that private folder is really in (through its ".."), so a
+#' link put at to's folder name meanwhile does not take it elsewhere.
+#' @noRd
+.odkeep <- function(f, to) {
+  suppressWarnings(file.rename(
+    f, file.path(dirname(f), "..", basename(to))
+  ))
+}
+
+#' from moved to to: renamed, or where they are on two file systems
+#' copied into a new private folder beside to (.odpriv()) and renamed
+#' from there. FALSE when neither works.
+#' @noRd
+.odput <- function(from, to, fn) {
+  if (suppressWarnings(file.rename(from, to))) {
+    return(TRUE)
+  }
+  p <- .odpriv(dirname(to), fn)
+  on.exit(unlink(p, recursive = TRUE), add = TRUE)
+  f <- file.path(p, "f")
+  ok <- file.copy(from, f) && suppressWarnings(file.rename(f, to))
+  if (ok) unlink(from)
+  ok
+}
+
+#' The table downloaded into the cache, and its bytes, as hashed. A file
+#' whose SHA-256 is not the manifest's is checked against the manifest
+#' read once more, then deleted and refused; only a match replaces the
+#' kept copy.
 #' @noRd
 .odfetch <- function(d, want, base, dir, path, fn) {
   if (!dir.exists(dir) && !dir.create(dir, recursive = TRUE,
                                       showWarnings = FALSE)) {
     .ckstop(fn, "the cache folder %s cannot be made", dir)
   }
-  tmp <- tempfile(tmpdir = dir, fileext = ".part")
-  on.exit(unlink(tmp), add = TRUE)
+  .oddir(dir, fn)
+  # the private folder where it really is: when dir was swapped for a
+  # link as it was made, it is in the link's target, and is removed
+  # there and refused
+  pd <- normalizePath(.odpriv(dir, fn), mustWork = TRUE)
+  on.exit(unlink(pd, recursive = TRUE), add = TRUE)
+  if (!identical(pd, file.path(normalizePath(dirname(dir)), basename(dir),
+                               basename(pd)))) {
+    .ckstop(fn, "the cache folder %s changed while it was used", dir)
+  }
+  tmp <- file.path(pd, "part")
   key <- d[["key"]]
   url <- sprintf("%s/%s/%s.csv.gz", base, d[["db"]], d[["table"]])
   .odget(url, tmp, 600, sprintf("`%s`", key), fn,
          size = .odfld(list(d), "bytes_gz", NA_real_))
-  have <- .odhash(tmp, fn)
+  b <- .odraw(tmp, fn)
+  have <- .odsum(b)
   if (have != want) {
     want <- .odsha(.odent(.odman(base, fn), key, base, fn))
   }
@@ -353,18 +475,19 @@ odls <- function(
       substr(if (is.na(want)) "none" else want, 1L, 12L)
     )
   }
-  if (!suppressWarnings(file.rename(tmp, path))) {
+  if (!.odkeep(tmp, path)) {
     .ckstop(fn, "the download could not be kept in %s", dir)
   }
-  invisible(path)
+  invisible(b)
 }
 
-#' The kept file as a data frame of the values it holds (column names
-#' unchanged), entry d of the manifest; with cols, only those columns.
+#' The kept file's bytes b (gzip) as a data frame of the values it holds
+#' (column names unchanged), entry d of the manifest; with cols, only
+#' those columns.
 #' @noRd
-.odread <- function(path, cols, d, fn) {
+.odread <- function(b, cols, d, fn) {
   key <- d[["key"]]
-  r <- .Call(C_clab_r_csv, .odbytes(path, key, fn))
+  r <- .Call(C_clab_r_csv, .odbytes(b, key, fn))
   .odbad(r[[1L]], key, fn)
   have <- r[[2L]]
   i <- if (is.null(cols)) seq_along(have) else .odcol(cols, have, fn)
@@ -380,20 +503,12 @@ odls <- function(
             class = "data.frame", row.names = .set_row_names(nr))
 }
 
-#' The bytes of a (gzip) file, read in pieces of 16 MB.
+#' The bytes the gzip bytes b hold.
 #' @noRd
-.odbytes <- function(path, key, fn) {
-  con <- tryCatch(gzfile(path, "rb"), error = function(e) {
+.odbytes <- function(b, key, fn) {
+  tryCatch(memDecompress(b, "gzip"), error = function(e) {
     .ckstop(fn, "`%s` could not be read: %s", key, conditionMessage(e))
   })
-  on.exit(close(con), add = TRUE)
-  b <- list()
-  repeat {
-    x <- readBin(con, "raw", 16777216L)
-    if (!length(x)) break
-    b[[length(b) + 1L]] <- x
-  }
-  do.call(c, c(list(raw()), b))
 }
 
 #' The refusal of a table that is not CSV, from the reader's status: the
@@ -554,7 +669,8 @@ odls <- function(
 }
 
 #' url fetched in ranges of o$chunk bytes, o$pool at a time, into part
-#' files beside dest (.odplan()), then joined into dest. A part of the
+#' files in the user's own download folder (.odplan()), then joined into
+#' dest. A part of the
 #' right length is kept, also by an earlier call, so a call after an
 #' interruption fetches only what is missing; a short part is fetched
 #' again whole (a range continuing it would need a second file and a
@@ -562,7 +678,7 @@ odls <- function(
 #' than a range (it ignores ranges): the caller then uses one stream.
 #' @noRd
 .odparts <- function(url, dest, h, hdr, what, fn, o, sleep) {
-  p <- .odplan(url, dest, h, o)
+  p <- .odplan(url, dest, h, o, fn)
   want <- p$to - p$from + 1
   tries <- integer(length(want))
   repeat {
@@ -590,16 +706,19 @@ odls <- function(
   TRUE
 }
 
-#' The parts of url for dest: their files (a name from the address, in
-#' dest's folder), first and last bytes, and the side file that says
-#' which version of the file they hold (address, size, chunk, ETag or
-#' Last-Modified). Parts of another version, or kept without a tag to
-#' tell, are deleted first: parts of two versions are never joined.
+#' The parts of url for dest: their files (a name from the address and
+#' dest, in the user's own download folder, .oddl(), never beside dest
+#' where another user could put parts first), first and last bytes, and
+#' the side file that says which version of the file they hold (address,
+#' size, chunk, ETag or Last-Modified). Parts of another version, or kept
+#' without a tag to tell, are deleted first: parts of two versions are
+#' never joined.
 #' @noRd
-.odplan <- function(url, dest, h, o) {
-  dir <- dirname(dest)
-  id <- paste(.Call(C_clab_r_sha256, charToRaw(enc2utf8(url))),
-              collapse = "")
+.odplan <- function(url, dest, h, o, fn) {
+  dir <- .oddl(fn)
+  id <- .odsum(charToRaw(enc2utf8(paste0(
+    url, "\n", normalizePath(dest, winslash = "/", mustWork = FALSE)
+  ))))
   pre <- file.path(dir, paste0(".crimlab-", substr(id, 1L, 16L)))
   side <- paste0(pre, ".txt")
   from <- seq(0, by = o$chunk, length.out = ceiling(h$len / o$chunk))
@@ -647,9 +766,9 @@ odls <- function(
   invisible()
 }
 
-#' The parts joined in order into dest, through a file beside it that is
-#' renamed only when its length is the server's n; the parts are then
-#' deleted, or kept when the length is wrong.
+#' The parts joined in order into dest, through a file in their folder
+#' that is moved to dest (.odput()) only when its length is the server's
+#' n; the parts are then deleted, or kept when the length is wrong.
 #' @noRd
 .odjoin <- function(p, dest, n, fn) {
   tmp <- paste0(p$pre, ".join")
@@ -663,10 +782,10 @@ odls <- function(
         "the parts in %s add up to %s bytes where the server serves %s;",
         "they are kept: call again, or delete %s.* to start over"
       ),
-      dirname(dest), format(got), format(n), basename(p$pre)
+      dirname(p$pre), format(got), format(n), basename(p$pre)
     )
   }
-  if (!suppressWarnings(file.rename(tmp, dest))) {
+  if (!.odput(tmp, dest, fn)) {
     .ckstop(fn, "the download could not be put in place as %s", dest)
   }
   unlink(c(p$part, p$side))

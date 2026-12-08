@@ -360,6 +360,24 @@ test_that("srcurl() resolves a key at the publisher's portal", {
   )
 })
 
+test_that("srcget() never writes through a link put where it writes", {
+  skip_on_os("windows")
+  d <- tempfile("srcget")
+  dir.create(d)
+  on.exit(unlink(d, recursive = TRUE))
+  src <- file.path(d, "a.csv")
+  writeLines(c("id,n", "1,2"), src)
+  u <- paste0("file://", normalizePath(src))
+  victim <- file.path(d, "victim")
+  writeLines("keep", victim)
+  out <- file.path(d, "b.csv")
+  file.symlink(victim, paste0(out, ".part"))
+  r <- srcget(u, out)
+  expect_identical(readLines(victim), "keep")
+  expect_identical(readLines(out), c("id,n", "1,2"))
+  expect_identical(r[["sha256"]], .odhash(src, "srcget"))
+})
+
 test_that("srcget() downloads to a file and says what it wrote", {
   d <- tempfile("srcget")
   dir.create(d)
@@ -381,6 +399,9 @@ test_that("srcget() downloads to a file and says what it wrote", {
   expect_identical(r[["url"]], u)
   expect_invisible(srcget(u, out, over = TRUE))
   expect_false(file.exists(paste0(out, ".part")))
+  # nothing of the download is left beside it
+  expect_identical(sort(list.files(d, all.files = TRUE, no.. = TRUE)),
+                   c("a.csv", "b.csv"))
   # an existing file stays unless told otherwise; a failure leaves no part
   expect_error(
     srcget(u, out),

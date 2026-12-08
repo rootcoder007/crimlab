@@ -42,7 +42,8 @@ dlbody <- function(n) as.raw(seq_len(n) %% 251)
 # pauses written into log$waits instead of slept.
 dlrun <- function(dest, log, pool = 4, retries = 5, size = NA) {
   old <- options(crimlab.dl.chunk = 16, crimlab.dl.pool = pool,
-                 crimlab.dl.retries = retries)
+                 crimlab.dl.retries = retries,
+                 crimlab.dl.dir = file.path(dirname(dest), "dlp"))
   on.exit(options(old))
   log$waits <- numeric()
   log$from <- list()
@@ -56,8 +57,10 @@ dltmp <- function() {
   d
 }
 
+# the parts kept for dest (in the download folder dlrun() names)
 dlleft <- function(dest) {
-  list.files(dirname(dest), "^\\.crimlab-", all.files = TRUE)
+  list.files(file.path(dirname(dest), "dlp"), "^\\.crimlab-",
+             all.files = TRUE)
 }
 
 test_that("a file of several chunks is fetched in ranges and joined", {
@@ -287,6 +290,42 @@ test_that("parts of another version of the file are not used", {
   dlrun(file.path(d, "u"), log4)
   expect_length(log4$from, 2L)
   expect_identical(log4$from[[1L]], c(0, 16, 32, 48))
+})
+
+test_that("parts put beside dest by someone else are never joined", {
+  d <- dltmp()
+  on.exit(unlink(d, recursive = TRUE), add = TRUE)
+  body <- dlbody(100)
+  log <- new.env()
+  local_mocked_bindings(!!!dlsrv(body, log = log), .package = "crimlab")
+  dest <- file.path(d, "t")
+  # where the parts of this address went before, of the right lengths
+  # and with a side file naming the version the server serves
+  u <- "https://x.test/f.gz"
+  id <- paste(.Call(C_clab_r_sha256, charToRaw(u)), collapse = "")
+  pre <- file.path(d, paste0(".crimlab-", substr(id, 1L, 16L)))
+  writeLines(c(u, "100", "16", "\"v1\""), paste0(pre, ".txt"))
+  for (k in 1:7) {
+    writeBin(as.raw(rep(0xee, if (k < 7L) 16L else 4L)),
+             sprintf("%s.%d", pre, k))
+  }
+  dlrun(dest, log)
+  expect_identical(readBin(dest, "raw", 200), body)
+  expect_identical(log$from, list(c(0, 16, 32, 48), c(64, 80, 96)))
+})
+
+test_that("the download folder must be the user's alone", {
+  skip_on_os("windows")
+  d <- dltmp()
+  on.exit(unlink(d, recursive = TRUE), add = TRUE)
+  p <- file.path(d, "open")
+  dir.create(p)
+  Sys.chmod(p, "0777", use_umask = FALSE)
+  old <- options(crimlab.dl.dir = p)
+  on.exit(options(old), add = TRUE)
+  expect_error(.oddl("odtab"), "is not the user's alone")
+  Sys.chmod(p, "0700", use_umask = FALSE)
+  expect_identical(.oddl("odtab"), p)
 })
 
 test_that("a part that stays short stops, keeps the rest, says how far", {
