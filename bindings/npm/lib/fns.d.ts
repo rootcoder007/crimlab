@@ -11628,7 +11628,8 @@ export interface Fns {
    * related people in a structured population. For G1 = ab and G2 = cd,
    * with Pr(. | S) the formula after the alleles S,
    *
-   * P0 = m Pr(c |
+   * P0 = m Pr(c
+   *   |
    *   ab) Pr(d | abc), P1 = sum_(x, y) n_x(ab) / 2
    * Pr(y | ab), KI = k0 + k1 P1 / P0 + k2 1(G2 = G1) / P0,
    *
@@ -23725,7 +23726,8 @@ export interface Fns {
    *
    * The class shares of a node, its risk and its forecast are
    *
-   * p(k | t) = f_k N_k(t) / sum_l
+   * p(k | t) = f_k N_k(t) /
+   *   sum_l
    *   f_l N_l(t), R(t) = min_j sum_k L(k, j) f_k N_k(t), c^(t) = the j
    *   attaining it
    *
@@ -23747,7 +23749,8 @@ export interface Fns {
    * rows of t in class k and V(t) = sum_k V_k(t). The impurity of a
    * node is
    *
-   * I(t) = V(t) - sum_k V_k(t)^2 / V(t) (Gini), I(t) =
+   * I(t)
+   *   = V(t) - sum_k V_k(t)^2 / V(t) (Gini), I(t) =
    *   -sum_k V_k(t) log(V_k(t) / V(t)) (entropy), I(t) = R(t) (numeric),
    *
    * that is, V(t) times the Gini index sum_k q_k (1 - q_k) or the
@@ -24943,7 +24946,8 @@ export interface Fns {
    *
    * theta^ is a local minimum, reached from the starting weights, of
    *
-   * E = sum_i w_i (y_i - f(x_i))^2 + lambda |theta|^2,
+   * E = sum_i w_i (y_i -
+   *   f(x_i))^2 + lambda |theta|^2,
    *   or E = -sum_i w_i (y_i log f(x_i) + (1 - y_i) log(1 - f(x_i))) +
    *   lambda |theta|^2,
    *
@@ -31087,7 +31091,8 @@ export interface Fns {
    * With n_j the cases entering band j, from l_j to u_j, of width h_j,
    * d_j ending and c_j censored in it (Cutler and Ederer 1958):
    *
-   * n'_j = n_j - c_j / 2, q_j =
+   * n'_j = n_j - c_j / 2, q_j
+   *   =
    *   d_j /
    *   n'_j, S_j = prod_(i <= j) (1 - q_i), V(S_j) = S_j^2 sum_(i <= j) d_i /
    *   (n'_i (n'_i - d_i)), hazard_j = d_j / (h_j (n'_j - d_j / 2)),
@@ -39632,7 +39637,8 @@ export interface Fns {
    * 1e-10); a maximum outside [0.02, 10] is not found. With l_s the
    * mass not yet found before search s (l_1 = 1),
    *
-   * poc_s = g_s(f_s E) / l_s, pos_s = poc_s POD(C_s),
+   * poc_s = g_s(f_s E) / l_s, pos_s = poc_s
+   *   POD(C_s),
    *   l_(s+1)
    * = l_s - g_s(f_s E) POD(C_s), cumpos_s = 1 - l_(s+1),
    *
@@ -81177,7 +81183,8 @@ export interface Fns {
    * the first), a fixed case weight w_ij >= 0 (1 without 'w'), W = sum
    * w_ij. With F(t) = 1 / (1 + exp(-t)),
    *
-   * P(y_ij =
+   * P(y_ij
+   *   =
    *   1 | u_j) = F(x_ij'b
    * + u_j), u_j ~ N(0, sigma^2) independent,
    *
@@ -82415,7 +82422,8 @@ export interface Fns {
    * risk and applying the delta method to F_k(t) as a function of the
    * shares d_kj / n_j gives the Greenwood-type estimate
    *
-   * var F_k(t) = sum_(t_(j) <= t) [(F_k(t) - F_k(t_(j)))^2 d_j /
+   * var F_k(t) = sum_(t_(j) <= t)
+   *   [(F_k(t) - F_k(t_(j)))^2 d_j /
    *   (n_j (n_j - d_j)) + S(t_(j-1))^2 d_kj (n_j - d_kj) / n_j^3 - 2
    *   (F_k(t) - F_k(t_(j))) S(t_(j-1)) d_kj / n_j^2],
    *
@@ -97996,7 +98004,8 @@ export interface Fns {
    *
    * For a flagged person, the recourse problem
    *
-   * min sum_{j in A} c_j |D_j| subject to b + w'(x_i + D) <= t, l_j <=
+   * min sum_{j in A} c_j |D_j|
+   *   subject to b + w'(x_i + D) <= t, l_j <=
    *   x_ij + D_j <= u_j, D_j a whole multiple of h_j when h_j > 0, D_j = 0
    *   for j not in A.
    *
@@ -105144,7 +105153,8 @@ export interface Fns {
    * Log filter-bank energies and the orthonormal discrete cosine
    * transform (DCT-II), coefficient 0 (the mean level) dropped:
    *
-   * E_tj = log(max(sum_k H_j(phi_k) P_tk, 1e-300)), c_tr = sqrt(2
+   * E_tj = log(max(sum_k H_j(phi_k) P_tk, 1e-300)), c_tr =
+   *   sqrt(2
    *   / J)
    * sum_j E_tj cos(pi r (j - 1/2) / J), r = 1, ..., R.
    *
