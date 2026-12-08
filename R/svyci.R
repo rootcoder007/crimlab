@@ -132,17 +132,13 @@ svypci <- function(
   method <- .ckmarg("method", fn)
   trunc <- .ckflag(trunc, "trunc", fn)
   v <- .svyck(est, se, n, df, level, fn)
-  est <- v[["est"]]
-  se <- v[["se"]]
-  n <- v[["n"]]
-  a <- 1 - level
-  tq <- stats::qt(1 - a / 2, v[["df"]])
-  own <- !is.na(est) & !is.na(se) & est > 0 & est < 1 & se > 0
-  ne <- est * (1 - est) / se^2 * (stats::qt(1 - a / 2, n - 1) / tq)^2
-  ne <- ifelse(own, if (trunc) pmin(n, ne) else ne, n)
-  ne[is.na(est) | is.na(se) | is.na(n) | is.na(tq)] <- NA_real_
-  ci <- .svyint(method, est, se, ne, tq, a)
-  data.frame(est = est, lo = ci[[1L]], hi = ci[[2L]], neff = ne)
+  # qbeta() warns of the precision of extreme intervals, as before
+  ci <- suppressWarnings(.Call(
+    C_clab_r_svypci, v[["est"]], v[["se"]], v[["n"]], v[["df"]],
+    match(method, c("beta", "wilson", "logit", "wald")) - 1L, level, trunc
+  ))
+  data.frame(est = v[["est"]], lo = ci[["lo"]], hi = ci[["hi"]],
+             neff = ci[["neff"]])
 }
 
 #' Release quality of a survey estimate
@@ -289,37 +285,6 @@ svyqual <- function(
     se = rep_len(se, k),
     n = rep_len(n, k),
     df = rep_len(df, k)
-  )
-}
-
-#' The lower and the upper limits of svypci() by `method`, at the
-#' effective sample size `ne`.
-#' @noRd
-.svyint <- function(method, est, se, ne, tq, a) {
-  x <- est * ne
-  switch(
-    method,
-    beta = list(
-      suppressWarnings(
-        ifelse(x > 0, stats::qbeta(a / 2, x, ne - x + 1), 0)
-      ),
-      suppressWarnings(
-        ifelse(x < ne, stats::qbeta(1 - a / 2, x + 1, ne - x), 1)
-      )
-    ),
-    wilson = {
-      z <- stats::qnorm(1 - a / 2)
-      mid <- est + z^2 / (2 * ne)
-      half <- z * sqrt(est * (1 - est) / ne + z^2 / (4 * ne^2))
-      list((mid - half) / (1 + z^2 / ne), (mid + half) / (1 + z^2 / ne))
-    },
-    logit = {
-      in01 <- !is.na(est) & est > 0 & est < 1
-      l <- ifelse(in01, log(est / (1 - est)), NA_real_)
-      h <- tq * se / (est * (1 - est))
-      list(1 / (1 + exp(-(l - h))), 1 / (1 + exp(-(l + h))))
-    },
-    wald = list(est - tq * se, est + tq * se)
   )
 }
 
