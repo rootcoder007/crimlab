@@ -653,7 +653,7 @@ bool svyrat(Ctx &c, Val &out) {
     const double n1 = static_cast<double>(x1.n()), n2 = n;
     if (n1 < n2) return ckstop(c, "`x1` must hold the whole first phase, at least %d values", sat<int>(n2));
     if (N < n1) return ckstop(c, "`N` must be at least %d, the first phase", sat<int>(n1));
-    srat::Rat r;
+    srat::Rat r{};
     const int rc = srat::rat2(d, x1.v, N, r);
     if (rc != srat::OK) return srbad(c, rc);
     out = srout(r.est, r.se, r.df, level, 0, 2, r.b0, r.b1, r.xb, r.yb, r.xu, d);
@@ -662,7 +662,7 @@ bool svyrat(Ctx &c, Val &out) {
   if (!c.has("tx")) return ckstop(c, "`tx`, the population total of `x`, is needed");
   CK(cknum(c, c["tx"], "tx", q));
   const double tx = q[0];
-  srat::Rat r;
+  srat::Rat r{};
   const int rc = srat::rat1(d, type == 1, tx, N, lonely, r);
   if (rc != srat::OK) return srbad(c, rc);
   out = srout(r.est, r.se, r.df, level, type, 1, r.b0, r.b1, r.xb, r.yb, r.xu, d);

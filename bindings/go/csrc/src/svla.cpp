@@ -1659,7 +1659,7 @@ bool k_svrat(const Node &a, Node &out, std::string &err) {
     if (!getv(a, "N", nv, err)) return false;
     N = nv[0];
   }
-  srat::Rat r;
+  srat::Rat r{};
   const int lo = lone == "fail" ? 0 : lone == "certainty" ? 1 : 2;
   const int rc = x1.empty() ? srat::rat1(d, reg, tx, N, lo, r) : srat::rat2(d, x1, N, r);
   out = list();
