@@ -255,50 +255,28 @@ plot.etsfit <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
   g[keep, , drop = FALSE]
 }
 
-#' The ETS recursion from time 0 states: fit, innovations, -2 loglik.
-#' p = c(alpha, beta, gamma, phi); s0 the m seasonal starts.
-#' @noRd
-.etsrun <- function(y, m, e, t, s, p, l0, b0, s0) {
-  r <- .Call(C_clab_r_svk, "etsrk",
-             list(y = y, m = m, e = e, t = t, s = s, p = as.numeric(p),
-                  l0 = l0, b0 = b0, s0 = as.numeric(s0)))
-  if (!r$ok) {
-    return(list(m2l = Inf))
-  }
-  r[-1L]
-}
-
 #' Fit one ETS model by maximum likelihood.
 #' @noRd
 .etsfit1 <- function(y, m, e, t, d, s) {
   n <- length(y)
   mm <- if (s == "N") 1 else m
   st <- .etsini(y, m, t, s)
-  l0 <- st$l
-  b0 <- st$b
   s0 <- st$s
-  unp <- function(z) .etsunp(z, t, s, d, sc)
   # note: the starting states enter the search scaled by sc
   sc <- max(abs(y)) + 1
   z0 <- c(stats::qlogis(0.2), if (t != "N") stats::qlogis(0.25),
-          if (s != "N") stats::qlogis(0.1), if (d) 0, l0 / sc,
-          if (t != "N") b0 / sc)
-  obj <- function(z) {
-    u <- unp(z)
-    .etsrun(y, mm, e, t, s, u$p, u$l0, u$b0, s0)$m2l
-  }
-  o <- .nmin(obj, z0)
-  z <- o$par
-  nz <- length(z)
-  u <- unp(z)
-  r <- .etsrun(y, mm, e, t, s, u$p, u$l0, u$b0, s0)
-  k <- nz + (if (s != "N") m - 1 else 0) + 1
+          if (s != "N") stats::qlogis(0.1), if (d) 0, st$l / sc,
+          if (t != "N") st$b / sc)
+  o <- .Call(C_clab_r_etsft, as.double(y), mm, e, t, d, s, as.double(z0),
+             sc, as.double(s0))
+  r <- o$r
+  k <- length(z0) + (if (s != "N") m - 1 else 0) + 1
   nm <- sprintf("ETS(%s,%s%s,%s)", e, t, if (d) "d" else "", s)
   m2l <- r$m2l
   aic <- m2l + 2 * k
   list(model = nm, e = e, t = t, d = d, s = s, m = mm,
-       par = stats::setNames(u$p, c("alpha", "beta", "gamma", "phi")),
-       init = c(l = u$l0, b = if (t != "N") u$b0 else NA_real_,
+       par = stats::setNames(o$p, c("alpha", "beta", "gamma", "phi")),
+       init = c(l = o$l0, b = if (t != "N") o$b0 else NA_real_,
                 if (s != "N") stats::setNames(s0, paste0("s", seq_len(m)))),
        fit = r$fit, res = r$res, sigma2 = r$s2, loglik = -m2l / 2,
        aic = aic, aicc = if (n - k - 1 > 0) aic + 2 * k * (k + 1) /
@@ -329,28 +307,4 @@ plot.etsfit <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
   k <- seq_len(min(10L, length(y)))
   cf <- stats::coef(stats::lm.fit(cbind(1, k), y[k]))
   list(l = if (t == "N") mean(y[k]) else cf[[1]], b = cf[[2]], s = 0)
-}
-
-#' The parameters of .etsfit1() from the search's free values z: alpha,
-#' then beta, gamma and phi as the model has them, then the starting
-#' level and trend (scaled by sc).
-#' @noRd
-.etsunp <- function(z, t, s, d, sc) {
-  lg <- function(v) 1 / (1 + exp(-v))
-  a <- lg(z[1])
-  ib <- 1 + (t != "N")
-  ig <- ib + (s != "N")
-  ip <- ig + d
-  bt <- if (t != "N") a * lg(z[ib]) else NA_real_
-  g <- if (s != "N") (1 - a) * lg(z[ig]) else NA_real_
-  ph <- if (d) {
-    0.8 + 0.18 * lg(z[ip])
-  } else if (t != "N") {
-    1
-  } else {
-    NA_real_
-  }
-  i <- ip + 1
-  list(p = c(a, bt, g, ph), l0 = z[i] * sc,
-       b0 = if (t != "N") z[i + 1] * sc else 0)
 }
