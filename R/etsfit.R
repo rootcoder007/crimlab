@@ -308,14 +308,3 @@ plot.etsfit <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
   cf <- stats::coef(stats::lm.fit(cbind(1, k), y[k]))
   list(l = if (t == "N") mean(y[k]) else cf[[1]], b = cf[[2]], s = 0)
 }
-
-# one ETS recursion (the svk kernel), for the tests
-.etsrun <- function(y, m, e, t, s, p, l0, b0, s0) {
-  r <- .Call(C_clab_r_svk, "etsrk",
-             list(y = y, m = m, e = e, t = t, s = s, p = as.numeric(p),
-                  l0 = l0, b0 = b0, s0 = as.numeric(s0)))
-  if (!r$ok) {
-    return(list(m2l = Inf))
-  }
-  r[-1L]
-}

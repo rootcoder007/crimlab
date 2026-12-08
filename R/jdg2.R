@@ -151,13 +151,6 @@
   cbind(o[["lo"]], o[["hi"]])
 }
 
-#' The value at x of the piecewise linear function through (xs, ys), xs
-#' increasing; NA outside its range (within 1e-12 of an end: the end).
-#' @noRd
-.j2at <- function(xs, ys, x) {
-  .j2k("at", xs = as.double(xs), ys = as.double(ys), x = as.double(x))[["v"]]
-}
-
 #' The seed of a function that draws: `seed` checked, or drawn from R's
 #' generator when NULL.
 #' @noRd
@@ -236,14 +229,6 @@
   w <- .j2k("bw", dm = d[["dm"]], cell = d[["cell"]],
             w = as.double(d[["w"]]), nboot = nboot, seed = seed)[["w"]]
   matrix(w, length(d[["w"]]), nboot)
-}
-
-#' The largest x at which the non-decreasing piecewise linear function
-#' through (xs, ys) is at most v: the last knot at or below v, then the
-#' crossing to the next knot; NA when ys starts above v.
-#' @noRd
-.j2last <- function(xs, ys, v) {
-  .j2k("last", xs = as.double(xs), ys = as.double(ys), v = as.double(v))[["v"]]
 }
 
 #' The reference group: `ref` (a label of lev) or the group with the
