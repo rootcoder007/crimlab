@@ -93,8 +93,11 @@ crtrt <- function(n, expo, grp = NULL, level = 0.95, p = NULL) {
   g <- if (is.null(grp)) rep("all", length(n)) else
     .eblab(grp, "grp", fn, length(n))$lev[.eblab(grp, "grp", fn,
                                                   length(n))$code]
-  ra <- stats::ave(n, g, FUN = sum) / stats::ave(expo, g, FUN = sum)
-  rc <- ra + pp * sqrt(ra / expo) + 1 / (2 * expo)
+  # the group rates and critical rates (src/bcrtrt.cpp)
+  gc <- match(g, unique(g))
+  k <- .Call(C_clab_r_crtrt, as.double(n), as.double(expo), gc, max(gc), pp)
+  ra <- k$ra
+  rc <- k$rc
   r <- n / expo
   d <- data.frame(grp = g, n = n, expo = expo, rate = r, ra = ra, rc = rc,
              flag = r > rc, ratio = r / rc, rel = r / ra,
