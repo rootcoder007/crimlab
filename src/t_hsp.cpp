@@ -54,12 +54,6 @@ const double km6wss[] = {
     3.0553616628682421};
 
 const double PI = cgeo::pi;
-void patp(double *x, double *y, int n) {
-  for (long long i = 0; i < n; ++i) {
-    x[i] = static_cast<double>((i * i * 7919 + i * 31) % 1009) / 1009 * 2;
-    y[i] = static_cast<double>((i * i * 104729 + i * 7) % 1013) / 1013;
-  }
-}
 // blobs of given sizes about given centres, radius rad, then background
 int blobs(cgeo::rng &r, const double *cx, const double *cy, const int *sz,
           int nb, double rad, int nbg, double *x, double *y) {
@@ -109,7 +103,7 @@ void t_fzmode(tk &T, int /*big*/) {
 void t_kmpart(tk &T, int /*big*/) {
   static double x[200], y[200], cen[40], work[400], out[100];
   static int cl[200], iw[400];
-  patp(x, y, 200);
+  tk_patp(x, y, 200);
   // stats::kmeans(..., algorithm = "Lloyd") from the same starting centres
   const int ks[2] = {3, 6};
   const double *rcl[2] = {km3cl, km6cl}, *rcen[2] = {km3cen, km6cen},
@@ -501,31 +495,11 @@ void famtest(tk &T, int big) {
 }
 
 #ifdef CLAB_MAIN
-double now() {
-  return std::chrono::duration<double>(
-             std::chrono::steady_clock::now().time_since_epoch())
-      .count();
-}
-
-// a heap buffer for the timings (kept out of the program's static size)
-template <class T>
-struct hb {
-  T *p;
-  explicit hb(long n) : p(static_cast<T *>(std::malloc(sizeof(T) * n))) {
-    if (p == nullptr) std::abort();
-  }
-  ~hb() { std::free(p); }
-  hb(const hb &) = delete;
-  hb &operator=(const hb &) = delete;
-};
-
-double med5(double *v) { return tk_q7(v, 5, 0.5); }
-
 void fambench() {
-  hb<double> x_(1000000), y_(1000000), work_(4000000), cs_(11000000);
+  tk_hb<double> x_(1000000), y_(1000000), work_(4000000), cs_(11000000);
 
   double *x = x_.p, *y = y_.p, *work = work_.p, *cs = cs_.p;
-  hb<int> iw_(6000100), cl_(3000000), cnt_(1000000);
+  tk_hb<int> iw_(6000100), cl_(3000000), cnt_(1000000);
 
   int *iw = iw_.p, *cl = cl_.p, *cnt = cnt_.p;
   double cen[20], out[64];
@@ -544,24 +518,24 @@ void fambench() {
     int ncl;
     const double win[4] = {0, 1, 0, 1};
     for (int s = 0; s < 5; ++s) {
-      double a = now();
+      double a = tk_now();
       clab_fzmode(x, y, n, 0.1 / std::sqrt(n / 1000.0), iw, cnt);
-      t[0][s] = now() - a;
-      a = now();
+      t[0][s] = tk_now() - a;
+      a = tk_now();
       clab_kmpart(x, y, n, 10, 1, nullptr, 1, 0, 100, cen, cl, iw, work, out);
-      t[1][s] = now() - a;
-      a = now();
+      t[1][s] = tk_now() - a;
+      a = tk_now();
       clab_nnhclu(x, y, n, 1, 0, 0, 10, 2, 3, 1, 1, iw, work, cl, &ncl, cs);
-      t[2][s] = now() - a;
-      a = now();
+      t[2][s] = tk_now() - a;
+      a = tk_now();
       clab_stacel(x, y, n, win, 20, 20, 0.05 * std::sqrt(1000.0 / n), 25, 10,
                   1, 1, iw, work, cl, &ncl, cs);
-      t[3][s] = now() - a;
+      t[3][s] = tk_now() - a;
     }
     std::printf("bench hsp n = %d: fzmode %.5f kmpart(k = 10, <= 100 it) %.5f "
                 "nnhclu %.5f stacel %.5f s (medians of 5)\n",
-                n, med5(t[0]), med5(t[1]), med5(t[2]),
-                med5(t[3]));
+                n, tk_med5(t[0]), tk_med5(t[1]), tk_med5(t[2]),
+                tk_med5(t[3]));
   }
 }
 

@@ -26,19 +26,6 @@ const double gprob[2] = {0.41666666666666669, 0.58333333333333337};
 const double gpost[10] = {1, 1, 1, 1, 1, 0, 0, 0, 0, 0};
 const double gll = -567.68434587517129;
 
-struct xrng {
-  std::uint64_t s;
-  double unif() {
-    s ^= s >> 12;
-    s ^= s << 25;
-    s ^= s >> 27;
-    return static_cast<double>((s * 2685821657736338717ULL) >> 11) * 0x1p-53;
-  }
-  double norm() {
-    const double a = 1.0 - unif(), b = unif();
-    return std::sqrt(-2.0 * std::log(a)) * std::cos(6.283185307179586 * b);
-  }
-};
 
 double Y[60 * 6 * 2], X[12];
 void load() {

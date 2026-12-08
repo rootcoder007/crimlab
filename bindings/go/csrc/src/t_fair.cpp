@@ -14,15 +14,6 @@
 namespace {
 
 // xorshift64*: a small fixed PRNG so that every platform draws the same data
-struct xrng {
-  std::uint64_t s;
-  double unif() {
-    s ^= s >> 12;
-    s ^= s << 25;
-    s ^= s >> 27;
-    return static_cast<double>((s * 2685821657736338717ULL) >> 11) * 0x1p-53;
-  }
-};
 
 const double Z = 1.9599639845400534;  // qnorm(0.975) in R 4.5.0
 

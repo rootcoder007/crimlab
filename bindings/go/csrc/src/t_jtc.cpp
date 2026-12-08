@@ -13,18 +13,6 @@
 
 namespace {
 
-// a message of the extended run (standalone, "ext"); silent by default
-template <class... A>
-void info(int big, const char *f, A... a) {
-#ifdef CLAB_MAIN
-  if (big) std::printf(f, a...);
-#else
-  // in the R package nothing is written to stdout
-  (void)big;
-  (void)f;
-  ((void)a, ...);
-#endif
-}
 
 // Reference values from dev/ref/cpp/jtc.R (base R).
 // R 4.5.0 
@@ -315,12 +303,12 @@ void t_surf(tk &T, int big) {
     }
     for (int l = 0; l < 2; ++l) {
       const double m = mass[l] / sims, c = static_cast<double>(hit[l]) / sims;
-      info(big, "  product surface: region of mean mass %.3f covers the base "
+      tk_info(big, "  product surface: region of mean mass %.3f covers the base "
                   "in %.3f of %d series\n",
                   m, c, sims);
       tk_true(T, "srf.calib", std::fabs(c - m) < 4 * std::sqrt(m * (1 - m) / sims));
     }
-    info(big, "  mean hit score (share searched): product %.4f, sum %.4f\n",
+    tk_info(big, "  mean hit score (share searched): product %.4f, sum %.4f\n",
                 hsp / sims, hss / sims);
     tk_true(T, "srf.hits", hsp / sims < 0.1 && hss / sims < 0.1);
   }
@@ -412,28 +400,8 @@ void famtest(tk &T, int big) {
 }
 
 #ifdef CLAB_MAIN
-double now() {
-  return std::chrono::duration<double>(
-             std::chrono::steady_clock::now().time_since_epoch())
-      .count();
-}
-
-// a heap buffer for the timings (kept out of the program's static size)
-template <class T>
-struct hb {
-  T *p;
-  explicit hb(long n) : p(static_cast<T *>(std::malloc(sizeof(T) * n))) {
-    if (p == nullptr) std::abort();
-  }
-  ~hb() { std::free(p); }
-  hb(const hb &) = delete;
-  hb &operator=(const hb &) = delete;
-};
-
-double med5(double *v) { return tk_q7(v, 5, 0.5); }
-
 void fambench() {
-  hb<double> raw_(1000000), prob_(1000000);
+  tk_hb<double> raw_(1000000), prob_(1000000);
   double *raw = raw_.p, *prob = prob_.p;
   double x[20], y[20], peak[3];
   cgeo::rng r(3);
@@ -446,18 +414,18 @@ void fambench() {
     const double p[3] = {13.8, 2.0, 0.2};
     double t[2][5];
     for (int k = 0; k < 5; ++k) {
-      double a = now();
+      double a = tk_now();
       clab_jtsurf(x, y, 20, G, G, 0, 0, 1, 1, 0, 0, 4, p, nullptr, 0, raw, prob,
                   peak);
-      t[0][k] = now() - a;
-      a = now();
+      t[0][k] = tk_now() - a;
+      a = tk_now();
       clab_jtsurf(x, y, 20, G, G, 0, 0, 1, 1, 0, 1, 4, p, nullptr, 0, raw, prob,
                   peak);
-      t[1][k] = now() - a;
+      t[1][k] = tk_now() - a;
     }
     std::printf("bench jtc: 20 incidents, %d cells: sum %.5f product %.5f s "
                 "(medians of 5)\n",
-                G * G, med5(t[0]), med5(t[1]));
+                G * G, tk_med5(t[0]), tk_med5(t[1]));
   }
 }
 

@@ -26,15 +26,6 @@ const double WEEK = 604800.0;
 // 01:00 UTC (R: as.POSIXct(..., tz = "UTC"))
 const double LON_T[2] = {1679792400, 1698541200}, LON_O[2] = {3600, 0};
 
-struct xrng {
-  std::uint64_t s;
-  double unif() {
-    s ^= s >> 12;
-    s ^= s << 25;
-    s ^= s >> 27;
-    return static_cast<double>((s * 2685821657736338717ULL) >> 11) * 0x1p-53;
-  }
-};
 
 void run(tk &tt) {
   double w[168], tot[168];

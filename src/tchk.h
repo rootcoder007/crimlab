@@ -12,6 +12,11 @@
 #include <cstddef>
 #include <cstdint>
 #include <limits>
+#ifdef CLAB_MAIN
+#include <chrono>
+#include <cstdio>
+#include <cstdlib>
+#endif
 
 // What the kernels and this test assume of the platform, checked here
 // because core.cpp states it nowhere: IEEE-754 doubles and an int of at
@@ -150,6 +155,64 @@ void t_buf(tk &t, int big);
 #ifdef CLAB_MAIN
 // The standalone program only: the median of five timings (sorts t).
 double tk_med5(double *t);
+#endif
+
+// The helpers the self-tests share.
+// A seeded xorshift stream: uniform draws on [0, 1), and normal draws by
+// Box-Muller, one per call.
+struct xrng {
+  std::uint64_t s;
+  double unif() {
+    s ^= s >> 12;
+    s ^= s << 25;
+    s ^= s >> 27;
+    return static_cast<double>((s * 2685821657736338717ULL) >> 11) * 0x1p-53;
+  }
+  double norm() {
+    const double a = 1.0 - unif(), b = unif();
+    return std::sqrt(-2.0 * std::log(a)) * std::cos(6.283185307179586 * b);
+  }
+};
+
+// n points of a fixed scatter on [0, 2] x [0, 1]
+inline void tk_patp(double *x, double *y, int n) {
+  for (long long i = 0; i < n; ++i) {
+    x[i] = static_cast<double>((i * i * 7919 + i * 31) % 1009) / 1009 * 2;
+    y[i] = static_cast<double>((i * i * 104729 + i * 7) % 1013) / 1013;
+  }
+}
+
+// a message of the extended run (standalone, "ext"); silent by default
+template <class... A>
+void tk_info(int big, const char *f, A... a) {
+#ifdef CLAB_MAIN
+  if (big) std::printf(f, a...);
+#else
+  // in the R package nothing is written to stdout
+  (void)big;
+  (void)f;
+  ((void)a, ...);
+#endif
+}
+
+#ifdef CLAB_MAIN
+inline double tk_now() {
+  return std::chrono::duration<double>(
+             std::chrono::steady_clock::now().time_since_epoch())
+      .count();
+}
+
+// a heap buffer for the timings (kept out of the program's static size)
+template <class T>
+struct tk_hb {
+  T *p;
+  explicit tk_hb(long n) : p(static_cast<T *>(std::malloc(sizeof(T) * n))) {
+    if (p == nullptr) std::abort();
+  }
+  ~tk_hb() { std::free(p); }
+  tk_hb(const tk_hb &) = delete;
+  tk_hb &operator=(const tk_hb &) = delete;
+};
 #endif
 
 void t_geo2(tk &t, int big);

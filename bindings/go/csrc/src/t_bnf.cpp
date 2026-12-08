@@ -26,15 +26,6 @@ const double ref_chib[2] = {0.0013828772800778026, 0.99999999999999045};
 const double ref_chi2[3] = {501.68220140807284, 89, 8.2333645048997026e-59};
 const double ref_mad2 = 0.0062786528295698191;
 
-struct xrng {
-  std::uint64_t s;
-  double unif() {
-    s ^= s >> 12;
-    s ^= s << 25;
-    s ^= s >> 27;
-    return static_cast<double>((s * 2685821657736338717ULL) >> 11) * 0x1p-53;
-  }
-};
 
 std::int64_t lead(std::int64_t k, int nd) {
   std::int64_t hi = 1;

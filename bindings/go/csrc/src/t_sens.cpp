@@ -31,15 +31,6 @@ const double ref_ex_lo[5] = {0.90625, 0.59375, 0.3125, 0.125, -0.03125};
 const double ref_ex_hi[5] = {0.90625, 1.234375, 1.5, 1.6875, 1.84375};
 const double G[5] = {1, 1.5, 2, 2.5, 3};
 
-struct xrng {
-  std::uint64_t s;
-  double unif() {
-    s ^= s >> 12;
-    s ^= s << 25;
-    s ^= s >> 27;
-    return static_cast<double>((s * 2685821657736338717ULL) >> 11) * 0x1p-53;
-  }
-};
 
 void dsample(double *d) {
   for (int i = 0; i < 60; ++i) d[i] = (((i * 37) % 101) - 35) / 16.0;

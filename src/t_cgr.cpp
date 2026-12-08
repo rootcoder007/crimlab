@@ -14,18 +14,6 @@
 
 namespace {
 
-// a message of the extended run (standalone, "ext"); silent by default
-template <class... A>
-void info(int big, const char *f, A... a) {
-#ifdef CLAB_MAIN
-  if (big) std::printf(f, a...);
-#else
-  // in the R package nothing is written to stdout
-  (void)big;
-  (void)f;
-  ((void)a, ...);
-#endif
-}
 
 const double PI = cgeo::pi;
 double gr(int i, int a, int m) {
@@ -557,7 +545,7 @@ void t_cvhull(tk &T, int big) {
         if (norient(qx, qy, 12, 12, 24, 24) != t) ++naive;
       }
     tk_true(T, "orient.exact", bad == 0);
-    info(big, "  naive orientation wrong on %d of 65536 Kettner cases\n",
+    tk_info(big, "  naive orientation wrong on %d of 65536 Kettner cases\n",
                 naive);
     // random triples on the 2^-53 grid near 0.5 with far points
     cgeo::rng r(17);
@@ -659,31 +647,11 @@ void famtest(tk &T, int big) {
 }
 
 #ifdef CLAB_MAIN
-double now() {
-  return std::chrono::duration<double>(
-             std::chrono::steady_clock::now().time_since_epoch())
-      .count();
-}
-
-// a heap buffer for the timings (kept out of the program's static size)
-template <class T>
-struct hb {
-  T *p;
-  explicit hb(long n) : p(static_cast<T *>(std::malloc(sizeof(T) * n))) {
-    if (p == nullptr) std::abort();
-  }
-  ~hb() { std::free(p); }
-  hb(const hb &) = delete;
-  hb &operator=(const hb &) = delete;
-};
-
-double med5(double *v) { return tk_q7(v, 5, 0.5); }
-
 void fambench() {
   const int ns[3] = {1000, 100000, 1000000};
-  hb<double> x_(1000000), y_(1000000);
+  tk_hb<double> x_(1000000), y_(1000000);
   double *x = x_.p, *y = y_.p;
-  hb<int> idx_(1000000), hull_(2000000);
+  tk_hb<int> idx_(1000000), hull_(2000000);
   int *idx = idx_.p, *hull = hull_.p;
   cgeo::rng r(1);
   for (int i = 0; i < 1000000; ++i) {
@@ -694,23 +662,23 @@ void fambench() {
     double t[4][5], o[10];
     int nh;
     for (int k = 0; k < 5; ++k) {
-      double a = now();
+      double a = tk_now();
       clab_cgstat(x, y, nullptr, n, 1, o);
-      t[0][k] = now() - a;
-      a = now();
+      t[0][k] = tk_now() - a;
+      a = tk_now();
       clab_sdell(x, y, nullptr, n, 1, 1, o);
-      t[1][k] = now() - a;
-      a = now();
+      t[1][k] = tk_now() - a;
+      a = tk_now();
       clab_webpt(x, y, nullptr, n, nullptr, 1e-10, 1000, o);
-      t[2][k] = now() - a;
-      a = now();
+      t[2][k] = tk_now() - a;
+      a = tk_now();
       clab_cvhull(x, y, n, idx, hull, &nh, o);
-      t[3][k] = now() - a;
+      t[3][k] = tk_now() - a;
     }
     std::printf("bench cgr n = %d: cgstat %.5f sdell %.5f webpt %.5f "
                 "cvhull %.5f s (medians of 5)\n",
-                n, med5(t[0]), med5(t[1]), med5(t[2]),
-                med5(t[3]));
+                n, tk_med5(t[0]), tk_med5(t[1]), tk_med5(t[2]),
+                tk_med5(t[3]));
   }
 }
 

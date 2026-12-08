@@ -13,18 +13,6 @@
 
 namespace {
 
-// a message of the extended run (standalone, "ext"); silent by default
-template <class... A>
-void info(int big, const char *f, A... a) {
-#ifdef CLAB_MAIN
-  if (big) std::printf(f, a...);
-#else
-  // in the R package nothing is written to stdout
-  (void)big;
-  (void)f;
-  ((void)a, ...);
-#endif
-}
 
 // Reference values from dev/ref/cpp/dst.R; the first line names the versions.
 // R 4.5.0 spatstat.explore 3.8.3 spatstat.geom 3.8.3 
@@ -53,12 +41,6 @@ const double ce[] = {
 const double PI = cgeo::pi;
 
 // pattern P of dev/ref/cpp/dst.R
-void patp(double *x, double *y, int n) {
-  for (long long i = 0; i < n; ++i) {
-    x[i] = static_cast<double>((i * i * 7919 + i * 31) % 1009) / 1009 * 2;
-    y[i] = static_cast<double>((i * i * 104729 + i * 7) % 1013) / 1013;
-  }
-}
 
 // brute-force k-th nearest-neighbour distances (sorted insertion)
 void brute(const double *x, const double *y, int n, int K, double *d) {
@@ -96,7 +78,7 @@ void famtest(tk &T, int big) {
   // parity with spatstat on P plus 5 coincident copies
   {
     double x[155], y[155];
-    patp(x, y, 150);
+    tk_patp(x, y, 150);
     for (int i = 0; i < 5; ++i) {
       x[150 + i] = x[i];
       y[150 + i] = y[i];
@@ -110,7 +92,7 @@ void famtest(tk &T, int big) {
   // clarkevans on P)
   {
     double x[150], y[150];
-    patp(x, y, 150);
+    tk_patp(x, y, 150);
     clab_nnidx(x, y, 150, win, 1, 0, 1, nullptr, iw, wk, out);
     tk_eq(T, "ce.naive", out[2], ce[0], 1e-13);
     tk_eq(T, "ce.donnelly", out[7], ce[1], 1e-13);
@@ -177,7 +159,7 @@ void famtest(tk &T, int big) {
   // invariance: translation, a quarter turn with the window, permutation
   {
     double x[150], y[150], u[150], v[150], o2[40];
-    patp(x, y, 150);
+    tk_patp(x, y, 150);
     clab_nnidx(x, y, 150, win, 3, 0, 1, nullptr, iw, wk, out);
     for (int i = 0; i < 150; ++i) {
       u[149 - i] = -y[i] + 5e5;
@@ -210,7 +192,7 @@ void famtest(tk &T, int big) {
     const double sd = std::sqrt(0.05 * 0.95 / reps);
     tk_true(T, "nn.size1", std::fabs(rej / double(reps) - 0.05) < 4 * sd);
     tk_true(T, "nn.size2", std::fabs(rej2 / double(reps) - 0.05) < 4 * sd);
-    info(big, "  CSR: mean Donnelly ratio %.4f, size %.3f %.3f\n", sr / reps,
+    tk_info(big, "  CSR: mean Donnelly ratio %.4f, size %.3f %.3f\n", sr / reps,
                 rej / double(reps), rej2 / double(reps));
     tk_true(T, "nn.donnelly", std::fabs(sr / reps - 1) < (big ? 0.01 : 0.03));
     // a clustered pattern is detected
@@ -244,30 +226,10 @@ void famtest(tk &T, int big) {
 }
 
 #ifdef CLAB_MAIN
-double now() {
-  return std::chrono::duration<double>(
-             std::chrono::steady_clock::now().time_since_epoch())
-      .count();
-}
-
-// a heap buffer for the timings (kept out of the program's static size)
-template <class T>
-struct hb {
-  T *p;
-  explicit hb(long n) : p(static_cast<T *>(std::malloc(sizeof(T) * n))) {
-    if (p == nullptr) std::abort();
-  }
-  ~hb() { std::free(p); }
-  hb(const hb &) = delete;
-  hb &operator=(const hb &) = delete;
-};
-
-double med5(double *v) { return tk_q7(v, 5, 0.5); }
-
 void fambench() {
-  hb<double> x_(1000000), y_(1000000), wk_(2000100);
+  tk_hb<double> x_(1000000), y_(1000000), wk_(2000100);
   double *x = x_.p, *y = y_.p, *wk = wk_.p;
-  hb<int> iw_(2000100);
+  tk_hb<int> iw_(2000100);
   int *iw = iw_.p;
   double out[64];
   cgeo::rng r(4);
@@ -280,20 +242,20 @@ void fambench() {
   for (int n : ns) {
     double t1[5], t5[5];
     for (int k = 0; k < 5; ++k) {
-      double a = now();
+      double a = tk_now();
       clab_nnidx(x, y, n, win, 1, 0, 1, nullptr, iw, wk, out);
-      t1[k] = now() - a;
-      a = now();
+      t1[k] = tk_now() - a;
+      a = tk_now();
       clab_nnidx(x, y, n, win, 5, 0, 1, nullptr, iw, wk, out);
-      t5[k] = now() - a;
+      t5[k] = tk_now() - a;
     }
     std::printf("bench nnd n = %d: nnidx k = 1 %.5f s, k = 5 %.5f s "
                 "(medians of 5)\n",
-                n, med5(t1), med5(t5));
+                n, tk_med5(t1), tk_med5(t5));
   }
-  double a = now();
+  double a = tk_now();
   clab_nnidx(x, y, 1000, win, 1, 999, 1, nullptr, iw, wk, out);
-  std::printf("bench nnd n = 1000, 999 simulations: %.4f s\n", now() - a);
+  std::printf("bench nnd n = 1000, 999 simulations: %.4f s\n", tk_now() - a);
 }
 
 #endif

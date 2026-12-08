@@ -168,23 +168,9 @@ void famtest(tk &T, int /*big*/) {
 }
 
 #ifdef CLAB_MAIN
-// a heap buffer for the timings (kept out of the program's static size)
-template <class T>
-struct hb {
-  T *p;
-  explicit hb(long n) : p(static_cast<T *>(std::malloc(sizeof(T) * n))) {
-    if (p == nullptr) std::abort();
-  }
-  ~hb() { std::free(p); }
-  hb(const hb &) = delete;
-  hb &operator=(const hb &) = delete;
-};
-
-double med5(double *v) { return tk_q7(v, 5, 0.5); }
-
 void fambench() {
   const int n = 1000000;
-  hb<double> lo1_(n), la1_(n), lo2_(n), la2_(n), d_(n);
+  tk_hb<double> lo1_(n), la1_(n), lo2_(n), la2_(n), d_(n);
 
   double *lo1 = lo1_.p, *la1 = la1_.p, *lo2 = lo2_.p, *la2 = la2_.p, *d = d_.p;
   cgeo::rng r(7);
@@ -201,7 +187,7 @@ void fambench() {
     t[k] = std::chrono::duration<double>(std::chrono::steady_clock::now() - a)
                .count();
   }
-  std::printf("bench geo: hvdist n = 1e6 %.4f s (median of 5)\n", med5(t));
+  std::printf("bench geo: hvdist n = 1e6 %.4f s (median of 5)\n", tk_med5(t));
   for (int k = 0; k < 5; ++k) {
     const auto a = std::chrono::steady_clock::now();
     clab_eqproj(lo1, la1, n, 0.0, 0.0, R, lo2, la2);
@@ -209,7 +195,7 @@ void fambench() {
                .count();
     for (int i = 0; i < n; ++i) la1[i] = 0.5 * la1[i];
   }
-  std::printf("bench geo: eqproj n = 1e6 %.4f s (median of 5)\n", med5(t));
+  std::printf("bench geo: eqproj n = 1e6 %.4f s (median of 5)\n", tk_med5(t));
 }
 
 #endif

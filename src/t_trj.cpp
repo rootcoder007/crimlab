@@ -31,15 +31,6 @@ const double cgwt[10] = {0.030190941184994758, 0.90413223315639546, 0.4286504822
 const double pbeta[3] = {0.78434452946132105, 0.48451707169193858, 0.74883243333068827};
 const double pll = -1203.1411172776643;
 
-struct xrng {
-  std::uint64_t s;
-  double unif() {
-    s ^= s >> 12;
-    s ^= s << 25;
-    s ^= s >> 27;
-    return static_cast<double>((s * 2685821657736338717ULL) >> 11) * 0x1p-53;
-  }
-};
 
 double yc[600];  // column-major 100 x 6
 void load() {

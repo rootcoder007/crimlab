@@ -12,18 +12,6 @@
 
 namespace {
 
-// a message of the extended run (standalone, "ext"); silent by default
-template <class... A>
-void info(int big, const char *f, A... a) {
-#ifdef CLAB_MAIN
-  if (big) std::printf(f, a...);
-#else
-  // in the R package nothing is written to stdout
-  (void)big;
-  (void)f;
-  ((void)a, ...);
-#endif
-}
 
 // Reference values from dev/ref/cpp/stm.R; the first line names the versions.
 // R 4.5.0 vegan 2.6.10 
@@ -121,7 +109,7 @@ void t_mantel(tk &T, int big) {
       if (out[4] <= 0.05) ++rej2;
     }
     const double sd = std::sqrt(0.05 * 0.95 / reps);
-    info(big, "  Mantel permutation test size: one-sided %.3f, two-sided %.3f\n",
+    tk_info(big, "  Mantel permutation test size: one-sided %.3f, two-sided %.3f\n",
                 rej / double(reps), rej2 / double(reps));
     tk_true(T, "man.size", std::fabs(rej / double(reps) - 0.05) < 4 * sd);
     tk_true(T, "man.size2", std::fabs(rej2 / double(reps) - 0.05) < 4 * sd);
@@ -185,12 +173,6 @@ void famtest(tk &T, int big) {
 }
 
 #ifdef CLAB_MAIN
-double now() {
-  return std::chrono::duration<double>(
-             std::chrono::steady_clock::now().time_since_epoch())
-      .count();
-}
-
 void fambench() {
   double x[2000], y[2000], t[2000];
   int iw[2000];
@@ -203,10 +185,10 @@ void fambench() {
   }
   const int ns[2] = {200, 1000};
   for (int n : ns) {
-    const double a = now();
+    const double a = tk_now();
     clab_mantst(x, y, t, n, 0, 0, 99, 1, iw, out);
     std::printf("bench stm: mantst n = %d, 99 permutations: %.4f s\n", n,
-                now() - a);
+                tk_now() - a);
   }
 }
 

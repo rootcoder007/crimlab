@@ -13,18 +13,6 @@
 
 namespace {
 
-// a message of the extended run (standalone, "ext"); silent by default
-template <class... A>
-void info(int big, const char *f, A... a) {
-#ifdef CLAB_MAIN
-  if (big) std::printf(f, a...);
-#else
-  // in the R package nothing is written to stdout
-  (void)big;
-  (void)f;
-  ((void)a, ...);
-#endif
-}
 
 // Reference values from dev/ref/cpp/dst.R; the first line names the versions.
 // R 4.5.0 spatstat.explore 3.8.3 spatstat.geom 3.8.3 
@@ -103,12 +91,6 @@ const double kiso[] = {
     0.18287913813264559, 0.19022630034222468};
 
 const double PI = cgeo::pi;
-void patp(double *x, double *y, int n) {
-  for (long long i = 0; i < n; ++i) {
-    x[i] = static_cast<double>((i * i * 7919 + i * 31) % 1009) / 1009 * 2;
-    y[i] = static_cast<double>((i * i * 104729 + i * 7) % 1013) / 1013;
-  }
-}
 
 // the inside share of a circle by brute angular sampling: an independent
 // route to the isotropic weight
@@ -172,7 +154,7 @@ void famtest(tk &T, int big) {
   double r[51];
   for (int j = 0; j < 51; ++j) r[j] = 0.005 * j;
   double x[150], y[150];
-  patp(x, y, 150);
+  tk_patp(x, y, 150);
   // spatstat Kest parity, all four estimators
   const double *ref[4] = {kun, kbord, kbm, kiso};
   const char *id[4] = {"k.none", "k.border", "k.bordmodif", "k.iso"};
@@ -273,7 +255,7 @@ void famtest(tk &T, int big) {
       if (out[41] <= 0.05) ++rej;
     }
     const double sd = std::sqrt(0.05 * 0.95 / reps);
-    info(big, "  envelope test size under CSR: %.4f\n", rej / double(reps));
+    tk_info(big, "  envelope test size under CSR: %.4f\n", rej / double(reps));
     tk_true(T, "env.size", std::fabs(rej / double(reps) - 0.05) < 4 * sd);
     double u[60], v[60];
     for (int i = 0; i < 60; ++i) {
@@ -315,32 +297,12 @@ void famtest(tk &T, int big) {
 }
 
 #ifdef CLAB_MAIN
-double now() {
-  return std::chrono::duration<double>(
-             std::chrono::steady_clock::now().time_since_epoch())
-      .count();
-}
-
-// a heap buffer for the timings (kept out of the program's static size)
-template <class T>
-struct hb {
-  T *p;
-  explicit hb(long n) : p(static_cast<T *>(std::malloc(sizeof(T) * n))) {
-    if (p == nullptr) std::abort();
-  }
-  ~hb() { std::free(p); }
-  hb(const hb &) = delete;
-  hb &operator=(const hb &) = delete;
-};
-
-double med5(double *v) { return tk_q7(v, 5, 0.5); }
-
 void fambench() {
-  hb<double> x_(1000000), y_(1000000), wk_(3000000);
+  tk_hb<double> x_(1000000), y_(1000000), wk_(3000000);
   double *x = x_.p, *y = y_.p, *wk = wk_.p;
 
   double k[20], eo[64];
-  hb<int> iw_(2000100);
+  tk_hb<int> iw_(2000100);
   int *iw = iw_.p;
   cgeo::rng g(4);
   for (int i = 0; i < 1000000; ++i) {
@@ -356,22 +318,22 @@ void fambench() {
     for (int j = 0; j < 20; ++j) r[j] = rmax * (j + 1) / 20;
     double t[2][5];
     for (int s = 0; s < 5; ++s) {
-      double a = now();
+      double a = tk_now();
       clab_ripk(x, y, n, win, r, 20, 1, iw, wk, k);
-      t[0][s] = now() - a;
-      a = now();
+      t[0][s] = tk_now() - a;
+      a = tk_now();
       clab_ripk(x, y, n, win, r, 20, 3, iw, wk, k);
-      t[1][s] = now() - a;
+      t[1][s] = tk_now() - a;
     }
     std::printf("bench rpk n = %d (about 20 neighbours within rmax): border "
                 "%.5f isotropic %.5f s (medians of 5)\n",
-                n, med5(t[0]), med5(t[1]));
+                n, tk_med5(t[0]), tk_med5(t[1]));
   }
   double r[10];
   for (int j = 0; j < 10; ++j) r[j] = 50.0 * (j + 1);
-  const double a = now();
+  const double a = tk_now();
   clab_ripenv(x, y, 1000, win, r, 10, 3, 999, 1, iw, wk, eo);
-  std::printf("bench rpk n = 1000, 999 simulations: %.4f s\n", now() - a);
+  std::printf("bench rpk n = 1000, 999 simulations: %.4f s\n", tk_now() - a);
 }
 
 #endif

@@ -22,19 +22,6 @@ void ri(double *x) {
   for (int j = 0; j < 24; ++j) x[j] = mu[j / 8] + ((j * 7) % 9 - 4) * 1e-5;
 }
 
-struct xrng {
-  std::uint64_t s;
-  double unif() {
-    s ^= s >> 12;
-    s ^= s << 25;
-    s ^= s >> 27;
-    return static_cast<double>((s * 2685821657736338717ULL) >> 11) * 0x1p-53;
-  }
-  double norm() {
-    const double a = 1.0 - unif(), b = unif();
-    return std::sqrt(-2.0 * std::log(a)) * std::cos(6.283185307179586 * b);
-  }
-};
 
 // the same partition: i, j together in a iff together in b
 bool same(const int *a, const int *b, int n) {

@@ -10,15 +10,6 @@
 
 namespace {
 
-struct xrng {
-  std::uint64_t s;
-  double unif() {
-    s ^= s >> 12;
-    s ^= s << 25;
-    s ^= s >> 27;
-    return static_cast<double>((s * 2685821657736338717ULL) >> 11) * 0x1p-53;
-  }
-};
 
 // the panel of dev/ref/cpp/rpt.R: units 0..39, years 2000..2009,
 // months missing (u * 7 + y * 3 + (u * y) % 5) % 13, no record when
