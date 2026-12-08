@@ -164,20 +164,19 @@ ctrhon <- function(x, y = NULL, d = NULL, m1 = NULL, m0 = NULL, ps = NULL,
   lf <- .pqhleaf(t, x)
   t$var <- colnames(x)[t$col]
   t <- t[c("node", "var", "col", "cut", "left", "right", "n", "gain")]
-  le <- factor(lf[!tr], seq_len(nrow(t)))
-  ge <- g[!tr]
-  t$nest <- tabulate(le, nrow(t))
-  est <- as.vector(tapply(ge, le, mean))
-  se <- sqrt(as.vector(tapply(ge, le, stats::var)) / t$nest)
+  # the means and variances of each leaf (src/bgrpmv.cpp)
+  a <- .Call(C_clab_r_grpmv, as.double(g[!tr]), as.integer(lf[!tr]),
+             nrow(t))
+  t$nest <- a$n
+  est <- a$mean
+  se <- sqrt(a$var / t$nest)
   ci <- .pqci(t$node, est, se, lv)
   isl <- is.na(t$col)
   t[c("est", "se", "lo", "hi")] <- NA_real_
   t[isl, c("est", "se", "lo", "hi")] <- ci[isl, c("est", "se", "lo", "hi")]
-  gt <- g[tr]
-  lt <- lf[tr]
-  mt <- tapply(gt, lt, mean)
-  vt <- tapply(gt, lt, stats::var)
-  crit <- sum(table(lt) * mt^2) / nt - (1 / nt + 1 / ne) * sum(vt)
+  a <- .Call(C_clab_r_grpmv, as.double(g[tr]), as.integer(lf[tr]), nrow(t))
+  k <- a$n > 0L
+  crit <- sum(a$n[k] * a$mean[k]^2) / nt - (1 / nt + 1 / ne) * sum(a$var[k])
   structure(list(tree = t, tau = t$est[lf], leaf = lf, split = tr,
                  crit = crit, names = colnames(x), level = lv,
                  mdl = .lrpqm("ctrhon", t, colnames(x),

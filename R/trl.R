@@ -551,20 +551,15 @@ fct2k <- function(k, gen = NULL, y = NULL, level = 0.95) {
   p <- length(g$m)
   kb <- k - p
   nr <- 2^kb
-  b <- vapply(seq_len(kb), function(j) {
-    ifelse(bitwAnd(seq_len(nr) - 1L, 2L^(j - 1L)) > 0L, 1, -1)
-  }, numeric(nr))
-  x <- cbind(b, vapply(seq_len(p), function(i) {
-    g$s[[i]] * .trlcol(b, g$w[[i]])
-  }, numeric(nr)))
+  dg <- .Call(C_clab_r_fct2k, as.integer(k), as.integer(g$m),
+              as.integer(g$w), as.double(g$s))
+  x <- dg$x
   colnames(x) <- LETTERS[seq_len(k)]
-  dg <- .trldg(g, k)
-  al <- .trlals(nr, dg, k)
+  al <- data.frame(effect = dg$effect, alias = dg$alias)
   out <- list(design = as.data.frame(x), gen = g$txt, defrel = "",
-              res = NA_integer_, alias = al)
+              res = dg$res, alias = al)
   if (p > 0L) {
     out$defrel <- paste("I =", paste(dg$txt, collapse = " = "))
-    out$res <- min(.trlbits(dg$m))
   }
   if (is.null(y)) {
     return(out)
@@ -575,7 +570,7 @@ fct2k <- function(k, gen = NULL, y = NULL, level = 0.95) {
                      "per run of each replicate"), nr)
   }
   level <- .xpopen(level, "level", f)
-  c(out, .trleff(b, y, al$effect, level))
+  c(out, .trleff(x, y, al$effect, level))
 }
 
 #' Blinding indices of a blinded trial
@@ -972,12 +967,9 @@ rctanc <- function(
   }
   cd <- .trlsqok(fac, n, k, f)
   level <- .xpopen(level, "level", f)
-  gm <- sum(y) / n
-  mu <- lapply(cd, function(x) {
-    vapply(seq_len(k), function(j) sum(y[x$c == j]), 0) / k
-  })
-  ss <- vapply(mu, function(m) k * sum((m - gm)^2), 0)
-  ss <- c(ss, max(sum((y - gm)^2) - sum(ss), 0))
+  a <- .Call(C_clab_r_trlanv, as.double(y), lapply(cd, `[[`, "c"), k)
+  mu <- stats::setNames(a$mu, names(cd))
+  ss <- a$ss
   df <- c(rep(k - 1, length(cd)), (k - 1) * (k - 2 - gr))
   ms <- ss / df
   fv <- ms / ms[[length(ms)]]
@@ -1098,52 +1090,6 @@ rctanc <- function(
   paste(LETTERS[which(bitwAnd(m, 2L^(0:14)) > 0L)], collapse = "")
 }
 
-# The number of letters of each word.
-.trlbits <- function(m) {
-  vapply(m, function(x) sum(bitwAnd(x, 2L^(0:14)) > 0L), 0L)
-}
-
-# The product of the columns of b that the word w names (1 for none).
-.trlcol <- function(b, w) {
-  x <- rep(1, nrow(b))
-  for (j in which(bitwAnd(w, 2L^(seq_len(ncol(b)) - 1L)) > 0L)) {
-    x <- x * b[, j]
-  }
-  x
-}
-
-# The defining relation: every product of the generators, its sign and
-# text, the products in the order of the binary count of the subsets.
-.trldg <- function(g, k) {
-  p <- length(g$m)
-  if (p == 0L) {
-    return(list(m = integer(), s = numeric(), txt = character()))
-  }
-  sub <- seq_len(2L^p - 1L)
-  m <- vapply(sub, function(u) {
-    Reduce(bitwXor, g$m[bitwAnd(u, 2L^(seq_len(p) - 1L)) > 0L], 0L)
-  }, 0L)
-  s <- vapply(sub, function(u) {
-    prod(g$s[bitwAnd(u, 2L^(seq_len(p) - 1L)) > 0L])
-  }, 0)
-  list(m = m, s = s, txt = paste0(ifelse(s < 0, "-", ""),
-                                  vapply(m, .trlwd, "")))
-}
-
-# The estimable effects (the words of the first factors in standard
-# order) and their alias chains.
-.trlals <- function(nr, dg, k) {
-  e <- seq_len(nr - 1L)
-  al <- vapply(e, function(x) {
-    if (!length(dg$m)) {
-      return("")
-    }
-    paste0(ifelse(dg$s < 0, "-", ""), vapply(bitwXor(x, dg$m), .trlwd, ""),
-           collapse = " = ")
-  }, "")
-  data.frame(effect = vapply(e, .trlwd, ""), alias = al)
-}
-
 # The effects of the responses y over the runs of the first factors b,
 # with replicates or by Lenth's pseudo standard error.
 .trleff <- function(b, y, lab, level) {
@@ -1165,11 +1111,8 @@ rctanc <- function(
 
 # The standard error of the effects from the replicates.
 .trlrep <- function(y, nr, est, level) {
-  n <- length(y)
-  run <- rep(seq_len(nr), n / nr)
-  mu <- vapply(seq_len(nr), function(j) sum(y[run == j]), 0) / (n / nr)
-  df <- n - nr
-  se <- 2 * sqrt(sum((y - mu[run])^2) / df) / sqrt(n)
+  df <- length(y) - nr
+  se <- .Call(C_clab_r_trlrep, as.double(y), as.integer(nr))
   list(se = rep(se, length(est)),
        p = 2 * stats::pt(-abs(est / se), df), df = df,
        method = "replicates",
@@ -1266,10 +1209,7 @@ rctanc <- function(
 
 # The difference in means with Neyman's standard error.
 .trlney <- function(y, tr) {
-  a <- y[tr == 1]
-  b <- y[tr == 0]
-  c(sum(a) / length(a) - sum(b) / length(b),
-    sqrt(stats::var(a) / length(a) + stats::var(b) / length(b)))
+  .Call(C_clab_r_trlney, as.double(y), as.double(tr))
 }
 
 # The risk difference standardised over a logistic model, with the

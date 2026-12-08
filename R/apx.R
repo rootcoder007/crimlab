@@ -3253,16 +3253,12 @@ summary.expjn <- function(object, ...) {
   }
   gk <- .axcode(by)
   gl <- unique(as.character(by))
-  rd <- dir * pi / 180
   wv <- if (is.null(spd)) rep(1, length(dir)) else as.numeric(spd)
   ok <- is.finite(dir) & is.finite(wv)
-  vs <- function(fun) {
-    as.numeric(tapply(ifelse(ok, fun(rd) * wv, NA), gk$c, mean, na.rm = TRUE))
-  }
-  vdir <- (atan2(vs(sin), vs(cos)) * 180 / pi) %% 360
   # winds that cancel, or calm, have no direction: a mean vector shorter
   # than 1e-9 of the mean speed is rounding
-  vdir[sqrt(vs(sin)^2 + vs(cos)^2) <= 1e-9 * vs(function(r) 1)] <- NA
+  mv <- .Call(C_clab_r_axwdmv, dir, wv, ok, gk$c, gk$n)
+  vdir <- mv$vdir
   if (!is.null(area)) {
     nar <- tapply(as.character(area), gk$c, function(v) length(unique(v)))
     if (any(nar > 1L)) {
@@ -3276,7 +3272,7 @@ summary.expjn <- function(object, ...) {
   }
   dir <- switch(avg,
     vector = vdir,
-    mean = as.numeric(tapply(ifelse(ok, dir, NA), gk$c, mean, na.rm = TRUE)),
+    mean = mv$mdir,
     mode = {
       if (!is.null(sect)) {
         .ckstop(f, "`avg = \"mode\"` needs sectors by `width`, not `sect`")
