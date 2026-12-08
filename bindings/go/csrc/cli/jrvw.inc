@@ -81,7 +81,14 @@ inline bool labels(const Val &o, std::size_t n, ax::Cols &l) {
 struct Grp {
   ax::Cols lev;
   std::vector<std::size_t> code;
-  std::vector<double> codes() const { return std::vector<double>(code.begin(), code.end()); }
+  // each code converted on its own: MSVC warns (C4244) at size_t to double
+  // inside the range constructor
+  std::vector<double> codes() const {
+    std::vector<double> v;
+    v.reserve(code.size());
+    for (const std::size_t k : code) v.push_back(static_cast<double>(k));
+    return v;
+  }
 };
 inline bool groups(Ctx &c, std::size_t n, Grp &g) {
   const Val &o = c["by"];
