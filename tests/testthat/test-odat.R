@@ -400,6 +400,10 @@ test_that("the manifest reader is JSON's grammar, of any depth", {
 test_that("a kept file that cannot be opened is refused in words", {
   expect_error(.odbytes(as.raw(1:10), "db/t", "odtab"),
                "^odtab: `db/t` could not be read")
+  # an empty file, and one too short to be gzip, never reach memDecompress()
+  for (b in list(raw(0), as.raw(c(0x1f, 0x8b)), as.raw(c(0x1f, 0x8b, 8)))) {
+    expect_error(.odbytes(b, "db/t", "odtab"), "is not a gzip file")
+  }
 })
 
 test_that("escapes of one to four bytes, and a comma that ends the file", {

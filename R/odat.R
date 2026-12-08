@@ -527,6 +527,11 @@ odls <- function(
 #' The bytes the gzip bytes b hold.
 #' @noRd
 .odbytes <- function(b, key, fn) {
+  # memDecompress() reads the header and footer without checking that they
+  # are there (raw(0) crashes R): a gzip file has 18 bytes at least
+  if (length(b) < 18L || !identical(b[1:2], as.raw(c(0x1f, 0x8b)))) {
+    .ckstop(fn, "`%s` could not be read: it is not a gzip file", key)
+  }
   tryCatch(memDecompress(b, "gzip"), error = function(e) {
     .ckstop(fn, "`%s` could not be read: %s", key, conditionMessage(e))
   })
