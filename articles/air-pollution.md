@@ -427,7 +427,7 @@ fp$assumptions
 #> [2] "memory charged: the machine's total 15.3 GB"
 print(fp)
 #> Computation footprint (modelled)
-#>   Time: 0.003 s wall, 0.002 s CPU; utilisation 0.17 (process) on 4 cores
+#>   Time: 0.003 s wall, 0.003 s CPU; utilisation 0.25 (process) on 4 cores
 #>   Energy: 4.02e-08 kWh (cpu 3.54e-08, memory 4.76e-09)
 #>   CO2e: 3.65e-06 g at 90.97 gCO2e/kWh (Canada, Ontario, 2024)
 #>   Assumed: CPU power unknown: 85 W x 50% (codecarbon fallback); memory charged: the machine's total 15.3 GB
@@ -457,17 +457,17 @@ fp2 <- co2fp(
 )
 fp2$enekwh
 #> $cpu
-#> [1] 6.030556e-07
+#> [1] 6.332083e-07
 #> 
 #> $memory
-#> [1] 1.105911e-07
+#> [1] 1.161207e-07
 #> 
 #> $total
-#> [1] 7.136467e-07
+#> [1] 7.49329e-07
 fpeqv(fp2$co2eg)
 #> Footprint in everyday terms
-#>   Car travel: 1.223e-07 km
-#>   Tree uptake: 2.335e-08 tree-months
+#>   Car travel: 1.285e-07 km
+#>   Tree uptake: 2.451e-08 tree-months
 # a graphics card measured at 120 W on average (a simulated reading) and
 # a CPU row, which is not counted twice
 dev <- data.frame(

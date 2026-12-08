@@ -506,7 +506,7 @@ rather than measured.</p>
 <span><span class="co">#&gt; [2] "memory charged: the machine's total 15.3 GB"</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">fp</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Computation footprint (modelled)</span></span>
-<span><span class="co">#&gt;   Time: 0.003 s wall, 0.002 s CPU; utilisation 0.17 (process) on 4 cores</span></span>
+<span><span class="co">#&gt;   Time: 0.003 s wall, 0.003 s CPU; utilisation 0.25 (process) on 4 cores</span></span>
 <span><span class="co">#&gt;   Energy: 4.02e-08 kWh (cpu 3.54e-08, memory 4.76e-09)</span></span>
 <span><span class="co">#&gt;   CO2e: 3.65e-06 g at 90.97 gCO2e/kWh (Canada, Ontario, 2024)</span></span>
 <span><span class="co">#&gt;   Assumed: CPU power unknown: 85 W x 50% (codecarbon fallback); memory charged: the machine's total 15.3 GB</span></span>
@@ -536,17 +536,17 @@ rather than measured.</p>
 <span><span class="op">)</span></span>
 <span><span class="va">fp2</span><span class="op">$</span><span class="va">enekwh</span></span>
 <span><span class="co">#&gt; $cpu</span></span>
-<span><span class="co">#&gt; [1] 6.030556e-07</span></span>
+<span><span class="co">#&gt; [1] 6.332083e-07</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $memory</span></span>
-<span><span class="co">#&gt; [1] 1.105911e-07</span></span>
+<span><span class="co">#&gt; [1] 1.161207e-07</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $total</span></span>
-<span><span class="co">#&gt; [1] 7.136467e-07</span></span>
+<span><span class="co">#&gt; [1] 7.49329e-07</span></span>
 <span><span class="fu"><a href="../reference/fpeqv.html">fpeqv</a></span><span class="op">(</span><span class="va">fp2</span><span class="op">$</span><span class="va">co2eg</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Footprint in everyday terms</span></span>
-<span><span class="co">#&gt;   Car travel: 1.223e-07 km</span></span>
-<span><span class="co">#&gt;   Tree uptake: 2.335e-08 tree-months</span></span>
+<span><span class="co">#&gt;   Car travel: 1.285e-07 km</span></span>
+<span><span class="co">#&gt;   Tree uptake: 2.451e-08 tree-months</span></span>
 <span><span class="co"># a graphics card measured at 120 W on average (a simulated reading) and</span></span>
 <span><span class="co"># a CPU row, which is not counted twice</span></span>
 <span><span class="va">dev</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
