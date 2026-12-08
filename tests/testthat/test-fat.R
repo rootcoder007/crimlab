@@ -161,7 +161,7 @@ test_that("rndnum() counts round amounts against the binomial", {
   li <- r[["lim"]]
   expect_identical(li[["w"]], 100)
   expect_identical(c(li[["below"]], li[["above"]]), c(1L, 0L))
-  expect_equal(li[["p"]], 0.5)
+  expect_equal(li[["p"]], 0.5, tolerance = 1e-12)
   expect_true(is.na(li[["theta"]]))
   # amounts recorded in whole units
   expect_identical(rndnum(c(10, 15, 20), dp = 0, mult = 10)[["round"]][["k"]],
