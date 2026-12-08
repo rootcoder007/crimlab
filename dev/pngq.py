@@ -97,9 +97,17 @@ def shrink(png):
     for r in rows:
         for c in r:
             used[c] = used.get(c, 0) + 1
-    if len(used) > 256:
-        return png
-    order = sorted(used, key=lambda c: -used[c])
+    order = sorted(used, key=lambda c: (-used[c], c))
+    if len(order) > 256:
+        # more shades than a palette holds (anti-aliased edges, which some
+        # graphics devices draw with many more shades than others): the 256
+        # most used stay, every other is drawn with the nearest of them
+        order = order[:256]
+        top = set(order)
+        near = {c: c if c in top else min(
+            order, key=lambda o: (o[0] - c[0]) ** 2 + (o[1] - c[1]) ** 2
+            + (o[2] - c[2]) ** 2) for c in used}
+        rows = [[near[c] for c in r] for r in rows]
     idx = {c: i for i, c in enumerate(order)}
     k = len(order)
     nbd = 1 if k <= 2 else 2 if k <= 4 else 4 if k <= 16 else 8
@@ -116,7 +124,8 @@ def shrink(png):
     return out if len(out) < len(png) else png
 
 
-for f in sys.argv[1:]:
-    if f.endswith(".png"):
-        b = open(f, "rb").read()
-        open(f, "wb").write(shrink(b))
+if __name__ == "__main__":
+    for f in sys.argv[1:]:
+        if f.endswith(".png"):
+            b = open(f, "rb").read()
+            open(f, "wb").write(shrink(b))

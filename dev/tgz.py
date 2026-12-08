@@ -28,10 +28,17 @@ pat = re.compile(rb"data:image/png;base64,([A-Za-z0-9+/=]+)")
 saved = 0
 
 
+sys.path.insert(0, __import__("os").path.dirname(__file__))
+from pngq import shrink
+
+
 def png(m):
     global saved
     raw = base64.b64decode(m.group(1))
-    new = oxipng.optimize_from_memory(raw, level=4,
+    # the figures get the palette of dev/pngq.py here too, whatever the
+    # machine that knitted them drew: the knit hook alone left a runner's
+    # figures, drawn with more shades, at full colour
+    new = oxipng.optimize_from_memory(shrink(raw), level=4,
                                       strip=oxipng.StripChunks.safe())
     if len(new) >= len(raw):
         return m.group(0)
