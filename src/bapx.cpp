@@ -735,4 +735,41 @@ SEXP C_clab_r_crstn(SEXP y, SEXP type, SEXP a, SEXP b) {
   return r;
 }
 
+// .axwdby(): per group (codes from 0, ng of them) of the rows with ok the
+// mean wind vector's direction (vdir; NA where the mean vector is shorter
+// than 1e-9 of the mean speed) and the mean direction (mdir), each mean
+// mean() of R; NaN for a group without a row. dir is double
+// (.axwdck()).
+SEXP C_clab_r_axwdmv(SEXP dir, SEXP wv, SEXP ok, SEXP code, SEXP ng) {
+  const std::size_t n = static_cast<std::size_t>(XLENGTH(ok));
+  const std::size_t g = static_cast<std::size_t>(Rf_asInteger(ng));
+  std::vector<std::vector<double>> s(g), c(g), w(g), d(g);
+  for (std::size_t i = 0; i < n; ++i) {
+    if (LOGICAL(ok)[i] != 1) continue;
+    const std::size_t k = static_cast<std::size_t>(INTEGER(code)[i]);
+    const double di = REAL(dir)[i];
+    const double rd = di * M_PI / 180, wi = REAL(wv)[i];
+    s[k].push_back(std::sin(rd) * wi);
+    c[k].push_back(std::cos(rd) * wi);
+    w[k].push_back(wi);
+    d[k].push_back(di);
+  }
+  SEXP vd = PROTECT(Rf_allocVector(REALSXP, static_cast<R_xlen_t>(g)));
+  SEXP md = PROTECT(Rf_allocVector(REALSXP, static_cast<R_xlen_t>(g)));
+  for (std::size_t k = 0; k < g; ++k) {
+    const double ms = axk::lmean(s[k]), mc = axk::lmean(c[k]);
+    double v = axk::rmod(std::atan2(ms, mc) * 180 / M_PI, 360);
+    if (std::sqrt(ms * ms + mc * mc) <= 1e-9 * axk::lmean(w[k])) v = NA_REAL;
+    REAL(vd)[k] = v;
+    REAL(md)[k] = axk::lmean(d[k]);
+  }
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, 2));
+  SET_VECTOR_ELT(out, 0, vd);
+  SET_VECTOR_ELT(out, 1, md);
+  static const char *const nm[] = {"vdir", "mdir"};
+  named(out, nm, 2);
+  UNPROTECT(3);
+  return out;
+}
+
 }  // extern "C"
