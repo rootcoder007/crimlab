@@ -34,6 +34,8 @@ jobs:
       - name: the CRAN tarball
         run: bash dev/cran_build.sh "$RUNNER_TEMP/cran"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        # also a tarball over the limit, to see what made it so
+        if: ${{ !cancelled() }}
         with:
           name: cran
           path: ${{ runner.temp }}/cran/crimlab_*.tar.gz
