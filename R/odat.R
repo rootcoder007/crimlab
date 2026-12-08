@@ -247,6 +247,17 @@ odls <- function(
   list(d = d, want = want)
 }
 
+#' Two normalised paths are one: with forward slashes, and on Windows
+#' without regard to case, as its file systems have it.
+#' @noRd
+.odsame <- function(a, b) {
+  if (.Platform$OS.type == "windows") {
+    a <- tolower(a)
+    b <- tolower(b)
+  }
+  identical(a, b)
+}
+
 #' The service's address: one http(s):// or file:// address, without the
 #' trailing slashes.
 #' @noRd
@@ -454,10 +465,10 @@ odls <- function(
   # the private folder where it really is: when dir was swapped for a
   # link as it was made, it is in the link's target, and is removed
   # there and refused
-  pd <- normalizePath(.odpriv(dir, fn), mustWork = TRUE)
+  pd <- normalizePath(.odpriv(dir, fn), winslash = "/", mustWork = TRUE)
   on.exit(unlink(pd, recursive = TRUE), add = TRUE)
-  if (!identical(pd, file.path(normalizePath(dirname(dir)), basename(dir),
-                               basename(pd)))) {
+  if (!.odsame(pd, file.path(normalizePath(dirname(dir), winslash = "/"),
+                             basename(dir), basename(pd)))) {
     .ckstop(fn, "the cache folder %s changed while it was used", dir)
   }
   tmp <- file.path(pd, "part")
