@@ -536,17 +536,17 @@ rather than measured.</p>
 <span><span class="op">)</span></span>
 <span><span class="va">fp2</span><span class="op">$</span><span class="va">enekwh</span></span>
 <span><span class="co">#&gt; $cpu</span></span>
-<span><span class="co">#&gt; [1] 6.332083e-07</span></span>
+<span><span class="co">#&gt; [1] 5.276736e-07</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $memory</span></span>
-<span><span class="co">#&gt; [1] 1.161207e-07</span></span>
+<span><span class="co">#&gt; [1] 9.676722e-08</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $total</span></span>
-<span><span class="co">#&gt; [1] 7.49329e-07</span></span>
+<span><span class="co">#&gt; [1] 6.244408e-07</span></span>
 <span><span class="fu"><a href="../reference/fpeqv.html">fpeqv</a></span><span class="op">(</span><span class="va">fp2</span><span class="op">$</span><span class="va">co2eg</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Footprint in everyday terms</span></span>
-<span><span class="co">#&gt;   Car travel: 1.285e-07 km</span></span>
-<span><span class="co">#&gt;   Tree uptake: 2.451e-08 tree-months</span></span>
+<span><span class="co">#&gt;   Car travel: 1.07e-07 km</span></span>
+<span><span class="co">#&gt;   Tree uptake: 2.043e-08 tree-months</span></span>
 <span><span class="co"># a graphics card measured at 120 W on average (a simulated reading) and</span></span>
 <span><span class="co"># a CPU row, which is not counted twice</span></span>
 <span><span class="va">dev</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
@@ -705,7 +705,7 @@ prints, with their sources. Use it to make the <code>co2eg</code> of
 <span>            memgb <span class="op">=</span> <span class="fl">8</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="fu"><a href="../reference/fpeqv.html">fpeqv</a></span><span class="op">(</span><span class="va">fp</span><span class="op">$</span><span class="va">co2eg</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"carkm"</span>, <span class="st">"treemon"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="co">#&gt;        carkm      treemon </span></span>
-<span><span class="co">#&gt; 3.679231e-09 7.021433e-10</span></span>
+<span><span class="co">#&gt; 4.109534e-09 7.842621e-10</span></span>
 <span></span>
 <span><span class="co"># a vector is refused: convert one total at a time</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu"><a href="../reference/fpeqv.html">fpeqv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">20</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>

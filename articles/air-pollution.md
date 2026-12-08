@@ -457,17 +457,17 @@ fp2 <- co2fp(
 )
 fp2$enekwh
 #> $cpu
-#> [1] 6.332083e-07
+#> [1] 5.276736e-07
 #> 
 #> $memory
-#> [1] 1.161207e-07
+#> [1] 9.676722e-08
 #> 
 #> $total
-#> [1] 7.49329e-07
+#> [1] 6.244408e-07
 fpeqv(fp2$co2eg)
 #> Footprint in everyday terms
-#>   Car travel: 1.285e-07 km
-#>   Tree uptake: 2.451e-08 tree-months
+#>   Car travel: 1.07e-07 km
+#>   Tree uptake: 2.043e-08 tree-months
 # a graphics card measured at 120 W on average (a simulated reading) and
 # a CPU row, which is not counted twice
 dev <- data.frame(
@@ -637,7 +637,7 @@ fp <- co2fp(sum(sqrt(seq_len(2e5))), loc = "CA-ON", cpupwrw = 45,
             memgb = 8)
 unlist(fpeqv(fp$co2eg)[c("carkm", "treemon")])
 #>        carkm      treemon 
-#> 3.679231e-09 7.021433e-10
+#> 4.109534e-09 7.842621e-10
 
 # a vector is refused: convert one total at a time
 try(fpeqv(c(10, 20)))
