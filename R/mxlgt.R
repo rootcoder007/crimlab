@@ -161,6 +161,7 @@
 mxlgt <- function(y, x, rand, dist = "n", ref = NULL, ndraw = 100,
                   level = 0.95, maxit = 1000) {
   fn <- "mxlgt"
+  if (!is.atomic(y)) .ckstop(fn, "`y` must be a vector of categories")
   if (anyNA(y) || !length(y)) .ckstop(fn, "`y` must have no missing values")
   f <- factor(y)
   .mxlgt2(x, rand, dist, ref, ndraw, level, maxit, fn, f)

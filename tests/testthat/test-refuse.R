@@ -960,3 +960,18 @@ test_that("predictions refuse a kept model that does not hold together", {
     "`kernel` must be one of \"radial\", \"linear\",", fixed = TRUE
   )
 })
+
+test_that("lists and raw bytes are refused in crimlab's words", {
+  y <- c("a", "b", "c", "a")
+  x <- data.frame(v = 1:4)
+  expect_error(mxlgt(list(1, "a"), x, rand = "v"),
+               "^mxlgt: `y` must be a vector of categories")
+  expect_error(nstlgt(list(1, "a"), x, nest = list(a = "a")),
+               "^nstlgt: `y` must be a vector of categories")
+  for (bad in list(list(1, "a"), as.raw(1:2))) {
+    expect_error(spcorr(bad, c(1, 2), v = y[1:2]),
+                 "^spcorr: `x` and `y` must be numeric coordinates")
+    expect_error(lnnidx(bad, c(1, 2)),
+                 "^lnnidx: `x` and `y` must be numeric coordinates")
+  }
+})

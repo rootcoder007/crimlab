@@ -173,5 +173,8 @@ plot.spcorr <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
     y <- x[, 2]
     x <- x[, 1]
   }
+  if (!is.numeric(x) || !is.numeric(y)) {
+    .ckstop(fn, "`x` and `y` must be numeric coordinates")
+  }
   list(x = as.numeric(x), y = as.numeric(y))
 }
