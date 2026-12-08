@@ -60,6 +60,10 @@ Rscript -e 'e <- tools:::.Rd_get_equations_from_Rd_db(tools::Rd_db(dir = "."))
   writeLines(jsonlite::toJSON(unname(lapply(seq_len(nrow(e)), function(i)
     list(e[i, 1], e[i, 3], e[i, 2] == "\\deqn"))), auto_unbox = TRUE), "../eq.json")'
 python3 "$src/dev/rdmath.py" man "$out/eq.json" "$out/.katex"
+# and the PDF and text of each inline equation as R writes them, so that
+# R CMD check does not send 17,000 equations through KaTeX again, one V8
+# call each (dev/rdeqn.py; every page must render as before)
+python3 "$src/dev/rdeqn.py" man "$out/rdeqn"
 # the CRAN copy is byte-compiled
 sed -i '/^ByteCompile:/d' DESCRIPTION
 printf 'ByteCompile: yes\n' >> DESCRIPTION
