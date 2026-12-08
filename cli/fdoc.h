@@ -38862,7 +38862,7 @@ static const Fdoc fdoc[] = {
     "Tredoux, C. G. (1996). _Evaluating the Fairness of Identification\n"
     "Parades with Measures of Facial Similarity_. PhD thesis, Department\n"
     "of Psychology, University of Cape Town.\n"
-    "<https://open.uct.ac.za/handle/11427/21840>\n"
+    "open.uct.ac.za/handle/11427/21840\n"
     "\n"
     "Tredoux, C. G. (1998). Statistical inference on measures of lineup\n"
     "fairness. _Law and Human Behavior_, 22(2), 217-237.\n"
