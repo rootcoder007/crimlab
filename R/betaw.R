@@ -125,38 +125,18 @@ betaw <- function(cnt = NULL, dose = NULL, narm = FALSE) {
   ps <- unique(pp)
   if (length(ps) < 2L) .ckstop(fn, "`cnt` must have two populations or more")
   ls <- unique(lc)
-  num <- matrix(0, length(ps), length(ls))
-  den <- numeric(length(ls))
-  mb <- numeric(length(ls))
-  for (k in seq_along(ls)) {
-    i <- lc == ls[k]
-    tb <- tapply(n[i], list(factor(pp[i], ps), al[i]), sum)
-    tb[is.na(tb)] <- 0
-    tot <- rowSums(tb)
-    hv <- tot > 0
-    if (any(tot[hv] < 2)) {
-      .ckstop(fn, "a population has fewer than two alleles at marker %s",
-              ls[k])
-    }
-    if (sum(hv) < 2L) {
-      .ckstop(fn, "marker %s is typed in fewer than two populations", ls[k])
-    }
-    p <- tb[hv, , drop = FALSE] / tot[hv]
-    r <- nrow(p)
-    mw <- rowSums(tb[hv, , drop = FALSE] * (tb[hv, , drop = FALSE] - 1)) /
-      (tot[hv] * (tot[hv] - 1))
-    s <- colSums(p)
-    mb[k] <- (sum(s^2) - sum(p^2)) / (r * (r - 1))
-    num[hv, k] <- mw - mb[k]
-    den[k] <- 1 - mb[k]
-    num[!hv, k] <- NA
+  au <- sort(unique(al))
+  k <- .Call(C_clab_r_bwpop, match(pp, ps), match(lc, ls), match(al, au),
+             as.double(n), length(ps), length(ls), length(au))
+  if (!is.null(k$err)) {
+    .ckstop(fn, if (k$err == 1L) {
+      "a population has fewer than two alleles at marker %s"
+    } else {
+      "marker %s is typed in fewer than two populations"
+    }, ls[k$at])
   }
-  b <- vapply(seq_along(ps), function(j) {
-    ok <- !is.na(num[j, ])
-    sum(num[j, ok]) / sum(den[ok])
-  }, 0)
-  list(pop = data.frame(pop = ps, beta = b), betaw = mean(b),
-       locus = data.frame(locus = ls, mb = mb))
+  list(pop = data.frame(pop = ps, beta = k$b), betaw = k$betaw,
+       locus = data.frame(locus = ls, mb = k$mb))
 }
 
 #' Pairwise kinship from SNP dosages.
@@ -173,14 +153,10 @@ betaw <- function(cnt = NULL, dose = NULL, narm = FALSE) {
     if (!ncol(x)) .ckstop(fn, "every SNP has a missing dosage")
   }
   if (!all(x %in% c(0, 1, 2))) .ckstop(fn, "`dose` must hold 0, 1 or 2")
-  y <- x - 1
-  n <- nrow(y)
-  cs <- colSums(y)
-  # mean over pairs j != j' of (1 + y_j y_j') / 2 for each SNP
-  mb <- (1 + (cs^2 - colSums(y^2)) / (n * (n - 1))) / 2
-  m <- (ncol(y) + tcrossprod(y)) / 2
-  b <- (m - sum(mb)) / sum(1 - mb)
-  diag(b) <- NA
+  k <- .Call(C_clab_r_bwind, matrix(as.double(x) - 1, nrow(x)))
+  b <- k$beta
+  mb <- k$mb
+  names(mb) <- colnames(x)
   dimnames(b) <- list(rownames(x), rownames(x))
-  list(beta = b, mb = mb, nsnp = ncol(y))
+  list(beta = b, mb = mb, nsnp = ncol(x))
 }
