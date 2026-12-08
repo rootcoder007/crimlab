@@ -58,7 +58,7 @@ updchk <- function() {
   cur <- as.character(utils::packageVersion("crimlab"))
   v <- updget()
   ok <- !is.na(v) && grepl("^[0-9]+(\\.[0-9]+)*$", v)
-  new <- ok && utils::compareVersion(v, cur) > 0L
+  new <- ok && updgt(v, cur)
   cat(
     if (!ok) {
       "crimlab: the release page could not be reached\n"
@@ -73,6 +73,25 @@ updchk <- function() {
     latest = if (ok) v else NA_character_,
     newer = new
   ))
+}
+
+# Whether version a is above version b, both digits and dots: as
+# utils::compareVersion(a, b) > 0, which turns a part above the largest
+# integer into NA. Parts are compared as text without leading zeros, the
+# longer one the larger.
+updgt <- function(a, b) {
+  x <- strsplit(c(a, b), ".", fixed = TRUE)
+  k <- max(lengths(x))
+  x <- lapply(x, function(p) {
+    sub("^0+(?=.)", "", c(p, rep("0", k - length(p))), perl = TRUE)
+  })
+  d <- which(x[[1L]] != x[[2L]])
+  if (!length(d)) {
+    return(FALSE)
+  }
+  p <- x[[1L]][d[1L]]
+  q <- x[[2L]][d[1L]]
+  if (nchar(p) != nchar(q)) nchar(p) > nchar(q) else p > q
 }
 
 # The address that answers with the address of the latest release.
@@ -136,7 +155,7 @@ updmsg <- function(cur, file, now = as.numeric(Sys.time()), get = NULL) {
     }
   }
   ok <- !is.na(v) && grepl("^[0-9]+(\\.[0-9]+)*$", v)
-  if (!ok || utils::compareVersion(v, cur) <= 0L) {
+  if (!ok || !updgt(v, cur)) {
     return(NULL)
   }
   paste0(
@@ -169,7 +188,8 @@ updrun <- function() {
 }
 
 .onAttach <- function(libname, pkgname) {
-  m <- updrun()
+  # the notice never stops the package from attaching
+  m <- tryCatch(updrun(), error = function(e) NULL)
   if (!is.null(m)) {
     packageStartupMessage(m)
   }

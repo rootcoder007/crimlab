@@ -137,3 +137,23 @@ test_that("the notice for this installation", {
   expect_identical(updrun(),
                    paste(utils::packageVersion("crimlab"), "update"))
 })
+
+test_that("a version part above the largest integer is compared, not NA", {
+  expect_true(updgt("99999999999.0", "0.1.0"))
+  expect_false(updgt("0.1.0", "99999999999.0"))
+  expect_true(updgt("1.10", "1.9"))
+  expect_false(updgt("1.0.0", "1"))
+  expect_true(updgt("1.0.1", "1"))
+  expect_false(updgt("007.1", "7.1"))
+  expect_true(updgt("100000000000000000000001", "100000000000000000000000"))
+  f <- tempfile()
+  on.exit(unlink(f))
+  expect_match(updmsg("0.1.0", f, get = function() "99999999999.0"),
+               "crimlab 99999999999.0 is available")
+  expect_null(updmsg("99999999999.0", tempfile(), get = function() "0.1.0"))
+})
+
+test_that("a failing notice does not stop the package from attaching", {
+  local_mocked_bindings(updrun = function() stop("boom"))
+  expect_silent(.onAttach("", "crimlab"))
+})
