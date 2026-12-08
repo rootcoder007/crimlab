@@ -10,6 +10,7 @@
 #include <string>
 #include <vector>
 
+#include <Rinternals.h>  // R only: CMakeLists.txt leaves out a file that includes R
 #include "f3r.h"
 #include "hwf.h"
 #include "svk.h"

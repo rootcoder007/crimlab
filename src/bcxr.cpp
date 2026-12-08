@@ -13,6 +13,7 @@
 #include <utility>
 #include <vector>
 
+#include <Rinternals.h>  // R only: CMakeLists.txt leaves out a file that includes R
 #include "f3r.h"
 
 namespace cxr {

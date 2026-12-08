@@ -314,3 +314,33 @@ svyqual <- function(
   }
   invisible(NULL)
 }
+
+# the four intervals one at a time, for svyrep (svyci itself goes through
+# C_clab_r_svypci)
+.svyint <- function(method, est, se, ne, tq, a) {
+  x <- est * ne
+  switch(
+    method,
+    beta = list(
+      suppressWarnings(
+        ifelse(x > 0, stats::qbeta(a / 2, x, ne - x + 1), 0)
+      ),
+      suppressWarnings(
+        ifelse(x < ne, stats::qbeta(1 - a / 2, x + 1, ne - x), 1)
+      )
+    ),
+    wilson = {
+      z <- stats::qnorm(1 - a / 2)
+      mid <- est + z^2 / (2 * ne)
+      half <- z * sqrt(est * (1 - est) / ne + z^2 / (4 * ne^2))
+      list((mid - half) / (1 + z^2 / ne), (mid + half) / (1 + z^2 / ne))
+    },
+    logit = {
+      in01 <- !is.na(est) & est > 0 & est < 1
+      l <- ifelse(in01, log(est / (1 - est)), NA_real_)
+      h <- tq * se / (est * (1 - est))
+      list(1 / (1 + exp(-(l - h))), 1 / (1 + exp(-(l + h))))
+    },
+    wald = list(est - tq * se, est + tq * se)
+  )
+}
