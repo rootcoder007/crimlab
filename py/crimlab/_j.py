@@ -19551,7 +19551,7 @@ def lnsize(choice: Any, k: Any = None, susp: Any = 1, level: Any = 0.95) -> Any:
 
     Tredoux, C. G. (1996). *Evaluating the Fairness of Identification Parades with
     Measures of Facial Similarity*. PhD thesis, Department of Psychology, University of
-    Cape Town. open.uct.ac.za/handle/11427/21840
+    Cape Town. ``open.uct.ac.za/handle/11427/21840``
 
     Tredoux, C. G. (1998). Statistical inference on measures of lineup fairness. *Law
     and Human Behavior*, 22(2), 217-237. `https://doi.org/10.1023/A:1025746220886
