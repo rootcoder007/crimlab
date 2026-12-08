@@ -86,6 +86,25 @@ test_that("a formula without a random term is refused", {
   expect_error(hlmfit("y ~ x", strong), "must be a formula")
 })
 
+test_that("random terms it cannot fit are refused, never dropped", {
+  d <- strong
+  d$b <- rep(1:4, length.out = 160)
+  one <- "fits one random intercept"
+  expect_error(hlmfit(y ~ x + (x | g), d), one)
+  expect_error(hlmfit(y ~ x + (0 + x | g), d), "random slopes")
+  expect_error(hlmfit(y ~ x + (1 | g) + (1 | b), d), "2 random terms")
+  expect_error(hlmfit(y ~ x + (1 | g / b), d), "nested or crossed")
+  expect_error(hlmfit(y ~ x + (1 | g:b), d), "nested or crossed")
+  expect_error(hlmfit(y ~ x + (1 || g), d), one)
+})
+
+test_that("a formula with no fixed term fits the intercept", {
+  a <- hlmfit(y ~ (1 | g), strong)
+  b <- hlmfit(y ~ 1 + (1 | g), strong)
+  expect_identical(a, b)
+  expect_named(a$coefficients, "(Intercept)")
+})
+
 test_that("the printed form reports both variance components", {
   expect_output(print(hlmfit(y ~ x + (1 | g), strong)), "sd\\(group\\)")
 })

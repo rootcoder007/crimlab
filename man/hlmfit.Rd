@@ -22,8 +22,12 @@ A list of class \code{hlmfit} with \code{coefficients}, \code{se}, \code{sigma_b
 }
 \description{
 Fits \code{y ~ x + (1 | group)} by restricted maximum likelihood, or by maximum
-likelihood with \code{REML = FALSE}. One grouping factor and a random intercept;
-random slopes are not implemented.
+likelihood with \code{REML = FALSE}. One grouping factor and a random intercept:
+the formula carries exactly one random term, \code{(1 | g)} with \code{g} one
+variable. Random slopes (\code{(x | g)}, \code{(0 + x | g)}), a second random term
+(\code{(1 | a) + (1 | b)}) and nested or crossed groupings (\code{(1 | a/b)},
+\code{(1 | a:b)}) are not implemented and are refused, never dropped. The
+grouping variable needs at least two groups.
 }
 \details{
 The variance components are profiled: for each value of the ratio

@@ -18,8 +18,12 @@
 #' Linear mixed model with a random intercept
 #'
 #' Fits `y ~ x + (1 | group)` by restricted maximum likelihood, or by maximum
-#' likelihood with `REML = FALSE`. One grouping factor and a random intercept;
-#' random slopes are not implemented.
+#' likelihood with `REML = FALSE`. One grouping factor and a random intercept:
+#' the formula carries exactly one random term, `(1 | g)` with `g` one
+#' variable. Random slopes (`(x | g)`, `(0 + x | g)`), a second random term
+#' (`(1 | a) + (1 | b)`) and nested or crossed groupings (`(1 | a/b)`,
+#' `(1 | a:b)`) are not implemented and are refused, never dropped. The
+#' grouping variable needs at least two groups.
 #'
 #' The variance components are profiled: for each value of the ratio
 #' `sigma_b^2 / sigma_e^2` the fixed effects are generalised least squares and
@@ -81,38 +85,64 @@ print.hlmfit <- function(x, ...) {
   invisible(x)
 }
 
+#' The terms of the right side e of a formula: `fixed`, the fixed ones, and
+#' `found`, every random one (a | or || call, in parentheses or not). It
+#' returns what it found rather than assigning into the frame around it:
+#' assignment_linter refuses <<-, and the returns make the shape of the
+#' formula visible in the code.
 #' @noRd
-cl_lmmparts <- function(formula) {
-  # a walker that returns what it found rather than assigning into the frame
-  # around it: assignment_linter refuses <<-, and the returns make the shape of
-  # the formula visible in the code
-  walk <- function(e) {
-    if (is.call(e) && identical(e[[1L]], as.name("+"))) {
-      a <- walk(e[[2L]])
-      b <- walk(e[[3L]])
-      found <- if (is.null(a$found)) b$found else a$found
-      return(list(fixed = c(a$fixed, b$fixed), found = found))
-    }
-    inner <- e
-    if (is.call(e) && identical(e[[1L]], as.name("("))) {
-      inner <- e[[2L]]
-    }
-    if (is.call(inner) && identical(inner[[1L]], as.name("|"))) {
-      return(list(fixed = list(), found = inner[[3L]]))
-    }
-    list(fixed = list(e), found = NULL)
+cl_lmmwalk <- function(e) {
+  if (is.call(e) && identical(e[[1L]], as.name("+"))) {
+    a <- cl_lmmwalk(e[[2L]])
+    b <- cl_lmmwalk(e[[3L]])
+    return(list(fixed = c(a$fixed, b$fixed), found = c(a$found, b$found)))
   }
-  r <- walk(formula[[3L]])
-  if (is.null(r$found)) {
+  inner <- e
+  if (is.call(e) && identical(e[[1L]], as.name("("))) {
+    inner <- e[[2L]]
+  }
+  if (is.call(inner) && as.character(inner[[1L]])[1L] %in% c("|", "||")) {
+    return(list(fixed = list(), found = list(inner)))
+  }
+  list(fixed = list(e), found = list())
+}
+
+#' The one random term of found, (1 | g) with g a name; any other random
+#' part is refused, so that none is dropped.
+#' @noRd
+cl_lmmone <- function(found) {
+  if (!length(found)) {
     stop("the formula needs one random intercept, as in (1 | group)",
          call. = FALSE)
   }
+  one <- "hlmfit() fits one random intercept, (1 | g), with g one variable"
+  if (length(found) > 1L) {
+    stop(one, "; the formula has ", length(found), " random terms",
+         call. = FALSE)
+  }
+  re <- found[[1L]]
+  if (!identical(re[[1L]], as.name("|")) || !identical(re[[2L]], 1) ||
+        !is.name(re[[3L]])) {
+    stop(one, "; (", deparse1(re), ") is not one (random slopes and ",
+         "nested or crossed groupings are not implemented)", call. = FALSE)
+  }
+  re
+}
+
+#' @noRd
+cl_lmmparts <- function(formula) {
+  r <- cl_lmmwalk(formula[[3L]])
+  re <- cl_lmmone(r$found)
   # deparse1() always gives one string, so nothing has to be collapsed and the
   # paste() family, which every linter in the world has an opinion about, is not
-  # involved at all
-  rhs <- paste(vapply(r$fixed, deparse1, character(1)), collapse = " + ")
+  # involved at all; no fixed term is the intercept alone
+  rhs <- if (length(r$fixed)) {
+    paste(vapply(r$fixed, deparse1, character(1)), collapse = " + ")
+  } else {
+    "1"
+  }
   list(
     fixed = stats::reformulate(rhs, response = formula[[2L]]),
-    random = stats::reformulate(deparse1(r$found))
+    random = stats::reformulate(deparse1(re[[3L]]))
   )
 }
