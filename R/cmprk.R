@@ -351,17 +351,6 @@ plot.cmprk <- function(x, stack = FALSE, ..., main = NULL, col = NULL,
        glev = gr[["lev"]], w = wt)
 }
 
-#' The sums of the counts w at each of the positions 1 to J given by j.
-#' @noRd
-.evtab <- function(j, w, J) {
-  r <- numeric(J)
-  if (length(j)) {
-    a <- rowsum(w, j)
-    r[as.integer(rownames(a))] <- a[, 1L]
-  }
-  r
-}
-
 #' One group: at each distinct time the number at risk, the endings by
 #' cause, the Kaplan-Meier estimate before it, the incidences and their
 #' variances.
@@ -390,87 +379,17 @@ plot.cmprk <- function(x, stack = FALSE, ..., main = NULL, col = NULL,
   )
 }
 
-#' At each distinct time of all groups, per group (columns): the number
-#' at risk Y, the endings of cause k (d1) and of the other causes (d2),
-#' the Kaplan-Meier estimate before (Sm) and after (Sp) the time and
-#' the incidence of cause k before it (Fm).
-#' @noRd
-.crgrid <- function(d, k) {
-  tm <- sort(unique(d[["t"]]))
-  M <- length(tm)
-  K <- length(d[["glev"]])
-  Y <- d1 <- d2 <- Sm <- Sp <- Fm <- matrix(0, M, K)
-  for (g in seq_len(K)) {
-    i <- d[["g"]] == g
-    j <- match(d[["t"]][i], tm)
-    kk <- d[["k"]][i]
-    w <- d[["w"]][i]
-    Y[, g] <- sum(w) - c(0, cumsum(.evtab(j, w, M))[-M])
-    d1[, g] <- .evtab(j[kk == k], w[kk == k], M)
-    oth <- kk != k & kk > 0L
-    d2[, g] <- .evtab(j[oth], w[oth], M)
-    q <- ifelse(Y[, g] > 0, (d1[, g] + d2[, g]) / Y[, g], 0)
-    S <- cumprod(1 - q)
-    Sm[, g] <- c(1, S[-M])
-    Sp[, g] <- S
-    f <- cumsum(Sm[, g] * ifelse(Y[, g] > 0, d1[, g] / Y[, g], 0))
-    Fm[, g] <- c(0, f[-M])
-  }
-  list(Y = Y, d1 = d1, d2 = d2, Sm = Sm, Sp = Sp, Fm = Fm, M = M, K = K)
-}
-
-#' Gray's test of cause k between the groups: stat, df, p.
+#' Gray's test of cause k between the groups: stat, df, p. The scores z
+#' and their variance V come from the kernel (src/cmprkk.h).
 #' @noRd
 .crgray <- function(d, k) {
-  a <- .crgrid(d, k)
-  K <- a[["K"]]
-  Y <- a[["Y"]]
-  Sm <- a[["Sm"]]
-  ok <- Y > 0 & Sm > 0
-  h <- ifelse(ok, Y / Sm, 0)
-  tr <- rowSums(h)
-  R <- h * (1 - a[["Fm"]])
-  tq <- rowSums(R)
-  D1 <- rowSums(a[["d1"]])
-  dF <- ifelse(tr > 0, D1 / tr, 0)
-  F0 <- cumsum(dF)
-  dG <- dF / (1 - c(0, F0[-a[["M"]]]))
-  z <- colSums(a[["d1"]] - R * ifelse(tq > 0, D1 / tq, 0))
-  V <- matrix(0, K, K)
-  for (l in seq_len(K)) {
-    dl <- -h * h[, l] / ifelse(tr > 0, tr, 1)
-    dl[, l] <- dl[, l] + h[, l]
-    # the sum over later times of d dGamma
-    cl <- apply(dl * dG, 2L, function(v) rev(cumsum(rev(v))) - v)
-    dim(cl) <- dim(dl)
-    w <- .crgw(a, l, tr, D1, dF, F0, ok[, l], h[, l])
-    c1 <- dl + cl * w[["b1"]]
-    V <- V + crossprod(c1 * w[["w1"]], c1) + crossprod(cl * w[["w2"]], cl)
-  }
+  K <- length(d[["glev"]])
+  a <- .Call(C_clab_r_crgray, d[["t"]], as.integer(d[["k"]]),
+             as.integer(d[["g"]]), d[["w"]], K, as.integer(k))
+  z <- a[["z"]]
   i <- seq_len(K - 1L)
-  vi <- .evinv(V[i, i, drop = FALSE])
+  vi <- .evinv(a[["V"]][i, i, drop = FALSE])
   st <- if (is.null(vi)) NA_real_ else sum(z[i] * (vi %*% z[i]))
   data.frame(stat = st, df = K - 1,
              p = stats::pchisq(st, K - 1, lower.tail = FALSE))
-}
-
-#' The weights of group l in the variance of Gray's test: b1, the share
-#' of the later weights carried by an ending of cause k; w1 and w2, the
-#' variances of the increments of cause k and of the other causes, with
-#' their corrections for ties.
-#' @noRd
-.crgw <- function(a, l, tr, D1, dF, F0, ok, h) {
-  Sp <- a[["Sp"]][, l]
-  y <- a[["Y"]][, l]
-  d2 <- a[["d2"]][, l]
-  dd <- a[["d1"]][, l] + d2
-  m <- tr * a[["Sm"]][, l]
-  tie <- ifelse(m > 1, pmax(m - D1, 0) / (m - 1), 0)
-  tie <- ifelse(D1 > 1, tie, 1)
-  list(
-    b1 = ifelse(Sp > 0, 1 - (1 - F0) / Sp, 0),
-    w1 = ifelse(ok, dF / h, 0) * tie,
-    w2 = ifelse(ok & y > dd, (1 - F0)^2 * d2 / pmax(y - dd, 1)^2, 0) *
-      (y - d2) / pmax(y - 1, 1)
-  )
 }
