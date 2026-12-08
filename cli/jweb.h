@@ -23,6 +23,19 @@
 #endif
 #include "ver.h"
 
+// Whether a file's owner is this process's user. WASI has no users and
+// no geteuid(): its files are all the one sandbox's.
+#ifndef _WIN32
+inline bool wfown(uid_t u) {
+#ifdef __wasi__
+  (void)u;
+  return true;
+#else
+  return u == ::geteuid();
+#endif
+}
+#endif
+
 // A file the caller named, opened for writing as fopen(p, "wb") opens it,
 // but made with mode 0644 before the umask rather than 0666, so that no
 // umask leaves it writable by others. Windows has no such bits.
@@ -50,7 +63,7 @@ inline std::FILE *wfopenx(const char *p) {
   const int fd = ::open(p, O_WRONLY | O_CREAT | O_NOFOLLOW | O_CLOEXEC, 0600);
   if (fd < 0) return nullptr;
   struct stat st;
-  if (::fstat(fd, &st) != 0 || !S_ISREG(st.st_mode) || st.st_nlink != 1 || st.st_uid != ::geteuid() ||
+  if (::fstat(fd, &st) != 0 || !S_ISREG(st.st_mode) || st.st_nlink != 1 || !wfown(st.st_uid) ||
       ::ftruncate(fd, 0) != 0) {
     ::close(fd);
     return nullptr;
@@ -84,7 +97,7 @@ inline bool wfmine(const std::string &t) {
   return true;
 #else
   struct stat st;
-  return ::lstat(t.c_str(), &st) == 0 && S_ISREG(st.st_mode) && st.st_nlink == 1 && st.st_uid == ::geteuid();
+  return ::lstat(t.c_str(), &st) == 0 && S_ISREG(st.st_mode) && st.st_nlink == 1 && wfown(st.st_uid);
 #endif
 }
 
