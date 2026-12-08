@@ -17,19 +17,6 @@ mkdir -p "$out/$pkg"
 git -C "$src" archive HEAD | tar -xf - -C "$out/$pkg"
 cd "$out/$pkg"
 rm -f man/figures/demo.svg
-# the test suite (tests/testthat, some 700 files) runs in the project's CI
-# and on r-universe, both built from the repository; on CRAN it runs none
-# of it (tests/testthat.R). The CRAN copy carries a smoke test instead,
-# which does run there, and stays under the 10 MB a tarball should keep to
-rm -rf tests
-mkdir tests
-cat > tests/smoke.R <<'SMOKE'
-# The full test suite runs in the project's CI and on r-universe; the CRAN
-# copy runs this: the package loads and one estimator runs end to end.
-library(crimlab)
-x <- cxsim(reps = 1, n = 100, ncl = 5, b0 = 0, seed = 1)
-stopifnot(inherits(x, "cxsim"), nrow(x$res) == 3L)
-SMOKE
 python3 - <<'PY'
 s = open("README.md", encoding="utf-8").read().split("\n")
 keep = [l for l in s if "man/figures/demo.svg" not in l]
