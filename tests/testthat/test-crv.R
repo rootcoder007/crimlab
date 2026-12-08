@@ -97,3 +97,10 @@ test_that("cramerv() refuses what is not a counted two-way table", {
   expect_error(cramerv(matrix(c(1, NA, 3, 4), 2)), m, fixed = TRUE)
   expect_error(cramerv(matrix(c(1, Inf, 3, 4), 2)), m, fixed = TRUE)
 })
+
+test_that("counts whose products overflow are refused", {
+  expect_error(cramerv(matrix(c(1e300, 1e300, 5, 5), 2)),
+               "counts too large")
+  expect_error(cramerv(matrix(c(1e160, 1, 1, 1), 2)), "counts too large")
+  expect_identical(cramerv(matrix(c(1e150, 1e150, 5, 5), 2))[["vraw"]], 0)
+})

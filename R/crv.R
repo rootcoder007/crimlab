@@ -98,23 +98,7 @@
 cramerv <- function(tbl, biascor = TRUE, level = 0.95) {
   fn <- "cramerv"
   biascor <- .ckflag(biascor, "biascor", fn)
-  if (
-    !(is.matrix(tbl) || inherits(tbl, "table")) ||
-      !is.numeric(tbl) ||
-      length(dim(tbl)) != 2L
-  ) {
-    .ckstop(
-      fn,
-      paste(
-        "`tbl` must be a two-way table of counts",
-        "(a numeric matrix or a 2-d table)"
-      )
-    )
-  }
-  # checked here: ctabx() would name the table `row`
-  if (!all(is.finite(tbl)) || any(tbl < 0)) {
-    .ckstop(fn, "`tbl` must hold counts: finite numbers from 0")
-  }
+  .crvtbl(tbl, fn)
   x <- .clas(fn, ctabx(tbl, level = level))
   s <- x[["stat"]]
   e <- x[["expd"]]
@@ -136,6 +120,32 @@ cramerv <- function(tbl, biascor = TRUE, level = 0.95) {
     level = level,
     class = c("cramerv", "numeric")
   )
+}
+
+#' The checks of cramerv()'s table, made here: ctabx() would name it `row`.
+#' @noRd
+.crvtbl <- function(tbl, fn) {
+  if (
+    !(is.matrix(tbl) || inherits(tbl, "table")) ||
+      !is.numeric(tbl) ||
+      length(dim(tbl)) != 2L
+  ) {
+    .ckstop(
+      fn,
+      paste(
+        "`tbl` must be a two-way table of counts",
+        "(a numeric matrix or a 2-d table)"
+      )
+    )
+  }
+  if (!all(is.finite(tbl)) || any(tbl < 0)) {
+    .ckstop(fn, "`tbl` must hold counts: finite numbers from 0")
+  }
+  # an expected count is a row total times a column total over n: with n^2
+  # finite no product overflows, else V would be 0 and its interval 1 to 1
+  if (!is.finite(sum(tbl)^2)) {
+    .ckstop(fn, "`tbl` holds counts too large: their total squared overflows")
+  }
 }
 
 #' @export
