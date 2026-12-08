@@ -95,6 +95,20 @@ ls -la "$out"/${pkg}_*.tar.gz | awk '{printf "%s %.2f MiB\n", $9, $5/1048576}'
 sz=$(wc -c < "$out"/${pkg}_*.tar.gz)
 if [ "$sz" -ge 10000000 ]; then
   echo "cran_build.sh: the tarball is $sz bytes, over CRAN's 10,000,000" >&2
+  # where the bytes are, compressed on their own, largest first
+  python3 - "$out"/${pkg}_*.tar.gz >&2 <<'SZ'
+import collections, gzip, sys, tarfile
+by = collections.defaultdict(list)
+with tarfile.open(sys.argv[1]) as t:
+    for m in t.getmembers():
+        if m.isfile():
+            p = m.name.split("/")
+            by["/".join(p[1:3]) if len(p) > 3 else p[1]].append(t.extractfile(m).read())
+rows = sorted(((len(gzip.compress(b"".join(v), 6)), sum(map(len, v)), len(v), k)
+               for k, v in by.items()), reverse=True)
+for z, u, n, k in rows[:15]:
+    print(f"{z:>10} gz {u:>11} raw {n:>5} files  {k}")
+SZ
   exit 1
 fi
 tar tzf "$out"/${pkg}_*.tar.gz | grep -c 'inst/doc/.*[.]html$' | sed 's/^/vignettes in the tarball: /'
