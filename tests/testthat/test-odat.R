@@ -406,6 +406,29 @@ test_that("a kept file that cannot be opened is refused in words", {
   }
 })
 
+test_that("a table is inflated to a bounded size, and checked at its end", {
+  gz <- function(r) {
+    f <- tempfile()
+    on.exit(unlink(f))
+    con <- gzfile(f, "wb")
+    writeBin(r, con)
+    close(con)
+    readBin(f, "raw", file.size(f))
+  }
+  ok <- charToRaw("a,b\n1,2\n")
+  expect_identical(.odbytes(gz(ok), "db/t", "odtab"), ok)
+  # 80 MiB of zeros is some 80 KB of gzip: more than 200 times its size
+  # and over the 64 MiB floor, so it is refused as it inflates
+  expect_error(.odbytes(gz(raw(80 * 2^20)), "db/t", "odtab"),
+               "inflates to more than the size limit")
+  # a file cut short, and one whose CRC-32 is wrong
+  b <- gz(ok)
+  expect_error(.odbytes(b[-(length(b) - 0:2)], "db/t", "odtab"),
+               "could not be read")
+  b[length(b) - 5L] <- xor(b[length(b) - 5L], as.raw(1))
+  expect_error(.odbytes(b, "db/t", "odtab"), "truncated or damaged")
+})
+
 test_that("escapes of one to four bytes, and a comma that ends the file", {
   j <- .odjson('{"a": "\\u0041\\u00e9\\u20ac", "b": "\\ud83d\\ude00"}')
   expect_identical(j$a, "A\u00e9\u20ac")

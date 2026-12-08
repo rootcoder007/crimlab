@@ -524,17 +524,39 @@ odls <- function(
             class = "data.frame", row.names = .set_row_names(nr))
 }
 
-#' The bytes the gzip bytes b hold.
+#' The bytes the gzip bytes b hold, to a bounded size: inflated in
+#' pieces, as .vpunzip() does, so that a small file that inflates to
+#' gigabytes (a gzip bomb) is refused as it grows, then checked against
+#' the CRC-32 and length at its end.
 #' @noRd
 .odbytes <- function(b, key, fn) {
-  # memDecompress() reads the header and footer without checking that they
-  # are there (raw(0) crashes R): a gzip file has 18 bytes at least
-  if (length(b) < 18L || !identical(b[1:2], as.raw(c(0x1f, 0x8b)))) {
+  # a gzip file has 18 bytes at least (memDecompress() crashed R on fewer)
+  n <- length(b)
+  if (n < 18L || !identical(b[1:2], as.raw(c(0x1f, 0x8b)))) {
     .ckstop(fn, "`%s` could not be read: it is not a gzip file", key)
   }
-  tryCatch(memDecompress(b, "gzip"), error = function(e) {
-    .ckstop(fn, "`%s` could not be read: %s", key, conditionMessage(e))
-  })
+  # ponytail: the ceiling of .vpunzip() without its 1 GiB cap; a real table
+  # that compresses more than 200 to 1 and is over 64 MiB would be refused
+  lim <- min(2^31 - 2, max(64 * 2^20, 200 * n))
+  bad <- function(why) .ckstop(fn, "`%s` could not be read: %s", key, why)
+  con <- gzcon(rawConnection(b))
+  on.exit(close(con), add = TRUE)
+  out <- list()
+  tot <- 0
+  repeat {
+    p <- tryCatch(readBin(con, "raw", 4194304L), error = function(e) {
+      bad(conditionMessage(e))
+    }, warning = function(w) bad(conditionMessage(w)))
+    if (!length(p)) break
+    tot <- tot + length(p)
+    if (tot > lim) bad("it inflates to more than the size limit")
+    out[[length(out) + 1L]] <- p
+  }
+  out <- do.call(c, c(list(raw()), out))
+  if (!.Call(C_clab_r_gzend, out, b[(n - 7L):n])) {
+    bad("it is truncated or damaged (its data do not match its CRC-32)")
+  }
+  out
 }
 
 #' The refusal of a table that is not CSV, from the reader's status: the
