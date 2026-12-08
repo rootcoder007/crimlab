@@ -98,11 +98,11 @@ def shrink(png):
         for c in r:
             used[c] = used.get(c, 0) + 1
     order = sorted(used, key=lambda c: (-used[c], c))
-    if len(order) > 256:
+    if len(order) > 128:
         # more shades than a palette holds (anti-aliased edges, which some
-        # graphics devices draw with many more shades than others): the 256
+        # graphics devices draw with many more shades than others): the 128
         # most used stay, every other is drawn with the nearest of them
-        order = order[:256]
+        order = order[:128]
         top = set(order)
         near = {c: c if c in top else min(
             order, key=lambda o: (o[0] - c[0]) ** 2 + (o[1] - c[1]) ** 2
