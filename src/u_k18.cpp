@@ -8,6 +8,7 @@
 // the R build for the other builds, which take each source by itself.
 #include <R_ext/Visibility.h>
 
-#include "t_knx.cpp"
-#include "t_mvt.cpp"
-#include "dwn.cpp"
+#include "t_gst.cpp"
+#include "t_hot.cpp"
+#include "cem.cpp"
+#include "dfit.cpp"

@@ -8,5 +8,14 @@
 // the R build for the other builds, which take each source by itself.
 #include <R_ext/Visibility.h>
 
-#include "bspi.cpp"
-#include "bstat.cpp"
+#include "bxpl.cpp"
+#include "bxw.cpp"
+#include "glue.cpp"
+#include "pevr.cpp"
+#include "rchk.cpp"
+#include "rlearn.cpp"
+#include "spin.cpp"
+#include "bdynprb.cpp"
+#include "bigh.cpp"
+#include "blcr.cpp"
+#include "bstg.cpp"

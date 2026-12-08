@@ -8,8 +8,4 @@
 // the R build for the other builds, which take each source by itself.
 #include <R_ext/Visibility.h>
 
-#include "lnn.cpp"
-#include "plc.cpp"
-#include "xgbst.cpp"
-#include "clgt.cpp"
-#include "grf.cpp"
+#include "t_did.cpp"

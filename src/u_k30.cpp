@@ -8,12 +8,4 @@
 // the R build for the other builds, which take each source by itself.
 #include <R_ext/Visibility.h>
 
-#include "png.cpp"
-#include "qrfor.cpp"
-#include "rfijv.cpp"
-#include "rsfor.cpp"
-#include "sgnl.cpp"
-#include "shp.cpp"
-#include "svmkr.cpp"
-#include "tpsreg.cpp"
-#include "tvtspl.cpp"
+#include "t_cmps.cpp"

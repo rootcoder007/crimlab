@@ -10,3 +10,5 @@
 
 #include "t_kscn.cpp"
 #include "t_orc.cpp"
+#include "hyq.cpp"
+#include "splss.cpp"

@@ -8,8 +8,8 @@
 // the R build for the other builds, which take each source by itself.
 #include <R_ext/Visibility.h>
 
-#include "bspx.cpp"
-#include "bstg.cpp"
 #include "bsvy.cpp"
+#include "bsvyci.cpp"
 #include "bsyn.cpp"
-#include "bapol.cpp"
+#include "bwcb.cpp"
+#include "bxpr.cpp"

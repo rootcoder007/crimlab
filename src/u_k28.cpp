@@ -8,14 +8,5 @@
 // the R build for the other builds, which take each source by itself.
 #include <R_ext/Visibility.h>
 
-#include "hwk.cpp"
-#include "t_chm.cpp"
-#include "cbk.cpp"
-#include "svdrw.cpp"
-#include "smx.cpp"
-#include "mdsbt.cpp"
-#include "scx.cpp"
-#include "srf.cpp"
-#include "losx.cpp"
-#include "tnl.cpp"
-#include "shps.cpp"
+#include "t_tlv.cpp"
+#include "t_jtc.cpp"

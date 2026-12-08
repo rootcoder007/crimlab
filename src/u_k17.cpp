@@ -8,7 +8,12 @@
 // the R build for the other builds, which take each source by itself.
 #include <R_ext/Visibility.h>
 
-#include "t_sreg.cpp"
-#include "t_tfr.cpp"
-#include "dst.cpp"
-#include "idw.cpp"
+#include "mgw.cpp"
+#include "mip.cpp"
+#include "plc.cpp"
+#include "rat.cpp"
+#include "sep.cpp"
+#include "spc4.cpp"
+#include "t_bnf.cpp"
+#include "t_cgr.cpp"
+#include "t_disp.cpp"

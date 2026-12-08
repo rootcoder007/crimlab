@@ -8,5 +8,5 @@
 // the R build for the other builds, which take each source by itself.
 #include <R_ext/Visibility.h>
 
-#include "gfk.cpp"
-#include "t_trj.cpp"
+#include "t_swt.cpp"
+#include "t_tfr.cpp"

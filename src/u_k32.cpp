@@ -8,5 +8,4 @@
 // the R build for the other builds, which take each source by itself.
 #include <R_ext/Visibility.h>
 
-#include "marsfit.cpp"
-#include "rsfk.cpp"
+#include "t_fair.cpp"

@@ -8,5 +8,8 @@
 // the R build for the other builds, which take each source by itself.
 #include <R_ext/Visibility.h>
 
-#include "t_jtc.cpp"
-#include "t_oax.cpp"
+#include "t_rpt.cpp"
+#include "t_sreg.cpp"
+#include "dst.cpp"
+#include "ifx.cpp"
+#include "rspfit.cpp"

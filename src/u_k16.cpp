@@ -8,7 +8,11 @@
 // the R build for the other builds, which take each source by itself.
 #include <R_ext/Visibility.h>
 
-#include "sep.cpp"
-#include "t_cal.cpp"
-#include "t_frns.cpp"
-#include "t_geo.cpp"
+#include "xpl.cpp"
+#include "xw.cpp"
+#include "adlas.cpp"
+#include "apx.cpp"
+#include "bpm.cpp"
+#include "geo2.cpp"
+#include "igf.cpp"
+#include "igh.cpp"

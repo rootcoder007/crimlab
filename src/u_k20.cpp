@@ -8,7 +8,7 @@
 // the R build for the other builds, which take each source by itself.
 #include <R_ext/Visibility.h>
 
-#include "t_cmps.cpp"
-#include "t_hot.cpp"
-#include "mhk.cpp"
-#include "mip.cpp"
+#include "t_geo.cpp"
+#include "t_mvt.cpp"
+#include "drf.cpp"
+#include "grf.cpp"

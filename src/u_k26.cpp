@@ -9,4 +9,5 @@
 #include <R_ext/Visibility.h>
 
 #include "t_spt.cpp"
-#include "t_swt.cpp"
+#include "t_stm.cpp"
+#include "svt.cpp"

@@ -8,6 +8,8 @@
 // the R build for the other builds, which take each source by itself.
 #include <R_ext/Visibility.h>
 
-#include "t_fair.cpp"
-#include "t_hsp.cpp"
-#include "sp2.cpp"
+#include "hwk.cpp"
+#include "idw.cpp"
+#include "lnn.cpp"
+#include "t_chm.cpp"
+#include "t_geo2.cpp"

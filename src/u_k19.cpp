@@ -8,7 +8,9 @@
 // the R build for the other builds, which take each source by itself.
 #include <R_ext/Visibility.h>
 
-#include "t_geo2.cpp"
-#include "t_gst.cpp"
-#include "hyq.cpp"
-#include "ifx.cpp"
+#include "dscd.cpp"
+#include "dwn.cpp"
+#include "gastep.cpp"
+#include "igm.cpp"
+#include "t_cal.cpp"
+#include "t_flw.cpp"
