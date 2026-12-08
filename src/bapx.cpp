@@ -251,7 +251,7 @@ SEXP C_clab_r_axcov(SEXP x) {
     for (std::size_t j = 0; j < static_cast<std::size_t>(p); ++j) ok[i] = ok[i] && !std::isnan(v[j * n + i]);
     any = any || ok[i];
   }
-  if (!any) Rf_error("no complete element pairs");
+  if (!any) clab::err("no complete element pairs");
   const std::vector<double> c = axk::rcov(v, n, p, ok);
   SEXP r = PROTECT(Rf_allocMatrix(REALSXP, p, p));
   std::copy(c.begin(), c.end(), REAL(r));

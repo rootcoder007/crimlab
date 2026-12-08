@@ -31,7 +31,7 @@ inline SEXP iel(SEXP s, const char *nm, int &np) {
       return PROTECT(Rf_coerceVector(VECTOR_ELT(s, i), INTSXP));
     }
   }
-  Rf_error("no element %s", nm);
+  clab::err("no element %s", nm);
 }
 inline SEXP rel(SEXP s, const char *nm, int &np) {
   SEXP n = Rf_getAttrib(s, R_NamesSymbol);
@@ -41,7 +41,7 @@ inline SEXP rel(SEXP s, const char *nm, int &np) {
       return PROTECT(Rf_coerceVector(VECTOR_ELT(s, i), REALSXP));
     }
   }
-  Rf_error("no element %s", nm);
+  clab::err("no element %s", nm);
 }
 
 // .evbit(): add(i, v) merges repeated positions as rowsum() does, then

@@ -140,10 +140,7 @@ extern "C" SEXP C_clab_r_j2ctr(SEXP w_, SEXP rel_, SEXP y_, SEXP s_, SEXP gc_, S
     if (st) {
       std::size_t m = 1;
       while (m < x.size() && !(x[m] >= dj - 1e-12)) ++m;
-      if (m >= x.size() || m > K) {
-        UNPROTECT(1);
-        Rf_error("subscript out of bounds");
-      }
+      if (m >= x.size() || m > K) clab::err("subscript out of bounds");
       const double cc = u[m - 1];
       long double t = 0;
       for (R_xlen_t i : L) t += w[i] * (s[i] >= cc ? 1.0 : 0.0);

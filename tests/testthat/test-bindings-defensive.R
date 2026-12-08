@@ -35,3 +35,37 @@ test_that("the mixed model entry point refuses a design of the wrong length", {
   g <- c(1L, 1L, 2L)
   expect_error(.Call(C_clab_r_hlmfit, y, X, g, TRUE))
 })
+
+# These three raised R errors from inside C++ frames, so the long jump
+# skipped the destructors of their std::vector locals; they now unwind
+# first and raise from the entry point, with the same messages.
+test_that("the bootstrap covariance refuses draws with no complete row", {
+  expect_error(
+    .Call(C_clab_r_axcov, matrix(NA_real_, 2, 2)),
+    "no complete element pairs"
+  )
+})
+
+test_that("the contraction curve refuses a share past its last knot", {
+  expect_error(
+    .Call(
+      C_clab_r_j2ctr,
+      rep(1, 4),
+      c(1, 0, -1, -1),
+      as.double(1:4),
+      as.double(1:4),
+      c(1L, 1L, 2L, 2L),
+      2L,
+      1L,
+      NULL
+    ),
+    "subscript out of bounds"
+  )
+})
+
+test_that("the Cox likelihood refuses a set without its elements", {
+  expect_error(
+    .Call(C_clab_r_cxev, matrix(0, 1, 1), 0, 1, list(a = 1), FALSE),
+    "no element o1"
+  )
+})
