@@ -59,6 +59,21 @@ test_that("REML and ML agree closely on a balanced design", {
   expect_false(b$REML)
 })
 
+test_that("maximum likelihood matches lme4 on an unbalanced design", {
+  # lme4::lmer(y ~ x + (1 | g), un, REML = FALSE), lme4 2.0.1: the profiled
+  # ML deviance has n where r'V^-1 r / sigma^2 is, at its maximum
+  un <- strong[-c(1:5, 30:33, 100), ]
+  fit <- hlmfit(y ~ x + (1 | g), un, REML = FALSE)
+  expect_identical(unname(fit$coefficients),
+                   c(0.63067678183472731, 1.9885877831769312), tolerance = 1e-6)
+  expect_identical(unname(fit$se),
+                   c(0.51875692440747401, 0.02455689633676662),
+                   tolerance = 1e-6)
+  expect_identical(c(fit$sigma_b, fit$sigma_e),
+                   c(2.3175908994676018, 0.27871760844955318), tolerance = 1e-6)
+  expect_identical(fit$logLik, -83.524873548190897, tolerance = 1e-8)
+})
+
 test_that("missing rows are dropped, not silently zero", {
   d <- strong
   d$y[1] <- NA

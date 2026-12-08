@@ -129,8 +129,9 @@ bool at_lambda(double lambda, const double *y, const double *x, size_t n,
   if (reml) {
     loglik = -0.5 * (df * std::log(twopi * sigma2) + logdetv + logdetx + df);
   } else {
+    // profiled: r'V^-1 r / sigma2 = n at sigma2 = r'V^-1 r / n
     loglik = -0.5 * (static_cast<double>(n) * std::log(twopi * sigma2) +
-                     logdetv + rvir);
+                     logdetv + static_cast<double>(n));
   }
   if (!std::isfinite(loglik)) return false;
 
