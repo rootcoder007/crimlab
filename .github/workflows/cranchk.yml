@@ -85,7 +85,11 @@ jobs:
             "makeindex", "ae", "upquote"))
       - name: R CMD check --as-cran, timed
         shell: bash
+        # setup-r sets NOT_CRAN=true, which runs the whole test suite and
+        # the guides in full; CRAN and win-builder set neither, so the
+        # check runs without it, as there
         run: |
+          unset NOT_CRAN
           s=$(date +%s)
           R CMD check --as-cran crimlab_*.tar.gz || rc=$?
           echo "check time: $(( $(date +%s) - s )) s"
