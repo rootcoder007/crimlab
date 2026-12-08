@@ -6,7 +6,9 @@
 // (R/rfprox.R). Sums are R's sum(): long double, in R's order; rounding
 // is R's round(), Rmath's fround(), so the values are the ones the R code
 // gave.
-#define R_NO_REMAP_RMATH 1
+#ifndef R_NO_REMAP_RMATH
+#define R_NO_REMAP_RMATH
+#endif
 #include <R.h>
 #include <Rinternals.h>
 #include <Rmath.h>

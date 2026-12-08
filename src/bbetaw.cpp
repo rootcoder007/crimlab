@@ -13,7 +13,7 @@
 
 #include "rchk.h"
 
-namespace {
+namespace bbetaw {
 
 // mean(): the long double sum over n, then R's correction pass.
 double rmean(const double *x, R_xlen_t n) {
@@ -38,7 +38,7 @@ SEXP err2(int err, int at) {
   return o;
 }
 
-}  // namespace
+}  // namespace bbetaw
 
 extern "C" {
 
@@ -81,9 +81,9 @@ SEXP C_clab_r_bwpop(SEXP pc, SEXP lc, SEXP ac, SEXP n, SEXP P, SEXP L, SEXP A) {
       if (tot[j] > 0) ++r;
     }
     for (std::size_t j = 0; j < sp; ++j) {
-      if (tot[j] > 0 && tot[j] < 2) return err2(1, static_cast<int>(k) + 1);
+      if (tot[j] > 0 && tot[j] < 2) return bbetaw::err2(1, static_cast<int>(k) + 1);
     }
-    if (r < 2) return err2(2, static_cast<int>(k) + 1);
+    if (r < 2) return bbetaw::err2(2, static_cast<int>(k) + 1);
     // s = colSums(p), sum(s^2), sum(p^2) (p column by column)
     long double ss = 0.0L, pp = 0.0L;
     for (std::size_t c : cols) {
@@ -126,7 +126,7 @@ SEXP C_clab_r_bwpop(SEXP pc, SEXP lc, SEXP ac, SEXP n, SEXP P, SEXP L, SEXP A) {
   static const char *const nm[] = {"b", "betaw", "mb"};
   SEXP o = PROTECT(Rf_allocVector(VECSXP, 3));
   SET_VECTOR_ELT(o, 0, b);
-  SET_VECTOR_ELT(o, 1, Rf_ScalarReal(rmean(REAL(b), np)));
+  SET_VECTOR_ELT(o, 1, Rf_ScalarReal(bbetaw::rmean(REAL(b), np)));
   SET_VECTOR_ELT(o, 2, m);
   o = clab::nlist(o, nm);
   UNPROTECT(3);
