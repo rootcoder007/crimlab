@@ -23,6 +23,31 @@
 // quantile function as qnorm5 only; the library has it as Rf_qnorm5, and
 // newer headers declare that name themselves, identically.
 extern "C" double Rf_qnorm5(double, double, double, int, int);
+// The same holds for every other Rmath function called here by its Rf_
+// name (R 4.1's Rmath.h declares only the short names under
+// R_NO_REMAP_RMATH): declared as the library exports them; newer
+// headers repeat the same declarations.
+extern "C" {
+double Rf_dbinom(double, double, double, int);
+double Rf_fround(double, double);
+double Rf_lbeta(double, double);
+double Rf_lchoose(double, double);
+double Rf_lgammafn(double);
+double Rf_pbeta(double, double, double, int, int);
+double Rf_pbinom(double, double, double, int, int);
+double Rf_pchisq(double, double, int, int);
+double Rf_pf(double, double, double, int, int);
+double Rf_pgamma(double, double, double, int, int);
+double Rf_plogis(double, double, double, int, int);
+double Rf_pnbinom(double, double, double, int, int);
+double Rf_ppois(double, double, int, int);
+double Rf_pt(double, double, int, int);
+double Rf_qbeta(double, double, double, int, int);
+double Rf_qchisq(double, double, int, int);
+double Rf_qgamma(double, double, double, int, int);
+double Rf_qpois(double, double, int, int);
+double Rf_qt(double, double, int, int);
+}
 
 // Declared by R_ext/GraphicsDevice.h, which is not included here: raises
 // R's interrupt (an API entry point, as Writing R Extensions lists it).
