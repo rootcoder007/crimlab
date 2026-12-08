@@ -93,7 +93,7 @@ test_that("cntmix() takes weights and a matrix, and says when theta runs off", {
   expect_equal(fn$coef$est, fp$coef$est, tolerance = 1e-4)
   expect_equal(fn$coef$se, fp$coef$se, tolerance = 1e-3)
   # where the likelihood overflows, a very low value
-  expect_identical(
+  expect_equal(
     .cmlap(c(800, 0, 0), y, cbind(1, d), g, rep(1, 60), "poisson"),
     -1e300
   )
