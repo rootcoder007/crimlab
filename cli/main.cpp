@@ -376,6 +376,23 @@ Val fns() {
   return v;
 }
 
+// Whether the options o make a call of fn whole without the arguments its
+// table lists as needed: a learner given a kept model (mdl) needs no x or
+// y, and ncvgvf(table = TRUE) no x. smlci() and co2fp() have no such
+// option. The command line then reads no standard input.
+bool full(const std::string &fn, const Val &o) {
+  static const char *const lrn[] = {"ldafit", "knnfit", "nbfit", "qrfor", "gamfit"};
+  const auto at = [&o](const char *k) -> const Val * {
+    const auto i = std::find(o.k.begin(), o.k.end(), k);
+    return i == o.k.end() ? nullptr : &o.a[static_cast<std::size_t>(i - o.k.begin())];
+  };
+  if (fn == "ncvgvf") {
+    const Val *t = at("table");
+    return t != nullptr && t->t == Val::BOOL && t->b;
+  }
+  return std::find(std::begin(lrn), std::end(lrn), fn) != std::end(lrn) && at("mdl") != nullptr;
+}
+
 int fail(const std::string &m, int rc) {
   std::fprintf(stderr, "crimlab: %s\n", m.c_str());
   return rc;
@@ -824,7 +841,7 @@ static int mainb(int argc, char **argv) {
   for (const Val &a : all.a[fi].a) {
     needs = needs || (a.s.back() != '?' && std::find(opts.k.begin(), opts.k.end(), a.s) == opts.k.end());
   }
-  if (file == nullptr && needs) file = "-";
+  if (file == nullptr && needs && !full(fn, opts)) file = "-";
   Val in;
   in.t = Val::OBJ;
   if (file != nullptr) {

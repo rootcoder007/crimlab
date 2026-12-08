@@ -160,6 +160,16 @@ ck "stdin smlci" "$(printf '{"x":3,"n":5}' | "$c" smlci -j)" '{"x":[3],"est":[0.
 ck "stdin smlci csv" "$(printf 'x,n\n3,5\n' | "$c" smlci -j)" '{"x":[3],"est":[0.6],"lo":[0.230724281276013],"hi":[0.882379225767352]}'
 ck "stdin knnfit" "$(printf '{"x":[[1],[2],[3],[4]],"y":[0,0,1,1],"k":1,"newx":[[3.9]]}' | "$c" knnfit -j | grep -o '"pred":[^,]*')" '"pred":1'
 ck "-l needed" "$("$c" -l | grep -E '^(smlci|ldafit|co2fp) ' | cut -d' ' -f1-3 | tr '\n' ';')" 'smlci x [n];ldafit x y;co2fp durs [cputms];'
+# but no standard input where the options make the call whole: a learner
+# given a kept model, ncvgvf(table = TRUE). Standard input here is a lone
+# {, which, read, would be refused as "the JSON input is not one object."
+knm=$("$c" knnfit -j --x '[[1],[2],[3],[4],[5],[6]]' --y '[0,0,0,1,1,1]' --k 1 </dev/null | sed 's/.*"mdl":\(.*\)}$/\1/')
+ck "no stdin knnfit mdl" "$(printf '{' | "$c" knnfit -j --mdl "$knm" --newx '[[5.5]]' 2>&1)" '{"prob":[[0,1]],"class":1}'
+for f in ldafit knnfit nbfit qrfor gamfit; do
+  ck "no stdin $f mdl" "$(printf '{' | "$c" "$f" -j --mdl '{}' --newx '[[1]]' 2>&1)" "$f: \`mdl\` must be a kept model: the \`mdl\` of $f()."
+done
+ck "no stdin ncvgvf table" "$(printf '{' | "$c" ncvgvf -j --table true | cut -c1-24)" '{"par":{"year":[1993,199'
+ck "stdin ncvgvf table false" "$(printf '{' | "$c" ncvgvf -j --table false 2>&1)" 'crimlab: the JSON input is not one object.'
 ck "options" "$("$c" losbnd -j --done 30,45,60,90,120 --open '[100, 150, 200]')" '{"mean":69,"age":150,"lower":99.375,"bias":30.375}'
 ck "table" "$("$c" orrisk --or 2 --rate 0.1 --share 0.3 | sed -n 4p)" 'or                  2'
 err() { # name, want message, exit status, command...
