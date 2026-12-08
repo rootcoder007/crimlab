@@ -7,9 +7,9 @@
 # - the tar is compressed again with zopfli, which writes ordinary gzip
 #   (any gunzip reads it) some 5% smaller than gzip -9.
 # Every member keeps its name, mode, owner and time as R wrote them. A
-# tool that is not installed is skipped, and the tarball stays as it was.
+# missing tool stops the build.
 #
-#   uv run --with zopfli --with pyoxipng python3 dev/tgz.py PKG_VER.tar.gz
+#   python3 dev/tgz.py PKG_VER.tar.gz   (with zopfli and pyoxipng installed)
 import base64, gzip, io, re, sys, tarfile
 
 path = sys.argv[1]
@@ -21,9 +21,8 @@ try:
     import zopfli.gzip as zgz
 except ImportError:
     zgz = None
-if oxipng is None and zgz is None:
-    print("tgz.py: neither oxipng nor zopfli installed; tarball unchanged")
-    sys.exit(0)
+if oxipng is None or zgz is None:
+    sys.exit("tgz.py: zopfli and pyoxipng are needed (pip install zopfli pyoxipng)")
 
 pat = re.compile(rb"data:image/png;base64,([A-Za-z0-9+/=]+)")
 saved = 0

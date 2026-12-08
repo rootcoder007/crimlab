@@ -82,11 +82,15 @@ fi
 # smaller without changing what is in it: the vignettes' PNGs re-encoded
 # losslessly, the tar compressed with zopfli (dev/tgz.py); CRAN notes a
 # tarball over 10,000,000 bytes
-if command -v uv >/dev/null 2>&1; then
-  uv run --quiet --with zopfli --with pyoxipng python3 "$src/dev/tgz.py" "$out"/${pkg}_*.tar.gz
-else
-  python3 "$src/dev/tgz.py" "$out"/${pkg}_*.tar.gz
+# (the two tools are fetched by uv, itself fetched where it is missing,
+# into a Python for which both have wheels)
+uv=$(command -v uv || true)
+if [ -z "$uv" ]; then
+  python3 -m venv "$out/.uv"
+  "$out/.uv/bin/python" -m pip install --quiet --disable-pip-version-check uv
+  uv="$out/.uv/bin/uv"
 fi
+"$uv" run --quiet --python 3.12 --with zopfli --with pyoxipng python "$src/dev/tgz.py" "$out"/${pkg}_*.tar.gz
 ls -la "$out"/${pkg}_*.tar.gz | awk '{printf "%s %.2f MiB\n", $9, $5/1048576}'
 sz=$(wc -c < "$out"/${pkg}_*.tar.gz)
 if [ "$sz" -ge 10000000 ]; then
