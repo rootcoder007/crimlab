@@ -118,4 +118,4 @@ def test_resampling_in_the_json_runner_stops_at_ctrl_c():
         signal.setitimer(signal.ITIMER_REAL, 0)
         signal.signal(signal.SIGALRM, old)
     # the next call runs as usual
-    assert qntreg(y[:200], [[a] for a in x[:200]], 0.5)
+    assert qntreg(y[:200], [[a] for a in x[:200]], 0.5, seed=1)
