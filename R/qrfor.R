@@ -93,6 +93,9 @@ qrfor <- function(x, y, newx = x, tau = c(0.1, 0.5, 0.9), ntree = 500,
   st[names(dots)] <- dots
   st$keep <- NULL
   X <- x
+  if (!is.numeric(y) && !is.logical(y)) {
+    .ckstop(fn, "`y` must be numbers, one per row of `x`")
+  }
   r <- .l2k(fn, c(list(x = X, y = as.numeric(y),
                        newx = .rfnewx(newx, NCOL(X), fn), tau = tau,
                        ntree = ntree, seed = seed), st))

@@ -2504,7 +2504,7 @@ ncvplt <- function(
     return(invisible())
   }
   if (is.null(by)) .ckstop(fn, "`grp` needs `by`")
-  if (!is.atomic(grp) || !length(grp) || length(grp) > 2L || anyNA(grp)) {
+  if (!.islab(grp) || !length(grp) || length(grp) > 2L || anyNA(grp)) {
     .ckstop(fn, "`grp` must be one or two groups")
   }
 }

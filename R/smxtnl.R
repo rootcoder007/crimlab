@@ -188,7 +188,7 @@ smxtnl <- function(D, ndim = 2, p = 2, X = NULL, init = "random",
                    lambda = 1 / 3, omega = NULL, ntun = 100, maxit = 1000,
                    seed = 42, relax = TRUE, tmax = 1000, npole = 10,
                    w = NULL) {
-  r <- .sv("smxtnl", list(D = as.matrix(D), w = w, X = X, ndim = ndim,
+  r <- .sv("smxtnl", list(D = .asmat(D, "D"), w = w, X = X, ndim = ndim,
                           p = p, init = init, lambda = lambda,
                           omega = if (is.null(omega)) 0 else omega,
                           ntun = ntun, maxit = maxit, seed = seed,
@@ -322,9 +322,9 @@ plot.smxtnl <- function(x, which = c("slice", "major"), ..., main = NULL) {
 #' @export
 smxtau <- function(D, X, Xs, Y = NULL, p = 2, lambda = 1 / 3,
                    omega = NULL, w = NULL) {
-  r <- .sv("smxtau", list(D = as.matrix(D), w = w, p = p,
-                          X = as.matrix(X), Xs = as.matrix(Xs),
-                          Y = if (is.null(Y)) NULL else as.matrix(Y),
+  r <- .sv("smxtau", list(D = .asmat(D, "D"), w = w, p = p,
+                          X = .asmat(X, "X"), Xs = .asmat(Xs, "Xs"),
+                          Y = if (is.null(Y)) NULL else .asmat(Y, "Y"),
                           lambda = lambda,
                           omega = if (is.null(omega)) 0 else omega), "list")
   r$elements <- unlist(r$elements)
@@ -371,7 +371,7 @@ smxtau <- function(D, X, Xs, Y = NULL, p = 2, lambda = 1 / 3,
 smxtun <- function(D, X, lambda = 1 / seq(1.5, 10, by = 0.5),
                    omega = c(0.5, 1:8), p = 2, maxit = 1000, seed = 42,
                    relax = TRUE, tmax = 1000, npole = 10, w = NULL) {
-  r <- .sv("smxtun", list(D = as.matrix(D), w = w, X = as.matrix(X), p = p,
+  r <- .sv("smxtun", list(D = .asmat(D, "D"), w = w, X = .asmat(X, "X"), p = p,
                           lambda = lambda, omega = omega, maxit = maxit,
                           seed = seed, relax = relax, tmax = tmax,
                           npole = npole), "list")

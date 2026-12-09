@@ -74,7 +74,7 @@
 #' @export
 crimesch <- function(d) {
   if (!is.data.frame(d)) {
-    stop("`d` must be a data frame, not ", class(d)[1L], call. = FALSE)
+    .ckstop("crimesch", "`d` must be a data frame, not %s", class(d)[1L])
   }
   if ("date_single" %in% names(d)) {
     ds <- d$date_single
@@ -87,7 +87,8 @@ crimesch <- function(d) {
     # rules and R's own message
     d$date_single <- as.numeric(if (inherits(ds, "Date")) ds else as.Date(ds))
   }
-  out <- .Call(C_clab_r_crimesch, d)
+  out <- .clas("crimesch", .Call(C_clab_r_crimesch, d),
+               also = c("crf", "crimlab"))
   out$date <- structure(out$date, class = "Date")
   out
 }

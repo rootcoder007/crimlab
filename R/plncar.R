@@ -115,7 +115,7 @@ plncar <- function(y, x = NULL, w, e = NULL, nsamp = 2000, burn = 1000,
                    thin = 1, seed = 42, a0 = 1, b0 = 0.01, level = 0.95) {
   f <- "plncar"
   n <- length(y)
-  X <- if (is.null(x)) matrix(0, n, 0) else as.matrix(x)
+  X <- if (is.null(x)) matrix(0, n, 0) else .asmat(x, "x")
   if (!is.numeric(X)) .ckstop(f, "`x` must be numeric.")
   if (ncol(X) && is.null(colnames(X))) {
     colnames(X) <- paste0("x", seq_len(ncol(X)))

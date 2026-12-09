@@ -136,6 +136,10 @@ pmeta <- function(y, se = NULL, w = NULL, mod = NULL, ord = 1,
   if (!is.null(se)) {
     se <- .pmpos(se, "se", k, fn)
     v <- 1 / se^2
+    # a weight 1 / se^2 that overflows would reach lm.wfit() as Inf
+    if (!all(is.finite(v))) {
+      .ckstop(fn, "`se` must be large enough that 1 / se^2 is finite")
+    }
   } else {
     if (method == "dl") .ckstop(fn, "random effects need `se`, not `w`")
     v <- .pmpos(w, "w", k, fn)

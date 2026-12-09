@@ -83,5 +83,5 @@
 #' @family scaling
 #' @export
 losord <- function(R, expo = 3, rev = FALSE) {
-  .sv("losord", list(R = as.matrix(R), expo = expo, rev = rev))
+  .sv("losord", list(R = .asmat(R, "R"), expo = expo, rev = rev))
 }

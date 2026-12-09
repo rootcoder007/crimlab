@@ -419,7 +419,7 @@ print.svyrep <- function(x, ...) {
     return(NULL)
   }
   if (is.factor(v)) v <- as.character(v)
-  if (!is.atomic(v) || length(v) != n || (!na && anyNA(v))) {
+  if (!.islab(v) || length(v) != n || (!na && anyNA(v))) {
     .ckstop(fn, "`%s` must be labels, one per value of `y`%s", what,
             if (na) "" else ", with no missing values")
   }
@@ -526,7 +526,7 @@ print.svyrep <- function(x, ...) {
     return(rep)
   }
   if (is.factor(id)) id <- as.character(id)
-  if (!is.atomic(id) || length(id) != n || anyNA(id) || anyDuplicated(id)) {
+  if (!.islab(id) || length(id) != n || anyNA(id) || anyDuplicated(id)) {
     .ckstop(fn, "`id` must be one identifier per value of `y`, %s",
             "none missing or repeated")
   }

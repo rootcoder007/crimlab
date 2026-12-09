@@ -381,7 +381,7 @@ plot.mlvlgt <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
   n <- length(y)
   if (!all(y %in% c(0, 1))) .ckstop(f, "`y` must be 0 or 1")
   w <- .mdlw(w, n, f)
-  if (!is.atomic(grp) || length(grp) != n || anyNA(grp)) {
+  if (!.islab(grp) || length(grp) != n || anyNA(grp)) {
     .ckstop(f, "`grp` must give a group for every row")
   }
   ds <- .mdlx(x, n, f)

@@ -140,7 +140,7 @@
 #' @export
 shpfit <- function(z, p = 2, weight = FALSE, rotate = FALSE, wmin = 0.01,
                    init = NULL, maxit = 1000, tol = 1e-10) {
-  .sv("shpfit", list(z = as.matrix(z), p = p, weight = weight,
+  .sv("shpfit", list(z = .asmat(z, "z"), p = p, weight = weight,
                      rotate = rotate, wmin = wmin, init = init,
                      maxit = maxit, tol = tol))
 }

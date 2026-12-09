@@ -242,6 +242,9 @@ yoypals <- function() names(.YOY_PALETTES)
 #' an empty frame: panel fill, grid, title and axis titles
 #' @noRd
 .pfrm <- function(xlim, ylim, main, xlab = "", ylab = "", ...) {
+  # what reaches the graphics through `...` is named, or plot() would take
+  # it for a limit or a type and fail in its own words
+  .pdnm(...)
   o <- .popt()
   graphics::plot(xlim, ylim, type = "n", main = "", xlab = xlab,
                  ylab = ylab, ...)
@@ -261,6 +264,19 @@ yoypals <- function() names(.YOY_PALETTES)
   graphics::box()
   graphics::title(main = main, font.main = 2, cex.main = 1.05)
   invisible(NULL)
+}
+
+#' The graphical parameters passed through `...` of a plot: named, else
+#' refused in the name of the function called.
+#' @noRd
+.pdnm <- function(...) {
+  n <- ...names()
+  if (...length() && (is.null(n) || !all(nzchar(n)))) {
+    fn <- .clwho()
+    .ckstop(if (is.null(fn)) "crimlab" else fn,
+            "`...` takes named graphical parameters (as cex = 0.8)")
+  }
+  invisible()
 }
 
 #' The range of the finite values given, widened when it is a point, and 0 to

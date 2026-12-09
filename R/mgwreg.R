@@ -118,7 +118,7 @@
 mgwreg <- function(y, x, u, v, cons = TRUE, bw = NULL, nmin = 10,
                    tol = 1e-5, maxit = 200) {
   f <- "mgwreg"
-  x <- as.matrix(x)
+  x <- .asmat(x, "x")
   if (!is.numeric(x)) .ckstop(f, "`x` must be numeric.")
   if (is.null(colnames(x)) && ncol(x)) {
     colnames(x) <- paste0("x", seq_len(ncol(x)))

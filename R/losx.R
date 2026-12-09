@@ -223,7 +223,7 @@ losjnt <- function(R, C = NULL, X = NULL, vote = NULL, grp = NULL, ndim = 2,
     gl <- levels(grp)
     grp <- as.integer(grp)
   }
-  r <- .sv("losjnt", list(R = as.matrix(R), C = C, X = X, vote = vote,
+  r <- .sv("losjnt", list(R = .asmat(R, "R"), C = C, X = X, vote = vote,
                           grp = grp, ndim = ndim, expo = expo, rev = rev),
            "list")
   if (!is.null(r$groups) && !is.null(gl)) {

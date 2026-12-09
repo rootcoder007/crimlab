@@ -32,7 +32,7 @@
 svgmap <- function(spec, file = NULL, title = "Crime points",
                    radius = 4) {
   if (!is.list(spec) || is.null(spec$points)) {
-    stop("`spec` must come from lfspec()", call. = FALSE)
+    .ckstop("svgmap", "`spec` must come from lfspec()")
   }
   pts <- spec$points
   if (!is.matrix(pts) || ncol(pts) != 2L) {

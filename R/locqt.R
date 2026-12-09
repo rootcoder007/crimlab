@@ -252,6 +252,12 @@ plot.locqt <- function(x, ..., main = NULL, pal = NULL) {
 #' cell with the count `w`); rows with a missing label are left out.
 #' @noRd
 .lqcnt <- function(area, type, w, fn) {
+  # labels, one per event: a table or list here is neither
+  for (a in list(list(area, "area"), list(type, "type"))) {
+    if (!.islab(a[[1L]]) || !is.null(dim(a[[1L]]))) {
+      .ckstop(fn, "`%s` must be labels, one per event", a[[2L]])
+    }
+  }
   k <- length(area)
   if (length(type) != k) {
     .ckstop(fn, "`type` must have one label per value of `area`, %d", k)

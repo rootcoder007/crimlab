@@ -135,7 +135,7 @@ adlas <- function(x, y, gamma = 1, init = NULL, pf = NULL, lambda = NULL,
                   nlam = 100, lmr = 1e-3, fold = 10, seed = 1, tol = 1e-10,
                   maxit = 1e5) {
   fn <- "adlas"
-  x <- as.matrix(if (is.data.frame(x)) as.matrix(x) else x)
+  x <- .asmat(x, "x")
   if (!is.numeric(x)) .ckstop(fn, "`x` must be numeric")
   r <- .sv(fn, list(x = x, y = y, gamma = gamma, init = init, pf = pf,
                     lambda = lambda, nlam = nlam, lmr = lmr, fold = fold,

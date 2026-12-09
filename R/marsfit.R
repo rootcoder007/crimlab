@@ -90,7 +90,7 @@
 marsfit <- function(x, y, degree = 1, nk = NULL, nknot = 50, thresh = 0.001,
                     penalty = NULL, newx = NULL) {
   fn <- "marsfit"
-  x <- as.matrix(if (is.data.frame(x)) as.matrix(x) else x)
+  x <- .asmat(x, "x")
   if (!is.numeric(x)) .ckstop(fn, "`x` must be numeric")
   if (is.null(nk)) nk <- min(200, max(20, 2 * ncol(x))) + 1
   if (!is.null(newx)) {

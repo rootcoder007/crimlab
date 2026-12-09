@@ -95,7 +95,10 @@
 rcours <- function(x, w, b = 0, t = 0, act = NULL, lo = NULL, hi = NULL,
                    step = NULL, cost = NULL, grp = NULL, maxcomb = 1e6) {
   fn <- "rcours"
-  if (is.atomic(x) && is.null(dim(x))) {
+  if (!.islab(x) && !is.data.frame(x)) {
+    .ckstop(fn, "`x` must be a numeric matrix or vector")
+  }
+  if (is.null(dim(x))) {
     x <- matrix(x, 1L, dimnames = list(NULL, names(x)))
   }
   X <- .fmmat(x, nrow(x), "x", fn)

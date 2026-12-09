@@ -426,7 +426,7 @@ print.mnlogt <- function(x, ...) {
   dd <- dd[wt > 0, , drop = FALSE]
   wt <- wt[wt > 0]
   yv <- dd[[y]]
-  if (!is.atomic(yv) && !is.factor(yv)) {
+  if (!.islab(yv) && !is.factor(yv)) {
     .ckstop(f, "column `%s` must be a factor, text or numbers", y)
   }
   all <- if (is.factor(yv)) {

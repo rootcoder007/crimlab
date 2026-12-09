@@ -161,7 +161,7 @@
 nstlgt <- function(y, x = NULL, nest, ref = NULL, common = FALSE,
                    level = 0.95, maxit = 1000) {
   fn <- "nstlgt"
-  if (!is.atomic(y)) .ckstop(fn, "`y` must be a vector of categories")
+  if (!.islab(y)) .ckstop(fn, "`y` must be a vector of categories")
   if (anyNA(y) || !length(y)) .ckstop(fn, "`y` must have no missing values")
   f <- factor(y)
   lv <- levels(f)

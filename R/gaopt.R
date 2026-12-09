@@ -165,7 +165,7 @@ gasel <- function(x, y, lrn = c("ols", "logit"), fold = 5, popsize = 50,
                   maxgen = 100, stall = 20, pc = 0.8, pm = NULL, elite = 2,
                   tour = 3, xover = c("uniform", "onepoint"), seed = 1) {
   fn <- "gasel"
-  x <- as.matrix(if (is.data.frame(x)) as.matrix(x) else x)
+  x <- .asmat(x, "x")
   if (!is.numeric(x)) .ckstop(fn, "`x` must be numeric")
   lrn <- .ckmarg("lrn", fn)
   xover <- .ckmarg("xover", fn)

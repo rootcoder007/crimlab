@@ -55,7 +55,7 @@
 #' @export
 shpnr <- function(z, lim = c(-20, 20), step = 2, tol = 1e-5, maxit = 1000,
                   nstart = 1000, rad = 1, seed = 42) {
-  .sv("shpnr", list(z = as.matrix(z), lim = lim, step = step, tol = tol,
+  .sv("shpnr", list(z = .asmat(z, "z"), lim = lim, step = step, tol = tol,
                     maxit = maxit, nstart = nstart, rad = rad, seed = seed),
       "list")
 }

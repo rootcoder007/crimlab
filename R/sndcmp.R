@@ -164,15 +164,15 @@ sndcmp <- function(y, per = NULL, mthd = c("classical", "stl"),
   z <- if (type == "mult" && mthd == "stl") log(y) else y
   if (mthd == "classical") {
     if (sum(!is.na(y)) < 2 * per) {
-      .ckstop(fn, "`y` must hold at least two periods of values, %d",
-              2 * per)
+      .ckstop(fn, "`y` must hold at least two periods of values, %s",
+              format(2 * per))
     }
     r <- .sdcls(z, per, type == "mult", fn)
     pr <- NULL
   } else {
     if (n <= 2 * per) {
-      .ckstop(fn, "`y` must hold more than two periods of values, %d",
-              2 * per)
+      .ckstop(fn, "`y` must hold more than two periods of values, %s",
+              format(2 * per))
     }
     pr <- .sdpar(n, per, ns, nt, nl, ni, no, robust,
                  c(sdeg, tdeg, ldeg), list(sjump, tjump, ljump), fn)

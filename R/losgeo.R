@@ -55,9 +55,9 @@
 #' plot(g)
 #' @export
 losgeo <- function(V, C, pair = c(1, 2), expo = 3) {
-  r <- .sv("losgeo", list(V = as.matrix(V), C = as.matrix(C), pair = pair,
+  r <- .sv("losgeo", list(V = .asmat(V, "V"), C = .asmat(C, "C"), pair = pair,
                           expo = expo), "list")
-  attr(r, "in") <- list(V = as.matrix(V), C = as.matrix(C), pair = pair)
+  attr(r, "in") <- list(V = .asmat(V, "V"), C = .asmat(C, "C"), pair = pair)
   r
 }
 

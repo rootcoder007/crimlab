@@ -194,7 +194,7 @@ print.otpyr <- function(x, ...) {
   fl <- .acflags(d[c("mh", "sr", "sw")], fn)
   ok <- stats::complete.cases(d) & rowSums(is.na(fl)) == 0L
   if (!is.null(years)) {
-    if (!is.atomic(years) || !length(years)) {
+    if (!.islab(years) || !length(years)) {
       .ckstop(fn, "`years` must be NULL or the fiscal years to keep")
     }
     ok <- ok & d$year %in% years

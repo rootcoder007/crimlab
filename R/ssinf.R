@@ -98,7 +98,7 @@
 ssinf <- function(x, y, frac = 0.5, crit = c("aic", "bic"), maxp = NULL,
                   level = 0.95, seed = 1) {
   fn <- "ssinf"
-  x <- if (is.data.frame(x)) as.matrix(x) else as.matrix(x)
+  x <- .asmat(x, "x")
   if (!is.numeric(x)) .ckstop(fn, "`x` must be numeric")
   crit <- .ckmarg("crit", fn)
   seed <- .cknum(seed, "seed", fn, min = 0, max = 2147483647, whole = TRUE)

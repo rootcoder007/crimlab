@@ -89,16 +89,25 @@ plot.pnmrd <- function(x, ...) {
 #' shprep() or thrbin() result, or the path of a PNG or PGM/PPM file.
 #' @noRd
 .shmat <- function(x, what, fn) {
-  if (is.character(x) && length(x) == 1L && !is.na(x)) {
-    sg <- if (file.exists(x) && !dir.exists(x)) readBin(x, "raw", 8L)
-    png <- identical(sg, as.raw(c(137, 80, 78, 71, 13, 10, 26, 10)))
-    x <- if (png) pngrd(x) else pnmrd(x)
-  }
+  if (is.character(x) && length(x) == 1L && !is.na(x)) x <- .shfile(x, fn)
   if (is.list(x) && !is.null(x$img)) x <- x$img
-  if (!is.matrix(x) || !(is.numeric(x) || is.logical(x)) || !length(x)) {
-    .ckstop(fn, "`%s` must be an image: a numeric matrix", what)
-  }
+  if (!.shis(x)) .ckstop(fn, "`%s` must be an image: a numeric matrix", what)
   if (!all(is.finite(x))) .ckstop(fn, "`%s` must hold finite values", what)
   storage.mode(x) <- "double"
   x
+}
+
+#' Whether x is an image: a numeric or logical matrix, not empty.
+#' @noRd
+.shis <- function(x) {
+  is.matrix(x) && (is.numeric(x) || is.logical(x)) && length(x) > 0L
+}
+
+#' The image in the file x, PNG or PGM/PPM by its first bytes, read with
+#' the reader's refusal in the name of fn, the function called.
+#' @noRd
+.shfile <- function(x, fn) {
+  sg <- if (file.exists(x) && !dir.exists(x)) readBin(x, "raw", 8L)
+  png <- identical(sg, as.raw(c(137, 80, 78, 71, 13, 10, 26, 10)))
+  .clas(fn, if (png) pngrd(x) else pnmrd(x))
 }

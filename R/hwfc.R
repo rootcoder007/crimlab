@@ -146,7 +146,8 @@ hwfc <- function(y, per, type = c("additive", "multiplicative"), h = per,
   nsim <- .cknum(nsim, "nsim", fn, min = 10, max = 1e6, whole = TRUE)
   seed <- .ckseed(seed, "seed", fn)
   if (length(y) < 2 * per + 2) {
-    .ckstop(fn, "`y` must have at least 2 `per` + 2 = %d values", 2 * per + 2)
+    .ckstop(fn, "`y` must have at least 2 `per` + 2 = %s values",
+            format(2 * per + 2))
   }
   mult <- type == "multiplicative"
   if (mult && any(y == 0)) {

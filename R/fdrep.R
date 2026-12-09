@@ -90,7 +90,7 @@ fdrep <- function(x, grp, lambda = 1, narm = FALSE) {
   lambda <- .cknum(lambda, "lambda", fn, min = 0, max = 1)
   vec <- is.atomic(x) && is.null(dim(x))
   mat <- is.matrix(x)
-  d <- if (vec) data.frame(x = x) else as.data.frame(x)
+  d <- .fddat(x, vec, mat)
   if (!is.data.frame(d) || !nrow(d)) {
     .ckstop(fn, "`x` must be a vector, a matrix or a data frame with rows")
   }
@@ -125,4 +125,15 @@ print.fdrep <- function(x, ...) {
                  list(v = as.double(v[ok]), g = as.integer(g),
                       ng = nlevels(g), lambda = lambda))$v
   v
+}
+
+#' fdrep()'s x as a data frame: a vector as one column, a matrix or data
+#' frame as it is; NULL for anything else (a function, an environment),
+#' which fdrep() refuses in words.
+#' @noRd
+.fddat <- function(x, vec, mat) {
+  if (vec) {
+    return(data.frame(x = x))
+  }
+  if (mat || is.data.frame(x)) as.data.frame(x)
 }

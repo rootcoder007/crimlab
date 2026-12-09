@@ -176,10 +176,10 @@ srf3d <- function(x, y, z, z2 = NULL, theta = -30, phi = 25, shade = TRUE,
 #' @export
 smxsrf <- function(X, D, k = 1, j = NULL, eps = 0, p = 2, xlim = NULL,
                    ylim = NULL, ngrid = 41, full = FALSE, root = FALSE) {
-  r <- .sv("smxsrf", list(X = as.matrix(X), D = as.matrix(D), k = k, j = j,
+  r <- .sv("smxsrf", list(X = .asmat(X, "X"), D = .asmat(D, "D"), k = k, j = j,
                           eps = eps, p = p, xlim = xlim, ylim = ylim,
                           ngrid = ngrid, full = full, root = root), "list")
-  attr(r, "in") <- list(X = as.matrix(X), k = k, j = j, root = root)
+  attr(r, "in") <- list(X = .asmat(X, "X"), k = k, j = j, root = root)
   r
 }
 
@@ -270,10 +270,10 @@ smxcrv <- function(eps = 1, gamma = 0.692258, n = 401, lim = 1.6) {
 #' @export
 shpsrf <- function(z, p = 2, rot = NULL, w = NULL, xlim = NULL, ylim = NULL,
                    ngrid = 41, x0 = NULL) {
-  r <- .sv("shpsrf", list(z = as.matrix(z), p = p, rot = rot, w = w,
+  r <- .sv("shpsrf", list(z = .asmat(z, "z"), p = p, rot = rot, w = w,
                           xlim = xlim, ylim = ylim, ngrid = ngrid, x0 = x0),
            "list")
-  attr(r, "in") <- list(pts = as.matrix(z))
+  attr(r, "in") <- list(pts = .asmat(z, "z"))
   r
 }
 

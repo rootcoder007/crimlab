@@ -51,7 +51,7 @@
 #' @export
 smxloc <- function(D, ndim = 2, p = 2, nstart = 100, maxit = 1000,
                    seed = 42, tol = 1e-7, anchor = NULL, w = NULL) {
-  r <- .sv("smxloc", list(D = as.matrix(D), w = w, ndim = ndim, p = p,
+  r <- .sv("smxloc", list(D = .asmat(D, "D"), w = w, ndim = ndim, p = p,
                           nstart = nstart, maxit = maxit, seed = seed,
                           tol = tol, anchor = anchor), "list")
   r$conf <- matrix(r$conf, ncol = ndim)
@@ -231,7 +231,7 @@ print.smxlsm <- function(x, ...) {
 #' smxloc(g$D, w = g$w, nstart = 10, anchor = 1:3)
 #' @export
 smxgrv <- function(N) {
-  N <- as.matrix(N)
+  N <- .asmat(N, "N")
   r <- .sv("smxgrv", list(N = N), "list")
   for (k in c("D", "w", "S")) dimnames(r[[k]]) <- dimnames(N)
   names(r$m) <- rownames(N)

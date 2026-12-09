@@ -1948,7 +1948,8 @@ wrdfsh <- function(dtm, maxit = 100, tol = 1e-6) {
 #' @noRd
 .sv <- function(fn, args, cls = "svfit") {
   args <- lapply(args, function(a) if (is.data.frame(a)) as.matrix(a) else a)
-  r <- .Call(C_clab_r_svk, fn, args)
+  # a kernel's refusal ("gastep: ...") in the name of the function called
+  r <- .clas(.clwho(), .Call(C_clab_r_svk, fn, args), also = fn)
   class(r) <- c(fn, cls)
   r
 }

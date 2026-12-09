@@ -1173,8 +1173,7 @@ jdgdsp <- function(
 #' none missing; n: the length they must have.
 #' @noRd
 .eblab <- function(x, what, fn, n = NULL) {
-  ok <- (is.character(x) || is.numeric(x) || is.factor(x) ||
-           is.logical(x)) && is.null(dim(x))
+  ok <- .ebkind(x)
   if (!is.null(n) && length(x) != n) {
     .ckstop(fn, "`%s` must have one label per value, %d", what, n)
   }
@@ -1182,9 +1181,18 @@ jdgdsp <- function(
     .ckstop(fn, paste("`%s` must be labels (numbers, text or a factor)",
                       "with no missing values"), what)
   }
+  .cktxt(x, what, fn)
   s <- as.character(x)
   lev <- sort(unique(s), method = "radix")
   list(code = match(s, lev), lev = lev)
+}
+
+#' Whether x is a vector of labels .eblab() reads: text, numbers, a factor
+#' or logical values, with no dimensions.
+#' @noRd
+.ebkind <- function(x) {
+  (is.character(x) || is.numeric(x) || is.factor(x) || is.logical(x)) &&
+    is.null(dim(x))
 }
 
 #' Numbers given per label of lev: unnamed in the order of lev, or named

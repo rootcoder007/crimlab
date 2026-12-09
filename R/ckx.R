@@ -196,11 +196,15 @@ message <- function(..., domain = NULL, appendLF = TRUE) {
 }
 
 #' expr evaluated for the exported function fn: a refusal or warning from
-#' another exported function it calls ("ppmlfe: ...") is given again under
-#' fn's name, the one the user called.
+#' another exported function it calls ("ppmlfe: ..."), or from a kernel or
+#' helper named in also, is given again under fn's name, the one the user
+#' called. fn NULL: expr as it is.
 #' @noRd
-.clas <- function(fn, expr) {
-  ex <- getNamespaceExports("crimlab")
+.clas <- function(fn, expr, also = character()) {
+  if (is.null(fn)) {
+    return(expr)
+  }
+  ex <- c(getNamespaceExports("crimlab"), also)
   # by bytes: the message may quote text that is not valid in its encoding
   re <- function(m) {
     k <- regexpr("^[a-z][a-z0-9]*: ", m, useBytes = TRUE)
@@ -231,6 +235,64 @@ message <- function(..., domain = NULL, appendLF = TRUE) {
       }
     }
   )
+}
+
+#' Labels (groups, categories, ids) a function can sort and match: an
+#' atomic vector that is not NULL and not raw. is.atomic() alone admits raw
+#' bytes, which order() and sort() cannot handle ("unimplemented type
+#' 'raw'"), so a raw argument reached R's own error.
+#' @noRd
+.islab <- function(x) is.atomic(x) && !is.null(x) && !is.raw(x)
+
+#' A matrix argument nm, as as.matrix() makes it, refused in fn's words
+#' when it is no table of values at all (NULL, a function, an environment,
+#' a list that is not a data frame, raw bytes), where as.matrix() would
+#' raise R's own error ("'data' must be of a vector type").
+#' @noRd
+.asmat <- function(x, nm, fn = .clwho()) {
+  if (is.data.frame(x) || inherits(x, "dist")) {
+    return(as.matrix(x))
+  }
+  if (!.islab(x)) {
+    .ckstop(if (is.null(fn)) "crimlab" else fn,
+            "`%s` must be a numeric matrix", nm)
+  }
+  as.matrix(x)
+}
+
+#' The exported function the user called: the outermost call on the stack
+#' to one of the package's exports, NULL when there is none (a helper called
+#' directly). A shared helper or kernel call raises its refusals under this
+#' name with .clas(.clwho(), ...), so that no message names a function the
+#' user did not call.
+#' @noRd
+.clwho <- function() {
+  ns <- asNamespace("crimlab")
+  ex <- getNamespaceExports(ns)
+  for (k in seq_len(sys.nframe())) {
+    f <- sys.function(k)
+    if (!identical(environment(f), ns)) next
+    nm <- .clfnm(sys.call(k)[[1L]], f, ex, ns)
+    if (!is.null(nm)) return(nm)
+  }
+  NULL
+}
+
+#' The exported name of a call's head cl (a name, pkg::name, or the
+#' function object f itself, as do.call() and lapply() call it); NULL when
+#' f is not one of the exports ex of ns.
+#' @noRd
+.clfnm <- function(cl, f, ex, ns) {
+  if (is.call(cl) && as.character(cl[[1L]])[1L] %in% c("::", ":::")) {
+    cl <- cl[[3L]]
+  }
+  if (is.name(cl)) {
+    return(if (as.character(cl) %in% ex) as.character(cl))
+  }
+  for (nm in ex) {
+    if (identical(f, get(nm, envir = ns))) return(nm)
+  }
+  NULL
 }
 
 #' The choice argument `what` of the calling function, checked by .ckarg()

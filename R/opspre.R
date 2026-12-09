@@ -172,7 +172,7 @@ opsdel <- function(name) {
   if (!is.character(name) || length(name) != 1L || is.null(r) ||
         !name %in% r$preset) {
     .ckstop("opsdel", "no preset %s is registered in this session",
-            paste(name))
+            if (is.character(name)) paste(name) else "of that name")
   }
   .opsenv$rows <- r[r$preset != name, , drop = FALSE]
   invisible(.opsenv$rows)

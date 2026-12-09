@@ -83,7 +83,7 @@ cldfr <- function(x, spk, k = NULL, new = NULL) {
   if (!is.matrix(x) || !is.numeric(x) || !all(is.finite(x))) {
     .ckstop(fn, "`x` must be a finite numeric matrix")
   }
-  if (!is.atomic(spk) || length(spk) != nrow(x) || anyNA(spk)) {
+  if (!.islab(spk) || length(spk) != nrow(x) || anyNA(spk)) {
     .ckstop(fn, "`spk` must give the speaker of each row of `x`")
   }
   f <- factor(spk)

@@ -37,7 +37,7 @@
 #' @export
 ptwkt <- function(lon, lat, crs = NULL) {
   if (!is.numeric(lon) || !is.numeric(lat)) {
-    stop("`lon` and `lat` must be numeric", call. = FALSE)
+    .ckstop("ptwkt", "`lon` and `lat` must be numeric")
   }
   if (length(lon) != length(lat)) {
     stop("`lon` and `lat` differ in length: ", length(lon), " and ",

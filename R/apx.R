@@ -3797,7 +3797,7 @@ summary.expjn <- function(object, ...) {
 #' group without a reading. The "diag" attribute as for rows, over groups.
 #' @noRd
 .axinby <- function(up, by, sign, rule, brk, f) {
-  if (!is.atomic(by) || length(by) != length(up) || anyNA(by)) {
+  if (!.islab(by) || length(by) != length(up) || anyNA(by)) {
     .ckstop(f, "`by` must give the group of each reading, with no NA")
   }
   if (!is.null(brk)) .axinbrk(brk, f)

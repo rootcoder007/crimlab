@@ -363,6 +363,7 @@ print.cxdml <- function(x, ...) {
 cxyoy <- function(x, level = 0.95, ...) {
   fn <- "cxyoy"
   level <- .xpopen(level, "level", fn)
+  .cktxt(x, "x", fn)
   p <- if (is.data.frame(x) && all(c("year", "vm", "np") %in% names(x))) {
     x
   } else {

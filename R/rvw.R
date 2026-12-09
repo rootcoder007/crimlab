@@ -346,7 +346,7 @@ dmvar <- function(dec, dm, out, nmin = 5, level = 0.95) {
   if (is.null(by)) {
     return(list(lev = "all", code = numeric(n)))
   }
-  if (length(by) != n || anyNA(by) || !is.atomic(by)) {
+  if (length(by) != n || !.islab(by) || anyNA(by)) {
     stop(fn, ": `by` must have one label per stay and no missing value.",
          call. = FALSE)
   }
@@ -374,10 +374,10 @@ dmvar <- function(dec, dm, out, nmin = 5, level = 0.95) {
 #' @noRd
 .dmck <- function(dec, dm, out, nmin) {
   n <- length(dec)
-  if (!n || anyNA(dec) || !is.atomic(dec)) {
+  if (!n || !.islab(dec) || anyNA(dec)) {
     stop("dmvar: `dec` must be labels with no missing value.", call. = FALSE)
   }
-  if (length(dm) != n || anyNA(dm) || !is.atomic(dm)) {
+  if (length(dm) != n || !.islab(dm) || anyNA(dm)) {
     stop("dmvar: `dm` must have one label per case and no missing value.",
          call. = FALSE)
   }

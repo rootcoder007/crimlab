@@ -327,7 +327,7 @@ tailwd <- function(dir, spd, course = 250, by = NULL, agg = "max") {
   for (nm in names(v)) .cknum(v[[nm]], nm, f, scalar = FALSE)
   if (length(unique(lengths(v))) != 1L) .ckstop(f, msg)
   if (!is.null(lab) &&
-        (!is.atomic(lab) || length(lab) != length(v[[1L]]) || anyNA(lab))) {
+        (!.islab(lab) || length(lab) != length(v[[1L]]) || anyNA(lab))) {
     .ckstop(f, "`%s` must give %s, with no NA", lnm, what)
   }
   invisible(NULL)
@@ -363,7 +363,7 @@ tailwd <- function(dir, spd, course = 250, by = NULL, agg = "max") {
 #' @noRd
 .twgrp <- function(by, n, f) {
   if (is.null(by)) return(NULL)
-  if (!is.atomic(by) || length(by) != n || anyNA(by)) {
+  if (!.islab(by) || length(by) != n || anyNA(by)) {
     .ckstop(f, "`by` must give the group of each reading, with no NA")
   }
   sort(unique(by))

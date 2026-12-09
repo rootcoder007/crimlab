@@ -104,7 +104,7 @@
 mfccx <- function(x, rate = NULL, nfilt = 26, band = NULL, ncep = 14,
                   ord = 2, k = 2, ...) {
   fn <- "mfccx"
-  s <- if (inherits(x, "spgrm")) x else spgrm(x, rate, ...)
+  s <- if (inherits(x, "spgrm")) x else .clas("mfccx", spgrm(x, rate, ...))
   nfilt <- .cknum(nfilt, "nfilt", fn, whole = TRUE, min = 2)
   ncep <- .cknum(ncep, "ncep", fn, whole = TRUE, min = 1)
   if (ncep >= nfilt) .ckstop(fn, "`ncep` must be below `nfilt` (%d)", nfilt)

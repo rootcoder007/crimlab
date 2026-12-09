@@ -272,9 +272,10 @@ print.erlstf <- function(x, ...) {
   }
   plen <- .cknum(plen, "plen", fn, positive = TRUE)
   nstep <- .cknum(nstep, "nstep", fn, min = 4, max = 1e4, whole = TRUE)
-  r <- .Call(C_clab_r_svk, "erltv", list(lam = as.double(lam), mu = mu[1L],
-                                         cs = as.double(cs), plen = plen,
-                                         nstep = nstep))
+  r <- .clas(fn, .Call(C_clab_r_svk, "erltv",
+                       list(lam = as.double(lam), mu = mu[1L],
+                            cs = as.double(cs), plen = plen, nstep = nstep)),
+             also = "erltv")
   list(curve = data.frame(t = r$t, pd = r$pd), pmax = r$pmax, pavg = r$pavg)
 }
 

@@ -368,7 +368,7 @@ asrule <- function(x, y, minsup = 0.1, minconf = 0.2, empty = TRUE,
 #' @noRd
 .idwzn <- function(zone, tx, f) {
   if (is.null(zone)) return(NULL)
-  if (!is.atomic(zone) || length(zone) != length(tx) || anyNA(zone)) {
+  if (!.islab(zone) || length(zone) != length(tx) || anyNA(zone)) {
     .ckstop(f, "`zone` must give the zone of each target, with no NA")
   }
   sort(unique(zone))
@@ -377,7 +377,7 @@ asrule <- function(x, y, minsup = 0.1, minconf = 0.2, empty = TRUE,
 #' The checks of asrule() in its order; list(minsup, minconf, empty).
 #' @noRd
 .archk <- function(x, y, minsup, minconf, empty, nm, f) {
-  if (!is.atomic(x) || !is.atomic(y) || length(x) != length(y) ||
+  if (!.islab(x) || !.islab(y) || length(x) != length(y) ||
         !length(x) || anyNA(x) || anyNA(y)) {
     .ckstop(f, "`x` and `y` must be vectors of one length and no NA")
   }

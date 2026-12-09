@@ -342,7 +342,7 @@ print.cntmix <- function(x, ...) {
 #' The clusters as integers 1..G, refusing what cannot identify sigma.
 #' @noRd
 .cmgrp <- function(grp, n, fn) {
-  if (!is.atomic(grp) || length(grp) != n || anyNA(grp)) {
+  if (!.islab(grp) || length(grp) != n || anyNA(grp)) {
     .ckstop(fn, "`grp` must give a cluster for every count")
   }
   g <- as.integer(factor(grp))

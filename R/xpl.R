@@ -761,7 +761,7 @@ print.xpshap <- function(x, ...) {
     .ckstop(fn, "`ratio` must be TRUE or FALSE")
   }
   seed <- .cknum(seed, "seed", fn, min = 0)
-  if (!is.null(by) && (length(by) != n || anyNA(by) || !is.atomic(by))) {
+  if (!is.null(by) && (length(by) != n || !.islab(by) || anyNA(by))) {
     .ckstop(fn, paste("`by` must be NULL or one label per row of `x`, %d,",
                       "none missing"), n)
   }

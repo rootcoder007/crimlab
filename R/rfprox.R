@@ -97,8 +97,9 @@ rfimp <- function(x, y, iter = 5, ntree = 300, seed = 1, ...) {
   for (j in which(miss > 0)) d[[j]] <- .rfi0(d[[j]], na[[j]])
   err <- numeric(iter)
   for (r in seq_len(iter)) {
-    f <- rfcls(d, y, ntree = ntree, seed = (seed + r - 1) %% 4294967296,
-               prox = TRUE, ...)
+    f <- .clas(.clwho(), rfcls(d, y, ntree = ntree,
+                               seed = (seed + r - 1) %% 4294967296,
+                               prox = TRUE, ...))
     err[r] <- 1 - sum(diag(f$conf)) / sum(f$conf)
     for (j in which(miss > 0)) d[[j]] <- .rfi1(d[[j]], na[[j]], f$prox)
   }

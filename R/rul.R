@@ -311,7 +311,7 @@ ruleinset <- function(
   col <- .rlstr(col, "col", fn)
   sev <- .ckmarg("sev", fn)
   napass <- .ckflag(napass, "napass", fn)
-  if (!is.atomic(set) || !length(set)) {
+  if (!.islab(set) || !length(set)) {
     .ckstop(fn, "`set` must be a vector of at least one allowed value")
   }
   .rlnew(

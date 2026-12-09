@@ -437,13 +437,7 @@ plotgain <- function(x, grp = NULL, ..., main = NULL, col = NULL,
 #' plotbump(d$v, d$year, d$area)
 #' @export
 plotcal <- function(x, y, ..., main = NULL, col = NULL, pal = NULL) {
-  # before R 4.3 a number needs the origin given; text and dates ignore it
-  dt <- tryCatch(as.Date(x, origin = "1970-01-01"), error = function(e) NULL)
-  if (is.null(dt) || !is.numeric(y) || length(dt) != length(y) ||
-        anyNA(dt[!is.na(x)])) {
-    stop("plotcal: `x` must be dates, one per value of the numbers `y`.",
-         call. = FALSE)
-  }
+  dt <- .pcdate(x, y)
   ok <- !is.na(dt)
   d <- data.frame(date = dt[ok], y = as.numeric(y[ok]))
   d$year <- as.integer(format(d$date, "%Y"))
@@ -494,6 +488,13 @@ plothrz <- function(y, prd, grp = NULL, bands = 3L, ..., main = NULL,
   d$dev <- d$y - stats::ave(d$y, d$grp, FUN = function(v) {
     stats::median(v, na.rm = TRUE)
   })
+  # deviations or periods whose spread overflows a double cannot be drawn
+  # (the bands' arithmetic would meet Inf - Inf)
+  if (any(is.infinite(d$dev)) ||
+        !is.finite(diff(range(d$pos, na.rm = TRUE)))) {
+    stop("plothrz: the values or the periods are too far apart: their ",
+         "spread overflows.", call. = FALSE)
+  }
   top <- max(abs(d$dev[is.finite(d$dev)]), 0)
   if (top == 0) top <- 1
   bw <- top / bands
@@ -783,6 +784,13 @@ plotcoh <- function(y, unit, time, first, win = c(-12, 12), ma = 3,
 #' refusal in the words of stats::density(), under no other name
 #' @noRd
 .pdens <- function(v, bw) {
+  s <- diff(range(v))
+  # a spread of subnormal size, or one that overflows, has no bandwidth
+  if (!is.finite(s) || (s > 0 && s < 1e-290)) {
+    fn <- .clwho()
+    .ckstop(if (is.null(fn)) "crimlab" else fn,
+            "the values' spread is out of the range a density is found on")
+  }
   k <- tryCatch(.dens(v, bw = bw), error = function(e) {
     stop(sub("^dens: ", "", conditionMessage(e)), call. = FALSE)
   })
@@ -960,4 +968,21 @@ plotcoh <- function(y, unit, time, first, win = c(-12, 12), ma = 3,
 
 .calsh <- function(y) {
   .Call(C_clab_r_svk, "calsh", list(y = as.double(y)))
+}
+
+#' plotcal()'s x as dates, one per value of the numbers y, from the year 1
+#' to 9999 (the ones format() and as.Date() read back).
+#' @noRd
+.pcdate <- function(x, y) {
+  # before R 4.3 a number needs the origin given; text and dates ignore it
+  dt <- tryCatch(as.Date(x, origin = "1970-01-01"), error = function(e) NULL)
+  if (is.null(dt) || !is.numeric(y) || length(dt) != length(y) ||
+        anyNA(dt[!is.na(x)])) {
+    stop("plotcal: `x` must be dates, one per value of the numbers `y`.",
+         call. = FALSE)
+  }
+  if (any(as.numeric(dt) < -719162 | as.numeric(dt) > 2932896, na.rm = TRUE)) {
+    stop("plotcal: `x` must be dates from the year 1 to 9999.", call. = FALSE)
+  }
+  dt
 }

@@ -441,7 +441,7 @@ plot.qntreg <- function(x, ..., term = NULL, main = NULL, col = NULL,
     if (se != "boot") {
       .ckstop(f, "`clus` is for the cluster bootstrap: use `se = \"boot\"`")
     }
-    if (!is.atomic(clus) || length(clus) != n || anyNA(clus)) {
+    if (!.islab(clus) || length(clus) != n || anyNA(clus)) {
       .ckstop(f, "`clus` must give a cluster for every row")
     }
     g <- clus

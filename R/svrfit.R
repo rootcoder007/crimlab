@@ -97,7 +97,7 @@ svrfit <- function(x, y, kern = c("radial", "linear", "polynomial"),
                    cost = 1, epsilon = 0.1, gamma = NULL, coef0 = 0,
                    degree = 3, eps = 0.001, maxit = 1e6, newx = NULL) {
   fn <- "svrfit"
-  x <- as.matrix(if (is.data.frame(x)) as.matrix(x) else x)
+  x <- .asmat(x, "x")
   if (!is.numeric(x)) .ckstop(fn, "`x` must be numeric")
   kern <- .ckmarg("kern", fn)
   if (is.null(gamma)) gamma <- 1 / ncol(x)

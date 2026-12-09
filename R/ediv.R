@@ -93,7 +93,7 @@
 ediv <- function(x, sig = 0.05, nperm = 199, minseg = 30, alpha = 1,
                  seed = NULL) {
   fn <- "ediv"
-  z <- if (is.matrix(x)) x else matrix(x, ncol = 1L)
+  z <- if (is.matrix(x)) x else .asmat(x, "x", fn)
   z <- matrix(.cknum(as.vector(z), "x", fn, scalar = FALSE), nrow(z))
   tt <- nrow(z)
   sig <- .cknum(sig, "sig", fn, positive = TRUE, max = 1)

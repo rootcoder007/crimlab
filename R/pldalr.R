@@ -91,6 +91,9 @@
 pldalr <- function(vq, vk, x = NULL, spk = NULL, par = NULL) {
   fn <- "pldalr"
   pr <- function(v, what) {
+    if (!.islab(v) && !is.data.frame(v)) {
+      .ckstop(fn, "`%s` must hold finite numbers", what)
+    }
     v <- if (is.matrix(v) || is.data.frame(v)) as.matrix(v) else rbind(v)
     if (!is.numeric(v) || !all(is.finite(v))) {
       .ckstop(fn, "`%s` must hold finite numbers", what)
@@ -147,7 +150,7 @@ plot.pldalr <- function(x, ...) {
   if (!is.null(x)) {
     x <- pr(x, "x")
     if (ncol(x) != p) .ckstop(fn, "`x` must have %d columns", p)
-    if (!is.atomic(spk) || length(spk) != nrow(x) || anyNA(spk)) {
+    if (!.islab(spk) || length(spk) != nrow(x) || anyNA(spk)) {
       .ckstop(fn, "`spk` must give the speaker of each row of `x`")
     }
     f <- factor(spk)

@@ -143,7 +143,7 @@ smxcmp <- function(D, ndim = 2, p = 2, nstart = 100,
                    maxit = 1000, seed = 42, upd = "auto", relax = TRUE,
                    btol = 1e-4, w = NULL, init = "random", lambda = 1 / 3,
                    omega = NULL, ntun = 100) {
-  r <- .sv("smxcmp", list(D = as.matrix(D), w = w, ndim = ndim, p = p,
+  r <- .sv("smxcmp", list(D = .asmat(D, "D"), w = w, ndim = ndim, p = p,
                           nstart = nstart, methods = methods,
                           smooth = smooth, maxit = maxit, seed = seed,
                           upd = upd, relax = relax, btol = btol, init = init,
