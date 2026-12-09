@@ -200,7 +200,7 @@ plot.etsfit <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
   }
   if (!is.null(damped)) damped <- .ckflag(damped, "damped", fn)
   ic <- .ckarg(ic, c("aicc", "aic", "bic"), "ic", fn)
-  h <- .cknum(h, "h", fn, min = 1, whole = TRUE)
+  h <- .cknum(h, "h", fn, min = 1, max = 2^26, whole = TRUE)
   level <- .cknum(level, "level", fn, positive = TRUE, max = 1)
   if (level >= 1) .ckstop(fn, "`level` must be below 1")
   nsim <- .cknum(nsim, "nsim", fn, min = 10, whole = TRUE)

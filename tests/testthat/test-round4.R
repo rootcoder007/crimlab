@@ -59,3 +59,19 @@ test_that("an infinite covariate is refused as not finite", {
   expect_error(crimlab:::.mdlrk(X, "qntreg"),
                "^qntreg: the columns of the design must be finite")
 })
+
+test_that("size arguments past one object's bound are refused in words", {
+  I <- .Machine$integer.max
+  # each would have been made in R or the binding first (8 to 16 GB)
+  r4named(lckbox(n = I), "lckbox")
+  y <- c(0, 0, 3, 0, 0, 0, 1, 0, 2, 0, 0, 0, 0, 4, 0, 0, 1, 0, 0, 0)
+  r4named(crstn(y, a = 0.2, h = I), "crstn")
+  set.seed(1)
+  cw <- data.frame(x = cumsum(rnorm(12)), y = cumsum(rnorm(12)))
+  r4named(crwalk(x = cw, h = I, nsim = 9, seed = 1), "crwalk")
+  r4named(fcroll(rep(1:4, 6) + 0, per = 4, h = I), "fcroll")
+  r4named(etsfit(rep(1:4, 6) + 10, h = I), "etsfit")
+  # within the bound the calls still run
+  expect_s3_class(lckbox(n = 50, seed = 2), "lckbox")
+  expect_length(crstn(y, a = 0.2, h = 3)$fc, 3L)
+})

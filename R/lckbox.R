@@ -129,7 +129,10 @@ print.lckbox <- function(x, ...) {
     if (!length(m)) .ckstop(fn, "`n`, `clus` or `time` must be given")
     n <- m[[1L]]
   }
-  n <- .cknum(n, "n", fn, min = 1, max = 2^31 - 1, whole = TRUE)
+  # n alone is made into vectors of n cases here: bounded as the kernels
+  # bound one object (2^26 cells); with clus or time the data are the size
+  n <- .cknum(n, "n", fn, min = 1, max = if (length(m)) 2^31 - 1 else 2^26,
+              whole = TRUE)
   if (any(m != n)) {
     .ckstop(fn, "`clus` and `time` must have one value per case, %d", n)
   }

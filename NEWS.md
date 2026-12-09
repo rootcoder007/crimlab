@@ -16,6 +16,12 @@
   `tfarim()`, `cfrst()`, `blproj()` and `abcbf()`, and `hlmfit()` with an
   infinite covariate says the value is not finite (it named the column as
   a combination of the others), as the other model fits now do too.
+* A size argument past what one object can hold is refused in the
+  function's words before anything is made: `lckbox(n = )` alone,
+  the horizons `h` of `crstn()`, `crwalk()`, `fcroll()` and `etsfit()`
+  (at most 2^26), where R's "cannot allocate vector" came back, or the
+  memory was taken; a table too large for the memory in any function
+  that returns one is refused in its name.
 * A time limit set with `setTimeLimit()` (as `R.utils::withTimeout()`,
   `callr` and Shiny set one) that expires inside a long computation is now
   R's ordinary error, which `tryCatch(error = )` catches, and the

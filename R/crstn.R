@@ -87,7 +87,7 @@ crstn <- function(y, a = 0.1, b = a, type = c("croston", "sba", "tsb"),
   a <- .cknum(a, "a", fn, positive = TRUE, max = 1)
   b <- .cknum(b, "b", fn, positive = TRUE, max = 1)
   type <- .ckarg(type, c("croston", "sba", "tsb"), "type", fn)
-  h <- .cknum(h, "h", fn, min = 1, whole = TRUE)
+  h <- .cknum(h, "h", fn, min = 1, max = 2^26, whole = TRUE)
   f <- which(y > 0)
   if (!length(f)) .ckstop(fn, "`y` must have at least one count above 0")
   n <- length(y)

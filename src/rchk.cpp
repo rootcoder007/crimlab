@@ -745,7 +745,9 @@ SEXP lst(int n, const char *const *nm, SEXP *v) {
 SEXP dframe(int k, int n, const char *const *nm, double **col) {
   SEXP v = PROTECT(Rf_allocVector(VECSXP, k));
   for (int j = 0; j < k; ++j) {
-    SET_VECTOR_ELT(v, j, Rf_allocVector(REALSXP, n));
+    // a column too large for the memory is refused in the function's
+    // name, not by R's own allocation error
+    SET_VECTOR_ELT(v, j, xalloc(REALSXP, n, "rows"));
     col[j] = REAL(VECTOR_ELT(v, j));
   }
   SEXP f = frame(v, nm);

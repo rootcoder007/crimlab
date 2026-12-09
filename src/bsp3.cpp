@@ -63,6 +63,9 @@ SEXP C_clab_r_crwalk(SEXP x, SEXP y, SEXP h, SEXP nsim, SEXP seed,
   if (n < 3) fail("at least 3 locations are needed.");
   const int hh = clab::whole(h, "h", 1);
   const int ns = clab::whole(nsim, "nsim", 1);
+  // the table of steps ahead has hh rows: bounded as one object of a
+  // kernel, before anything is made
+  if (hh > kutil::maxcell) fail("`h` must be at most %.0f.", kutil::maxcell);
   const unsigned int sd = csp::seed(seed);
   SEXP st = PROTECT(real(n - 1));
   SEXP tu = PROTECT(real(n - 2));

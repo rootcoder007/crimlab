@@ -79,7 +79,7 @@ fcroll <- function(y, per, h = per,
   fn <- "fcroll"
   y <- as.vector(.cknum(y, "y", fn, scalar = FALSE))
   per <- .cknum(per, "per", fn, min = 1, whole = TRUE)
-  h <- .cknum(h, "h", fn, min = 1, whole = TRUE)
+  h <- .cknum(h, "h", fn, min = 1, max = 2^26, whole = TRUE)
   mthd <- .fcmth(mthd, per, fn)
   orig <- .fcorig(length(y), per, n0, step, "hw" %in% mthd, fn)
   hw <- if ("hw" %in% mthd) {
