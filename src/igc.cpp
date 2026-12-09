@@ -16,6 +16,7 @@
 
 #include "crimlab.h"
 #include "igk.h"
+#include "kutil.h"
 
 namespace igh {
 
@@ -856,6 +857,7 @@ V f_trchlthgap(const Cx &c) {
       if (tf(2, j) != "13-10-0924") continue;
       std::vector<std::size_t> r;
       const Lab il = ic ? lab(*ic) : Lab{};
+      kutil::intr(static_cast<double>(h.size()) * 8);
       for (std::size_t k : h) {
         if (pc && same(*pc, k, pr) && ic && !il.na[k] && il.s[k] == tf(3, j)) r.push_back(k);
       }

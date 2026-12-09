@@ -13,6 +13,7 @@
 #include "bcol.h"
 #include "pwr.h"
 #include "rchk.h"
+#include "kutil.h"
 
 using clab::fail;
 
@@ -54,6 +55,8 @@ SEXP C_clab_r_pwrs(SEXP root, SEXP nvml, SEXP smi, SEXP ioreg, SEXP skip, SEXP p
     throw;
   } catch (const clab::Intr &) {
     throw;
+  } catch (const kutil::Stop &) {
+    throw;
   } catch (...) {
     ok = false;
   }
@@ -86,6 +89,8 @@ SEXP C_clab_r_pwrd(SEXP snaps, SEXP rated) {
   } catch (const clab::Err &) {
     throw;
   } catch (const clab::Intr &) {
+    throw;
+  } catch (const kutil::Stop &) {
     throw;
   } catch (...) {
     err = 3;

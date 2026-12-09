@@ -260,6 +260,7 @@ int clab_golfit(int fam, const int *y, int n, int M, const double *x, int p, con
     }
     double w2 = 0.0;
     for (int r = 0; r < q; ++r) {
+      kutil::intr(static_cast<double>(q));
       for (int s = 0; s < q; ++s) w2 += b[static_cast<std::size_t>(r)] * a[static_cast<std::size_t>(s) * q + r] *
                                          b[static_cast<std::size_t>(s)];
     }

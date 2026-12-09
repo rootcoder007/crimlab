@@ -113,6 +113,7 @@ const char *mlpnwt(Net &net, int n0, std::vector<double> &b, double &fv) {
       for (int i = 0; i < n0; ++i) H[gla::at(i, j, n0)] = (gp[i] - gm[i]) / (2.0 * h);
     }
     for (int j = 0; j < n0; ++j) {
+      kutil::intr(static_cast<double>(n0 - j));
       for (int i = j + 1; i < n0; ++i) H[gla::at(i, j, n0)] = 0.5 * (H[gla::at(i, j, n0)] + H[gla::at(j, i, n0)]);
     }
     if (!gla::chol(H.data(), n0)) {

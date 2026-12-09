@@ -28,6 +28,7 @@
 #include <stdexcept>
 
 #include "crimlab.h"
+#include "kutil.h"
 #include "rchk.h"
 
 namespace {
@@ -94,6 +95,8 @@ struct Safe<F> {
     try {
       r = F(a...);
     } catch (const clab::Intr &) {
+      stop = true;
+    } catch (const kutil::Stop &) {
       stop = true;
     } catch (const clab::Err &x) {
       e = x;

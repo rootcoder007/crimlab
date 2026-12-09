@@ -167,6 +167,7 @@ void bbpost(const std::vector<double> &y, const std::vector<double> &n, int m, d
   std::vector<double> lp(M * M);
   double mx = -HUGE_VAL;
   for (std::size_t l = 0; l < M; ++l) {
+    kutil::intr(static_cast<double>(M));
     for (std::size_t i = 0; i < M; ++i) {
       const double a = mv[i] * ka[l], b = (1 - mv[i]) * ka[l], l0 = lb(a, b);
       // %*% mult as the reference dgemv adds it
@@ -404,6 +405,7 @@ inline Bls blsig(const std::vector<double> &a, const std::vector<double> &b, lon
 inline std::vector<double> blsam(const std::vector<double> &s, std::size_t p) {
   std::vector<double> sa(p), v(p);
   for (std::size_t k = 0; k < p; ++k) {
+    kutil::intr(static_cast<double>(p));
     for (std::size_t i = 0; i < p; ++i) v[i] = s[i + p * ((i + k) % p)];
     sa[k] = rmean(v);
   }

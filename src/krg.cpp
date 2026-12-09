@@ -32,8 +32,10 @@ double dxy(const double *x, const double *y, int i, int j) {
 // the n x n distance matrix of the points
 vd dmat(const double *x, const double *y, int n) {
   vd d(static_cast<std::size_t>(n) * n, 0.0);
-  for (int j = 0; j < n; ++j)
+  for (int j = 0; j < n; ++j) {
+    kutil::intr(static_cast<double>(n - j));
     for (int i = j + 1; i < n; ++i) d[at(i, j, n)] = d[at(j, i, n)] = dxy(x, y, i, j);
+  }
   return d;
 }
 
@@ -83,7 +85,8 @@ void bins(const double *x, const double *y, int n, const double *v, int nb, doub
   br[nb] = cut;
   std::vector<kutil::ksum> s(static_cast<std::size_t>(nb));
   vd cnt(static_cast<std::size_t>(nb), 0.0);
-  for (int i = 0; i < n; ++i)
+  for (int i = 0; i < n; ++i) {
+    kutil::intr(static_cast<double>(n - i));
     for (int j = i + 1; j < n; ++j) {
       const double d = dxy(x, y, i, j);
       if (!(d > 0 && d <= cut)) continue;
@@ -93,6 +96,7 @@ void bins(const double *x, const double *y, int n, const double *v, int nb, doub
       s[k].add(e * e / 2);
       cnt[k] += 1;
     }
+  }
   int m = 0;
   for (int k = 0; k < nb; ++k) {
     if (cnt[k] == 0) continue;
@@ -106,8 +110,10 @@ void bins(const double *x, const double *y, int n, const double *v, int nb, doub
 
 double maxd(const double *x, const double *y, int n) {
   double m = 0;
-  for (int i = 0; i < n; ++i)
+  for (int i = 0; i < n; ++i) {
+    kutil::intr(static_cast<double>(n - i));
     for (int j = i + 1; j < n; ++j) m = std::max(m, dxy(x, y, i, j));
+  }
   return m;
 }
 
@@ -122,6 +128,7 @@ bool gls(const double *l, int n, const double *z, int p, const double *v, double
   gla::fsolve(l, n, yw.data(), 1);
   vd a(static_cast<std::size_t>(p) * p), b(static_cast<std::size_t>(p));
   for (int j = 0; j < p; ++j) {
+    kutil::intr(static_cast<double>(p));
     for (int k = 0; k < p; ++k) {
       double s = 0;
       for (int i = 0; i < n; ++i) s += zw[at(i, j, n)] * zw[at(i, k, n)];
@@ -198,8 +205,10 @@ int clab_vgfit(const double *x, const double *y, int n, const double *v, int mod
   vd C(D.size()), r(static_cast<std::size_t>(n));
   auto nll = [&](const double *p) {
     const double nug = std::exp(p[0]), ps = std::exp(p[1]), rg = std::exp(p[2]);
-    for (int j = 0; j < n; ++j)
+    for (int j = 0; j < n; ++j) {
+      kutil::intr(static_cast<double>(n));
       for (int i = 0; i < n; ++i) C[at(i, j, n)] = (nug + ps) - vgam(D[at(i, j, n)], model, nug, ps, rg);
+    }
     for (int i = 0; i < n; ++i) C[at(i, i, n)] += 1e-8 * v0;
     if (!gla::chol(C.data(), n)) return 1e10;
     for (int i = 0; i < n; ++i) r[i] = v[i] - mu;
@@ -259,6 +268,7 @@ int clab_okrge(const double *x, const double *y, int n, const double *v, const d
   const int k = n + 1;
   vd A(static_cast<std::size_t>(k) * k, 0.0), B(static_cast<std::size_t>(k) * m);
   for (int j = 0; j < n; ++j) {
+    kutil::intr(static_cast<double>(n));
     for (int i = 0; i < n; ++i) A[at(i, j, k)] = vgam(dxy(x, y, i, j), model, nug, ps, rg);
     A[at(n, j, k)] = A[at(j, n, k)] = 1;
   }
@@ -289,11 +299,13 @@ int clab_bkpts(const double *lo, const double *hi, int nq, double *px, double *p
   // the centres of a k by k grid of equal cells, lo + (i + 1/2) (hi - lo)
   // / k on each axis (the midpoint rule), the first axis fastest
   auto seq = [&](double a, double b, int i) { return a + (i + 0.5) * ((b - a) / k); };
-  for (int j = 0; j < k; ++j)
+  for (int j = 0; j < k; ++j) {
+    kutil::intr(static_cast<double>(k));
     for (int i = 0; i < k; ++i) {
       px[j * k + i] = seq(lo[0], hi[0], i);
       py[j * k + i] = seq(lo[1], hi[1], j);
     }
+  }
   return CLAB_OK;
 } CLAB_CATCH(CLAB_ENOMEM)
 
@@ -305,6 +317,7 @@ int clab_bkrig(const double *x, const double *y, int n, const double *v, const d
   const int k = n + 1;
   vd A(static_cast<std::size_t>(k) * k, 0.0), R(static_cast<std::size_t>(k) * nblk), Cb(static_cast<std::size_t>(nblk));
   for (int j = 0; j < n; ++j) {
+    kutil::intr(static_cast<double>(n));
     for (int i = 0; i < n; ++i) A[at(i, j, k)] = ecov(dxy(x, y, i, j), nug, c1, rg);
     A[at(n, j, k)] = A[at(j, n, k)] = 1;
   }
@@ -506,7 +519,8 @@ int clab_wmerc(const double *x, const double *y, int n, int inv, double *ox, dou
 int clab_spdens(const double *x, const double *y, int n, int ll, double *prob) CLAB_TRY {
   if (n < 2 || !okpts(x, y, n)) return CLAB_EARG;
   vd D(static_cast<std::size_t>(n) * n, 0.0);
-  for (int j = 0; j < n; ++j)
+  for (int j = 0; j < n; ++j) {
+    kutil::intr(static_cast<double>(n - j));
     for (int i = j + 1; i < n; ++i) {
       double d;
       if (ll) {
@@ -516,6 +530,7 @@ int clab_spdens(const double *x, const double *y, int n, int ll, double *prob) C
       }
       D[at(i, j, n)] = D[at(j, i, n)] = d;
     }
+  }
   // the bandwidth: the median of the positive distances (each pair twice)
   vd pd;
   for (double d : D) {

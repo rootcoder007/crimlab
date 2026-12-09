@@ -420,6 +420,7 @@ int build(const pnl &pn, const xm &xa, const xm &zx, const spec &sp,
     for (int r = 0; r < ni; ++r) hb[z(r) * z(ni) + z(r)] = 1.0;
     if (sp.hm != 2) {
       for (int r = 0; r < nta; ++r) {
+        kutil::intr(static_cast<double>(nta));
         for (int c = 0; c < nta; ++c) {
           double s = 0.0;
           for (int j = 0; j < nla; ++j) s += wm[z(j) * z(nta) + z(r)] * wm[z(j) * z(nta) + z(c)];
@@ -452,6 +453,7 @@ int build(const pnl &pn, const xm &xa, const xm &zx, const spec &sp,
         for (int r = 0; r < ni - nta; ++r) d.hc.push_back(r == j ? 1.0 : r == j - 1 ? -1.0 : 0.0);
       }
       for (int s = 0; s < ndg; ++s) {
+        kutil::intr(static_cast<double>(ndg));
         for (int e = 0; e < ndg; ++e) {
           const int dj = jd[z(s)] - jd[z(e)];
           d.hdd.push_back(dj == 0 ? 2.0 : dj == 1 || dj == -1 ? -1.0 : 0.0);
@@ -531,6 +533,7 @@ void wtest(tab &t, const std::vector<std::string> &nm, const std::vector<double>
   const int q = static_cast<int>(j.size());
   std::vector<double> a(z(q) * z(q)), ai(z(q) * z(q));
   for (int r = 0; r < q; ++r) {
+    kutil::intr(static_cast<double>(q));
     for (int c = 0; c < q; ++c) a[z(c) * z(q) + z(r)] = v[z(j[z(c)]) * z(k) + z(j[z(r)])];
   }
   double w = NAN;
@@ -538,6 +541,7 @@ void wtest(tab &t, const std::vector<std::string> &nm, const std::vector<double>
     pev::cinv(a.data(), q, ai.data());
     w = 0.0;
     for (int r = 0; r < q; ++r) {
+      kutil::intr(static_cast<double>(q));
       for (int c = 0; c < q; ++c) w += b[z(j[z(r)])] * ai[z(c) * z(q) + z(r)] * b[z(j[z(c)])];
     }
   }
@@ -579,6 +583,7 @@ int mdf(const dsg &d, bool sys, int cons, int nt) {
   if (cons) return dfm;
   std::vector<double> xx(z(k) * z(k), 0.0), xv(z(k) * z(k));
   for (int c = 0; c < k; ++c) {
+    kutil::intr(static_cast<double>(k));
     for (int e = 0; e < k; ++e) {
       double s = 0.0;
       for (int i = 0; i < d.n; ++i) s += d.x[z(c) * z(d.n) + z(i)] * d.x[z(e) * z(d.n) + z(i)];
@@ -589,6 +594,7 @@ int mdf(const dsg &d, bool sys, int cons, int nt) {
   pev::cinv(xx.data(), k, xv.data());
   double q = 0.0;
   for (int c = 0; c < k; ++c) {
+    kutil::intr(static_cast<double>(k));
     for (int e = 0; e < k; ++e) q += xi[z(c)] * xv[z(e) * z(k) + z(c)] * xi[z(e)];
   }
   const double tol = DBL_EPSILON * static_cast<double>(d.ng) * nt;
@@ -832,6 +838,7 @@ void nfac(const std::vector<double> &yy, const std::vector<double> &xx,
     }
   }
   for (int a = 0; a < kz; ++a) {
+    kutil::intr(static_cast<double>(kz));
     for (int b = 0; b < kz; ++b) {
       double s = 0.0;
       for (int t = 0; t < nt; ++t) s += zb[z(a) * z(nt) + z(t)] * zb[z(b) * z(nt) + z(t)];
@@ -850,12 +857,14 @@ void nfac(const std::vector<double> &yy, const std::vector<double> &xx,
   for (int e = 0; e < kz; ++e) {
     const double r = 1.0 / std::sqrt(v1[z(e)]);
     for (int a = 0; a < kz; ++a) {
+      kutil::intr(static_cast<double>(kz));
       for (int b = 0; b < kz; ++b) {
         si[z(b) * z(kz) + z(a)] += r * e1[z(e) * z(kz) + z(a)] * e1[z(e) * z(kz) + z(b)];
       }
     }
   }
   for (int a = 0; a < kz; ++a) {
+    kutil::intr(static_cast<double>(kz));
     for (int b = 0; b < kz; ++b) {
       double s = 0.0;
       for (int c = 0; c < kz; ++c) s += m2[z(c) * z(kz) + z(a)] * si[z(b) * z(kz) + z(c)];
@@ -863,6 +872,7 @@ void nfac(const std::vector<double> &yy, const std::vector<double> &xx,
     }
   }
   for (int a = 0; a < kz; ++a) {
+    kutil::intr(static_cast<double>(kz));
     for (int b = 0; b < kz; ++b) {
       double s = 0.0;
       for (int c = 0; c < kz; ++c) s += si[z(c) * z(kz) + z(a)] * f[z(b) * z(kz) + z(c)];
@@ -886,6 +896,7 @@ void nfac(const std::vector<double> &yy, const std::vector<double> &xx,
 std::vector<double> mmul(const std::vector<double> &a, const std::vector<double> &b, int k) {
   std::vector<double> c(z(k) * z(k), 0.0);
   for (int j = 0; j < k; ++j) {
+    kutil::intr(static_cast<double>(k));
     for (int h = 0; h < k; ++h) {
       const double v = b[z(j) * z(k) + z(h)];
       for (int i = 0; i < k; ++i) c[z(j) * z(k) + z(i)] += a[z(h) * z(k) + z(i)] * v;
@@ -931,6 +942,7 @@ bool bswv(const std::vector<double> &yy, const std::vector<double> &xx,
   std::vector<double> hh(z(hp) * z(hp)), hi(z(hp) * z(hp)), pm(z(nt) * z(hp), 0.0),
       mm(z(nt) * z(nt));
   for (int a = 0; a < hp; ++a) {
+    kutil::intr(static_cast<double>(hp));
     for (int c = 0; c < hp; ++c) {
       double s = 0.0;
       for (int t = 0; t < nt; ++t) s += h[z(a) * z(nt) + z(t)] * h[z(c) * z(nt) + z(t)];
@@ -940,12 +952,14 @@ bool bswv(const std::vector<double> &yy, const std::vector<double> &xx,
   if (!pev::chol(hh.data(), hp)) return false;
   pev::cinv(hh.data(), hp, hi.data());
   for (int c = 0; c < hp; ++c) {
+    kutil::intr(static_cast<double>(hp));
     for (int a = 0; a < hp; ++a) {
       const double e = hi[z(c) * z(hp) + z(a)];
       for (int t = 0; t < nt; ++t) pm[z(c) * z(nt) + z(t)] += h[z(a) * z(nt) + z(t)] * e;
     }
   }
   for (int s1 = 0; s1 < nt; ++s1) {
+    kutil::intr(static_cast<double>(nt));
     for (int t = 0; t < nt; ++t) {
       double v = t == s1 ? 1.0 : 0.0;
       for (int c = 0; c < hp; ++c) v -= pm[z(c) * z(nt) + z(t)] * h[z(c) * z(nt) + z(s1)];
@@ -982,6 +996,7 @@ bool bswv(const std::vector<double> &yy, const std::vector<double> &xx,
       }
     }
     for (int j = 0; j < k; ++j) {
+      kutil::intr(static_cast<double>(k));
       for (int g = 0; g < k; ++g) {
         double s = 0.0;
         for (int t = 0; t < nt; ++t) s += mx[z(j) * z(nt) + z(t)] * xv(g, i, t);
@@ -1005,6 +1020,7 @@ bool bswv(const std::vector<double> &yy, const std::vector<double> &xx,
       }
     }
     for (int s1 = 0; s1 < nt; ++s1) {
+      kutil::intr(static_cast<double>(nt));
       for (int t = 0; t < nt; ++t) {
         double s = 0.0;
         for (int c = 0; c < hp; ++c) s += mq[z(c) * z(nt) + z(t)] * pm[z(c) * z(nt) + z(s1)];
@@ -1016,6 +1032,7 @@ bool bswv(const std::vector<double> &yy, const std::vector<double> &xx,
       for (int t = 0; t < nt; ++t) s += mx[z(j) * z(nt) + z(t)] * u[z(i) * z(nt) + z(t)];
       double g = 0.0;
       for (int s1 = 0; s1 < nt; ++s1) {
+        kutil::intr(static_cast<double>(nt));
         for (int t = 0; t < nt; ++t) {
           g += (w[z(s1) * z(nt) + z(t)] + w[z(t) * z(nt) + z(s1)]) *
                gm[(z(j) * z(nt) + z(s1)) * z(nt) + z(t)];
@@ -1024,6 +1041,7 @@ bool bswv(const std::vector<double> &yy, const std::vector<double> &xx,
       si[z(j)] = s - g;
     }
     for (int j = 0; j < k; ++j) {
+      kutil::intr(static_cast<double>(k));
       for (int g = 0; g < k; ++g) bm[z(g) * z(k) + z(j)] += si[z(j)] * si[z(g)] / nu;
     }
   }
@@ -1115,6 +1133,7 @@ void mgv(const std::vector<double> &b, int k, int nu, std::vector<double> &m,
   }
   for (int i = 0; i < nu; ++i) {
     for (int j = 0; j < k; ++j) {
+      kutil::intr(static_cast<double>(k));
       for (int g = 0; g < k; ++g) {
         const double dj = b[z(i) * z(k) + z(j)] - m[z(j)], dg = b[z(i) * z(k) + z(g)] - m[z(g)];
         v[z(g) * z(k) + z(j)] += dj * dg / (nu * (nu - 1.0));

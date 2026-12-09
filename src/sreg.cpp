@@ -349,6 +349,7 @@ bool sinv(const vd &W, int n, double a, vd &S) {
 vd mul(const vd &a, const vd &b, int n) {
   vd c(static_cast<std::size_t>(n) * n, 0.0);
   for (int i = 0; i < n; ++i) {
+    kutil::intr(static_cast<double>(n));
     for (int k = 0; k < n; ++k) {
       const double f = a[static_cast<std::size_t>(i) * n + k];
       if (f == 0) continue;
@@ -375,9 +376,11 @@ double trtt(const vd &a, int n) {
 }
 double trsq(const vd &a, int n) {
   double s = 0;
-  for (int i = 0; i < n; ++i)
+  for (int i = 0; i < n; ++i) {
+    kutil::intr(static_cast<double>(n));
     for (int j = 0; j < n; ++j)
       s += a[static_cast<std::size_t>(i) * n + j] * a[static_cast<std::size_t>(j) * n + i];
+  }
   return s;
 }
 
@@ -546,13 +549,15 @@ int sarml0(const double *y, const double *x, int n, int p, const int *rp, const 
     for (int j = 0; j < p; ++j) f -= x[static_cast<std::size_t>(j) * n + i] * bo[j];
     sso += f * f;
   }
-  for (int a = 0; a < p; ++a)
+  for (int a = 0; a < p; ++a) {
+    kutil::intr(static_cast<double>(p));
     for (int b = 0; b < p; ++b) {
       double s = 0;
       for (int i = 0; i < n; ++i)
         s += x[static_cast<std::size_t>(a) * n + i] * x[static_cast<std::size_t>(b) * n + i];
       xtx[static_cast<std::size_t>(a) * p + b] = s;
     }
+  }
   if (!inv(xtx.data(), p)) return CLAB_EDOM;
   for (int j = 0; j < p; ++j) {
     coef[2 * p + 4 + j] = bo[j];
@@ -644,9 +649,12 @@ int sarml0(const double *y, const double *x, int n, int p, const int *rp, const 
       vd xb(n, 0.0), wxb(n, 0.0);
       for (int i = 0; i < n; ++i)
         for (int j = 0; j < p; ++j) xb[i] += x[static_cast<std::size_t>(j) * n + i] * beta[j];
-      for (int i = 0; i < n; ++i)
+      for (int i = 0; i < n; ++i) {
+        kutil::intr(static_cast<double>(n));
         for (int j = 0; j < n; ++j) wxb[i] += WA[static_cast<std::size_t>(i) * n + j] * xb[j];
+      }
       for (int a1 = 0; a1 < p; ++a1) {
+        kutil::intr(static_cast<double>(p));
         for (int b1 = 0; b1 < p; ++b1) {
           double s = 0;
           for (int i = 0; i < n; ++i)
@@ -667,7 +675,8 @@ int sarml0(const double *y, const double *x, int n, int p, const int *rp, const 
       for (int j = 0; j < p; ++j)
         m.filt(lam, x + static_cast<std::size_t>(j) * n,
                bx.data() + static_cast<std::size_t>(j) * n);
-      for (int a1 = 0; a1 < p; ++a1)
+      for (int a1 = 0; a1 < p; ++a1) {
+        kutil::intr(static_cast<double>(p));
         for (int b1 = 0; b1 < p; ++b1) {
           double s = 0;
           for (int i = 0; i < n; ++i)
@@ -675,6 +684,7 @@ int sarml0(const double *y, const double *x, int n, int p, const int *rp, const 
                 bx[static_cast<std::size_t>(a1) * n + i] * bx[static_cast<std::size_t>(b1) * n + i];
           I[static_cast<std::size_t>(a1) * kk + b1] = s / s2;
         }
+      }
       I[static_cast<std::size_t>(p) * kk + p] = t2 + t3;
     }
     I[static_cast<std::size_t>(p) * kk + p + 1] = I[static_cast<std::size_t>(p + 1) * kk + p] =
@@ -762,22 +772,27 @@ int sarml0(const double *y, const double *x, int n, int p, const int *rp, const 
     for (std::size_t q = 0; q < BWA.size(); ++q) BWA[q] = WA[q] - lam * BWA[q];
     const vd C = mul(BWA, SB, n);
     double cr = 0, cs = 0;
-    for (int i = 0; i < n; ++i)
+    for (int i = 0; i < n; ++i) {
+      kutil::intr(static_cast<double>(n));
       for (int j = 0; j < n; ++j) {
         cr += WB[static_cast<std::size_t>(i) * n + j] * C[static_cast<std::size_t>(i) * n + j];
         cs += WB[static_cast<std::size_t>(i) * n + j] * C[static_cast<std::size_t>(j) * n + i];
       }
+    }
     vd xb(n, 0.0), g(n, 0.0), bx(static_cast<std::size_t>(n) * p);
     for (int i = 0; i < n; ++i)
       for (int j = 0; j < p; ++j) xb[i] += x[static_cast<std::size_t>(j) * n + i] * beta[j];
-    for (int i = 0; i < n; ++i)
+    for (int i = 0; i < n; ++i) {
+      kutil::intr(static_cast<double>(n));
       for (int j = 0; j < n; ++j) g[i] += BWA[static_cast<std::size_t>(i) * n + j] * xb[j];
+    }
     for (int j = 0; j < p; ++j)
       m.filt(lam, x + static_cast<std::size_t>(j) * n, bx.data() + static_cast<std::size_t>(j) * n);
     const int kk = p + 3;
     vd I(static_cast<std::size_t>(kk) * kk, 0.0);
     auto at = [&](int r, int c) -> double & { return I[static_cast<std::size_t>(r) * kk + c]; };
     for (int a1 = 0; a1 < p; ++a1) {
+      kutil::intr(static_cast<double>(p));
       for (int b1 = 0; b1 < p; ++b1) {
         double sm = 0;
         for (int i = 0; i < n; ++i)
@@ -797,9 +812,11 @@ int sarml0(const double *y, const double *x, int n, int p, const int *rp, const 
     at(p + 1, p + 2) = at(p + 2, p + 1) = tr(WB, n) / s2;
     at(p + 2, p + 2) = n / (2 * s2 * s2);
     if (!inv(I.data(), kk)) return CLAB_EDOM;
-    for (int a1 = 0; a1 < k; ++a1)
+    for (int a1 = 0; a1 < k; ++a1) {
+      kutil::intr(static_cast<double>(k));
       for (int b1 = 0; b1 < k; ++b1)
         vc[static_cast<std::size_t>(a1) * k + b1] = I[static_cast<std::size_t>(a1) * kk + b1];
+    }
   }
   for (int j = 0; j < p; ++j) coef[j] = beta[j];
   coef[p] = model == 1 ? kutil::nan() : rho;
@@ -882,7 +899,8 @@ int clab_sarml(const double *y, const double *x, int n, int p, const int *rp, co
     const std::size_t sl = static_cast<std::size_t>(ld);
     vd t(sl * sl);
     std::copy(v, v + sl * sl, t.begin());
-    for (int r = 0; r < ld; ++r)
+    for (int r = 0; r < ld; ++r) {
+      kutil::intr(static_cast<double>(ld));
       for (int c = 0; c < ld; ++c) {
         double s = 0;
         for (int e = 0; e < ld; ++e) {
@@ -895,6 +913,7 @@ int clab_sarml(const double *y, const double *x, int n, int p, const int *rp, co
         }
         o[static_cast<std::size_t>(r) * sl + static_cast<std::size_t>(c)] = s;
       }
+    }
   };
   auto mapb = [&](double *b) {
     vd t(b, b + p);
@@ -920,12 +939,14 @@ int clab_sarml(const double *y, const double *x, int n, int p, const int *rp, co
     for (int j = 0; j < p; ++j) f -= xs[static_cast<std::size_t>(j) * sn + static_cast<std::size_t>(i)] * bo[j];
     sso += f * f;
   }
-  for (int r = 0; r < p; ++r)
+  for (int r = 0; r < p; ++r) {
+    kutil::intr(static_cast<double>(p));
     for (int c = 0; c < p; ++c) {
       double s = 0;
       for (int i = 0; i < n; ++i) s += xs[static_cast<std::size_t>(r) * sn + static_cast<std::size_t>(i)] * xs[static_cast<std::size_t>(c) * sn + static_cast<std::size_t>(i)];
       xtx[static_cast<std::size_t>(r) * sp + static_cast<std::size_t>(c)] = s;
     }
+  }
   if (!inv(xtx.data(), p)) return CLAB_EDOM;
   for (double &v : xtx) v *= sso / (n - p);
   map(xtx.data(), xtx.data(), p);
@@ -972,11 +993,13 @@ int clab_spill(int n, const int *rp, const int *ci, const double *w, double rho,
     const int ix[3] = {0, 1 + j, th == nullptr ? -1 : 1 + k + j};
     auto qf = [&](const double *g) {
       double s = 0;
-      for (int a = 0; a < 3; ++a)
+      for (int a = 0; a < 3; ++a) {
+        kutil::intr(static_cast<double>(3));
         for (int c = 0; c < 3; ++c) {
           if (ix[a] < 0 || ix[c] < 0) continue;
           s += g[a] * g[c] * vc[static_cast<std::size_t>(ix[a]) * m + ix[c]];
         }
+      }
       return s;
     };
     o[3] = std::sqrt(std::max(0.0, qf(gd)));

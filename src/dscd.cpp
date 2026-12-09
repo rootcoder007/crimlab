@@ -17,6 +17,7 @@
 #include <limits>
 #include <numeric>
 #include <string>
+#include <unordered_set>
 #include <vector>
 
 #include "crimlab.h"
@@ -150,15 +151,15 @@ std::vector<std::string> cnames(const std::vector<std::string> &nm, int cs, cons
   for (const std::string &s : nm) out.push_back(cname(s, cs, sep));
   // each repeated name, in the order of its first repeat, numbered from 2;
   // a number whose name is taken (by a name given, or one numbered
-  // before) is skipped, so that the names are unique
-  // note: quadratic in the names, which are columns
+  // before) is skipped, so that the names are unique. Sets of the names
+  // seen and taken: linear in the names (it was quadratic, cubic for many
+  // repeats of one name: minutes at 1e5 columns)
   std::vector<std::string> rp;
+  std::unordered_set<std::string> seen, inrp;
   for (size_t i = 0; i < out.size(); ++i) {
-    const bool dup = std::find(out.begin(), out.begin() + static_cast<std::ptrdiff_t>(i), out[i]) !=
-                     out.begin() + static_cast<std::ptrdiff_t>(i);
-    if (dup && std::find(rp.begin(), rp.end(), out[i]) == rp.end()) rp.push_back(out[i]);
+    if (!seen.insert(out[i]).second && inrp.insert(out[i]).second) rp.push_back(out[i]);
   }
-  std::vector<std::string> tk(out);
+  std::unordered_set<std::string> tk(out.begin(), out.end());
   for (const std::string &r : rp) {
     bool first = true;
     long k = 2;
@@ -169,11 +170,12 @@ std::vector<std::string> cnames(const std::vector<std::string> &nm, int cs, cons
         continue;
       }
       std::string c = r + sep + std::to_string(k);
-      while (std::find(tk.begin(), tk.end(), c) != tk.end()) c = r + sep + std::to_string(++k);
+      while (tk.count(c) != 0) c = r + sep + std::to_string(++k);
       ++k;
       o = c;
-      tk.push_back(c);
+      tk.insert(c);
     }
+    kutil::intr(static_cast<double>(out.size()));
   }
   return out;
 }

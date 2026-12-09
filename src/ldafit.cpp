@@ -15,6 +15,7 @@
 
 #include "lrn2k.h"
 #include "svk.h"
+#include "kutil.h"
 
 namespace ldak {
 using svk::Mat;
@@ -74,6 +75,7 @@ void canon(const Mat &X, const Mat &mu, const std::vector<int> &nk, const Mat &c
   }
   Mat B(p, p);  // R'^-1 S_B, column by column
   for (int c = 0; c < p; ++c) {
+    kutil::intr(static_cast<double>(p));
     for (int r = 0; r < p; ++r) {
       double s = 0;
       for (int k = 0; k < K; ++k) {
@@ -215,6 +217,7 @@ bool k_ldafit(const Node &a, Node &out, std::string &err) {
     }
     if (!fac(S, R, err)) return false;
     for (int r = 0; r < p; ++r) {
+      kutil::intr(static_cast<double>(p));
       for (int s = 0; s < p; ++s) {
         ch(r, g * p + s) = R(r, s);
         double t = 0;  // crossprod(R), as the R side reports it

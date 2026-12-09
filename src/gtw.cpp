@@ -133,6 +133,7 @@ extern "C" int clab_gtwreg(int n, int k, const double *x, const double *y, const
     for (int r = 0; r < k; ++r) {
       double s = 0.0;
       for (int c = 0; c < k; ++c) {
+        kutil::intr(static_cast<double>(k));
         for (int d = 0; d < k; ++d) {
           s += ai[z(c) * z(k) + z(r)] * bb[z(d) * z(k) + z(c)] * ai[z(r) * z(k) + z(d)];
         }

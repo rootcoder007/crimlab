@@ -52,6 +52,7 @@ int sinv(const double *a, int m, double *out) {
     const double r = 1.0 / val[z(e)];
     const double *u = v.data() + z(e) * z(m);
     for (int j = 0; j < m; ++j) {
+      kutil::intr(static_cast<double>(m));
       for (int i = 0; i < m; ++i) out[z(j) * z(m) + z(i)] += r * u[i] * u[j];
     }
   }
@@ -75,6 +76,7 @@ bool gstep(const vec &zx, const vec &zy, const double *a, int m, int k, step &s)
   }
   vec mm(z(k) * z(k));
   for (int q = 0; q < k; ++q) {
+    kutil::intr(static_cast<double>(k));
     for (int r = 0; r < k; ++r) {
       double t = 0.0;
       for (int c = 0; c < m; ++c) t += s.p[z(c) * z(k) + z(r)] * zx[z(q) * z(m) + z(c)];
@@ -90,6 +92,7 @@ bool gstep(const vec &zx, const vec &zy, const double *a, int m, int k, step &s)
   }
   s.b.assign(z(k), 0.0);
   for (int r = 0; r < k; ++r) {
+    kutil::intr(static_cast<double>(k));
     for (int q = 0; q < k; ++q) s.b[z(r)] += s.mi[z(q) * z(k) + z(r)] * pz[z(q)];
   }
   return true;
@@ -182,6 +185,7 @@ double abar(const gin &g, int l, const vec &d, const vec &ue, const step &s, con
     if (sig > 0.0) {
       const double *hd = g.hdd + od, *hx = g.hc + oc;
       for (int e = 0; e < nda; ++e) {
+        kutil::intr(static_cast<double>(nda));
         for (int f = 0; f < nda; ++f) t1 += sig * w[z(e)] * hd[z(f) * z(nda) + z(e)] * w[z(f)];
       }
       hw.assign(z(ni), 0.0);
@@ -208,6 +212,7 @@ double abar(const gin &g, int l, const vec &d, const vec &ue, const step &s, con
   }
   double t2 = 0.0, t3 = 0.0;
   for (int r = 0; r < k; ++r) {
+    kutil::intr(static_cast<double>(k));
     for (int c = 0; c < k; ++c) {
       t2 += q[z(r)] * s.mi[z(c) * z(k) + z(r)] * pz[z(c)];
       t3 += q[z(r)] * v[z(c) * z(k) + z(r)] * q[z(c)];
@@ -230,6 +235,7 @@ double subj(const vec &sv, const vec &zx, const vec &zy, const int *sub, int m, 
   if (ms < k || ms == m) return NAN;
   vec ss(z(ms) * z(ms)), as(z(ms) * z(ms)), zxs(z(ms) * z(k)), zys(z(ms));
   for (int j = 0; j < ms; ++j) {
+    kutil::intr(static_cast<double>(ms));
     for (int i = 0; i < ms; ++i) ss[z(j) * z(ms) + z(i)] = sv[z(keep[z(j)]) * z(m) + z(keep[z(i)])];
     zys[z(j)] = zy[z(keep[z(j)])];
     for (int h = 0; h < k; ++h) zxs[z(h) * z(ms) + z(j)] = zx[z(h) * z(m) + z(keep[z(j)])];
@@ -266,6 +272,7 @@ int gmm(const gin &g, int steps, int rob, int nar, double arf, double *b, double
       }
     }
     for (int d = 0; d < m; ++d) {
+      kutil::intr(static_cast<double>(m));
       for (int c = 0; c < m; ++c) {
         const double *zc = g.zm + z(c) * z(n) + z(r0);
         double t = 0.0;
@@ -295,6 +302,7 @@ int gmm(const gin &g, int steps, int rob, int nar, double arf, double *b, double
     ztv(g.zm, n, m, g.go[a], g.go[a + 1], e1.data(), ue1.data() + z(a) * z(m));
     const double *w = ue1.data() + z(a) * z(m);
     for (int j = 0; j < m; ++j) {
+      kutil::intr(static_cast<double>(m));
       for (int i = 0; i < m; ++i) s2[z(j) * z(m) + z(i)] += w[i] * w[j];
     }
   }
@@ -318,6 +326,7 @@ int gmm(const gin &g, int steps, int rob, int nar, double arf, double *b, double
     }
     vec gg(z(m), 0.0), uu(z(m) * z(k), 0.0), cz(z(m) * z(k));
     for (int j = 0; j < m; ++j) {
+      kutil::intr(static_cast<double>(m));
       for (int i = 0; i < m; ++i) gg[z(i)] += a2[z(j) * z(m) + z(i)] * ze2[z(j)];
     }
     for (int a = 0; a < g.ng; ++a) {
@@ -556,6 +565,7 @@ double hbias(int nu, int k, const vec &ai, const double *bi, const double *bmg) 
   }
   for (int i = 0; i < nu; ++i) {
     for (int j = 0; j < k; ++j) {
+      kutil::intr(static_cast<double>(k));
       for (int g = 0; g < k; ++g) {
         vv[z(g) * z(k) + z(j)] +=
             dl[z(i) * z(k) + z(j)] * dl[z(i) * z(k) + z(g)] / (static_cast<double>(nu) * nu);
@@ -654,6 +664,7 @@ int cce(int nu, int nt, int k, const double *y, const double *x, const double *w
       for (int r = 0; r < ni; ++r) h[z(a) * z(ni) + z(r)] = hm[z(a) * z(nt) + z(per[z(r)])];
     }
     for (int a = 0; a < hc; ++a) {
+      kutil::intr(static_cast<double>(hc));
       for (int c = 0; c < hc; ++c) {
         double s = 0.0;
         for (int r = 0; r < ni; ++r) s += h[z(a) * z(ni) + z(r)] * h[z(c) * z(ni) + z(r)];
@@ -727,6 +738,7 @@ int cce(int nu, int nt, int k, const double *y, const double *x, const double *w
   }
   for (int i = 0; i < nu; ++i) {
     for (int j = 0; j < k; ++j) {
+      kutil::intr(static_cast<double>(k));
       for (int g = 0; g < k; ++g) {
         vmg[z(g) * z(k) + z(j)] += (bi[z(i) * z(k) + z(j)] - bmg[j]) *
                                     (bi[z(i) * z(k) + z(g)] - bmg[g]) / (nu * (nu - 1.0));
@@ -760,6 +772,7 @@ int cce(int nu, int nt, int k, const double *y, const double *x, const double *w
       ad[z(j)] = s;
     }
     for (int j = 0; j < k; ++j) {
+      kutil::intr(static_cast<double>(k));
       for (int g = 0; g < k; ++g) rs[z(g) * z(k) + z(j)] += wt2 * ad[z(j)] * ad[z(g)] / (nu - 1.0);
     }
   }

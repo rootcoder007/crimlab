@@ -106,6 +106,7 @@ bool psolve(const double *g, const double *b, int L, const int *pas, double *s, 
   }
   const int c1 = m + 1;
   for (int r = 0; r < m; ++r) {
+    kutil::intr(static_cast<double>(m));
     for (int c = 0; c < m; ++c) a[r * c1 + c] = g[idx[c] * L + idx[r]];
     a[r * c1 + m] = b[idx[r]];
     rv[r] = r;

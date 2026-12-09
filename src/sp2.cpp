@@ -306,6 +306,7 @@ int clab_rnnhcl(const double *x, const double *y, int n, const double *bx,
   if (!(f > 0.0)) return CLAB_EDOM;
   double *lam = work, *mx = work + n, *my = mx + n;
   for (int i = 0; i < n; ++i) {
+    kutil::intr(nb);
     kutil::ksum s;
     for (int q = 0; q < nb; ++q) {
       const double dx = x[i] - bx[q], dy = y[i] - by[q];
@@ -323,12 +324,14 @@ int clab_rnnhcl(const double *x, const double *y, int n, const double *bx,
     if (!(l > 0.0)) return true;
     return std::hypot(x[i] - x[j], y[i] - y[j]) < f / std::sqrt(l);
   };
-  for (int i = 0; i < n; ++i)
+  for (int i = 0; i < n; ++i) {
+    kutil::intr(n - i);
     for (int j = i + 1; j < n; ++j)
       if (linked(i, j)) {
         ++deg[i];
         ++deg[j];
       }
+  }
   for (int i = 0; i < n; ++i) {
     ord[i] = i;
     asg[i] = -1;
@@ -342,6 +345,7 @@ int clab_rnnhcl(const double *x, const double *y, int n, const double *bx,
     const int i = ord[t];
     if (deg[i] == 0 || asg[i] >= 0) continue;
     asg[i] = ng;
+    kutil::intr(n);
     for (int j = 0; j < n; ++j)
       if (j != i && asg[j] < 0 && linked(i, j)) asg[j] = ng;
     ++ng;
@@ -356,6 +360,7 @@ int clab_rnnhcl(const double *x, const double *y, int n, const double *bx,
   kutil::hsort(gid, ng, [size](int a, int b) { return size[a] == size[b] ? a < b : size[a] > size[b]; });
   int kept = 0;
   for (int q = 0; q < ng; ++q) {
+    kutil::intr(n);
     const int g = gid[q];
     if (size[g] < minpts) break;
     int m = 0;

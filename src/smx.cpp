@@ -194,6 +194,7 @@ bool mstep(const Mat &D, const Mat &W, const Mat &Z, double p, const Mat &E, Mat
     ll.assign(z(n) * z(n) * z(m), 0.0);
     std::vector<double> u(z(m)), q(z(m)), l(z(m));
     for (int j = 0; j < n; ++j) {
+      kutil::intr(static_cast<double>(n));
       for (int i = 0; i < n; ++i) {
         if (i == j || W(i, j) == 0) continue;
         double um = 0;
@@ -211,6 +212,7 @@ bool mstep(const Mat &D, const Mat &W, const Mat &Z, double p, const Mat &E, Mat
   }
   std::vector<double> dz(z(n) * z(n));
   for (int j = 0; j < n; ++j) {
+    kutil::intr(static_cast<double>(n));
     for (int i = 0; i < n; ++i) dz[z(i) + z(n) * z(j)] = i == j ? 0.0 : mdist(Z, i, j, p);
   }
   X = Mat(n, m);
@@ -220,6 +222,7 @@ bool mstep(const Mat &D, const Mat &W, const Mat &Z, double p, const Mat &E, Mat
     Mat A(n, n);
     std::vector<double> g(z(n));
     for (int i = 0; i < n; ++i) {
+      kutil::intr(static_cast<double>(n));
       for (int j = 0; j < n; ++j) {
         if (i == j || W(i, j) == 0) continue;
         if (gen) {
@@ -952,11 +955,13 @@ Mat cstart(const Mat &D, int nd) {
   std::vector<double> rm(z(n)), ev;
   double gm = 0;
   for (int i = 0; i < n; ++i) {
+    kutil::intr(static_cast<double>(n));
     for (int j = 0; j < n; ++j) rm[z(i)] += D(i, j) * D(i, j) / n;
     gm += rm[z(i)] / n;
   }
   Mat B(n, n), V;
   for (int i = 0; i < n; ++i) {
+    kutil::intr(static_cast<double>(n));
     for (int j = 0; j < n; ++j) B(i, j) = -0.5 * (D(i, j) * D(i, j) - rm[z(i)] - rm[z(j)] + gm);
   }
   eigsym(B, ev, V);
@@ -1059,6 +1064,7 @@ bool cmps(const Mat &D, const Mat &W, int nd, double p, const std::vector<int> &
   }
   double eta = 0, sc = 0;
   for (int i = 0; i < n; ++i) {
+    kutil::intr(static_cast<double>(n - i));
     for (int j = i + 1; j < n; ++j) eta += W(i, j) * D(i, j) * D(i, j);
   }
   for (double e : D.v) sc = std::max(sc, e);
@@ -1184,6 +1190,7 @@ bool k_smxcmp(const Node &a, Node &out, std::string &err) {
   Mat W(n, n, 1.0);
   bool miss = false;
   for (int i = 0; i < n; ++i) {
+    kutil::intr(static_cast<double>(n));
     for (int j = 0; j < n; ++j) {
       if (!Wi.v.empty()) W(i, j) = Wi(i, j);
       if (std::isnan(D(i, j)) || std::isnan(D(j, i))) W(i, j) = 0;
@@ -2055,6 +2062,7 @@ bool k_udscl(const Node &a, Node &out, std::string &err) {
   if (!cap(static_cast<double>(ns) * n, kutil::maxcell, "`nstart` times the objects", err)) return false;
   Mat V(n, n), WD(n, n);
   for (int i = 0; i < n; ++i) {
+    kutil::intr(static_cast<double>(n));
     for (int j = 0; j < n; ++j) {
       if (i == j) continue;
       const double w = 0.5 * (W(i, j) + W(j, i)), d = 0.5 * (D(i, j) + D(j, i));
@@ -2076,15 +2084,18 @@ bool k_udscl(const Node &a, Node &out, std::string &err) {
     // the order of the first dimension of classical scaling
     Mat B(n, n);
     for (int i = 0; i < n; ++i) {
+      kutil::intr(static_cast<double>(n));
       for (int j = 0; j < n; ++j) B(i, j) = D(i, j) * D(i, j);
     }
     std::vector<double> rm(z(n));
     double gm = 0;
     for (int i = 0; i < n; ++i) {
+      kutil::intr(static_cast<double>(n));
       for (int j = 0; j < n; ++j) rm[z(i)] += B(i, j) / n;
       gm += rm[z(i)] / n;
     }
     for (int i = 0; i < n; ++i) {
+      kutil::intr(static_cast<double>(n));
       for (int j = 0; j < n; ++j) B(i, j) = -0.5 * (B(i, j) - rm[z(i)] - rm[z(j)] + gm);
     }
     std::vector<double> ev;
@@ -2118,6 +2129,7 @@ bool k_udscl(const Node &a, Node &out, std::string &err) {
     const double t = smx::tpsi(WD, Vp, rk, s);
     x.assign(z(n), 0.0);
     for (int i = 0; i < n; ++i) {
+      kutil::intr(static_cast<double>(n));
       for (int j = 0; j < n; ++j) x[z(i)] += Vp(i, j) * s[z(j)];
     }
     return t;
@@ -2207,6 +2219,7 @@ bool k_asymds(const Node &a, Node &out, std::string &err) {
     return false;
   }
   for (int i = 0; i < n; ++i) {
+    kutil::intr(static_cast<double>(n));
     for (int j = 0; j < n; ++j) {
       if (i != j && !std::isfinite(P(i, j))) {
         err = "`P` must hold finite numbers off the diagonal (NA only on the diagonal).";
@@ -2224,6 +2237,7 @@ bool k_asymds(const Node &a, Node &out, std::string &err) {
     Mat M(n, n), N(n, n);
     double sp = 0, sm = 0, sk = 0;
     for (int i = 0; i < n; ++i) {
+      kutil::intr(static_cast<double>(n));
       for (int j = 0; j < n; ++j) {
         if (i == j) continue;
         M(i, j) = 0.5 * (P(i, j) + P(j, i));
@@ -2308,6 +2322,7 @@ bool k_asymds(const Node &a, Node &out, std::string &err) {
   E = smx::ccen(E);
   Mat B(n, n);
   for (int i = 0; i < n; ++i) {
+    kutil::intr(static_cast<double>(n));
     for (int j = 0; j < n; ++j) {
       const double s = i == j ? 0.0 : 0.5 * (P(i, j) + P(j, i));
       B(i, j) = s * s;
@@ -2316,10 +2331,12 @@ bool k_asymds(const Node &a, Node &out, std::string &err) {
   std::vector<double> rm(z(n));
   double gm = 0;
   for (int i = 0; i < n; ++i) {
+    kutil::intr(static_cast<double>(n));
     for (int j = 0; j < n; ++j) rm[z(i)] += B(i, j) / n;
     gm += rm[z(i)] / n;
   }
   for (int i = 0; i < n; ++i) {
+    kutil::intr(static_cast<double>(n));
     for (int j = 0; j < n; ++j) B(i, j) = -0.5 * (B(i, j) - rm[z(i)] - rm[z(j)] + gm);
   }
   std::vector<double> ev;
@@ -2593,6 +2610,7 @@ bool k_shpfit(const Node &a, Node &out, std::string &err) {
       svd(P, K, ph, Lm);
       Mat Tn(m, m);
       for (int k = 0; k < m; ++k) {
+        kutil::intr(static_cast<double>(m));
         for (int l = 0; l < m; ++l) {
           double t = 0;
           for (int q = 0; q < m; ++q) t += K(k, q) * Lm(l, q);
@@ -2613,6 +2631,7 @@ bool k_shpfit(const Node &a, Node &out, std::string &err) {
   // the centre in the coordinates of z: c = T W^-1 x
   std::vector<double> c(z(m), 0.0);
   for (int k = 0; k < m; ++k) {
+    kutil::intr(static_cast<double>(m));
     for (int s = 0; s < m; ++s) c[z(k)] += T(k, s) * x[z(s)] / w[z(s)];
   }
   out.add("center", vec(c));

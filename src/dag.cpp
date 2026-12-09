@@ -52,6 +52,7 @@ extern "C" int clab_dagcol(const int *from, const int *to, int ne, int nn, int c
   for (int c = 0; c < nn; ++c) {
     const std::vector<int> &ps = par[static_cast<size_t>(c)];
     for (size_t i = 0; i < ps.size(); ++i) {
+      kutil::intr(static_cast<double>(ps.size() - i));
       for (size_t j = i + 1; j < ps.size(); ++j) {
         if (k < cap) {
           ca[k] = ps[i];

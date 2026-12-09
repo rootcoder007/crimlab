@@ -239,10 +239,12 @@ bool q0(const std::vector<double> &phi, const std::vector<double> &theta, int r,
   auto T = [&](int i, int j) { return (j == 0 && i < p ? phi[z(i)] : 0.0) + (j == i + 1 ? 1.0 : 0.0); };
   Mat A(n, n), b(n, 1), x;
   for (int i = 0; i < r; ++i) {
+    kutil::intr(static_cast<double>(r));
     for (int j = 0; j < r; ++j) {
       const int row = i + r * j;
       b(row, 0) = R[z(i)] * R[z(j)];
       for (int k = 0; k < r; ++k) {
+        kutil::intr(static_cast<double>(r));
         for (int l = 0; l < r; ++l) A(row, k + r * l) -= T(i, k) * T(j, l);
       }
       A(row, row) += 1;
@@ -281,6 +283,7 @@ bool makearima(const std::vector<double> &phi, std::vector<double> theta, const 
   for (int i = 0; i < static_cast<int>(theta.size()); ++i) R[z(i + 1)] = theta[z(i)];
   m.V.assign(z(rd) * z(rd), 0.0);
   for (int i = 0; i < rd; ++i) {
+    kutil::intr(static_cast<double>(rd));
     for (int j = 0; j < rd; ++j) m.V[z(i + rd * j)] = R[z(i)] * R[z(j)];
   }
   m.a.assign(z(rd), 0.0);
@@ -290,6 +293,7 @@ bool makearima(const std::vector<double> &phi, std::vector<double> theta, const 
     std::vector<double> Q;
     if (!q0(phi, theta, r, Q)) return false;
     for (int i = 0; i < r; ++i) {
+      kutil::intr(static_cast<double>(r));
       for (int j = 0; j < r; ++j) m.Pn[z(i + rd * j)] = Q[z(i + r * j)];
     }
   } else {
@@ -390,6 +394,7 @@ void like(const std::vector<double> &y, Model &m, double *out) {
       }
       for (int i = 0; i < rd; ++i) a[i] = anew[z(i)] + M[z(i)] * res / gain;
       for (int i = 0; i < rd; ++i) {
+        kutil::intr(static_cast<double>(rd));
         for (int j = 0; j < rd; ++j) P[i + rd * j] = Pnew[i + rd * j] - M[z(i)] * M[z(j)] / gain;
       }
     } else {
@@ -420,6 +425,7 @@ bool fore(int h, Model m, std::vector<double> &fc, std::vector<double> &se) {
     m.a = anew;
     fc[z(l)] = f;
     for (int i = 0; i < p; ++i) {
+      kutil::intr(static_cast<double>(p));
       for (int j = 0; j < p; ++j) {
         double t = 0;
         for (int k = 0; k < p; ++k) t += m.T[z(i + p * k)] * m.P[z(k + p * j)];
@@ -427,6 +433,7 @@ bool fore(int h, Model m, std::vector<double> &fc, std::vector<double> &se) {
       }
     }
     for (int i = 0; i < p; ++i) {
+      kutil::intr(static_cast<double>(p));
       for (int j = 0; j < p; ++j) {
         double t = m.V[z(i + p * j)];
         for (int k = 0; k < p; ++k) t += mm[z(i + p * k)] * m.T[z(j + p * k)];
@@ -435,6 +442,7 @@ bool fore(int h, Model m, std::vector<double> &fc, std::vector<double> &se) {
     }
     double t = 0;
     for (int i = 0; i < p; ++i) {
+      kutil::intr(static_cast<double>(p));
       for (int j = 0; j < p; ++j) {
         m.P[z(i + j * p)] = Pnew[z(i + j * p)];
         t += m.Zv[z(i)] * m.Zv[z(j)] * m.P[z(i + j * p)];
@@ -854,6 +862,7 @@ bool k_catcor(const Node &a, Node &out, std::string &err) {
   }
   Mat R(K, K);
   for (int p = 0; p < K; ++p) {
+    kutil::intr(static_cast<double>(K));
     for (int q = 0; q < K; ++q) {
       double mp = 0, mq = 0;
       for (int t = 0; t < n; ++t) {

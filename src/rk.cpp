@@ -25,6 +25,7 @@
 #include "lpf.h"
 #include "lrw.h"
 #include "svk.h"
+#include "kutil.h"
 
 namespace svk {
 
@@ -288,6 +289,7 @@ bool k_gmdec(const Node &a, Node &out, std::string &) {
   // crossprod(e) / df, e the centred rows of k then of r
   auto ev = [&](int i, std::size_t j) { return i < m ? k[j * m + i] - xb[j] : r[j * n + (i - m)] - yb[j]; };
   for (std::size_t u = 0; u < P; ++u) {
+    kutil::intr(static_cast<double>(P));
     for (std::size_t v = 0; v < P; ++v) {
       double s = 0;
       for (int i = 0; i < m + n; ++i) s += ev(i, u) * ev(i, v);

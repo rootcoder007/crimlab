@@ -20,6 +20,7 @@ double sgn(double a) { return a > 0 ? 1.0 : (a < 0 ? -1.0 : 0.0); }
 double mks(const double *y, int n) {
   double s = 0;
   for (int i = 0; i < n; ++i) {
+    kutil::intr(static_cast<double>(n - i));
     for (int j = i + 1; j < n; ++j) s += sgn(y[j] - y[i]);
   }
   return s;
@@ -116,6 +117,7 @@ int clab_trndrr(const double *x, const double *y, int n, int alt, double z, doub
   double *sl = work + n;
   int m = 0;
   for (int i = 0; i < n; ++i) {
+    kutil::intr(static_cast<double>(n - i));
     for (int j = i + 1; j < n; ++j) sl[m++] = (y[j] - y[i]) / (x[j] - x[i]);
   }
   const double b = median(sl, m);
@@ -189,6 +191,7 @@ int clab_stpcp(const double *y, int n, int minseg, int nperm, unsigned int seed,
   double u = 0, best = -1;
   int pt = 1;
   for (int t = 1; t < n; ++t) {
+    kutil::intr(static_cast<double>(n));
     for (int j = t; j < n; ++j) u += sgn(y[j] - y[t - 1]);
     for (int i = 0; i < t - 1; ++i) u -= sgn(y[t - 1] - y[i]);
     if (std::fabs(u) > best) {

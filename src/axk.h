@@ -17,6 +17,7 @@
 
 #include "crimlab.h"
 #include "svk.h"
+#include "kutil.h"
 
 namespace axk {
 
@@ -199,6 +200,7 @@ inline int vc(const double *sco, int n, int p, const double *brd, int kind, int 
     std::vector<double> ev;
     svk::eigsym(m, ev, e);
     for (int a = 0; a < p; ++a) {
+      kutil::intr(static_cast<double>(p));
       for (int b = 0; b < p; ++b) {
         double s = 0.0;
         for (int l = 0; l < p; ++l) s += e(a, l) * std::max(ev[static_cast<std::size_t>(l)], 0.0) * e(b, l);

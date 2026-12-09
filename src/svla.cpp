@@ -100,6 +100,7 @@ Node anode(const std::vector<double> &x, int a, int b, int c) {
 Mat mul(const Mat &a, const Mat &b) {
   Mat o(a.r, b.c);
   for (int j = 0; j < b.c; ++j) {
+    kutil::intr(static_cast<double>(a.c) * a.r);
     for (int k = 0; k < a.c; ++k) {
       const double x = b(k, j);
       if (x == 0.0) continue;
@@ -112,6 +113,7 @@ Mat mul(const Mat &a, const Mat &b) {
 Mat tmul(const Mat &a, const Mat &b) {
   Mat o(a.c, b.c);
   for (int i = 0; i < a.c; ++i) {
+    kutil::intr(static_cast<double>(b.c) * a.r);
     for (int j = 0; j < b.c; ++j) {
       double s = 0;
       for (int k = 0; k < a.r; ++k) s += a(k, i) * b(k, j);
@@ -162,6 +164,7 @@ void eigsym(const Mat &a0, std::vector<double> &val, Mat &vec) {
   for (int sweep = 0; sweep < 100; ++sweep) {
     double off = 0, tot = 0;
     for (int i = 0; i < n; ++i) {
+      kutil::intr(static_cast<double>(n));
       for (int j = 0; j < n; ++j) {
         tot += a(i, j) * a(i, j);
         if (i != j) off += a(i, j) * a(i, j);
@@ -169,6 +172,7 @@ void eigsym(const Mat &a0, std::vector<double> &val, Mat &vec) {
     }
     if (off <= 1e-32 * tot || off == 0.0) break;
     for (int p = 0; p < n - 1; ++p) {
+      kutil::intr(static_cast<double>(n - p) * 3 * n);
       for (int q = p + 1; q < n; ++q) {
         const double apq = a(p, q);
         if (apq == 0.0) continue;
@@ -221,6 +225,7 @@ void svd(const Mat &a, Mat &u, std::vector<double> &d, Mat &v) {
   for (int sweep = 0; sweep < 100; ++sweep) {
     bool rot = false;
     for (int p = 0; p < n - 1; ++p) {
+      kutil::intr(static_cast<double>(n - p) * 3 * (m + n));
       for (int q = p + 1; q < n; ++q) {
         double al = 0, be = 0, ga = 0;
         for (int i = 0; i < m; ++i) {
@@ -273,6 +278,7 @@ bool chol(const Mat &a, Mat &r) {
   const int n = a.r;
   r = Mat(n, n);
   for (int j = 0; j < n; ++j) {
+    kutil::intr(static_cast<double>(n) * (j + 1));
     double s = a(j, j);
     for (int k = 0; k < j; ++k) s -= r(k, j) * r(k, j);
     if (!(s > 0)) return false;
@@ -292,6 +298,7 @@ bool solve(const Mat &a0, const Mat &b, Mat &x) {
   x = b;
   std::vector<int> piv(static_cast<std::size_t>(n));
   for (int k = 0; k < n; ++k) {
+    kutil::intr(static_cast<double>(n - k) * (n + x.c));
     int p = k;
     for (int i = k + 1; i < n; ++i) {
       if (std::fabs(a(i, k)) > std::fabs(a(p, k))) p = i;
@@ -336,6 +343,7 @@ bool lsq(const Mat &x0, const std::vector<double> &y0, std::vector<double> &b) {
     for (int i = 0; i < m; ++i) on[static_cast<std::size_t>(k)] += a(i, k) * a(i, k);
   }
   for (int k = 0; k < n; ++k) {
+    kutil::intr(static_cast<double>(n - k) * m);
     double nr = 0;
     for (int i = k; i < m; ++i) nr += a(i, k) * a(i, k);
     nr = std::sqrt(nr);
@@ -373,6 +381,7 @@ Mat pinv(const Mat &a, double tol) {
   svd(a, u, d, v);
   Mat o(a.c, a.r);
   for (std::size_t k = 0; k < d.size(); ++k) {
+    kutil::intr(static_cast<double>(a.c) * a.r);
     if (!(d[k] > tol)) continue;
     const int kk = static_cast<int>(k);
     for (int i = 0; i < a.c; ++i) {
@@ -387,6 +396,7 @@ double det(const Mat &a0) {
   Mat a = a0;
   double s = 1;
   for (int k = 0; k < n; ++k) {
+    kutil::intr(static_cast<double>(n - k) * n);
     int p = k;
     for (int i = k + 1; i < n; ++i) {
       if (std::fabs(a(i, k)) > std::fabs(a(p, k))) p = i;
@@ -1311,6 +1321,7 @@ bool snpk(const std::vector<double> &g, std::size_t n, std::size_t L, bool king,
   k.assign(n * n, 0.0);
   ns.assign(n * n, 0.0);
   for (std::size_t i = 0; i < n; ++i) {
+    kutil::intr(static_cast<double>(n));
     for (std::size_t j = 0; j < n; ++j) {
       double t = 0;
       for (std::size_t l = 0; l < L; ++l) t += ok(i, l) && ok(j, l);
@@ -1335,6 +1346,7 @@ bool snpk(const std::vector<double> &g, std::size_t n, std::size_t L, bool king,
     }
     if (!any) return false;
     for (std::size_t i = 0; i < n; ++i) {
+      kutil::intr(static_cast<double>(n));
       for (std::size_t j = 0; j < n; ++j) {
         double aa = 0, zz = 0, am = 0, de = 0;
         for (std::size_t l = 0; l < L; ++l) {
@@ -1351,6 +1363,7 @@ bool snpk(const std::vector<double> &g, std::size_t n, std::size_t L, bool king,
   } else {
     // .snpkg(): the KING-robust estimator from the counts of the pair
     for (std::size_t i = 0; i < n; ++i) {
+      kutil::intr(static_cast<double>(n));
       for (std::size_t j = 0; j < n; ++j) {
         double hh = 0, op = 0, ni = 0, nj = 0;
         for (std::size_t l = 0; l < L; ++l) {
@@ -1573,6 +1586,7 @@ bool k_sgfit(const Node &a, Node &out, std::string &err) {
       for (std::size_t j = 0; j < p; ++j) Z(static_cast<int>(i), static_cast<int>(j)) = f.Z[i * p + j];
     }
     for (std::size_t i = 0; i < p; ++i) {
+      kutil::intr(static_cast<double>(p));
       for (std::size_t j = 0; j < p; ++j) {
         Tm(static_cast<int>(i), static_cast<int>(j)) = f.Tm[i * p + j];
         if (f.hasAi) Az(static_cast<int>(i), static_cast<int>(j)) = f.Aiz[i * p + j];

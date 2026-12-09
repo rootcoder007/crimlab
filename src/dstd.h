@@ -24,6 +24,8 @@
 #include <cstddef>
 #include <vector>
 
+#include "kutil.h"
+
 namespace dstd {
 
 // The centre m_j and scale s_j of each of the p columns; i0, the first
@@ -132,6 +134,7 @@ struct Map {
   static void mv(const std::vector<double> &A, std::size_t q, double *t) {
     std::vector<double> r(q, 0.0);
     for (std::size_t i = 0; i < q; ++i) {
+      kutil::intr(static_cast<double>(q));
       for (std::size_t k = 0; k < q; ++k) r[i] += A[i * q + k] * t[k];
     }
     for (std::size_t i = 0; i < q; ++i) t[i] = r[i];
@@ -142,6 +145,7 @@ struct Map {
     std::vector<double> u(q * q, 0.0), r(q * q, 0.0);
     // u = A v (or A' v)
     for (std::size_t i = 0; i < q; ++i) {
+      kutil::intr(static_cast<double>(q));
       for (std::size_t k = 0; k < q; ++k) {
         const double a = tr ? A[k * q + i] : A[i * q + k];
         if (a == 0.0) continue;
@@ -150,6 +154,7 @@ struct Map {
     }
     // r = u A' (or u A)
     for (std::size_t i = 0; i < q; ++i) {
+      kutil::intr(static_cast<double>(q));
       for (std::size_t j = 0; j < q; ++j) {
         double s = 0.0;
         for (std::size_t k = 0; k < q; ++k) s += u[i * q + k] * (tr ? A[k * q + j] : A[j * q + k]);

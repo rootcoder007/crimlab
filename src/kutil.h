@@ -9,6 +9,7 @@
 
 #include <cfloat>
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <limits>
 
@@ -22,14 +23,19 @@
 // nothing to catch and the program's new-handler answers (cli/jrun.cpp).
 #if (defined(__cpp_exceptions) || defined(_CPPUNWIND)) && !defined(CLAB_R)
 #define CLAB_TRY try
-#define CLAB_CATCH(v) \
-  catch (...) {       \
-    kutil::oomset();  \
-    return v;         \
+#define CLAB_CATCH(v)            \
+  catch (const kutil::Stop &) {  \
+    return v;                    \
+  }                              \
+  catch (...) {                  \
+    kutil::oomset();             \
+    return v;                    \
   }
-#define CLAB_CATCHV  \
-  catch (...) {      \
-    kutil::oomset(); \
+#define CLAB_CATCHV              \
+  catch (const kutil::Stop &) {  \
+  }                              \
+  catch (...) {                  \
+    kutil::oomset();             \
   }
 #else
 #define CLAB_TRY
@@ -144,6 +150,23 @@ double qnbin(double a, double s, double p);
 // check (the command-line program) never true. Defined in kutil.cpp.
 bool stop(double w);
 
+// The poll of a loop in a helper that has no code to return (a
+// factorisation, a distance matrix, the steps of an optimiser called by
+// many kernels): stop(w), and once the host has asked to stop, Stop is
+// thrown. It unwinds the kernel, destroying what it made, to the host's
+// entry point, which catches it (src/glue.cpp, py/ext/clab.cpp) and raises
+// the host's interrupt; a clab_* function returns its CLAB_CATCH value for
+// it, and the caller finds clab_intrd() set. Without exceptions (the
+// WebAssembly build) there is no host check, and intr() only counts.
+struct Stop {};
+inline void intr(double w) {
+#if defined(__cpp_exceptions) || defined(_CPPUNWIND)
+  if (stop(w)) throw Stop{};
+#else
+  static_cast<void>(stop(w));
+#endif
+}
+
 // The digamma and trigamma functions for x > 0 (NaN otherwise): the
 // recurrence up to x >= 10, then the asymptotic series to the x^-12 term
 // (error below 1e-14). Defined in cnt.cpp, where the negative binomial
@@ -173,6 +196,22 @@ void hsort(T *a, int n, L less) {
     a[0] = a[m];
     a[m] = t;
     sift(0, m);
+  }
+}
+
+// The uniforms off .. off + n - 1 of clab_unif(seed) (splitmix64, whose
+// k-th draw depends on seed and k alone) into out: a bootstrap takes the
+// draws of one replicate at a time, never all R x n at once (16 GB for a
+// bootstrap of 1e5 samples of 20000 rows, and an int count that wraps).
+inline void unifs(double seed, std::uint64_t off, std::size_t n, double *out) {
+  std::uint64_t s = static_cast<std::uint64_t>(seed) + off * 0x9E3779B97F4A7C15ULL;
+  for (std::size_t i = 0; i < n; ++i) {
+    s += 0x9E3779B97F4A7C15ULL;
+    std::uint64_t z = s;
+    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ULL;
+    z = (z ^ (z >> 27)) * 0x94D049BB133111EBULL;
+    z ^= z >> 31;
+    out[i] = static_cast<double>(z >> 11) * 0x1.0p-53;
   }
 }
 

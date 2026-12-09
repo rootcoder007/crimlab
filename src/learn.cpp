@@ -592,6 +592,7 @@ int glm(const Dat &d, int fam, double tol, int maxit, double *coef,
       }
     }
     for (int c = 0; c < q; ++c) {
+      kutil::intr(static_cast<double>(q - c));
       for (int e = c + 1; e < q; ++e) a[c + e * q] = a[e + c * q];
     }
     if (!chol(a, q)) return CLAB_EDOM;
@@ -818,7 +819,22 @@ int clab_lgtregw(const double *x, int n, int p, const double *y, const double *w
   lrn::Dat d = {xz.data(), n, p, y, iwork, n};
   d.w = w;
   const int rc = lrn::glm(d, 1, tol, maxit, coef, se, dev, work);
-  if (sd.i0 < 0) {
+  if (sd.i0 < 0 && sd.orth && rc == CLAB_OK) {
+    // orthogonalised columns (dstd.h): the slopes b = diag(1/s) Ui g and
+    // their errors from the whole covariance, which glm() leaves in work
+    // after the information (the intercept is outside x and keeps its own)
+    const std::size_t sp = static_cast<std::size_t>(p), q = sp + 1;
+    const double *vi = work + q * q;
+    dstd::Map m(sp);
+    m.cols(sd, 0);
+    std::vector<double> v(sp * sp);
+    for (std::size_t j = 0; j < sp; ++j) {
+      kutil::intr(static_cast<double>(sp));
+      for (std::size_t k = 0; k < sp; ++k) v[j + sp * k] = vi[(j + 1) + q * (k + 1)];
+    }
+    m.back(coef + 1, v.data());
+    for (std::size_t j = 0; j < sp; ++j) se[j + 1] = std::sqrt(v[j + sp * j]);
+  } else if (sd.i0 < 0) {
     for (int k = 0; k < p; ++k) {
       coef[k + 1] /= sd.s[static_cast<std::size_t>(k)];
       se[k + 1] /= sd.s[static_cast<std::size_t>(k)];

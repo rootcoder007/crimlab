@@ -16,6 +16,7 @@
 #include <vector>
 
 #include "rchk.h"
+#include "kutil.h"
 
 // t the times, k the causes (from 1, 0 censored), nc causes, w the
 // weights: list(time, nr, dk, F, V).
@@ -112,6 +113,7 @@ inline void xprod(const std::vector<double> &a, const std::vector<double> &b, st
                   std::vector<double> &v) {
   const bool ld = nanf(a) || nanf(b);
   for (std::size_t j = 0; j < K; ++j) {
+    kutil::intr(static_cast<double>(K));
     for (std::size_t i = 0; i < K; ++i) {
       double c;
       if (ld) {

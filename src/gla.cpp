@@ -2,7 +2,9 @@
 // Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // libcrimlab, the dense linear algebra of gla.h: the cyclic Jacobi
-// eigendecomposition, LU with partial pivoting and Cholesky.
+// eigendecomposition, LU with partial pivoting and Cholesky. Each polls the
+// host (kutil::intr()) once a column or row, so that the O(n^3) of a large
+// matrix stays interruptible in every kernel that calls them.
 #include "gla.h"
 
 #include <algorithm>
@@ -15,18 +17,22 @@ bool jacobi(double *a, int n, double *val, double *vec) {
   for (std::size_t q = 0; q < static_cast<std::size_t>(n) * n; ++q) {
     if (!std::isfinite(a[q])) return false;
   }
-  for (int i = 0; i < n; ++i)
+  for (int i = 0; i < n; ++i) {
+    kutil::intr(static_cast<double>(n));
     for (int j = 0; j < n; ++j) vec[at(i, j, n)] = i == j ? 1.0 : 0.0;
+  }
   bool done = false;
   for (int sw = 0; sw < 100 && !done; ++sw) {
     if (kutil::stop(static_cast<double>(n) * n * n)) return false;
     double off = 0, tot = 0;
-    for (int j = 0; j < n; ++j)
+    for (int j = 0; j < n; ++j) {
+      kutil::intr(static_cast<double>(n));
       for (int i = 0; i < n; ++i) {
         const double s = a[at(i, j, n)] * a[at(i, j, n)];
         tot += s;
         if (i != j) off += s;
       }
+    }
     if (off <= 1e-30 * tot) {
       done = true;
       break;
@@ -76,6 +82,7 @@ bool jacobi(double *a, int n, double *val, double *vec) {
 
 bool lusolve(double *a, int n, double *b, int m, int *piv) {
   for (int k = 0; k < n; ++k) {
+    kutil::intr(static_cast<double>(n - k) * (n - k + m));
     int r = k;
     for (int i = k + 1; i < n; ++i) {
       if (std::fabs(a[at(i, k, n)]) > std::fabs(a[at(r, k, n)])) r = i;
@@ -97,6 +104,7 @@ bool lusolve(double *a, int n, double *b, int m, int *piv) {
   }
   for (int j = 0; j < m; ++j)
     for (int i = n - 1; i >= 0; --i) {
+      kutil::intr(n - i);
       double s = b[at(i, j, n)];
       for (int k = i + 1; k < n; ++k) s -= a[at(i, k, n)] * b[at(k, j, n)];
       b[at(i, j, n)] = s / a[at(i, i, n)];
@@ -109,6 +117,7 @@ bool lusolve(double *a, int n, double *b, int m, int *piv) {
 
 bool chol(double *a, int n) {
   for (int j = 0; j < n; ++j) {
+    kutil::intr(static_cast<double>(n) * (j + 1));
     double d = a[at(j, j, n)];
     for (int k = 0; k < j; ++k) d -= a[at(j, k, n)] * a[at(j, k, n)];
     if (!(d > 0)) return false;
@@ -127,6 +136,7 @@ bool chol(double *a, int n) {
 void fsolve(const double *l, int n, double *b, int m) {
   for (int j = 0; j < m; ++j)
     for (int i = 0; i < n; ++i) {
+      kutil::intr(i + 1);
       double s = b[at(i, j, n)];
       for (int k = 0; k < i; ++k) s -= l[at(i, k, n)] * b[at(k, j, n)];
       b[at(i, j, n)] = s / l[at(i, i, n)];
@@ -136,6 +146,7 @@ void fsolve(const double *l, int n, double *b, int m) {
 void bsolve(const double *l, int n, double *b, int m) {
   for (int j = 0; j < m; ++j)
     for (int i = n - 1; i >= 0; --i) {
+      kutil::intr(n - i);
       double s = b[at(i, j, n)];
       for (int k = i + 1; k < n; ++k) s -= l[at(k, i, n)] * b[at(k, j, n)];
       b[at(i, j, n)] = s / l[at(i, i, n)];

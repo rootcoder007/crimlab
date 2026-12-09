@@ -17,6 +17,7 @@
 #include <vector>
 
 #include "crimlab.h"
+#include "kutil.h"
 
 namespace trk {
 
@@ -47,6 +48,7 @@ inline void sq(int k, bool graeco, std::vector<int> &l1, std::vector<int> &l2) {
   l1.assign(static_cast<std::size_t>(k) * k, 0);
   l2 = l1;
   for (int j = 0; j < k; ++j) {
+    kutil::intr(static_cast<double>(k));
     for (int i = 0; i < k; ++i) {
       const int i1 = i / o, i2 = i % o, j1 = j / o, j2 = j % o;
       const std::size_t c = static_cast<std::size_t>(j) * k + i;
@@ -85,6 +87,7 @@ inline double ptk(double q, double k, double nu) {
   gl(gx, gw);
   std::vector<double> z(256), wz(256), s(512), ws(512);
   for (int pn = 0; pn < 16; ++pn) {
+    kutil::intr(static_cast<double>(16));
     for (int i = 0; i < 16; ++i) {
       const std::size_t j = static_cast<std::size_t>(pn * 16 + i);
       z[j] = (-8.0 + pn) + 0.5 * (gx[i] + 1);
@@ -158,6 +161,7 @@ inline void jm(const std::vector<double> &x, double &je, double &js) {
   // p[g][j]: guess g, arm j
   double p[2][2], pg[2], q[2], w[2][2] = {{0, 0.5}, {0.5, 0}};
   for (int g = 0; g < 2; ++g) {
+    kutil::intr(static_cast<double>(2));
     for (int j = 0; j < 2; ++j) p[g][j] = X(j, g) / n;
   }
   const double pdk = tsum({X(0, 2), X(1, 2)}) / n;
@@ -165,6 +169,7 @@ inline void jm(const std::vector<double> &x, double &je, double &js) {
   for (int j = 0; j < 2; ++j) q[j] = tsum({p[0][j], p[1][j]});
   std::vector<double> te, to, tv;
   for (int j = 0; j < 2; ++j) {
+    kutil::intr(static_cast<double>(2));
     for (int g = 0; g < 2; ++g) {
       te.push_back(w[g][j] * (pg[g] * q[j]));
       to.push_back(w[g][j] * p[g][j]);
@@ -176,6 +181,7 @@ inline void jm(const std::vector<double> &x, double &je, double &js) {
   for (int j = 0; j < 2; ++j) A[j] = tsum({w[0][j] * pg[0], w[1][j] * pg[1]});
   for (int g = 0; g < 2; ++g) B[g] = tsum({w[g][0] * q[0], w[g][1] * q[1]});
   for (int j = 0; j < 2; ++j) {
+    kutil::intr(static_cast<double>(2));
     for (int g = 0; g < 2; ++g) {
       const double u = (1 - pdk) * w[g][j] - (1 + kd) * (A[j] + B[g]);
       tv.push_back(p[g][j] * ((1 - pdk) * (1 - pdk)) * (u * u));
@@ -224,6 +230,7 @@ inline bool chi(const std::vector<double> &a, std::size_t q, std::vector<double>
   }
   g.assign(q * q, 0.0);
   for (std::size_t i = 0; i < q; ++i) {
+    kutil::intr(static_cast<double>(q));
     for (std::size_t j = 0; j < q; ++j) {
       double t = 0;
       for (std::size_t h = std::max(i, j); h < q; ++h) t += li[h + q * i] * li[h + q * j];

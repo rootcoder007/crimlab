@@ -427,6 +427,7 @@ int clab_trnmat(const int *from, const int *to, int m, int k, double *cnt, doubl
   if (exits && m > 0) {
     double *A = work, *b = work + kk;
     for (int r = 0; r < k; ++r) {
+      kutil::intr(static_cast<double>(k));
       for (int c = 0; c < k; ++c) {
         A[r + static_cast<long long>(k) * c] =
             r == k - 1 ? 1.0 : p[c + static_cast<long long>(k) * r] - (r == c ? 1.0 : 0.0);
@@ -476,6 +477,7 @@ int clab_trnmat(const int *from, const int *to, int m, int k, double *cnt, doubl
   // diagonal cells, q = k (k - 1) of them, 0 log 0 = 0 (Theil 1967)
   kutil::ksum all, dg, off;
   for (int a = 0; a < k; ++a) {
+    kutil::intr(static_cast<double>(k));
     for (int b = 0; b < k; ++b) {
       const double v = cnt[a + static_cast<long long>(k) * b];
       all.add(v);
@@ -495,6 +497,7 @@ int clab_trnmat(const int *from, const int *to, int m, int k, double *cnt, doubl
     const double q = static_cast<double>(k) * (k - 1);
     kutil::ksum th;
     for (int a = 0; a < k; ++a) {
+      kutil::intr(static_cast<double>(k));
       for (int b = 0; b < k; ++b) {
         const double v = cnt[a + static_cast<long long>(k) * b];
         if (a == b || v == 0) continue;

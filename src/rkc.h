@@ -19,6 +19,7 @@
 #include "gbt.h"
 #include "mnlv.h"
 #include "svk.h"
+#include "kutil.h"
 
 namespace svk {
 
@@ -359,6 +360,7 @@ bool k_gbout(const Node &a, Node &out, std::string &) {
   if (vn) {
     vc.assign(np, std::vector<double>(np));
     for (std::size_t i = 0; i < np; ++i) {
+      kutil::intr(static_cast<double>(np));
       for (std::size_t l = 0; l < np; ++l) vc[i][l] = vn->d[l * np + i];
     }
   }
@@ -1274,6 +1276,7 @@ bool k_mnlame(const Node &a, Node &out, std::string &) {
       // rowSums((g %*% v) * g)
       std::fill(gv.begin(), gv.end(), 0.0);
       for (std::size_t c = 0; c < q; ++c) {
+        kutil::intr(static_cast<double>(q));
         for (std::size_t r = 0; r < q; ++r) gv[c] += v[c * q + r] * g[k][r];
       }
       long double s = 0;
@@ -1304,6 +1307,7 @@ bool k_mnlprb(const Node &a, Node &out, std::string &) {
       // sum(g * (v %*% g))
       std::fill(vg.begin(), vg.end(), 0.0);
       for (std::size_t c = 0; c < q; ++c) {
+        kutil::intr(static_cast<double>(q));
         for (std::size_t r = 0; r < q; ++r) vg[r] += g[c] * v[c * q + r];
       }
       long double s = 0;

@@ -50,6 +50,7 @@ extern "C" int clab_tpsurf(const double *x, const double *y, const double *z, in
   std::vector<double> m(Q * Q, 0.0), r(Q, 0.0);
   std::vector<int> piv(Q);
   for (size_t j = 0; j < N; ++j) {
+    kutil::intr(static_cast<double>(N));
     for (size_t i = 0; i < N; ++i) m[j * Q + i] = phi(x[i] - x[j], y[i] - y[j]) + (i == j ? lam : 0.0);
     m[N * Q + j] = 1.0;
     m[(N + 1) * Q + j] = x[j];

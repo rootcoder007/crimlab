@@ -75,6 +75,7 @@ int clab_apcie(const double *y, const double *expo, int na, int np, int maxit, d
   // V = P V* P with P = I - B0 B0' / bb
   std::vector<double> PV(up * up), V(up * up);
   for (std::size_t c = 0; c < up; ++c) {
+    kutil::intr(static_cast<double>(up) * up);
     for (std::size_t r = 0; r < up; ++r) {
       double s = vb[c * up + r];
       for (std::size_t q = 0; q < up; ++q) s -= B0[r] * B0[q] / bb * vb[c * up + q];
@@ -82,6 +83,7 @@ int clab_apcie(const double *y, const double *expo, int na, int np, int maxit, d
     }
   }
   for (std::size_t c = 0; c < up; ++c) {
+    kutil::intr(static_cast<double>(up) * up);
     for (std::size_t r = 0; r < up; ++r) {
       double s = PV[c * up + r];
       for (std::size_t q = 0; q < up; ++q) s -= PV[q * up + r] * B0[q] * B0[c] / bb;
@@ -97,6 +99,7 @@ int clab_apcie(const double *y, const double *expo, int na, int np, int maxit, d
   std::vector<double> L(up);
   for (int f = 0; f < 3; ++f) {
     for (int l = 0; l < nls[f]; ++l, ++o) {
+      kutil::intr(static_cast<double>(up) * up);
       for (double &e : L) e = 0.0;
       if (l < nls[f] - 1) {
         L[static_cast<std::size_t>(c0s[f] + l)] = 1.0;

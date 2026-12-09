@@ -305,6 +305,7 @@ void clab_covm(const double *x, int n, int p, double *out) CLAB_TRY {
     mu[j] = s / n;
   }
   for (std::size_t j = 0; j < up; ++j) {
+    kutil::intr(static_cast<double>(up));
     for (std::size_t k = j; k < up; ++k) {
       double s = 0.0;
       for (std::size_t i = 0; i < un; ++i) s += (x[j * un + i] - mu[j]) * (x[k * un + i] - mu[k]);

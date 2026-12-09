@@ -91,6 +91,7 @@ int clab_swknb(const double *x, const double *y, int n, int k, int metric,
           if (c < 0 || c >= g.gy) continue;
           if (a != ci - r && a != ci + r && c != cj - r && c != cj + r) continue;
           const int cell2 = c * g.gx + a;
+          kutil::intr(1.0 + g.start[cell2 + 1] - g.start[cell2]);
           for (int q = g.start[cell2]; q < g.start[cell2 + 1]; ++q) {
             const int j = g.ord[q];
             if (j == i) continue;
@@ -146,6 +147,7 @@ int clab_swband(const double *x, const double *y, int n, double dmax,
     for (int c = c0; c <= c1; ++c) {
       for (int a = a0; a <= a1; ++a) {
         const int cell = c * g.gx + a;
+        kutil::intr(1.0 + g.start[cell + 1] - g.start[cell]);
         for (int q = g.start[cell]; q < g.start[cell + 1]; ++q) {
           const int j = g.ord[q];
           if (j == i) continue;

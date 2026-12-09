@@ -83,6 +83,7 @@ bool jacobi(double *a, int p, double *ev, double *vec) {
   for (int sw = 0; sw < 100 && !ok; ++sw) {
     double off = 0.0, tot = 0.0;
     for (size_t j = 0; j < sp; ++j) {
+      kutil::intr(static_cast<double>(sp));
       for (size_t i = 0; i < sp; ++i) {
         tot += a[j * sp + i] * a[j * sp + i];
         if (i != j) off += a[j * sp + i] * a[j * sp + i];
@@ -146,12 +147,14 @@ bool spow(const double *s, int p, double e, double *o) {
     if (!(s[j * sp + j] > 0)) return false;
   }
   for (size_t j = 0; j < sp; ++j) {
+    kutil::intr(static_cast<double>(sp));
     for (size_t i = 0; i < sp; ++i) a[j * sp + i] = s[j * sp + i] / std::sqrt(s[i * sp + i] * s[j * sp + j]);
   }
   if (!jacobi(a.data(), p, ev.data(), vec.data()) || !(ev[0] > 1e-12 * ev[sp - 1])) return false;
   a.assign(s, s + sp * sp);
   if (!jacobi(a.data(), p, ev.data(), vec.data()) || !(ev[0] > 0)) return false;
   for (size_t j = 0; j < sp; ++j) {
+    kutil::intr(static_cast<double>(sp));
     for (size_t i = 0; i < sp; ++i) {
       double t = 0.0;
       for (size_t k = 0; k < sp; ++k) t += vec[k * sp + i] * std::pow(ev[k], e) * vec[k * sp + j];
@@ -194,6 +197,7 @@ double rkwald(const double *fr, const double *pz, const double *rz, const double
     }
   }
   for (size_t j = 0; j < k; ++j) {
+    kutil::intr(static_cast<double>(k));
     for (size_t l = 0; l < k; ++l) {
       double t = 0.0;
       for (size_t i = 0; i < sn; ++i) t += (w ? w[i] : 1.0) * ey[j * sn + i] * ey[l * sn + i];
@@ -240,6 +244,7 @@ double rkwald(const double *fr, const double *pz, const double *rz, const double
   }
   std::vector<double> tt(k * k), ek(k), uk(k * k), ss(m * m), em(m), vm(m * m);
   for (size_t j = 0; j < k; ++j) {
+    kutil::intr(static_cast<double>(k));
     for (size_t l = 0; l < k; ++l) {
       double t = 0.0;
       for (size_t a = 0; a < m; ++a) t += th[a * k + j] * th[a * k + l];
@@ -247,6 +252,7 @@ double rkwald(const double *fr, const double *pz, const double *rz, const double
     }
   }
   for (size_t a = 0; a < m; ++a) {
+    kutil::intr(static_cast<double>(m));
     for (size_t c = 0; c < m; ++c) {
       double t = 0.0;
       for (size_t j = 0; j < k; ++j) t += th[a * k + j] * th[c * k + j];
@@ -285,6 +291,7 @@ double rkwald(const double *fr, const double *pz, const double *rz, const double
     }
   }
   for (size_t r = 0; r < d; ++r) {
+    kutil::intr(static_cast<double>(d));
     for (size_t c = 0; c < d; ++c) {
       double t = 0.0;
       for (size_t x = 0; x < km; ++x) {
@@ -298,6 +305,7 @@ double rkwald(const double *fr, const double *pz, const double *rz, const double
   if (!spdinv(om.data(), static_cast<int>(d), oi.data(), os.data())) return kutil::nan();
   double rk = 0.0;
   for (size_t r = 0; r < d; ++r) {
+    kutil::intr(static_cast<double>(d));
     for (size_t c = 0; c < d; ++c) rk += lam[r] * oi[c * d + r] * lam[c];
   }
   return rk;
@@ -394,6 +402,7 @@ int clab_ivfek(const double *y, const double *xe, int pe, const double *xx, int 
       }
     }
     for (int a = 0; a < q; ++a) {
+      kutil::intr(static_cast<double>(q));
       for (int c = 0; c < q; ++c) {
         kutil::ksum t;
         for (size_t i = 0; i < sn; ++i) t.add((w ? w[i] : 1.0) * rz[sz(n, a) + i] * rz[sz(n, c) + i]);
@@ -426,6 +435,7 @@ int clab_ivfek(const double *y, const double *xe, int pe, const double *xx, int 
                    vf.data(), sc);
       std::vector<double> vz(sz(q, q));
       for (int a = 0; a < q; ++a) {
+        kutil::intr(static_cast<double>(q));
         for (int c = 0; c < q; ++c) {
           vz[sz(c, q) + static_cast<size_t>(a)] = vf[sz(c, q + px) + static_cast<size_t>(a)];
           xi2[sz(c, q) + static_cast<size_t>(a)] = vz[sz(c, q) + static_cast<size_t>(a)];
@@ -437,6 +447,7 @@ int clab_ivfek(const double *y, const double *xe, int pe, const double *xx, int 
         pev::cinv(xi2, q, iv.data());
         double wd = 0.0;
         for (int a = 0; a < q; ++a) {
+          kutil::intr(static_cast<double>(q));
           for (int c = 0; c < q; ++c) wd += bz[a] * iv[sz(c, q) + static_cast<size_t>(a)] * bz[c];
         }
         wald = wd / q;
@@ -447,6 +458,7 @@ int clab_ivfek(const double *y, const double *xe, int pe, const double *xx, int 
       if (pe == 1) {
         double num = 0.0, den = 0.0;
         for (int a = 0; a < q; ++a) {
+          kutil::intr(static_cast<double>(q));
           for (int c = 0; c < q; ++c) {
             num += bz[a] * qq[sz(c, q) + static_cast<size_t>(a)] * bz[c];
             den += vz[sz(c, q) + static_cast<size_t>(a)] * qq[sz(a, q) + static_cast<size_t>(c)];
@@ -460,6 +472,7 @@ int clab_ivfek(const double *y, const double *xe, int pe, const double *xx, int 
         // eigenvalues)
         std::vector<double> mq(sz(q, q)), ev(static_cast<size_t>(q)), vec(sz(q, q));
         for (int a = 0; a < q; ++a) {
+          kutil::intr(static_cast<double>(q));
           for (int c = 0; c < q; ++c) {
             double t = 0.0;
             for (int e = 0; e < q; ++e) {
@@ -479,6 +492,7 @@ int clab_ivfek(const double *y, const double *xe, int pe, const double *xx, int 
         std::vector<double> lq(qq), lvl(sz(q, q));
         if (pev::chol(lq.data(), q)) {
           for (int a = 0; a < q; ++a) {
+            kutil::intr(static_cast<double>(q));
             for (int c = 0; c < q; ++c) {
               double t = 0.0;
               for (int e = a; e < q; ++e) {
@@ -701,6 +715,7 @@ int clab_expgmm(const double *y, const double *x, int k, const double *z, int s,
   auto obj = [&]() {
     double q = 0.0;
     for (size_t c = 0; c < ss; ++c) {
+      kutil::intr(static_cast<double>(ss));
       for (size_t e = 0; e < ss; ++e) q += g[e] * w[c * ss + e] * g[c];
     }
     return q;
@@ -783,6 +798,7 @@ int clab_expgmm(const double *y, const double *x, int k, const double *z, int s,
   auto fail = [](int r) { return r == -3 ? CLAB_EINTR : CLAB_EDOM; };
   // the first step: the nonlinear instrumental-variables weight (Z'Z)^-1
   for (size_t c = 0; c < ss; ++c) {
+    kutil::intr(static_cast<double>(ss));
     for (size_t e = 0; e < ss; ++e) {
       double v = 0.0;
       for (size_t i = 0; i < sn; ++i) v += z[c * sn + i] * z[e * sn + i];
@@ -824,6 +840,7 @@ int clab_expgmm(const double *y, const double *x, int k, const double *z, int s,
       }
     }
     for (size_t j = 0; j < sk; ++j) {
+      kutil::intr(static_cast<double>(sk));
       for (size_t l = 0; l < sk; ++l) {
         double v = 0.0;
         for (size_t c = 0; c < ss; ++c) v += wg[j * ss + c] * wsw[l * ss + c];
@@ -886,6 +903,7 @@ int clab_ivoid(const double *y, const double *xe, int pe, const double *xx, int 
   std::vector<double> sc(sz(m > p ? m : p, m > p ? m : p)), wz(sz(m, p)), aa(sz(p, p));
   std::vector<double> ai(sz(p, p)), hh(sp), u(sn), wm(sz(m, m)), sm(sz(m, m)), sm2(sz(m, m));
   for (size_t c = 0; c < smm; ++c) {
+    kutil::intr(static_cast<double>(smm));
     for (size_t e = 0; e < smm; ++e) {
       double t = 0.0;
       for (size_t i = 0; i < sn; ++i) t += zm[c * sn + i] * zm[e * sn + i];
@@ -942,6 +960,7 @@ int clab_ivoid(const double *y, const double *xe, int pe, const double *xx, int 
   auto quad = [&](const double *wt) {
     double t = 0.0;
     for (size_t c = 0; c < smm; ++c) {
+      kutil::intr(static_cast<double>(smm));
       for (size_t e = 0; e < smm; ++e) t += zu[e] * wt[c * smm + e] * zu[c];
     }
     return t;
@@ -1068,6 +1087,7 @@ int clab_updwn(const double *ax, const double *ay, const double *wd, int n, cons
       continue;
     }
     // the sources within band: exactly one is needed
+    kutil::intr(ns);
     int hit = -1, nh = 0;
     double best = 0.0;
     for (int s = 0; s < ns; ++s) {
@@ -1143,6 +1163,7 @@ int clab_vcx(const double *sco, int n, int p, const double *brd, int kind, const
     for (int g = 0; g < nc; ++g) {
       const double *v = s.data() + static_cast<size_t>(g) * sp;
       for (size_t j = 0; j < sp; ++j) {
+        kutil::intr(static_cast<double>(sp));
         for (size_t k = 0; k < sp; ++k) m[k * sp + j] += sg * v[j] * v[k];
       }
     }
@@ -1180,6 +1201,7 @@ int clab_vcx(const double *sco, int n, int p, const double *brd, int kind, const
         const double *hb = h.data() + b * sp;
         const double wl = b == a ? 1.0 : 1.0 - d / (lag + 1.0);
         for (size_t j = 0; j < sp; ++j) {
+          kutil::intr(static_cast<double>(sp));
           for (size_t k = 0; k < sp; ++k) {
             m[k * sp + j] += b == a ? ha[j] * ha[k] : wl * (ha[j] * hb[k] + hb[j] * ha[k]);
           }
@@ -1200,6 +1222,7 @@ int clab_vcx(const double *sco, int n, int p, const double *brd, int kind, const
     // weights 1 - d / (lag + 1)
     for (size_t i = 0; i < sn; ++i) {
       for (size_t j = 0; j < sp; ++j) {
+        kutil::intr(static_cast<double>(sp));
         for (size_t k = 0; k < sp; ++k) m[k * sp + j] += sco[j * sn + i] * sco[k * sn + i];
       }
     }
@@ -1221,6 +1244,7 @@ int clab_vcx(const double *sco, int n, int p, const double *brd, int kind, const
           if (!(d > 0)) continue;
           const double wl = 1.0 - d / (lag + 1.0);
           for (size_t j = 0; j < sp; ++j) {
+            kutil::intr(static_cast<double>(sp));
             for (size_t k = 0; k < sp; ++k) {
               m[k * sp + j] += wl * (sco[j * sn + static_cast<size_t>(i)] * sco[k * sn + static_cast<size_t>(r)] +
                                      sco[j * sn + static_cast<size_t>(r)] * sco[k * sn + static_cast<size_t>(i)]);
@@ -1233,6 +1257,7 @@ int clab_vcx(const double *sco, int n, int p, const double *brd, int kind, const
   // fac brd m brd
   std::vector<double> t1(sp * sp, 0.0);
   for (size_t j = 0; j < sp; ++j) {
+    kutil::intr(static_cast<double>(sp));
     for (size_t k = 0; k < sp; ++k) {
       double a = 0.0;
       for (size_t l = 0; l < sp; ++l) a += brd[l * sp + j] * m[k * sp + l];
@@ -1240,6 +1265,7 @@ int clab_vcx(const double *sco, int n, int p, const double *brd, int kind, const
     }
   }
   for (size_t j = 0; j < sp; ++j) {
+    kutil::intr(static_cast<double>(sp));
     for (size_t k = 0; k < sp; ++k) {
       double a = 0.0;
       for (size_t l = 0; l < sp; ++l) a += t1[l * sp + j] * brd[k * sp + l];

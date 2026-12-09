@@ -38,6 +38,7 @@
 
 #include "crimlab.h"
 #include "jrun.h"
+#include "kutil.h"
 
 extern "C" int clab_selftest(char *sink, int cap, int *nfail);
 
@@ -2344,6 +2345,10 @@ PyObject *call(Fn f, int n, PyObject *args) {
     return r;
   } catch (const Raised &) {
     clab_intrd(1);
+    return nullptr;
+  } catch (const kutil::Stop &) {  // a helper's poll (src/kutil.h intr())
+    clab_intrd(1);
+    if (!PyErr_Occurred()) PyErr_SetNone(PyExc_KeyboardInterrupt);
     return nullptr;
   } catch (const std::exception &) {  // std::bad_alloc, std::length_error
     return PyErr_NoMemory();

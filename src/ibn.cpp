@@ -100,6 +100,7 @@ bool wlogit(const double *z, const double *y, const double *w, int n, int k, dou
         for (int j = 0; j < k; ++j) e += z[static_cast<std::size_t>(j) * n + i] * coef[j];
         const double mu = lgs(e), v = w[i] * mu * (1 - mu);
         for (int j = 0; j < k; ++j) {
+          kutil::intr(static_cast<double>(k));
           for (int m = j; m < k; ++m) {
             L[j * k + m] += v * z[static_cast<std::size_t>(j) * n + i] * z[static_cast<std::size_t>(m) * n + i];
           }
@@ -455,6 +456,7 @@ int clab_ibench(const double *y, const int *off, const double *x, int n, int p, 
       const double e = e0 + bd[1] * d[static_cast<std::size_t>(i)], mu = lgs(e);
       const double rr = wt[static_cast<std::size_t>(i)] * (y[i] - mu);
       for (int j = 0; j < kd; ++j) {
+        kutil::intr(static_cast<double>(kd));
         for (int m = 0; m < kd; ++m) {
           M[static_cast<std::size_t>(j) * kd + m] += rr * rr * Z[static_cast<std::size_t>(j) * un + i] * Z[static_cast<std::size_t>(m) * un + i];
         }
@@ -476,6 +478,7 @@ int clab_ibench(const double *y, const int *off, const double *x, int n, int p, 
     csolve(Ld.data(), kd, hg.data());
     double v = 0;
     for (int j = 0; j < kd; ++j) {
+      kutil::intr(static_cast<double>(kd));
       for (int m = 0; m < kd; ++m) v += hg[static_cast<std::size_t>(j)] * M[static_cast<std::size_t>(j) * kd + m] * hg[static_cast<std::size_t>(m)];
     }
     const double te = (m1 - m0) / nk;

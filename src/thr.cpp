@@ -347,6 +347,7 @@ int clab_thrtst(const double *stops, const double *srch, const double *hits, con
     auto quad = [&](const double *x1, const double *x2) {
       double v = 0.0;
       for (int p1 = 0; p1 < np; ++p1) {
+        kutil::intr(static_cast<double>(np));
         for (int p2 = 0; p2 < np; ++p2) {
           v += (x1[p1] - (x2 ? x2[p1] : 0.0)) * cov[static_cast<std::size_t>(p2) * np + p1] *
                (x1[p2] - (x2 ? x2[p2] : 0.0));
@@ -400,6 +401,7 @@ int clab_thrrk(const double *stops, const double *srch, const double *hits, cons
   int row = 0;
   const int np = no * (no - 1);
   for (int x = 0; x < no; ++x) {
+    kutil::intr(static_cast<double>(no - x));
     for (int y = x + 1; y < no; ++y) {
       for (int ms = 0; ms < 2; ++ms) {
         double lo = HUGE_VAL, hi = -HUGE_VAL;
@@ -469,6 +471,7 @@ int clab_thrrk(const double *stops, const double *srch, const double *hits, cons
     std::vector<char> ab(static_cast<std::size_t>(no) * no, 0);  // ab[x no + y]: x above y
     for (int j = 0; j < ng; ++j) {
       for (int x = 0; x < no; ++x) {
+        kutil::intr(static_cast<double>(no));
         for (int y = 0; y < no; ++y) {
           if (x == y) continue;
           const std::size_t cx = static_cast<std::size_t>(x) + static_cast<std::size_t>(no) * j;

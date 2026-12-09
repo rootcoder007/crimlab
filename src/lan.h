@@ -19,6 +19,7 @@
 #include "dstd.h"
 #include "crimlab.h"
 #include "json.h"
+#include "kutil.h"
 
 namespace lan {
 
@@ -46,6 +47,7 @@ inline double qf(const Vec &g, const Vec &v) {
   const std::size_t p = g.size();
   double s = 0;
   for (std::size_t u = 0; u < p; ++u) {
+    kutil::intr(static_cast<double>(p));
     for (std::size_t w = 0; w < p; ++w) s = s + g[u] * v[u + p * w] * g[w];
   }
   return s;
@@ -97,6 +99,7 @@ inline Vec slv(const Vec &l, const Vec &b) {
 inline Vec vinv(const Vec &l, std::size_t p) {
   Vec v(p * p, 0.0), e(p, 0.0);
   for (std::size_t j = 0; j < p; ++j) {
+    kutil::intr(static_cast<double>(p));
     for (std::size_t i = 0; i < p; ++i) e[i] = i == j ? 1.0 : 0.0;
     const Vec x = slv(l, e);
     for (std::size_t i = 0; i < p; ++i) v[i + p * j] = x[i];
@@ -263,6 +266,7 @@ inline Vec hess(const Dat &d, const Map &mp, const Pr &pr, bool acat, double psd
   const std::size_t n = zz(d.n), J = zz(d.M) - 1, P = mp.col.size();
   std::vector<Vec> inf(J * J);
   for (std::size_t j = 0; j < J; ++j) {
+    kutil::intr(static_cast<double>(J));
     for (std::size_t k = j; k < J; ++k) {
       Vec &v = inf[j * J + k];
       v.assign(n, 0.0);
@@ -282,6 +286,7 @@ inline Vec hess(const Dat &d, const Map &mp, const Pr &pr, bool acat, double psd
   }
   Vec h(P * P, 0.0), w(n), t(n);
   for (std::size_t u = 0; u < P; ++u) {
+    kutil::intr(static_cast<double>(P));
     for (std::size_t v = u; v < P; ++v) {
       const int tu = mp.thr[u], tv = mp.thr[v];
       const std::size_t u0 = tu == 0 ? 0 : zz(tu) - 1, u1 = tu == 0 ? J : zz(tu);
@@ -442,6 +447,7 @@ inline void wald(const Ml &k, const Dat &d, Vec &st, Vec &df, Vec &pv) {
     for (std::size_t a = 0; a < m; ++a) dd[a] = k.th[ix[a + 1]] - k.th[ix[a]];
     const Vec &v = k.v;
     for (std::size_t b = 0; b < m; ++b) {
+      kutil::intr(static_cast<double>(m));
       for (std::size_t a = 0; a < m; ++a) {
         vd[a + m * b] = v[ix[a + 1] + P * ix[b + 1]] - v[ix[a + 1] + P * ix[b]] - v[ix[a] + P * ix[b + 1]] +
                         v[ix[a] + P * ix[b]];
@@ -697,6 +703,7 @@ inline Vec wtv(const Wt &w, const Vec &v, std::size_t n) {
 inline double tab(const Vec &a, const Vec &b, std::size_t k) {
   double s = 0;
   for (std::size_t i = 0; i < k; ++i) {
+    kutil::intr(static_cast<double>(k));
     for (std::size_t j = 0; j < k; ++j) s = s + a[i + k * j] * b[j + k * i];
   }
   return s;
@@ -704,6 +711,7 @@ inline double tab(const Vec &a, const Vec &b, std::size_t k) {
 inline Vec mm(const Vec &a, const Vec &b, std::size_t k) {
   Vec m(k * k);
   for (std::size_t i = 0; i < k; ++i) {
+    kutil::intr(static_cast<double>(k));
     for (std::size_t j = 0; j < k; ++j) {
       double s = 0;
       for (std::size_t q = 0; q < k; ++q) s = s + a[i + k * q] * b[q + k * j];
@@ -716,6 +724,7 @@ inline Vec mm(const Vec &a, const Vec &b, std::size_t k) {
 inline Vec cp(const Vec &a, const Vec &b, std::size_t n, std::size_t k) {
   Vec m(k * k), t(n);
   for (std::size_t i = 0; i < k; ++i) {
+    kutil::intr(static_cast<double>(k));
     for (std::size_t j = 0; j < k; ++j) {
       for (std::size_t q = 0; q < n; ++q) t[q] = a[i * n + q] * b[j * n + q];
       m[i + k * j] = rs(t);
@@ -982,6 +991,7 @@ inline int lmsp(const Vec &y, const Vec &x1, std::size_t n, std::size_t k, const
   const Vec bm = cp(x1, wx, n, k);
   Vec bt(k * k);
   for (std::size_t i = 0; i < k; ++i) {
+    kutil::intr(static_cast<double>(k));
     for (std::size_t j = 0; j < k; ++j) bt[i + k * j] = bm[j + k * i];
   }
   const Vec q = mm(xi, bm, k), r = mm(xi, bt, k);

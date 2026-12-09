@@ -80,6 +80,7 @@ int clab_knxnr(const double *x, const double *y, const double *t, int n, const d
   std::vector<double> tcount(kt, 0.0);
   double prev = 0;
   for (int b = 0; b < kt; ++b) {
+    kutil::intr(static_cast<double>(n));
     std::int64_t c = 0;
     int j = 0;
     for (int i = 0; i < n; ++i) {

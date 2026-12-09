@@ -91,6 +91,7 @@ void xwx(const vd &X, int n, int k, const double *w, const double *v, vd &a, vd 
   a.assign(static_cast<std::size_t>(k) * k, 0.0);
   r.assign(static_cast<std::size_t>(k), 0.0);
   for (int j = 0; j < k; ++j) {
+    kutil::intr(static_cast<double>(k));
     for (int l = 0; l < k; ++l) {
       double s = 0;
       for (int i = 0; i < n; ++i) s += X[at(i, j, n)] * (w ? w[i] : 1.0) * X[at(i, l, n)];
@@ -181,8 +182,10 @@ int newton(Fo f, Gr g, int k, double tol, vd &x, double *fx, vd &H, int *iters) 
       g(xm.data(), gm.data());
       for (int l = 0; l < k; ++l) H[at(j, l, k)] = (gp[l] - gm[l]) / (2 * h);
     }
-    for (int j = 0; j < k; ++j)
+    for (int j = 0; j < k; ++j) {
+      kutil::intr(static_cast<double>(k - j));
       for (int l = j + 1; l < k; ++l) H[at(j, l, k)] = H[at(l, j, k)] = (H[at(j, l, k)] + H[at(l, j, k)]) / 2;
+    }
     vd nH(H);
     for (double &e : nH) e = -e;
     if (!solve(nH, gv, k, st)) return CLAB_EDOM;
@@ -346,8 +349,10 @@ int clab_lerprc(const int *rp, const int *ci, const double *w, int n, double rho
   if (n < 1 || !dense(rp, ci, w, n, A)) return CLAB_EARG;
   if (!(rho >= 0 && rho <= 1) || !kutil::pos(tau)) return CLAB_EDOM;
   const vd L = lap(A, n);
-  for (int j = 0; j < n; ++j)
+  for (int j = 0; j < n; ++j) {
+    kutil::intr(static_cast<double>(n));
     for (int i = 0; i < n; ++i) q[at(i, j, n)] = tau * (rho * L[at(i, j, n)] + (1 - rho) * (i == j ? 1.0 : 0.0));
+  }
   return CLAB_OK;
 } CLAB_CATCH(CLAB_ENOMEM)
 
@@ -362,8 +367,10 @@ int clab_bym2(const int *rp, const int *ci, const double *w, int n, double tau, 
   std::fill(g, g + static_cast<std::size_t>(n) * n, 0.0);
   for (int k = 0; k < n; ++k) {
     if (!(val[k] > tol * top)) continue;
-    for (int j = 0; j < n; ++j)
+    for (int j = 0; j < n; ++j) {
+      kutil::intr(static_cast<double>(n));
       for (int i = 0; i < n; ++i) g[at(i, j, n)] += vec[at(i, k, n)] * vec[at(j, k, n)] / val[k];
+    }
   }
   double sl = 0;
   for (int i = 0; i < n; ++i) {
@@ -372,8 +379,10 @@ int clab_bym2(const int *rp, const int *ci, const double *w, int n, double tau, 
   }
   const double s = std::exp(sl / n);
   *scale = s;
-  for (int j = 0; j < n; ++j)
+  for (int j = 0; j < n; ++j) {
+    kutil::intr(static_cast<double>(n));
     for (int i = 0; i < n; ++i) cov[at(i, j, n)] = ((1 - phi) * (i == j ? 1.0 : 0.0) + phi * g[at(i, j, n)] / s) / tau;
+  }
   return CLAB_OK;
 } CLAB_CATCH(CLAB_ENOMEM)
 
@@ -728,12 +737,14 @@ int clab_evfilt(const double *y, int n, const double *x, int p, const int *rp, c
       for (int j = 0; j < n; ++j) a += (A[at(i, j, n)] + A[at(j, i, n)]) / 2 * Hq[at(j, k, n)];
       SQ[at(i, k, n)] = a;
     }
-  for (int k = 0; k < m; ++k)
+  for (int k = 0; k < m; ++k) {
+    kutil::intr(static_cast<double>(m));
     for (int l = 0; l < m; ++l) {
       double a = 0;
       for (int i = 0; i < n; ++i) a += Hq[at(i, k, n)] * SQ[at(i, l, n)];
       M[at(k, l, m)] = a;
     }
+  }
   vd val(static_cast<std::size_t>(m)), vec(M.size());
   if (!gla::jacobi(M.data(), m, val.data(), vec.data())) return CLAB_EDOM;
   vd E(static_cast<std::size_t>(n) * m, 0.0);

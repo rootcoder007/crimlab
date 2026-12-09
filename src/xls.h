@@ -15,6 +15,7 @@
 #include <vector>
 
 #include "gla.h"
+#include "kutil.h"
 
 namespace xls {
 
@@ -50,6 +51,7 @@ struct Proj {
       for (int i = 0; i < n; ++i) xc[z(j) * z(n) + z(i)] = xj[i] - mu[z(j)];
     }
     for (int a = 0; a < k; ++a) {
+      kutil::intr(static_cast<double>(k));
       for (int b = a; b < k; ++b) {
         double s = 0;
         const double *xa = &xc[z(a) * z(n)], *xb = &xc[z(b) * z(n)];

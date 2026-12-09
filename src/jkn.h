@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "erk.h"
+#include "kutil.h"
 
 namespace jkn {
 
@@ -63,6 +64,7 @@ inline long nw(const V &gam, const V &rt, const V &mu, const V &cc, Nw &o) {
   // t(I - rt), column-major
   V a(k * k);
   for (std::size_t i = 0; i < k; ++i) {
+    kutil::intr(static_cast<double>(k));
     for (std::size_t j = 0; j < k; ++j) a[j + i * k] = (i == j ? 1.0 : 0.0) - rt[i + j * k];
   }
   if (!gsolve(a, gam, k, o.lam)) return -2;
@@ -99,6 +101,7 @@ inline bool cl(const V &rt, const V &mu, const V &cc, std::size_t n, Cl &o) {
   // t(I - rt) with its first row replaced by e1, column-major
   V a(k * k), b(k, 0.0);
   for (std::size_t i = 0; i < k; ++i) {
+    kutil::intr(static_cast<double>(k));
     for (std::size_t j = 0; j < k; ++j) a[j + i * k] = (i == j ? 1.0 : 0.0) - rt[i + j * k];
   }
   for (std::size_t j = 0; j < k; ++j) a[0 + j * k] = j == 0 ? 1.0 : 0.0;

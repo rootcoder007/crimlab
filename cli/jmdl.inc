@@ -1091,13 +1091,13 @@ bool qntreg(Ctx &c, Val &out) {
     Vec u;
     // a failed allocation is answered at clab_jrun() ("qntreg: not enough
     // memory for this size."), or by the new-handler without exceptions
-    u.assign(nb * G, 0.0);
-    clab_unif(seed, sat<int>(nb * G), u.data());
+    u.assign(G, 0.0);
     std::vector<Vec> est;
     for (std::size_t r = 0; r < nb; ++r) {
       Ix idx;
+      kutil::unifs(seed, r * G, G, u.data());  // one replicate's draws at a time
       for (std::size_t j = 0; j < G; ++j) {
-        std::size_t pk = sat<std::size_t>(std::floor(u[r * G + j] * static_cast<double>(G)));
+        std::size_t pk = sat<std::size_t>(std::floor(u[j] * static_cast<double>(G)));
         pk = pk >= G ? G - 1 : pk;
         idx.insert(idx.end(), rows[pk].begin(), rows[pk].end());
       }

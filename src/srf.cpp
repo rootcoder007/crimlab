@@ -22,6 +22,7 @@
 #include <vector>
 
 #include "svk.h"
+#include "kutil.h"
 
 namespace svk {
 
@@ -232,6 +233,7 @@ bool srfax(const View &V, const Node &a, const std::vector<double> &x, const std
   double bu = HUGE_VAL;
   int zi = 0, zj = 0;
   for (int i = 0; i < 2; ++i) {
+    kutil::intr(static_cast<double>(2));
     for (int j = 0; j < 2; ++j) {
       V.put(X[i], Y[j], V.z0, u, w, d);
       if (u < bu) { bu = u; zi = i; zj = j; }
@@ -303,6 +305,7 @@ bool srfbox(const View &V, const Node &a, const std::vector<double> &x, const st
   int ci = 0, cj = 0;
   double best = -HUGE_VAL;
   for (int i = 0; i < 2; ++i) {
+    kutil::intr(static_cast<double>(2));
     for (int j = 0; j < 2; ++j) {
       double u, v, d;
       V.put(X[i], Y[j], V.z0, u, v, d);
@@ -312,6 +315,7 @@ bool srfbox(const View &V, const Node &a, const std::vector<double> &x, const st
   std::vector<double> bx, by, bf;
   std::vector<char> bz;
   for (int i = 0; i < 2; ++i) {
+    kutil::intr(static_cast<double>(2));
     for (int j = 0; j < 2; ++j) {
       seg(V, X[i], Y[j], H[0], X[i], Y[j], H[1], bx, by);
       bf.push_back(i == ci && j == cj);
@@ -551,11 +555,13 @@ bool k_smxsrf(const Node &a, Node &out, std::string &err) {
   --k;
   for (int m = 0; m < ne; ++m) {
     for (int b = 0; b < ng; ++b) {
+      kutil::intr(static_cast<double>(ng));
       for (int c = 0; c < ng; ++c) {
         Y(k, 0) = gx[sz(b)];
         Y(k, 1) = gy[sz(c)];
         double s = 0;
         for (int i = 0; i < n; ++i) {
+          kutil::intr(static_cast<double>(n - i));
           for (int l = i + 1; l < n; ++l) {
             if (!full && i != k && l != k) continue;
             if (j > 0 && !(i == j - 1 || l == j - 1)) continue;
@@ -712,6 +718,7 @@ bool k_shpsrf(const Node &a, Node &out, std::string &err) {
   Mat L(ng, ng), G(ng, ng);
   std::vector<double> c;
   for (int b = 0; b < ng; ++b) {
+    kutil::intr(static_cast<double>(ng));
     for (int d = 0; d < ng; ++d) {
       tw(gx[sz(b)], gy[sz(d)], c);
       L(b, d) = loss(c) / n;

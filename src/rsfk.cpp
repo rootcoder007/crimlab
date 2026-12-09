@@ -146,6 +146,7 @@ static std::vector<double> gpnm(const std::function<double(const std::vector<dou
     ++it;
     std::vector<double> c0(p, 0), xr(p), xe(p), xc(p);
     for (std::size_t j = 0; j < p; ++j) {
+      kutil::intr(static_cast<double>(p));
       for (std::size_t q = 0; q < p; ++q) c0[q] += xs[j][q];
     }
     for (double &z : c0) z /= static_cast<double>(p);
@@ -197,6 +198,7 @@ static std::vector<double> gphess(const std::function<double(const std::vector<d
     return g(z);
   };
   for (std::size_t i = 0; i < q; ++i) {
+    kutil::intr(static_cast<double>(q));
     for (std::size_t j = i; j < q; ++j) {
       double v;
       if (i == j) {
@@ -730,15 +732,20 @@ void nmlab(std::size_t p, std::size_t k, Fit &f) {
     }
   }
   for (std::size_t r = 0; r < q; ++r) {
+    kutil::intr(static_cast<double>(q));
     for (std::size_t cc = 0; cc < q; ++cc) tt[r] += J(r, cc) * t[cc];
   }
   for (std::size_t r = 0; r < q; ++r) {
+    kutil::intr(static_cast<double>(q));
     for (std::size_t cc = 0; cc < q; ++cc) {
+      kutil::intr(static_cast<double>(q));
       for (std::size_t m = 0; m < q; ++m) tmp[r * q + cc] += J(r, m) * f.v[m * q + cc];
     }
   }
   for (std::size_t r = 0; r < q; ++r) {
+    kutil::intr(static_cast<double>(q));
     for (std::size_t cc = 0; cc < q; ++cc) {
+      kutil::intr(static_cast<double>(q));
       for (std::size_t m = 0; m < q; ++m) vv[r * q + cc] += tmp[r * q + m] * J(cc, m);
     }
   }

@@ -559,6 +559,10 @@ bool erlstf(Ctx &c, Val &out) {
     ld[i] = e.lam[i] / e.mu[i];
     mx = std::max(mx, ld[i]);
   }
+  if (mx > erk::cbig) {
+    return ckstop(c, "the load `lam / mu` = %s needs more servers than can be counted (2147483647)",
+                  rfmt(mx).c_str());
+  }
   double cmax = 0;
   if (!c.has("cmax")) {
     cmax = std::ceil(mx) + 10 * std::ceil(std::sqrt(mx)) + 50;

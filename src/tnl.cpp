@@ -38,6 +38,7 @@ bool dwin(const Node &a, Mat &D, Mat &W, std::string &err) {
   }
   W = Mat(n, n, 1.0);
   for (int i = 0; i < n; ++i) {
+    kutil::intr(static_cast<double>(n));
     for (int j = 0; j < n; ++j) {
       if (!Wi.v.empty()) W(i, j) = Wi(i, j);
       if (std::isnan(D(i, j)) || std::isnan(D(j, i)) || i == j) W(i, j) = 0;
@@ -658,12 +659,14 @@ bool k_smxgrv(const Node &a, Node &out, std::string &err) {
   Mat S(n, n), D(n, n), W(n, n);
   std::vector<double> m(smx::z(n), 0.0);
   for (int i = 0; i < n; ++i) {
+    kutil::intr(static_cast<double>(n));
     for (int j = 0; j < n; ++j) {
       if (i != j) S(i, j) = (N(i, j) + N(j, i)) / 2;
       m[smx::z(i)] += S(i, j);
     }
   }
   for (int i = 0; i < n; ++i) {
+    kutil::intr(static_cast<double>(n));
     for (int j = 0; j < n; ++j) {
       if (i == j) continue;
       W(i, j) = S(i, j) > 0 ? 1.0 : 0.0;

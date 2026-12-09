@@ -29,6 +29,7 @@ int clab_crchyp(const double *x, const double *y, int n, const double *hx, const
   double best = -1.0;
   int bi = 0, bj = 1;
   for (int i = 0; i < n; ++i) {
+    kutil::intr(static_cast<double>(n - i));
     for (int j = i + 1; j < n; ++j) {
       const double d = std::hypot(x[i] - x[j], y[i] - y[j]);
       if (d > best) {

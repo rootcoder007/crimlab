@@ -38,6 +38,7 @@ bool fin(const double *a, int p) {
 
 void eye(double *h, int p, double s) {
   for (int j = 0; j < p; ++j) {
+    kutil::intr(static_cast<double>(p));
     for (int i = 0; i < p; ++i) h[ix(i, j, p)] = i == j ? s : 0.0;
   }
 }
@@ -45,6 +46,7 @@ void eye(double *h, int p, double s) {
 // c = a b, m x m
 void mmul(const double *a, const double *b, double *c, int m) {
   for (int i = 0; i < m; ++i) {
+    kutil::intr(static_cast<double>(m));
     for (int j = 0; j < m; ++j) {
       double s = 0;
       for (int k = 0; k < m; ++k) s += a[ix(i, k, m)] * b[ix(k, j, m)];
@@ -65,6 +67,7 @@ double kexact(double d, int n, double *w) {
   double *a = w, *r = w + static_cast<std::size_t>(m) * static_cast<std::size_t>(m),
          *tmp = r + static_cast<std::size_t>(m) * static_cast<std::size_t>(m);
   for (int i = 0; i < m; ++i) {
+    kutil::intr(static_cast<double>(m));
     for (int j = 0; j < m; ++j) a[ix(i, j, m)] = i - j + 1 < 0 ? 0.0 : 1.0;
   }
   for (int i = 0; i < m; ++i) {
@@ -73,6 +76,7 @@ double kexact(double d, int n, double *w) {
   }
   a[ix(m - 1, 0, m)] += 2 * h - 1 > 0 ? std::pow(2 * h - 1, m) : 0.0;
   for (int i = 0; i < m; ++i) {
+    kutil::intr(static_cast<double>(m));
     for (int j = 0; j < m; ++j) {
       for (int g = 1; g <= i - j + 1; ++g) a[ix(i, j, m)] /= g;
     }
@@ -179,6 +183,7 @@ int min(int p, double *u, fn f, void *ctx, int maxit, double gtol, double *fv, i
       }
       const double yhy = dot(g, hy, p);
       for (int j = 0; j < p; ++j) {
+        kutil::intr(static_cast<double>(p));
         for (int i = 0; i < p; ++i) {
           h[ix(i, j, p)] += (sy + yhy) * d[i] * d[j] / (sy * sy) - (hy[i] * d[j] + d[i] * hy[j]) / sy;
         }
@@ -242,6 +247,7 @@ int spdinv(double *a, int p, double rtol) {
     a[ix(j, j, p)] = s;
   }
   for (int j = 0; j < p; ++j) {
+    kutil::intr(static_cast<double>(p - j));
     for (int i = j + 1; i < p; ++i) a[ix(i, j, p)] = a[ix(j, i, p)];
   }
   return 0;

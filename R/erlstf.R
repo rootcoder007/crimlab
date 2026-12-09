@@ -208,6 +208,11 @@ erlstf <- function(lam, mu = 1, tgt = 0.8, t = 0,
   lam0 <- a$lam
   if (lag != "none") a$lam <- .erllag(a, lag, plen, fn)
   ld <- a$lam / a$mu
+  if (max(ld) > 2147483647) {
+    .ckstop(fn, paste("the load `lam / mu` = %s needs more servers than",
+                      "can be counted (2147483647)"),
+            format(max(ld), digits = 15))
+  }
   cmax <- if (is.null(cmax)) {
     ceiling(max(ld)) + 10 * ceiling(sqrt(max(ld))) + 50
   } else {

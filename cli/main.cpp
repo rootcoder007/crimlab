@@ -7,6 +7,9 @@
 // or with -j as JSON. Everything else is clab_jrun() (jrun.cpp).
 #include <algorithm>
 #include <cmath>
+#ifndef __wasi__
+#include <csignal>
+#endif
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -898,6 +901,14 @@ static int mainb(int argc, char **argv) {
 // never an abort. Without exceptions (WebAssembly) clab_jrun()'s
 // new-handler answers instead.
 int main(int argc, char **argv) {
+  // Ctrl-C (SIGINT) ends the program, also when the shell that started it
+  // in the background (sh's `crimlab ... &`) set SIGINT to be ignored, as R
+  // and Python stop their own kernels: a kernel of minutes is never left
+  // running after it was asked to stop. Nothing is kept half-written: a
+  // download goes to a temporary file that only a whole one replaces.
+#ifndef __wasi__  // no signals in WebAssembly
+  std::signal(SIGINT, SIG_DFL);
+#endif
 #if defined(__cpp_exceptions) || defined(_CPPUNWIND)
   try {
     return mainb(argc, argv);

@@ -147,6 +147,7 @@ bool k_mgwreg(const Node &a, Node &out, std::string &err) {
   g.ds.resize(z(n) * z(n));
   std::vector<double> dd(z(n));
   for (int i = 0; i < n; ++i) {
+    kutil::intr(static_cast<double>(n));
     for (int k = 0; k < n; ++k) dd[z(k)] = std::hypot(u[z(i)] - u[z(k)], v[z(i)] - v[z(k)]);
     int *o = g.ord.data() + z(i) * z(n);
     std::iota(o, o + n, 0);
@@ -211,6 +212,7 @@ bool k_mgwreg(const Node &a, Node &out, std::string &err) {
   std::vector<double> S(nn2, 0.0), M(nn2), Cn(nn2);
   for (int j = 0; j < p; ++j) {
     for (int i = 0; i < n; ++i) {
+      kutil::intr(static_cast<double>(n));
       for (int k = 0; k < n; ++k) {
         C[z(j)][z(i) * z(n) + z(k)] = P(j, k);
         S[z(i) * z(n) + z(k)] += X(i, j) * P(j, k);
@@ -228,6 +230,7 @@ bool k_mgwreg(const Node &a, Node &out, std::string &err) {
       const std::vector<double> &xj = xc[z(j)];
       std::vector<double> &Cj = C[z(j)];
       for (int i = 0; i < n; ++i) {
+        kutil::intr(static_cast<double>(n));
         for (int k = 0; k < n; ++k) {
           const std::size_t q = z(i) * z(n) + z(k);
           M[q] = (i == k ? 1.0 : 0.0) - S[q] + xj[z(i)] * Cj[q];

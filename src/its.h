@@ -15,6 +15,7 @@
 #include <vector>
 
 #include "crimlab.h"
+#include "kutil.h"
 
 namespace its {
 
@@ -54,6 +55,7 @@ struct Qr {
   Mat cov() const {
     Mat v(static_cast<std::size_t>(k * k), 0.0);
     for (int i = 0; i < k; ++i) {
+      kutil::intr(static_cast<double>(k));
       for (int j = 0; j < k; ++j) {
         double s = 0;
         for (int l = std::max(i, j); l < k; ++l) s += ri[static_cast<std::size_t>(i + k * l)] * ri[static_cast<std::size_t>(j + k * l)];
@@ -204,6 +206,7 @@ inline Mat itnw(const Qr& f, const Itx& X, const std::vector<double>& e, const s
   if (std::isnan(lag)) lag = itlag(hx);
   Mat m(static_cast<std::size_t>(k * k), 0.0);
   for (int a = 0; a < k; ++a) {
+    kutil::intr(static_cast<double>(k));
     for (int b = 0; b < k; ++b) {
       double z = 0;
       for (int i = 0; i < pn; ++i) z += at2(s, pn, i, a) * at2(s, pn, i, b);
@@ -213,6 +216,7 @@ inline Mat itnw(const Qr& f, const Itx& X, const std::vector<double>& e, const s
   for (int l = 1; l <= static_cast<int>(lag); ++l) {
     const double w = 1 - l / (lag + 1);
     for (int a = 0; a < k; ++a) {
+      kutil::intr(static_cast<double>(k));
       for (int b = 0; b < k; ++b) {
         double g = 0, gt = 0;
         for (int i = l; i < pn; ++i) {
@@ -226,9 +230,11 @@ inline Mat itnw(const Qr& f, const Itx& X, const std::vector<double>& e, const s
   Mat v(static_cast<std::size_t>(k * k), 0.0);
   const double fac = static_cast<double>(nr) / static_cast<double>(nr - k);
   for (int a = 0; a < k; ++a) {
+    kutil::intr(static_cast<double>(k));
     for (int b = 0; b < k; ++b) {
       double z = 0;
       for (int p = 0; p < k; ++p) {
+        kutil::intr(static_cast<double>(k));
         for (int q = 0; q < k; ++q) z += at2(f.ri, k, a, p) * at2(m, k, p, q) * at2(f.ri, k, b, q);
       }
       v[static_cast<std::size_t>(a + k * b)] = z * fac;

@@ -75,6 +75,7 @@ void comp(const std::vector<double> &w, int nt, int nc, int r, std::vector<doubl
   if (r == 0) return;
   svk::Mat a(nt, nt), e;
   for (int s = 0; s < nt; ++s) {
+    kutil::intr(static_cast<double>(nt));
     for (int t = s; t < nt; ++t) {
       double v = 0.0;
       for (int j = 0; j < nc; ++j) v += w[z(j) * z(nt) + z(s)] * w[z(j) * z(nt) + z(t)];

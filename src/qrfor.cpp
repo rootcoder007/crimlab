@@ -351,6 +351,7 @@ Qb qbase(const std::vector<double> &X, std::size_t n, std::size_t p) {
   m.cols(sd, 0);
   o.T.assign(p * p, 0.0);
   for (std::size_t r = 0; r < p; ++r) {
+    kutil::intr(static_cast<double>(p));
     for (std::size_t c = 0; c < p; ++c) {
       double s = 0.0;
       for (std::size_t l = 0; l < p; ++l) s += m.T[r * p + l] * Ri[l + p * c];
@@ -366,6 +367,7 @@ std::vector<double> tmap(const std::vector<double> &T, const std::vector<double>
   const std::size_t p = g.size();
   std::vector<double> b(p, 0.0);
   for (std::size_t r = 0; r < p; ++r) {
+    kutil::intr(static_cast<double>(p));
     for (std::size_t c = 0; c < p; ++c) b[r] += T[r * p + c] * g[c];
   }
   return b;
@@ -429,6 +431,7 @@ Qlp qlp0(const std::vector<double> &X, std::size_t n, std::size_t p, const std::
   bool bland = false;
   for (std::size_t it = 0; it < 50 * n + 1000; ++it) {
     for (std::size_t k = 0; k < p; ++k) {
+      kutil::intr(static_cast<double>(p));
       for (std::size_t m = 0; m < p; ++m) Xh(static_cast<int>(k), static_cast<int>(m)) = X[m * n + h[k]];
     }
     if (!inv(Xh, Bi)) return o;
@@ -663,6 +666,7 @@ bool k_qntan(const Node &a, Node &out, std::string &err) {
   }
   Mat v(m * p, m * p, std::numeric_limits<double>::quiet_NaN());
   for (int i = 0; i < m; ++i) {
+    kutil::intr(static_cast<double>(m));
     for (int j = 0; j < m; ++j) {
       if (bad[static_cast<std::size_t>(i)] != 0 || bad[static_cast<std::size_t>(j)] != 0) continue;
       const double ti = tau[static_cast<std::size_t>(i)], tj = tau[static_cast<std::size_t>(j)];
@@ -671,9 +675,11 @@ bool k_qntan(const Node &a, Node &out, std::string &err) {
       // T b0 T'
       const std::size_t up = static_cast<std::size_t>(p);
       for (int c = 0; c < p; ++c) {
+        kutil::intr(static_cast<double>(p));
         for (int r = 0; r < p; ++r) {
           double s = 0.0;
           for (std::size_t k = 0; k < up; ++k) {
+            kutil::intr(static_cast<double>(up));
             for (std::size_t l = 0; l < up; ++l) {
               s += qb.T[static_cast<std::size_t>(r) * up + k] * b0(static_cast<int>(k), static_cast<int>(l)) *
                    qb.T[static_cast<std::size_t>(c) * up + l];
@@ -713,8 +719,7 @@ bool k_qntbt(const Node &a, Node &out, std::string &err) {
     rows[k].push_back(i);
   }
   const std::size_t G = rows.size();
-  std::vector<double> u(B * G);
-  clab_unif(seed, static_cast<int>(B * G), u.data());
+  std::vector<double> u(G);
   Mat est(static_cast<int>(B), static_cast<int>(q), kutil::nan());
   for (std::size_t r = 0; r < B; ++r) {
     if (kutil::stop(static_cast<double>(n * p * m))) {
@@ -722,8 +727,9 @@ bool k_qntbt(const Node &a, Node &out, std::string &err) {
       return false;
     }
     std::vector<std::size_t> ix;
+    kutil::unifs(seed, r * G, G, u.data());  // clab_unif(seed)'s draws r G .. r G + G - 1
     for (std::size_t j = 0; j < G; ++j) {
-      const std::size_t pk = std::min(static_cast<std::size_t>(std::floor(u[r * G + j] * static_cast<double>(G))), G - 1);
+      const std::size_t pk = std::min(static_cast<std::size_t>(std::floor(u[j] * static_cast<double>(G))), G - 1);
       ix.insert(ix.end(), rows[pk].begin(), rows[pk].end());
     }
     const std::size_t nn = ix.size();
