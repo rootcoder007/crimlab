@@ -106,10 +106,10 @@ plot.pnmrd <- function(x, ...) {
 #' The image in the file x, PNG or PGM/PPM by its first bytes, read with
 #' the reader's refusal in the name of fn, the function called.
 #' @noRd
-#' The name is checked first (.ckpath: valid text, a path's length): on
-#' Windows, file.exists() of a name that is not valid text stops in R's own
-#' words ("file name conversion problem"), not the caller's.
 .shfile <- function(x, fn, what = "file") {
+  # the name is checked first (.ckpath: valid text, a path's length): on
+  # Windows, file.exists() of a name that is not valid text stops in R's
+  # own words ("file name conversion problem"), not the caller's
   .ckpath(x, fn, what)
   sg <- if (file.exists(x) && !dir.exists(x)) readBin(x, "raw", 8L)
   png <- identical(sg, as.raw(c(137, 80, 78, 71, 13, 10, 26, 10)))
