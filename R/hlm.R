@@ -45,28 +45,39 @@
 #' hlmfit(y ~ x + (1 | g), d)
 #' @export
 hlmfit <- function(formula, data, REML = TRUE) {
-  if (!inherits(formula, "formula")) {
-    stop("`formula` must be a formula", call. = FALSE)
+  f <- "hlmfit"
+  if (!inherits(formula, "formula") || length(formula) != 3L) {
+    .ckstop(f, "`formula` must be a formula with a response, y ~ x + (1 | g)")
   }
+  if (!isTRUE(REML) && !isFALSE(REML)) {
+    .ckstop(f, "`REML` must be TRUE or FALSE")
+  }
+  if (!is.list(data)) .ckstop(f, "`data` must be a data frame")
   parts <- cl_lmmparts(formula)
   gvar <- all.vars(parts$random)
+  tf <- stats::terms(parts$fixed)
+  # an offset would be dropped from the model frame below and so ignored
+  if (!is.null(attr(tf, "offset"))) {
+    .ckstop(f, "offset() terms are not fitted; take the offset from y first")
+  }
   full <- stats::reformulate(
-    c(attr(stats::terms(parts$fixed), "term.labels"), gvar),
+    c(attr(tf, "term.labels"), gvar),
     response = formula[[2L]]
   )
   mf <- stats::model.frame(full, data, na.action = stats::na.omit)
   y <- stats::model.response(mf)
+  if (!is.numeric(y)) .ckstop(f, "the response must be numeric")
   X <- stats::model.matrix(parts$fixed, mf)
   g <- factor(mf[[gvar]])
   # one group leaves the variance ratio unidentified: the search would stop
   # at its bound and report that as an estimate
   if (nlevels(g) < 2L) {
-    stop("the grouping variable `", gvar, "` needs at least two groups; ",
-         "it has ", nlevels(g), call. = FALSE)
+    .ckstop(f, "the grouping variable `%s` needs at least two groups; %s %d",
+            gvar, "it has", nlevels(g))
   }
   # the numbers are the kernel's (src/hlm.cpp), which is what the command line
   # and the other bindings call; the formula and the design matrix are R's
-  fit <- .Call(C_clab_r_hlmfit, as.double(y), X, g, isTRUE(REML))
+  fit <- .Call(C_clab_r_hlmfit, as.double(y), X, g, REML)
   out <- list(
     coefficients = fit$coefficients,
     se = fit$se,
@@ -98,10 +109,13 @@ print.hlmfit <- function(x, ...) {
 #' formula visible in the code.
 #' @noRd
 cl_lmmwalk <- function(e) {
-  if (is.call(e) && identical(e[[1L]], as.name("+"))) {
+  if (cl_lmmop(e, "+")) {
     a <- cl_lmmwalk(e[[2L]])
     b <- cl_lmmwalk(e[[3L]])
     return(list(fixed = c(a$fixed, b$fixed), found = c(a$found, b$found)))
+  }
+  if (cl_lmmop(e, "-")) {
+    return(cl_lmmminus(e))
   }
   inner <- e
   if (is.call(e) && identical(e[[1L]], as.name("("))) {
@@ -113,27 +127,50 @@ cl_lmmwalk <- function(e) {
   list(fixed = list(e), found = list())
 }
 
+#' Whether e is a call of the binary operator op.
+#' @noRd
+cl_lmmop <- function(e, op) {
+  is.call(e) && identical(e[[1L]], as.name(op)) && length(e) == 3L
+}
+
+#' A term taken away (y ~ x + (1 | g) - 1): the walk of the left side, and
+#' the fixed terms of the right kept with their sign, after it; a random
+#' term cannot be taken away.
+#' @noRd
+cl_lmmminus <- function(e) {
+  a <- cl_lmmwalk(e[[2L]])
+  b <- cl_lmmwalk(e[[3L]])
+  if (length(b$found)) {
+    .ckstop("hlmfit", "a random term cannot be taken away with `-`")
+  }
+  neg <- lapply(b$fixed, function(t) call("-", t))
+  list(fixed = c(a$fixed, neg), found = a$found)
+}
+
 #' The one random term of found, (1 | g) with g a name; any other random
 #' part is refused, so that none is dropped.
 #' @noRd
 cl_lmmone <- function(found) {
+  f <- "hlmfit"
   if (!length(found)) {
-    stop("the formula needs one random intercept, as in (1 | group)",
-         call. = FALSE)
+    .ckstop(f, "the formula needs one random intercept, as in (1 | group)")
   }
   one <- "hlmfit() fits one random intercept, (1 | g), with g one variable"
   if (length(found) > 1L) {
-    stop(one, "; the formula has ", length(found), " random terms",
-         call. = FALSE)
+    .ckstop(f, "%s; the formula has %d random terms", one, length(found))
   }
   re <- found[[1L]]
-  if (!identical(re[[1L]], as.name("|")) || !identical(re[[2L]], 1) ||
+  if (!identical(re[[1L]], as.name("|")) || !cl_lmmis1(re[[2L]]) ||
         !is.name(re[[3L]])) {
-    stop(one, "; (", deparse1(re), ") is not one (random slopes and ",
-         "nested or crossed groupings are not implemented)", call. = FALSE)
+    .ckstop(f, "%s; (%s) is not one (random slopes and %s)", one,
+            deparse1(re), "nested or crossed groupings are not implemented")
   }
   re
 }
+
+#' Whether r is the intercept of a random term: 1 (or 1L).
+#' @noRd
+cl_lmmis1 <- function(r) is.numeric(r) && length(r) == 1L && isTRUE(r == 1)
 
 #' @noRd
 cl_lmmparts <- function(formula) {
@@ -142,6 +179,8 @@ cl_lmmparts <- function(formula) {
   # deparse1() always gives one string, so nothing has to be collapsed and the
   # paste() family, which every linter in the world has an opinion about, is not
   # involved at all; no fixed term is the intercept alone
+  # a term taken away is a call to `-` of one argument, deparsed "-x",
+  # which joins the others as " + -x"; formula() reads that as " - x"
   rhs <- if (length(r$fixed)) {
     paste(vapply(r$fixed, deparse1, character(1)), collapse = " + ")
   } else {
