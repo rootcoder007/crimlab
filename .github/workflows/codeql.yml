@@ -59,11 +59,22 @@ jobs:
           config-file: ./.github/codeql/codeql-config.yml
       - name: build the R package and the Python extension
         if: matrix.language == 'c-cpp'
-        # both compile the same kernels; the R build adds the R binding
-        # (src/bind.cpp, src/rchk.cpp), the Python build its extension
+        # The R build compiles every kernel of src/ and the R binding. The
+        # Python extension is compiled here from the tracked files, not by
+        # pip: py/setup.py copies src/ and the CLI's sources to py/ext/k
+        # before it compiles, so every finding in a kernel came twice, once
+        # against the copy. paths-ignore cannot drop that copy, as CodeQL
+        # applies it to C/C++ only without a build (build-mode none); a
+        # traced build reports every file it compiles. So the extension's
+        # own file (py/ext/clab.cpp) and clab_jrun() (cli/jrun.cpp with
+        # its .inc files, by the rule of cli/Makefile) are compiled against
+        # src/ and cli/, and no copy is made.
         run: |
           R CMD INSTALL --no-docs --no-test-load .
-          python -m pip install -v ./py
+          make -C cli build/jrun.o
+          pyinc=$(python -c 'import sysconfig; print(sysconfig.get_paths()["include"])')
+          g++ -std=c++17 -ffp-contract=off -fPIC -DPy_LIMITED_API=0x030A0000 \
+            -Isrc -Icli -I"$pyinc" -c py/ext/clab.cpp -o "$RUNNER_TEMP/clab.o"
       - uses: github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
         with:
           category: "/language:${{ matrix.language }}"
