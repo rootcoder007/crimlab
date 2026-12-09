@@ -833,7 +833,10 @@ template <class F> std::vector<double> hboot(int seed, int nboot, int n, std::si
   if (nboot <= 1) return se;
   svk::rng g(seed);
   std::vector<std::vector<double>> b;
-  for (int r = 0; r < nboot; ++r) b.push_back(f(sample(g, n, n / 2)));
+  for (int r = 0; r < nboot; ++r) {
+    kutil::intr(16384.0);  // a replicate: the host may ask to stop
+    b.push_back(f(sample(g, n, n / 2)));
+  }
   for (std::size_t k = 0; k < ne; ++k) {
     std::vector<double> v;
     for (const auto &e : b) v.push_back(e[k]);

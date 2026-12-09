@@ -432,6 +432,7 @@ bool dmlx(Ctx &c, Val &out) {
     }
     std::vector<int> cf(sat<std::size_t>(nc > nc2 ? nc : nc2));
     for (int r = 0; r < nrep; ++r) {
+      kutil::intr(16384.0);  // a replicate: the host may ask to stop
       const int *cr = cw.data() + (two ? sat<std::size_t>(r) * sn : 0);
       const int ncr = two && r == 1 ? nc2 : nc;
       for (int q = 0; q < ncr; ++q) cf[sat<std::size_t>(q)] = -1;

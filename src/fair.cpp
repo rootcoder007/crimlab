@@ -560,6 +560,7 @@ int clab_nsbnd(const double *pobs, int n, double alo, double ahi, double blo,
   }
   int k = 0;
   for (int i = 0; i < n; ++i) {
+    if (kutil::stop(static_cast<double>(n - i))) return CLAB_EINTR;
     for (int j = i + 1; j < n; ++j, ++k) {
       bd[k] = nan;
       if (std::isnan(lo[i]) || std::isnan(lo[j])) {

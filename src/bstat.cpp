@@ -15,6 +15,7 @@
 #include <vector>
 
 #include "crimlab.h"
+#include "kutil.h"
 #include "rchk.h"
 #include "spin.h"
 #include "tabok.h"
@@ -252,6 +253,7 @@ std::vector<double> perstr(SEXP v, const char *nm, SEXP lev, int ns) {
     for (int s = 0; s < ns; ++s) out[static_cast<std::size_t>(s)] = REAL(d)[s];
   } else {
     for (int s = 0; s < ns; ++s) {
+      kutil::intr(static_cast<double>(XLENGTH(d)));
       int hit = -1;
       for (R_xlen_t j = 0; j < XLENGTH(d); ++j) {
         if (clab::seql(STRING_ELT(vn, j), STRING_ELT(lev, s))) {

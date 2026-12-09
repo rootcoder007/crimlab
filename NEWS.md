@@ -27,6 +27,15 @@
   retries run a step that may fail is raised as the error it is; it used
   to count as one failed resample (or one failed try), and the call ran on
   to the end with a changed answer.
+* Long computations reach R, Python and the host's time limit about
+  five times a second however their work is counted: `qntreg()`'s
+  bootstrap and `dstfit()`, `anomin()`, `vrfmrg()`, `cntmix()` and
+  `cxvol()` answered Ctrl-C or `setTimeLimit()` seconds late, and
+  `nordet()`, `pinpl()`, `erltr()`, `erlcyc()` with huge rates, the
+  label checks of `fairsim()` and `tpdmc()` (now O(n log n)), and the
+  bootstraps and simulations of the Python functions (`qntreg(se =
+  "boot")` and the other functions that resample through the JSON
+  runner) did not answer at all.
 * A time limit set with `setTimeLimit()` (as `R.utils::withTimeout()`,
   `callr` and Shiny set one) that expires inside a long computation is now
   R's ordinary error, which `tryCatch(error = )` catches, and the

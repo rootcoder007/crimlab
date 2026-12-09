@@ -312,6 +312,7 @@ bool cbatt(Ctx &c, Val &out) {
       std::vector<int> idx(sn);
       std::vector<double> eb = e;
       for (int r = 0; r < nr; ++r) {
+        kutil::intr(16384.0);  // a replicate: the host may ask to stop
         for (std::size_t i = 0; i < sn; ++i) idx[i] = g.below(n);
         const double v = one1(idx, eb);
         if (std::isnan(v)) continue;

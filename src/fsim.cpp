@@ -38,6 +38,7 @@ int clab_nordet(const double *cx, const double *cy, int n, const double *ox,
   // make it O(n + m) per occupied cell when the counts grow large
   const double lq = p < 1.0 ? std::log1p(-p) : 0.0;
   for (int i = 0; i < n; ++i) {
+    if (kutil::stop(static_cast<double>(m) + 1)) return CLAB_EINTR;
     int c = 0;
     for (int j = 0; j < m; ++j) {
       const double dx = cx[i] - ox[j], dy = cy[i] - oy[j];

@@ -143,7 +143,10 @@ double qnbin(double a, double s, double p);
 // The poll of a long loop (resampling, simulation, iterative fitting, a
 // scan over pairs): w is the work done since the last poll, in element
 // operations roughly. The host's check (clab_onintr) runs once the work
-// adds up to its interval, so a poll costs an addition. True once the host
+// adds up to its interval, or once 0.2 s have passed since it last ran
+// (the clock read on a poll of 2^14 operations or more and on every 64th
+// poll), so a poll costs an addition and a loop whose polls undercount its
+// work still reaches the host about five times a second. True once the host
 // has asked to stop, and on every later poll until the host clears it
 // (clab_intrd): the kernel then returns CLAB_EINTR at once, its outputs
 // unspecified, every object it made destroyed on the way out. Without a

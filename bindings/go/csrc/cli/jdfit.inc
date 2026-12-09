@@ -224,6 +224,7 @@ bool dstfit(Ctx &c, Val &out) {
     std::vector<std::vector<double>> est(sat<std::size_t>(r.k));
     std::vector<double> xb(sat<std::size_t>(n)), p(3);
     for (int b = 0; b < B; ++b) {
+      kutil::intr(16384.0);  // a replicate: the host may ask to stop
       for (int i = 0; i < n; ++i) xb[sat<std::size_t>(i)] = x[sat<std::size_t>(g.index(n))];
       if (clab_dfit(r.f, xb.data(), n, p.data()) != CLAB_OK) continue;
       for (int j = 0; j < r.k; ++j) est[sat<std::size_t>(j)].push_back(p[sat<std::size_t>(j)]);

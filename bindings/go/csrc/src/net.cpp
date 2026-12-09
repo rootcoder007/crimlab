@@ -199,6 +199,7 @@ int clab_ntbtw(int n, const int *off, const int *adj, int dir, int norm,
     del[i] = 0.0;
   }
   for (int s = 0; s < n; ++s) {
+    if (kutil::stop(static_cast<double>(n) + off[n])) return CLAB_EINTR;
     // shortest-path counts by breadth-first search
     int head = 0, tail = 0;
     dist[s] = 0;
@@ -247,6 +248,7 @@ int clab_ntcls(int n, const int *off, const int *adj, double *cls,
   int *dist = iwork, *q = iwork + n;
   for (int i = 0; i < n; ++i) dist[i] = -1;
   for (int s = 0; s < n; ++s) {
+    if (kutil::stop(static_cast<double>(n) + off[n])) return CLAB_EINTR;
     int head = 0, tail = 0;
     dist[s] = 0;
     q[tail++] = s;

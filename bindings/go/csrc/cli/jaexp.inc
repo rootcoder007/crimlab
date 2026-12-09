@@ -203,6 +203,7 @@ bool exprspplr(Ctx &c, Val &out) {
   Rmt g(rs);
   std::vector<double> est;
   for (int b = 0; b < sat<int>(nb); ++b) {
+    kutil::intr(16384.0);  // a replicate: the host may ask to stop
     std::vector<int> rows;
     for (std::size_t i = 0; i < n; ++i) {
       const int r = sat<int>(g.index(static_cast<double>(n)));

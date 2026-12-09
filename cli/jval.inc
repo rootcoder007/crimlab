@@ -307,6 +307,7 @@ bool drftcal(Ctx &c, Val &out) {
   double any = 0;
   const int reps = sat<int>(n);
   for (int i = 0; i < reps; ++i) {
+    kutil::intr(16384.0);  // a replicate: the host may ask to stop
     clab_unif(std::floor(each[sat<std::size_t>(i)] * 4503599627370496.0), sat<int>(m), u.data());
     for (std::size_t q = 0; q < m; ++q) o[q] = q;
     std::stable_sort(o.begin(), o.end(), [&](std::size_t x, std::size_t y) { return u[x] < u[y]; });

@@ -98,13 +98,7 @@ SEXP C_clab_r_tpdmc(SEXP pres, SEXP decay, SEXP mum, SEXP states, SEXP start, SE
     fail("`states` must name the transient stages: labels, at least one.");
   }
   const int k = static_cast<int>(clab::xlen(states, "states")), m = k + 2;
-  for (int i = 0; i < k; ++i) {
-    for (int j = 0; j < i; ++j) {
-      if (clab::seql(STRING_ELT(states, i), STRING_ELT(states, j))) {
-        fail("`states` must name each stage once.");
-      }
-    }
-  }
+  if (clab::srep(states)) fail("`states` must name each stage once.");
   int s0 = -1;
   if (TYPEOF(start) == STRSXP && clab::xlen(start, "start") == 1) {
     for (int i = 0; i < k; ++i) {

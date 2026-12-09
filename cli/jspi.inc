@@ -390,6 +390,7 @@ bool ifesc(Ctx &c, Val &out) {
     Adraw ad(s0, pn.n);
     std::vector<int> b1;
     for (std::size_t b0 = 0; b0 < zz(nb); b0 += ad.blk) {
+      kutil::intr(16384.0);  // a replicate: the host may ask to stop
       const std::size_t k = std::min(ad.blk, zz(nb) - b0);
       ad.next(k, b1);
       bm.insert(bm.end(), b1.begin(), b1.end());

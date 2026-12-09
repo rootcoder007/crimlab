@@ -679,6 +679,7 @@ static const char *xcpre(SEXP xv, SEXP yv, SEXP xn, SEXP yn, bool dif, prot &p, 
     // the periods both series have, in the order of x
     std::vector<int> ix;
     for (R_xlen_t i = 0; i < XLENGTH(xv); ++i) {
+      kutil::intr(static_cast<double>(XLENGTH(yv)));
       for (R_xlen_t j = 0; j < XLENGTH(yv); ++j) {
         if (clab::seql(STRING_ELT(xn, i), STRING_ELT(yn, j))) {
           a.push_back(REAL(xv)[i]);

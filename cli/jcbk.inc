@@ -111,6 +111,7 @@ bool cxsim(Ctx &c, Val &out) {
   std::vector<std::string> est;
   std::vector<double> b, blo, bhi;
   for (int r = 0; r < reps; ++r) {
+    kutil::intr(16384.0);  // a replicate: the host may ask to stop
     cbk::Cxt t;
     cbk::cxdraw(g, n, beta, ncl, sdcl, theta, b0, conf, t);
     const std::size_t nn = t.vm.size();

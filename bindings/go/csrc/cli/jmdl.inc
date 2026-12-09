@@ -1094,6 +1094,7 @@ bool qntreg(Ctx &c, Val &out) {
     u.assign(G, 0.0);
     std::vector<Vec> est;
     for (std::size_t r = 0; r < nb; ++r) {
+      kutil::intr(16384.0);  // a replicate: the host may ask to stop
       Ix idx;
       kutil::unifs(seed, r * G, G, u.data());  // one replicate's draws at a time
       for (std::size_t j = 0; j < G; ++j) {

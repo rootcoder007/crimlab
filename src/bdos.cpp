@@ -881,11 +881,7 @@ SEXP C_clab_r_fairsim(SEXP n, SEXP groups, SEXP props, SEXP nareas, SEXP base,
     fail("`groups` must be two or more labels with no missing values.");
   }
   const int G = len(gl, "groups");
-  for (int i = 0; i < G; ++i) {
-    for (int j = 0; j < i; ++j) {
-      if (clab::seql(STRING_ELT(gl, i), STRING_ELT(gl, j))) fail("`groups` must not repeat a label.");
-    }
-  }
+  if (clab::srep(gl)) fail("`groups` must not repeat a label.");
   SEXP pv = R_NilValue;
   if (!Rf_isNull(props)) {
     pv = num(props, "props", G, 0.0);

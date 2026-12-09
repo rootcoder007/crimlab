@@ -17,8 +17,10 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <vector>
 
 #include "crimlab.h"
+#include "kutil.h"
 
 namespace clab {
 
@@ -657,6 +659,19 @@ bool seql(SEXP a, SEXP b) {
   const bool eq = kcmp(key(a), key(b)) == 0;
   vmaxset(v);
   return eq;
+}
+
+bool srep(SEXP x) {
+  const R_xlen_t n = XLENGTH(x);
+  if (n < 2) return false;
+  const void *v = vmaxget();
+  std::vector<Key> k(static_cast<std::size_t>(n));
+  for (R_xlen_t i = 0; i < n; ++i) k[static_cast<std::size_t>(i)] = key(STRING_ELT(x, i));
+  kutil::hsort(k.data(), static_cast<int>(n), [](const Key &a, const Key &b) { return kcmp(a, b) < 0; });
+  bool r = false;
+  for (std::size_t i = 1; i < k.size() && !r; ++i) r = kcmp(k[i - 1], k[i]) == 0;
+  vmaxset(v);
+  return r;
 }
 
 SEXP labs(SEXP x) {

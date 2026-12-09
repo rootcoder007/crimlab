@@ -460,6 +460,7 @@ bool svyrep(Ctx &c, Val &out) {
   for (std::size_t k = 0; k < nd; ++k) {
     std::vector<double> t(R);
     for (std::size_t r = 0; r < R; ++r) {
+      kutil::intr(16384.0);  // a replicate: the host may ask to stop
       t[r] = srth(sk, idx[k], y.data(), x.data(), o.W.data() + r * n, q);
       TH[r * nd + k] = t[r];
     }
@@ -899,6 +900,7 @@ bool svyglr(Ctx &c, Val &out) {
   } else {
     std::vector<double> B(o.R * p, NA), wr(m);
     for (std::size_t r = 0; r < o.R; ++r) {
+      kutil::intr(16384.0);  // a replicate: the host may ask to stop
       for (std::size_t i = 0; i < m; ++i) wr[i] = o.W[r * n + rows[i]];
       Srf f;
       srfit(d.X, m, p, yu.data(), wr.data(), off.data(), fam, tol, maxit, &ft.b, f);
@@ -1119,6 +1121,7 @@ bool svystd(Ctx &c, Val &out) {
   } else {
     std::vector<double> TH(o.R * ns);
     for (std::size_t r = 0; r < o.R; ++r) {
+      kutil::intr(16384.0);  // a replicate: the host may ask to stop
       Ssf fr;
       ssfit(a, g, y, x, o.W.data() + r * n, sh, ng, em == 0, fr);
       const std::vector<double> th = sscmp(fr.R, r0, true);

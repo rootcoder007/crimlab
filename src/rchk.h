@@ -204,6 +204,9 @@ Key key(SEXP c);
 int kcmp(const Key &a, const Key &b);
 // match() and == on two strings.
 bool seql(SEXP a, SEXP b);
+// Whether a character vector repeats a value, as seql() compares them:
+// sorted keys, O(n log n) (a test of every pair took minutes at 1e5).
+bool srep(SEXP x);
 // as.character(x) of atomic or list x; R_NilValue for a classed object the
 // old code converted only through an S3 method (Date, POSIXt, difftime).
 SEXP labs(SEXP x);

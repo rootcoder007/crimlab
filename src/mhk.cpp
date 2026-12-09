@@ -440,6 +440,7 @@ int clab_sthwk(const double *t, const double *x, const double *y, int n, double 
   // events
   const double s2 = th[3] * th[3];
   for (int i = 0; i < nq; ++i) {
+    if (kutil::stop(static_cast<double>(n))) return CLAB_EINTR;
     double v = th[0];
     for (int j = 0; j < n && t[j] < qt[i]; ++j) {
       const double dx = qx[i] - x[j], dy = qy[i] - y[j];

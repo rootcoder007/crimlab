@@ -243,6 +243,7 @@ std::vector<std::vector<double>> boot(const std::vector<double> &n, const std::v
   const std::size_t m = sat<std::size_t>(tot);
   std::vector<std::vector<double>> out;
   for (int b = 0; b < nb; ++b) {
+    kutil::intr(16384.0);  // a replicate: the host may ask to stop
     std::vector<double> d(n.size(), 0.0);
     for (std::size_t i = 0; i < m; ++i) {
       const std::size_t j = sat<std::size_t>(std::upper_bound(cum.begin(), cum.end(), r.u()) - cum.begin());
@@ -750,6 +751,7 @@ bool cstcut(Ctx &c, Val &out) {
     std::vector<std::vector<double>> bt(R * 8);
     std::vector<double> w(n);
     for (int b = 0; b < nb; ++b) {
+      kutil::intr(16384.0);  // a replicate: the host may ask to stop
       std::fill(w.begin(), w.end(), 0.0);
       for (std::size_t i = 0; i < n; ++i) {
         w[std::min(sat<std::size_t>(rng.u() * static_cast<double>(n)), n - 1)] += 1;

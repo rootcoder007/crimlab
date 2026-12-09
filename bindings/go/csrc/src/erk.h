@@ -100,6 +100,9 @@ inline bool erlrk(const std::vector<double> &lam, double mu, const std::vector<d
     for (std::size_t i = 0; i < n; ++i) {
       const double l = lam[i], c = cs[i];
       for (int j = 0; j < nstep; ++j) {
+        // polled each step (sub RK4 steps over K states): a day of many
+        // periods stays interruptible
+        kutil::intr(16.0 * sub * static_cast<double>(K));
         if (rec) meas(p, c, out.pd[i * nstep + j], out.lq[i * nstep + j]);
         for (int u = 0; u < sub; ++u) {
           rhs(p, l, c, k1);
@@ -164,6 +167,8 @@ inline bool erltr(const std::vector<double> &lam, double mu, const std::vector<d
   const std::size_t np = lam.size(), N = nmax + 1;
   const double ml = *std::max_element(lam.begin(), lam.end()), mc = *std::max_element(c.begin(), c.end());
   const double md = std::max(1.0, std::ceil(4 * plen * (ml + mc * mu)));
+  // steps a period past an int (the solver's count) cannot be run
+  if (!(md <= 1e8)) return false;
   const std::size_t m = static_cast<std::size_t>(md);
   const double h = plen / md;
   std::vector<double> p(N, 0.0);

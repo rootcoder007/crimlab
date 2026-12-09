@@ -344,11 +344,14 @@ inline Ev fwd(const Rate &r, double mu, double th, const std::vector<double> &s,
         if (keep) o.dist[jr] = p;
         ++jr;
       }
-      const int m = sub > 0 ? sub : std::max(1, static_cast<int>(std::ceil(2 * (t1 - t0) * rmax)));
+      // the steps as a double: a rate of 2^31 (mu) makes more than an int
+      // holds; polled every 1024 steps, so such a run stays interruptible
+      const double m = sub > 0 ? sub : std::max(1.0, std::ceil(2 * (t1 - t0) * rmax));
       const double h = (t1 - t0) / m;
-      if (halt && halt(16.0 * m * K)) return false;
+      if (halt && halt(16.0 * std::min(m, 1024.0) * K)) return false;
       const bool cst = r.kind == 1;  // steps: constant between breakpoints
-      for (int u = 0; u < m; ++u) {
+      for (double u = 0; u < m; u += 1) {
+        if (std::fmod(u, 1024.0) == 1023.0 && halt && halt(16.0 * 1024 * K)) return false;
         const double t = t0 + u * h;
         const double la = cst ? r.at(md) : r.at(t), lb = cst ? la : r.at(t + h / 2), lc = cst ? la : r.at(t + h);
         f(p, la, c, k1);

@@ -1239,6 +1239,7 @@ bool sdidx(Ctx &c, Val &out) {
     kutil::ksum s1, s2;
     double k = 0;
     for (int r = 0; r < nr; ++r) {
+      kutil::intr(16384.0);  // a replicate: the host may ask to stop
       std::vector<int> cc = w.ctl;
       const int pk = g.below(n0);
       const std::vector<int> t1 = {cc[zz(pk)]};

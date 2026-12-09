@@ -444,6 +444,7 @@ int clab_pcor(const double *x, int n, int p, int mthd, int minprs, double *cor, 
   vector<double> a, b;
   for (int i = 0; i < p; ++i) {
     for (int j = i + 1; j < p; ++j, ++k) {
+      if (kutil::stop(static_cast<double>(n))) return CLAB_EINTR;
       a.clear();
       b.clear();
       for (int r = 0; r < n; ++r) {

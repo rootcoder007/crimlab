@@ -99,3 +99,51 @@ test_that("a time limit inside a resample's fit stops the call", {
   expect_error(h(simpleError("reached elapsed time limit")), "time limit")
   expect_identical(crimlab:::.tlerr(identity)(simpleError("x"))$message, "x")
 })
+
+r4stops <- function(e) {
+  ns <- asNamespace("crimlab")
+  .Call(ns$C_clab_r_intrt, TRUE)
+  on.exit(.Call(ns$C_clab_r_intrt, FALSE))
+  tryCatch({
+    force(e)
+    FALSE
+  }, interrupt = function(i) TRUE)
+}
+
+test_that("the loops of stress round 4 poll for an interrupt", {
+  set.seed(1)
+  inc <- matrix(runif(200), ncol = 2)
+  off <- matrix(runif(100), ncol = 2)
+  sq <- function(x0, id) {
+    data.frame(x = x0 + c(0, 1, 1, 0), y = c(0, 0, 1, 1), id = id)
+  }
+  poly <- rbind(sq(0, "A"), sq(1, "B"), sq(2, "C"))
+  lam <- 10 * (1 + 0.5 * sin(2 * pi * (1:24 - 0.5) / 24))
+  df <- data.frame(a = rnorm(50), b = rnorm(50), c = rnorm(50))
+  calls <- list(
+    nordet = quote(nordet(inc, off, radius = 0.3, p = 0.7)),
+    pinpl = quote(pinpl(cbind(x = c(0.5, 2.5), y = c(0.5, 0.5)),
+                        poly = poly)),
+    bufexp = quote(bufexp(inc, src = off, r = 0.2)),
+    cortbl = quote(cortbl(df, mthd = "pearson")),
+    erltr = quote(erltr(lam, mu = 2, c = ceiling(lam / 2) + 2, tgt = 0.2)),
+    erlcyc = quote(erlcyc(lbar = 256, ra = 1, mu = 16, tgt = 0.2,
+                          rules = "savg"))
+  )
+  for (nm in names(calls)) {
+    expect_true(r4stops(eval(calls[[nm]])), info = nm)
+  }
+})
+
+test_that("repeated labels are found without comparing every pair", {
+  g <- c(as.character(seq_len(1e5)), "1")
+  tm <- system.time(m <- r4named(fairsim(10, groups = g), "fairsim"))
+  expect_match(m, "must not repeat a label")
+  expect_lt(tm[["elapsed"]], 5)
+  m <- r4named(tpdmc(pres = 0.4, states = c("a", "b", "a")), "tpdmc")
+  expect_match(m, "each stage once")
+  # distinct labels in two encodings of one text are one label, as match()
+  l1 <- enc2native("café")
+  expect_match(r4named(fairsim(10, groups = c(l1, "b", enc2utf8(l1))),
+                       "fairsim"), "must not repeat")
+})

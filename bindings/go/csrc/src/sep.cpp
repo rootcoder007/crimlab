@@ -303,6 +303,7 @@ int clab_bufexp(const double *rx, const double *ry, int n, const double *sx, con
                 const double *w, int ll, double *cnt, double *ws, double *near) CLAB_TRY {
   if (n < 1 || m < 1 || !kutil::nonneg(r)) return CLAB_EARG;
   for (int i = 0; i < n; ++i) {
+    if (kutil::stop(static_cast<double>(m))) return CLAB_EINTR;
     double c = 0, s = 0, mn = HUGE_VAL;
     for (int j = 0; j < m; ++j) {
       double d;

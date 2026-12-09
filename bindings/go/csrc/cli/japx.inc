@@ -1647,6 +1647,7 @@ bool ppmlcf(Ctx &c, Val &out) {
     // is the same in every block
     int nf = 0;
     for (std::size_t b0 = 0; b0 < zz(nb); b0 += ad.blk) {
+      kutil::intr(16384.0);  // a replicate: the host may ask to stop
       const std::size_t kb = std::min(ad.blk, zz(nb) - b0);
       ad.next(kb, bm);
       db.assign(kb * kp, NA);

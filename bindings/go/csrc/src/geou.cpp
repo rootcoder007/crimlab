@@ -51,6 +51,7 @@ int clab_pinpl(const double *px, const double *py, int n, const double *vx, cons
   }
   for (int i = 0; i < n; ++i) {
     if (!std::isfinite(px[i]) || !std::isfinite(py[i])) return CLAB_EDOM;
+    if (kutil::stop(4.0 * np)) return CLAB_EINTR;
     reg[i] = -1;
     nreg[i] = 0;
     for (int q = 0; q < np; ++q) {

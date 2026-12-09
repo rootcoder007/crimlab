@@ -185,6 +185,7 @@ bool wcbx(Ctx &c, Val &out) {
         CK(seed(c, sd));
         kutil::rng rg(sd);
         for (int r = 0; r < nr; ++r) {
+          kutil::intr(16384.0);  // a replicate: the host may ask to stop
           std::vector<int> q = ga;
           for (int a = ncl - 1; a > 0; --a) std::swap(q[zz(a)], q[zz(rg.below(a + 1))]);
           as.push_back(q);
@@ -271,6 +272,7 @@ bool wcbx(Ctx &c, Val &out) {
     CK(seed(c, sd));
     kutil::rng rg(sd);
     for (int r = 0; r < nr; ++r) {
+      kutil::intr(16384.0);  // a replicate: the host may ask to stop
       std::vector<int> q(zz(ncl)), ga(zz(ncl), pn.nt);
       for (int a = 0; a < ncl; ++a) q[zz(a)] = a;
       for (int a = 0; a < nt1; ++a) {

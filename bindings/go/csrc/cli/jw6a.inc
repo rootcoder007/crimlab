@@ -1153,6 +1153,7 @@ inline bool etsout(Ctx &c, const std::vector<double> &y, const std::vector<Fit1>
   const double sd = std::sqrt(f.r.s2);
   std::vector<std::vector<double>> sim(h, std::vector<double>(nsim));
   for (std::size_t k = 0; k < nsim; ++k) {
+    kutil::intr(16384.0);  // a replicate: the host may ask to stop
     double l = f.r.l, b = f.r.b;
     std::vector<double> s = f.r.s;
     for (std::size_t i = 0; i < h; ++i) sim[i][k] = etsstep(f, l, b, s, (n + i) % f.md.m, qnorm(u[k * h + i]) * sd);
