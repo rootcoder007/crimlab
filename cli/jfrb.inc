@@ -596,7 +596,7 @@ bool blfeat(Ctx &c, Val &out) {
     long L = std::min(na, nb) / 2;
     if (c.has("maxlag")) {
       double v = 0;
-      CK(numd(c, "maxlag", 0, v, 0, HUGE_VAL, false, true));
+      CK(numd(c, "maxlag", 0, v, 0, static_cast<double>(std::max(na, nb) - 1), false, true));
       L = sat<long>(v);
     }
     const frak::Bls st = frak::blsig(a, b, L);

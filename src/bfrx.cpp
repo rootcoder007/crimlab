@@ -510,6 +510,7 @@ SEXP C_clab_r_bbboot(SEXP t, SEXP cd, SEXP ex, SEXP k, SEXP u, SEXP nboot, SEXP 
 // difference by shift of frak::blsig().
 SEXP C_clab_r_blsig(SEXP a, SEXP b, SEXP L) {
   const frak::Bls o = frak::blsig(dv(a), dv(b), Rf_asInteger(L));
+  if (o.intr) clab::ichk(CLAB_EINTR);
   const int nl = static_cast<int>(o.r.size());
   SEXP r = PROTECT(Rf_allocMatrix(REALSXP, 3, nl));
   for (int k = 0; k < nl; ++k) {

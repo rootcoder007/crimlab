@@ -147,7 +147,9 @@ blfeat <- function(a = NULL, b = NULL, scr = NULL, maxlag = NULL) {
   if (is.null(maxlag)) {
     maxlag <- floor(min(na, nb) / 2)
   } else {
-    maxlag <- .cknum(maxlag, "maxlag", fn, min = 0, whole = TRUE)
+    # a shift past the longer signature has no pair: refused, not looped
+    maxlag <- .cknum(maxlag, "maxlag", fn, min = 0, max = max(na, nb) - 1,
+                     whole = TRUE)
   }
   ls <- seq.int(-maxlag, maxlag)
   # the statistics of each shift: frak::blsig() (src/frak.h)

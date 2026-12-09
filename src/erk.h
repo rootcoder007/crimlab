@@ -14,6 +14,8 @@
 #include <cstddef>
 #include <vector>
 
+#include "kutil.h"
+
 namespace erk {
 
 // Erlang C probability of waiting, C(c, r), from the Erlang B recursion.
@@ -304,6 +306,47 @@ inline std::array<double, 7> erl1(double lam, double mu, double c, double t, dou
   const double lqd = static_cast<double>(lq);
   return {b, static_cast<double>(pw), lqd / lam, lqd, static_cast<double>(s0) + static_cast<double>(s1),
           th * lqd / lam, static_cast<double>(K)};
+}
+
+// The staffing search of erlstf() (the R package's erlsrch kernel and the
+// command line's erlstf): the least number of servers c, from c0 (the
+// first above the load lam / mu, or 1 when callers abandon, th > 0) up to
+// cmax, at which measure ix of erl1() meets tgt (at least tgt when up,
+// else at most), with v its erl1(); 0 when none up to cmax does, -1 when
+// the host asked to stop. Each measure improves as servers are added, so
+// the steps from c0 double until one meets the target (or passes cmax),
+// then bisection between the last that did not and the first that did:
+// some 2 log2(c) evaluations of erl1(), each O(c), not c - c0 of them.
+inline double srch(double lam, double mu, double t, double th, std::size_t ix, bool up, double tgt, double cmax,
+                   std::array<double, 7> &v) {
+  const double c0 = th == 0 ? std::floor(lam / mu) + 1 : 1;
+  auto meets = [&](double cc, std::array<double, 7> &w) {
+    w = erl1(lam, mu, cc, t, th);
+    return up ? w[ix] >= tgt : w[ix] <= tgt;
+  };
+  double lo = c0 - 1, hi = c0, step = 1;
+  for (;;) {
+    if (kutil::stop(hi)) return -1;
+    if (hi > cmax) hi = cmax;
+    if (hi < c0) return 0;
+    if (meets(hi, v)) break;
+    if (hi >= cmax) return 0;
+    lo = hi;
+    step *= 2;
+    hi = c0 - 1 + step;
+  }
+  while (hi - lo > 1) {
+    if (kutil::stop(hi)) return -1;
+    const double md = std::floor((lo + hi) / 2);
+    std::array<double, 7> w{};
+    if (meets(md, w)) {
+      hi = md;
+    } else {
+      lo = md;
+    }
+  }
+  meets(hi, v);
+  return hi;
 }
 
 }  // namespace erk

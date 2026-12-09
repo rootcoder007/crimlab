@@ -220,21 +220,18 @@ bool k_erlsrch(const Node &a, Node &out, std::string &err) {
   Mat m(static_cast<int>(n), 7, NAN);
   int at = 0;
   for (std::size_t i = 0; i < n && !at; ++i) {
-    double cc = th[i] == 0 ? std::floor(lam[i] / mu[i]) + 1 : 1;
-    for (;;) {
-      if (cc > cmax) {
-        at = static_cast<int>(i) + 1;
-        break;
-      }
-      const std::array<double, 7> v = erk::erl1(lam[i], mu[i], cc, t, th[i]);
-      const double x = v[static_cast<std::size_t>(col[k - 1])];
-      if (k == 1 ? x >= tgt : x <= tgt) {
-        cs[i] = cc;
-        for (int j = 0; j < 7; ++j) m(static_cast<int>(i), j) = v[static_cast<std::size_t>(j)];
-        break;
-      }
-      cc = cc + 1;
+    std::array<double, 7> v{};
+    const double hi = erk::srch(lam[i], mu[i], t, th[i], static_cast<std::size_t>(col[k - 1]), k == 1, tgt, cmax, v);
+    if (hi < 0) {
+      err.clear();
+      return false;
     }
+    if (hi == 0) {
+      at = static_cast<int>(i) + 1;
+      break;
+    }
+    cs[i] = hi;
+    for (int j = 0; j < 7; ++j) m(static_cast<int>(i), j) = v[static_cast<std::size_t>(j)];
   }
   double beta = NAN;
   if (k == 2) {
