@@ -56,7 +56,7 @@ test_that("an infinite covariate is refused as not finite", {
   expect_no_match(m, "combination")
   # the shared rank test of the other model fits (.mdlrk()) says the same
   X <- cbind(1, a, b)
-  expect_error(crimlab:::.mdlrk(X, "qntreg"),
+  expect_error(.mdlrk(X, "qntreg"),
                "^qntreg: the columns of the design must be finite")
 })
 
@@ -94,10 +94,10 @@ test_that("a time limit inside a resample's fit stops the call", {
   expect_match(r, "time limit")
   # the handler of the other resampling loops: the limit raised again,
   # any other error still the value of a failed step
-  h <- crimlab:::.tlerr(NULL)
+  h <- .tlerr(NULL)
   expect_null(h(simpleError("singular fit")))
   expect_error(h(simpleError("reached elapsed time limit")), "time limit")
-  expect_identical(crimlab:::.tlerr(identity)(simpleError("x"))$message, "x")
+  expect_identical(.tlerr(identity)(simpleError("x"))$message, "x")
 })
 
 r4stops <- function(e) {
@@ -209,14 +209,14 @@ test_that("honest wide tables are read, whatever their bytes a row", {
 test_that("a stream reads small when the server is slow, and stops", {
   # the size of the next read: a quarter of a second at the last rate,
   # from 64 bytes to 1 MiB (readBin() waits for all it asks for)
-  expect_identical(crimlab:::.odnext(1, 0.05), 64L)
-  expect_identical(crimlab:::.odnext(64, 3.2), 64L)
-  expect_identical(crimlab:::.odnext(1048576, 0.01), 1048576L)
-  expect_identical(crimlab:::.odnext(65536, 0.25), 65536L)
+  expect_identical(.odnext(1, 0.05), 64L)
+  expect_identical(.odnext(64, 3.2), 64L)
+  expect_identical(.odnext(1048576, 0.01), 1048576L)
+  expect_identical(.odnext(65536, 0.25), 65536L)
   # under 1 kB a second after a minute: stopped as too slow
-  expect_null(crimlab:::.odslow(100, 30))
-  expect_null(crimlab:::.odslow(1e6, 120))
-  expect_error(crimlab:::.odslow(1200, 61), class = "odslow")
+  expect_null(.odslow(100, 30))
+  expect_null(.odslow(1e6, 120))
+  expect_error(.odslow(1200, 61), class = "odslow")
 })
 
 test_that("odtab's retries do not swallow a time limit", {
@@ -228,8 +228,8 @@ test_that("odtab's retries do not swallow a time limit", {
   n <- 0
   # every try fails with R's time limit: raised at once, never retried
   r <- with_mocked_bindings(
-    tryCatch(crimlab:::.odone(u, paste0(f, ".out"), c("User-Agent" = "t"),
-                              "`db/t`", "odtab", o, function(s) NULL),
+    tryCatch(.odone(u, paste0(f, ".out"), c("User-Agent" = "t"),
+                    "`db/t`", "odtab", o, function(s) NULL),
              error = conditionMessage),
     .odstream = function(...) {
       n <<- n + 1
