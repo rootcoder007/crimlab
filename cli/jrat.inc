@@ -739,8 +739,10 @@ bool ctabx(Ctx &c, Val &out) {
   one1("g2p", two ? clab_pchisq(st[3], df, 0) : NaN);
   one1("v", two ? st[4] : NaN);
   const double chu = two ? (yates && r2 == 2 && c2 == 2 ? st[4] * st[4] * nn * (kk - 1) : ch) : NaN;
-  one1("vlo", two ? std::fmin(1.0, std::sqrt(clab_ncpq(chu, df, 1 - (1 - conf) / 2) / (nn * (kk - 1)))) : NaN);
-  one1("vhi", two ? std::fmin(1.0, std::sqrt(clab_ncpq(chu, df, (1 - conf) / 2) / (nn * (kk - 1)))) : NaN);
+  double vlo = NaN, vhi = NaN;
+  if (two) tabk::vci(chu, df, nn, kk, conf, st[4], vlo, vhi);
+  one1("vlo", vlo);
+  one1("vhi", vhi);
   one1("vbc", two ? st[5] : NaN);
   one1("cc", two ? st[6] : NaN);
   one1("phi", st[7]);

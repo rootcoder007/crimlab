@@ -8,6 +8,7 @@
 #include <cfloat>
 #include <cmath>
 #include <limits>
+#include <vector>
 
 #include "crimlab.h"
 #include "tabok.h"
@@ -148,6 +149,15 @@ int clab_ctabx(const double *x, int r, int c, int yates, const int *dg, double *
     n += x[q];
   }
   if (!(n > 0) || !tabk::eok(x, r, c)) return CLAB_EDOM;
+  // the table times 2^-ks, n in [1, 4) (tabok.h): exact, so the statistics
+  // are those of x bit for bit where x's own arithmetic stays in range, and
+  // free of the unit of the counts where it would not; scaled back below
+  const int ks = tabk::pw2(n);
+  const double n0 = n;
+  std::vector<double> xs0(static_cast<std::size_t>(rc));
+  for (long long q = 0; q < rc; ++q) xs0[static_cast<std::size_t>(q)] = std::ldexp(x[q], -ks);
+  x = xs0.data();
+  n = std::ldexp(n, -ks);
   double ch = 0, chy = 0, g2 = 0, d = 0;
   bool anyd = false;
   for (int i = 0; i < r; ++i) {
@@ -163,8 +173,11 @@ int clab_ctabx(const double *x, int r, int c, int yates, const int *dg, double *
       e[k] = ex;
       res[k] = (o - ex) / std::sqrt(ex);
       ch += (o - ex) * (o - ex) / ex;
-      const double y = std::fabs(o - ex) - std::fmin(0.5, std::fabs(o - ex));
-      chy += y * y / ex;
+      // Yates's 0.5 is in counts: on the counts as given (y / ex first, so
+      // that a large y squared does not overflow)
+      const double oc = std::ldexp(o, ks), ec = std::ldexp(ex, ks);
+      const double y = std::fabs(oc - ec) - std::fmin(0.5, std::fabs(oc - ec));
+      chy += y * (y / ec);
       if (o > 0) g2 += 2 * o * std::log(o / ex);
     }
     if (dg && dg[i] >= 0) {
@@ -175,15 +188,22 @@ int clab_ctabx(const double *x, int r, int c, int yates, const int *dg, double *
   }
   const int k = r < c ? r : c;
   const double df = static_cast<double>(r - 1) * (c - 1);
-  st[0] = n;
-  st[1] = yates && r == 2 && c == 2 ? chy : ch;
+  // back to the counts as given: expected counts and chi-squares times 2^ks,
+  // residuals times 2^(ks / 2) (ks is even)
+  for (long long q = 0; q < rc; ++q) {
+    e[q] = std::ldexp(e[q], ks);
+    res[q] = std::ldexp(res[q], ks / 2);
+  }
+  st[0] = n0;
+  st[1] = yates && r == 2 && c == 2 ? chy : std::ldexp(ch, ks);
   st[2] = df;
-  st[3] = g2;
+  st[3] = std::ldexp(g2, ks);
   st[4] = k > 1 ? std::sqrt(ch / (n * (k - 1))) : qnan;
-  // Bergsma's (2013) bias correction of phi^2 and of the dimensions
-  if (k > 1 && n > 1) {
-    const double p2 = std::fmax(0.0, ch / n - df / (n - 1));
-    const double rr = r - (r - 1.0) * (r - 1.0) / (n - 1), cc = c - (c - 1.0) * (c - 1.0) / (n - 1);
+  // Bergsma's (2013) bias correction of phi^2 and of the dimensions (n - 1
+  // in counts: n0)
+  if (k > 1 && n0 > 1) {
+    const double p2 = std::fmax(0.0, ch / n - df / (n0 - 1));
+    const double rr = r - (r - 1.0) * (r - 1.0) / (n0 - 1), cc = c - (c - 1.0) * (c - 1.0) / (n0 - 1);
     const double den = std::fmin(rr - 1, cc - 1);
     st[5] = den > 0 ? std::sqrt(p2 / den) : qnan;
   } else {

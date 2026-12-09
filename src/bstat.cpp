@@ -944,8 +944,10 @@ SEXP C_clab_r_ctabx(SEXP row, SEXP col, SEXP w, SEXP agg, SEXP correct, SEXP exa
   put("v", two ? st[4] : qnan);
   // DescTools' noncentral chi-square interval: sqrt(ncp / (n (k - 1)))
   const double chu = two ? (yates && r2 == 2 && c2 == 2 ? st[4] * st[4] * nn * (kk - 1) : ch) : qnan;
-  put("vlo", two ? std::fmin(1.0, std::sqrt(clab_ncpq(chu, df, 1 - (1 - conf) / 2) / (nn * (kk - 1)))) : qnan);
-  put("vhi", two ? std::fmin(1.0, std::sqrt(clab_ncpq(chu, df, (1 - conf) / 2) / (nn * (kk - 1)))) : qnan);
+  double vlo = qnan, vhi = qnan;
+  if (two) tabk::vci(chu, df, nn, kk, conf, st[4], vlo, vhi);
+  put("vlo", vlo);
+  put("vhi", vhi);
   put("vbc", two ? st[5] : qnan);
   put("cc", two ? st[6] : qnan);
   put("phi", st[7]);
