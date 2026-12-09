@@ -16,7 +16,7 @@ and
 dwnexp(
   sx,
   sy,
-  sper,
+  sper = NULL,
   sdir,
   rx,
   ry,

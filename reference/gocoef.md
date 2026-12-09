@@ -92,8 +92,8 @@ d$risk <- 1 + (u < plogis(0.5 + 0.8 * d$race)) +
 gocoef(gologt(d, "risk", c("race", "age")), "race")
 #> $est
 #>            race
-#> 1|2  0.69848026
-#> 2|3 -0.03629893
+#> 1|2  0.69848032
+#> 2|3 -0.03629894
 #> 
 #> $se
 #>          race
@@ -102,6 +102,6 @@ gocoef(gologt(d, "risk", c("race", "age")), "race")
 #> 
 #> $wald
 #>   term     stat df          p
-#> 1 race 6.354064  1 0.01171127
+#> 1 race 6.354065  1 0.01171127
 #> 
 ```

@@ -19,8 +19,9 @@ yoywr(x, file, format = "auto", ...)
 
 - file:
 
-  The file path. A name with no suffix is given the format's own
-  (`.html`, `.pdf`).
+  The file path, or `NULL` (the default) for the document itself,
+  returned as one string (as the command line writes it). A name with no
+  suffix is given the format's own (`.html`, `.pdf`).
 
 - format:
 

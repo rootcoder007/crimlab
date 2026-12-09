@@ -1,5 +1,52 @@
 # crimlab
 
+**English** ·
+[简体中文](https://github.com/rootcoder007/crimlab/blob/main/docs/readme/README_zh.md)
+·
+[繁體中文](https://github.com/rootcoder007/crimlab/blob/main/docs/readme/README_zh-TW.md)
+·
+[日本語](https://github.com/rootcoder007/crimlab/blob/main/docs/readme/README_ja.md)
+·
+[한국어](https://github.com/rootcoder007/crimlab/blob/main/docs/readme/README_ko.md)
+·
+[Türkçe](https://github.com/rootcoder007/crimlab/blob/main/docs/readme/README_tr.md)
+·
+[Русский](https://github.com/rootcoder007/crimlab/blob/main/docs/readme/README_ru.md)
+· [Tiếng
+Việt](https://github.com/rootcoder007/crimlab/blob/main/docs/readme/README_vi.md)
+·
+[ไทย](https://github.com/rootcoder007/crimlab/blob/main/docs/readme/README_th.md)
+·
+[Deutsch](https://github.com/rootcoder007/crimlab/blob/main/docs/readme/README_de.md)
+·
+[Español](https://github.com/rootcoder007/crimlab/blob/main/docs/readme/README_es.md)
+·
+[Français](https://github.com/rootcoder007/crimlab/blob/main/docs/readme/README_fr.md)
+·
+[Українська](https://github.com/rootcoder007/crimlab/blob/main/docs/readme/README_uk.md)
+·
+[Polski](https://github.com/rootcoder007/crimlab/blob/main/docs/readme/README_pl.md)
+· [Português
+(Brasil)](https://github.com/rootcoder007/crimlab/blob/main/docs/readme/README_pt-BR.md)
+·
+[العربية](https://github.com/rootcoder007/crimlab/blob/main/docs/readme/README_ar.md)
+·
+[فارسی](https://github.com/rootcoder007/crimlab/blob/main/docs/readme/README_fa.md)
+· [Bahasa
+Indonesia](https://github.com/rootcoder007/crimlab/blob/main/docs/readme/README_id.md)
+·
+[Italiano](https://github.com/rootcoder007/crimlab/blob/main/docs/readme/README_it.md)
+·
+[Ελληνικά](https://github.com/rootcoder007/crimlab/blob/main/docs/readme/README_el.md)
+·
+[മലയാളം](https://github.com/rootcoder007/crimlab/blob/main/docs/readme/README_ml.md)
+· [Roman
+Urdu](https://github.com/rootcoder007/crimlab/blob/main/docs/readme/README_ur-Latn.md)
+·
+[Română](https://github.com/rootcoder007/crimlab/blob/main/docs/readme/README_ro.md)
+·
+[Български](https://github.com/rootcoder007/crimlab/blob/main/docs/readme/README_bg.md)
+
 [![Website](https://img.shields.io/badge/website-crimlab.dev-b8432a)](https://crimlab.dev/)
 [![check](https://github.com/rootcoder007/crimlab/actions/workflows/check.yml/badge.svg)](https://github.com/rootcoder007/crimlab/actions/workflows/check.yml)
 [![coverage](https://github.com/rootcoder007/crimlab/actions/workflows/coverage.yml/badge.svg)](https://github.com/rootcoder007/crimlab/actions/workflows/coverage.yml)

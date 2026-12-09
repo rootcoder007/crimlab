@@ -187,8 +187,8 @@ zicnt(y, x)
 #> zeros: observed 105 expected 105.26 
 zicnt(y, x, dist = "negbin", type = "hurdle")$coef
 #>    part        term       est        se        z            p        lo
-#> 1 count (Intercept) 0.3416676 0.1219505 2.801691 5.083548e-03 0.1026491
-#> 2 count          x1 1.3085847 0.1788867 7.315158 2.570787e-13 0.9579731
+#> 1 count (Intercept) 0.3416676 0.1219505 2.801691 5.083549e-03 0.1026491
+#> 2 count          x1 1.3085846 0.1788867 7.315158 2.570785e-13 0.9579731
 #> 3  zero (Intercept) 0.6190392 0.1210455 5.114103 3.152351e-07 0.3817944
 #>          hi
 #> 1 0.5806862

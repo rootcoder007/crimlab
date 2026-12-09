@@ -2,6 +2,159 @@
 
 ## crimlab 0.1.0
 
+- Arguments that were required in 0.0.1 are optional (calls that give
+  them work as before):
+  [`dwnexp()`](https://rootcoder007.github.io/crimlab/reference/dwnexp.md)
+  takes `sper = NULL` by default, one period labelled 1, for sources
+  observed in a single period;
+  [`yoyhtml()`](https://rootcoder007.github.io/crimlab/reference/yoyhtml.md)
+  takes `file = NULL` by default and returns the document as one string,
+  as the command line writes it, and so does
+  [`yoypdf()`](https://rootcoder007.github.io/crimlab/reference/yoyhtml.md)
+  with its `file = NULL` default.
+
+- [`lftab()`](https://rootcoder007.github.io/crimlab/reference/lftab.md)
+  reads a published duration table of conditional probabilities: `q`,
+  the share of the cases entering each band that end in it, in place of
+  `events` (now `NULL` by default), gives the survival, the hazard and
+  the median, without standard errors.
+
+- An argument of the wrong kind (an environment, a function, `NULL`) or
+  a count past any use (`1e308`) in an otherwise valid call is refused
+  in the function’s own words in
+  [`polval()`](https://rootcoder007.github.io/crimlab/reference/polval.md),
+  [`rernkr()`](https://rootcoder007.github.io/crimlab/reference/rernkr.md),
+  [`jdgdm()`](https://rootcoder007.github.io/crimlab/reference/jdgdm.md),
+  [`tfarim()`](https://rootcoder007.github.io/crimlab/reference/tfarim.md),
+  [`cfrst()`](https://rootcoder007.github.io/crimlab/reference/cfrst.md),
+  [`blproj()`](https://rootcoder007.github.io/crimlab/reference/blproj.md)
+  and
+  [`abcbf()`](https://rootcoder007.github.io/crimlab/reference/abcbf.md),
+  and
+  [`hlmfit()`](https://rootcoder007.github.io/crimlab/reference/hlmfit.md)
+  with an infinite covariate says the value is not finite (it named the
+  column as a combination of the others), as the other model fits now do
+  too.
+
+- A size argument past what one object can hold is refused in the
+  function’s words before anything is made: `lckbox(n = )` alone, the
+  horizons `h` of
+  [`crstn()`](https://rootcoder007.github.io/crimlab/reference/crstn.md),
+  [`crwalk()`](https://rootcoder007.github.io/crimlab/reference/crwalk.md),
+  [`fcroll()`](https://rootcoder007.github.io/crimlab/reference/fcroll.md)
+  and
+  [`etsfit()`](https://rootcoder007.github.io/crimlab/reference/etsfit.md)
+  (at most 2^26), where R’s “cannot allocate vector” came back, or the
+  memory was taken; a table too large for the memory in any function
+  that returns one is refused in its name.
+
+- A time limit that expires while
+  [`optbs()`](https://rootcoder007.github.io/crimlab/reference/optbs.md),
+  [`cxsim()`](https://rootcoder007.github.io/crimlab/reference/cxsim.md),
+  [`exprspplr()`](https://rootcoder007.github.io/crimlab/reference/exprspplr.md),
+  [`cfair()`](https://rootcoder007.github.io/crimlab/reference/cfair.md),
+  the bootstraps of
+  [`gelbd()`](https://rootcoder007.github.io/crimlab/reference/gelbd.md)
+  and
+  [`medpth()`](https://rootcoder007.github.io/crimlab/reference/medpth.md),
+  or
+  [`odtab()`](https://rootcoder007.github.io/crimlab/reference/odtab.md)’s
+  retries run a step that may fail is raised as the error it is; it used
+  to count as one failed resample (or one failed try), and the call ran
+  on to the end with a changed answer.
+
+- Long computations reach R, Python and the host’s time limit about five
+  times a second however their work is counted:
+  [`qntreg()`](https://rootcoder007.github.io/crimlab/reference/qntreg.md)’s
+  bootstrap and
+  [`dstfit()`](https://rootcoder007.github.io/crimlab/reference/dstfit.md),
+  [`anomin()`](https://rootcoder007.github.io/crimlab/reference/anomin.md),
+  [`vrfmrg()`](https://rootcoder007.github.io/crimlab/reference/vrfmrg.md),
+  [`cntmix()`](https://rootcoder007.github.io/crimlab/reference/cntmix.md)
+  and
+  [`cxvol()`](https://rootcoder007.github.io/crimlab/reference/cxvol.md)
+  answered Ctrl-C or
+  [`setTimeLimit()`](https://rdrr.io/r/base/setTimeLimit.html) seconds
+  late, and
+  [`nordet()`](https://rootcoder007.github.io/crimlab/reference/nordet.md),
+  [`pinpl()`](https://rootcoder007.github.io/crimlab/reference/pinpl.md),
+  [`erltr()`](https://rootcoder007.github.io/crimlab/reference/erltr.md),
+  [`erlcyc()`](https://rootcoder007.github.io/crimlab/reference/erlcyc.md)
+  with huge rates, the label checks of
+  [`fairsim()`](https://rootcoder007.github.io/crimlab/reference/fairsim.md)
+  and
+  [`tpdmc()`](https://rootcoder007.github.io/crimlab/reference/tpdmc.md)
+  (now O(n log n)), and the bootstraps and simulations of the Python
+  functions (`qntreg(se = "boot")` and the other functions that resample
+  through the JSON runner) did not answer at all.
+
+- [`odtab()`](https://rootcoder007.github.io/crimlab/reference/odtab.md)
+  bounds the memory of a table by its gzip file (256 times the file, at
+  least 256 MiB, at most 2 GiB), whatever the manifest lists: a gzip
+  bomb without `rows`, with many, or of one endless line or quote took
+  gigabytes (8.6 GB from 1 MB). A wide honest table, or one with a long
+  text cell, is no longer refused for its bytes a row, and running out
+  of memory is reported under `odtab`’s name.
+
+- [`odtab()`](https://rootcoder007.github.io/crimlab/reference/odtab.md)
+  and the other downloads read a slow server in small pieces, so Ctrl-C
+  and [`setTimeLimit()`](https://rdrr.io/r/base/setTimeLimit.html) stop
+  them within moments, and stop a server that sends under 1 kB a second
+  after the first minute; a server that sent a byte every 50 ms held the
+  session for minutes. Python’s downloads check their deadline between
+  reads of what has come.
+
+- The Go package computes the same bits as R and the command line on
+  arm64 without `CGO_CXXFLAGS` (its kernels are compiled without fused
+  multiply-add by a pragma, since cgo refuses the flag).
+
+- A time limit set with
+  [`setTimeLimit()`](https://rdrr.io/r/base/setTimeLimit.html) (as
+  `R.utils::withTimeout()`, `callr` and Shiny set one) that expires
+  inside a long computation is now R’s ordinary error, which
+  `tryCatch(error = )` catches, and the computation stops at once; it
+  used to end a script as an interrupt. Ctrl-C stops every long
+  computation in R, Python and the command line, the command line also
+  when started in the background.
+
+- [`odtab()`](https://rootcoder007.github.io/crimlab/reference/odtab.md)
+  reads a table as it is inflated, and holds each column as its values:
+  memory of the order of the table, not of a gzip bomb or of an object
+  per cell, in R and on the command line.
+
+- [`ctabx()`](https://rootcoder007.github.io/crimlab/reference/ctabx.md)
+  and
+  [`cramerv()`](https://rootcoder007.github.io/crimlab/reference/cramerv.md)
+  give the same phi, V and contingency coefficient whatever the unit of
+  the counts (1e-200 or 1e300); only a table whose expected counts are
+  themselves out of range is refused, and Cramer’s V gets no interval
+  where the noncentral interval would not hold it.
+
+- Fits on a covariate with a large origin and its interaction with a
+  dummy (a timestamp times a treatment) fit as
+  [`glm()`](https://rdrr.io/r/stats/glm.html) does:
+  [`lgtreg()`](https://rootcoder007.github.io/crimlab/reference/lgtreg.md),
+  [`nbreg()`](https://rootcoder007.github.io/crimlab/reference/nbreg.md),
+  [`svyglr()`](https://rootcoder007.github.io/crimlab/reference/svyglr.md),
+  [`fepnl()`](https://rootcoder007.github.io/crimlab/reference/fepnl.md),
+  [`cmpreg()`](https://rootcoder007.github.io/crimlab/reference/cmpreg.md),
+  [`zicnt()`](https://rootcoder007.github.io/crimlab/reference/zicnt.md),
+  [`nstlgt()`](https://rootcoder007.github.io/crimlab/reference/nstlgt.md);
+  [`qntreg()`](https://rootcoder007.github.io/crimlab/reference/qntreg.md)
+  with weights fits shifted covariates, and refuses the `se = "nid"`
+  errors where the sandwich is singular, as `quantreg` does.
+
+- [`erlstf()`](https://rootcoder007.github.io/crimlab/reference/erlstf.md)
+  refuses a load whose staffing cannot be counted, and
+  [`ediv()`](https://rootcoder007.github.io/crimlab/reference/ediv.md) a
+  series of more than 20000 rows, in words.
+
+- [`xpimp()`](https://rootcoder007.github.io/crimlab/reference/xpimp.md)
+  takes `loss = "ce"`, the classification error at 1/2 for a 0/1 outcome
+  (Berk 2019, sec. 5.5.2), and `by`, an importance for each group from
+  the same shuffles (`byimp`, `bybase`); `xppdp(scale = "clogit")`
+  averages the centred logit of a two-class probability, logit(p) / 2.
+
 - `crimlab update` installs the newest release in place of the running
   copy, the way that copy came: Homebrew is upgraded with
   `brew upgrade crimlab`, a system package, Nix, Snap, winget or Scoop

@@ -314,33 +314,33 @@ Wiley. <a href="https://doi.org/10.1002/9780470594001" class="external-link">doi
 <span class="r-in"><span><span class="va">r</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> gologt: generalised ordered logit, 400 rows, 3 levels; log-likelihood -414.564</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         term      thr        est         se          z            p         lo</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  (Intercept)  low|med  0.5549532 0.14198273  3.9085966 9.283381e-05  0.2766722</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  (Intercept) med|high -0.8280251 0.14776492 -5.6036652 2.098659e-08 -1.1176390</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         race  low|med  0.5972905 0.22943154  2.6033496 9.231777e-03  0.1476129</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         race med|high -0.1312269 0.22560745 -0.5816604 5.607954e-01 -0.5734094</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  (Intercept)  low|med  0.5549532 0.14198273  3.9085965 9.283386e-05  0.2766722</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  (Intercept) med|high -0.8280252 0.14776492 -5.6036654 2.098656e-08 -1.1176391</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         race  low|med  0.5972906 0.22943154  2.6033498 9.231770e-03  0.1476130</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         race med|high -0.1312268 0.22560745 -0.5816599 5.607958e-01 -0.5734093</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          age      all -0.5709891 0.09757872 -5.8515741 4.869423e-09 -0.7622399</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          hi</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   0.8332342</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  -0.5384112</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  -0.5384113</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   1.0469681</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   0.3109556</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   0.3109557</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  -0.3797383</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> against proportional odds: LR 8.875 on 1 df, p 0.00289</span>
 <span class="r-in"><span><span class="co"># the adjacent-category logit</span></span></span>
 <span class="r-in"><span><span class="fu">gologt</span><span class="op">(</span><span class="va">d</span>, <span class="st">"risk"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"race"</span>, <span class="st">"age"</span><span class="op">)</span>, par <span class="op">=</span> <span class="st">"age"</span>, fam <span class="op">=</span> <span class="st">"acat"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> gologt: adjacent-category logit, 400 rows, 3 levels; log-likelihood -414.947</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         term      thr         est         se          z            p         lo</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  (Intercept)  low|med -0.12942239 0.16488748 -0.7849134 4.325043e-01 -0.4525959</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  (Intercept) med|high -0.06542322 0.17244880 -0.3793777 7.044074e-01 -0.4034167</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         race  low|med  0.80885941 0.25234561  3.2053634 1.348920e-03  0.3142711</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         race med|high -0.43667195 0.24866643 -1.7560551 7.907900e-02 -0.9240492</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          age      all -0.39311020 0.07020423 -5.5995228 2.149426e-08 -0.5307080</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          hi</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   0.1937511</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   0.2725702</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   1.3034477</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   0.0507053</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  -0.2555124</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  (Intercept)  low|med -0.12942236 0.16488748 -0.7849132 4.325045e-01 -0.4525959</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  (Intercept) med|high -0.06542326 0.17244880 -0.3793779 7.044073e-01 -0.4034167</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         race  low|med  0.80885938 0.25234561  3.2053633 1.348921e-03  0.3142711</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         race med|high -0.43667192 0.24866643 -1.7560550 7.907902e-02 -0.9240492</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          age      all -0.39311021 0.07020423 -5.5995229 2.149426e-08 -0.5307080</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           hi</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   0.19375117</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   0.27257017</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   1.30344770</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   0.05070532</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  -0.25551244</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> against parallel slopes: LR 8.857 on 1 df, p 0.00292</span>
 <span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu">gologt</span><span class="op">(</span><span class="va">d</span>, <span class="st">"risk"</span>, <span class="st">"race"</span>, fam <span class="op">=</span> <span class="st">"probit"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Error : gologt: `fam` must be one of "cum", "acat", not "probit".</span>

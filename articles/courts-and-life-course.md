@@ -148,33 +148,33 @@ r <- gologt(d, "risk", c("race", "age"), par = "age")
 r
 #> gologt: generalised ordered logit, 400 rows, 3 levels; log-likelihood -414.564
 #>         term      thr        est         se          z            p         lo
-#>  (Intercept)  low|med  0.5549532 0.14198273  3.9085966 9.283381e-05  0.2766722
-#>  (Intercept) med|high -0.8280251 0.14776492 -5.6036652 2.098659e-08 -1.1176390
-#>         race  low|med  0.5972905 0.22943154  2.6033496 9.231777e-03  0.1476129
-#>         race med|high -0.1312269 0.22560745 -0.5816604 5.607954e-01 -0.5734094
+#>  (Intercept)  low|med  0.5549532 0.14198273  3.9085965 9.283386e-05  0.2766722
+#>  (Intercept) med|high -0.8280252 0.14776492 -5.6036654 2.098656e-08 -1.1176391
+#>         race  low|med  0.5972906 0.22943154  2.6033498 9.231770e-03  0.1476130
+#>         race med|high -0.1312268 0.22560745 -0.5816599 5.607958e-01 -0.5734093
 #>          age      all -0.5709891 0.09757872 -5.8515741 4.869423e-09 -0.7622399
 #>          hi
 #>   0.8332342
-#>  -0.5384112
+#>  -0.5384113
 #>   1.0469681
-#>   0.3109556
+#>   0.3109557
 #>  -0.3797383
 #> against proportional odds: LR 8.875 on 1 df, p 0.00289
 # the adjacent-category logit
 gologt(d, "risk", c("race", "age"), par = "age", fam = "acat")
 #> gologt: adjacent-category logit, 400 rows, 3 levels; log-likelihood -414.947
 #>         term      thr         est         se          z            p         lo
-#>  (Intercept)  low|med -0.12942239 0.16488748 -0.7849134 4.325043e-01 -0.4525959
-#>  (Intercept) med|high -0.06542322 0.17244880 -0.3793777 7.044074e-01 -0.4034167
-#>         race  low|med  0.80885941 0.25234561  3.2053634 1.348920e-03  0.3142711
-#>         race med|high -0.43667195 0.24866643 -1.7560551 7.907900e-02 -0.9240492
-#>          age      all -0.39311020 0.07020423 -5.5995228 2.149426e-08 -0.5307080
-#>          hi
-#>   0.1937511
-#>   0.2725702
-#>   1.3034477
-#>   0.0507053
-#>  -0.2555124
+#>  (Intercept)  low|med -0.12942236 0.16488748 -0.7849132 4.325045e-01 -0.4525959
+#>  (Intercept) med|high -0.06542326 0.17244880 -0.3793779 7.044073e-01 -0.4034167
+#>         race  low|med  0.80885938 0.25234561  3.2053633 1.348921e-03  0.3142711
+#>         race med|high -0.43667192 0.24866643 -1.7560550 7.907902e-02 -0.9240492
+#>          age      all -0.39311021 0.07020423 -5.5995229 2.149426e-08 -0.5307080
+#>           hi
+#>   0.19375117
+#>   0.27257017
+#>   1.30344770
+#>   0.05070532
+#>  -0.25551244
 #> against parallel slopes: LR 8.857 on 1 df, p 0.00292
 try(gologt(d, "risk", "race", fam = "probit"))
 #> Error : gologt: `fam` must be one of "cum", "acat", not "probit".
@@ -204,8 +204,8 @@ d$risk <- 1 + (u < plogis(0.5 + 0.8 * d$race)) +
 gocoef(gologt(d, "risk", c("race", "age")), "race")
 #> $est
 #>            race
-#> 1|2  0.69848026
-#> 2|3 -0.03629893
+#> 1|2  0.69848032
+#> 2|3 -0.03629894
 #> 
 #> $se
 #>          race
@@ -214,7 +214,7 @@ gocoef(gologt(d, "risk", c("race", "age")), "race")
 #> 
 #> $wald
 #>   term     stat df          p
-#> 1 race 6.354064  1 0.01171127
+#> 1 race 6.354065  1 0.01171127
 ```
 
 ### Disparity between decision-makers assigned cases as if at random

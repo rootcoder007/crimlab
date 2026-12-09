@@ -172,6 +172,6 @@ x <- runif(500)
 y <- sample(c("PDO", "C", "B", "AK"), 500, TRUE)
 r <- nstlgt(y, x, nest = list(minor = c("PDO", "C")), ref = "PDO")
 r$lambda
-#>    nest     est       se          lo       hi         t         p   rum
-#> 1 minor 43.8246 219.0912 0.002434037 789057.8 0.1954647 0.5774854 FALSE
+#>    nest      est       se          lo       hi         t         p   rum
+#> 1 minor 43.82465 219.0845 0.002434798 788812.7 0.1954709 0.5774878 FALSE
 ```

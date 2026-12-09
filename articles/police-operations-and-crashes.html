@@ -1239,8 +1239,8 @@ below.</p>
 <span><span class="co">#&gt; zeros: observed 105 expected 105.26</span></span>
 <span><span class="fu"><a href="../reference/zicnt.html">zicnt</a></span><span class="op">(</span><span class="va">y</span>, <span class="va">x</span>, dist <span class="op">=</span> <span class="st">"negbin"</span>, type <span class="op">=</span> <span class="st">"hurdle"</span><span class="op">)</span><span class="op">$</span><span class="va">coef</span></span>
 <span><span class="co">#&gt;    part        term       est        se        z            p        lo        hi</span></span>
-<span><span class="co">#&gt; 1 count (Intercept) 0.3416676 0.1219505 2.801691 5.083548e-03 0.1026491 0.5806862</span></span>
-<span><span class="co">#&gt; 2 count          x1 1.3085847 0.1788867 7.315158 2.570787e-13 0.9579731 1.6591962</span></span>
+<span><span class="co">#&gt; 1 count (Intercept) 0.3416676 0.1219505 2.801691 5.083549e-03 0.1026491 0.5806862</span></span>
+<span><span class="co">#&gt; 2 count          x1 1.3085846 0.1788867 7.315158 2.570785e-13 0.9579731 1.6591962</span></span>
 <span><span class="co">#&gt; 3  zero (Intercept) 0.6190392 0.1210455 5.114103 3.152351e-07 0.3817944 0.8562840</span></span></code></pre></div>
 </div>
 <div class="section level3">
@@ -1264,11 +1264,11 @@ section 3.7.1).</p>
 <span><span class="co">#&gt; 1    1 0.5864678 0.03085076 0.5249942 0.6453598</span></span>
 <span><span class="co">#&gt; 2    2 0.4135322 0.03085076 0.3546402 0.4750058</span></span>
 <span><span class="va">r</span><span class="op">$</span><span class="va">coef</span></span>
-<span><span class="co">#&gt;   comp        term        est        se          z             p         lo        hi</span></span>
-<span><span class="co">#&gt; 1    1 (Intercept) 0.03002465 0.1574834  0.1906528  8.487976e-01 -0.2786372 0.3386865</span></span>
-<span><span class="co">#&gt; 2    1          x1 1.38621798 0.2265831  6.1179236  9.480252e-10  0.9421233 1.8303127</span></span>
-<span><span class="co">#&gt; 3    2 (Intercept) 2.94812807 0.1108170 26.6035758 6.171289e-156  2.7309308 3.1653254</span></span>
-<span><span class="co">#&gt; 4    2          x1 0.99525650 0.1883423  5.2842963  1.261889e-07  0.6261124 1.3644006</span></span></code></pre></div>
+<span><span class="co">#&gt;   comp        term        est        se         z             p         lo        hi</span></span>
+<span><span class="co">#&gt; 1    1 (Intercept) 0.03002469 0.1574834  0.190653  8.487975e-01 -0.2786372 0.3386866</span></span>
+<span><span class="co">#&gt; 2    1          x1 1.38621794 0.2265831  6.117923  9.480271e-10  0.9421232 1.8303126</span></span>
+<span><span class="co">#&gt; 3    2 (Intercept) 2.94812809 0.1108170 26.603575 6.171417e-156  2.7309308 3.1653254</span></span>
+<span><span class="co">#&gt; 4    2          x1 0.99525645 0.1883423  5.284296  1.261892e-07  0.6261123 1.3644006</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="nested-logit-for-an-unordered-outcome-crash-severity">Nested logit for an unordered outcome (crash severity)<a class="anchor" aria-label="anchor" href="#nested-logit-for-an-unordered-outcome-crash-severity"></a>
@@ -1289,8 +1289,8 @@ probabilities.</p>
 <span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"PDO"</span>, <span class="st">"C"</span>, <span class="st">"B"</span>, <span class="st">"AK"</span><span class="op">)</span>, <span class="fl">500</span>, <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nstlgt.html">nstlgt</a></span><span class="op">(</span><span class="va">y</span>, <span class="va">x</span>, nest <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>minor <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"PDO"</span>, <span class="st">"C"</span><span class="op">)</span><span class="op">)</span>, ref <span class="op">=</span> <span class="st">"PDO"</span><span class="op">)</span></span>
 <span><span class="va">r</span><span class="op">$</span><span class="va">lambda</span></span>
-<span><span class="co">#&gt;    nest     est       se          lo       hi         t         p   rum</span></span>
-<span><span class="co">#&gt; 1 minor 43.8246 219.0912 0.002434037 789057.8 0.1954647 0.5774854 FALSE</span></span></code></pre></div>
+<span><span class="co">#&gt;    nest      est       se          lo       hi         t         p   rum</span></span>
+<span><span class="co">#&gt; 1 minor 43.82465 219.0845 0.002434798 788812.7 0.1954709 0.5774878 FALSE</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="mixed-random-parameters-logit-for-an-unordered-outcome">Mixed (random-parameters) logit for an unordered outcome<a class="anchor" aria-label="anchor" href="#mixed-random-parameters-logit-for-an-unordered-outcome"></a>

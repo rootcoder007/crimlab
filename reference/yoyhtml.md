@@ -13,7 +13,7 @@ crimlab writes the file itself.
 ``` r
 yoyhtml(
   x,
-  file,
+  file = NULL,
   title = "Year-over-year change",
   sub = "",
   pal = "diverging",
@@ -27,7 +27,7 @@ yoyhtml(
 
 yoypdf(
   x,
-  file,
+  file = NULL,
   title = "Year-over-year change",
   sub = "",
   pal = "diverging",
@@ -50,8 +50,9 @@ yoypdf(
 
 - file:
 
-  The file path. A name with no suffix is given the format's own
-  (`.html`, `.pdf`).
+  The file path, or `NULL` (the default) for the document itself,
+  returned as one string (as the command line writes it). A name with no
+  suffix is given the format's own (`.html`, `.pdf`).
 
 - title:
 
@@ -100,8 +101,9 @@ yoypdf(
 
 ## Value
 
-The path written (one string, with its suffix), invisibly. The file is
-UTF-8 HTML, or a PDF with ASCII text; an existing file is overwritten.
+The path written (one string, with its suffix), invisibly; with
+`file = NULL` the document, one string. The file is UTF-8 HTML, or a PDF
+with ASCII text; an existing file is overwritten.
 
 ## Details
 
