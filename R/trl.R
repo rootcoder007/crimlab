@@ -1215,7 +1215,7 @@ rctanc <- function(
 # The risk difference standardised over a logistic model, with the
 # standard error of its influence function.
 .trlgc <- function(y, tr, x, f) {
-  fit <- tryCatch(lgtreg(cbind(tr, x), y), error = function(e) NULL)
+  fit <- tryCatch(lgtreg(cbind(tr, x), y), error = .tlerr(NULL))
   if (is.null(fit)) {
     .ckstop(f, paste("the logistic model cannot be fitted: collinear",
                      "covariates, or outcomes they separate"))

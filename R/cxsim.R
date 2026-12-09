@@ -216,7 +216,7 @@ print.cxsim <- function(x, ...) {
 .csone <- function(d) {
   # a fit that fails is counted; its warnings (glm.fit()'s on a draw it
   # cannot fit) are not the caller's
-  ft <- function(f) tryCatch(suppressWarnings(f), error = function(e) NULL)
+  ft <- function(f) tryCatch(suppressWarnings(f), error = .tlerr(NULL))
   cr <- ft(stats::glm.fit(cbind(1, d$cx), d$vm, family = stats::poisson()))
   mx <- ft(cntmix(d$vm, d[c("cx", "age", "gender")], d$rc, fam = "nb"))
   mt <- ft(cxvol(d, yterm = FALSE, fam = "nb")$fits[[1L]])

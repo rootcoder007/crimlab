@@ -309,6 +309,7 @@ print.exprspplr <- function(x, ...) {
 .esuser <- function(data, y, expo, confs, nboot, rstate, estr, f) {
   n <- nrow(data)
   base <- tryCatch(estr(data, y, expo, confs), error = function(e) {
+    if (.istl(e)) stop(e)
     .ckstop(
       f,
       paste(
@@ -328,7 +329,7 @@ print.exprspplr <- function(x, ...) {
       idx <- sample.int(n, n, replace = TRUE)
       rb <- tryCatch(
         estr(data[idx, , drop = FALSE], y, expo, confs),
-        error = function(e) NULL
+        error = .tlerr(NULL)
       )
       if (is.list(rb) && is.numeric(rb[["ate"]])) {
         out <- c(out, as.numeric(rb[["ate"]]))

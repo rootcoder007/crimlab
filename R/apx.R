@@ -2528,7 +2528,7 @@ summary.expjn <- function(object, ...) {
       m <- bm[cc$c + 1L, j]
       k <- m > 0
       acc$dr[i + j, ] <- tryCatch(fit(which(k), m[k]),
-                                  error = function(e) rep(NA_real_, p))
+                                  error = .tlerr(rep(NA_real_, p)))
     }
   })
   dr <- acc$dr
@@ -3645,7 +3645,7 @@ summary.expjn <- function(object, ...) {
   do.call(rbind, lapply(offs, function(o) {
     # a moved segment with areas on one side only has nothing to compare
     ro <- tryCatch(run(s0 + o * nx, t0 + o * ny, s1 + o * nx, t1 + o * ny),
-                   error = function(e) NULL)
+                   error = .tlerr(NULL))
     if (is.null(ro)) {
       warning(f, ": no estimate for the segments moved by ", format(o),
               ": too few areas upwind and downwind of them.", call. = FALSE)

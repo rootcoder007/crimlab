@@ -328,7 +328,7 @@ print.gelbd <- function(x, digits = 4, ...) {
     e$X2 <- d$X2[i, , drop = FALSE]
     e$w <- d$w[i]
     e$cl <- NULL
-    f <- tryCatch(.gldfit(e, fn), error = function(err) NULL)
+    f <- tryCatch(.gldfit(e, fn), error = .tlerr(NULL))
     if (!is.null(f)) out[r, ] <- f$est
   }
   out

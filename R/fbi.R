@@ -938,7 +938,7 @@ nibjn <- function(tabs, unit = c("offense", "incident", "victim")) {
   on.exit(unlink(tmp), add = TRUE)
   rc <- tryCatch(
     .fbidl(url, tmp, key, wait),
-    error = function(e) e,
+    error = .tlerr(identity),
     warning = function(w) w
   )
   if (inherits(rc, "condition") || !identical(as.integer(rc), 0L)) {

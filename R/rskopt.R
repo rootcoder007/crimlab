@@ -200,7 +200,7 @@ print.optbs <- function(x, digits = 4, ...) {
     tryCatch({
       e$m <- fit(sub(i))
       TRUE
-    }, error = function(err) conditionMessage(err))
+    }, error = .tlerr(conditionMessage))
   }
   perff <- function(i) {
     if (is.null(e$nm)) {
@@ -208,8 +208,7 @@ print.optbs <- function(x, digits = 4, ...) {
       e$nm <- names(v)
       return(unname(v))
     }
-    v <- tryCatch(perf(e$m, sub(i)),
-                  error = function(err) conditionMessage(err))
+    v <- tryCatch(perf(e$m, sub(i)), error = .tlerr(conditionMessage))
     if (is.character(v) && length(v) == 1L) {
       return(v)
     }

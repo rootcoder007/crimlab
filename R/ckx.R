@@ -56,6 +56,32 @@
 .clnet <- new.env(parent = emptyenv())
 .clnet$on <- FALSE
 
+#' Whether a condition is R's time limit (setTimeLimit(), as
+#' R.utils::withTimeout(), callr and Shiny set it), in R's words in the
+#' session's language; the kernels raise it with the same message
+#' (src/glue.cpp).
+#' @noRd
+.istl <- function(e) {
+  m <- c("reached elapsed time limit", "reached CPU time limit",
+         "reached session elapsed time limit",
+         "reached session CPU time limit")
+  any(startsWith(conditionMessage(e), c(m, gettext(m, domain = "R"))))
+}
+
+#' The error handler of a step that may fail (a resample, a fit of a
+#' simulation, a try of a download): R's time limit raised again, as the
+#' caller's, since the limit fires once and the loop would otherwise run
+#' on to the end; any other error gives val, or val(e) for a function.
+#' Interrupts are not errors and are never caught here.
+#' @noRd
+.tlerr <- function(val) {
+  force(val)
+  function(e) {
+    if (.istl(e)) stop(e)
+    if (is.function(val)) val(e) else val
+  }
+}
+
 #' Text with every byte that is not valid in its encoding written as <xx>
 #' (anything that is not text as it is).
 #' @noRd

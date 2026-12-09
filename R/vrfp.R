@@ -673,7 +673,7 @@ print.vrfpol <- function(x, ...) {
       rrlo = if (is.finite(crf$rrlo)) crf$rrlo,
       rrup = if (is.finite(crf$rrup)) crf$rrup
     ),
-    error = function(e) e
+    error = .tlerr(identity)
   )
   if (inherits(paf, "error")) {
     return(conditionMessage(paf))
@@ -690,7 +690,7 @@ print.vrfpol <- function(x, ...) {
                        refconc = ref, rare = rare, hirate = hirate),
       equity = .vpequity(eq)
     ),
-    error = function(e) e
+    error = .tlerr(identity)
   )
   if (inherits(st, "error")) {
     return(conditionMessage(st))
@@ -707,7 +707,7 @@ print.vrfpol <- function(x, ...) {
     } else {
       crfpm25(em, y = y, refconc = ref)
     },
-    error = function(e) e
+    error = .tlerr(identity)
   )
 }
 
@@ -803,7 +803,7 @@ print.vrfpol <- function(x, ...) {
   if (isTRUE(file.size(expcsv) == 0)) {
     return(empty)
   }
-  df <- tryCatch(.vpcsv(expcsv), error = function(e) e)
+  df <- tryCatch(.vpcsv(expcsv), error = .tlerr(identity))
   if (inherits(df, "error")) {
     return(sprintf("%s: %s", expcsv, conditionMessage(df)))
   }

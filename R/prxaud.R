@@ -315,6 +315,7 @@ print.prxaud <- function(x, ...) {
     yt <- out[!te]
     p[te] <- if (lrn == "logit") {
       b <- tryCatch(lgtreg(xt, yt)$coef, error = function(e) {
+        if (.istl(e)) stop(e)
         .ckstop(fn, "the logistic fit %s found no fit in fold %d (%s)",
                 what, k,
                 sub("^lgtreg: ", "", sub("\\.$", "", conditionMessage(e))))

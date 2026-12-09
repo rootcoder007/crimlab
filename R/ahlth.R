@@ -1099,6 +1099,7 @@ print.expconcidx <- function(x, ...) {
       poll = poll, y = y, rare = rare, hirate = hirate
     ),
     error = function(e) {
+      if (.istl(e)) stop(e)
       m <- sub("^(polbrdn|crfpm25|crfno2): ", "", conditionMessage(e))
       m <- sub("\\.$", "", m)
       # polbrdn()'s argument as the table's column and row

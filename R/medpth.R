@@ -495,7 +495,7 @@ print.medpth <- function(x, digits = 4, ...) {
       e$w <- d$w[i]
       e$X <- d$X[i, , drop = FALSE]
     }
-    f <- tryCatch(.mdfit(e, fn), error = function(err) NULL)
+    f <- tryCatch(.mdfit(e, fn), error = .tlerr(NULL))
     if (!is.null(f) && length(f$est) == k) out[r, ] <- f$est
   }
   out

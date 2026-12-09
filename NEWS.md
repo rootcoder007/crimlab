@@ -22,6 +22,11 @@
   (at most 2^26), where R's "cannot allocate vector" came back, or the
   memory was taken; a table too large for the memory in any function
   that returns one is refused in its name.
+* A time limit that expires while `optbs()`, `cxsim()`, `exprspplr()`,
+  `cfair()`, the bootstraps of `gelbd()` and `medpth()`, or `odtab()`'s
+  retries run a step that may fail is raised as the error it is; it used
+  to count as one failed resample (or one failed try), and the call ran on
+  to the end with a changed answer.
 * A time limit set with `setTimeLimit()` (as `R.utils::withTimeout()`,
   `callr` and Shiny set one) that expires inside a long computation is now
   R's ordinary error, which `tryCatch(error = )` catches, and the

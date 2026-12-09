@@ -148,7 +148,7 @@ cfair <- function(data, dag, a, f, to = NULL, paths = NULL,
     rep <- .fmseed(seed, fn, t(vapply(seq_len(nboot), function(b) {
       i <- sample.int(n, n, replace = TRUE)
       e <- tryCatch(.cffit(d, d$data[i, , drop = FALSE], fn),
-                    error = function(err) NULL)
+                    error = .tlerr(NULL))
       if (is.null(e)) return(c(NA_real_, NA_real_))
       c(mean(e$diff, na.rm = TRUE), mean(abs(e$diff), na.rm = TRUE))
     }, numeric(2L))))

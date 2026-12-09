@@ -596,7 +596,7 @@ ssdup <- function(data, same, diff = NULL) {
   d <- lapply(split(x, gi), function(v) {
     if (length(v) >= 10L) {
       tryCatch(rddens(log(v), cut = log(lim))[["tab"]],
-               error = function(e) NULL)
+               error = .tlerr(NULL))
     }
   })
   pk <- function(nm) {

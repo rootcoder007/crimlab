@@ -674,7 +674,7 @@ rulecolcnt <- function(n, sev = c("warning", "fatal")) {
   }
   res <- tryCatch(
     .rlans(r, if (is.null(col)) data else data[[col]]),
-    error = function(e) e
+    error = .tlerr(identity)
   )
   iss <- function(m, ...) {
     list(severity = r[["sev"]], message = m, ...)

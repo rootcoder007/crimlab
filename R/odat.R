@@ -686,7 +686,7 @@ odls <- function(
   for (i in seq_len(o$tries)) {
     rc <- tryCatch(
       .odstream(url, dest, hdr, lim),
-      error = function(e) e,
+      error = .tlerr(identity),
       warning = function(w) w
     )
     if (!inherits(rc, "condition") && identical(as.integer(rc), 0L)) {
@@ -1008,7 +1008,8 @@ odls <- function(
   live <- !nzchar(m)
   while (any(live)) {
     for (k in which(live)) {
-      b <- tryCatch(readBin(cs[[k]], "raw", 262144L), error = conditionMessage)
+      b <- tryCatch(readBin(cs[[k]], "raw", 262144L),
+                    error = .tlerr(conditionMessage))
       if (is.character(b)) {
         m[k] <- b
         live[k] <- FALSE

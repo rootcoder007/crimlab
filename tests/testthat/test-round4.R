@@ -75,3 +75,27 @@ test_that("size arguments past one object's bound are refused in words", {
   expect_s3_class(lckbox(n = 50, seed = 2), "lckbox")
   expect_length(crstn(y, a = 0.2, h = 3)$fc, 3L)
 })
+
+test_that("a time limit inside a resample's fit stops the call", {
+  set.seed(1)
+  d <- data.frame(x = rnorm(60))
+  d$y <- rbinom(60, 1, stats::plogis(d$x))
+  fit <- function(d) {
+    Sys.sleep(0.05)
+    stats::glm(y ~ x, stats::binomial, d)
+  }
+  br <- function(m, d) mean((d$y - stats::predict(m, d, type = "response"))^2)
+  r <- tryCatch({
+    setTimeLimit(elapsed = 1, transient = TRUE)
+    optbs(fit, br, d, nboot = 100, seed = 2)
+    "finished"
+  }, error = conditionMessage)
+  setTimeLimit()
+  expect_match(r, "time limit")
+  # the handler of the other resampling loops: the limit raised again,
+  # any other error still the value of a failed step
+  h <- crimlab:::.tlerr(NULL)
+  expect_null(h(simpleError("singular fit")))
+  expect_error(h(simpleError("reached elapsed time limit")), "time limit")
+  expect_identical(crimlab:::.tlerr(identity)(simpleError("x"))$message, "x")
+})
