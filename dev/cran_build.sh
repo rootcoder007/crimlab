@@ -10,7 +10,13 @@
 set -eu
 src=$(cd "$(dirname "$0")/.." && pwd)
 pkg=$(sed -n 's/^Package: //p' "$src/DESCRIPTION")
+ver=$(sed -n 's/^Version: //p' "$src/DESCRIPTION")
 out=${1:-/tmp/cran}
+mkdir -p "$out"
+out=$(cd "$out" && pwd)
+# the tarball by its name: a glob would be left unexpanded in a redirection
+# under POSIX sh (dash, bash as sh), and would match an older build too
+tgz="$out/${pkg}_$ver.tar.gz"
 rm -rf "${out:?}/${pkg:?}"
 mkdir -p "$out/$pkg"
 # only what git tracks: a stray log or object file never reaches the tarball
@@ -69,13 +75,13 @@ sed -i '/^ByteCompile:/d' DESCRIPTION
 printf 'ByteCompile: yes\n' >> DESCRIPTION
 cd "$out"
 NOT_CRAN=true CRIMLAB_PNGQ="$src/dev/pngq.py" R CMD build "$pkg" > "$out/build_$pkg.log" 2>&1 || { tail -20 "$out/build_$pkg.log" >&2; exit 1; }
-if tar tzf "$out"/${pkg}_*.tar.gz | grep -E '[.](o|so|dll|gcno|gcda|gcov)$|demo[.]svg$'; then
+if tar tzf "$tgz" | grep -E '[.](o|so|dll|gcno|gcda|gcov)$|demo[.]svg$'; then
   echo "cran_build.sh: build artifacts or the demo in the tarball (above)" >&2
   exit 1
 fi
 # a hidden file or folder at the top, or a CI file, is a NOTE on CRAN
 # (.githooks and codecov.yml were, until .Rbuildignore named them)
-if tar tzf "$out"/${pkg}_*.tar.gz | grep -E '^[^/]+/([.][^/]+|codecov[.]yml)(/|$)'; then
+if tar tzf "$tgz" | grep -E '^[^/]+/([.][^/]+|codecov[.]yml)(/|$)'; then
   echo "cran_build.sh: a hidden or CI file in the tarball (above); add it to .Rbuildignore" >&2
   exit 1
 fi
@@ -90,13 +96,13 @@ if [ -z "$uv" ]; then
   "$out/.uv/bin/python" -m pip install --quiet --disable-pip-version-check uv
   uv="$out/.uv/bin/uv"
 fi
-"$uv" run --quiet --python 3.12 --with zopfli --with pyoxipng python "$src/dev/tgz.py" "$out"/${pkg}_*.tar.gz
-ls -la "$out"/${pkg}_*.tar.gz | awk '{printf "%s %.2f MiB\n", $9, $5/1048576}'
-sz=$(wc -c < "$out"/${pkg}_*.tar.gz)
+"$uv" run --quiet --python 3.12 --with zopfli --with pyoxipng python "$src/dev/tgz.py" "$tgz"
+ls -la "$tgz" | awk '{printf "%s %.2f MiB\n", $9, $5/1048576}'
+sz=$(wc -c < "$tgz")
 if [ "$sz" -ge 10000000 ]; then
   echo "cran_build.sh: the tarball is $sz bytes, over CRAN's 10,000,000" >&2
   # where the bytes are, compressed on their own, largest first
-  python3 - "$out"/${pkg}_*.tar.gz >&2 <<'SZ'
+  python3 - "$tgz" >&2 <<'SZ'
 import collections, gzip, sys, tarfile
 by = collections.defaultdict(list)
 with tarfile.open(sys.argv[1]) as t:
@@ -111,11 +117,11 @@ for z, u, n, k in rows[:15]:
 SZ
   exit 1
 fi
-tar tzf "$out"/${pkg}_*.tar.gz | grep -c 'inst/doc/.*[.]html$' | sed 's/^/vignettes in the tarball: /'
+tar tzf "$tgz" | grep -c 'inst/doc/.*[.]html$' | sed 's/^/vignettes in the tarball: /'
 # every image a help page shows is in the tarball's man/figures: CRAN's
 # reference manual serves the figures from there (refman/figures/), and a
 # figure missing from it shows as an empty box with its alt text
-tar tzf "$out"/${pkg}_*.tar.gz > "$out/files.txt"
+tar tzf "$tgz" > "$out/files.txt"
 miss=0
 for f in $(grep -oh '\\figure{[^}]*}' "$out/$pkg"/man/*.Rd | sed 's/\\figure{\(.*\)}/\1/' | sort -u); do
   grep -qx "$pkg/man/figures/$f" "$out/files.txt" || { echo "help pages show man/figures/$f, which is not in the tarball" >&2; miss=1; }
