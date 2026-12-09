@@ -222,12 +222,20 @@ opswr <- function(file) {
   if (nzchar(e)) e else NULL
 }
 
+#' The path of a settings file: one string, of a file that exists.
+#' @noRd
+.opsfile <- function(f, fn) {
+  if (!is.character(f) || length(f) != 1L || is.na(f)) {
+    .ckstop(fn, "`pfile` must be the path of one settings file")
+  }
+  if (!file.exists(f)) .ckstop(fn, "the settings file %s does not exist", f)
+  invisible(f)
+}
+
 #' Rows of one settings file, checked.
 #' @noRd
 .opsread <- function(f, fn, who) {
-  if (!is.character(f) || length(f) != 1L || !file.exists(f)) {
-    .ckstop(fn, "the settings file %s does not exist", paste(f))
-  }
+  .opsfile(f, fn)
   ln <- readLines(f, warn = FALSE, encoding = "UTF-8")
   keep <- nzchar(ln) & !startsWith(ln, "#")
   no <- which(keep)

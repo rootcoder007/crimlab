@@ -269,7 +269,7 @@ plot.dkfig <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
 plot.smdbal <- function(x, ..., main = NULL, col = NULL, pal = NULL,
                         type = c("dots", "hist"), data = NULL) {
   .pck(x, "smdbal", "tab")
-  type <- match.arg(type)
+  type <- .ckmarg("type", "plot")
   if (type == "hist") {
     return(.psmh(x, data, main, col, pal, ...))
   }

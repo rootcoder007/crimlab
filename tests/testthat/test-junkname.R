@@ -73,3 +73,26 @@ test_that("the rest of the fuzz after the fixes: each refusal named", {
   refused_as(plotcal(I, I), "plotcal")
   refused_as(plotrdg(c(5e-324, 1e-310)), "plotrdg")
 })
+
+test_that("choice arguments are refused in words, not by match.arg()", {
+  refused_as(gpdmle(rexp(50), type = 1), "gpdmle")
+  refused_as(gpdmle(rexp(50), type = c("a", "b")), "gpdmle")
+  refused_as(zicnt(c(0, 1, 2, 0, 3), dist = 2), "zicnt")
+  refused_as(zicnt(c(0, 1, 2, 0, 3), type = NA), "zicnt")
+  refused_as(slwin(1:10, 1, 10, meth = list()), "slwin")
+  refused_as(slwin(1:10, 1, 10, stat = 3), "slwin")
+  # the choices are still matched partially, and NULL is the first
+  expect_identical(gpdmle(rexp(50), u = 0.5, type = "gp")$type, "gpd")
+})
+
+test_that("a settings file that is not a path is refused in words", {
+  for (v in list(function(x) x, new.env(), 1, c("a", "b"), NA_character_)) {
+    refused_as(opspre(pfile = v), "opspre")
+  }
+})
+
+test_that("ediv refuses a series whose distances cannot all be kept", {
+  m <- tryCatch(ediv(1:20001 / 7), error = conditionMessage)
+  expect_identical(m, paste("ediv: `x` has 20001 rows: the method keeps the",
+                            "distances of every pair, at most 20000 rows."))
+})

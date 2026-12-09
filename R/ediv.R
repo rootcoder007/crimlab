@@ -103,6 +103,12 @@ ediv <- function(x, sig = 0.05, nperm = 199, minseg = 30, alpha = 1,
   if (tt < 2 * minseg) {
     .ckstop(fn, "`x` must have at least 2 * `minseg` = %d rows", 2 * minseg)
   }
+  # the method works on all n x n distances (and each permutation on them
+  # again): 20000 rows are 3.2 GB of them, past what it can do in memory
+  if (tt > 20000) {
+    .ckstop(fn, paste("`x` has %d rows: the method keeps the distances of",
+                      "every pair, at most 20000 rows"), tt)
+  }
   seed <- .xpseed(seed, fn)
   d <- as.matrix(stats::dist(z))^alpha
   r <- .Call(C_clab_r_ediv, d, minseg, nperm, sig, seed)

@@ -797,6 +797,10 @@ bool ediv(Ctx &c, Val &out) {
   if (static_cast<double>(T) < 2 * ms) {
     return ckstop(c, "`x` must have at least 2 * `minseg` = %d rows", static_cast<int>(2 * ms));
   }
+  if (T > 20000) {
+    return ckstop(c, "`x` has %d rows: the method keeps the distances of every pair, at most 20000 rows",
+                  static_cast<int>(T));
+  }
   unsigned int seed;
   CK(ax::xseed(c, seed));
   std::vector<double> d(T * T, 0.0);

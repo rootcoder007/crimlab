@@ -104,7 +104,7 @@ slwin <- function(pos, from, to, win = 0.1, step = win, w = NULL,
                   meth = c("slide", "peak"), spf = NULL, k = NULL,
                   kper = FALSE, cv = 0.5, stat = NULL) {
   fn <- "slwin"
-  meth <- match.arg(meth)
+  meth <- .ckmarg("meth", fn)
   .cknum(from, "from", fn)
   .cknum(to, "to", fn)
   if (to <= from) .ckstop(fn, "`to` must be after `from`")
@@ -133,7 +133,7 @@ slwin <- function(pos, from, to, win = 0.1, step = win, w = NULL,
   if (is.null(stat)) {
     stat <- if (!is.null(spf)) "excess" else if (!is.null(w)) "mean" else "n"
   }
-  stat <- match.arg(stat, c("n", "sum", "mean", "excess"))
+  stat <- .ckarg(stat, c("n", "sum", "mean", "excess"), "stat", fn)
   .slwin2(from, to, win, step, w, meth, spf, k, kper, cv, stat, fn, x)
 }
 

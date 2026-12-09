@@ -163,8 +163,8 @@ zicnt <- function(y, x = NULL, z = NULL, expo = NULL,
                   dist = c("poisson", "negbin"), type = c("zi", "hurdle"),
                   level = 0.95, maxit = 500) {
   fn <- "zicnt"
-  dist <- match.arg(dist)
-  type <- match.arg(type)
+  dist <- .ckmarg("dist", fn)
+  type <- .ckmarg("type", fn)
   y <- .esvec(y, "y", NULL, fn)
   if (any(y < 0 | y != floor(y))) {
     .ckstop(fn, "`y` must be whole numbers from 0")

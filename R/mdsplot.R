@@ -204,7 +204,7 @@ plot.procrs <- function(x, target = NULL, dims = 1:2, labels = NULL, ...,
 plot.indscl <- function(x, which = "weights", dims = 1:2, labels = NULL,
                         ..., main = NULL, col = NULL, pal = NULL) {
   .pck(x, "indscl", c("config", "weights"))
-  which <- match.arg(which, c("weights", "config"))
+  which <- .ckarg(which, c("weights", "config"), "which", "plot")
   if (which == "config") {
     return(.mdsfrm(x$config, dims, .mdslab(labels, x$config),
                    .pmain(main, "Group stimulus space"), col, pal, ...))
@@ -327,7 +327,7 @@ plot.mdsbt <- function(x, dims = 1:2, reps = FALSE, labels = NULL, ...,
 plot.corran <- function(x, dims = 1:2, map = "rowprin", ..., main = NULL,
                         col = NULL, pal = NULL) {
   .pck(x, "corran", c("rowp", "rows", "colp", "cols"))
-  map <- match.arg(map, c("rowprin", "colprin", "symmetric"))
+  map <- .ckarg(map, c("rowprin", "colprin", "symmetric"), "map", "plot")
   .mdsdims(x$rowp, dims)
   A <- if (map == "colprin") x$rows else x$rowp
   B <- if (map == "rowprin") x$cols else x$colp
@@ -494,7 +494,8 @@ plot.asymds <- function(x, dims = 1:2, labels = NULL, ..., main = NULL,
 }
 
 .mdsplot <- function(x, which, D, dims, kmax, labels, main, col, pal, ...) {
-  which <- match.arg(which, c("config", "shepard", "scree", "spp"))
+  which <- .ckarg(which, c("config", "shepard", "scree", "spp"), "which",
+                  "plot")
   X <- x$coords
   if (is.null(X)) stop("plot: `x` has no `coords`.", call. = FALSE)
   # a one-dimensional fit: its dimension against itself ("config", "spp")

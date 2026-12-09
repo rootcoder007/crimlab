@@ -238,7 +238,7 @@ print.smxtnl <- function(x, ...) {
 #' @export
 plot.smxtnl <- function(x, which = c("slice", "major"), ..., main = NULL) {
   .pck(x, "smxtnl", c("trace", "lambda"))
-  which <- match.arg(which)
+  which <- .ckmarg("which", "plot")
   if (is.null(x$slice)) {
     stop("plot: no tunnelling step was made (`ntun` = 0).", call. = FALSE)
   }

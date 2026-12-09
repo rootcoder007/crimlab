@@ -277,7 +277,7 @@ print.losjnt <- function(x, digits = 3, ...) {
 #' @export
 plot.losjnt <- function(x, which = "joint", sub = NULL, lines = TRUE,
                         clab = NULL, glab = NULL, ..., main = NULL) {
-  which <- match.arg(which, c("config", "joint", "groups"))
+  which <- .ckarg(which, c("config", "joint", "groups"), "which", "plot")
   .pck(x, "losjnt", c("C", "X", "box"))
   if (is.null(clab)) clab <- attr(x, "labels")
   if (is.null(clab)) clab <- seq_len(nrow(x$C))

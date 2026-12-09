@@ -133,7 +133,7 @@
 gpdmle <- function(x, u = NULL, type = c("gpd", "gev"), rp = c(10, 100),
                    level = 0.95) {
   fn <- "gpdmle"
-  type <- match.arg(type)
+  type <- .ckmarg("type", fn)
   x <- as.vector(.cknum(x, "x", fn, scalar = FALSE))
   rp <- as.vector(.cknum(rp, "rp", fn, scalar = FALSE, positive = TRUE))
   .eblev(level, fn)

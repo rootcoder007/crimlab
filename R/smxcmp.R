@@ -268,7 +268,7 @@ smxsim <- function(n = 10, ndim = 2, p = c(1, 2, Inf), err = 0, nstart = 100,
 #' print(smxsim(n = 6, p = c(1, 2), nstart = 3, smooth = 3), table = "min")
 #' @export
 print.smxsim <- function(x, table = "mean", digits = 3, ...) {
-  table <- match.arg(table, c("mean", "min", "aov"))
+  table <- .ckarg(table, c("mean", "min", "aov"), "table", "print")
   if (table == "aov") {
     print(x$aov, digits = digits, row.names = FALSE)
     return(invisible(x))

@@ -57,7 +57,7 @@ NULL
 plot.erlcyc <- function(x, type = c("pd", "rate"), rule = NULL, ...,
                         main = NULL, pal = NULL) {
   .pck(x, "erlcyc", c("tab", "curve", "stf", "rate"))
-  type <- match.arg(type)
+  type <- .ckmarg("type", "plot")
   rl <- if (is.null(rule)) x$tab$rule[1L] else rule
   if (!is.character(rl) || length(rl) != 1L || !rl %in% x$tab$rule) {
     stop("plot: `rule` must be one of ", toString(x$tab$rule), ".",

@@ -472,7 +472,7 @@ erlrel <- function(mu, rho, ra = 1, plen = 1, tgt = 0.2, rules = NULL,
 #' @export
 print.erlrel <- function(x, what = c("n110", "win", "meas"), rule = NULL,
                          ...) {
-  what <- match.arg(what)
+  what <- .ckmarg("what", "print")
   rl <- if (is.null(rule)) x$tab$rule[1L] else rule
   if (!rl %in% x$tab$rule) stop("print: `rule` is not in the result.",
                                 call. = FALSE)

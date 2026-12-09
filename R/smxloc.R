@@ -92,7 +92,7 @@ print.smxloc <- function(x, ...) {
 plot.smxloc <- function(x, which = c("hist", "minima", "config"),
                         lab = x$lab, ..., main = NULL) {
   .pck(x, "smxloc", c("mstress", "conf", "pct"))
-  which <- match.arg(which)
+  which <- .ckmarg("which", "plot")
   n <- nrow(x$conf) %/% x$nmin
   if (is.null(lab)) lab <- as.character(seq_len(n))
   if (which == "hist") {

@@ -34,7 +34,7 @@ plot.shpfit <- function(x, z, which = c("fit", "contour", "surface"),
                         ngrid = 61, ..., main = NULL, col = NULL, pal = NULL,
                         x0 = NULL, xlim = NULL, ylim = NULL) {
   .pck(x, "shpfit", c("x", "T", "w", "radius", "p"))
-  which <- match.arg(which)
+  which <- .ckmarg("which", "plot")
   z <- as.matrix(z)
   if (ncol(z) != 2L || length(x$x) != 2L) {
     stop("plot: `z` must be the two-column points of the fit.",

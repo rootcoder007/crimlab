@@ -205,7 +205,7 @@ plot.adlas <- function(x, ...) {
 #' @noRd
 .adls <- function(object, s, fn) {
   if (is.character(s)) {
-    s <- match.arg(s, c("min", "1se"))
+    s <- .ckarg(s, c("min", "1se"), "s", fn)
     if (!length(object$best)) .ckstop(fn, "`s` = \"%s\" needs `fold`", s)
     return(object$best[if (s == "min") 1L else 2L])
   }

@@ -116,7 +116,7 @@ detcrv <- function(same, diff) {
 plot.detcrv <- function(x, type = c("det", "hist", "pr"), ..., main = NULL,
                         col = NULL, pal = NULL) {
   .pck(x, "detcrv", c("tab", "eer", "same", "diff"))
-  type <- match.arg(type)
+  type <- .ckmarg("type", "plot")
   tb <- x$tab
   if (type == "pr") {
     w <- is.finite(tb$thr)

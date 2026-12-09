@@ -55,7 +55,7 @@ plot.qdes <- function(x, tgt = NULL, ..., main = NULL, pal = NULL) {
 plot.qdesv <- function(x, what = c("wq", "pd"), ..., main = NULL,
                        pal = NULL) {
   .pck(x, "qdesv", "tab")
-  what <- match.arg(what)
+  what <- .ckmarg("what", "plot")
   d <- x$tab
   n <- nrow(d)
   pk <- what == "wq" && !all(is.na(d$pk))

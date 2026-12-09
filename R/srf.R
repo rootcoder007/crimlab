@@ -320,7 +320,7 @@ plot.smxsrf <- function(x, type = c("surface", "contour"), theta = -30,
   if (is.null(attr(x, "in"))) {
     stop("plot: `x` must be a smxsrf() result.", call. = FALSE)
   }
-  type <- match.arg(type)
+  type <- .ckmarg("type", "plot")
   ne <- length(x$eps)
   op <- if (type == "surface") {
     .ppar(mar = c(0.5, 0.5, 2.5, 0.5), mfrow = c(1L, ne))
@@ -342,7 +342,7 @@ plot.shpsrf <- function(x, type = c("surface", "contour"), theta = 40,
   .pck(x, "shpsrf", c("x", "y", "z"))
   pts <- attr(x, "in")$pts
   if (is.null(pts)) stop("plot: `x` must be a shpsrf() result.", call. = FALSE)
-  type <- match.arg(type)
+  type <- .ckmarg("type", "plot")
   sf <- type == "surface"
   g <- srf3d(x$x, x$y, x$z, z2 = x$z2, theta = theta, phi = phi,
              shade = shade, nlev = if (sf) 10 else 20, floor = 0,
