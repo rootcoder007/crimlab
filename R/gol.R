@@ -198,6 +198,11 @@ gologt <- function(data, y, x, par = NULL, lev = NULL, level = 0.95,
                  iter = fit[2L], conv = fit[3L]),
          vcov = v, lev = as.character(lv), n = n)
   if (fam == "acat") out$fam <- "acat"
+  # a fit whose covariance cannot be had is said so, never NaN in silence
+  if (anyNA(out$coef$se)) {
+    warning(f, ": the Hessian is singular to working precision (covariates ",
+            "nearly collinear): no standard errors (NaN).", call. = FALSE)
+  }
   structure(out, class = "gologt")
 }
 

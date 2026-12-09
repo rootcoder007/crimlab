@@ -315,7 +315,7 @@ qntreg <- function(y, x, tau = c(0.25, 0.5, 0.75),
     seed <- .lanseed(seed, f)
   }
   ft <- .qntfit(d, tau, f)
-  vc <- if (bt) .qntbt(d, tau, nboot, seed, f) else .qntan(d, tau, ft, se)
+  vc <- if (bt) .qntbt(d, tau, nboot, seed, f) else .qntan(d, tau, ft, se, f)
   nm <- colnames(d$X)
   lab <- paste(rep(.qntft(tau), each = length(nm)), nm, sep = ":")
   dimnames(vc$v) <- list(lab, lab)
@@ -483,9 +483,16 @@ plot.qntreg <- function(x, ..., term = NULL, main = NULL, col = NULL,
 #' X'X Hj^-1 (the kernel qntan, src/qrfor.cpp, with the bandwidth of Hall
 #' and Sheather 1988); NA where an H^-1 cannot be found, with a note.
 #' @noRd
-.qntan <- function(d, tau, ft, se) {
-  k <- .Call(C_clab_r_svk, "qntan", list(X = d$Xs, y = d$ys, R = ft$R,
-                                          tau = tau, se = se))
+.qntan <- function(d, tau, ft, se, f) {
+  k <- .Call(C_clab_r_svk, "qntan", list(X = d$X, y = d$ys, R = ft$R,
+                                          tau = tau, se = se, w = d$w))
+  if (any(k$sing)) {
+    .ckstop(f, paste(
+      "se = \"nid\": the sandwich is singular at tau %s (a column, such as",
+      "a dummy of few rows, has no density at the quantile); try",
+      "`se = \"iid\"` or `\"boot\"`"
+    ), toString(.qntft(tau[k$sing])))
+  }
   v <- k$v
   v[is.nan(v)] <- NA_real_
   bad <- k$bad

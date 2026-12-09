@@ -644,7 +644,7 @@ bool k_qntan(const Node &a, Node &out, std::string &err) {
   chol(J, L);
   const Mat xxi = c2inv(L);
   std::vector<Mat> hi(static_cast<std::size_t>(m));
-  std::vector<double> bad(static_cast<std::size_t>(m), 1);
+  std::vector<double> bad(static_cast<std::size_t>(m), 1), sing(static_cast<std::size_t>(m), 0);
   for (int i = 0; i < m; ++i) {
     const double t = tau[static_cast<std::size_t>(i)], x0 = qnorm(t);
     double h = std::pow(n, -1.0 / 3) * std::pow(qnorm(0.975), 2.0 / 3) *
@@ -673,8 +673,18 @@ bool k_qntan(const Node &a, Node &out, std::string &err) {
         const double fi = std::fmax(0, 2 * h / (dy - eps)), r = std::sqrt(fi);
         for (int j = 0; j < p; ++j) F(k, j) = r * X(k, j);
       }
+      // F'F singular to working precision (a column whose rows all have
+      // density 0 at the quantile, as a dummy of one row): sing, which the
+      // callers refuse as summary.rq() stops on it, rather than 1e18 or NaN
+      const Mat FF = tmul(F, F);
       Mat C;
-      if (!chol(tmul(F, F), C)) continue;
+      if (!chol(FF, C)) continue;
+      bool sg = false;
+      for (int j = 0; j < p; ++j) sg = sg || !(C(j, j) * C(j, j) > 1e-10 * FF(j, j));
+      if (sg) {
+        sing[static_cast<std::size_t>(i)] = 1;
+        continue;
+      }
       hi[static_cast<std::size_t>(i)] = c2inv(C);
     }
     bad[static_cast<std::size_t>(i)] = 0;
@@ -709,6 +719,9 @@ bool k_qntan(const Node &a, Node &out, std::string &err) {
   bn.k = Node::LGL;
   out.add("v", mnode(v));
   out.add("bad", bn);
+  Node sn = vec(sing);
+  sn.k = Node::LGL;
+  out.add("sing", sn);
   return true;
 }
 

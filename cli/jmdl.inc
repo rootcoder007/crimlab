@@ -1156,7 +1156,17 @@ bool qntreg(Ctx &c, Val &out) {
     a.add("se", svk::str(sek == 1 ? "iid" : "nid"));
     std::string err;
     if (!svk::run("qntan", a, r, err)) return c.fail("%s", err.empty() ? "interrupted." : err.c_str());
-    const std::vector<double> &vk = r.at("v")->d, &bk = r.at("bad")->d;
+    const std::vector<double> &vk = r.at("v")->d, &bk = r.at("bad")->d, &sk = r.at("sing")->d;
+    Strs sg;
+    for (std::size_t i = 0; i < m && i < sk.size(); ++i) {
+      if (sk[i] != 0) sg.push_back(qfmt(tau[i]));
+    }
+    if (!sg.empty()) {
+      return ckstop(c,
+                    "se = \"nid\": the sandwich is singular at tau %s (a column, such as a dummy of few rows, has no "
+                    "density at the quantile); try `se = \"iid\"` or `\"boot\"`",
+                    ax::join(sg, ", ").c_str());
+    }
     for (std::size_t u = 0; u < q * q && u < vk.size(); ++u) v[u] = std::isnan(vk[u]) ? NA : vk[u];
     Strs bad;
     for (std::size_t i = 0; i < m && i < bk.size(); ++i) {

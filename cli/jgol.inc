@@ -175,6 +175,9 @@ bool gologt(Ctx &c, Val &out) {
   put(out, "lev", vstrs(lv));
   put(out, "n", vnum(n));
   if (fam == 1) put(out, "fam", vstr("acat"));
+  bool nan = false;
+  for (double s : se) nan = nan || std::isnan(s);
+  if (nan) c.warn.push_back(std::string(c.fn) + ": the Hessian is singular to working precision (covariates nearly collinear): no standard errors (NaN).");
   return true;
 }
 
