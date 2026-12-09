@@ -25,7 +25,10 @@ test_that("the core's samplers draw what R draws after set.seed()", {
     set.seed(s)
     expect_identical(rdraw(2, s, 3000, 250), as.double(rpois(3000, 250)))
     set.seed(s)
-    expect_identical(rdraw(3, s, 3000, 1, 2), rnorm(3000, 1, 2))
+    # mu + sigma z: where a compiler fuses the product and the sum (arm64)
+    # the last bit differs from R's own; the counts above are exact
+    expect_equal(rdraw(3, s, 3000, 1, 2), rnorm(3000, 1, 2),
+                 tolerance = 4 * .Machine$double.eps)
     set.seed(s)
     p <- c(1, 2, 2, 1, 3, 1)
     expect_identical(rdraw(4, s, 3000, p), as.double(sample(6, 3000, TRUE, p)))

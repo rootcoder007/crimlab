@@ -438,7 +438,10 @@ test_that("dispersion inputs are refused with the argument named", {
 test_that("CRFs: 1 at the reference, the log-linear and IER forms", {
   expect_identical(crfpm25(5.8)$rr, 1)
   r <- crfpm25(12)
-  expect_identical(r$rr, exp(log(1.08) * (12 - 5.8) / 10))
+  # computed in C++ and in R: a compiler that fuses a product and a sum
+  # (arm64) changes the last bit, so to 4 eps, not identical
+  expect_equal(r$rr, exp(log(1.08) * (12 - 5.8) / 10),
+               tolerance = 4 * .Machine$double.eps)
   expect_null(r$extra$rrperunit)
   # pow() and exp() differ in the last digit between systems
   expect_equal(
@@ -450,8 +453,12 @@ test_that("CRFs: 1 at the reference, the log-linear and IER forms", {
   expect_identical(crfno2(30)$logrr, 2 * crfno2(20)$logrr)
   # respiratory deaths: RR 1.03 (1.00 to 1.05) per 10 ug/m3 above 10
   rs <- crfno2(25, y = "respiratory")
-  expect_identical(rs$rr, exp(log(1.03) * (25 - 10) / 10))
-  expect_identical(c(rs$rrlo, rs$rrup), exp(log(c(1, 1.05)) * 15 / 10))
+  # computed in C++ and in R: a compiler that fuses a product and a sum
+  # (arm64) changes the last bit, so to 4 eps, not identical
+  expect_equal(rs$rr, exp(log(1.03) * (25 - 10) / 10),
+               tolerance = 4 * .Machine$double.eps)
+  expect_equal(c(rs$rrlo, rs$rrup), exp(log(c(1, 1.05)) * 15 / 10),
+               tolerance = 4 * .Machine$double.eps)
   expect_equal(crfno2(20, y = "anything", betaper10 = 0.05)$logrr, 0.05)
   expect_match(crfno2(20, y = "chiast")$citation, "Khreis")
   expect_error(crfpm25(10, y = "nope"), "Unknown outcome")

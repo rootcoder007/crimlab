@@ -55,9 +55,12 @@ test_that("svypci() gives the Wilson and Wald intervals written out", {
   bb <- svypci(0.3, sqrt(0.3 * 0.7 / 200), 200)
   expect_equal(c(bb[["lo"]], bb[["hi"]]), as.vector(cp), tolerance = 1e-9)
   a <- svypci(0.12, 0.021, 400, df = 38, method = "wald")
-  expect_identical(
+  # computed in C++ and in R: a compiler that fuses a product and a sum
+  # (arm64) changes the last bit, so to 4 eps, not identical
+  expect_equal(
     c(a[["lo"]], a[["hi"]]),
-    0.12 + c(-1, 1) * stats::qt(0.975, 38) * 0.021
+    0.12 + c(-1, 1) * stats::qt(0.975, 38) * 0.021,
+    tolerance = 4 * .Machine$double.eps
   )
   # near 0 the Wald interval leaves the range and the others do not
   expect_lt(svypci(0.01, 0.008, 400, df = 38, method = "wald")[["lo"]], 0)

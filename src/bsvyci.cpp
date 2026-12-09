@@ -7,6 +7,7 @@
 // wrapper checks and recycles the arguments.
 #include <cmath>
 
+#include "kutil.h"
 #include "rchk.h"
 
 extern "C" double Rf_qt(double, double, int, int);
@@ -69,10 +70,12 @@ SEXP C_clab_r_svypci(SEXP est_, SEXP se_, SEXP n_, SEXP df_, SEXP method_, SEXP 
         h[i] = na(x) ? NA_REAL : (x < v ? Rf_qbeta(1 - a / 2, x + 1, v - x, 1, 0) : 1.0);
         break;
       case 1: {
-        const double mid = e + z * z / (2 * v);
-        const double half = z * std::sqrt(e * (1 - e) / v + z * z / (4 * (v * v)));
-        l[i] = (mid - half) / (1 + z * z / v);
-        h[i] = (mid + half) / (1 + z * z / v);
+        // kutil::wilson(): exactly 0 at e = 0 and 1 at e = 1
+        if (na(x) || na(v)) {
+          l[i] = h[i] = NA_REAL;
+        } else {
+          kutil::wilson(x, v, z, &l[i], &h[i]);
+        }
         break;
       }
       case 2: {

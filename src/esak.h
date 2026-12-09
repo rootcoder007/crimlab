@@ -15,6 +15,7 @@
 
 #include "crimlab.h"
 #include "json.h"
+#include "kutil.h"
 
 namespace esak {
 
@@ -48,11 +49,9 @@ inline void esci(int m, double x, double n, double a, double z, double &lo, doub
       hi = xx < e ? clab_qbeta(1 - a / 2, xx + 1, e - xx, 1) : 1;
       return;
     }
-    const double zz = clab_qnorm(1 - a / 2);
-    const double mid = p + zz * zz / (2 * e), half = zz * std::sqrt(p * (1 - p) / e + zz * zz / (4 * (e * e)));
-    // the limits the formula gives at 0 and n, up to rounding
-    lo = x == 0 ? 0 : (mid - half) / (1 + zz * zz / e);
-    hi = x == n ? 1 : (mid + half) / (1 + zz * zz / e);
+    // kutil::wilson(): exactly 0 at x = 0 and 1 at x = n
+    (void)p;
+    kutil::wilson(xx, e, clab_qnorm(1 - a / 2), &lo, &hi);
   } else if (m == 2) {
     const double nt = n + z * z, pt = (x + z * z / 2) / nt, h = z * std::sqrt(pt * (1 - pt) / nt);
     lo = std::fmax(0, pt - h);

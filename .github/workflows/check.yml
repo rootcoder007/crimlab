@@ -31,6 +31,11 @@ jobs:
           # and the test and vignette tools (all that is suggested)
           - {os: ubuntu-24.04, r: '4.1', deps: '"hard"',
              extra: 'any::rcmdcheck, any::testthat, any::knitr, any::rmarkdown'}
+          # Linux on arm64: GCC contracts a product and a sum into one fused
+          # multiply-add across statements (-ffp-contract=fast, its default),
+          # which changes the last bits of a result; macos-latest is arm64
+          # too, but clang contracts only within an expression
+          - {os: ubuntu-24.04-arm, r: release}
           - {os: macos-latest, r: release}
           - {os: macos-15-intel, r: release}
           - {os: windows-latest, r: release}

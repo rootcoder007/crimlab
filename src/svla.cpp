@@ -1469,9 +1469,9 @@ void svpci(int m, bool trunc, double level, const std::vector<double> &est, cons
       lo[i] = x > 0 ? clab_qbeta(a / 2, x, e - x + 1, 1) : 0;
       hi[i] = x < e ? clab_qbeta(1 - a / 2, x + 1, e - x, 1) : 1;
     } else if (m == 1) {
-      const double mid = p + z * z / (2 * e), half = z * std::sqrt(p * (1 - p) / e + z * z / (4 * (e * e)));
-      lo[i] = (mid - half) / (1 + z * z / e);
-      hi[i] = (mid + half) / (1 + z * z / e);
+      // kutil::wilson() of x = p e successes in e: exactly 0 at p = 0 and 1
+      // at p = 1 on every platform
+      kutil::wilson(x, e, z, &lo[i], &hi[i]);
     } else if (m == 2) {
       if (p > 0 && p < 1) {
         const double l = std::log(p / (1 - p)), h = tq * s / (p * (1 - p));

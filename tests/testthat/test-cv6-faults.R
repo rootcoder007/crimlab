@@ -57,7 +57,10 @@ test_that("smacf() starts from its seed on the plain path", {
   # the start is the normal draw of the seed, as set.seed() takes it
   set.seed(7)
   X0 <- matrix(rnorm(20), 10)
-  expect_identical(smacf(D, seed = 7)$coords, smacf(D, init = X0)$coords)
+  # the kernel's normal draws equal R's to the last bit only without fused
+  # multiply-adds (arm64 fuses them); the iterations then agree to 1e-10
+  expect_equal(smacf(D, seed = 7)$coords, smacf(D, init = X0)$coords,
+               tolerance = 1e-10)
   expect_false(identical(smacf(D, seed = 7)$coords, smacf(D)$coords))
 })
 

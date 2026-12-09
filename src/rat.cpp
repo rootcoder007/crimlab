@@ -19,13 +19,8 @@ constexpr double qnan = std::numeric_limits<double>::quiet_NaN();
 constexpr double inf = std::numeric_limits<double>::infinity();
 
 // The Wilson score interval of x events in n trials (Wilson 1927).
-void wilson(double x, double n, double z, double *lo, double *hi) {
-  const double p = x / n, z2 = z * z, d = 1 + z2 / n;
-  const double c = (p + z2 / (2 * n)) / d;
-  const double h = z * std::sqrt(p * (1 - p) / n + z2 / (4 * n * n)) / d;
-  *lo = std::fmax(0.0, c - h);
-  *hi = std::fmin(1.0, c + h);
-}
+// kutil::wilson(): exactly 0 at x = 0 and 1 at x = n on every platform.
+void wilson(double x, double n, double z, double *lo, double *hi) { kutil::wilson(x, n, z, lo, hi); }
 
 bool cnts(const double *x, const double *n, int k, bool prop) {
   for (int i = 0; i < k; ++i) {
