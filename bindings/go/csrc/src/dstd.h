@@ -21,7 +21,8 @@
 // part, so [a + 1e6, d, (a + 1e6) d] keeps a condition number near 1e12 and
 // the optimisers give up where glm() fits it. When the part of some column
 // not explained by those before it is below 1e-3 of its length (and above
-// the 1e-7 of the rank test, below which the column is aliased), the
+// 1e-11, the tolerance of glm()'s QR, below which the column is left as it
+// is for the kernel's own refusal), the
 // standardised columns y are also orthogonalised in order, y = z U with U
 // upper triangular (Gram-Schmidt, twice), and the map of the parameters
 // becomes g = U diag(s) b on the slopes: the same column space, so the same
@@ -90,8 +91,9 @@ inline void ortho(Std &d, std::size_t n, std::vector<double> &z) {
     double n1 = 0.0;
     for (std::size_t i = 0; i < n; ++i) n1 += v[i] * v[i];
     n1 = std::sqrt(n1);
-    if (!(n1 > 1e-7 * n0) || !std::isfinite(n1)) {
-      // aliased: left as it is, for the kernel's own refusal
+    if (!(n1 > 1e-11 * n0) || !std::isfinite(n1)) {
+      // aliased at glm()'s tolerance: left as it is, for the kernel's own
+      // refusal (the rank tests, alias() below, keep lm()'s 1e-7)
       std::copy(z.begin() + static_cast<std::ptrdiff_t>(n * j), z.begin() + static_cast<std::ptrdiff_t>(n * (j + 1)),
                 Q.begin() + static_cast<std::ptrdiff_t>(n * j));
       continue;

@@ -3181,6 +3181,10 @@ int jrunx(const char *fn, const char *in, const Cbf *cbf, std::string &res) {
   bool full = false;
   try {
     rc = run(fn, in, res, cbf);
+  } catch (const kutil::Stop &) {
+    // a kernel's poll (kutil::intr()): the host asked to stop
+    res = std::string(fn) + ": interrupted.";
+    return CLAB_EINTR;
   } catch (...) {
     full = true;
   }
