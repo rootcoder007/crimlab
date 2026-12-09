@@ -225,18 +225,19 @@ test_that("odtab's retries do not swallow a time limit", {
   writeBin(as.raw(seq_len(3000) %% 256), f)
   u <- paste0("file://", normalizePath(f))
   o <- list(tries = 6, wait = 0)
-  n <- 0
+  k <- new.env()
+  k$n <- 0
   # every try fails with R's time limit: raised at once, never retried
   r <- with_mocked_bindings(
     tryCatch(.odone(u, paste0(f, ".out"), c("User-Agent" = "t"),
                     "`db/t`", "odtab", o, function(s) NULL),
              error = conditionMessage),
     .odstream = function(...) {
-      n <<- n + 1
+      k$n <- k$n + 1
       stop("reached elapsed time limit")
     },
     .package = "crimlab"
   )
   expect_identical(r, "reached elapsed time limit")
-  expect_identical(n, 1)
+  expect_identical(k$n, 1)
 })
