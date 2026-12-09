@@ -535,19 +535,6 @@ odls <- function(
             class = "data.frame", row.names = .set_row_names(nr))
 }
 
-#' The bytes the gzip bytes b hold: every member, each checked against
-#' the CRC-32 and length at its end (src/gunz.h, which the command line
-#' shares). The output is capped at what deflate can make of a file of
-#' b's size (some 1032 to 1, at most 2^31 - 2 bytes), so that the length
-#' a file declares at its end, written by the same server, never decides
-#' how much is inflated.
-#' @noRd
-.odbytes <- function(b, key, fn) {
-  r <- .Call(C_clab_r_gunz, b)
-  if (is.integer(r)) .odgzbad(r, key, fn)
-  r
-}
-
 #' The refusal of a gzip file by the inflater's code (src/gunz.h): 1 not
 #' gzip, 2 damaged, 3 past the cap.
 #' @noRd

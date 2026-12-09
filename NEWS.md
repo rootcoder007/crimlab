@@ -11,7 +11,7 @@
   of `events` (now `NULL` by default), gives the survival, the hazard and
   the median, without standard errors.
 * A time limit set with `setTimeLimit()` (as `R.utils::withTimeout()`,
-  callr and Shiny set one) that expires inside a long computation is now
+  `callr` and Shiny set one) that expires inside a long computation is now
   R's ordinary error, which `tryCatch(error = )` catches, and the
   computation stops at once; it used to end a script as an interrupt.
   Ctrl-C stops every long computation in R, Python and the command line,

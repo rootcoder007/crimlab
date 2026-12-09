@@ -44,7 +44,8 @@ test_that("a shifted interaction fits as the unshifted one", {
     zicnt = function(D) zicnt(s$yp, D)$loglik,
     hurdle = function(D) zicnt(s$yp, D, type = "hurdle")$loglik
   )
-  ref <- list(nbreg = c(-383.812351844504, -0.017012759205307, 0.138825182291197),
+  ref <- list(nbreg = c(-383.812351844504, -0.017012759205307,
+                        0.138825182291197),
               svyglr = c(-0.112272221114292, 0.151255398771205),
               fepnl = c(-0.177093990526228, 0.167305168107867),
               cmpreg = -357.904954346062, zicnt = -357.841381745405,
