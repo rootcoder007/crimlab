@@ -130,7 +130,7 @@ def ptwkt(lon: Any, lat: Any) -> Any:
     Notes
     -----
 
-    ``d$geometry <- ptwkt(d$longitude, d$latitude) ``
+    ``d$geometry <- ptwkt(d$longitude, d$latitude)``
 
     A row with a missing coordinate gives ``NA`` rather than a point at an origin that
     does not exist. The numbers are written in plain decimal, never in exponent form,

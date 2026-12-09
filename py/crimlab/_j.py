@@ -662,7 +662,7 @@ def nsbnd(pobs: Any, a: Any, b: Any) -> Any:
     upper at the smallest ``a`` and largest ``b`` (capped at ``1 - pobs``). Both ends are
     attained, so no narrower interval follows from the boxes alone; with known noise
     rates (each box one point) the interval is the one true rate. A recorded rate that
-    no admissible noise can produce (below the smallest ``a``, or above ``1 - `` the
+    no admissible noise can produce (below the smallest ``a``, or above 1 minus the
     smallest ``b``) has no interval (``NaN``).
 
     Two groups' true rates are ordered whatever the noise exactly when their intervals

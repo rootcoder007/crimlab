@@ -8530,7 +8530,7 @@ the lower end at the largest `a` (capped at `pobs`) and smallest `b`, the upper 
 smallest `a` and largest `b` (capped at `1 - pobs`). Both ends are attained, so no narrower
 interval follows from the boxes alone; with known noise rates (each box one point) the
 interval is the one true rate. A recorded rate that no admissible noise can produce (below
-the smallest `a`, or above `1 - ` the smallest `b`) has no interval (`NaN`).
+the smallest `a`, or above 1 minus the smallest `b`) has no interval (`NaN`).
 
 Two groups' true rates are ordered whatever the noise exactly when their intervals do not
 overlap; when they overlap there is admissible noise under which either is the larger. `bd`
@@ -27879,7 +27879,7 @@ data frame:
 
 A character vector of WKT `POINT` strings, `NA` where a coordinate is missing.
 
-`d$geometry <- ptwkt(d$longitude, d$latitude) `
+`d$geometry <- ptwkt(d$longitude, d$latitude)`
 
 A row with a missing coordinate gives `NA` rather than a point at an origin that does not
 exist. The numbers are written in plain decimal, never in exponent form, at the shortest
@@ -63287,7 +63287,7 @@ and the mono signal is the channel mean
 
 ### Algorithm
 
-The RIFF chunks are walked from byte 12 (each chunk padded to an even length); the `fmt `
+The RIFF chunks are walked from byte 12 (each chunk padded to an even length); the `fmt`
 chunk gives the encoding, channels, rate and bits (for WAVE\_FORMAT\_EXTENSIBLE the
 encoding is read from the sub-format); the first `data` chunk holds the frames,
 little-endian, channels interleaved. A partial last frame is dropped; a block alignment
@@ -63302,7 +63302,7 @@ channels), split them before this function (read the file in other software) or 
 are mixed. No resampling, no level normalisation, no removal of a direct-current offset:
 the values are those of the file. Refused, each in words: a file that is not RIFF/WAVE,
 compressed encodings (A-law, mu-law, ADPCM, MP3 inside WAV: convert to PCM WAV first),
-other bit depths, a missing `fmt ` or `data` chunk, a truncated file.
+other bit depths, a missing `fmt` or `data` chunk, a truncated file.
 
 ### References
 

@@ -135,7 +135,7 @@ uenc <- function(u) {
   u
 }
 code <- function(s, fl) {
-  s <- gsub("\\s+", " ", s)
+  s <- trimws(gsub("\\s+", " ", s))
   if (fl == "md") {
     if (grepl("`", s, fixed = TRUE)) paste0("`` ", s, " ``")
     else paste0("`", s, "`")

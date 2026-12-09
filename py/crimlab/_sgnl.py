@@ -67,7 +67,7 @@ def wavrd(file: Any) -> Any:
     **Algorithm**
 
     The RIFF chunks are walked from byte 12 (each chunk padded to an even length); the
-    ``fmt `` chunk gives the encoding, channels, rate and bits (for
+    ``fmt`` chunk gives the encoding, channels, rate and bits (for
     WAVE_FORMAT_EXTENSIBLE the encoding is read from the sub-format); the first
     ``data`` chunk holds the frames, little-endian, channels interleaved. A partial
     last frame is dropped; a block alignment that disagrees with bits times channels is
@@ -81,7 +81,7 @@ def wavrd(file: Any) -> Any:
     the talkers are mixed. No resampling, no level normalisation, no removal of a
     direct-current offset: the values are those of the file. Refused, each in words: a
     file that is not RIFF/WAVE, compressed encodings (A-law, mu-law, ADPCM, MP3 inside
-    WAV: convert to PCM WAV first), other bit depths, a missing ``fmt `` or ``data``
+    WAV: convert to PCM WAV first), other bit depths, a missing ``fmt`` or ``data``
     chunk, a truncated file.
 
     **References**

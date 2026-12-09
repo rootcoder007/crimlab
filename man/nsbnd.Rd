@@ -50,7 +50,7 @@ smallest \code{b}, the upper at the smallest \code{a} and largest \code{b} (capp
 attained, so no narrower interval follows from the boxes alone; with
 known noise rates (each box one point) the interval is the one true
 rate. A recorded rate that no admissible noise can produce (below the
-smallest \code{a}, or above \verb{1 - } the smallest \code{b}) has no interval (\code{NaN}).
+smallest \code{a}, or above 1 minus the smallest \code{b}) has no interval (\code{NaN}).
 
 Two groups' true rates are ordered whatever the noise exactly when their
 intervals do not overlap; when they overlap there is admissible noise
