@@ -700,6 +700,10 @@ odls <- function(
       .ckstop(fn, "the server sends more than the %.0f bytes of %s: not used",
               lim, what)
     }
+    if (inherits(rc, "odslow")) {
+      .netstop(fn, "%s sends %s at under 1 kB a second: stopped",
+               sub("^(https?://[^/]*).*$", "\\1", url), what)
+    }
     m <- if (inherits(rc, "condition")) conditionMessage(rc) else ""
     if (i == o$tries || !.odagain(m, url)) break
     sleep(.odpause(i, m, url, hdr, o))
@@ -708,10 +712,14 @@ odls <- function(
           if (i > 1L) sprintf("; stopped after %d attempts", i) else "")
 }
 
-#' url read into dest a MB at a time through a connection (libcurl for
-#' http(s), with the headers hdr), stopping with a condition of class
-#' odbig once more than lim bytes have come: download.file() has no such
-#' limit, and a server could fill the disk. 0 when done.
+#' url read into dest through a connection (libcurl for http(s), with the
+#' headers hdr), stopping with a condition of class odbig once more than
+#' lim bytes have come (download.file() has no such limit, and a server
+#' could fill the disk), and of class odslow when the server sends under
+#' 1 kB a second after the first minute. Each read asks for what came in
+#' a quarter of a second (.odnext()): readBin() blocks until it has the
+#' bytes it asked for, and Ctrl-C is seen between reads, so a server that
+#' trickles cannot hold the session. 0 when done.
 #' @noRd
 .odstream <- function(url, dest, hdr, lim) {
   old <- options(HTTPUserAgent = hdr[["User-Agent"]])
@@ -727,8 +735,11 @@ odls <- function(
   out <- file(dest, "wb")
   on.exit(close(out), add = TRUE)
   tot <- 0
+  n <- 64L
+  t0 <- .odnow()
   repeat {
-    b <- readBin(con, "raw", 1048576L)
+    t1 <- .odnow()
+    b <- readBin(con, "raw", n)
     if (!length(b)) break
     tot <- tot + length(b)
     if (tot > lim) {
@@ -737,8 +748,37 @@ odls <- function(
     }
     writeBin(b, out)
     if (is.finite(lim)) .odsay(tot, lim)
+    t2 <- .odnow()
+    n <- .odnext(length(b), t2 - t1)
+    .odslow(tot, t2 - t0)
   }
   0L
+}
+
+#' The elapsed seconds of the session.
+#' @noRd
+.odnow <- function() proc.time()[["elapsed"]]
+
+#' The bytes the next read of a stream asks for: what comes in a quarter
+#' of a second at the rate of the last read (k bytes in dt seconds), from
+#' 64 bytes to 1 MiB. A fast server gets large reads after a few small
+#' ones; a slow one small reads, each of which returns soon.
+#' @noRd
+.odnext <- function(k, dt) {
+  as.integer(min(max(k / max(dt, 1e-3) / 4, 64), 1048576))
+}
+
+#' A stream that brought tot bytes in t seconds is stopped (class odslow)
+#' when, after the first minute, it averages under 1 kB a second: a server
+#' that trickles (one byte every 50 ms) would otherwise hold the call for
+#' as long as it likes.
+#' @noRd
+.odslow <- function(tot, t) {
+  if (t > 60 && tot / t < 1000) {
+    stop(structure(class = c("odslow", "error", "condition"),
+                   list(message = "too slow", call = NULL)))
+  }
+  invisible()
 }
 
 #' url fetched in ranges of o$chunk bytes, o$pool at a time, into part
@@ -963,7 +1003,7 @@ odls <- function(
       url,
       timeout = as.integer(getOption("timeout"))
     )),
-    error = function(e) NULL
+    error = .tlerr(NULL)
   )
   if (is.null(h)) NULL else .odhdr(h)
 }
@@ -988,9 +1028,12 @@ odls <- function(
 
 #' Bytes `from[k]` to `to[k]` of url into `dest[k]`, all k at once: one libcurl
 #' connection each, each sending its own Range header (download.file()
-#' sends the same headers with every address), read in turn 256 KB at a
-#' time, so the transfers run side by side. A reply longer than its range
-#' is cut one block past it. The message of each failure, "" for none.
+#' sends the same headers with every address), read in turn, each read
+#' asking for what its connection brought in a quarter of a second
+#' (.odnext(), up to 1 MiB), so the transfers run side by side and a slow
+#' one holds the others, and Ctrl-C, for little time. A reply longer than
+#' its range is cut one block past it. The message of each failure, "" for
+#' none.
 #' @noRd
 .odpull <- function(url, dest, from, to, hdr) {
   n <- length(dest)
@@ -1009,9 +1052,11 @@ odls <- function(
   }
   left <- to - from + 1
   live <- !nzchar(m)
+  ask <- rep(64L, n)
   while (any(live)) {
     for (k in which(live)) {
-      b <- tryCatch(readBin(cs[[k]], "raw", 262144L),
+      t1 <- .odnow()
+      b <- tryCatch(readBin(cs[[k]], "raw", ask[k]),
                     error = .tlerr(conditionMessage))
       if (is.character(b)) {
         m[k] <- b
@@ -1019,6 +1064,7 @@ odls <- function(
         next
       }
       writeBin(b, fs[[k]])
+      ask[k] <- .odnext(length(b), .odnow() - t1)
       left[k] <- left[k] - length(b)
       live[k] <- length(b) > 0L && left[k] >= 0
     }

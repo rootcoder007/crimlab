@@ -42,6 +42,11 @@
   took gigabytes (8.6 GB from 1 MB). A wide honest table, or one with a
   long text cell, is no longer refused for its bytes a row, and running
   out of memory is reported under `odtab`'s name.
+* `odtab()` and the other downloads read a slow server in small pieces,
+  so Ctrl-C and `setTimeLimit()` stop them within moments, and stop a
+  server that sends under 1 kB a second after the first minute; a server
+  that sent a byte every 50 ms held the session for minutes. Python's
+  downloads check their deadline between reads of what has come.
 * A time limit set with `setTimeLimit()` (as `R.utils::withTimeout()`,
   `callr` and Shiny set one) that expires inside a long computation is now
   R's ordinary error, which `tryCatch(error = )` catches, and the

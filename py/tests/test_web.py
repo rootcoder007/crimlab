@@ -11,6 +11,7 @@ import http.server
 import json
 import os
 import threading
+import time
 
 import pytest
 
@@ -94,6 +95,17 @@ class _H(http.server.BaseHTTPRequestHandler):
             threading.Event().wait(3)
             self.send_response(200)
             self.end_headers()
+        elif p == "/trickle":
+            self.send_response(200)
+            self.send_header("Content-Length", "100000")
+            self.end_headers()
+            try:
+                for _ in range(400):
+                    self.wfile.write(b"x")
+                    self.wfile.flush()
+                    threading.Event().wait(0.05)
+            except OSError:
+                pass
         else:
             b = WDS.encode()
             self.send_response(200)
@@ -120,6 +132,11 @@ def test_fetch_follows_the_same_host_only(srv):
     assert "larger than the 1000 bytes" in _web.fetch({**q, "url": srv + "/big", "max": 1000})["err"]
     t = _web.fetch({**q, "url": srv + "/slow", "wait": 0.5})
     assert t.get("tmo") is True
+    # a server that sends a byte every 50 ms: stopped at the deadline, not
+    # when 64 KiB have come (stress round 4, M02's sibling)
+    t0 = time.monotonic()
+    t = _web.fetch({**q, "url": srv + "/trickle", "wait": 1})
+    assert t.get("tmo") is True and time.monotonic() - t0 < 5
 
 
 def test_srcget_writes_the_file_and_its_hash(srv, tmp_path):

@@ -89,7 +89,10 @@ def fetch(q: dict) -> dict:
             while True:
                 if time.monotonic() > end:
                     return {**a, "err": "timed out", "tmo": True}
-                b = resp.read(65536)
+                # read1(): what has come, up to 64 KiB, so that the deadline
+                # is checked between reads however slowly the server sends
+                # (read() waits for all 64 KiB of a server that trickles)
+                b = getattr(resp, "read1", resp.read)(65536)
                 if not b:
                     break
                 got += len(b)

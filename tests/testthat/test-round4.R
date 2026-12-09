@@ -204,3 +204,38 @@ test_that("honest wide tables are read, whatever their bytes a row", {
                "odtab")
   expect_identical(r$text, c(s, "short"))
 })
+
+test_that("a stream reads small when the server is slow, and stops", {
+  # the size of the next read: a quarter of a second at the last rate,
+  # from 64 bytes to 1 MiB (readBin() waits for all it asks for)
+  expect_identical(crimlab:::.odnext(1, 0.05), 64L)
+  expect_identical(crimlab:::.odnext(64, 3.2), 64L)
+  expect_identical(crimlab:::.odnext(1048576, 0.01), 1048576L)
+  expect_identical(crimlab:::.odnext(65536, 0.25), 65536L)
+  # under 1 kB a second after a minute: stopped as too slow
+  expect_null(crimlab:::.odslow(100, 30))
+  expect_null(crimlab:::.odslow(1e6, 120))
+  expect_error(crimlab:::.odslow(1200, 61), class = "odslow")
+})
+
+test_that("odtab's retries do not swallow a time limit", {
+  f <- tempfile()
+  on.exit(unlink(c(f, paste0(f, ".out"))), add = TRUE)
+  writeBin(as.raw(seq_len(3000) %% 256), f)
+  u <- paste0("file://", normalizePath(f))
+  o <- list(tries = 6, wait = 0)
+  n <- 0
+  # every try fails with R's time limit: raised at once, never retried
+  r <- with_mocked_bindings(
+    tryCatch(crimlab:::.odone(u, paste0(f, ".out"), c("User-Agent" = "t"),
+                              "`db/t`", "odtab", o, function(s) NULL),
+             error = conditionMessage),
+    .odstream = function(...) {
+      n <<- n + 1
+      stop("reached elapsed time limit")
+    },
+    .package = "crimlab"
+  )
+  expect_identical(r, "reached elapsed time limit")
+  expect_identical(n, 1)
+})
