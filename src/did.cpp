@@ -481,6 +481,13 @@ extern "C" int clab_didfe(const double *y, const double *x, int n, int p, const 
   const int rc = didfe0(y, xz.data(), n, p, u, nu, t, nt, fe, w, cl, ncl, cl2, ncl2, tol, maxit, beta, vc, st,
                         work, iwork);
   if (rc != CLAB_OK) return rc;
+  if (sd.orth) {
+    // orthogonalised columns (dstd.h): the whole map, no intercept (absorbed)
+    dstd::Map m(sp);
+    m.cols(sd, 0);
+    m.back(beta, vc);
+    return CLAB_OK;
+  }
   for (std::size_t j = 0; j < sp; ++j) {
     beta[j] /= sd.s[j];
     for (std::size_t k = 0; k < sp; ++k) vc[j + sp * k] /= sd.s[j] * sd.s[k];

@@ -1050,18 +1050,18 @@ bool qntreg(Ctx &c, Val &out) {
     nboot = sat<int>(nb[0]);
     CK(ln::seed(c, seed));
   }
-  Vec Xs(n * p), ys(n);
-  for (std::size_t i = 0; i < n; ++i) {
-    ys[i] = y[i] * w[i];
-    for (std::size_t m = 0; m < p; ++m) Xs[m * n + i] = ds.X[m * n + i] * w[i];
-  }
+  // the rows times their weights: y here; the design is weighted by the
+  // kernel once standardised (svk::qlp(), qntan)
+  Vec ys(n);
+  for (std::size_t i = 0; i < n; ++i) ys[i] = y[i] * w[i];
   // .qntfit()
   const std::size_t m = tau.size(), q = m * p;
   Vec B(q), R(n * m), obj(m), obj0(m), iters(m);
   std::vector<int> uq(m);
   Ix h;
   for (std::size_t i = 0; i < m; ++i) {
-    const svk::Qlp k = svk::qlp(Xs, n, p, ys, tau[i], h), k0 = svk::qlp(w, n, 1, ys, tau[i], Ix());
+    const svk::Qlp k = svk::qlp(ds.X, n, p, ys, tau[i], h, &w),
+                   k0 = svk::qlp(Vec(n, 1.0), n, 1, ys, tau[i], Ix(), &w);
     if (!k.ok || !k0.ok) return ckstop(c, "the simplex did not end at tau %s", qfmt(tau[i]).c_str());
     h = k.h;
     std::copy(k.b.begin(), k.b.end(), B.begin() + sat<std::ptrdiff_t>(i * p));
@@ -1102,16 +1102,17 @@ bool qntreg(Ctx &c, Val &out) {
         idx.insert(idx.end(), rows[pk].begin(), rows[pk].end());
       }
       const std::size_t nn = idx.size();
-      Vec Xb(nn * p), yb(nn);
+      Vec Xb(nn * p), yb(nn), wb(nn);
       for (std::size_t i = 0; i < nn; ++i) {
         yb[i] = ys[idx[i]];
-        for (std::size_t mm = 0; mm < p; ++mm) Xb[mm * nn + i] = Xs[mm * n + idx[i]];
+        wb[i] = w[idx[i]];
+        for (std::size_t mm = 0; mm < p; ++mm) Xb[mm * nn + i] = ds.X[mm * n + idx[i]];
       }
       Vec bb;
       Ix hb;
       bool ok = true;
       for (std::size_t i = 0; i < m && ok; ++i) {
-        const svk::Qlp k = svk::qlp(Xb, nn, p, yb, tau[i], hb);
+        const svk::Qlp k = svk::qlp(Xb, nn, p, yb, tau[i], hb, &wb);
         ok = k.ok;
         if (ok) {
           hb = k.h;
@@ -1144,11 +1145,12 @@ bool qntreg(Ctx &c, Val &out) {
     // .qntan(): the kernel of the R package (src/qrfor.cpp), on the same
     // well-conditioned basis of the design
     svk::Mat Xm(sat<int>(n), sat<int>(p)), Rm(sat<int>(n), sat<int>(m));
-    Xm.v = Xs;
+    Xm.v = ds.X;
     Rm.v = R;
     svk::Node a = svk::list(), r;
     a.add("X", svk::mnode(Xm));
     a.add("y", svk::vec(ys));
+    a.add("w", svk::vec(w));
     a.add("R", svk::mnode(Rm));
     a.add("tau", svk::vec(tau));
     a.add("se", svk::str(sek == 1 ? "iid" : "nid"));

@@ -133,8 +133,11 @@ struct Qlp {
   int iter = 0;
   bool uniq = true, ok = false;
 };
+// w: case weights; X is then the design as it is and y the rows times
+// their weights (the simplex runs on diag(w) X, standardised before it is
+// weighted).
 Qlp qlp(const std::vector<double> &X, std::size_t n, std::size_t p, const std::vector<double> &y, double tau,
-        const std::vector<std::size_t> &h0);
+        const std::vector<std::size_t> &h0, const std::vector<double> *w = nullptr);
 double qrho(const std::vector<double> &r, double tau);
 // stats::quantile(type = 7) and the sample standard deviation.
 double quant(std::vector<double> x, double p);

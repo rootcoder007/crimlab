@@ -13,13 +13,28 @@
 // and mean square 1, keeps the tolerances of the optimisers, the steps of
 // numerical Hessians, the pivots of the solvers and the rank test free of
 // the units and the origin of x: a year, a timestamp or a budget in dollars
-// is fitted as accurately as the same column in standard units. Shared by
+// is fitted as accurately as the same column in standard units.
+//
+// Centring and scaling each column alone does not help a column that is
+// nearly a combination of the others once they are centred: a covariate
+// with a large origin times a dummy, (a + 1e6) d, stays 1e6 d plus a small
+// part, so [a + 1e6, d, (a + 1e6) d] keeps a condition number near 1e12 and
+// the optimisers give up where glm() fits it. When the part of some column
+// not explained by those before it is below 1e-3 of its length (and above
+// 1e-11, the tolerance of glm()'s QR, below which the column is left as it
+// is for the kernel's own refusal), the
+// standardised columns y are also orthogonalised in order, y = z U with U
+// upper triangular (Gram-Schmidt, twice), and the map of the parameters
+// becomes g = U diag(s) b on the slopes: the same column space, so the same
+// fit, on a design whose columns are orthogonal. A design that does not need
+// it keeps U = I and the map above exactly. Shared by
 // the kernels of hlmfit(), gologt(), zicnt(), cmpreg(), mlvlgt() and
 // qntreg() and by the rank test of their designs (the R package's
 // .mdlrk() and the command line's md::indep()). Nothing here knows about R.
 #ifndef CLAB_DSTD_H
 #define CLAB_DSTD_H
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <vector>
@@ -38,13 +53,81 @@ struct Std {
   // flat[j]: column j has no spread about its centre (a constant column
   // besides the intercept, or one of zeros, or one with a value not finite)
   std::vector<char> flat;
+  // orth: the columns were also orthogonalised, y = z U (U: p x p, upper
+  // triangular, column-major; the identity on the intercept, on flat and
+  // on aliased columns); Ui its inverse. Empty when orth is false.
+  bool orth = false;
+  std::vector<double> U, Ui;
 };
+
+// The orthogonalisation of make() (see above) on the standardised columns z
+// (n x p, in place) when some column is nearly a combination of those before
+// it; d.orth tells whether it was done.
+inline void ortho(Std &d, std::size_t n, std::vector<double> &z) {
+  const std::size_t p = d.p;
+  std::vector<double> Q(z), U(p * p, 0.0);
+  std::vector<char> kept(p, 0);
+  bool need = false;
+  const double rn = std::sqrt(static_cast<double>(n));
+  for (std::size_t j = 0; j < p; ++j) {
+    U[j + p * j] = 1.0;
+    if (static_cast<long>(j) == d.i0 || d.flat[j]) continue;
+    double *v = Q.data() + n * j;
+    double n0 = 0.0;
+    for (std::size_t i = 0; i < n; ++i) n0 += v[i] * v[i];
+    n0 = std::sqrt(n0);
+    std::vector<double> u(p, 0.0);
+    for (int pass = 0; pass < 2; ++pass) {
+      for (std::size_t k = 0; k < j; ++k) {
+        if (!kept[k]) continue;
+        const double *q = Q.data() + n * k;
+        double dd = 0.0;
+        for (std::size_t i = 0; i < n; ++i) dd += q[i] * v[i];
+        dd /= static_cast<double>(n);  // the q of a kept column has mean square 1
+        for (std::size_t i = 0; i < n; ++i) v[i] -= dd * q[i];
+        u[k] += dd;
+      }
+    }
+    double n1 = 0.0;
+    for (std::size_t i = 0; i < n; ++i) n1 += v[i] * v[i];
+    n1 = std::sqrt(n1);
+    if (!(n1 > 1e-11 * n0) || !std::isfinite(n1)) {
+      // aliased at glm()'s tolerance: left as it is, for the kernel's own
+      // refusal (the rank tests, alias() below, keep lm()'s 1e-7)
+      std::copy(z.begin() + static_cast<std::ptrdiff_t>(n * j), z.begin() + static_cast<std::ptrdiff_t>(n * (j + 1)),
+                Q.begin() + static_cast<std::ptrdiff_t>(n * j));
+      continue;
+    }
+    if (n1 < 1e-3 * n0) need = true;
+    for (std::size_t i = 0; i < n; ++i) v[i] *= rn / n1;
+    for (std::size_t k = 0; k < j; ++k) U[k + p * j] = u[k];
+    U[j + p * j] = n1 / rn;
+    kept[j] = 1;
+  }
+  if (!need) return;
+  // Ui: the inverse of the upper triangle U, column by column
+  std::vector<double> Ui(p * p, 0.0);
+  for (std::size_t j = 0; j < p; ++j) {
+    Ui[j + p * j] = 1.0 / U[j + p * j];
+    for (std::size_t r = j; r-- > 0;) {
+      double t = 0.0;
+      for (std::size_t k = r + 1; k <= j; ++k) t += U[r + p * k] * Ui[k + p * j];
+      Ui[r + p * j] = -t / U[r + p * r];
+    }
+  }
+  z.swap(Q);
+  d.orth = true;
+  d.U.swap(U);
+  d.Ui.swap(Ui);
+}
 
 // The standardised copy z of x (n x p, column-major). A column is centred
 // on its mean only when the model has an intercept (a constant column, or
 // ext) to absorb the shift; its scale is the root mean square about the
 // centre (1 for a column that is 0 there, which the rank test refuses).
-inline Std make(const double *x, std::size_t n, std::size_t p, bool ext, std::vector<double> &z) {
+// orth false: the columns centred and scaled only (the rank test, alias()).
+inline Std make(const double *x, std::size_t n, std::size_t p, bool ext, std::vector<double> &z,
+                bool orth = true) {
   Std d;
   d.p = p;
   d.ext = ext;
@@ -87,6 +170,7 @@ inline Std make(const double *x, std::size_t n, std::size_t p, bool ext, std::ve
     }
     for (std::size_t i = 0; i < n; ++i) z[i + n * j] = (c[i] - d.m[j]) / d.s[j];
   }
+  if (orth && p > 1) ortho(d, n, z);
   return d;
 }
 
@@ -105,6 +189,7 @@ struct Map {
   // parameter shared by several predictors (a slope held parallel) gets
   // the same entries from each.
   void blk(const Std &d, long a, const long *pc) {
+    if (d.orth) return blko(d, a, pc);
     const double sa = d.i0 >= 0 ? d.s[static_cast<std::size_t>(d.i0)] : 1.0;
     if (a >= 0) {
       const std::size_t ia = static_cast<std::size_t>(a);
@@ -120,6 +205,38 @@ struct Map {
         const std::size_t ia = static_cast<std::size_t>(a);
         T[ia * q + k] = -d.m[j] / (d.s[j] * sa);
         S[ia * q + k] = d.m[j];
+      }
+    }
+  }
+  // blk() for orthogonalised columns: on the slopes b = diag(1/s) Ui g and
+  // g = U diag(s) b; the intercept g_0 = s_0 b_0 + sum_j m_j b_j as above.
+  // Every column but the intercept must have its parameter (pc[j] >= 0),
+  // since U mixes the columns.
+  void blko(const Std &d, long a, const long *pc) {
+    const std::size_t p = d.p;
+    const double sa = d.i0 >= 0 ? d.s[static_cast<std::size_t>(d.i0)] : 1.0;
+    const std::size_t ia = a >= 0 ? static_cast<std::size_t>(a) : 0;
+    if (a >= 0) {
+      T[ia * q + ia] = 1.0 / sa;
+      S[ia * q + ia] = sa;
+    }
+    auto skip = [&](std::size_t j) { return pc[j] < 0 || static_cast<long>(j) == d.i0; };
+    for (std::size_t k = 0; k < p; ++k) {
+      if (skip(k)) continue;
+      const std::size_t ck = static_cast<std::size_t>(pc[k]);
+      double t0 = 0.0;
+      for (std::size_t j = 0; j < p; ++j) {
+        if (skip(j)) continue;
+        const std::size_t cj = static_cast<std::size_t>(pc[j]);
+        // b_j = sum_k Ui[j, k] g_k / s_j;  g_k = sum_j U[k, j] s_j b_j
+        const double t = d.Ui[j + p * k] / d.s[j];
+        T[cj * q + ck] = t;
+        S[ck * q + cj] = d.U[k + p * j] * d.s[j];
+        t0 += d.m[j] * t;
+      }
+      if (a >= 0) {
+        T[ia * q + ck] = -t0 / sa;
+        S[ia * q + ck] = d.m[k];
       }
     }
   }
@@ -185,7 +302,7 @@ struct Map {
 // rescaled column is judged as the same column in standard units.
 inline std::vector<std::size_t> alias(const double *x, std::size_t n, std::size_t p, bool ext) {
   std::vector<double> z;
-  const Std d = make(x, n, p, ext, z);
+  const Std d = make(x, n, p, ext, z, false);
   std::vector<std::size_t> bad;
   std::vector<std::vector<double>> qv;
   if (ext && n > 0) qv.emplace_back(n, 1.0 / std::sqrt(static_cast<double>(n)));

@@ -200,6 +200,10 @@ fit reml(const double *y, const double *x, size_t n, size_t p,
   m.back(b.data(), v.data());
   if (reml) {
     for (size_t k = 0; k < p; ++k) ll -= std::log(std::fabs(sd.s[k]));
+    // orthogonalised columns: the map's determinant has U's diagonal too
+    if (sd.orth) {
+      for (size_t k = 0; k < p; ++k) ll -= std::log(std::fabs(sd.U[k + p * k]));
+    }
   }
   out.se.assign(p, 0.0);
   for (size_t k = 0; k < p; ++k) out.se[k] = std::sqrt(v[k + p * k]);

@@ -636,6 +636,9 @@ int glm(const Dat &d, int fam, double tol, int maxit, double *coef,
   coef[0] = a0;
   se[0] = std::sqrt(phi * v0);
   for (int j = 1; j < q; ++j) se[j] = std::sqrt(phi * vi[j + j * q]);
+  // the covariance of the centred coefficients left in work, for a caller
+  // that maps the slopes (clab_lgtreg on orthogonalised columns)
+  for (std::int64_t k = 0; k < static_cast<std::int64_t>(q) * q; ++k) vi[k] *= phi;
   *dev = dv;
   return CLAB_OK;
 }

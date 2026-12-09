@@ -300,13 +300,17 @@ namespace {
 // and the covariance's Cholesky factors see columns of one size whatever
 // the origin and units of X, and the fit is mapped back exactly; ok false
 // when a column is, to 1e-7 of its length, a combination of those before
-// it (the design is not of full rank).
+// it (the design is not of full rank). With case weights w the rows of Q
+// are then multiplied by them: the weighted design diag(w) X is diag(w) Q
+// T^-1, standardised before it is weighted, so that a large origin of a
+// column is centred away whatever the weights (the rows times their
+// weights have no constant column to centre on).
 struct Qb {
   std::vector<double> Q, T;
   bool ok = false;
 };
 
-Qb qbase(const std::vector<double> &X, std::size_t n, std::size_t p) {
+Qb qbase(const std::vector<double> &X, std::size_t n, std::size_t p, const std::vector<double> *w = nullptr) {
   Qb o;
   std::vector<double> z;
   const dstd::Std sd = dstd::make(X.data(), n, p, false, z);
@@ -338,6 +342,11 @@ Qb qbase(const std::vector<double> &X, std::size_t n, std::size_t p) {
     for (std::size_t i = 0; i < n; ++i) v[i] /= n1;
   }
   for (double &e : o.Q) e *= rn;
+  if (w != nullptr) {
+    for (std::size_t k = 0; k < p; ++k) {
+      for (std::size_t i = 0; i < n; ++i) o.Q[i + n * k] *= (*w)[i];
+    }
+  }
   // T = (map of dstd) times (R / sqrt(n))^-1, column by column of R^-1
   std::vector<double> Ri(p * p, 0.0);
   for (std::size_t c = 0; c < p; ++c) {
@@ -379,8 +388,8 @@ Qlp qlp0(const std::vector<double> &X, std::size_t n, std::size_t p, const std::
 }  // namespace
 
 Qlp qlp(const std::vector<double> &X, std::size_t n, std::size_t p, const std::vector<double> &y, double tau,
-        const std::vector<std::size_t> &h0) {
-  const Qb qb = qbase(X, n, p);
+        const std::vector<std::size_t> &h0, const std::vector<double> *w) {
+  const Qb qb = qbase(X, n, p, w);
   if (!qb.ok) return Qlp();
   Qlp o = qlp0(qb.Q, n, p, y, tau, h0);
   if (o.ok) o.b = tmap(qb.T, o.b);
@@ -539,9 +548,10 @@ double qrho(const std::vector<double> &r, double tau) {
 }
 
 // The fits at each tau of X b ~ y, each started from the basis of the one
-// before when chain, with the fits of the weights w alone (obj0) when w is
-// given; bad the place from 1 of the first tau whose simplex did not end
-// (then nothing else), else 0.
+// before when chain; with case weights w, of diag(w) X b ~ y (y the rows
+// times their weights, X as it is: qbase() weights it once standardised),
+// and the fits of the weights alone (obj0); bad the place from 1 of the
+// first tau whose simplex did not end (then nothing else), else 0.
 bool k_qntlp(const Node &a, Node &out, std::string &err) {
   Mat X;
   std::vector<double> y, w, tau;
@@ -559,8 +569,9 @@ bool k_qntlp(const Node &a, Node &out, std::string &err) {
   std::vector<double> obj(m), obj0(m), it(m), uq(m);
   std::vector<std::size_t> h;
   for (std::size_t i = 0; i < m; ++i) {
-    const Qlp k = qlp(X.v, n, p, y, tau[i], chain ? h : std::vector<std::size_t>());
-    const Qlp k0 = w.empty() ? k : qlp(w, n, 1, y, tau[i], std::vector<std::size_t>());
+    const std::vector<double> *wp = w.empty() ? nullptr : &w;
+    const Qlp k = qlp(X.v, n, p, y, tau[i], chain ? h : std::vector<std::size_t>(), wp);
+    const Qlp k0 = w.empty() ? k : qlp(std::vector<double>(n, 1.0), n, 1, y, tau[i], std::vector<std::size_t>(), wp);
     if (!k.ok || !k0.ok) {
       out.add("bad", num(static_cast<double>(i + 1)));
       return true;
@@ -607,10 +618,10 @@ Mat c2inv(const Mat &r) {
 // at tau_i cannot be estimated.
 bool k_qntan(const Node &a, Node &out, std::string &err) {
   Mat X, R;
-  std::vector<double> y, tau;
+  std::vector<double> y, tau, w;
   std::string se;
   if (!getm(a, "X", X, err) || !getv(a, "y", y, err) || !getm(a, "R", R, err) || !getv(a, "tau", tau, err) ||
-      !getch(a, "se", {"iid", "nid"}, se, err)) {
+      !getch(a, "se", {"iid", "nid"}, se, err) || !getv(a, "w", w, err, false, true)) {
     return false;
   }
   const int n = X.r, p = X.c, m = static_cast<int>(tau.size());
@@ -618,7 +629,11 @@ bool k_qntan(const Node &a, Node &out, std::string &err) {
   // the covariance of the fit on the well-conditioned basis (qbase()),
   // mapped back block by block below: its Cholesky factors never see the
   // squared condition number of a shifted or rescaled design
-  const Qb qb = qbase(X.v, static_cast<std::size_t>(n), static_cast<std::size_t>(p));
+  if (!w.empty() && w.size() != static_cast<std::size_t>(n)) {
+    err = "`w` must have a value per row of `X`.";
+    return false;
+  }
+  const Qb qb = qbase(X.v, static_cast<std::size_t>(n), static_cast<std::size_t>(p), w.empty() ? nullptr : &w);
   if (!qb.ok) {
     err = "the design is not of full column rank.";
     return false;
@@ -703,10 +718,10 @@ bool k_qntan(const Node &a, Node &out, std::string &err) {
 // rank.
 bool k_qntbt(const Node &a, Node &out, std::string &err) {
   Mat X;
-  std::vector<double> y, tau, g;
+  std::vector<double> y, tau, g, w;
   double nb = 0, seed = 0;
   if (!getm(a, "X", X, err) || !getv(a, "y", y, err) || !getv(a, "tau", tau, err) ||
-      !getv(a, "g", g, err, false, true) || !getd(a, "nboot", nb, err, 2, 1e5) ||
+      !getv(a, "g", g, err, false, true) || !getv(a, "w", w, err, false, true) || !getd(a, "nboot", nb, err, 2, 1e5) ||
       !getd(a, "seed", seed, err, 0, 2147483647.0)) {
     return false;
   }
@@ -733,14 +748,15 @@ bool k_qntbt(const Node &a, Node &out, std::string &err) {
       ix.insert(ix.end(), rows[pk].begin(), rows[pk].end());
     }
     const std::size_t nn = ix.size();
-    std::vector<double> Xb(nn * p), yb(nn), bb;
+    std::vector<double> Xb(nn * p), yb(nn), wb(w.empty() ? 0 : nn), bb;
     for (std::size_t i = 0; i < nn; ++i) {
       yb[i] = y[ix[i]];
+      if (!w.empty()) wb[i] = w[ix[i]];
       for (std::size_t k = 0; k < p; ++k) Xb[k * nn + i] = X.v[k * n + ix[i]];
     }
     std::vector<std::size_t> h;
     for (std::size_t i = 0; i < m; ++i) {
-      const Qlp k = qlp(Xb, nn, p, yb, tau[i], h);
+      const Qlp k = qlp(Xb, nn, p, yb, tau[i], h, w.empty() ? nullptr : &wb);
       if (!k.ok) break;
       h = k.h;
       bb.insert(bb.end(), k.b.begin(), k.b.end());

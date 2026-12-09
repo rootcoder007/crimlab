@@ -429,7 +429,8 @@ plot.qntreg <- function(x, ..., term = NULL, main = NULL, col = NULL,
 }
 
 #' The data of qntreg(): y, the design X, the weights, the rows times
-#' their weights (Xs, ys), the cluster codes g; rows of weight 0 left out.
+#' their weights (ys; the design is weighted in the kernels once
+#' standardised), the cluster codes g; rows of weight 0 left out.
 #' @noRd
 .qntdat <- function(y, x, w, clus, se, f) {
   y <- as.vector(.cknum(y, "y", f, scalar = FALSE))
@@ -460,7 +461,7 @@ plot.qntreg <- function(x, ..., term = NULL, main = NULL, col = NULL,
     g <- match(k, unique(k))
     if (max(g) < 2L) .ckstop(f, "`clus` must hold at least two clusters")
   }
-  list(y = y, X = X, w = w, Xs = X * w, ys = y * w, g = g)
+  list(y = y, X = X, w = w, ys = y * w, g = g)
 }
 
 #' The fits at every tau (each started from the basis of the one before):
@@ -469,7 +470,7 @@ plot.qntreg <- function(x, ..., term = NULL, main = NULL, col = NULL,
 #' weights.
 #' @noRd
 .qntfit <- function(d, tau, f) {
-  k <- .Call(C_clab_r_svk, "qntlp", list(X = d$Xs, y = d$ys, w = d$w,
+  k <- .Call(C_clab_r_svk, "qntlp", list(X = d$X, y = d$ys, w = d$w,
                                           tau = tau))
   if (k$bad > 0) {
     .ckstop(f, "the simplex did not end at tau %s", .qntft(tau[[k$bad]]))
@@ -499,7 +500,7 @@ plot.qntreg <- function(x, ..., term = NULL, main = NULL, col = NULL,
 #' whose design is not of full rank are left out.
 #' @noRd
 .qntbt <- function(d, tau, nboot, seed, f) {
-  a <- list(X = d$Xs, y = d$ys, tau = tau, nboot = nboot, seed = seed)
+  a <- list(X = d$X, y = d$ys, w = d$w, tau = tau, nboot = nboot, seed = seed)
   a$g <- d$g
   est <- .Call(C_clab_r_svk, "qntbt", a)$est
   ok <- !is.na(est[, 1L])
