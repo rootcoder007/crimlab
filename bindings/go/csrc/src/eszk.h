@@ -320,6 +320,7 @@ inline std::vector<double> esdinv(const Mat &l) {
   const int p = l.r;
   Mat u(p, p);
   for (int i = 0; i < p; ++i) {
+    kutil::intr(static_cast<double>(p));
     for (int j = i; j < p; ++j) u(i, j) = l(j, i);
   }
   for (int j = 0; j < p; ++j) {
@@ -347,6 +348,7 @@ inline std::vector<double> esdinv(const Mat &l) {
 inline Mat escp(const Mat &x, const double *w) {
   Mat a(x.c, x.c);
   for (int i = 0; i < x.c; ++i) {
+    kutil::intr(static_cast<double>(x.c));
     for (int j = 0; j < x.c; ++j) {
       double s = 0;
       for (int k = 0; k < x.r; ++k) s = s + (w ? x(k, i) * w[k] : x(k, i)) * x(k, j);
@@ -476,6 +478,7 @@ bool k_espmk(const Node &a, Node &out, std::string &err) {
   std::vector<double> dd(co.size());
   for (std::size_t i = 0; i < n; ++i) {
     if (d[i] != 1) continue;
+    kutil::intr(static_cast<double>(co.size()) * 20);
     for (std::size_t j = 0; j < co.size(); ++j) {
       dd[j] = std::fabs(l[co[j]] - l[i]);
       o[j] = j;
@@ -528,6 +531,7 @@ bool k_espmk(const Node &a, Node &out, std::string &err) {
       if (!(kq[j] > 0)) continue;
       std::size_t b = co.size();
       double bd = HUGE_VAL;
+      kutil::intr(static_cast<double>(co.size()));
       for (std::size_t h = 0; h < co.size(); ++h) {
         const double e = co[h] == j ? HUGE_VAL : std::fabs(l[co[h]] - l[j]);
         if (b == co.size() || e < bd) {

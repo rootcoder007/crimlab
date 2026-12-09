@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "svk.h"
+#include "kutil.h"
 
 namespace svk {
 
@@ -166,6 +167,7 @@ bool k_shpnr(const Node &a, Node &out, std::string &err) {
   const int ng = static_cast<int>(g.size());
   Mat Fn(ng, ng), Fm(ng, ng);
   for (int i = 0; i < ng; ++i) {
+    kutil::intr(static_cast<double>(ng));
     for (int j = 0; j < ng; ++j) {
       double x[2] = {g[sz(i)], g[sz(j)]}, y[2] = {g[sz(i)], g[sz(j)]};
       int it;

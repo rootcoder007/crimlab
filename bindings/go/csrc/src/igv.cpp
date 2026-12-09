@@ -375,13 +375,30 @@ V frame(const std::vector<std::string> &nm, std::vector<V> cols) {
 }
 
 V rows(const V &x, const std::vector<std::size_t> &r) {
-  V o = x;
+  // x's attributes, without its values: copying a column of n values to
+  // keep a few rows made a lookup of one row O(n) (trchlthgap())
+  V o;
+  o.t = x.t;
+  o.nm = x.nm;
+  o.df = x.df;
+  o.cls = x.cls;
+  o.at = x.at;
+  o.nr = x.nr;
+  o.nc = x.nc;
+  o.cn = x.cn;
+  o.fn = x.fn;
+  o.env = x.env;
+  o.odd = x.odd;
+  o.js = x.js;
+  o.given = x.given;
   if (x.t == V::LIST && x.df) {
-    for (V &e : o.a) e = rows(e, r);
+    o.a.reserve(x.a.size());
+    for (const V &e : x.a) o.a.push_back(rows(e, r));
     o.nr = static_cast<int>(r.size());
-    o.rn.clear();
     return o;
   }
+  o.rn = x.rn;
+  if (x.t == V::FAC) o.s = x.s;  // the levels
   switch (x.t) {
     case V::DBL:
       o.d.clear();
@@ -402,7 +419,7 @@ V rows(const V &x, const std::vector<std::size_t> &r) {
       }
       break;
     default:
-      break;
+      return x;
   }
   return o;
 }

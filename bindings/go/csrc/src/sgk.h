@@ -20,6 +20,7 @@
 #include <vector>
 
 #include "dstd.h"
+#include "kutil.h"
 
 namespace sgk {
 
@@ -52,6 +53,7 @@ inline bool srinv(const std::vector<double> &A, std::size_t p, std::vector<doubl
     }
   }
   for (std::size_t cc = 0; cc < p; ++cc) {
+    kutil::intr(static_cast<double>(p));
     for (std::size_t i = cc; i < p; ++i) {
       double t = i == cc ? 1.0 : 0.0;
       for (std::size_t k = cc; k < i; ++k) t -= L[i * p + k] * Li[k * p + cc];
@@ -60,6 +62,7 @@ inline bool srinv(const std::vector<double> &A, std::size_t p, std::vector<doubl
   }
   Ai.assign(p * p, 0.0);
   for (std::size_t a = 0; a < p; ++a) {
+    kutil::intr(static_cast<double>(p));
     for (std::size_t b = 0; b < p; ++b) {
       double s = 0;
       for (std::size_t i = std::max(a, b); i < p; ++i) s += Li[i * p + a] * Li[i * p + b];
@@ -167,6 +170,7 @@ inline void srfit0(const std::vector<double> &X, std::size_t n, std::size_t p, c
       for (std::size_t j = 0; j < p; ++j) g[j] += X[i * p + j] * r;
     }
     for (std::size_t a = 0; a < p; ++a) {
+      kutil::intr(static_cast<double>(p));
       for (std::size_t j = 0; j < p; ++j) s[a] += Ai[a * p + j] * g[j];
     }
     double ln = 0;
@@ -253,6 +257,7 @@ inline std::vector<double> sgvar(const std::vector<double> &U, std::size_t n, st
     const bool lone = u.adj && u.nh[h] == 1;
     for (std::size_t j = 0; j < k; ++j) Up[a * k + j] -= lone ? gm[j] : Uh[h * k + j] / u.nh[h];
     for (std::size_t i = 0; i < k; ++i) {
+      kutil::intr(static_cast<double>(k));
       for (std::size_t j = i; j < k; ++j) V[i * k + j] += u.fac[h] * Up[a * k + i] * Up[a * k + j];
     }
   }
@@ -266,12 +271,16 @@ inline std::vector<double> sgvar(const std::vector<double> &U, std::size_t n, st
 inline std::vector<double> srsand(const std::vector<double> &A, const std::vector<double> &B, std::size_t p) {
   std::vector<double> T(p * p, 0.0), V(p * p, 0.0);
   for (std::size_t i = 0; i < p; ++i) {
+    kutil::intr(static_cast<double>(p));
     for (std::size_t j = 0; j < p; ++j) {
+      kutil::intr(static_cast<double>(p));
       for (std::size_t k = 0; k < p; ++k) T[i * p + j] += A[i * p + k] * B[k * p + j];
     }
   }
   for (std::size_t i = 0; i < p; ++i) {
+    kutil::intr(static_cast<double>(p));
     for (std::size_t j = 0; j < p; ++j) {
+      kutil::intr(static_cast<double>(p));
       for (std::size_t k = 0; k < p; ++k) V[i * p + j] += T[i * p + k] * A[k * p + j];
     }
   }
@@ -379,6 +388,7 @@ inline void srvar(const std::vector<double> &th, std::size_t k, const std::vecto
     }
   }
   for (std::size_t a = 0; a < k; ++a) {
+    kutil::intr(static_cast<double>(k));
     for (std::size_t b = a; b < k; ++b) {
       double s = 0;
       for (std::size_t i = 0; i < R; ++i) {

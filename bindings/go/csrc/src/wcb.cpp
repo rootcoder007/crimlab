@@ -56,6 +56,7 @@ double tstat(const wctx &c, const double *y, double b0, double *est) {
     for (int i = 0; i < n; ++i) xy[z(j)] += c.x[z(j) * z(n) + z(i)] * y[i];
   }
   for (int j = 0; j < p; ++j) {
+    kutil::intr(static_cast<double>(p));
     for (int k = 0; k < p; ++k) b[z(j)] += c.xi[z(k) * z(p) + z(j)] * xy[z(k)];
   }
   std::vector<double> s(z(c.ng), 0.0);

@@ -110,6 +110,7 @@ void wls(fit &f) {
   for (int i = 0; i < n; ++i) f.b[i] = f.sw[i] * f.z[i];
   int k = 0;
   for (int j = 0; j < p; ++j) {
+    kutil::intr(static_cast<double>(n) * (p - j));
     double *c = f.a + at(0, j, n);
     double o = 0.0, r = 0.0;
     for (int i = 0; i < n; ++i) o += c[i] * c[i];
@@ -265,6 +266,7 @@ double llpois(const double *y, const double *mu, int n) {
 void rcov(const fit &f, double *ri, double *cov) {
   const int n = f.n, p = f.p, k = f.rk;
   for (int j = 0; j < k; ++j) {
+    kutil::intr(static_cast<double>(k) * (j + 1));
     for (int i = 0; i < k; ++i) ri[at(i, j, k)] = 0.0;
     // column j of R^{-1}: solve R c = e_j
     for (int i = j; i >= 0; --i) {
@@ -275,6 +277,7 @@ void rcov(const fit &f, double *ri, double *cov) {
   }
   for (size_t q = 0; q < sz(p, p); ++q) cov[q] = qnan;
   for (int u = 0; u < k; ++u) {
+    kutil::intr(static_cast<double>(k) * k);
     for (int v = 0; v < k; ++v) {
       double s = 0.0;
       for (int q = (u > v ? u : v); q < k; ++q) s += ri[at(u, q, k)] * ri[at(v, q, k)];
@@ -290,6 +293,7 @@ void sandw(const fit &f, const double *cov, const double *u, int ncl, double *t,
   const int p = f.p, k = f.rk;
   // t = bread_kept U' : k x ncl
   for (int g = 0; g < ncl; ++g) {
+    kutil::intr(static_cast<double>(k) * k);
     for (int a2 = 0; a2 < k; ++a2) {
       double s = 0.0;
       for (int b2 = 0; b2 < k; ++b2) s += cov[at(f.kept[a2], f.kept[b2], p)] * u[at(g, f.kept[b2], ncl)];
@@ -298,6 +302,7 @@ void sandw(const fit &f, const double *cov, const double *u, int ncl, double *t,
   }
   for (size_t q = 0; q < sz(p, p); ++q) vc[q] = qnan;
   for (int a2 = 0; a2 < k; ++a2) {
+    kutil::intr(static_cast<double>(k) * ncl);
     for (int b2 = 0; b2 < k; ++b2) {
       double s = 0.0;
       for (int g = 0; g < ncl; ++g) s += t[at(a2, g, k)] * t[at(b2, g, k)];
@@ -324,6 +329,7 @@ bool chkin(const double *y, const double *x, int n, int p, const double *off,
 // Cholesky; false when m is not positive definite.
 bool spdinv(double *m, int k) {
   for (int j = 0; j < k; ++j) {
+    kutil::intr(static_cast<double>(k) * (j + 1));
     double d = m[at(j, j, k)];
     for (int q = 0; q < j; ++q) d -= m[at(j, q, k)] * m[at(j, q, k)];
     if (!(d > 0)) return false;
@@ -337,6 +343,7 @@ bool spdinv(double *m, int k) {
   }
   // L^{-1} in the lower triangle
   for (int j = 0; j < k; ++j) {
+    kutil::intr(static_cast<double>(k) * (k - j));
     m[at(j, j, k)] = 1 / m[at(j, j, k)];
     for (int i = j + 1; i < k; ++i) {
       double s = 0.0;
@@ -346,6 +353,7 @@ bool spdinv(double *m, int k) {
   }
   // L^{-T} L^{-1}, symmetric, both triangles
   for (int j = 0; j < k; ++j) {
+    kutil::intr(static_cast<double>(k) * (k - j));
     for (int i = j; i < k; ++i) {
       double s = 0.0;
       for (int q = i; q < k; ++q) s += m[at(q, i, k)] * m[at(q, j, k)];
@@ -353,6 +361,7 @@ bool spdinv(double *m, int k) {
     }
   }
   for (int j = 0; j < k; ++j) {
+    kutil::intr(static_cast<double>(k - j));
     for (int i = j + 1; i < k; ++i) m[at(i, j, k)] = m[at(j, i, k)];
   }
   return true;
@@ -543,6 +552,7 @@ int clab_geeex(const double *y, const double *x, int n, int p, const double *off
       }
     }
     for (int a2 = 0; a2 < k; ++a2) {
+      kutil::intr(static_cast<double>(k - a2));
       for (int b2 = a2 + 1; b2 < k; ++b2) m[at(a2, b2, k)] = m[at(b2, a2, k)];
     }
     return spdinv(m, k);
@@ -575,6 +585,7 @@ int clab_geeex(const double *y, const double *x, int n, int p, const double *off
   }
   for (size_t q = 0; q < sz(p, p); ++q) vc[q] = qnan;
   for (int a2 = 0; a2 < k; ++a2) {
+    kutil::intr(static_cast<double>(k));
     for (int b2 = 0; b2 < k; ++b2) {
       double s = 0.0;
       for (int g = 0; g < ncl; ++g) s += t[at(a2, g, k)] * t[at(b2, g, k)];

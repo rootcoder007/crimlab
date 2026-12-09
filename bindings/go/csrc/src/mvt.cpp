@@ -115,6 +115,7 @@ bool mstep(const mdat &D, const double *wk, double *b, double *s, double *work) 
       for (int j = 0; j < r; ++j) sc[j] += wk[i] * D.yv(i, t, j);
     }
     for (int c = 0; c < p; ++c) {
+      kutil::intr(static_cast<double>(p));
       for (int e = 0; e < p; ++e) a[c + p * e] += wt * D.xv(t, c) * D.xv(t, e);
       for (int j = 0; j < r; ++j) bn[c + p * j] += D.xv(t, c) * sc[j];
     }

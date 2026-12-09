@@ -94,6 +94,7 @@ bool k_grfsim(const Node &a, Node &out, std::string &err) {
   const int q = sk ? n : n + 1;
   Mat A(q, q), B(q, m), L;
   for (int i = 0; i < n; ++i) {
+    kutil::intr(static_cast<double>(n));
     for (int j = 0; j < n; ++j) A(i, j) = K(i, j);
     for (int t = 0; t < m; ++t) B(i, t) = K(i, n + t);
   }

@@ -18,6 +18,7 @@ namespace {
 bool qform(const double *u, double a, const double *c, double b, int p,
            const double *r, double *w, double *v, double *q, double *ld) {
   for (int j = 0; j < p; ++j) {
+    kutil::intr(static_cast<double>(p));
     for (int i = j; i < p; ++i) w[i + p * j] = a * u[i + p * j] + b * c[i + p * j];
   }
   double l = 0.0;

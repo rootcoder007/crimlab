@@ -54,8 +54,10 @@ inline double nap(double r, T... in) {
 
 // JSON.
 
+// RAW: s is JSON text, written out as it is (a large result made as text,
+// such as odtab()'s columns, so that it costs its text and not a Val a cell).
 struct Val {
-  enum T { NUL, BOOL, NUM, STR, ARR, OBJ };
+  enum T { NUL, BOOL, NUM, STR, ARR, OBJ, RAW };
   T t = NUL;
   bool b = false;
   double n = 0;
@@ -335,6 +337,7 @@ inline void wval(std::string &o, const Val &v) {
     case Val::BOOL: o += v.b ? "true" : "false"; break;
     case Val::NUM: wnum(o, v.n); break;
     case Val::STR: wstr(o, v.s); break;
+    case Val::RAW: o += v.s; break;
     case Val::ARR:
     case Val::OBJ:
       o += v.t == Val::ARR ? '[' : '{';

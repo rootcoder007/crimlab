@@ -14,6 +14,7 @@
 
 #include "kreg.h"
 #include "svk.h"
+#include "kutil.h"
 
 namespace svk {
 
@@ -79,8 +80,10 @@ bool k_krrfit(const Node &a, Node &out, std::string &err) {
     mode = 1;
   }
   Mat K(n, n), T(n, 1, 1.0);
-  for (int j = 0; j < n; ++j)
+  for (int j = 0; j < n; ++j) {
+    kutil::intr(static_cast<double>(n));
     for (int i = j; i < n; ++i) K(i, j) = K(j, i) = kern(kind, sg, dg, x, i, x, j);
+  }
   Kreg o;
   if (!kreg(K, T, y, mode, lam, o, err)) return false;
   std::vector<double> pr;

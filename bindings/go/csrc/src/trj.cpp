@@ -176,8 +176,10 @@ double qfun(const dat &D, const double *wk, const double *th, double *g, double 
 // Solve (-H + mu I) dx = g by Cholesky in a (m x m scratch); false when not
 // positive definite
 bool dsolve(const double *h, const double *g, double mu, int m, double *a, double *dx) {
-  for (int j = 0; j < m; ++j)
+  for (int j = 0; j < m; ++j) {
+    kutil::intr(static_cast<double>(m));
     for (int i = j; i < m; ++i) a[i + m * j] = -h[i + m * j] + (i == j ? mu : 0.0);
+  }
   for (int j = 0; j < m; ++j) {
     double dd = a[j + m * j];
     for (int k = 0; k < j; ++k) dd -= a[j + m * k] * a[j + m * k];

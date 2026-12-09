@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "svk.h"
+#include "kutil.h"
 
 namespace svk {
 
@@ -127,8 +128,10 @@ bool k_rspfit(const Node &a, Node &out, std::string &err) {
   for (int i = 0; i < n; ++i) {
     double f = 0, v = 0;
     for (int c = 0; c < q; ++c) f += X(i, c) * be[z(c)];
-    for (int c = 0; c < q; ++c)
+    for (int c = 0; c < q; ++c) {
+      kutil::intr(static_cast<double>(q));
       for (int d = 0; d < q; ++d) v += X(i, c) * V(c, d) * X(i, d);
+    }
     fit[z(i)] = f;
     sf[z(i)] = v;
     rss += (y[z(i)] - f) * (y[z(i)] - f);
@@ -141,8 +144,10 @@ bool k_rspfit(const Node &a, Node &out, std::string &err) {
     brow(b, &nx.v[z(i)], z(nx.r), o.data());
     double f = 0, v = 0;
     for (int c = 0; c < q; ++c) f += o[z(c)] * be[z(c)];
-    for (int c = 0; c < q; ++c)
+    for (int c = 0; c < q; ++c) {
+      kutil::intr(static_cast<double>(q));
       for (int d = 0; d < q; ++d) v += o[z(c)] * V(c, d) * o[z(d)];
+    }
     pf.push_back(f);
     ps.push_back(std::sqrt(std::max(v, 0.0) * s2));
   }

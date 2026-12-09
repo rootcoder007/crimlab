@@ -433,6 +433,7 @@ int clab_rgsl(const int *lab, int h, int w, int K, double *hc, int *memb, double
   const std::size_t KK = static_cast<std::size_t>(K);
   std::vector<double> D(KK * KK, 0.0);
   for (std::size_t i = 0; i < KK; ++i) {
+    kutil::intr(static_cast<double>(KK - i));
     for (std::size_t j = i + 1; j < KK; ++j) {
       double m = HUGE_VAL;
       for (const auto &a : bd[i]) {
@@ -816,6 +817,7 @@ std::vector<double> wnd(const double *x, int n) {
   m /= static_cast<double>(N);
   std::vector<double> o(N);
   for (int c = 0; c < n; ++c) {
+    kutil::intr(static_cast<double>(n));
     for (int r = 0; r < n; ++r) o[r + static_cast<std::size_t>(n) * c] = (x[r + static_cast<std::size_t>(n) * c] - m) * hann(r, n) * hann(c, n);
   }
   return o;
@@ -829,6 +831,7 @@ std::vector<double> lpol(const double *x, int n, int na, int nr) {
   std::vector<double> M(re.size());
   const int h = n / 2;
   for (int c = 0; c < n; ++c) {
+    kutil::intr(static_cast<double>(n));
     for (int r = 0; r < n; ++r) {
       const std::size_t k = r + static_cast<std::size_t>(n) * c;
       M[(r + h) % n + static_cast<std::size_t>(n) * ((c + h) % n)] = std::log1p(std::hypot(re[k], im[k]));
@@ -887,6 +890,7 @@ int clab_fmreg(const double *a, const double *b, int n, int na, int nr, double *
     const double ct = sc * std::cos(t), st = sc * std::sin(t);
     double sw = 0, sa = 0, sb = 0;
     for (int c = 0; c < n; ++c) {
+      kutil::intr(static_cast<double>(n));
       for (int r = 0; r < n; ++r) {  // x = column, y = row; (x', y') = T (x, y)
         const double x = c - h, y = r - h, rr = st * x + ct * y + h, cc = ct * x - st * y + h;
         const std::size_t k = r + static_cast<std::size_t>(n) * c;

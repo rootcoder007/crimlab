@@ -41,6 +41,7 @@ bool cinv(double *a, int p) {
     }
   }
   for (int j = 0; j < p; ++j) {
+    kutil::intr(static_cast<double>(p));
     for (int i = j; i < p; ++i) {
       double s = 0;
       for (int k = i; k < p; ++k) s += a[i * p + k] * a[j * p + k];
@@ -231,6 +232,7 @@ int clab_tpbhm(const double *y, const double *x, int n, int q, const double *m0,
   }
   // posterior: (X'X / s2 + D)^-1 (X'y / s2 + D m0), D = diag(1 / s0^2)
   for (int j = 0; j < p; ++j) {
+    kutil::intr(static_cast<double>(p));
     for (int l = 0; l < p; ++l) c[l * p + j] = a[l * p + j] / s2;
     c[j * p + j] += 1 / (s0[j] * s0[j]);
     v[j] = v[j] / s2 + m0[j] / (s0[j] * s0[j]);

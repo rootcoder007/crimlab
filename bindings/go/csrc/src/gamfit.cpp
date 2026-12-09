@@ -19,6 +19,7 @@
 #include "lrn2k.h"
 #include "qn.h"
 #include "svk.h"
+#include "kutil.h"
 
 namespace gamk {
 using svk::Mat;
@@ -151,6 +152,7 @@ bool pirls(const Mat &X, const std::vector<double> &y, const std::vector<double>
       dev += dres(f, y[u], mu[u], w[u]);
     }
     for (int a = 0; a < q; ++a) {
+      kutil::intr(static_cast<double>(q));
       for (int c = 0; c < q; ++c) pen += b[static_cast<std::size_t>(a)] * S(a, c) * b[static_cast<std::size_t>(c)];
     }
     const double pd = dev + pen;
@@ -358,6 +360,7 @@ bool k_gamfit(const Node &a, Node &out, std::string &err) {
   for (int r = 0; r + 2 < nseg + 3; ++r) {
     const double d[3] = {1, -2, 1};
     for (int s = 0; s < 3; ++s) {
+      kutil::intr(static_cast<double>(3));
       for (int t = 0; t < 3; ++t) D2(r + s, r + t) += d[s] * d[t];
     }
   }
@@ -418,6 +421,7 @@ bool k_gamfit(const Node &a, Node &out, std::string &err) {
   Mat P(w2, p * w2);
   for (int j = 0; j < p; ++j) {
     for (int s = 0; s < w2; ++s) {
+      kutil::intr(static_cast<double>(w2));
       for (int t = 0; t < w2; ++t) P(s, j * w2 + t) = c.pen[static_cast<std::size_t>(j)](s, t);
     }
   }

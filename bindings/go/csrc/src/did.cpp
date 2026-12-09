@@ -209,6 +209,7 @@ void meat(const double *x, const double *r, const double *w, int n, int p, const
   for (int g = 0; g < ncl; ++g) {
     const double *s = work + z(g) * z(p);
     for (int j = 0; j < p; ++j) {
+      kutil::intr(static_cast<double>(p));
       for (int k = 0; k < p; ++k) m[z(k) * z(p) + z(j)] += s[j] * s[k];
     }
   }
@@ -216,6 +217,7 @@ void meat(const double *x, const double *r, const double *w, int n, int p, const
 
 void sand(const double *xi, const double *m, int p, double c, double *v, double *work) {
   for (int j = 0; j < p; ++j) {
+    kutil::intr(static_cast<double>(p));
     for (int k = 0; k < p; ++k) {
       double s = 0.0;
       for (int a = 0; a < p; ++a) s += xi[z(a) * z(p) + z(j)] * m[z(k) * z(p) + z(a)];
@@ -223,6 +225,7 @@ void sand(const double *xi, const double *m, int p, double c, double *v, double 
     }
   }
   for (int j = 0; j < p; ++j) {
+    kutil::intr(static_cast<double>(p));
     for (int k = 0; k < p; ++k) {
       double s = 0.0;
       for (int a = 0; a < p; ++a) s += work[z(a) * z(p) + z(j)] * xi[z(k) * z(p) + z(a)];
@@ -328,6 +331,7 @@ int bacon(const double *yw, int nu, int nt, const int *g, int *ty, int *tr, int 
     }
   }
   for (int a = 0; a < ng; ++a) {
+    kutil::intr(static_cast<double>(ng - a));
     for (int b = a + 1; b < ng; ++b) {
       const double dk = share(gl[a]), dl = share(gl[b]);
       if (gl[a] > 0) {
@@ -373,6 +377,7 @@ int mtch(const double *f, int nu, int k, const int *trt, const int *ex, int rati
   for (int i = 0; i < nu; ++i) {
     const double *m = mn + z(trt[i]) * z(k);
     for (int j = 0; j < k; ++j) {
+      kutil::intr(static_cast<double>(k));
       for (int l = 0; l < k; ++l) {
         sg[z(l) * z(k) + z(j)] +=
             (f[z(j) * z(nu) + z(i)] - m[j]) * (f[z(l) * z(nu) + z(i)] - m[l]);
@@ -476,6 +481,13 @@ extern "C" int clab_didfe(const double *y, const double *x, int n, int p, const 
   const int rc = didfe0(y, xz.data(), n, p, u, nu, t, nt, fe, w, cl, ncl, cl2, ncl2, tol, maxit, beta, vc, st,
                         work, iwork);
   if (rc != CLAB_OK) return rc;
+  if (sd.orth) {
+    // orthogonalised columns (dstd.h): the whole map, no intercept (absorbed)
+    dstd::Map m(sp);
+    m.cols(sd, 0);
+    m.back(beta, vc);
+    return CLAB_OK;
+  }
   for (std::size_t j = 0; j < sp; ++j) {
     beta[j] /= sd.s[j];
     for (std::size_t k = 0; k < sp; ++k) vc[j + sp * k] /= sd.s[j] * sd.s[k];

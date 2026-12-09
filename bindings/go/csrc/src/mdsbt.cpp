@@ -235,6 +235,7 @@ bool k_mdsbt(const Node &a, Node &out, std::string &err) {
       se(i, q) = std::sqrt(S(q, q));
     }
     for (int q = 0; q < nd; ++q) {
+      kutil::intr(static_cast<double>(nd));
       for (int r = 0; r < nd; ++r) cv[zb(q) + zb(nd) * (zb(r) + zb(nd) * zb(i))] = S(q, r);
     }
     Mat Si;
@@ -246,6 +247,7 @@ bool k_mdsbt(const Node &a, Node &out, std::string &err) {
     for (int b = 0; b < nb; ++b) {
       double m2 = 0;
       for (int q = 0; q < nd; ++q) {
+        kutil::intr(static_cast<double>(nd));
         for (int r = 0; r < nd; ++r) {
           m2 += (reps[zb(b) + zb(nb) * (zb(i) + zb(k) * zb(q))] - X(i, q)) * Si(q, r) *
                 (reps[zb(b) + zb(nb) * (zb(i) + zb(k) * zb(r))] - X(i, r));
@@ -376,6 +378,7 @@ bool k_gproc(const Node &a, Node &out, std::string &err) {
       std::vector<Mat> XT(zb(K));
       for (int k = 0; k < K; ++k) XT[zb(k)] = mul(X[zb(k)], T[zb(k)]);
       for (int k = 0; k < K; ++k) {
+        kutil::intr(static_cast<double>(K));
         for (int l = 0; l < K; ++l) {
           double t = 0;
           for (std::size_t e = 0; e < XT[zb(k)].v.size(); ++e) t += XT[zb(k)].v[e] * XT[zb(l)].v[e];

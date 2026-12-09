@@ -4,6 +4,7 @@
 // libcrimlab, smoothing: kreg(), the penalised kernel regression of
 // kreg.h (thin-plate splines, kernel ridge regression).
 #include "kreg.h"
+#include "kutil.h"
 
 #include <algorithm>
 #include <cmath>
@@ -76,8 +77,10 @@ bool kreg(const Mat &E, const Mat &T, const std::vector<double> &y, int mode, do
   // B = Q2' E Q2 to tridiagonal form P' B P (Householder, O(nb^3) once):
   // diagonal td, subdiagonal te; then each lambda is O(nb)
   Mat B(nb, nb);
-  for (int jj = 0; jj < nb; ++jj)
+  for (int jj = 0; jj < nb; ++jj) {
+    kutil::intr(static_cast<double>(nb));
     for (int i = 0; i < nb; ++i) B(i, jj) = 0.5 * (A(m + i, m + jj) + A(m + jj, m + i));
+  }
   std::vector<std::vector<double>> pv;
   for (int k = 0; k + 2 < nb; ++k) {
     const int L = nb - k - 1;
@@ -98,12 +101,15 @@ bool kreg(const Mat &E, const Mat &T, const std::vector<double> &y, int mode, do
     std::vector<double> q(z(L), 0.0);
     double K = 0;
     for (int i = 0; i < L; ++i) {
+      kutil::intr(static_cast<double>(L));
       for (int t = 0; t < L; ++t) q[z(i)] += B(k + 1 + i, k + 1 + t) * v[z(t)];
       K += v[z(i)] * q[z(i)];
     }
     for (int i = 0; i < L; ++i) q[z(i)] -= K * v[z(i)];
-    for (int t = 0; t < L; ++t)
+    for (int t = 0; t < L; ++t) {
+      kutil::intr(static_cast<double>(L));
       for (int i = 0; i < L; ++i) B(k + 1 + i, k + 1 + t) -= 2.0 * (v[z(i)] * q[z(t)] + q[z(i)] * v[z(t)]);
+    }
     B(k + 1, k) = B(k, k + 1) = al;
     pv.push_back(v);
   }

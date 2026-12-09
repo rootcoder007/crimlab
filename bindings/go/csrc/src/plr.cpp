@@ -203,6 +203,7 @@ int clab_plr(const double *y, const double *d, const double *x, int n, int p, co
     std::vector<double> A(static_cast<size_t>(q) * q, 0.0), c(static_cast<size_t>(q) * 2, 0.0), g, r;
     bool fin = true;
     for (int a = 0; a < q; ++a) {
+      kutil::intr(static_cast<double>(q));
       for (int b = 0; b < q; ++b) {
         double s = 0;
         for (int i : tr) s += Z[static_cast<size_t>(a) * M + i] * Z[static_cast<size_t>(b) * M + i];

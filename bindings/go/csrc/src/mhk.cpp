@@ -325,6 +325,7 @@ int clab_etasf(const double *t, const double *dm, int n, double hor, int afree,
     const int ix[4] = {0, 1, 3, 4};
     for (int i = 0; i < 25; ++i) cov[i] = kutil::nan();
     for (int i = 0; i < 4; ++i) {
+      kutil::intr(static_cast<double>(4));
       for (int j = 0; j < 4; ++j) cov[ix[i] + 5 * ix[j]] = c4[i + 4 * j];
     }
   }

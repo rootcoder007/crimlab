@@ -300,13 +300,17 @@ namespace {
 // and the covariance's Cholesky factors see columns of one size whatever
 // the origin and units of X, and the fit is mapped back exactly; ok false
 // when a column is, to 1e-7 of its length, a combination of those before
-// it (the design is not of full rank).
+// it (the design is not of full rank). With case weights w the rows of Q
+// are then multiplied by them: the weighted design diag(w) X is diag(w) Q
+// T^-1, standardised before it is weighted, so that a large origin of a
+// column is centred away whatever the weights (the rows times their
+// weights have no constant column to centre on).
 struct Qb {
   std::vector<double> Q, T;
   bool ok = false;
 };
 
-Qb qbase(const std::vector<double> &X, std::size_t n, std::size_t p) {
+Qb qbase(const std::vector<double> &X, std::size_t n, std::size_t p, const std::vector<double> *w = nullptr) {
   Qb o;
   std::vector<double> z;
   const dstd::Std sd = dstd::make(X.data(), n, p, false, z);
@@ -338,6 +342,11 @@ Qb qbase(const std::vector<double> &X, std::size_t n, std::size_t p) {
     for (std::size_t i = 0; i < n; ++i) v[i] /= n1;
   }
   for (double &e : o.Q) e *= rn;
+  if (w != nullptr) {
+    for (std::size_t k = 0; k < p; ++k) {
+      for (std::size_t i = 0; i < n; ++i) o.Q[i + n * k] *= (*w)[i];
+    }
+  }
   // T = (map of dstd) times (R / sqrt(n))^-1, column by column of R^-1
   std::vector<double> Ri(p * p, 0.0);
   for (std::size_t c = 0; c < p; ++c) {
@@ -351,6 +360,7 @@ Qb qbase(const std::vector<double> &X, std::size_t n, std::size_t p) {
   m.cols(sd, 0);
   o.T.assign(p * p, 0.0);
   for (std::size_t r = 0; r < p; ++r) {
+    kutil::intr(static_cast<double>(p));
     for (std::size_t c = 0; c < p; ++c) {
       double s = 0.0;
       for (std::size_t l = 0; l < p; ++l) s += m.T[r * p + l] * Ri[l + p * c];
@@ -366,6 +376,7 @@ std::vector<double> tmap(const std::vector<double> &T, const std::vector<double>
   const std::size_t p = g.size();
   std::vector<double> b(p, 0.0);
   for (std::size_t r = 0; r < p; ++r) {
+    kutil::intr(static_cast<double>(p));
     for (std::size_t c = 0; c < p; ++c) b[r] += T[r * p + c] * g[c];
   }
   return b;
@@ -377,8 +388,8 @@ Qlp qlp0(const std::vector<double> &X, std::size_t n, std::size_t p, const std::
 }  // namespace
 
 Qlp qlp(const std::vector<double> &X, std::size_t n, std::size_t p, const std::vector<double> &y, double tau,
-        const std::vector<std::size_t> &h0) {
-  const Qb qb = qbase(X, n, p);
+        const std::vector<std::size_t> &h0, const std::vector<double> *w) {
+  const Qb qb = qbase(X, n, p, w);
   if (!qb.ok) return Qlp();
   Qlp o = qlp0(qb.Q, n, p, y, tau, h0);
   if (o.ok) o.b = tmap(qb.T, o.b);
@@ -429,6 +440,7 @@ Qlp qlp0(const std::vector<double> &X, std::size_t n, std::size_t p, const std::
   bool bland = false;
   for (std::size_t it = 0; it < 50 * n + 1000; ++it) {
     for (std::size_t k = 0; k < p; ++k) {
+      kutil::intr(static_cast<double>(p));
       for (std::size_t m = 0; m < p; ++m) Xh(static_cast<int>(k), static_cast<int>(m)) = X[m * n + h[k]];
     }
     if (!inv(Xh, Bi)) return o;
@@ -536,9 +548,10 @@ double qrho(const std::vector<double> &r, double tau) {
 }
 
 // The fits at each tau of X b ~ y, each started from the basis of the one
-// before when chain, with the fits of the weights w alone (obj0) when w is
-// given; bad the place from 1 of the first tau whose simplex did not end
-// (then nothing else), else 0.
+// before when chain; with case weights w, of diag(w) X b ~ y (y the rows
+// times their weights, X as it is: qbase() weights it once standardised),
+// and the fits of the weights alone (obj0); bad the place from 1 of the
+// first tau whose simplex did not end (then nothing else), else 0.
 bool k_qntlp(const Node &a, Node &out, std::string &err) {
   Mat X;
   std::vector<double> y, w, tau;
@@ -556,8 +569,9 @@ bool k_qntlp(const Node &a, Node &out, std::string &err) {
   std::vector<double> obj(m), obj0(m), it(m), uq(m);
   std::vector<std::size_t> h;
   for (std::size_t i = 0; i < m; ++i) {
-    const Qlp k = qlp(X.v, n, p, y, tau[i], chain ? h : std::vector<std::size_t>());
-    const Qlp k0 = w.empty() ? k : qlp(w, n, 1, y, tau[i], std::vector<std::size_t>());
+    const std::vector<double> *wp = w.empty() ? nullptr : &w;
+    const Qlp k = qlp(X.v, n, p, y, tau[i], chain ? h : std::vector<std::size_t>(), wp);
+    const Qlp k0 = w.empty() ? k : qlp(std::vector<double>(n, 1.0), n, 1, y, tau[i], std::vector<std::size_t>(), wp);
     if (!k.ok || !k0.ok) {
       out.add("bad", num(static_cast<double>(i + 1)));
       return true;
@@ -604,10 +618,10 @@ Mat c2inv(const Mat &r) {
 // at tau_i cannot be estimated.
 bool k_qntan(const Node &a, Node &out, std::string &err) {
   Mat X, R;
-  std::vector<double> y, tau;
+  std::vector<double> y, tau, w;
   std::string se;
   if (!getm(a, "X", X, err) || !getv(a, "y", y, err) || !getm(a, "R", R, err) || !getv(a, "tau", tau, err) ||
-      !getch(a, "se", {"iid", "nid"}, se, err)) {
+      !getch(a, "se", {"iid", "nid"}, se, err) || !getv(a, "w", w, err, false, true)) {
     return false;
   }
   const int n = X.r, p = X.c, m = static_cast<int>(tau.size());
@@ -615,7 +629,11 @@ bool k_qntan(const Node &a, Node &out, std::string &err) {
   // the covariance of the fit on the well-conditioned basis (qbase()),
   // mapped back block by block below: its Cholesky factors never see the
   // squared condition number of a shifted or rescaled design
-  const Qb qb = qbase(X.v, static_cast<std::size_t>(n), static_cast<std::size_t>(p));
+  if (!w.empty() && w.size() != static_cast<std::size_t>(n)) {
+    err = "`w` must have a value per row of `X`.";
+    return false;
+  }
+  const Qb qb = qbase(X.v, static_cast<std::size_t>(n), static_cast<std::size_t>(p), w.empty() ? nullptr : &w);
   if (!qb.ok) {
     err = "the design is not of full column rank.";
     return false;
@@ -626,7 +644,7 @@ bool k_qntan(const Node &a, Node &out, std::string &err) {
   chol(J, L);
   const Mat xxi = c2inv(L);
   std::vector<Mat> hi(static_cast<std::size_t>(m));
-  std::vector<double> bad(static_cast<std::size_t>(m), 1);
+  std::vector<double> bad(static_cast<std::size_t>(m), 1), sing(static_cast<std::size_t>(m), 0);
   for (int i = 0; i < m; ++i) {
     const double t = tau[static_cast<std::size_t>(i)], x0 = qnorm(t);
     double h = std::pow(n, -1.0 / 3) * std::pow(qnorm(0.975), 2.0 / 3) *
@@ -655,14 +673,25 @@ bool k_qntan(const Node &a, Node &out, std::string &err) {
         const double fi = std::fmax(0, 2 * h / (dy - eps)), r = std::sqrt(fi);
         for (int j = 0; j < p; ++j) F(k, j) = r * X(k, j);
       }
+      // F'F singular to working precision (a column whose rows all have
+      // density 0 at the quantile, as a dummy of one row): sing, which the
+      // callers refuse as summary.rq() stops on it, rather than 1e18 or NaN
+      const Mat FF = tmul(F, F);
       Mat C;
-      if (!chol(tmul(F, F), C)) continue;
+      if (!chol(FF, C)) continue;
+      bool sg = false;
+      for (int j = 0; j < p; ++j) sg = sg || !(C(j, j) * C(j, j) > 1e-10 * FF(j, j));
+      if (sg) {
+        sing[static_cast<std::size_t>(i)] = 1;
+        continue;
+      }
       hi[static_cast<std::size_t>(i)] = c2inv(C);
     }
     bad[static_cast<std::size_t>(i)] = 0;
   }
   Mat v(m * p, m * p, std::numeric_limits<double>::quiet_NaN());
   for (int i = 0; i < m; ++i) {
+    kutil::intr(static_cast<double>(m));
     for (int j = 0; j < m; ++j) {
       if (bad[static_cast<std::size_t>(i)] != 0 || bad[static_cast<std::size_t>(j)] != 0) continue;
       const double ti = tau[static_cast<std::size_t>(i)], tj = tau[static_cast<std::size_t>(j)];
@@ -671,9 +700,11 @@ bool k_qntan(const Node &a, Node &out, std::string &err) {
       // T b0 T'
       const std::size_t up = static_cast<std::size_t>(p);
       for (int c = 0; c < p; ++c) {
+        kutil::intr(static_cast<double>(p));
         for (int r = 0; r < p; ++r) {
           double s = 0.0;
           for (std::size_t k = 0; k < up; ++k) {
+            kutil::intr(static_cast<double>(up));
             for (std::size_t l = 0; l < up; ++l) {
               s += qb.T[static_cast<std::size_t>(r) * up + k] * b0(static_cast<int>(k), static_cast<int>(l)) *
                    qb.T[static_cast<std::size_t>(c) * up + l];
@@ -688,6 +719,9 @@ bool k_qntan(const Node &a, Node &out, std::string &err) {
   bn.k = Node::LGL;
   out.add("v", mnode(v));
   out.add("bad", bn);
+  Node sn = vec(sing);
+  sn.k = Node::LGL;
+  out.add("sing", sn);
   return true;
 }
 
@@ -697,10 +731,10 @@ bool k_qntan(const Node &a, Node &out, std::string &err) {
 // rank.
 bool k_qntbt(const Node &a, Node &out, std::string &err) {
   Mat X;
-  std::vector<double> y, tau, g;
+  std::vector<double> y, tau, g, w;
   double nb = 0, seed = 0;
   if (!getm(a, "X", X, err) || !getv(a, "y", y, err) || !getv(a, "tau", tau, err) ||
-      !getv(a, "g", g, err, false, true) || !getd(a, "nboot", nb, err, 2, 1e5) ||
+      !getv(a, "g", g, err, false, true) || !getv(a, "w", w, err, false, true) || !getd(a, "nboot", nb, err, 2, 1e5) ||
       !getd(a, "seed", seed, err, 0, 2147483647.0)) {
     return false;
   }
@@ -713,8 +747,7 @@ bool k_qntbt(const Node &a, Node &out, std::string &err) {
     rows[k].push_back(i);
   }
   const std::size_t G = rows.size();
-  std::vector<double> u(B * G);
-  clab_unif(seed, static_cast<int>(B * G), u.data());
+  std::vector<double> u(G);
   Mat est(static_cast<int>(B), static_cast<int>(q), kutil::nan());
   for (std::size_t r = 0; r < B; ++r) {
     if (kutil::stop(static_cast<double>(n * p * m))) {
@@ -722,19 +755,21 @@ bool k_qntbt(const Node &a, Node &out, std::string &err) {
       return false;
     }
     std::vector<std::size_t> ix;
+    kutil::unifs(seed, r * G, G, u.data());  // clab_unif(seed)'s draws r G .. r G + G - 1
     for (std::size_t j = 0; j < G; ++j) {
-      const std::size_t pk = std::min(static_cast<std::size_t>(std::floor(u[r * G + j] * static_cast<double>(G))), G - 1);
+      const std::size_t pk = std::min(static_cast<std::size_t>(std::floor(u[j] * static_cast<double>(G))), G - 1);
       ix.insert(ix.end(), rows[pk].begin(), rows[pk].end());
     }
     const std::size_t nn = ix.size();
-    std::vector<double> Xb(nn * p), yb(nn), bb;
+    std::vector<double> Xb(nn * p), yb(nn), wb(w.empty() ? 0 : nn), bb;
     for (std::size_t i = 0; i < nn; ++i) {
       yb[i] = y[ix[i]];
+      if (!w.empty()) wb[i] = w[ix[i]];
       for (std::size_t k = 0; k < p; ++k) Xb[k * nn + i] = X.v[k * n + ix[i]];
     }
     std::vector<std::size_t> h;
     for (std::size_t i = 0; i < m; ++i) {
-      const Qlp k = qlp(Xb, nn, p, yb, tau[i], h);
+      const Qlp k = qlp(Xb, nn, p, yb, tau[i], h, w.empty() ? nullptr : &wb);
       if (!k.ok) break;
       h = k.h;
       bb.insert(bb.end(), k.b.begin(), k.b.end());

@@ -16,6 +16,7 @@
 
 #include "crimlab.h"
 #include "json.h"
+#include "kutil.h"
 
 namespace gbt {
 
@@ -288,6 +289,7 @@ inline bool gbnd(const std::vector<std::vector<double>> &h) {
   const std::size_t n = h.size();
   std::vector<std::vector<double>> L(n, std::vector<double>(n, 0.0));
   for (std::size_t j = 0; j < n; ++j) {
+    kutil::intr(static_cast<double>(n));
     for (std::size_t i = j; i < n; ++i) {
       double s = -h[i][j];
       for (std::size_t a = 0; a < j; ++a) s = s - L[i][a] * L[j][a];
@@ -518,6 +520,7 @@ inline bool gbvcov(const Gb &m, const Gpar &p, std::vector<std::vector<double>> 
   }
   std::vector<std::vector<double>> s(np, std::vector<double>(np));
   for (std::size_t r = 0; r < np; ++r) {
+    kutil::intr(static_cast<double>(np));
     for (std::size_t c2 = 0; c2 < np; ++c2) s[r][c2] = -((h[r][c2] + h[c2][r]) / 2);
   }
   vc.assign(np, std::vector<double>(np, clabj::NA));  // vc[row][col]

@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "crimlab.h"
+#include "kutil.h"
 
 namespace jdg {
 
@@ -343,6 +344,7 @@ inline Bal bal(const Dvec &x, const std::vector<int> &gc, const std::vector<int>
     std::stable_sort(o0.begin(), o0.end(), [&](std::size_t p, std::size_t q) { return cell[ii[p]] < cell[ii[q]]; });
     Dvec hit(mc.size(), 0);
     for (double e : each(static_cast<std::size_t>(np), sd)) {
+      kutil::intr(static_cast<double>(ii.size()) * (20 + mc.size()));
       const Dvec u = unif(ii.size(), e);
       std::vector<std::size_t> o(ii.size());
       for (std::size_t t = 0; t < ii.size(); ++t) o[t] = t;
@@ -426,6 +428,7 @@ inline Dvec contrib(const Dvec &w, const Dvec &rel, const Dvec &y, const Dvec &v
   const std::size_t n = w.size();
   std::vector<std::size_t> o(n);
   for (std::size_t i = 0; i < n; ++i) o[i] = i;
+  kutil::intr(static_cast<double>(n) * 20);  // called once a replicate
   std::stable_sort(o.begin(), o.end(), [&](std::size_t x, std::size_t z) {
     if (sc[x] != sc[z]) return sc[x] < sc[z];
     return v[x] < v[z];

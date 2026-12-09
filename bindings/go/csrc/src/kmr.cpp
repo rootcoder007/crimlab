@@ -100,6 +100,7 @@ int clab_kmrec(const double *time, const int *event, const int *grp, int n, int 
       const double f = tot > 1 ? d * (tot - d) / (tot - 1) : 0;
       for (int j = 0; j < g; ++j) oe[j] += dg[j] - d * atr[j] / tot;
       for (int j = 0; j < q; ++j) {
+        kutil::intr(static_cast<double>(q));
         for (int h = 0; h < q; ++h) {
           v[j + q * h] += f * atr[j] / tot * ((j == h) - atr[h] / tot);
         }
@@ -113,6 +114,7 @@ int clab_kmrec(const double *time, const int *event, const int *grp, int n, int 
   if (qn::spdinv(v, q) == 0) {
     double x2 = 0;
     for (int j = 0; j < q; ++j) {
+      kutil::intr(static_cast<double>(q));
       for (int h = 0; h < q; ++h) x2 += oe[j] * v[j + q * h] * oe[h];
     }
     lr[0] = x2;

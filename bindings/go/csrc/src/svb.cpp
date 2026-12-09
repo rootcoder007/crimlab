@@ -82,6 +82,7 @@ std::vector<double> slice(rng &g, const Lf &f, const std::vector<double> &x0, do
     bool any = false;
     for (std::size_t i = 0; i < k; ++i) any |= (go[i] = J[i] > 0 && L[i] > lower);
     if (!any) break;
+    kutil::intr(65536);  // an evaluation, of a cost unknown here
     f(L, fv);
     any = false;
     for (std::size_t i = 0; i < k; ++i) {
@@ -98,6 +99,7 @@ std::vector<double> slice(rng &g, const Lf &f, const std::vector<double> &x0, do
     bool any = false;
     for (std::size_t i = 0; i < k; ++i) any |= (go[i] = K[i] > 0 && R[i] < upper);
     if (!any) break;
+    kutil::intr(65536);  // an evaluation, of a cost unknown here
     f(R, fv);
     any = false;
     for (std::size_t i = 0; i < k; ++i) {
@@ -117,6 +119,7 @@ std::vector<double> slice(rng &g, const Lf &f, const std::vector<double> &x0, do
     for (std::size_t i = 0; i < k; ++i) {
       if (todo[i]) cand[i] = L[i] + g.unif() * (R[i] - L[i]);
     }
+    kutil::intr(65536);
     f(cand, fv);
     bool any = false;
     for (std::size_t i = 0; i < k; ++i) {
@@ -247,10 +250,12 @@ Mat cmds(const Mat &D, int k) {
   gm /= static_cast<double>(m) * m;
   Mat B(m, m);
   for (int i = 0; i < m; ++i) {
+    kutil::intr(static_cast<double>(m));
     for (int j = 0; j < m; ++j) B(i, j) = -0.5 * (D2(i, j) - rm[z(i)] - rm[z(j)] + gm);
   }
   Mat Bs(m, m);
   for (int i = 0; i < m; ++i) {
+    kutil::intr(static_cast<double>(m));
     for (int j = 0; j < m; ++j) Bs(i, j) = (B(i, j) + B(j, i)) / 2;
   }
   std::vector<double> ev;
@@ -495,6 +500,7 @@ bool k_bmdsf(const Node &a, Node &out, std::string &err) {
   }
   bool pos = false;
   for (int j = 0; j < m; ++j) {
+    kutil::intr(static_cast<double>(m - j));
     for (int i = j + 1; i < m; ++i) pos = pos || (std::isfinite(D(i, j)) && D(i, j) > 0);
   }
   if (!pos) {
@@ -509,6 +515,7 @@ bool k_bmdsf(const Node &a, Node &out, std::string &err) {
   Mat LD(m, m), D0(m, m);
   double nobs = 0;
   for (int j = 0; j < m; ++j) {
+    kutil::intr(static_cast<double>(m));
     for (int i = 0; i < m; ++i) {
       D0(i, j) = std::isfinite(D(i, j)) ? D(i, j) : 0.0;
       const int lo = std::min(i, j), hi = std::max(i, j);
@@ -516,6 +523,7 @@ bool k_bmdsf(const Node &a, Node &out, std::string &err) {
     }
   }
   for (int j = 0; j < m; ++j) {
+    kutil::intr(static_cast<double>(m));
     for (int i = 0; i < m; ++i) {
       if (ok[z(j) * z(m) + z(i)]) {
         LD(i, j) = std::log(D(i, j));
@@ -567,6 +575,7 @@ bool k_bmdsf(const Node &a, Node &out, std::string &err) {
     const Mat sq = sqd(X, X);
     double sse = 0;
     for (int j = 0; j < m; ++j) {
+      kutil::intr(static_cast<double>(m));
       for (int i = 0; i < m; ++i) {
         if (!ok[z(j) * z(m) + z(i)]) continue;
         const double r = LD(i, j) - std::log(std::max(std::sqrt(sq(i, j)), 1e-12));

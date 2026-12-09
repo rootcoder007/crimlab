@@ -174,6 +174,7 @@ int clab_jtcal(const double *d, const double *w, int m, int kern, double h,
     }
   };
   for (int j = 0; j < k; ++j) {
+    kutil::intr(m);
     kutil::ksum s;
     for (int i = 0; i < m; ++i) {
       const double wi = w ? w[i] : 1.0;

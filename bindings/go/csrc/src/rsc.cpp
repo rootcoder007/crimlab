@@ -130,6 +130,7 @@ extern "C" int clab_rscchi(const int *r, const int *c, int nr, int nc, int n, co
     }
   }
   for (int u = 0; u < K; ++u) {
+    kutil::intr(static_cast<double>(K));
     for (int v = 0; v < K; ++v) {
       double s1 = 0, s2 = 0;
       for (int k = 0; k < K0; ++k) {
@@ -145,6 +146,7 @@ extern "C" int clab_rscchi(const int *r, const int *c, int nr, int nc, int n, co
   gla::fsolve(den.data(), K, num.data(), K);
   std::vector<double> m(z(K) * z(K));
   for (int u = 0; u < K; ++u) {
+    kutil::intr(static_cast<double>(K));
     for (int v = 0; v < K; ++v) m[z(v) + z(u) * z(K)] = num[z(u) + z(v) * z(K)];
   }
   gla::fsolve(den.data(), K, m.data(), K);

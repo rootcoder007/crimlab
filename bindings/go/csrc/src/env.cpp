@@ -244,9 +244,11 @@ extern "C" int clab_olsdx(const double *y, const double *x, int n, int p, int ic
   const double df2 = n - k, s2 = rss / df2, s = std::sqrt(s2);
   const double tq = clab_qt(1.0 - (1.0 - lv) / 2.0, df2, 1);
   for (std::size_t a = 0; a < sk; ++a) {
+    kutil::intr(static_cast<double>(sk));
     for (std::size_t c = 0; c < sk; ++c) {
       double v = 0.0;
       for (std::size_t e = 0; e < sk; ++e) {
+        kutil::intr(static_cast<double>(sk));
         for (std::size_t f = 0; f < sk; ++f) v += am[e * sk + a] * xi[f * sk + e] * am[f * sk + c];
       }
       vc[c * sk + a] = s2 * v;
@@ -284,6 +286,7 @@ extern "C" int clab_olsdx(const double *y, const double *x, int n, int p, int ic
   }
   // the correlations of the columns of x (p x p); NaN for a constant one
   for (std::size_t a = 0; a < sp; ++a) {
+    kutil::intr(static_cast<double>(sp));
     for (std::size_t c = 0; c < sp; ++c) {
       double sab = 0.0;
       for (std::size_t i = 0; i < sn; ++i) {

@@ -58,6 +58,7 @@ int clab_relchk(const double *x, int r, int c, double value, double tol,
     };
     for (int q = 0; q < 3; ++q) {
       for (int hh = 0; hh < ng; ++hh) {
+        kutil::intr(static_cast<double>(ng) * nl);
         for (int gg = 0; gg < ng; ++gg) {
           if (gg == hh) continue;
           double tg = 0, th = 0;

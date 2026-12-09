@@ -17,6 +17,7 @@
 
 #include "crimlab.h"
 #include "json.h"
+#include "kutil.h"
 
 namespace estk {
 
@@ -530,6 +531,7 @@ inline Esm espen(std::size_t p) {
   for (std::size_t r = 0; r + 2 < p; ++r) {
     const double dr[3] = {1, -2, 1};
     for (std::size_t i = 0; i < 3; ++i) {
+      kutil::intr(static_cast<double>(3));
       for (std::size_t j = 0; j < 3; ++j) m.at(r + i, r + j) += dr[i] * dr[j];
     }
   }
@@ -683,6 +685,7 @@ inline Jdm jdcmh(const std::vector<int> &jc, const std::vector<int> &sc, const s
     if (tn[t] < 2 || td[t] == 0 || td[t] == tn[t]) continue;
     const double cs = td[t] * (tn[t] - td[t]) / (tn[t] * tn[t] * (tn[t] - 1));
     for (std::size_t kk = 0; kk < nj; ++kk) {
+      kutil::intr(static_cast<double>(nj));
       for (std::size_t i = 0; i < nj; ++i) {
         const double xi = nn.at(i, t), xk = nn.at(kk, t);
         v.at(i, kk) = v.at(i, kk) + cs * ((i == kk ? tn[t] * xi : 0.0) - xi * xk);

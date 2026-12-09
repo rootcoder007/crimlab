@@ -110,6 +110,7 @@ int clab_chmb(const double *a, int na, const double *b, int nb, int wopt,
   double best = -HUGE_VAL;
   int bi = -1, bj = -1;
   for (int lag = -(c1 - 1); lag <= c2 - 1; ++lag) {
+    kutil::intr(static_cast<double>(c1) * wopt);
     const int i0 = lag < 0 ? -lag : 0;
     const int i1 = c1 - 1 < c2 - 1 - lag ? c1 - 1 : c2 - 1 - lag;
     double s = 0.0;
@@ -173,6 +174,7 @@ int clab_chmb(const double *a, int na, const double *b, int nb, int wopt,
   const int nn = ns + nd;
   kutil::ksum t, r2s;
   for (int g = 0; g < nn; ++g) {
+    kutil::intr(static_cast<double>(nn));
     const double x = g < ns ? sv[g] : dv[g - ns];
     double less = 0.0, eq = 0.0;
     for (int h = 0; h < nn; ++h) {

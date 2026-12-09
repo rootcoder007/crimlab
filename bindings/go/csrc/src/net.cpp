@@ -823,6 +823,7 @@ int clab_coofg(const int *inc, const int *off, int k, int ni, int no,
       mem[m++] = j;
     }
     for (int x = 0; x < m; ++x) {
+      kutil::intr(static_cast<double>(m - x));
       for (int y = x + 1; y < m; ++y) {
         const int a = mem[x] < mem[y] ? mem[x] : mem[y];
         const int b = mem[x] < mem[y] ? mem[y] : mem[x];

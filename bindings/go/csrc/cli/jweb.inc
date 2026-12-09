@@ -1044,57 +1044,35 @@ bool mkdirs(const std::string &d) {
   return true;
 }
 
-// .odnum(): a column of text as integers or doubles when every value is a
-// number written exactly, else as it is
-Val odnum(const std::vector<std::string> &v, const std::vector<char> &na) {
-  bool any = false, num = true;
-  for (std::size_t i = 1; i < v.size() && num; ++i) {
-    if (na[i]) continue;
-    any = true;
-    const std::string &s = v[i];
-    // ^-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?$
-    std::size_t k = 0;
-    if (k < s.size() && s[k] == '-') ++k;
-    const std::size_t d0 = k;
-    while (k < s.size() && std::isdigit(static_cast<unsigned char>(s[k]))) ++k;
-    num = k > d0 && (s[d0] != '0' || k == d0 + 1);
-    if (num && k < s.size() && s[k] == '.') {
-      const std::size_t f0 = ++k;
-      while (k < s.size() && std::isdigit(static_cast<unsigned char>(s[k]))) ++k;
-      num = k > f0;
-    }
-    if (num && k < s.size() && (s[k] == 'e' || s[k] == 'E')) {
-      ++k;
-      if (k < s.size() && (s[k] == '+' || s[k] == '-')) ++k;
-      const std::size_t e0 = k;
-      while (k < s.size() && std::isdigit(static_cast<unsigned char>(s[k]))) ++k;
-      num = k > e0;
-    }
-    num = num && k == s.size();
-  }
-  Val o = varr();
-  if (!any || !num) {
-    for (std::size_t i = 1; i < v.size(); ++i) o.a.push_back(na[i] ? Val() : vstr(v[i]));
-    return o;
-  }
-  // .odexact(): at most 15 significant digits, finite, not subnormal
-  std::vector<double> x(v.size(), clabj::NA);
-  for (std::size_t i = 1; i < v.size(); ++i) {
-    if (na[i]) continue;
-    const std::string &s = v[i];
-    std::string m = s.substr(0, s.find_first_of("eE"));
-    m.erase(std::remove(m.begin(), m.end(), '-'), m.end());
-    m.erase(std::remove(m.begin(), m.end(), '.'), m.end());
-    const std::size_t z = m.find_first_not_of('0');
-    const std::size_t sig = z == std::string::npos ? 0 : m.size() - z;
-    x[i] = std::strtod(s.c_str(), nullptr);
-    if (sig > 15 || !std::isfinite(x[i]) || (sig != 0 && std::fabs(x[i]) < std::numeric_limits<double>::min())) {
-      o.a.clear();
-      for (std::size_t j = 1; j < v.size(); ++j) o.a.push_back(na[j] ? Val() : vstr(v[j]));
-      return o;
+// .odnum(): a column of text as numbers when every value is a number
+// written exactly (clab_csv::ctype(), R's rule), else as it is; written as
+// the JSON array itself (Val::RAW), the column's text freed as it goes
+Val odnum(clab_csv::Col &c) {
+  std::vector<double> x(c.n());
+  std::string tmp;
+  const int ty = clab_csv::ctype(
+      c,
+      [&tmp](const char *s, std::size_t k) {
+        tmp.assign(s, k);
+        return std::strtod(tmp.c_str(), nullptr);
+      },
+      x.data());
+  Val o;
+  o.t = Val::RAW;
+  o.s += '[';
+  for (std::size_t i = 0; i < c.n(); ++i) {
+    if (i) o.s += ',';
+    if (c.na(i)) {
+      o.s += "null";
+    } else if (ty != 0) {
+      wnum(o.s, x[i]);
+    } else {
+      wstr(o.s, c.str(i));
     }
   }
-  for (std::size_t i = 1; i < v.size(); ++i) o.a.push_back(vnum(x[i]));
+  o.s += ']';
+  std::string().swap(c.t);
+  std::vector<std::size_t>().swap(c.e);
   return o;
 }
 
@@ -1144,21 +1122,30 @@ bool odcol(Ctx &c, const Val &cols, const std::vector<std::string> &have, std::v
 
 // .odread(): the table of the file at p
 bool odread(Ctx &c, const std::string &p, const Val &cols, const Val &d, const std::string &key, Val &out) {
-  std::string gz, txt;
+  std::string gz;
   if (!slurpf(p, gz)) return ckstop(c, "`%s` could not be read", key.c_str());
-  // the messages of .odbytes() and .odread() (R/odat.R): the inflated size
-  // capped before anything is parsed, the rows the manifest lists before
-  // more are made
-  static const char *const gzwhy[] = {"it is not a gzip file",
-                                      "it is truncated or damaged (its data do not match its CRC-32 or length)",
-                                      "it inflates to more than a gzip file of its size can hold"};
-  const int gr = gunz::gunzip(reinterpret_cast<const unsigned char *>(gz.data()), gz.size(), gunz::gzcap(gz.size()),
-                              txt);
-  if (gr != 0) return ckstop(c, "`%s` could not be read: %s", key.c_str(), gzwhy[gr - 1]);
+  // the messages of .odgzbad() and .odread() (R/odat.R): inflated and read
+  // in one pass, the reader stopping at the row after those the manifest
+  // lists, the inflater at what they can hold (gunz::rowcap())
+  static const char *const gzwhy[] = {
+      "it is not a gzip file", "it is truncated or damaged (its data do not match its CRC-32 or length)",
+      "it inflates to more than a gzip file of its size, or a table of its rows, can hold"};
   const Val &n = el(d, "rows");
   const bool hasn = n.t == Val::NUM && std::isfinite(n.n) && n.n >= 0;
+  const long ml = hasn && n.n < 9e18 ? static_cast<long>(n.n) : -1;
   Csv r;
-  csv(txt.data(), txt.data() + txt.size(), r, hasn && n.n < 9e18 ? static_cast<long>(n.n) : -1);
+  {
+    clab_csv::Rd rd(r, ml);
+    const std::function<bool(const char *, std::size_t)> sk = [&rd](const char *b, std::size_t k) {
+      return rd.feed(b, k);
+    };
+    const unsigned char *gp = reinterpret_cast<const unsigned char *>(gz.data());
+    int gr = gunz::gunzips(gp, gz.size(), gunz::rowcap(gz.size(), ml >= 0 ? static_cast<double>(ml) : -1.0), sk);
+    if (gr == 4) gr = 0;
+    if (gr != 0) return ckstop(c, "`%s` could not be read: %s", key.c_str(), gzwhy[gr - 1]);
+    rd.end();
+  }
+  std::string().swap(gz);
   if (r.code == 7) {
     return ckstop(c, "`%s` has more rows than the %s its manifest lists: not used", key.c_str(), rnum(n.n).c_str());
   }
@@ -1170,21 +1157,20 @@ bool odread(Ctx &c, const std::string &p, const Val &cols, const Val &d, const s
     return ckstop(c, "line %ld of `%s` has %ld fields where its header has %ld", r.line, key.c_str(), r.nf, r.nh);
   }
   if (r.code != 0) return ckstop(c, "line %ld of `%s` %s", r.line, key.c_str(), why[r.code - 2]);
-  std::vector<std::string> have;
-  for (const auto &cl : r.col) have.push_back(cl[0]);
+  const std::vector<std::string> &have = r.hdr;
   std::vector<std::size_t> ix;
   if (cols.t == Val::NUL) {
     for (std::size_t j = 0; j < have.size(); ++j) ix.push_back(j);
   } else {
     CK(odcol(c, cols, have, ix));
   }
-  const std::size_t nr = r.col.empty() ? 0 : r.col[0].size() - 1;
+  const std::size_t nr = r.rows();
   if (n.t == Val::NUM && std::isfinite(n.n) && n.n != static_cast<double>(nr)) {
     return ckstop(c, "`%s` has %d rows where its manifest lists %s: not used", key.c_str(), sat<int>(nr),
                   rnum(n.n).c_str());
   }
   Frame f;
-  for (std::size_t j : ix) f.add(have[j].c_str(), odnum(r.col[j], r.na[j]));
+  for (std::size_t j : ix) f.add(have[j].c_str(), odnum(r.col[j]));
   out = f.o;
   return true;
 }

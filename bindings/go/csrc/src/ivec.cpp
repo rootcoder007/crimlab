@@ -68,6 +68,7 @@ bool post(const svk::Mat &T, const double *v, int G, int M, int R, const std::ve
   if (!svk::inv(L, li)) return false;
   ph.assign(R, 0.0);
   for (int r = 0; r < R; ++r) {
+    kutil::intr(static_cast<double>(R));
     for (int s = 0; s < R; ++s) ph[r] += li(r, s) * bv[s];
   }
   return true;
@@ -109,6 +110,7 @@ int clab_ivtrn(const double *w, const double *mu, const double *v, int G, int M,
     for (int j = 0; j < J; ++j) {
       if (!post(Tm, v, G, M, R, ns[j], fs[j], li, ph)) return CLAB_EDOM;
       for (int r = 0; r < R; ++r) {
+        kutil::intr(static_cast<double>(R));
         for (int s = 0; s < R; ++s) {
           const double e = li(r, s) + ph[r] * ph[s];
           Ps(r, s) += e;
@@ -170,6 +172,7 @@ int clab_cldfr(const double *x, int n, int p, const int *grp, int S, int k, doub
   }
   svk::Mat Sw(p, p), Sb(p, p);
   for (int a = 0; a < p; ++a) {
+    kutil::intr(static_cast<double>(p));
     for (int b = 0; b < p; ++b) {
       double t = 0, u = 0;
       for (int i = 0; i < n; ++i) {
@@ -218,6 +221,7 @@ int clab_pldafit(const double *x, int n, int p, const int *grp, int S, double *m
     mu[j] = t / S;
   }
   for (int a = 0; a < p; ++a) {
+    kutil::intr(static_cast<double>(p));
     for (int b = 0; b < p; ++b) {
       double t = 0, u = 0;
       for (int i = 0; i < n; ++i) {

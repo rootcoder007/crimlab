@@ -31,6 +31,7 @@ std::size_t z(int i) { return static_cast<std::size_t>(i); }
 Mat pdist(const Mat &x) {
   Mat d(x.r, x.r);
   for (int i = 0; i < x.r; ++i) {
+    kutil::intr(static_cast<double>(x.r - i) * x.c);
     for (int j = i + 1; j < x.r; ++j) {
       double s = 0;
       for (int k = 0; k < x.c; ++k) {
@@ -59,6 +60,7 @@ Mat dcen(const Mat &d) {
   const int n = d.r;
   Mat a(n, n), h(n, n);
   for (int i = 0; i < n; ++i) {
+    kutil::intr(static_cast<double>(n));
     for (int j = 0; j < n; ++j) {
       a(i, j) = d(i, j) * d(i, j);
       h(i, j) = (i == j ? 1.0 : 0.0) - 1.0 / n;
@@ -125,6 +127,7 @@ Mat pinvsym(const Mat &a) {
   for (int k = 0; k < a.r; ++k) {
     if (!(std::fabs(ev[z(k)]) > 1e-4)) continue;
     for (int i = 0; i < a.r; ++i) {
+      kutil::intr(static_cast<double>(a.r));
       for (int j = 0; j < a.r; ++j) o(i, j) += v(i, k) * v(j, k) / ev[z(k)];
     }
   }
@@ -142,6 +145,7 @@ bool k_votagr(const Node &a, Node &out, std::string &err) {
   Mat ag = eye(n);
   double s = 0, c = 0;
   for (int i = 0; i < n; ++i) {
+    kutil::intr(static_cast<double>(n - i));
     for (int j = i + 1; j < n; ++j) {
       int den = 0, same = 0;
       for (int k = 0; k < m.c; ++k) {
@@ -199,6 +203,7 @@ bool amstim(const Mat &Z, std::vector<double> &zh, std::string &err) {
     xtx(1, 1) = s2;
     inv(xtx, ix);
     for (int u = 0; u < q; ++u) {
+      kutil::intr(static_cast<double>(q));
       for (int v = 0; v < q; ++v) {
         const double zu = Z(i, u), zv = Z(i, v);
         const double p = ix(0, 0) + ix(0, 1) * zv + ix(1, 0) * zu + ix(1, 1) * zu * zv;
@@ -214,6 +219,7 @@ bool amstim(const Mat &Z, std::vector<double> &zh, std::string &err) {
   }
   Mat C(q, q);
   for (int i = 0; i < q; ++i) {
+    kutil::intr(static_cast<double>(q));
     for (int j = 0; j < q; ++j) C(i, j) = (i == j ? 1.0 : 0.0) - 1.0 / q;
   }
   std::vector<double> ev;
@@ -337,6 +343,7 @@ std::vector<double> bbpol(const Mat &X, const Obs &ob) {
   for (int k = 0; k < ny; ++k) ll[z(k)] = R(best, k) <= 0 ? -1.0 : 1.0;
   const int h = (ny - 1) / 2;
   for (int jk = 0; jk < ny; ++jk) {
+    kutil::intr(static_cast<double>(ny));
     for (int j = 0; j < ny; ++j) {
       int neg = 0;
       for (int k = 0; k < ny; ++k) neg += R(j, k) * ll[z(k)] * ll[z(j)] < 0;
@@ -731,6 +738,7 @@ bool k_cmdsf(const Node &a, Node &out, std::string &err) {
   const Mat dm = pdist(X);
   double nu = 0, de = 0;
   for (int i = 0; i < n; ++i) {
+    kutil::intr(static_cast<double>(n));
     for (int j = 0; j < n; ++j) {
       if (!(D(i, j) > 0)) continue;
       nu += (dm(i, j) - D(i, j)) * (dm(i, j) - D(i, j));
@@ -754,6 +762,7 @@ Mat smstep(const Mat &X, const Mat &D, const Mat &W, const Mat &Vi, double &stre
   const Mat dx = pdist(X);
   Mat B(n, n);
   for (int i = 0; i < n; ++i) {
+    kutil::intr(static_cast<double>(n));
     double rs = 0;
     for (int j = 0; j < n; ++j) {
       if (i == j || !(dx(i, j) > 1e-12)) continue;
@@ -766,6 +775,7 @@ Mat smstep(const Mat &X, const Mat &D, const Mat &W, const Mat &Vi, double &stre
   const Mat d2 = pdist(Xn);
   stress = 0;
   for (int i = 0; i < n; ++i) {
+    kutil::intr(static_cast<double>(n));
     for (int j = 0; j < n; ++j) {
       const double r = D(i, j) - d2(i, j);
       stress += W(i, j) * r * r;
@@ -806,6 +816,7 @@ Sm smacof(const Mat &D, Mat W, Mat X, int mi, double tol) {
   const Mat dx = pdist(X);
   double st = 0;
   for (int i = 0; i < n; ++i) {
+    kutil::intr(static_cast<double>(n));
     for (int j = 0; j < n; ++j) st += W(i, j) * (D(i, j) - dx(i, j)) * (D(i, j) - dx(i, j));
   }
   st /= 2;
@@ -1611,6 +1622,7 @@ double cploss(const std::vector<Mat> &B, const Mat &X, const Mat &Y, const Mat &
   double s = 0;
   for (std::size_t k = 0; k < B.size(); ++k) {
     for (int j = 0; j < n; ++j) {
+      kutil::intr(static_cast<double>(n));
       for (int i = 0; i < n; ++i) {
         double f = 0;
         for (int a = 0; a < d; ++a) f += X(i, a) * W(static_cast<int>(k), a) * Y(j, a);

@@ -373,6 +373,7 @@ bool ptab(const std::string &an, const Lab &id, const Lab &fid, const Lab &mid, 
     }
   }
   for (std::size_t i = 0; i < n; ++i) {
+    kutil::intr(static_cast<double>(n));
     for (std::size_t j = 0; j < n; ++j) {
       if (fa[i] >= 0 && mo[j] == fa[i]) {
         err = "`" + an + "`: " + id.s[static_cast<std::size_t>(fa[i])] + " is both a father and a mother.";

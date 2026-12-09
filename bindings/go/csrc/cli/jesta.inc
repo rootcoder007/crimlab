@@ -798,121 +798,6 @@ bool psmtch(Ctx &c, Val &out) {
   return true;
 }
 
-// digamma and trigamma for x > 0. To merge with digam() and trigam() of
-// src/cnt.cpp once crimlab.h exports them: the recurrence up to x >= 20,
-// then the asymptotic series (error below 1e-16 there).
-inline double esdig(double x) {
-  double s = 0.0;
-  while (x < 20.0) {
-    s -= 1.0 / x;
-    x += 1.0;
-  }
-  const double r = 1.0 / (x * x);
-  return s + std::log(x) - 0.5 / x -
-         r * (1.0 / 12 - r * (1.0 / 120 - r * (1.0 / 252 - r * (1.0 / 240 - r * (1.0 / 132)))));
-}
-inline double estri(double x) {
-  double s = 0.0;
-  while (x < 20.0) {
-    s += 1.0 / (x * x);
-    x += 1.0;
-  }
-  const double r = 1.0 / (x * x);
-  return s + 1.0 / x + r / 2 + r / x * (1.0 / 6 - r * (1.0 / 30 - r * (1.0 / 42 - r * (1.0 / 30 - r * (5.0 / 66)))));
-}
-
-// The NB2 log-likelihood at t = log(alpha) (.esnbll()).
-inline double esnbll(double t, const std::vector<double> &y, const std::vector<double> &mu) {
-  const double th = std::exp(-t);
-  double s = 0;
-  for (std::size_t i = 0; i < y.size(); ++i) {
-    s += std::lgamma(y[i] + th) - std::lgamma(th) - std::lgamma(y[i] + 1) + th * std::log(th / (th + mu[i])) +
-         y[i] * std::log(mu[i] / (th + mu[i]));
-  }
-  return s;
-}
-
-// Its first and second derivatives in t (.esnbg()).
-inline void esnbg(double t, const std::vector<double> &y, const std::vector<double> &mu, double *gh) {
-  const double th = std::exp(-t);
-  double g = 0, h = 0;
-  for (std::size_t i = 0; i < y.size(); ++i) {
-    const double u = th + mu[i];
-    g += esdig(y[i] + th) - esdig(th) + std::log(th) + 1 - std::log(u) - (y[i] + th) / u;
-    h += estri(y[i] + th) - estri(th) + 1 / th - 2 / u + (y[i] + th) / (u * u);
-  }
-  gh[0] = -th * g;
-  gh[1] = th * th * h + th * g;
-}
-
-// One Newton step on t, halved until the likelihood does not fall beyond
-// the rounding of the sum (.esnbt()).
-inline double esnbt(double t, const std::vector<double> &y, const std::vector<double> &mu) {
-  double gh[2];
-  esnbg(t, y, mu, gh);
-  double st = gh[1] < 0 ? -gh[0] / gh[1] : (gh[0] > 0 ? 1.0 : (gh[0] < 0 ? -1.0 : 0.0));
-  const double l1 = esnbll(t, y, mu), l0 = l1 - 1e-10 * (1 + std::fabs(l1));
-  for (int j = 0; j < 31; ++j) {
-    if (esnbll(t + st, y, mu) >= l0) break;
-    st = st / 2;
-  }
-  return t + st;
-}
-
-// The steps of .esnbi(): reweighted least squares at alpha exp(t) (none
-// without t), t by esnbt() between them when ht.
-struct Esnb {
-  std::vector<double> b, mu;
-  double t = 0;
-  int it = 0;
-  bool cv = false;
-};
-inline bool esnbi(Ctx &c, const std::vector<double> &x, std::size_t n, int p, const std::vector<double> &y,
-                  const std::vector<double> &off, std::vector<double> mu, bool ht, double t, double tol, int maxit,
-                  Esnb &f) {
-  const std::size_t q = sat<std::size_t>(p) + 1;
-  std::vector<double> xx(n * q, 1.0);
-  for (std::size_t j = 1; j < q; ++j) {
-    for (std::size_t i = 0; i < n; ++i) xx[i + n * j] = x[i + n * (j - 1)];
-  }
-  std::vector<double> b(q, NA), wt(n), zz(n), a, rhs, l;
-  bool cv = false;
-  int it = 0;
-  while (!cv && it < maxit) {
-    ++it;
-    const double al = ht ? std::exp(t) : 0;
-    for (std::size_t i = 0; i < n; ++i) {
-      wt[i] = mu[i] / (1 + al * mu[i]);
-      zz[i] = std::log(mu[i]) - off[i] + (y[i] - mu[i]) / mu[i];
-    }
-    escross(xx, n, sat<int>(q), wt.data(), zz.data(), a, rhs);
-    // after the first step: weights gone to 0 where the means diverge
-    if (!eschol(a, sat<int>(q), l)) {
-      return ckstop(c, "%s",
-                    it == 1 && !ht ? "`x` has columns that the others explain (collinear)"
-                                   : "no finite fit (a covariate separates the zero counts)");
-    }
-    const std::vector<double> bn = essol(l, rhs);
-    const std::vector<double> eta = eslin(x, n, p, bn, off.data());
-    for (std::size_t i = 0; i < n; ++i) {
-      mu[i] = std::exp(eta[i]);
-      if (!std::isfinite(mu[i]) || mu[i] <= 0) return ckstop(c, "no fit: the estimates leave the finite range");
-    }
-    const double tn = ht ? esnbt(t, y, mu) : t;
-    cv = true;
-    for (std::size_t j = 0; j < q; ++j) cv = cv && std::fabs(bn[j] - b[j]) <= tol * (1 + std::fabs(b[j]));
-    cv = cv && (!ht || std::fabs(tn - t) <= tol);
-    b = bn;
-    t = tn;
-  }
-  f.b = b;
-  f.mu = mu;
-  f.t = t;
-  f.it = it;
-  f.cv = cv;
-  return true;
-}
-
 bool nbreg(Ctx &c, Val &out) {
   std::vector<double> y;
   CK(esvec(c, "y", 0, y));
@@ -943,60 +828,42 @@ bool nbreg(Ctx &c, Val &out) {
   double level = 0;
   CK(eslev(c, level));
   const double z = clab_qnorm(1 - (1 - level) / 2);
-  std::vector<double> mu0(n);
-  for (std::size_t i = 0; i < n; ++i) mu0[i] = y[i] + 0.1;
-  Esnb f;
-  CK(esnbi(c, x, n, p, y, off, mu0, false, 0, tol, sat<int>(mx), f));
-  double llp = 0, s0 = 0, smu = 0;
+  // the kernel of R's nbreg() (src/eszk.h k_esnbk), with the same design
+  // [1, x], offset and settings: one fit, the same bits
+  svk::Mat xm(sat<int>(n), p + 1);
   for (std::size_t i = 0; i < n; ++i) {
-    llp += y[i] * std::log(f.mu[i]) - f.mu[i] - std::lgamma(y[i] + 1);
-    s0 += (y[i] - f.mu[i]) * (y[i] - f.mu[i]) - y[i];
-    smu += f.mu[i] * f.mu[i];
+    xm(sat<int>(i), 0) = 1;
+    for (int j = 0; j < p; ++j) xm(sat<int>(i), j + 1) = x[i + n * sat<std::size_t>(j)];
   }
-  bool cv = f.cv;
-  int it = f.it;
-  if (s0 > 0) {
-    Esnb g;
-    CK(esnbi(c, x, n, p, y, off, f.mu, true, std::log(s0 / smu), tol, sat<int>(mx), g));
-    f = g;
-    cv = cv && g.cv;
-    it += g.it;
-  }
-  const double a = s0 > 0 ? std::exp(f.t) : 0;
-  const std::size_t q = sat<std::size_t>(p) + 1;
-  std::vector<double> xx(n * q, 1.0), wt(n), zz(n, 0.0), am, rhs, l;
-  for (std::size_t j = 1; j < q; ++j) {
-    for (std::size_t i = 0; i < n; ++i) xx[i + n * j] = x[i + n * (j - 1)];
-  }
-  for (std::size_t i = 0; i < n; ++i) wt[i] = f.mu[i] / (1 + a * f.mu[i]);
-  escross(xx, n, sat<int>(q), wt.data(), zz.data(), am, rhs);
-  eschol(am, sat<int>(q), l);
-  std::vector<double> se(q);
-  for (std::size_t j = 0; j < q; ++j) {
-    std::vector<double> e(q, 0.0);
-    e[j] = 1;
-    se[j] = std::sqrt(essol(l, e)[j]);
-  }
-  double st = NA;
-  if (s0 > 0) {
-    double gh[2];
-    esnbg(f.t, y, f.mu, gh);
-    if (gh[1] < 0) st = 1 / std::sqrt(-gh[1]);
-  }
-  const double ll = s0 > 0 ? esnbll(f.t, y, f.mu) : llp, lr = std::fmax(0, 2 * (ll - llp));
+  svk::Node ka = svk::list(), kr;
+  ka.add("y", svk::vec(y));
+  ka.add("x", svk::mnode(xm));
+  ka.add("off", svk::vec(off));
+  ka.add("tol", svk::num(tol));
+  ka.add("maxit", svk::num(mx));
+  std::string err;
+  if (!svk::run("esnbk", ka, kr, err)) return c.fail("%s", err.empty() ? "interrupted." : err.c_str());
+  const int code = static_cast<int>(kr.at("code")->d[0]);
+  static const char *const why[] = {"`x` has columns that the others explain (collinear)",
+                                    "no finite fit (a covariate separates the zero counts)",
+                                    "no fit: the estimates leave the finite range"};
+  if (code > 0) return ckstop(c, "%s", why[code - 1]);
+  const std::vector<double> &b = kr.at("b")->d, &se = kr.at("se")->d;
+  const double ll = kr.at("ll")->d[0], llp = kr.at("llp")->d[0], lr = std::fmax(0, 2 * (ll - llp));
+  const std::size_t q = b.size();
   std::vector<std::string> nm = {"(Intercept)"};
   for (int j = 0; j < p; ++j) nm.push_back(xn.empty() ? "x" + std::to_string(j + 1) : xn[sat<std::size_t>(j)]);
   std::vector<double> zs(q), pv(q), ir(q), lo(q), hi(q);
   for (std::size_t j = 0; j < q; ++j) {
-    zs[j] = f.b[j] / se[j];
+    zs[j] = b[j] / se[j];
     pv[j] = 2 * clab_pnorm(-std::fabs(zs[j]));
-    ir[j] = std::exp(f.b[j]);
-    lo[j] = std::exp(f.b[j] - z * se[j]);
-    hi[j] = std::exp(f.b[j] + z * se[j]);
+    ir[j] = std::exp(b[j]);
+    lo[j] = std::exp(b[j] - z * se[j]);
+    hi[j] = std::exp(b[j] + z * se[j]);
   }
   Frame cf;
   cf.str("term", nm);
-  cf.num("est", f.b);
+  cf.num("est", b);
   cf.num("se", se);
   cf.num("z", zs);
   cf.num("p", pv);
@@ -1005,16 +872,16 @@ bool nbreg(Ctx &c, Val &out) {
   cf.num("hi", hi);
   out = vobj();
   put(out, "coef", cf.o);
-  put(out, "alpha", vnum(a));
-  put(out, "sealpha", vnum(std::isnan(st) ? NA : a * st));
-  put(out, "theta", vnum(1 / a));
-  put(out, "setheta", vnum(std::isnan(st) ? NA : st / a));
+  for (const char *k : {"alpha", "sealpha", "theta", "setheta"}) {
+    const double v = kr.at(k)->d[0];
+    put(out, k, vnum(std::isnan(v) ? NA : v));
+  }
   put(out, "loglik", vnum(ll));
   put(out, "llpois", vnum(llp));
   put(out, "lr", vnum(lr));
   put(out, "plr", vnum(lr > 0 ? 0.5 * clab_pchisq(lr, 1, 0) : 1));
-  put(out, "iter", vnum(it));
-  put(out, "conv", vbool(cv));
+  put(out, "iter", vnum(kr.at("iter")->d[0]));
+  put(out, "conv", vbool(kr.at("conv")->d[0] != 0));
   put(out, "n", vnum(static_cast<double>(n)));
   return true;
 }

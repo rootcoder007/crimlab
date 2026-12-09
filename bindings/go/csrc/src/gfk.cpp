@@ -12,6 +12,7 @@
 #include "crimlab.h"
 #include "gfk.h"
 #include "svk.h"
+#include "kutil.h"
 
 namespace gfk {
 
@@ -53,12 +54,14 @@ struct Dm {
 // crossprod(m * w, m) and crossprod(m, w * z) (w empty: 1).
 Dm xtwx(const Dm &m, const std::vector<double> &w) {
   Dm a(m.c, m.c);
-  for (std::size_t i = 0; i < m.c; ++i)
+  for (std::size_t i = 0; i < m.c; ++i) {
+    kutil::intr(static_cast<double>(m.c));
     for (std::size_t j = 0; j < m.c; ++j) {
       long double s = 0;
       for (std::size_t k = 0; k < m.r; ++k) s += m(k, i) * (w.empty() ? 1.0 : w[k]) * m(k, j);
       a(i, j) = static_cast<double>(s);
     }
+  }
   return a;
 }
 std::vector<double> xtz(const Dm &m, const std::vector<double> &z) {
@@ -283,6 +286,7 @@ bool ebnewt(const Dm &g, const std::vector<double> &qc, const std::vector<std::s
     if (it == maxit) break;
     Dm h = xtwx(g, cur.w);
     for (std::size_t i = 0; i < K; ++i) {
+      kutil::intr(static_cast<double>(K));
       for (std::size_t j = 0; j < K; ++j) h(i, j) = h(i, j) - cur.g[i] * cur.g[j];
     }
     // at the start a singular h is collinearity; later, weights piling up
@@ -329,12 +333,12 @@ bool gffit(const std::vector<double> &y, const std::vector<double> &d, const std
   std::vector<std::vector<double>> bt(ne);
   r.fail = 0;
   if (R > 0) {
-    std::vector<double> u(R * n);
-    clab_unif(static_cast<double>(seed), static_cast<int>(R * n), u.data());
+    std::vector<double> u(n);
     for (std::size_t b = 0; b < R; ++b) {
+      kutil::unifs(static_cast<double>(seed), b * n, n, u.data());  // one replicate's draws
       std::vector<std::size_t> k(n);
       for (std::size_t i = 0; i < n; ++i) {
-        k[i] = static_cast<std::size_t>(std::floor(u[b * n + i] * static_cast<double>(n)));
+        k[i] = static_cast<std::size_t>(std::floor(u[i] * static_cast<double>(n)));
       }
       Gf g;
       if (!gfone(nullptr, k, y, d, xm, est, fam, in, g)) {

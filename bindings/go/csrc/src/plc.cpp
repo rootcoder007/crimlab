@@ -122,6 +122,7 @@ bool k_plncar(const Node &a, Node &out, std::string &err) {
   }
   m.nb.resize(z(n));
   for (int i = 0; i < n; ++i) {
+    kutil::intr(static_cast<double>(n));
     for (int j = 0; j < n; ++j) {
       if (W(i, j) != W(j, i)) {
         err = "`w` must be symmetric.";

@@ -10,6 +10,7 @@
 
 #include "gbt.h"
 #include "svk.h"
+#include "kutil.h"
 
 namespace svk {
 
@@ -65,6 +66,7 @@ bool k_gbtrj(const Node &a, Node &out, std::string &) {
     const std::size_t np = v.size();
     std::vector<double> c(np * np);
     for (std::size_t r = 0; r < np; ++r) {
+      kutil::intr(static_cast<double>(np));
       for (std::size_t j = 0; j < np; ++j) c[r + np * j] = vc[r][j];
     }
     Node cn = vec(c);

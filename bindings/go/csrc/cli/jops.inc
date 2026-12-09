@@ -559,6 +559,10 @@ bool erlstf(Ctx &c, Val &out) {
     ld[i] = e.lam[i] / e.mu[i];
     mx = std::max(mx, ld[i]);
   }
+  if (mx > erk::cbig) {
+    return ckstop(c, "the load `lam / mu` = %s needs more servers than can be counted (2147483647)",
+                  rfmt(mx).c_str());
+  }
   double cmax = 0;
   if (!c.has("cmax")) {
     cmax = std::ceil(mx) + 10 * std::ceil(std::sqrt(mx)) + 50;
@@ -2284,18 +2288,18 @@ bool mtord(Ctx &c, Val &out) {
                       false, true, true, false, true, true, true, true, true, true, false, true};
   std::vector<int> ix(25, -1);
   for (int k = 0; k < 25; ++k) {
-    for (std::size_t j = 0; j < r.col.size(); ++j) {
-      if (!r.col[j].empty() && r.col[j][0] == cols[k]) ix[static_cast<std::size_t>(k)] = static_cast<int>(j);
+    for (std::size_t j = 0; j < r.hdr.size(); ++j) {
+      if (r.hdr[j] == cols[k]) ix[static_cast<std::size_t>(k)] = static_cast<int>(j);
     }
     if (ix[static_cast<std::size_t>(k)] < 0) return ckstop(c, "the file has no column %s", cols[k]);
   }
-  const std::size_t nr = r.col[0].size() - 1;
+  const std::size_t nr = r.rows();
   std::vector<std::vector<double>> nv(25);
   std::vector<std::vector<std::string>> sv(25);
   for (int k = 0; k < 25; ++k) {
-    const auto &cv = r.col[static_cast<std::size_t>(ix[static_cast<std::size_t>(k)])];
+    const clab_csv::Col &cv = r.col[static_cast<std::size_t>(ix[static_cast<std::size_t>(k)])];
     for (std::size_t i = 1; i <= nr; ++i) {
-      std::string v = cv[i];
+      std::string v = cv.str(i - 1);
       if (!num[k]) {
         sv[static_cast<std::size_t>(k)].push_back(v);
         continue;

@@ -12,6 +12,7 @@
 
 #include "svk.h"
 #include "tsfk.h"
+#include "kutil.h"
 
 namespace tsk {
 
@@ -245,6 +246,7 @@ std::vector<double> tfhess(const Obj &f, const std::vector<double> &z) {
   for (std::size_t i = 0; i < k; ++i) h[i] = 1e-4 * std::max(1.0, std::fabs(z[i]));
   const double f0 = f(z);
   for (std::size_t i = 0; i < k; ++i) {
+    kutil::intr(static_cast<double>(k));
     for (std::size_t j = i; j < k; ++j) {
       auto at = [&](double si, double sj) {
         std::vector<double> v = z;

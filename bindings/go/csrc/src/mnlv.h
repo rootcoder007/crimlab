@@ -17,6 +17,7 @@
 #include <vector>
 
 #include "dstd.h"
+#include "kutil.h"
 
 namespace mnv {
 
@@ -119,6 +120,7 @@ inline Vec minf(const Vec &X, std::size_t n, std::size_t p, const Vec &P, std::s
       }
       // h = crossprod(X * f, X)
       for (std::size_t v = 0; v < p; ++v) {
+        kutil::intr(static_cast<double>(p));
         for (std::size_t u = 0; u < p; ++u) {
           double s = 0.0;
           for (std::size_t i = 0; i < n; ++i) s += X[u * n + i] * f[i] * X[v * n + i];
@@ -127,9 +129,11 @@ inline Vec minf(const Vec &X, std::size_t n, std::size_t p, const Vec &P, std::s
       }
       // A[ia, ib] <- h; A[ib, ia] <- t(h)
       for (std::size_t v = 0; v < p; ++v) {
+        kutil::intr(static_cast<double>(p));
         for (std::size_t u = 0; u < p; ++u) A[(b * p + v) * q + a * p + u] = h[v * p + u];
       }
       for (std::size_t v = 0; v < p; ++v) {
+        kutil::intr(static_cast<double>(p));
         for (std::size_t u = 0; u < p; ++u) A[(a * p + v) * q + b * p + u] = h[u * p + v];
       }
     }
@@ -509,6 +513,7 @@ inline Vec lvhs1(const Vec &par, const Lvd &d, const Gh &q, double h) {
   }
   Vec S(n * n);
   for (std::size_t i = 0; i < n; ++i) {
+    kutil::intr(static_cast<double>(n));
     for (std::size_t j = 0; j < n; ++j) S[i * n + j] = (H[i * n + j] + H[j * n + i]) / 2;
   }
   return S;

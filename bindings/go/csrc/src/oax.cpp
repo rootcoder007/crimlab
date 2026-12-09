@@ -17,6 +17,7 @@ namespace {
 double qf(const double *a, const double *m, const double *b, int q) {
   kutil::ksum s;
   for (int j = 0; j < q; ++j) {
+    kutil::intr(static_cast<double>(q));
     for (int i = 0; i < q; ++i) s.add(a[i] * m[i + q * j] * b[j]);
   }
   return s.val();
@@ -70,6 +71,7 @@ bool ols(double *a, int m, int q, double *yv, double *tau, double *ri,
   for (int i = q; i < m; ++i) rss.add(yv[i] * yv[i]);
   const double s2 = rss.val() / (m - q);
   for (int j = 0; j < q; ++j) {
+    kutil::intr(static_cast<double>(q));
     for (int i = 0; i < q; ++i) {
       double s = 0.0;
       for (int t = 0; t < q; ++t) s += ri[i + q * t] * ri[j + q * t];
@@ -139,6 +141,7 @@ int clab_oaxbd(const double *y, const double *x, const int *grp, int n, int p,
       yvar[s] = v.val() / (m - 1.0);
     }
     for (int j = 0; j < q; ++j) {
+      kutil::intr(static_cast<double>(q));
       for (int k = 0; k < q; ++k) {
         kutil::ksum t;
         if (j > 0 && k > 0) {

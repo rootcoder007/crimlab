@@ -34,6 +34,8 @@ bool tonode(const Val &v, svk::Node &n) {
         n.add(v.k[i].c_str(), std::move(e));
       }
       return true;
+    case Val::RAW:
+      return false;
     case Val::ARR:
       break;
   }

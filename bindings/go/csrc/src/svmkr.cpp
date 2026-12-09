@@ -14,6 +14,7 @@
 #include "crimlab.h"
 #include "lrn.h"
 #include "lrn2.h"
+#include "kutil.h"
 
 namespace lr2 {
 
@@ -124,6 +125,7 @@ bool k_svmkr(const Node &a, Node &out, std::string &err) {
   m.add("degree", ival(deg));
   std::vector<double> nsv, sv, ay, rho, it, cv, svr;
   for (int ca = 0; ca < K; ++ca) {
+    kutil::intr(static_cast<double>(K - ca));
     for (int cb = ca + 1; cb < K; ++cb) {
       std::vector<int> r, y;
       for (int i = 0; i < n; ++i) {

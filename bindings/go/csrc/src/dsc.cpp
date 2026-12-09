@@ -139,10 +139,12 @@ void jacobi(vector<double> a, int p, vector<double> &val, vector<double> &vec) {
   for (int sweep = 0; sweep < 100; ++sweep) {
     double off = 0;
     for (int i = 0; i < p; ++i) {
+      kutil::intr(static_cast<double>(p - i));
       for (int j = i + 1; j < p; ++j) off += A(i, j) * A(i, j);
     }
     if (off == 0) break;
     for (int i = 0; i < p; ++i) {
+      kutil::intr(static_cast<double>(p - i));
       for (int j = i + 1; j < p; ++j) {
         if (A(i, j) == 0) continue;
         const double th = (A(j, j) - A(i, i)) / (2 * A(i, j));
@@ -194,6 +196,7 @@ bool lowrank(const vector<double> &s, int p) {
 // max |ev|).
 void makepd(vector<double> &s, int p, double ridge) {
   for (int i = 0; i < p; ++i) {
+    kutil::intr(static_cast<double>(p - i));
     for (int j = i + 1; j < p; ++j) {
       const double m = (s[static_cast<size_t>(j) * p + i] + s[static_cast<size_t>(i) * p + j]) / 2;
       s[static_cast<size_t>(j) * p + i] = s[static_cast<size_t>(i) * p + j] = m;
@@ -206,6 +209,7 @@ void makepd(vector<double> &s, int p, double ridge) {
   const double fl = ridge * std::max(1.0, mx);
   if (v.back() >= fl) return;
   for (int i = 0; i < p; ++i) {
+    kutil::intr(static_cast<double>(p));
     for (int j = 0; j < p; ++j) {
       double t = 0;
       for (int k = 0; k < p; ++k) {
@@ -230,10 +234,12 @@ void makepdc(vector<double> &s, int p, double ridge) {
     }
   }
   for (size_t i = 0; i < P; ++i) {
+    kutil::intr(static_cast<double>(P - i));
     for (size_t j = i + 1; j < P; ++j) s[j * P + i] = s[i * P + j] = (s[j * P + i] + s[i * P + j]) / 2;
   }
   vector<double> c(P * P), v, e;
   for (size_t j = 0; j < P; ++j) {
+    kutil::intr(static_cast<double>(P));
     for (size_t i = 0; i < P; ++i) c[j * P + i] = s[j * P + i] / (d[i] * d[j]);
   }
   jacobi(c, p, v, e);
@@ -242,6 +248,7 @@ void makepdc(vector<double> &s, int p, double ridge) {
   if (v.back() >= ridge * std::max(1.0, mx)) return;
   makepd(c, p, ridge);
   for (size_t j = 0; j < P; ++j) {
+    kutil::intr(static_cast<double>(P));
     for (size_t i = 0; i < P; ++i) s[j * P + i] = c[j * P + i] * d[i] * d[j];
   }
 }
@@ -307,6 +314,7 @@ vector<double> covm(const vector<double> &x, size_t n, int p) {
     mu[static_cast<size_t>(j)] = s / static_cast<double>(n);
   }
   for (int j = 0; j < p; ++j) {
+    kutil::intr(static_cast<double>(p));
     for (int k = j; k < p; ++k) {
       double s = 0;
       for (size_t i = 0; i < n; ++i) {
@@ -648,6 +656,7 @@ int clab_mcar(const double *x, int n, int p, int maxit, double tol, double *out,
       if (!(d[j] > 1e-12 * big)) return CLAB_EDOM;
     }
     for (size_t j = 0; j < P; ++j) {
+      kutil::intr(static_cast<double>(P));
       for (size_t i = 0; i < P; ++i) s0[j * P + i] /= d[i] * d[j];
     }
   }
@@ -692,6 +701,7 @@ int clab_mcar(const double *x, int n, int p, int maxit, double tol, double *out,
         const int no = static_cast<int>(o.size()), nm = static_cast<int>(mi.size());
         vector<double> soo(static_cast<size_t>(no) * no), sinv;
         for (int a = 0; a < no; ++a) {
+          kutil::intr(static_cast<double>(no));
           for (int b = 0; b < no; ++b) {
             soo[static_cast<size_t>(b) * no + a] = s[static_cast<size_t>(o[b]) * P + o[a]];
           }
@@ -719,6 +729,7 @@ int clab_mcar(const double *x, int n, int p, int maxit, double tol, double *out,
           xi[mi[a]] = m[mi[a]] + t;
         }
         for (int a = 0; a < nm; ++a) {
+          kutil::intr(static_cast<double>(nm));
           for (int c = 0; c < nm; ++c) {
             double t = 0;
             for (int b = 0; b < no; ++b) t += bm[static_cast<size_t>(b) * nm + a] * s[static_cast<size_t>(mi[c]) * P + o[b]];
@@ -734,6 +745,7 @@ int clab_mcar(const double *x, int n, int p, int maxit, double tol, double *out,
     vector<double> mn(P), sn(P * P);
     for (size_t a = 0; a < P; ++a) mn[a] = t1[a] / n;
     for (size_t a = 0; a < P; ++a) {
+      kutil::intr(static_cast<double>(P));
       for (size_t b = 0; b < P; ++b) sn[b * P + a] = t2[b * P + a] / n - mn[a] * mn[b];
     }
     makepdc(sn, p, ridge);

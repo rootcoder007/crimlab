@@ -184,6 +184,7 @@ int clab_dissix(const double *x, int n, int g, double delta, const int *rp, cons
   auto X = [&](int i, int k) { return x[i + static_cast<std::size_t>(k) * n]; };
   // Duncan's D between each pair of groups
   for (int a = 0; a < g; ++a) {
+    kutil::intr(static_cast<double>(g - a) * n);
     d[a + static_cast<std::size_t>(a) * g] = 0;
     for (int b = a + 1; b < g; ++b) {
       kutil::ksum s;
@@ -199,6 +200,7 @@ int clab_dissix(const double *x, int n, int g, double delta, const int *rp, cons
     const double P = tot[k] / T;
     kutil::ksum is, h, at, gi;
     for (int i = 0; i < n; ++i) {
+      kutil::intr(static_cast<double>(n));
       if (!(t[i] > 0)) continue;
       const double p = X(i, k) / t[i];
       is.add(std::fabs(X(i, k) / tot[k] - (t[i] - X(i, k)) / (T - tot[k])));
@@ -218,6 +220,7 @@ int clab_dissix(const double *x, int n, int g, double delta, const int *rp, cons
   // Morrill's adjustment: D less the weighted mean absolute difference of
   // the pair's shares between neighbouring units
   for (int a = 0; a < g; ++a) {
+    kutil::intr(static_cast<double>(g - a) * n);
     dm[a + static_cast<std::size_t>(a) * g] = 0;
     for (int b = a + 1; b < g; ++b) {
       kutil::ksum s, c;

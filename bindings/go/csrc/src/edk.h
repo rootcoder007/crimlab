@@ -16,6 +16,7 @@
 #include <vector>
 
 #include "crimlab.h"
+#include "kutil.h"
 
 namespace edk {
 
@@ -110,11 +111,11 @@ inline Ed run(const std::vector<double> &d, std::size_t T, double ms, double npe
       break;
     }
     const double sd = std::fmod(seed + tst, 2147483647.0);
-    std::vector<double> u(R * T);
-    clab_unif(sd, static_cast<int>(R * T), u.data());
+    std::vector<double> u(T);
     double ge = 0;
     for (std::size_t r = 0; r < R; ++r) {
-      const std::vector<std::size_t> pm = perm(sg, u.data() + r * T, T);
+      kutil::unifs(sd, r * T, T, u.data());  // one permutation's draws at a time
+      const std::vector<std::size_t> pm = perm(sg, u.data(), T);
       double pt = NAN, pq = 0;
       best(d, T, pm, sg, ms, pt, pq);
       ge = ge + (pq >= bq);

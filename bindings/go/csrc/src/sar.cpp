@@ -509,6 +509,7 @@ int clab_sarsq(const double *z, int k, int model, double m, double *out) CLAB_TR
   };
   double left = 1, cum = 0;
   for (int s = 0; s < k; ++s) {
+    kutil::intr(300.0 * (s + 1) * (s + 1));
     if (!(z[s] > 0)) return CLAB_EDOM;
     const double zs = z[s];
     auto fn = [&](double f) { return mass(f * e0) * pod1(zs / (4 * (f * f)), model, m); };

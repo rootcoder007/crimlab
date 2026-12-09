@@ -311,6 +311,7 @@ bool ebal(const cdat &c, const std::vector<int> &idx, std::vector<double> &w) {
     cinv(h.data(), p, hi.data());
     std::vector<double> st(z(p), 0.0), l2(z(p));
     for (int j = 0; j < p; ++j) {
+      kutil::intr(static_cast<double>(p));
       for (int r = 0; r < p; ++r) st[z(j)] -= hi[z(r) * z(p) + z(j)] * g[z(r)];
     }
     // halve the step until the dual falls

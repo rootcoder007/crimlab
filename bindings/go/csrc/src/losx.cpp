@@ -131,6 +131,7 @@ bool meth3(const Mat &R, const Mat &T, double ex, int nd, std::vector<double> &r
   for (int j = 0; j < q; ++j) col[z(j)].assign(R.v.begin() + static_cast<std::ptrdiff_t>(j) * n,
                                                R.v.begin() + static_cast<std::ptrdiff_t>(j + 1) * n);
   for (int j = 0; j < q; ++j) {
+    kutil::intr(static_cast<double>(q));
     for (int k = 0; k < q; ++k) {
       double s = 0;
       for (int i = 0; i < n; ++i) s += (R(i, j) - R(i, k)) * (R(i, j) - R(i, k));
@@ -180,6 +181,7 @@ bool k_lossim(const Node &a, Node &out, std::string &err) {
   cn.k = Node::STR;
   const char *dn[3] = {"Overlapping", "Shifted", "Stretched"};
   for (int er = 0; er < 2; ++er) {
+    kutil::intr(static_cast<double>(2));
     for (int lg = 0; lg < 2; ++lg) {
       for (int c = 0; c < 3; ++c) {
         Mat O = O0, I = I0;
@@ -317,6 +319,7 @@ std::vector<double> segs(const Mat &C, const std::vector<int> &K, const std::vec
     return (x - C(K[h], 0)) * (x - C(K[h], 0)) + (y - C(K[h], 1)) * (y - C(K[h], 1)) - kk[h];
   };
   for (std::size_t j = 0; j < K.size(); ++j) {
+    kutil::intr(static_cast<double>(K.size() - j));
     for (std::size_t l = j + 1; l < K.size(); ++l) {
       const double nx = C(K[l], 0) - C(K[j], 0), ny = C(K[l], 1) - C(K[j], 1), nn = nx * nx + ny * ny;
       if (!(nn > 0)) continue;

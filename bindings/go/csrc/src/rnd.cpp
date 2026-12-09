@@ -683,6 +683,7 @@ std::vector<double> stat(const double *n, const std::vector<double> &l, std::siz
   std::vector<double> rs(k, 0.0), cs(k, 0.0), d(k);
   double tot = 0, sd = 0;
   for (std::size_t j = 0; j < k; ++j) {
+    kutil::intr(static_cast<double>(k));
     for (std::size_t i = 0; i < k; ++i) {
       rs[i] += n[i + k * j];
       cs[j] += n[i + k * j];
@@ -769,6 +770,7 @@ bool k_cnftab(const Node &a, Node &out, std::string &err) {
   const std::size_t b = static_cast<std::size_t>(bd) - 1, B = static_cast<std::size_t>(nb);
   std::vector<std::size_t> pa, pb;
   for (std::size_t i = 0; i < k; ++i) {
+    kutil::intr(static_cast<double>(k - i));
     for (std::size_t j = i + 1; j < k; ++j) {
       pa.push_back(i);
       pb.push_back(j);
@@ -818,6 +820,7 @@ bool k_cnftab(const Node &a, Node &out, std::string &err) {
     d.assign(k, 0.0);
     tot = 0;
     for (std::size_t j = 0; j < k; ++j) {
+      kutil::intr(static_cast<double>(k));
       for (std::size_t i = 0; i < k; ++i) {
         rs[i] += t[i + k * j];
         cs[j] += t[i + k * j];
@@ -2886,6 +2889,7 @@ bool spdinv(const Mat &a, Mat &v) {
   }
   v = Mat(p, p);
   for (int i = 0; i < p; ++i) {
+    kutil::intr(static_cast<double>(p));
     for (int j = i; j < p; ++j) v(i, j) = v(j, i) = u(i, j);
   }
   return true;
@@ -2908,6 +2912,7 @@ bool lgt(const Mat &X, const Vd &y, const Vd &w, const Vd &off, Vd &b, Mat &v) {
     Mat I(p, p);
     Vd g(static_cast<std::size_t>(p), 0.0);
     for (int j = 0; j < p; ++j) {
+      kutil::intr(static_cast<double>(p));
       for (int k = 0; k < p; ++k) {
         double t = 0;
         for (int i = 0; i < n; ++i) t += X(i, j) * wv[static_cast<std::size_t>(i)] * X(i, k);
@@ -4105,6 +4110,7 @@ void sccp(const std::vector<double> &c, const std::vector<double> &h, double *a)
 // x %*% y of 2 x 2 matrices as the reference dgemm forms it
 void scmm(const double *x, const double *y, double *z) {
   for (int j = 0; j < 2; ++j) {
+    kutil::intr(static_cast<double>(2));
     for (int i = 0; i < 2; ++i) z[i + 2 * j] = (0 + y[2 * j] * x[i]) + y[1 + 2 * j] * x[i + 2];
   }
 }
@@ -4235,6 +4241,7 @@ double semk(const std::vector<double> &p, const std::vector<double> &cnt, const 
   const std::size_t na = p.size(), qi = na - 1, k = na * (na + 1) / 2;
   std::vector<std::array<std::size_t, 2>> gs;
   for (std::size_t i = 0; i < na; ++i) {
+    kutil::intr(static_cast<double>(na));
     for (std::size_t j = i; j < na; ++j) gs.push_back({i, j});
   }
   std::size_t ncmb = 1;

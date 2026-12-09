@@ -16,6 +16,7 @@
 #include <vector>
 
 #include "its.h"
+#include "kutil.h"
 
 namespace vdk {
 
@@ -152,15 +153,18 @@ inline bool vdlgt(const Mat& x, int n, int k, const std::vector<double>& y, cons
     Mat m(static_cast<std::size_t>(k * k), 0.0);
     for (const auto& e : u) {
       for (int a = 0; a < k; ++a) {
+        kutil::intr(static_cast<double>(k));
         for (int bb = 0; bb < k; ++bb)
           m[static_cast<std::size_t>(a + k * bb)] += e.second[static_cast<std::size_t>(a)] * e.second[static_cast<std::size_t>(bb)];
       }
     }
     Mat w(static_cast<std::size_t>(k * k), 0.0);
     for (int a = 0; a < k; ++a) {
+      kutil::intr(static_cast<double>(k));
       for (int bb = 0; bb < k; ++bb) {
         double s = 0;
         for (int r = 0; r < k; ++r) {
+          kutil::intr(static_cast<double>(k));
           for (int t = 0; t < k; ++t) s += at2(v, k, a, r) * at2(m, k, r, t) * at2(v, k, t, bb);
         }
         w[static_cast<std::size_t>(a + k * bb)] = s * (q / (q - 1));

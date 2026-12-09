@@ -12,6 +12,7 @@
 #include <array>
 #include <cmath>
 #include <cstddef>
+#include <limits>
 #include <vector>
 
 #include "kutil.h"
@@ -225,6 +226,7 @@ inline std::vector<double> erlpi(double lam, double mu, double c, double th) {
   std::vector<double> lt(1, 0.0);
   double l = 0, mx = 0;
   for (double k = 1;; k += 1) {
+    if (std::fmod(k, 65536.0) == 0 && kutil::stop(65536)) break;  // the caller sees the stop
     const double d = std::min(k, c) * mu + std::max(k - c, 0.0) * th;
     l = l + std::log(lam) - std::log(d);
     lt.push_back(l);
@@ -259,6 +261,7 @@ inline std::vector<double> erlsla(double c, double mu, double th, double t, std:
   for (std::size_t i = 0; i <= J; ++i) mv[i] = q[i] / q[J];
   double tot = 0;
   for (double n = 0;; n += 1) {
+    if (kutil::stop(static_cast<double>(J) + 2)) break;  // the caller sees the stop
     const double w = std::exp(-lb + n * std::log(lb) - std::lgamma(n + 1));
     for (std::size_t i = 0; i < J + 2; ++i) f[i] = f[i] + w * v[i];
     tot = tot + w;
@@ -282,7 +285,14 @@ inline std::vector<double> erlsla(double c, double mu, double th, double t, std:
 inline std::array<double, 7> erl1(double lam, double mu, double c, double t, double th) {
   const double a = lam / mu;
   double b = 1;
-  for (double k = 1; k <= c; k += 1) b = a * b / (k + a * b);
+  for (double k = 1; k <= c; k += 1) {
+    // O(c): polled, so a large staffing stays interruptible
+    if (std::fmod(k, 65536.0) == 0 && kutil::stop(65536)) {
+      const double nan = std::numeric_limits<double>::quiet_NaN();
+      return {nan, nan, nan, nan, nan, nan, nan};
+    }
+    b = a * b / (k + a * b);
+  }
   if (lam == 0) return {b, 0, 0, 0, 1, 0, 0};
   if (th == 0) {
     const double pw = c * b / (c - a * (1 - b));
@@ -316,7 +326,11 @@ inline std::array<double, 7> erl1(double lam, double mu, double c, double t, dou
 // the host asked to stop. Each measure improves as servers are added, so
 // the steps from c0 double until one meets the target (or passes cmax),
 // then bisection between the last that did not and the first that did:
-// some 2 log2(c) evaluations of erl1(), each O(c), not c - c0 of them.
+// some 2 log2(c) evaluations of erl1(), each O(c) and polled, not c - c0
+// of them. The callers refuse a load past erk::cbig first: its staffing
+// cannot be counted.
+constexpr double cbig = 2147483647.0;
+
 inline double srch(double lam, double mu, double t, double th, std::size_t ix, bool up, double tgt, double cmax,
                    std::array<double, 7> &v) {
   const double c0 = th == 0 ? std::floor(lam / mu) + 1 : 1;

@@ -78,6 +78,7 @@ void gram(const double *a, const double *b, int m, int k, int icpt, double z2, d
     }
   }
   for (int j = 0; j < k; ++j) {
+    kutil::intr(static_cast<double>(k));
     for (int l = j; l < k; ++l) {
       kutil::ksum s;
       for (int i = 0; i < m; ++i) s.add(d[z(j) * z(m) + z(i)] * d[z(l) * z(m) + z(i)]);

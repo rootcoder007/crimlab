@@ -261,6 +261,7 @@ bool k_webip(const Node &a, Node &out, std::string &err) {
   double sdd = 0, sdl = 0;
   Mat Dw(n, n);
   for (int j = 0; j < n; ++j) {
+    kutil::intr(static_cast<double>(n));
     for (int i = 0; i < n; ++i) Dw(i, j) = i == j ? 0.0 : dist(w, i, j);
   }
   for (int j = 1; j < n; ++j) {
@@ -354,6 +355,7 @@ std::vector<double> sphls(const Mat &M, const std::vector<double> &h) {
   eigsym(M, l, V);
   double hn = 0;
   for (int k = 0; k < m; ++k) {
+    kutil::intr(static_cast<double>(m));
     for (int i = 0; i < m; ++i) g[zc(k)] += V(i, k) * h[zc(i)];
     hn += h[zc(k)] * h[zc(k)];
   }
@@ -393,6 +395,7 @@ std::vector<double> sphls(const Mat &M, const std::vector<double> &h) {
   }
   double nn = 0;
   for (int k = 0; k < m; ++k) {
+    kutil::intr(static_cast<double>(m));
     for (int i = 0; i < m; ++i) y[zc(i)] += V(i, k) * c[zc(k)];
   }
   for (double e : y) nn += e * e;
@@ -547,16 +550,19 @@ double lmin(const Mat &D, double c, std::vector<double> &ev) {
   const int n = D.r;
   Mat A(n, n);
   for (int i = 0; i < n; ++i) {
+    kutil::intr(static_cast<double>(n));
     for (int j = 0; j < n; ++j) A(i, j) = i == j ? 0.0 : (D(i, j) + c) * (D(i, j) + c);
   }
   std::vector<double> rm(zc(n));
   double gm = 0;
   for (int i = 0; i < n; ++i) {
+    kutil::intr(static_cast<double>(n));
     for (int j = 0; j < n; ++j) rm[zc(i)] += A(i, j) / n;
     gm += rm[zc(i)] / n;
   }
   Mat B(n, n);
   for (int i = 0; i < n; ++i) {
+    kutil::intr(static_cast<double>(n));
     for (int j = 0; j < n; ++j) B(i, j) = -0.5 * (A(i, j) - rm[zc(i)] - rm[zc(j)] + gm);
   }
   Mat vc;
@@ -576,11 +582,13 @@ Mat dcen(const Mat &A) {
   std::vector<double> rm(zc(n));
   double gm = 0;
   for (int i = 0; i < n; ++i) {
+    kutil::intr(static_cast<double>(n));
     for (int j = 0; j < n; ++j) rm[zc(i)] += A(i, j) / n;
     gm += rm[zc(i)] / n;
   }
   Mat B(n, n);
   for (int i = 0; i < n; ++i) {
+    kutil::intr(static_cast<double>(n));
     for (int j = 0; j < n; ++j) B(i, j) = -0.5 * (A(i, j) - rm[zc(i)] - rm[zc(j)] + gm);
   }
   return B;
@@ -608,6 +616,7 @@ bool maest(const Mat &D, int r, double c0, int mi, double tol, Node &out, std::s
   const int n = D.r;
   Mat A2(n, n), A1(n, n), Jm(n, n);
   for (int i = 0; i < n; ++i) {
+    kutil::intr(static_cast<double>(n));
     for (int j = 0; j < n; ++j) {
       A1(i, j) = i == j ? 0.0 : D(i, j);
       A2(i, j) = A1(i, j) * A1(i, j);
@@ -649,6 +658,7 @@ bool maest(const Mat &D, int r, double c0, int mi, double tol, Node &out, std::s
   }
   Mat Dc(n, n);
   for (int i = 0; i < n; ++i) {
+    kutil::intr(static_cast<double>(n));
     for (int j = 0; j < n; ++j) Dc(i, j) = i == j ? 0.0 : D(i, j) + c;
   }
   std::vector<double> e0;
@@ -675,7 +685,9 @@ double tric(const Mat &D) {
   const int n = D.r;
   double m = 0;
   for (int i = 0; i < n; ++i) {
+    kutil::intr(static_cast<double>(n));
     for (int j = 0; j < n; ++j) {
+      kutil::intr(static_cast<double>(n));
       for (int k = 0; k < n; ++k) {
         if (i != j && j != k && i != k) m = std::max(m, D(i, j) - D(i, k) - D(k, j));
       }
@@ -696,6 +708,7 @@ bool k_addcst(const Node &a, Node &out, std::string &err) {
   }
   double mn = HUGE_VAL, mx = 0;
   for (int i = 0; i < n; ++i) {
+    kutil::intr(static_cast<double>(n));
     for (int j = 0; j < n; ++j) {
       if (i == j) continue;
       const double e = D(i, j);
@@ -757,6 +770,7 @@ bool k_addcst(const Node &a, Node &out, std::string &err) {
   scx::lmin(D, c, ev);
   Mat Dc(n, n);
   for (int i = 0; i < n; ++i) {
+    kutil::intr(static_cast<double>(n));
     for (int j = 0; j < n; ++j) Dc(i, j) = i == j ? 0.0 : D(i, j) + c;
   }
   std::vector<double> e0;

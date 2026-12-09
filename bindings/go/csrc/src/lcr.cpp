@@ -31,6 +31,7 @@ int clab_agemix(const double *cv, int na, int nt, const double *w, double *agg, 
     agg[a] = s.val();
   }
   for (int a = 0; a < na; ++a) {
+    kutil::intr(static_cast<double>(na));
     for (int b = a; b < na; ++b) {
       kutil::ksum s;
       for (int k = 0; k < nt; ++k) {

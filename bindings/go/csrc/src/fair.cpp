@@ -603,6 +603,7 @@ int clab_rnkres(const double *est, const double *hw, int n, int *id,
   }
   double nu = 0.0;
   for (int j = 0; j < n; ++j) {
+    kutil::intr(static_cast<double>(n));
     for (int i = 0; i < n; ++i) {
       int &v = id[i + static_cast<long long>(n) * j];
       if (i == j) {

@@ -14,6 +14,8 @@
 #include <cstddef>
 #include <vector>
 
+#include "kutil.h"
+
 namespace cmk {
 
 // .cmrot(): b (nr x nc, column-major) rotated by t degrees about its
@@ -97,6 +99,7 @@ inline bool cells(const std::vector<double> &a, int nr, int nc, int cell, const 
       double best[4] = {na, na, na, na};
       int va = 0;
       for (int j = 0; j < cell; ++j) {
+        kutil::intr(static_cast<double>(cell));
         for (int i = 0; i < cell; ++i) va += !std::isnan(A(r0 + i, c0 + j));
       }
       if (!(va < minv * n)) {
@@ -108,6 +111,7 @@ inline bool cells(const std::vector<double> &a, int nr, int nc, int cell, const 
               x.clear();
               y.clear();
               for (int j = 0; j < cell; ++j) {
+                kutil::intr(static_cast<double>(cell));
                 for (int i = 0; i < cell; ++i) {
                   const double u = A(r0 + i, c0 + j);
                   const double w =
