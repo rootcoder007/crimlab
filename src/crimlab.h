@@ -4353,7 +4353,8 @@ int clab_trsurf(const double *x, const double *y, int n, const double *v, int or
  * (Brent's method as R's optimize(), on [log(max(h / 100, 1e-3)),
  * log(max(3 h, 1))], h the largest distance), b by generalised least
  * squares. z: n x p (p < n). Out: coef, se (p each; s2 = rss / (n - p)),
- * out (3): s2, phi, the nugget 0. */
+ * out (4): s2, phi, the nugget 0, and 1 or 2 when the maximum is at the
+ * lower or upper end of the search for phi (then phi is that end), else 0. */
 int clab_sglmx(const double *z, int n, int p, const double *v, const double *x, const double *y, double *coef,
                double *se, double *out);
 /* The spatial linear mixed model v = Z b + d + e, d ~ N(0, s2 R_phi), e ~

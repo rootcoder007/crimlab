@@ -436,6 +436,10 @@ int clab_sglmx(const double *z, int n, int p, const double *v, const double *x, 
   out[0] = s2;
   out[1] = phi;
   out[2] = 0;
+  // the maximum at an end of the search interval: phi is that end, not an
+  // estimate (the binding warns); 1 the lower end, 2 the upper
+  const double tl = 1e-3 * (hi - lo);
+  out[3] = lp <= lo + tl ? 1 : lp >= hi - tl ? 2 : 0;
   return CLAB_OK;
 } CLAB_CATCH(CLAB_ENOMEM)
 

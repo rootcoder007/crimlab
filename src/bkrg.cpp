@@ -55,6 +55,10 @@ SEXP slm(SEXP v, SEXP z, SEXP x, SEXP y, int kind) {
   const int rc = kind == 0 ? clab_sglmx(REAL(zz), n, k, REAL(vv), p.x, p.y, b, s, o)
                            : clab_smixm(REAL(zz), n, k, REAL(vv), p.x, p.y, b, s, o);
   kc(rc, "the columns of `z` are collinear.");
+  if (kind == 0 && o[3] != 0) {
+    clab::warn(nullptr, "%s: the likelihood is largest at the %s end of the search for phi (%g): phi is that bound, "
+               "not an estimate.", clab::who, o[3] == 1 ? "lower" : "upper", o[1]);
+  }
   SEXP cn = PROTECT(Rf_allocVector(STRSXP, k));
   SEXP dn = Rf_isMatrix(z) ? Rf_getAttrib(z, R_DimNamesSymbol) : R_NilValue;
   SEXP zc = Rf_isNull(dn) ? R_NilValue : VECTOR_ELT(dn, 1);
