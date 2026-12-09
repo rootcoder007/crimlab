@@ -250,10 +250,10 @@ jobs:
       - run: go vet ./...
       - name: tests, with the table of cli/test.tsv
         # no fused multiply-add, as the command line and the R package build,
-        # so arm64 and macOS match the R reference to its 1e-12; cgo refuses
-        # this flag in a #cgo line, not in the environment
-        env:
-          CGO_CXXFLAGS: -O2 -ffp-contract=off
+        # so arm64 and macOS match the R reference to its 1e-12: the pragmas
+        # of each k_*.cpp (tools/vendor.sh) turn it off, since cgo refuses
+        # -ffp-contract=off in a #cgo line; no CGO_CXXFLAGS here, so these
+        # runs build as a user's `go get` does
         run: go test -count=1 ./...
 
   npm:

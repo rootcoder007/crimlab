@@ -47,6 +47,9 @@
   server that sends under 1 kB a second after the first minute; a server
   that sent a byte every 50 ms held the session for minutes. Python's
   downloads check their deadline between reads of what has come.
+* The Go package computes the same bits as R and the command line on
+  arm64 without `CGO_CXXFLAGS` (its kernels are compiled without fused
+  multiply-add by a pragma, since cgo refuses the flag).
 * A time limit set with `setTimeLimit()` (as `R.utils::withTimeout()`,
   `callr` and Shiny set one) that expires inside a long computation is now
   R's ordinary error, which `tryCatch(error = )` catches, and the

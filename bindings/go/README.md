@@ -21,7 +21,10 @@ Documentation, guides and every function: <https://crimlab.dev/>.
 Statistical Toolkit for Criminology and Sociolegal Research: the C++ kernels of the R and Python
 packages [crimlab](https://github.com/rootcoder007/crimlab), compiled into
 the package with cgo from the copy in `csrc/` (a C++17 compiler is all it
-needs). No other dependencies.
+needs). No other dependencies. Each file is compiled without fused
+multiply-add, by a pragma (cgo refuses `-ffp-contract=off`), so the
+results are those of the R package and the command line on every
+processor, arm64 included, with no `CGO_CXXFLAGS` to set.
 
 Every function of the command-line program is here (the R package's,
 except those the repository's `README.md` lists as R only) with its first

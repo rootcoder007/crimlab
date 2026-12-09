@@ -19,10 +19,25 @@ mkdir -p "$here/csrc/src" "$here/csrc/cli"
 grep -L -E '#[[:space:]]*include[[:space:]]*[<"](R\.h|Rinternals\.h|Rmath\.h|R_ext/|rchk\.h)' \
   "$top"/src/*.cpp "$top"/src/*.h | while read -r f; do cp "$f" "$here/csrc/src/"; done
 cp "$top/cli/jrun.cpp" "$top/cli/jrun.h" "$top/cli/jweb.h" "$top"/cli/*.inc "$here/csrc/cli/"
+# No contraction of a * b + c into a fused multiply-add, as every other
+# build has with -ffp-contract=off (the R package's Makevars, CMake,
+# cli/Makefile, setup.py, npm, build.rs): cgo refuses that flag in a #cgo
+# line, so each wrapper turns contraction off for its file, before any
+# header: GCC (Linux, MinGW) by its optimize pragma, clang (macOS, the
+# arm64 Macs where the table cases differed) by the standard pragma.
+fpc='#if defined(__clang__)
+#pragma STDC FP_CONTRACT OFF
+#elif defined(__GNUC__)
+#pragma GCC optimize("fp-contract=off")
+#endif'
 for f in "$here"/csrc/src/*.cpp "$here/csrc/cli/jrun.cpp"; do
   d=$(basename "$(dirname "$f")")
   b=$(basename "$f" .cpp)
-  printf '// SPDX-License-Identifier: GPL-3.0-or-later\n// Copyright 2026 Vansh Singh Ruhela (rootcoder007)\n// Made by tools/vendor.sh; do not edit.\n#include "csrc/%s/%s.cpp"\n' "$d" "$b" > "$here/k_$b.cpp"
+  {
+    printf '// SPDX-License-Identifier: GPL-3.0-or-later\n// Copyright 2026 Vansh Singh Ruhela (rootcoder007)\n// Made by tools/vendor.sh; do not edit.\n'
+    printf '%s\n' "$fpc"
+    printf '#include "csrc/%s/%s.cpp"\n' "$d" "$b"
+  } > "$here/k_$b.cpp"
 done
 {
   printf '// SPDX-License-Identifier: GPL-3.0-or-later\n// Copyright 2026 Vansh Singh Ruhela (rootcoder007)\n\n'
