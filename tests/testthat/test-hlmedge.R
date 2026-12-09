@@ -17,9 +17,9 @@ test_that("a term taken away after the random intercept is honoured", {
   d <- hd()
   a <- hlmfit(y ~ x + (1 | g) - 1, d)
   b <- hlmfit(y ~ 0 + x + (1 | g), d)
-  expect_identical(names(a$coefficients), "x")
-  expect_equal(a$coefficients, b$coefficients)
-  expect_equal(a$logLik, b$logLik)
+  expect_named(a$coefficients, "x")
+  expect_identical(a$coefficients, b$coefficients)
+  expect_identical(a$logLik, b$logLik)
   expect_error(hlmfit(y ~ x - (1 | g), d), "cannot be taken away")
 })
 
@@ -29,8 +29,8 @@ test_that("REML must be TRUE or FALSE; 1L in the random term is 1", {
     expect_error(hlmfit(y ~ x + (1 | g), d, REML = v),
                  "^hlmfit: `REML` must be TRUE or FALSE\\.$")
   }
-  expect_equal(hlmfit(y ~ x + (1L | g), d)$logLik,
-               hlmfit(y ~ x + (1 | g), d)$logLik)
+  expect_identical(hlmfit(y ~ x + (1L | g), d)$logLik,
+                   hlmfit(y ~ x + (1 | g), d)$logLik)
 })
 
 test_that("every group of one row is refused, as lme4 refuses it", {

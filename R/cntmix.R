@@ -424,7 +424,8 @@ print.cntmix <- function(x, ...) {
 
 #' The columns of the design that can be estimated (e$keep, by the rank
 #' test of the kernels, src/dstd.h: lm()'s tolerance on the columns centred
-#' and scaled, so that a column with a large offset is not aliased) and the terms that have no finite
+#' and scaled, so that a column with a large offset is not aliased) and the
+#' terms that have no finite
 #' estimate (e$na: those aliased, and those a 0/1 column separates), with
 #' a note on each (e$notes). Rows of weight 0 tell nothing.
 #' @noRd

@@ -13,7 +13,7 @@ test_that("svypci(), smlci() and grprr() put Wilson's ends at 0 and 1", {
     expect_identical(r$hi[2L], 1)
   }
   g <- grprr(c(0, 5), c(5, 5), grp = c("a", "b"), type = "prop")
-  expect_identical(min(unlist(g$rates[, grepl("lo", names(g$rates))])), 0)
+  expect_identical(min(unlist(g$rates[, grepl("lo", names(g$rates), fixed = TRUE)])), 0)
 })
 
 test_that("the exact form agrees with the textbook one inside (0, 1)", {

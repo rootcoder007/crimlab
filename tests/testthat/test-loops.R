@@ -42,7 +42,7 @@ test_that("erlstf: the staffing search is the first c that meets the target", {
   # a load of a million: seconds, not minutes
   tm <- system.time(r <- erlstf(1e6, 1, tgt = 0.8, t = 0.1))[["elapsed"]]
   expect_lt(tm, 20)
-  expect_true(r$tab$c > 1e6)
+  expect_gt(r$tab$c, 1e6)
   expect_gte(r$tab$sl, 0.8)
   expect_lt(erlq(1e6, 1, r$tab$c - 1, t = 0.1)$tab$sl, 0.8)
 })
