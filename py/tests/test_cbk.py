@@ -3,6 +3,7 @@
 """Python functions called back by the core (clab_jrunf()): abcbf(),
 optbs(), rul() and valrules(), with failures, stops and threads."""
 
+import signal
 import threading
 
 import pytest
@@ -86,3 +87,35 @@ def test_threads():
     for t in ts:
         t.join()
     assert all(o == want for o in out)
+
+
+@pytest.mark.skipif(not hasattr(signal, "setitimer"), reason="needs signal.setitimer")
+def test_resampling_in_the_json_runner_stops_at_ctrl_c():
+    # stress round 4, L13: qntreg(se="boot") goes through the JSON runner,
+    # whose bootstrap loop never polled; Ctrl-C (here a signal handler
+    # raising KeyboardInterrupt) now stops it within about 0.2 s
+    import random
+    import time
+
+    from crimlab import qntreg
+
+    random.seed(1)
+    n = 5000
+    x = [random.gauss(0, 1) for _ in range(n)]
+    y = [a + random.gauss(0, 1) for a in x]
+
+    def hit(signum, frame):
+        raise KeyboardInterrupt
+
+    old = signal.signal(signal.SIGALRM, hit)
+    try:
+        signal.setitimer(signal.ITIMER_REAL, 0.5)
+        t0 = time.monotonic()
+        with pytest.raises(KeyboardInterrupt):
+            qntreg(y, [[a] for a in x], 0.5, se="boot", nboot=100000, seed=1)
+        assert time.monotonic() - t0 < 10
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, old)
+    # the next call runs as usual
+    assert qntreg(y[:200], [[a] for a in x[:200]], 0.5)

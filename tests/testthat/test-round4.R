@@ -147,3 +147,19 @@ test_that("repeated labels are found without comparing every pair", {
   expect_match(r4named(fairsim(10, groups = c(l1, "b", enc2utf8(l1))),
                        "fairsim"), "must not repeat")
 })
+
+test_that("a bootstrap that counts its work low still meets a time limit", {
+  skip_on_cran()
+  set.seed(1)
+  n <- 20000
+  x <- rnorm(n)
+  y <- x + rnorm(n)
+  tm <- system.time(r <- tryCatch({
+    setTimeLimit(elapsed = 1, transient = TRUE)
+    qntreg(y, cbind(x), tau = 0.5, se = "boot", nboot = 1e5, seed = 1)
+    "finished"
+  }, error = conditionMessage))
+  setTimeLimit()
+  expect_match(r, "time limit")
+  expect_lt(tm[["elapsed"]], 5)
+})
