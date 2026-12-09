@@ -1028,12 +1028,12 @@ odls <- function(
 
 #' Bytes `from[k]` to `to[k]` of url into `dest[k]`, all k at once: one libcurl
 #' connection each, each sending its own Range header (download.file()
-#' sends the same headers with every address), read in turn, each read
-#' asking for what its connection brought in a quarter of a second
-#' (.odnext(), up to 1 MiB), so the transfers run side by side and a slow
-#' one holds the others, and Ctrl-C, for little time. A reply longer than
-#' its range is cut one block past it. The message of each failure, "" for
-#' none.
+#' sends the same headers with every address), read in turn: first a
+#' block of 256 KiB, then each read asking for what its connection brought
+#' in a quarter of a second (.odnext(), up to 1 MiB), so the transfers run
+#' side by side and a slow one holds the others, and Ctrl-C, for little
+#' time after its first block. A reply longer than its range is cut one
+#' block past it. The message of each failure, "" for none.
 #' @noRd
 .odpull <- function(url, dest, from, to, hdr) {
   n <- length(dest)
@@ -1052,7 +1052,11 @@ odls <- function(
   }
   left <- to - from + 1
   live <- !nzchar(m)
-  ask <- rep(64L, n)
+  # the first read of each is one block of 256 KiB: a reply longer than
+  # its range is cut one block past it, and .odparts() takes a part longer
+  # than its range for a server that ignores ranges; later reads follow
+  # the connection's rate (.odnext())
+  ask <- rep(262144L, n)
   while (any(live)) {
     for (k in which(live)) {
       t1 <- .odnow()
