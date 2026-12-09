@@ -34,7 +34,7 @@ test_that("one long line within the memory cap is a row, whatever the rows", {
   r <- .odread(b, NULL, list(key = "db/t"), "odtab")
   expect_identical(nrow(r), 1L)
   r <- .odread(b, NULL, list(key = "db/t", rows = 1), "odtab")
-  expect_identical(nchar(r$a), 2^23)
+  expect_identical(nchar(r$a), 8388608L)
 })
 
 test_that("columns are typed as .odnum() typed them", {
