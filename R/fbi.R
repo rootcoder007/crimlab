@@ -926,7 +926,8 @@ nibjn <- function(tabs, unit = c("offense", "incident", "victim")) {
                           " (+https://crimlab.dev)"),
     "X-Api-Key" = key
   )
-  utils::download.file(url, dest, mode = "wb", quiet = TRUE, headers = h)
+  # in one stream with a limit (.odstream()): the answer is read whole
+  .odstream(url, dest, h, 2^31 - 1)
 }
 
 #' The JSON the interface answers at url, as lists; every failure refuses

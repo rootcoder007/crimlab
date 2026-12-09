@@ -124,7 +124,7 @@ test_that("a small, an empty or an unranged file comes in one stream", {
     log <- new.env()
     srv <- dlsrv(body, ranges = n != 100L, log = log)
     local_mocked_bindings(!!!srv, .package = "crimlab")
-    local_mocked_bindings(download.file = one(body), .package = "utils")
+    local_mocked_bindings(.odstream = one(body))
     dest <- file.path(d, sprintf("f%d", n))
     dlrun(dest, log)
     expect_identical(readBin(dest, "raw", 200), body)
@@ -154,10 +154,10 @@ test_that("a server that ignores ranges gets one stream", {
     character(length(dest))
   }
   local_mocked_bindings(!!!srv, .package = "crimlab")
-  local_mocked_bindings(download.file = function(url, destfile, ...) {
+  local_mocked_bindings(.odstream = function(url, destfile, ...) {
     writeBin(body, destfile)
     0L
-  }, .package = "utils")
+  })
   dest <- file.path(d, "t")
   dlrun(dest, log)
   expect_length(log$from, 1L)
@@ -361,12 +361,12 @@ test_that("one stream is tried again on a timeout, not on a 404", {
   on.exit(unlink(d, recursive = TRUE), add = TRUE)
   n <- new.env()
   n$n <- 0L
-  local_mocked_bindings(download.file = function(url, destfile, ...) {
+  local_mocked_bindings(.odstream = function(url, destfile, ...) {
     n$n <- n$n + 1L
     if (n$n < 3L) stop("Timeout was reached")
     writeLines("x", destfile)
     0L
-  }, .package = "utils")
+  })
   got <- new.env()
   got$waits <- numeric()
   o <- list(tries = 6, wait = 60)
@@ -374,18 +374,17 @@ test_that("one stream is tried again on a timeout, not on a 404", {
          "the file", "srcget", o, function(s) got$waits <- c(got$waits, s))
   expect_identical(n$n, 3L)
   expect_length(got$waits, 2L)
-  local_mocked_bindings(download.file = function(url, destfile, ...) {
+  local_mocked_bindings(.odstream = function(url, destfile, ...) {
     n$n <- n$n + 1L
     stop("cannot open URL: HTTP status was '404 Not Found'")
-  }, .package = "utils")
+  })
   expect_error(
     .odone("https://x.test/f", file.path(d, "b"), c("User-Agent" = "t"),
            "the file", "srcget", o, function(s) stop("no pause expected")),
     "does not serve the file \\(404\\) at https://x.test/f\\.$"
   )
   expect_identical(n$n, 4L)
-  local_mocked_bindings(download.file = function(...) stop("Timeout"),
-                        .package = "utils")
+  local_mocked_bindings(.odstream = function(...) stop("Timeout"))
   expect_error(
     .odone("https://x.test/f", file.path(d, "c"), c("User-Agent" = "t"),
            "the file", "srcget", list(tries = 2, wait = 0), function(s) NULL),

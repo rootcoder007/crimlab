@@ -336,7 +336,8 @@ srcget <- function(url, dest, over = FALSE, wait = 600) {
     pd <- .odpriv(dirname(dest), fn)
     tryCatch({
       tmp <- file.path(pd, "part")
-      .odget(url, tmp, wait, "the file", fn, size = NA)
+      # any size, by design: the user asked for this file
+      .odget(url, tmp, wait, "the file", fn, size = NA, lim = Inf)
       if (!file.exists(tmp)) {
         .ckstop(fn, "%s could not be written", dest)
       }

@@ -210,7 +210,7 @@ test_that("a failed download is told in words", {
   expect_match(w("could not resolve host"),
                "could not be downloaded from https://data.example \\(could")
   expect_match(w(""), "\\(no reason given\\)")
-  local_mocked_bindings(download.file = function(...) 1L, .package = "utils")
+  local_mocked_bindings(.odstream = function(...) 1L)
   softs("odls", list(list("no reason given", base = "https://data.example")))
 })
 
@@ -430,14 +430,15 @@ test_that("a table is inflated to its declared size, and checked at its end", {
   # it declares, it is read whole
   z <- raw(80 * 2^20)
   expect_identical(.odbytes(gz(z), "db/t", "odtab"), z)
-  # the same file declaring the CRC-32 and length of its first 1 MiB: never
-  # inflated past that, and refused
+  # the same file declaring the CRC-32 and length of its first 1 MiB: the
+  # trailer, written by the same server, never decides how much is
+  # inflated (the cap is what deflate can make of the file's length); the
+  # data do not match it, and the file is refused
   b <- gz(z)
   b[length(b) - 7:0] <- utils::tail(gz(raw(2^20)), 8L)
-  expect_match(quiet(b), "inflates to more than the length it declares")
-  # a length past what R holds is refused before anything is inflated
+  expect_match(quiet(b), "truncated or damaged")
   b[length(b) - 3:0] <- as.raw(255)
-  expect_match(quiet(b), "more than R can hold")
+  expect_match(quiet(b), "truncated or damaged")
   rm(z, b)
   # a file cut short, and one whose CRC-32 is wrong
   b <- gz(ok)
@@ -457,7 +458,7 @@ test_that("escapes of one to four bytes, and a comma that ends the file", {
   expect_identical(utf8ToInt(j$b), 0x1F600L)
   expect_error(.odjson('"\\u00zz"'), "not JSON")
   # a comma at the very end of the file: one more field, empty
-  r <- .Call(C_clab_r_csv, charToRaw("a,b\n1,"))
+  r <- .Call(C_clab_r_csv, charToRaw("a,b\n1,"), -1)
   expect_identical(r[[2L]], c("a", "b"))
   expect_identical(r[[3L]], list("1", NA_character_))
 })

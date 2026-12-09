@@ -508,14 +508,21 @@ odls <- function(
 #' @noRd
 .odread <- function(b, cols, d, fn) {
   key <- d[["key"]]
-  r <- .Call(C_clab_r_csv, .odbytes(b, key, fn))
+  n <- d[["rows"]]
+  ok <- is.numeric(n) && length(n) == 1L && is.finite(n) && n >= 0
+  # the reader stops at the row after the last the manifest lists, so a
+  # file of more rows is refused before they are made
+  r <- .Call(C_clab_r_csv, .odbytes(b, key, fn), if (ok) n else -1)
+  if (r[[1L]][1L] == 7) {
+    .ckstop(fn, "`%s` has more rows than the %s its manifest lists: not used",
+            key, format(n))
+  }
   .odbad(r[[1L]], key, fn)
   have <- r[[2L]]
   i <- if (is.null(cols)) seq_along(have) else .odcol(cols, have, fn)
   # a file with no column was refused above (.odbad)
   nr <- length(r[[3L]][[1L]])
-  n <- d[["rows"]]
-  if (is.numeric(n) && length(n) == 1L && is.finite(n) && n != nr) {
+  if (ok && n != nr) {
     .ckstop(fn, "`%s` has %d rows where its manifest lists %s: not used",
             key, nr, format(n))
   }
@@ -524,62 +531,23 @@ odls <- function(
             class = "data.frame", row.names = .set_row_names(nr))
 }
 
-#' The bytes the gzip bytes b hold, inflated in pieces to the size the
-#' file declares at its end and no further, so that a small file that
-#' would inflate to gigabytes (a gzip bomb) stops there, then checked
-#' against the CRC-32 and length at its end.
+#' The bytes the gzip bytes b hold: every member, each checked against
+#' the CRC-32 and length at its end (src/gunz.h, which the command line
+#' shares). The output is capped at what deflate can make of a file of
+#' b's size (some 1032 to 1, at most 2^31 - 2 bytes), so that the length
+#' a file declares at its end, written by the same server, never decides
+#' how much is inflated.
 #' @noRd
 .odbytes <- function(b, key, fn) {
-  # a gzip file has 18 bytes at least (memDecompress() crashed R on fewer)
-  n <- length(b)
-  if (n < 18L || !identical(b[1:2], as.raw(c(0x1f, 0x8b)))) {
-    .ckstop(fn, "`%s` could not be read: it is not a gzip file", key)
+  r <- .Call(C_clab_r_gunz, b)
+  if (is.integer(r)) {
+    .ckstop(fn, "`%s` could not be read: %s", key, c(
+      "it is not a gzip file",
+      "it is truncated or damaged (its data do not match its CRC-32 or length)",
+      "it inflates to more than a gzip file of its size can hold"
+    )[[r]])
   }
-  bad <- function(why) .ckstop(fn, "`%s` could not be read: %s", key, why)
-  # the length at the end (modulo 2^32) is part of the file whose SHA-256
-  # the manifest lists, so as sure as the manifest: a table that compresses
-  # well is read whole, whatever its ratio, and R holds at most 2^31 - 1
-  # bytes in one vector
-  lim <- sum(as.numeric(b[(n - 3L):n]) * 256^(0:3))
-  if (lim > 2^31 - 2) bad("it inflates to more than R can hold in memory")
-  con <- gzcon(rawConnection(b))
-  on.exit(close(con), add = TRUE)
-  rd <- function(k) {
-    p <- .odrd(con, k)
-    if (inherits(p, "condition")) bad(conditionMessage(p))
-    p
-  }
-  out <- list()
-  tot <- 0
-  while (tot < lim) {
-    p <- rd(min(4194304, lim - tot))
-    if (!length(p)) break
-    tot <- tot + length(p)
-    out[[length(out) + 1L]] <- p
-  }
-  out <- do.call(c, c(list(raw()), out))
-  if (!.Call(C_clab_r_gzend, out, b[(n - 7L):n])) {
-    bad("it is truncated or damaged (its data do not match its CRC-32)")
-  }
-  if (length(rd(1L))) bad("it inflates to more than the length it declares")
-  out
-}
-
-#' k bytes more from the gzip connection con, or the condition its reader
-#' raised. gzcon() writes "crc error" to standard error, not as a warning,
-#' when the CRC-32 at the end is not the data's: that goes nowhere here,
-#' as .odbytes() checks the CRC-32 itself and refuses the table in words.
-#' The sink is undone before any refusal, which it would otherwise hide.
-#' @noRd
-.odrd <- function(con, k) {
-  z <- file(nullfile(), "w")
-  m <- sink.number(type = "message")
-  sink(z, type = "message")
-  on.exit({
-    sink(if (m == 2L) NULL else getConnection(m), type = "message")
-    close(z)
-  }, add = TRUE)
-  tryCatch(readBin(con, "raw", k), error = identity, warning = identity)
+  r
 }
 
 #' The refusal of a table that is not CSV, from the reader's status: the
@@ -674,7 +642,12 @@ odls <- function(
 #' server answered. sleep makes the pauses (tests pass their own).
 #' @noRd
 .odget <- function(url, dest, wait, what, fn, size = NULL, headers = NULL,
-                   sleep = Sys.sleep) {
+                   sleep = Sys.sleep, lim = NULL) {
+  # the most bytes taken from one stream: the size the caller expects, else
+  # lim, else what R holds in one vector (the callers read the file whole)
+  if (is.null(lim)) {
+    lim <- if (isTRUE(is.finite(size))) size else 2^31 - 1
+  }
   to <- suppressWarnings(as.numeric(getOption("timeout", 60))[1L])
   old <- options(timeout = max(wait, to, na.rm = TRUE))
   on.exit(options(old), add = TRUE)
@@ -689,7 +662,7 @@ odls <- function(
   if (.odrng(url, dest, size, hdr, what, fn, o, sleep)) {
     return(invisible(dest))
   }
-  .odone(url, dest, hdr, what, fn, o, sleep)
+  .odone(url, dest, hdr, what, fn, o, sleep, lim)
 }
 
 #' .odget() in ranges (.odparts()) when url is http(s), size is not
@@ -740,14 +713,14 @@ odls <- function(
   )
 }
 
-#' url in one stream to dest by download.file(), tried again on a failure
-#' .odagain() allows; the last failure refuses in fn's name.
+#' url in one stream to dest (.odstream()), tried again on a failure
+#' .odagain() allows; the last failure refuses in fn's name. A server that
+#' sends more than lim bytes is refused at once, with nothing more read.
 #' @noRd
-.odone <- function(url, dest, hdr, what, fn, o, sleep) {
+.odone <- function(url, dest, hdr, what, fn, o, sleep, lim = 2^31 - 1) {
   for (i in seq_len(o$tries)) {
     rc <- tryCatch(
-      utils::download.file(url, dest, mode = "wb", quiet = !interactive(),
-                           headers = hdr),
+      .odstream(url, dest, hdr, lim),
       error = function(e) e,
       warning = function(w) w
     )
@@ -755,12 +728,49 @@ odls <- function(
       return(invisible(dest))
     }
     unlink(dest)
+    if (inherits(rc, "odbig")) {
+      .ckstop(fn, "the server sends more than the %.0f bytes of %s: not used",
+              lim, what)
+    }
     m <- if (inherits(rc, "condition")) conditionMessage(rc) else ""
     if (i == o$tries || !.odagain(m, url)) break
     sleep(.odpause(i, m, url, hdr, o))
   }
   .netstop(fn, "%s%s", .odwhy(m, url, what, getOption("timeout")),
           if (i > 1L) sprintf("; stopped after %d attempts", i) else "")
+}
+
+#' url read into dest a MB at a time through a connection (libcurl for
+#' http(s), with the headers hdr), stopping with a condition of class
+#' odbig once more than lim bytes have come: download.file() has no such
+#' limit, and a server could fill the disk. 0 when done.
+#' @noRd
+.odstream <- function(url, dest, hdr, lim) {
+  old <- options(HTTPUserAgent = hdr[["User-Agent"]])
+  on.exit(options(old), add = TRUE)
+  rest <- hdr[names(hdr) != "User-Agent"]
+  con <- if (grepl("^https?://", url)) {
+    url(url, "rb", method = "libcurl",
+        headers = if (length(rest)) rest)
+  } else {
+    url(url, "rb")
+  }
+  on.exit(close(con), add = TRUE)
+  out <- file(dest, "wb")
+  on.exit(close(out), add = TRUE)
+  tot <- 0
+  repeat {
+    b <- readBin(con, "raw", 1048576L)
+    if (!length(b)) break
+    tot <- tot + length(b)
+    if (tot > lim) {
+      stop(structure(class = c("odbig", "error", "condition"),
+                     list(message = "too many bytes", call = NULL)))
+    }
+    writeBin(b, out)
+    if (is.finite(lim)) .odsay(tot, lim)
+  }
+  0L
 }
 
 #' url fetched in ranges of o$chunk bytes, o$pool at a time, into part

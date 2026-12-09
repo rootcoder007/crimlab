@@ -905,222 +905,7 @@ bool ovrget(Ctx &c, Val &out) {
 
 namespace web {
 
-// ---- gzip (RFC 1951, 1952): the .csv.gz files of odtab() -----------------
-
-// Inflate after the method of Mark Adler's puff.c: canonical Huffman codes
-// decoded a bit at a time. Members are read one after another, as gzfile()
-// reads them; bytes without the gzip magic number are returned as they
-// are, as gzfile() reads a plain file.
-struct Inf {
-  const unsigned char *p = nullptr;
-  std::size_t n = 0, i = 0;
-  std::uint64_t bb = 0;
-  int bc = 0;
-  std::string o;
-  struct Huf {
-    short cnt[16];
-    short sym[320];
-  };
-  int bits(int need) {
-    while (bc < need) {
-      if (i >= n) return -1;
-      bb |= static_cast<std::uint64_t>(p[i++]) << bc;
-      bc += 8;
-    }
-    const int v = static_cast<int>(bb & ((1u << need) - 1));
-    bb >>= need;
-    bc -= need;
-    return v;
-  }
-  static int build(Huf &h, const short *len, int k) {
-    for (short &x : h.cnt) x = 0;
-    for (int s = 0; s < k; ++s) ++h.cnt[len[s]];
-    if (h.cnt[0] == k) return 0;
-    int left = 1;
-    for (int l = 1; l < 16; ++l) {
-      left <<= 1;
-      left -= h.cnt[l];
-      if (left < 0) return left;
-    }
-    short offs[16];
-    offs[1] = 0;
-    for (int l = 1; l < 15; ++l) offs[l + 1] = static_cast<short>(offs[l] + h.cnt[l]);
-    for (int s = 0; s < k; ++s) {
-      if (len[s] != 0) h.sym[offs[len[s]]++] = static_cast<short>(s);
-    }
-    return left;
-  }
-  int dec(const Huf &h) {
-    int code = 0, first = 0, idx = 0;
-    for (int l = 1; l < 16; ++l) {
-      const int b = bits(1);
-      if (b < 0) return -1;
-      code |= b;
-      const int cn = h.cnt[l];
-      if (code - cn < first) return h.sym[idx + (code - first)];
-      idx += cn;
-      first += cn;
-      first <<= 1;
-      code <<= 1;
-    }
-    return -1;
-  }
-  bool codes(const Huf &lc, const Huf &dc) {
-    static const short lb[29] = {3,  4,  5,  6,  7,  8,  9,  10, 11,  13,  15,  17,  19,  23, 27,
-                                 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258};
-    static const short le[29] = {0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0};
-    static const int db[30] = {1,   2,   3,   4,   5,   7,    9,    13,   17,   25,   33,   49,   65,    97,    129,
-                               193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577};
-    static const short de[30] = {0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13};
-    for (;;) {
-      int s = dec(lc);
-      if (s < 0) return false;
-      if (s < 256) {
-        o += static_cast<char>(s);
-      } else if (s == 256) {
-        return true;
-      } else {
-        s -= 257;
-        if (s >= 29) return false;
-        const int e1 = bits(le[s]);
-        if (e1 < 0) return false;
-        const int len = lb[s] + e1;
-        const int ds = dec(dc);
-        if (ds < 0 || ds >= 30) return false;
-        const int e2 = bits(de[ds]);
-        if (e2 < 0) return false;
-        const std::size_t dist = static_cast<std::size_t>(db[ds] + e2);
-        if (dist > o.size()) return false;
-        for (int k = 0; k < len; ++k) o += o[o.size() - dist];
-      }
-    }
-  }
-  bool stored() {
-    bb = 0;
-    bc = 0;
-    if (i + 4 > n) return false;
-    const unsigned len = p[i] | (p[i + 1] << 8u), nl = p[i + 2] | (p[i + 3] << 8u);
-    i += 4;
-    if (len != (~nl & 0xffffu) || i + len > n) return false;
-    o.append(reinterpret_cast<const char *>(p + i), len);
-    i += len;
-    return true;
-  }
-  bool fixed() {
-    static Huf lc, dc;
-    static bool made = false;
-    if (!made) {
-      short l[288];
-      for (int s = 0; s < 288; ++s) l[s] = s < 144 ? 8 : s < 256 ? 9 : s < 280 ? 7 : 8;
-      build(lc, l, 288);
-      for (int s = 0; s < 30; ++s) l[s] = 5;
-      build(dc, l, 30);
-      made = true;
-    }
-    return codes(lc, dc);
-  }
-  bool dynamic() {
-    static const short ord[19] = {16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15};
-    const int nl = bits(5), nd = bits(5), nc = bits(4);
-    if (nl < 0 || nd < 0 || nc < 0 || nl + 257 > 286 || nd + 1 > 30) return false;
-    short len[320] = {0};
-    for (int k = 0; k < nc + 4; ++k) {
-      const int b = bits(3);
-      if (b < 0) return false;
-      len[ord[k]] = static_cast<short>(b);
-    }
-    Huf lc, dc;
-    if (build(lc, len, 19) != 0) return false;
-    const int tot = nl + 257 + nd + 1;
-    for (int k = 0; k < tot;) {
-      int s = dec(lc);
-      if (s < 0) return false;
-      if (s < 16) {
-        len[k++] = static_cast<short>(s);
-        continue;
-      }
-      short v = 0;
-      int rep;
-      if (s == 16) {
-        if (k == 0) return false;
-        v = len[k - 1];
-        rep = bits(2);
-        if (rep < 0) return false;
-        rep += 3;
-      } else if (s == 17) {
-        rep = bits(3);
-        if (rep < 0) return false;
-        rep += 3;
-      } else {
-        rep = bits(7);
-        if (rep < 0) return false;
-        rep += 11;
-      }
-      if (k + rep > tot) return false;
-      while (rep-- > 0) len[k++] = v;
-    }
-    if (len[256] == 0) return false;
-    int e = build(lc, len, nl + 257);
-    if (e < 0 || (e > 0 && nl + 257 - lc.cnt[0] != 1)) return false;
-    e = build(dc, len + nl + 257, nd + 1);
-    if (e < 0 || (e > 0 && nd + 1 - dc.cnt[0] != 1)) return false;
-    return codes(lc, dc);
-  }
-  bool deflate() {
-    for (;;) {
-      const int last = bits(1), type = bits(2);
-      if (last < 0 || type < 0) return false;
-      const bool ok = type == 0 ? stored() : type == 1 ? fixed() : type == 2 ? dynamic() : false;
-      if (!ok) return false;
-      if (last == 1) return true;
-    }
-  }
-};
-
-// gunzip(): the bytes of b inflated into o, false for a damaged file
-bool gunzip(const std::string &b, std::string &o) {
-  const unsigned char *p = reinterpret_cast<const unsigned char *>(b.data());
-  const std::size_t n = b.size();
-  if (n < 2 || p[0] != 0x1f || p[1] != 0x8b) {
-    o = b;
-    return true;
-  }
-  o.clear();
-  std::size_t at = 0;
-  while (at + 2 <= n && p[at] == 0x1f && p[at + 1] == 0x8b) {
-    if (at + 10 > n || p[at + 2] != 8) return false;
-    const unsigned fl = p[at + 3];
-    std::size_t i = at + 10;
-    if (fl & 4u) {
-      if (i + 2 > n) return false;
-      i += 2 + (p[i] | (p[i + 1] << 8u));
-    }
-    for (unsigned f : {8u, 16u}) {
-      if (fl & f) {
-        while (i < n && p[i] != 0) ++i;
-        ++i;
-      }
-    }
-    if (fl & 2u) i += 2;
-    if (i > n) return false;
-    Inf z;
-    z.p = p;
-    z.n = n;
-    z.i = i;
-    if (!z.deflate() || z.i + 8 > n) return false;
-    const unsigned char *t = p + z.i;
-    const std::uint32_t crc = t[0] | (t[1] << 8u) | (t[2] << 16u) | (static_cast<std::uint32_t>(t[3]) << 24u);
-    const std::uint32_t isz = t[4] | (t[5] << 8u) | (t[6] << 16u) | (static_cast<std::uint32_t>(t[7]) << 24u);
-    if (clab_crc32(reinterpret_cast<const unsigned char *>(z.o.data()), z.o.size(), 0) != crc ||
-        static_cast<std::uint32_t>(z.o.size()) != isz) {
-      return false;
-    }
-    o += z.o;
-    at = z.i + 8;
-  }
-  return true;
-}
-
+// ---- gzip: the .csv.gz files of odtab() (src/gunz.h, the R package's copy)
 // the CSV reader of R (src/csvrd.h)
 using clab_csv::Csv;
 using clab_csv::csv;
@@ -1360,11 +1145,23 @@ bool odcol(Ctx &c, const Val &cols, const std::vector<std::string> &have, std::v
 // .odread(): the table of the file at p
 bool odread(Ctx &c, const std::string &p, const Val &cols, const Val &d, const std::string &key, Val &out) {
   std::string gz, txt;
-  if (!slurpf(p, gz) || !gunzip(gz, txt)) {
-    return ckstop(c, "`%s` could not be read: the file is not a complete gzip file", key.c_str());
-  }
+  if (!slurpf(p, gz)) return ckstop(c, "`%s` could not be read", key.c_str());
+  // the messages of .odbytes() and .odread() (R/odat.R): the inflated size
+  // capped before anything is parsed, the rows the manifest lists before
+  // more are made
+  static const char *const gzwhy[] = {"it is not a gzip file",
+                                      "it is truncated or damaged (its data do not match its CRC-32 or length)",
+                                      "it inflates to more than a gzip file of its size can hold"};
+  const int gr = gunz::gunzip(reinterpret_cast<const unsigned char *>(gz.data()), gz.size(), gunz::gzcap(gz.size()),
+                              txt);
+  if (gr != 0) return ckstop(c, "`%s` could not be read: %s", key.c_str(), gzwhy[gr - 1]);
+  const Val &n = el(d, "rows");
+  const bool hasn = n.t == Val::NUM && std::isfinite(n.n) && n.n >= 0;
   Csv r;
-  csv(txt.data(), txt.data() + txt.size(), r);
+  csv(txt.data(), txt.data() + txt.size(), r, hasn && n.n < 9e18 ? static_cast<long>(n.n) : -1);
+  if (r.code == 7) {
+    return ckstop(c, "`%s` has more rows than the %s its manifest lists: not used", key.c_str(), rnum(n.n).c_str());
+  }
   static const char *const why[] = {"has a quote inside a field that is not in quotes",
                                     "opens a quoted field that is never closed",
                                     "has text after the quote that closes a field", "holds a NUL byte"};
@@ -1382,7 +1179,6 @@ bool odread(Ctx &c, const std::string &p, const Val &cols, const Val &d, const s
     CK(odcol(c, cols, have, ix));
   }
   const std::size_t nr = r.col.empty() ? 0 : r.col[0].size() - 1;
-  const Val &n = el(d, "rows");
   if (n.t == Val::NUM && std::isfinite(n.n) && n.n != static_cast<double>(nr)) {
     return ckstop(c, "`%s` has %d rows where its manifest lists %s: not used", key.c_str(), sat<int>(nr),
                   rnum(n.n).c_str());

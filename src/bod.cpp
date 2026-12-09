@@ -13,6 +13,7 @@
 // level (items and keys), grown by doubling, so the work and the memory
 // are linear in the text and its depth is limited only by maxd.
 #include <climits>
+#include <cmath>
 #include <cstdio>
 #include <cstring>
 #include <string>
@@ -20,6 +21,7 @@
 
 #include "json.h"
 #include "csvrd.h"
+#include "gunz.h"
 #include "rchk.h"
 
 namespace {
@@ -166,11 +168,12 @@ SEXP C_clab_r_dfmt(SEXP x) {
 extern "C" {
 
 //' @noRd
-SEXP C_clab_r_csv(SEXP txt) {
+SEXP C_clab_r_csv(SEXP txt, SEXP maxrows) {
   if (TYPEOF(txt) != RAWSXP) clab::fail("the text must be raw bytes.");
   Csv r;
   const char *p = reinterpret_cast<const char *>(RAW(txt));
-  csv(p, p + XLENGTH(txt), r);
+  const double mr = Rf_asReal(maxrows);
+  csv(p, p + XLENGTH(txt), r, std::isfinite(mr) && mr >= 0 && mr < 9e18 ? static_cast<long>(mr) : -1);
   SEXP o = PROTECT(Rf_allocVector(VECSXP, 4));
   SEXP st = PROTECT(Rf_allocVector(REALSXP, 4));
   REAL(st)[0] = r.code;
@@ -201,6 +204,22 @@ SEXP C_clab_r_csv(SEXP txt) {
   }
   UNPROTECT(1);
   return o;
+}
+
+//' The data of the gzip bytes b, capped at gunz::gzcap() of their length
+//' (src/gunz.h, the command line's copy), or the code of the refusal as an
+//' integer: 1 not a gzip file, 2 truncated or damaged, 3 more than the cap.
+//' @noRd
+SEXP C_clab_r_gunz(SEXP b) {
+  if (TYPEOF(b) != RAWSXP) clab::fail("the file must be raw bytes.");
+  const std::size_t n = static_cast<std::size_t>(XLENGTH(b));
+  std::string o;
+  const int rc = gunz::gunzip(RAW(b), n, gunz::gzcap(n), o);
+  if (rc != 0) return Rf_ScalarInteger(rc);
+  SEXP r = PROTECT(Rf_allocVector(RAWSXP, static_cast<R_xlen_t>(o.size())));
+  if (!o.empty()) std::memcpy(RAW(r), o.data(), o.size());
+  UNPROTECT(1);
+  return r;
 }
 
 }  // extern "C"

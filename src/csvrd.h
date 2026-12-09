@@ -7,6 +7,8 @@
 
 #include <climits>
 #include <cstddef>
+#include <cstdio>
+#include <cstring>
 #include <string>
 #include <vector>
 
@@ -31,7 +33,8 @@ inline bool utf8ok(const std::string &s) {
 struct Csv {
   int code = 0;  // 0, or the refusal: 1 ragged, 2 a quote inside a field
                  // not quoted, 3 a quote never closed, 4 text after a
-                 // closing quote, 5 a NUL byte, 6 no header
+                 // closing quote, 5 a NUL byte, 6 no header, 7 more
+                 // rows than the most asked for (line: where it starts)
   long line = 0, nf = 0, nh = 0;
   std::vector<std::vector<std::string>> col;  // the header's fields first
   std::vector<std::vector<char>> na;
@@ -59,7 +62,9 @@ inline std::string u8fix(const std::string &f) {
   return o;
 }
 
-inline void csv(const char *p, const char *e, Csv &r) {
+// maxrows: the most rows to read (-1: no limit); the reader stops at the
+// next one, before it is kept, with code 7.
+inline void csv(const char *p, const char *e, Csv &r, long maxrows = -1) {
   if (e - p >= 3 && std::memcmp(p, "\xef\xbb\xbf", 3) == 0) p += 3;
   long line = 1, start = 1;
   std::vector<std::string> rec;
@@ -144,6 +149,10 @@ inline void csv(const char *p, const char *e, Csv &r) {
       ++line;
     }
     put();
+    if (maxrows >= 0 && r.code == 0 && !r.col.empty() && static_cast<long>(r.col[0].size()) - 1 > maxrows) {
+      fail(7, start);
+      return;
+    }
     start = line;
   }
   if (r.code == 0 && r.col.empty()) r.code = 6;

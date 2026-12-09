@@ -80,6 +80,8 @@
 #include "cyq.h"
 #include "sgnl.h"
 #include "csvrd.h"
+#include "gunz.h"
+#include "tabok.h"
 #include "dgk.h"
 #include "ebk.h"
 #include "erk.h"
