@@ -64,6 +64,19 @@ jobs:
         with:
           args: 'c("--no-manual", "--as-cran")'
           error-on: '"warning"'
+      # The package and the command line built from the same kernels on the
+      # same arm64 machine, both without contraction (src/Makevars,
+      # cli/Makefile): the reference table made again by this R
+      # (dev/clref.R) and every case of it run through the command line
+      # (cli/test.sh), so that the two builds cannot round apart unseen
+      - name: R and the command line agree on arm64 (cli/test.sh)
+        if: matrix.os == 'ubuntu-24.04-arm'
+        run: |
+          mkdir -p "$RUNNER_TEMP/lib"
+          R CMD INSTALL --no-docs --library="$RUNNER_TEMP/lib" .
+          make -C cli -j4 crimlab
+          Rscript dev/clref.R "$RUNNER_TEMP/lib"
+          sh cli/test.sh cli/crimlab
       # A test process that dies leaves no R error. On Windows, rerun the
       # file it died in by itself, with the location of each expectation
       # as it passes, under gdb when the toolchain has it, and print the

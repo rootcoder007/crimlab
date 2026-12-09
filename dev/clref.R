@@ -3125,6 +3125,12 @@ ok("nbreg", y = c(0, 15, 1, 22, 0, 2, 12, 1, 0, 5, 9, 2, 0, 7, 4, 1, 6, 0, 3, 3)
    x = data.frame(x2 = rep(c(0, 1), 10), x1 = c(2, 5, 1, 9, 3, 4, 12, 2, 1, 8, 7, 6, 3, 11, 5, 4, 9, 2, 13, 6) / 30),
    expo = c(1.2, 0.8, 1, 1.5, 0.9, 1.1, 2, 0.7, 1, 1.3, 1.4, 0.9, 0.6, 1.8, 1, 0.8, 1.2, 0.5, 2.2, 1))
 ok("nbreg", y = c(1, 2, 1, 2, 1, 2, 1, 2), x = c(0, 0, 0, 0, 1, 1, 1, 1))
+# the case of stress round 3 L10: R and the command line called the kernel
+# with different starts (29 against 30 iterations); one kernel now
+ok("nbreg", y = c(0, 15, 1, 22, 0, 2, 12, 1, 0, 5, 9, 2, 0, 7, 4, 1, 6, 0, 3, 3),
+   x = data.frame(x2 = c(0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1),
+                  x1 = c(0.06722508469875901, 0.16830396218923852, 0.03328163142859315, 0.29877146475669, 0.09918012453988195, 0.13403667476462822, 0.3960403373092413, 0.0667636584341526, 0.03352539006620646, 0.268375085114191, 0.23426658180744078, 0.19965585373342037, 0.09944932826235892, 0.3653125761449337, 0.1660143045646449, 0.13429803466175994, 0.2980260002799332, 0.06634995416924357, 0.4343204373833724, 0.2004068957613781)),
+   expo = c(1.2115527389310299, 0.80737958631292, 1, 1.510688889082521, 0.8915754173132592, 1.0924560889583081, 2, 0.6981701905978843, 1, 1.310205259864684, 1.392118855827488, 0.9059075106927195, 0.5951178443413228, 1.7976352426931264, 1, 0.799426965687424, 1.1960726359281688, 0.5006055909395218, 2.1945184788601475, 1))
 bad("nbreg", y = c(0, 0, 0))
 bad("nbreg", y = c(1, 1.5, 2))
 bad("nbreg", y = c(1, 2, 3, 4), x = cbind(c(1, 2, 3, 4), c(1, 2, 3, 4)))
@@ -5555,7 +5561,10 @@ out <- file.path("cli", "test.tsv")
 old <- readLines(out, encoding = "UTF-8")
 mark <- grep("^# made by dev/clref.R", old)
 keep <- if (length(mark)) old[seq_len(mark[1L] - 1L)] else old
-writeLines(c(keep, "# made by dev/clref.R: do not edit the lines below", cases), out, useBytes = TRUE)
+# the cases written by the other generators after ours, kept as they are
+km <- grep("^# kept as written by the other generators", old)
+tail <- if (length(km)) old[km[1L]:length(old)] else character(0)
+writeLines(c(keep, "# made by dev/clref.R: do not edit the lines below", cases, tail), out, useBytes = TRUE)
 cat(length(cases), "cases written to", out, "\n")
 outf <- file.path("cli", "testf.tsv")
 hf <- "# made by dev/clref.R: cases that read the files of cli/vp, run in cli/"

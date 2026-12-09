@@ -72,11 +72,12 @@ class Build(build_ext):
 
     def build_extensions(self):
         msvc = self.compiler.compiler_type == "msvc"
-        # no -ffp-contract: the kernels give the same results within the
-        # bounds of cli/tol.tsv whether or not a compiler fuses a product
-        # and a sum, as the R package does without the flag
+        # -ffp-contract=off: no fused multiply-add where the source has a
+        # product and a sum, as the R package, the command line and the
+        # other bindings compile the same kernels (MSVC's default
+        # /fp:precise does not contract)
         flags = (["/std:c++17", "/EHsc", "/bigobj", "/W3"] if msvc
-                 else ["-std=c++17", "-Wall", "-Wextra", "-g0"])
+                 else ["-std=c++17", "-Wall", "-Wextra", "-g0", "-ffp-contract=off"])
         if os.environ.get("CLAB_WERROR") == "1":
             flags.append("/WX" if msvc else "-Werror")
         for e in self.extensions:

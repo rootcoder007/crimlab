@@ -29,8 +29,17 @@ OBJECTS = u_g01.o u_g02.o u_g03.o u_g04.o u_g05.o u_g06.o u_g07.o u_g08.o u_g09.
 # package installs them for the user to run, not to debug, so nothing a user
 # sees is lost. It also stops the LTO link thrashing swap on a small machine.
 #
+# -ffp-contract=off, in the same place for the same reason (it must come
+# after anything R adds): no fused multiply-add where the source has a
+# product and a sum. GCC contracts across statements by default on arm64
+# (and on x86-64 with -march past the baseline), so without it the package
+# and the command line (cli/Makefile, CMakeLists.txt, which compile the
+# same kernels with it) rounded differently, and an iteration count or a
+# near-zero value of the reference table moved; every build of the kernels
+# now rounds as the source is written.
+#
 # A user who wants to debug the package can install with
 #   CXXFLAGS="-g" R CMD INSTALL crimlab
 # and the last -g in the line wins again.
 %.o: %.cpp
-	$(CXX) $(ALL_CPPFLAGS) $(ALL_CXXFLAGS) -g0 -c $< -o $@
+	$(CXX) $(ALL_CPPFLAGS) $(ALL_CXXFLAGS) -g0 -ffp-contract=off -c $< -o $@
