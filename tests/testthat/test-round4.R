@@ -128,7 +128,8 @@ test_that("the loops of stress round 4 poll for an interrupt", {
     cortbl = quote(cortbl(df, mthd = "pearson")),
     erltr = quote(erltr(lam, mu = 2, c = ceiling(lam / 2) + 2, tgt = 0.2)),
     erlcyc = quote(erlcyc(lbar = 256, ra = 1, mu = 16, tgt = 0.2,
-                          rules = "savg"))
+                          rules = "savg")),
+    fzmode = quote(fzmode(inc[, 1], inc[, 2], r = 0.1))
   )
   for (nm in names(calls)) {
     expect_true(r4stops(eval(calls[[nm]])), info = nm)

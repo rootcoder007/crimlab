@@ -98,6 +98,7 @@ int clab_fzmode(const double *x, const double *y, int n, double r, int *iwork,
   g.build(x, y, n, b[0], b[1], b[2], b[3],
           std::fmax(r, side / std::sqrt(static_cast<double>(n))), iwork);
   for (int t = 0; t < n; ++t) {  // in cell order, for memory locality
+    if (kutil::stop(64.0)) return CLAB_EINTR;
     const int i = g.ord[t];
     int c = 0;
     within(g, x, y, x[i], y[i], r, true, [&c](int) { ++c; });
