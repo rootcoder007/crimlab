@@ -134,10 +134,7 @@ tfarim <- function(y, x = NULL, tf = NULL, order = c(0, 0, 0),
   fn <- "tfarim"
   y <- .cknum(y, "y", fn, scalar = FALSE)
   n <- length(y)
-  # orders and lags beyond the series are refused before any vector of
-  # their length is made (.tfnames())
-  order <- .cknum(order, "order", fn, scalar = FALSE, min = 0, max = n,
-                  whole = TRUE)
+  order <- .cknum(order, "order", fn, scalar = FALSE, min = 0, whole = TRUE)
   if (length(order) != 3L) .ckstop(fn, "`order` must be c(p, d, q)")
   mean <- .ckflag(mean, "mean", fn)
   if (mean && order[2] > 0) .ckstop(fn, "`mean` needs `d` = 0")
@@ -197,16 +194,22 @@ plot.tfarim <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
 .tfarim2 <- function(y, tf, order, mean, xnew, level, fn, n, xm) {
   nk <- ncol(xm)
   tf <- if (is.null(tf)) matrix(0, nk, 3L) else
-    matrix(.cknum(.tfv(tf), "tf", fn, scalar = FALSE, min = 0, max = n,
-                  whole = TRUE), ncol = 3L, byrow = TRUE)
+    matrix(.cknum(.tfv(tf), "tf", fn, scalar = FALSE, min = 0, whole = TRUE),
+           ncol = 3L, byrow = TRUE)
   if (nrow(tf) != nk) {
     .ckstop(fn, "`tf` must have a row c(r, s, b) per input")
   }
   level <- .cknum(level, "level", fn, positive = TRUE, max = 1)
   if (level >= 1) .ckstop(fn, "`level` must be below 1")
   sp <- list(tf = tf, p = order[1], d = order[2], q = order[3], mean = mean)
-  nm <- .tfnames(colnames(xm), sp)
+  # lags and orders past the series are refused in the kernel's and the
+  # later check's words before .tfnames() makes vectors of their length
+  if (any(tf >= n)) {
+    .ckstop(fn, "`tf` must hold whole numbers from 0 below the length of `y`")
+  }
   na <- n - sp$d - sp$p
+  if (na <= 1 || sp$q >= n) .ckstop(fn, "`y` is too short for the model")
+  nm <- .tfnames(colnames(xm), sp)
   if (na <= length(nm) + 1) .ckstop(fn, "`y` is too short for the model")
   ag <- list(y = y, x = xm, tf = tf, p = sp$p, d = sp$d, q = sp$q,
              mean = mean, na = na)
