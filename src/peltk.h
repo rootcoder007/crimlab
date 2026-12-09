@@ -32,7 +32,7 @@ inline Pelt pelt(const std::vector<double> &y, double pen, double s2, double ms)
   long double a1 = 0, a2 = 0;
   for (std::size_t i = 0; i < n; ++i) {
     const double v = y[i] - mu;
-    a1 += v, a2 += v * v;
+    a1 += v, a2 += static_cast<long double>(v) * v;
     s1[i + 1] = static_cast<double>(a1);
     sq[i + 1] = static_cast<double>(a2);
   }

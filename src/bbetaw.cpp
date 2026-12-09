@@ -92,20 +92,20 @@ SEXP C_clab_r_bwpop(SEXP pc, SEXP lc, SEXP ac, SEXP n, SEXP P, SEXP L, SEXP A) {
         if (tot[j] > 0) s += at(c, j) / tot[j];
       }
       const double sd = static_cast<double>(s);
-      ss += sd * sd;
+      ss += static_cast<long double>(sd) * sd;
     }
     for (std::size_t c : cols) {
       for (std::size_t j = 0; j < sp; ++j) {
         if (!(tot[j] > 0)) continue;
         const double p = at(c, j) / tot[j];
-        pp += p * p;
+        pp += static_cast<long double>(p) * p;
       }
     }
     mb[k] = (static_cast<double>(ss) - static_cast<double>(pp)) / static_cast<double>(r * (r - 1));
     for (std::size_t j = 0; j < sp; ++j) {
       if (!(tot[j] > 0)) continue;
       long double w = 0.0L;
-      for (std::size_t c : cols) w += at(c, j) * (at(c, j) - 1);
+      for (std::size_t c : cols) w += static_cast<long double>(at(c, j)) * (at(c, j) - 1);
       num[k * sp + j] = static_cast<double>(w) / (tot[j] * (tot[j] - 1)) - mb[k];
     }
     den[k] = 1 - mb[k];
@@ -148,7 +148,7 @@ SEXP C_clab_r_bwind(SEXP y) {
     long double c = 0.0L, c2 = 0.0L;
     const double *col = x + static_cast<std::size_t>(j) * sn;
     for (std::size_t i = 0; i < sn; ++i) c += col[i];
-    for (std::size_t i = 0; i < sn; ++i) c2 += col[i] * col[i];
+    for (std::size_t i = 0; i < sn; ++i) c2 += static_cast<long double>(col[i]) * col[i];
     const double cs = static_cast<double>(c);
     REAL(mb)[j] = (1 + (cs * cs - static_cast<double>(c2)) / nn) / 2;
   }

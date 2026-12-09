@@ -49,7 +49,7 @@ inline double lmean(const std::vector<double> &x) {
 inline double lvar(const std::vector<double> &x) {
   const double m = lmean(x);
   long double s = 0;
-  for (double v : x) s += (v - m) * (v - m);
+  for (double v : x) s += static_cast<long double>(v - m) * (v - m);
   return static_cast<double>(s / static_cast<long double>(x.size() - 1));
 }
 

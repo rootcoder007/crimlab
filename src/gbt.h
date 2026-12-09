@@ -155,18 +155,18 @@ inline double gbz(const Gb &m, const Gpar &p, std::size_t j) {
 // Sums of products, as R's sum() of an element-wise product.
 inline double gbs(const std::vector<double> &a, const std::vector<double> &b) {
   long double s = 0;
-  for (std::size_t i = 0; i < a.size(); ++i) s += a[i] * b[i];
+  for (std::size_t i = 0; i < a.size(); ++i) s += static_cast<long double>(a[i]) * b[i];
   return static_cast<double>(s);
 }
 inline double gbs(const std::vector<double> &a, const std::vector<double> &b, const std::vector<double> &c2) {
   long double s = 0;
-  for (std::size_t i = 0; i < a.size(); ++i) s += a[i] * b[i] * c2[i];
+  for (std::size_t i = 0; i < a.size(); ++i) s += static_cast<long double>(a[i]) * b[i] * c2[i];
   return static_cast<double>(s);
 }
 inline double gbs(const std::vector<double> &a, const std::vector<double> &b, const std::vector<double> &c2,
                   const std::vector<double> &d) {
   long double s = 0;
-  for (std::size_t i = 0; i < a.size(); ++i) s += a[i] * b[i] * c2[i] * d[i];
+  for (std::size_t i = 0; i < a.size(); ++i) s += static_cast<long double>(a[i]) * b[i] * c2[i] * d[i];
   return static_cast<double>(s);
 }
 

@@ -986,7 +986,7 @@ void cure(const std::vector<double> &y, const std::vector<double> &mu, const std
     r.x[j] = x[o[j]];
     r.res[j] = y[o[j]] - mu[o[j]];
     cs += r.res[j];
-    cq += r.res[j] * r.res[j];
+    cq += static_cast<long double>(r.res[j]) * r.res[j];
     r.cum[j] = static_cast<double>(cs);
     r.s2[j] = static_cast<double>(cq);
   }

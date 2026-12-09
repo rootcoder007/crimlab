@@ -91,13 +91,13 @@ inline double nwlag(const std::vector<double> &sco, std::size_t n, int p, const 
     long double s = 0.0;
     for (std::size_t i = 0; i < n; ++i) {
       const auto it = key.find(std::make_pair(u[i], tv[i] - j));
-      if (it != key.end()) s += h[i] * h[it->second];
+      if (it != key.end()) s += static_cast<long double>(h[i]) * h[it->second];
     }
     sg.push_back(static_cast<double>(s));
   }
   long double a = 0.0, b = 0.0;
   for (int j = 1; j <= nn; ++j) {
-    a += j * sg[static_cast<std::size_t>(j)];
+    a += static_cast<long double>(j) * sg[static_cast<std::size_t>(j)];
     b += sg[static_cast<std::size_t>(j)];
   }
   const double s1 = 2 * static_cast<double>(a), s0 = sg[0] + 2 * static_cast<double>(b);

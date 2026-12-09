@@ -371,7 +371,7 @@ std::vector<double> pqrate(const std::vector<double> &g0, const std::vector<doub
     for (double v : toc) t += v - m;
     m += t / dn;
   }
-  for (std::size_t i = 0; i < n; ++i) w += static_cast<double>(i + 1) / dn * toc[i];
+  for (std::size_t i = 0; i < n; ++i) w += static_cast<long double>(static_cast<double>(i + 1) / dn) * toc[i];
   std::vector<double> e{static_cast<double>(m), static_cast<double>(w) / dn};
   for (double x : q) {
     const double nq = x * dn, k = std::floor(nq + 1e-9);
@@ -435,7 +435,7 @@ bool k_pqrate(const Node &a, Node &out, std::string &err) {
       }
       const double xm = static_cast<double>(m);
       long double ss = 0;
-      for (std::size_t k = 0; k < B; ++k) ss += (b[k * ne + i] - xm) * (b[k * ne + i] - xm);
+      for (std::size_t k = 0; k < B; ++k) ss += static_cast<long double>(b[k * ne + i] - xm) * (b[k * ne + i] - xm);
       se[i] = std::sqrt(static_cast<double>(ss / (db - 1)));
     }
   }
@@ -523,7 +523,7 @@ std::vector<double> rmq(const std::vector<double> &y, const std::vector<double> 
         long double sy = 0, sw = 0;
         for (std::size_t i = 0; i < el.size(); ++i) {
           if (el[i] != z) continue;
-          sy += wl[i] * yl[i];
+          sy += static_cast<long double>(wl[i]) * yl[i];
           sw += wl[i];
         }
         z = static_cast<double>(sy) / static_cast<double>(sw);
@@ -693,12 +693,12 @@ std::vector<double> stat(const double *n, const std::vector<double> &l, std::siz
     sd += d[j];
   }
   long double s = 0;
-  for (std::size_t q = 0; q < k * k; ++q) s += n[q] * l[q];
+  for (std::size_t q = 0; q < k * k; ++q) s += static_cast<long double>(n[q]) * l[q];
   const double ls = static_cast<double>(s) / tot;
   double lk = 0;
   for (std::size_t j = 0; j < k; ++j) {
     long double c = 0;
-    for (std::size_t i = 0; i < k; ++i) c += rs[i] * l[i + k * j];
+    for (std::size_t i = 0; i < k; ++i) c += static_cast<long double>(rs[i]) * l[i + k * j];
     lk = j == 0 ? static_cast<double>(c) : std::min(lk, static_cast<double>(c));
   }
   lk /= tot;
@@ -1368,9 +1368,9 @@ bool k_eqbase(const Node &a, Node &out, std::string &err) {
   for (std::size_t i = 0; i < n; ++i) {
     const std::size_t q = static_cast<std::size_t>(g[i]) - 1;
     sw[q] += w[i];
-    swy[q] += w[i] * y[i];
+    swy[q] += static_cast<long double>(w[i]) * y[i];
     aw += w[i];
-    awy += w[i] * y[i];
+    awy += static_cast<long double>(w[i]) * y[i];
     cn[q] += 1;
   }
   std::vector<double> pg(G);
@@ -1399,10 +1399,10 @@ bool k_eqbase(const Node &a, Node &out, std::string &err) {
     const std::size_t q = static_cast<std::size_t>(g[i]) - 1;
     ws[i] = w[i] * (y[i] == 1 ? fp[q] : fq[q]);
     s1[q] += ws[i];
-    s2[q] += ws[i] * ws[i];
-    sy[q] += ws[i] * y[i];
+    s2[q] += static_cast<long double>(ws[i]) * ws[i];
+    sy[q] += static_cast<long double>(ws[i]) * y[i];
     k1[q] += w[i];
-    k2[q] += w[i] * w[i];
+    k2[q] += static_cast<long double>(w[i]) * w[i];
   }
   std::vector<double> bw(G), ess(G), essr(G);
   for (std::size_t q = 0; q < G; ++q) {
@@ -1574,10 +1574,10 @@ Node gtw(const std::vector<double> &y, const std::vector<double> &p, const std::
       c[q + 1] += p[i];
       continue;
     }
-    c[q + 1] += p[i] * y[i];
-    c[q + 2] += p[i] * (1 - y[i]);
-    c[q + 3] += (1 - p[i]) * (1 - y[i]);
-    c[q + 4] += (1 - p[i]) * y[i];
+    c[q + 1] += static_cast<long double>(p[i]) * y[i];
+    c[q + 2] += static_cast<long double>(p[i]) * (1 - y[i]);
+    c[q + 3] += static_cast<long double>(1 - p[i]) * (1 - y[i]);
+    c[q + 4] += static_cast<long double>(1 - p[i]) * y[i];
   }
   const double na = kutil::nan();
   std::vector<double> v[11];
@@ -1827,7 +1827,7 @@ Node gmix(const std::vector<Roc> &rs, const std::vector<Mx> &mix, const std::vec
     }
     for (std::size_t i : ix[q]) {
       long double v = 0;
-      for (std::size_t k = 0; k < ki.size(); ++k) v += kw[k] * (s[i] > r.cut[ki[k]] ? 1.0 : 0.0);
+      for (std::size_t k = 0; k < ki.size(); ++k) v += static_cast<long double>(kw[k]) * (s[i] > r.cut[ki[k]] ? 1.0 : 0.0);
       p[i] = static_cast<double>(v);
     }
   }
@@ -1846,8 +1846,8 @@ Node gmix(const std::vector<Roc> &rs, const std::vector<Mx> &mix, const std::vec
 double pcost(const std::vector<double> &y, const std::vector<double> &p, double ratio) {
   long double a = 0, b = 0;
   for (std::size_t i = 0; i < y.size(); ++i) {
-    a += p[i] * (1 - y[i]);
-    b += (1 - p[i]) * y[i];
+    a += static_cast<long double>(p[i]) * (1 - y[i]);
+    b += static_cast<long double>(1 - p[i]) * y[i];
   }
   return (static_cast<double>(a) + ratio * static_cast<double>(b)) / static_cast<double>(y.size());
 }
@@ -2270,7 +2270,7 @@ double sls(const double *z, std::size_t n, const std::vector<double> &m, const s
   for (std::size_t i = 0; i < n; ++i) {
     const double v = m[i] * z[i];
     const double l = lgt ? (v > 0 ? std::log1p(std::exp(-v)) : -v + std::log1p(std::exp(v))) : (v <= 0 ? 1.0 : 0.0);
-    s += w[i] * l;
+    s += static_cast<long double>(w[i]) * l;
   }
   return static_cast<double>(s) / static_cast<double>(n);
 }
@@ -2384,8 +2384,8 @@ void srlx(const std::vector<double> &x, std::size_t n, std::size_t d, const std:
       long double sg = 0, sh = 0;
       for (std::size_t i = 0; i < n; ++i) {
         const double xi = xx(i, j);
-        sg += w[i] * (pr[i] - (m[i] + 1) / 2) * xi;
-        sh += w[i] * pr[i] * (1 - pr[i]) * (xi * xi);
+        sg += static_cast<long double>(w[i]) * (pr[i] - (m[i] + 1) / 2) * xi;
+        sh += static_cast<long double>(w[i]) * pr[i] * (1 - pr[i]) * (static_cast<long double>(xi) * xi);
       }
       const double g = static_cast<double>(sg) / nd, h = static_cast<double>(sh) / nd;
       double st = g / (std::isnan(h) ? h : std::max(h, 1e-12));
@@ -2411,7 +2411,7 @@ void srlx(const std::vector<double> &x, std::size_t n, std::size_t d, const std:
   long double t = 0;
   for (std::size_t j = 0; j < p; ++j) {
     long double sg = 0;
-    for (std::size_t i = 0; i < n; ++i) sg += w[i] * (pr[i] - (m[i] + 1) / 2) * xx(i, j);
+    for (std::size_t i = 0; i < n; ++i) sg += static_cast<long double>(w[i]) * (pr[i] - (m[i] + 1) / 2) * xx(i, j);
     const double g = static_cast<double>(sg) / nd;
     t += g > 0 ? g * (-hi[j] - be[j]) : g * (hi[j] - be[j]);
   }
@@ -3719,7 +3719,7 @@ Ent entcm(const std::vector<double> &miss, const std::vector<double> &days, cons
       all += miss[i] == 100;
       half += miss[i] >= 50;
       if (hd) {
-        md += miss[i] * days[i];
+        md += static_cast<long double>(miss[i]) * days[i];
         dd += days[i];
       }
       if (!ref.empty()) {
@@ -4140,8 +4140,8 @@ bool k_scrl(const Node &a, Node &out, std::string &err) {
   if (mt == 1) {
     const double ms = scmean(s), md = scmean(d);
     long double q = 0, q2 = 0;
-    for (double e : s) q += (e - ms) * (e - ms);
-    for (double e : d) q2 += (e - md) * (e - md);
+    for (double e : s) q += static_cast<long double>(e - ms) * (e - ms);
+    for (double e : d) q2 += static_cast<long double>(e - md) * (e - md);
     const double s2 = (static_cast<double>(q) + static_cast<double>(q2)) / (n - 2);
     if (s2 == 0) {
       code = 1;
@@ -4272,7 +4272,7 @@ double semk(const std::vector<double> &p, const std::vector<double> &cnt, const 
         pe *= 1 - std::pow(dd, m[j]);
       } else {
         din = true;
-        dv *= pc * p[j];
+        dv *= static_cast<long double>(pc) * p[j];
       }
     }
     const double pe2 = static_cast<double>(pe) * (m[qi] > 0 ? std::pow(dd, m[qi]) : 1);

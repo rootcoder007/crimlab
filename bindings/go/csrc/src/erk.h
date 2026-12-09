@@ -90,7 +90,7 @@ inline bool erlrk(const std::vector<double> &lam, double mu, const std::vector<d
     for (std::size_t k = 0; k < K; ++k) {
       const double kk = static_cast<double>(k);
       if (kk >= c) a += p[k];
-      e += std::max(kk - c, 0.0) * p[k];
+      e += static_cast<long double>(std::max(kk - c, 0.0)) * p[k];
     }
     pd = static_cast<double>(a);
     lq = static_cast<double>(e);
@@ -218,7 +218,7 @@ inline bool erltr(const std::vector<double> &lam, double mu, const std::vector<d
     o.pdmax = std::max(o.pdmax, o.pd[j]);
     sl += lam[j];
   }
-  for (std::size_t j = 0; j < np; ++j) sw += lam[j] * o.pd[j];
+  for (std::size_t j = 0; j < np; ++j) sw += static_cast<long double>(lam[j]) * o.pd[j];
   if (tgt > 0) o.rel = static_cast<double>(nok / static_cast<long double>(np));
   o.pdavg = sl > 0 ? static_cast<double>(sw) / static_cast<double>(sl) : 0;
   return true;
@@ -313,9 +313,9 @@ inline std::array<double, 7> erl1(double lam, double mu, double c, double t, dou
     const double kk = static_cast<double>(k);
     if (kk >= c) {
       pw += p[k];
-      s1 += p[k] * g[k - ci];
+      s1 += static_cast<long double>(p[k]) * g[k - ci];
     }
-    if (kk > c) lq += (kk - c) * p[k];
+    if (kk > c) lq += static_cast<long double>(kk - c) * p[k];
     if (kk < c) s0 += p[k];
   }
   const double lqd = static_cast<double>(lq);

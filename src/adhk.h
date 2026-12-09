@@ -120,7 +120,7 @@ inline Crv curve(const std::vector<double> &tp, double dt, const std::vector<dou
     bool f = false;
     for (std::size_t i = s; i < n; ++i) l = l + dt * rate(cs[i], tg, l, f);
     long double q = 0;
-    for (double e : y) q += (l - e) * (l - e);
+    for (double e : y) q += static_cast<long double>(l - e) * (l - e);
     const double c = static_cast<double>(q);
     r.len[j - 1] = l;
     r.fl[j - 1] = f;

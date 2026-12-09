@@ -191,7 +191,7 @@ void bbpost(const std::vector<double> &y, const std::vector<double> &n, int m, d
   for (std::size_t i = 0; i < M; ++i) {
     c += pm[i];
     cu[i] = static_cast<double>(c);
-    me += pm[i] * mv[i];
+    me += static_cast<long double>(pm[i]) * mv[i];
   }
   std::size_t im = 0;
   while (im + 1 < M && !(cu[im] >= 0.5)) ++im;
@@ -294,7 +294,7 @@ inline bool blsig0(const std::vector<double> &a, const std::vector<double> &b, l
     w.resize(m);
     for (std::size_t i = 0; i < m; ++i) {
       const double dx = x[i] - mx, dy = y[i] - my, e = x[i] - y[i];
-      sxx += dx * dx, syy += dy * dy, sxy += dx * dy;
+      sxx += static_cast<long double>(dx) * dx, syy += static_cast<long double>(dy) * dy, sxy += static_cast<long double>(dx) * dy;
       w[i] = e * e;
     }
     const double den = std::sqrt(static_cast<double>(sxx) * static_cast<double>(syy));

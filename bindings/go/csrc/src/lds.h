@@ -36,7 +36,7 @@ inline St stat(const Dvec &P, std::size_t n0, const Dvec &y, const std::vector<i
       const double p = P[j * n0 + i[r]], yy = y[i[r]], dc = p >= cut ? 1.0 : 0.0;
       if (lk == 0) {
         const double d = p - yy;
-        L += d * d;
+        L += static_cast<long double>(d) * d;
       } else if (lk == 1) {
         L += dc != yy;
       } else {

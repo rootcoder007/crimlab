@@ -37,7 +37,7 @@ inline double mean(const V &x) {
 inline double var(const V &x) {
   const double m = mean(x);
   long double s = 0;
-  for (double e : x) s += (e - m) * (e - m);
+  for (double e : x) s += static_cast<long double>(e - m) * (e - m);
   return static_cast<double>(s / static_cast<long double>(x.size() - 1));
 }
 
@@ -78,7 +78,7 @@ inline Hws hwstart(const V &y, int f, bool mult) {
   for (int i = 0; i < l; ++i) {
     if (i + o - (nf - 1) < 0 || i + o >= l) continue;
     long double z = 0;
-    for (int j = 0; j < nf; ++j) z += w[static_cast<std::size_t>(j)] * y[static_cast<std::size_t>(i + o - j)];
+    for (int j = 0; j < nf; ++j) z += static_cast<long double>(w[static_cast<std::size_t>(j)]) * y[static_cast<std::size_t>(i + o - j)];
     tr[static_cast<std::size_t>(i)] = static_cast<double>(z);
     ok[static_cast<std::size_t>(i)] = 1;
   }
@@ -106,9 +106,9 @@ inline Hws hwstart(const V &y, int f, bool mult) {
   const double mk = mean(k), md = mean(d);
   long double sxy = 0, sxx = 0;
   for (std::size_t i = 0; i < d.size(); ++i) {
-    sxy += (k[i] - mk) * (d[i] - md);
+    sxy += static_cast<long double>(k[i] - mk) * (d[i] - md);
     const double e = k[i] - mk;
-    sxx += e * e;
+    sxx += static_cast<long double>(e) * e;
   }
   h.b = static_cast<double>(sxy) / static_cast<double>(sxx);
   h.l = md - h.b * mk;
@@ -142,7 +142,7 @@ inline Hwr hwrun(const V &y, int f, const double *p, const Hws &st, bool mult, b
   for (int t = f; t < n; ++t) {
     const double e = y[static_cast<std::size_t>(t)] - r.fit[static_cast<std::size_t>(t - f)];
     r.res.push_back(e);
-    ss += e * e;
+    ss += static_cast<long double>(e) * e;
   }
   r.sse = static_cast<double>(ss);
   r.a = lv;
@@ -320,7 +320,7 @@ inline Fit run(const V &y, int f, const double *p0, const bool *fr0, bool mult, 
     long double sm = 0;
     for (int j = 1; j <= k - 1; ++j) {
       const double ps = p[0] * (1 + j * p[1]) + (j % f == 0 ? 1 : 0) * p[2] * (1 - p[0]);
-      sm += ps * ps;
+      sm += static_cast<long double>(ps) * ps;
     }
     const double v = o.s2 * (1 + (k > 1 ? static_cast<double>(sm) : 0));
     o.lo.push_back(ft - z * std::sqrt(v));

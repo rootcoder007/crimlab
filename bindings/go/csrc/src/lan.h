@@ -685,7 +685,7 @@ inline Vec wv(const Wt &w, const Vec &v, std::size_t n) {
   Vec o(n);
   for (std::size_t i = 0; i < n; ++i) {
     long double s = 0;
-    for (int q = w.rp[i]; q < w.rp[i + 1]; ++q) s += w.w[zz(q)] * v[zz(w.ci[zz(q)])];
+    for (int q = w.rp[i]; q < w.rp[i + 1]; ++q) s += static_cast<long double>(w.w[zz(q)]) * v[zz(w.ci[zz(q)])];
     o[i] = static_cast<double>(s);
   }
   return o;
@@ -693,7 +693,7 @@ inline Vec wv(const Wt &w, const Vec &v, std::size_t n) {
 inline Vec wtv(const Wt &w, const Vec &v, std::size_t n) {
   std::vector<long double> s(n, 0);
   for (std::size_t i = 0; i < n; ++i) {
-    for (int q = w.rp[i]; q < w.rp[i + 1]; ++q) s[zz(w.ci[zz(q)])] += w.w[zz(q)] * v[i];
+    for (int q = w.rp[i]; q < w.rp[i + 1]; ++q) s[zz(w.ci[zz(q)])] += static_cast<long double>(w.w[zz(q)]) * v[i];
   }
   Vec o(n);
   for (std::size_t i = 0; i < n; ++i) o[i] = static_cast<double>(s[i]);

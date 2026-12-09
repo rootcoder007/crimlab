@@ -279,7 +279,7 @@ bool k_erllag(const Node &a, Node &out, std::string &err) {
     std::vector<double> cum(n + 1, 0.0);
     long double c = 0;
     for (std::size_t i = 0; i < n; ++i) {
-      c += l[i] * plen;
+      c += static_cast<long double>(l[i]) * plen;
       cum[i + 1] = static_cast<double>(c);
     }
     const double tl = dn * plen;

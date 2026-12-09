@@ -197,8 +197,8 @@ Mc mc1(const std::vector<double> &y, const std::vector<double> &o, int nu, int n
       for (std::size_t i = 0; i < N; ++i) {
         const std::size_t e = j * N + i;
         nf[e] = f.l[e] + (f.u[i] + f.t[j]);
-        dn += (nf[e] - f.fit[e]) * (nf[e] - f.fit[e]);
-        fn += nf[e] * nf[e];
+        dn += static_cast<long double>(nf[e] - f.fit[e]) * (nf[e] - f.fit[e]);
+        fn += static_cast<long double>(nf[e]) * nf[e];
       }
     }
     f.fit = nf;
@@ -282,7 +282,7 @@ bool k_mdsspp(const Node &a, Node &out, std::string &) {
   const std::vector<double> &pi = a.at("i")->d, &pj = a.at("j")->d, &dh = a.at("dhat")->d, &ds = a.at("dist")->d;
   const double n = a.at("n")->d[0];
   long double q = 0;
-  for (double e : dh) q += e * e;
+  for (double e : dh) q += static_cast<long double>(e) * e;
   const double f = std::sqrt(n * (n - 1) / 2 / static_cast<double>(q));
   std::vector<double> s(static_cast<std::size_t>(n), 0.0);
   for (std::size_t k = 0; k < dh.size(); ++k) {
@@ -333,7 +333,7 @@ Ef mdpsi(Md &z, int g, int h) {
       long double t = 0;
       for (int j = 0; j < z.K; ++j) {
         const double p = z.ga(z.pm, h, j, k);
-        if (p > 0) t += z.ga(z.mu, g, j, k) * p;
+        if (p > 0) t += static_cast<long double>(z.ga(z.mu, g, j, k)) * p;
       }
       th[k] = static_cast<double>(t);
     }
@@ -351,7 +351,7 @@ Ef mdpsi(Md &z, int g, int h) {
     return mdna(z);
   }
   long double P = 0;
-  for (int k = 0; k < z.S; ++k) P += z.Ws[k] / z.N * th[k];
+  for (int k = 0; k < z.S; ++k) P += static_cast<long double>(z.Ws[k] / z.N) * th[k];
   Ef e;
   e.est = static_cast<double>(P);
   e.phi.resize(z.y.size());
@@ -378,7 +378,7 @@ Ef mdcde(Md &z, int g, int h, int j) {
   long double e0 = 0;
   for (int k = 0; k < z.S; ++k) {
     dk[k] = z.ga(z.mu, g, j, k) - z.ga(z.mu, h, j, k);
-    e0 += z.Ws[k] / z.N * dk[k];
+    e0 += static_cast<long double>(z.Ws[k] / z.N) * dk[k];
   }
   Ef e;
   e.est = static_cast<double>(e0);
@@ -467,7 +467,7 @@ bool k_mdplug(const Node &a, Node &out, std::string &) {
       long double q = 0;
       for (std::size_t i = 0; i < n; ++i) {
         const double v = std::sqrt(z.w[i]) * u.phi[i] / z.N;
-        q += v * v;
+        q += static_cast<long double>(v) * v;
       }
       se.push_back(std::sqrt(static_cast<double>(q)));
     }

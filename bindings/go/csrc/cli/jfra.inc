@@ -632,7 +632,7 @@ bool sslr(Ctx &c, Val &out) {
 inline double rvar(const std::vector<double> &x) {
   const double m = rmean(x);
   long double s = 0;
-  for (double v : x) s += (v - m) * (v - m);
+  for (double v : x) s += static_cast<long double>(v - m) * (v - m);
   return static_cast<double>(s / static_cast<long double>(x.size() - 1));
 }
 
@@ -671,9 +671,9 @@ bool scrlr(Ctx &c, Val &out) {
   if (mt == 1) {
     const double ms = rmean(s), md = rmean(d);
     long double q = 0;
-    for (double v : s) q += (v - ms) * (v - ms);
+    for (double v : s) q += static_cast<long double>(v - ms) * (v - ms);
     long double q2 = 0;
-    for (double v : d) q2 += (v - md) * (v - md);
+    for (double v : d) q2 += static_cast<long double>(v - md) * (v - md);
     const double s2 = (static_cast<double>(q) + static_cast<double>(q2)) / (n - 2);
     if (s2 == 0) return ckstop(c, "the scores do not vary within the classes");
     const double b = (ms - md) / s2, a = -b * (ms + md) / 2;
@@ -1263,7 +1263,7 @@ bool betaw(Ctx &c, Val &out) {
       for (int i = 0; i < nr; ++i) {
         const double y = v[sat<std::size_t>(i + keep[sat<std::size_t>(q)] * nr)] - 1;
         cs += y;
-        c2 += y * y;
+        c2 += static_cast<long double>(y) * y;
       }
       const double a = static_cast<double>(cs), b2 = static_cast<double>(c2);
       mb[sat<std::size_t>(q)] = (1 + (a * a - b2) / (n * (n - 1))) / 2;

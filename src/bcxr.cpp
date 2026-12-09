@@ -65,16 +65,16 @@ SEXP C_clab_r_evdep(SEXP X_, SEXP g_) {
   for (size_t j = 0; j < p; ++j) {
     for (size_t i = 0; i < n; ++i) v[i] = q[i + j * n];
     long double a = 0;
-    for (size_t i = 0; i < n; ++i) a += v[i] * v[i];
+    for (size_t i = 0; i < n; ++i) a += static_cast<long double>(v[i]) * v[i];
     const double tot = static_cast<double>(a);
     for (size_t k = 0; k < j; ++k) {
       long double c = 0;
-      for (size_t i = 0; i < n; ++i) c += v[i] * q[i + k * n];
+      for (size_t i = 0; i < n; ++i) c += static_cast<long double>(v[i]) * q[i + k * n];
       const double cd = static_cast<double>(c);
       for (size_t i = 0; i < n; ++i) v[i] = v[i] - cd * q[i + k * n];
     }
     a = 0;
-    for (size_t i = 0; i < n; ++i) a += v[i] * v[i];
+    for (size_t i = 0; i < n; ++i) a += static_cast<long double>(v[i]) * v[i];
     const double s = static_cast<double>(a);
     if (s <= 1e-12 * tot) {
       UNPROTECT(1);
@@ -327,7 +327,7 @@ SEXP C_clab_r_cxkm(SEXP t1_, SEXP t0_, SEXP evr_, SEXP et_, SEXP dj_) {
   int sd = 0;
   for (size_t j = 0; j < J; ++j) {
     g[j] = g0[static_cast<size_t>(cxr::below(tm, et[j]))];
-    sg += g[j] * dj[j];
+    sg += static_cast<long double>(g[j]) * dj[j];
     sd += dj[j];
   }
   const double c = static_cast<double>(sg) / sd;
@@ -345,9 +345,9 @@ SEXP C_clab_r_cxcsum(SEXP m_, SEXP w_, SEXP cl_) {
   const size_t n = static_cast<size_t>(Rf_nrows(m_));
   const double *m = REAL(m_), *w = REAL(w_);
   long double a = 0, b = 0, c = 0;
-  for (size_t i = 0; i < n; ++i) a += w[i] * m[i];
-  for (size_t i = 0; i < n; ++i) b += w[i] * m[i + n];
-  for (size_t i = 0; i < n; ++i) c += w[i] * m[i + 2 * n];
+  for (size_t i = 0; i < n; ++i) a += static_cast<long double>(w[i]) * m[i];
+  for (size_t i = 0; i < n; ++i) b += static_cast<long double>(w[i]) * m[i + n];
+  for (size_t i = 0; i < n; ++i) c += static_cast<long double>(w[i]) * m[i + 2 * n];
   const double con = static_cast<double>(a) / 2, dis = static_cast<double>(b) / 2;
   const double tie = static_cast<double>(c) / 2, np = con + dis + tie;
   static const char *nm[] = {"c", "se", "con", "dis", "tie"};
@@ -369,7 +369,7 @@ SEXP C_clab_r_cxcsum(SEXP m_, SEXP w_, SEXP cl_) {
       u.swap(g);
     }
     long double q = 0;
-    for (double x : u) q += x * x;
+    for (double x : u) q += static_cast<long double>(x) * x;
     v[0] = (sd + 1) / 2;
     v[1] = std::sqrt(static_cast<double>(q)) / 2;
     v[2] = con;

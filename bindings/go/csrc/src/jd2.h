@@ -231,10 +231,10 @@ inline double fstat(const Dvec &x, const std::vector<int> &g) {
   Dvec gm(ng);
   for (std::size_t j = 0; j < ng; ++j) gm[j] = s[j] / m[j];
   long double ssb = 0, ssw = 0;
-  for (std::size_t j = 0; j < ng; ++j) ssb += m[j] * ((gm[j] - mean) * (gm[j] - mean));
+  for (std::size_t j = 0; j < ng; ++j) ssb += static_cast<long double>(m[j]) * (static_cast<long double>(gm[j] - mean) * (gm[j] - mean));
   for (std::size_t i = 0; i < n; ++i) {
     const double d = x[i] - gm[k[i]];
-    ssw += d * d;
+    ssw += static_cast<long double>(d) * d;
   }
   return (static_cast<double>(ssb) / (ng - 1.0)) / (static_cast<double>(ssw) / (n - static_cast<double>(ng)));
 }
@@ -253,7 +253,7 @@ inline double pkol(double t) {
     for (int k = 1; k <= 100; ++k) s += std::exp((2.0 * k - 1) * (2.0 * k - 1) * z);
     return 1 - std::sqrt(2 * pi) / t * static_cast<double>(s);
   }
-  for (int k = 1; k <= 100; ++k) s += (k % 2 ? 1.0 : -1.0) * std::exp((-2.0 * k * k) * (t * t));
+  for (int k = 1; k <= 100; ++k) s += static_cast<long double>(k % 2 ? 1.0 : -1.0) * std::exp((-2.0 * k * k) * (t * t));
   return 2 * static_cast<double>(s);
 }
 
@@ -496,8 +496,8 @@ inline Dm dm(const Dvec &w, const Dvec &rel, const Dvec &y, const Dvec &v, const
   long double tw = 0, sr = 0, sc = 0;
   for (std::size_t i = 0; i < n; ++i) {
     tw += w[i];
-    sr += w[i] * rel[i];
-    sc += w[i] * rel[i] * y[i];
+    sr += static_cast<long double>(w[i]) * rel[i];
+    sc += static_cast<long double>(w[i]) * rel[i] * y[i];
   }
   o.rj = static_cast<double>(sr) / static_cast<double>(tw);
   const Bud B = budget(w, rel, v, nb, rmax, rg);

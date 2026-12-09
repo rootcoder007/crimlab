@@ -93,15 +93,15 @@ bool bdq(Ctx &c, Val &out) {
   const double g = fin ? 0 : rho / (1 - rho), g2 = fin ? 0 : rho / ((1 - rho) * (1 - rho));
   long double tot = 0;
   for (double e : p) tot += e;
-  tot += p[nn] * g;
+  tot += static_cast<long double>(p[nn]) * g;
   for (double &e : p) e = static_cast<double>(e / tot);
   const double pn = p[nn], tl = pn * g, nnd = static_cast<double>(nn);
   long double l = 0, lq = 0, bs = 0, le = 0;
   for (std::size_t n = 0; n <= nn; ++n) {
     const double dn = static_cast<double>(n);
-    l += dn * p[n];
-    lq += std::max(dn - cc, 0.0) * p[n];
-    bs += std::min(dn, cc) * p[n];
+    l += static_cast<long double>(dn) * p[n];
+    lq += static_cast<long double>(std::max(dn - cc, 0.0)) * p[n];
+    bs += static_cast<long double>(std::min(dn, cc)) * p[n];
     if (n < nn) le += bir[n] * p[n];
   }
   const double L = static_cast<double>(l) + pn * (nnd * g + g2);
@@ -416,7 +416,7 @@ bool crstn(Ctx &c, Val &out) {
   long double se = 0;
   std::size_t ne = 0;
   for (std::size_t t = k + 1; t < n; ++t) {
-    se += (y[t] - fit[t]) * (y[t] - fit[t]);
+    se += static_cast<long double>(y[t] - fit[t]) * (y[t] - fit[t]);
     ++ne;
   }
   static const char *tn[] = {"croston", "sba", "tsb"};
@@ -461,7 +461,7 @@ bool cpelt(Ctx &c, Val &out) {
     s2 = std::pow(1.4826 * rmed(ad) / std::sqrt(2.0), 2);
     if (!(s2 > 0)) {
       long double v = 0;
-      for (double e : y.v) v += (e - mean) * (e - mean);
+      for (double e : y.v) v += static_cast<long double>(e - mean) * (e - mean);
       s2 = static_cast<double>(v / (n - 1));
     }
     if (!(s2 > 0)) s2 = 1;
@@ -974,8 +974,8 @@ inline void hwstart(const std::vector<double> &y, std::size_t f, bool mult, doub
   const double md = lmean(d), mk = lmean(k);
   long double sxy = 0, sxx = 0;
   for (std::size_t i = 0; i < d.size(); ++i) {
-    sxy += (k[i] - mk) * (d[i] - md);
-    sxx += (k[i] - mk) * (k[i] - mk);
+    sxy += static_cast<long double>(k[i] - mk) * (d[i] - md);
+    sxx += static_cast<long double>(k[i] - mk) * (k[i] - mk);
   }
   b = static_cast<double>(sxy / sxx);
   l = md - b * mk;
@@ -1018,7 +1018,7 @@ inline Run etsrun(const std::vector<double> &y, const Ets &md, const double *p, 
     if (md.s == 'M') sv[j] = md.e == 'A' ? sm + g * ep / bb : sm * (1 + g * ep);
   }
   long double ss = 0;
-  for (double e : res) ss += e * e;
+  for (double e : res) ss += static_cast<long double>(e) * e;
   const double dn = static_cast<double>(n);
   r.s2 = std::max(static_cast<double>(ss / dn), 1e-300);
   r.m2l = dn * std::log(2 * 3.14159265358979323846 * r.s2) + dn + 2 * static_cast<double>(lr);
@@ -1060,8 +1060,8 @@ inline Fit1 etsfit1(const std::vector<double> &y, std::size_t m, const Ets &in) 
     const double mk = lmean(kk), my = lmean(yy);
     long double sxy = 0, sxx = 0;
     for (std::size_t i = 0; i < k; ++i) {
-      sxy += (kk[i] - mk) * (yy[i] - my);
-      sxx += (kk[i] - mk) * (kk[i] - mk);
+      sxy += static_cast<long double>(kk[i] - mk) * (yy[i] - my);
+      sxx += static_cast<long double>(kk[i] - mk) * (kk[i] - mk);
     }
     b0 = static_cast<double>(sxy / sxx);
     l0 = my - b0 * mk;

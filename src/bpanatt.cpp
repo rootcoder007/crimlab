@@ -38,7 +38,7 @@ SEXP C_clab_r_paper(SEXP b_, SEXP a_, SEXP E_, SEXP R_, SEXP y_, SEXP rng_, SEXP
     if (R[i]) {
       ++nr;
       sw += ba;
-      sw2 += ba * ba;
+      sw2 += static_cast<long double>(ba) * ba;
       sr += b[i];
       if (E[i]) ser += b[i];
     }
@@ -64,10 +64,10 @@ SEXP C_clab_r_paper(SEXP b_, SEXP a_, SEXP E_, SEXP R_, SEXP y_, SEXP rng_, SEXP
   for (size_t i = 0; i < n; ++i) {
     if (!R[i] || ISNAN(y[i])) continue;
     any = true;
-    s1 += b[i] * y[i];
+    s1 += static_cast<long double>(b[i]) * y[i];
     s2 += b[i];
     const double ba = b[i] * a[i];
-    s3 += ba * y[i];
+    s3 += static_cast<long double>(ba) * y[i];
     s4 += ba;
   }
   v[5] = pan::nn(static_cast<double>(s1) / static_cast<double>(s2));
@@ -81,11 +81,11 @@ SEXP C_clab_r_paper(SEXP b_, SEXP a_, SEXP E_, SEXP R_, SEXP y_, SEXP rng_, SEXP
     for (int k = 0; k < 2; ++k) {
       for (size_t i = 0; i < n; ++i) vv[i] = R[i] && !ISNAN(y[i]) ? y[i] : rg[k];
       long double t = 0, u = 0;
-      for (size_t i = 0; i < n; ++i) t += b[i] * vv[i];
+      for (size_t i = 0; i < n; ++i) t += static_cast<long double>(b[i]) * vv[i];
       m[k] = static_cast<double>(t) / static_cast<double>(sb);
       for (size_t i = 0; i < n; ++i) {
         const double d = b[i] * (vv[i] - m[k]);
-        u += d * d;
+        u += static_cast<long double>(d) * d;
       }
       const int ni = static_cast<int>(n);
       s[k] = std::sqrt(static_cast<double>(ni) / (ni - 1) * static_cast<double>(u)) / static_cast<double>(sb);
@@ -123,7 +123,7 @@ SEXP C_clab_r_pabal(SEXP X_, SEXP b_, SEXP a_, SEXP R_) {
     t0 += b[i];
     if (R[i]) {
       t1 += b[i];
-      t2 += b[i] * a[i];
+      t2 += static_cast<long double>(b[i]) * a[i];
     }
   }
   const double sb = static_cast<double>(t0), sr = static_cast<double>(t1), sa = static_cast<double>(t2);
@@ -136,10 +136,10 @@ SEXP C_clab_r_pabal(SEXP X_, SEXP b_, SEXP a_, SEXP R_) {
     const double *x = X + j * n;
     long double u0 = 0, u1 = 0, u2 = 0, q = 0;
     for (size_t i = 0; i < n; ++i) {
-      u0 += x[i] * b[i];
+      u0 += static_cast<long double>(x[i]) * b[i];
       if (R[i]) {
-        u1 += x[i] * b[i];
-        u2 += x[i] * (b[i] * a[i]);
+        u1 += static_cast<long double>(x[i]) * b[i];
+        u2 += static_cast<long double>(x[i]) * (static_cast<long double>(b[i]) * a[i]);
       }
     }
     m0[j] = static_cast<double>(u0) / sb;
@@ -147,7 +147,7 @@ SEXP C_clab_r_pabal(SEXP X_, SEXP b_, SEXP a_, SEXP R_) {
     m2[j] = static_cast<double>(u2) / sa;
     for (size_t i = 0; i < n; ++i) {
       const double d = x[i] - m0[j];
-      q += d * d * b[i];
+      q += static_cast<long double>(d) * d * b[i];
     }
     double sd = std::sqrt(static_cast<double>(q) / sb);
     if (sd == 0) sd = NA_REAL;

@@ -190,7 +190,7 @@ V hwex1(const V &x, const V &y, double nsim, double seed) {
   for (const auto &e : cm) {
     cnt.push_back(e.second);
     const double f = e.second / (2 * n);
-    q += f * f;
+    q += static_cast<long double>(f) * f;
   }
   const double eh = n * (1 - static_cast<double>(q));
   const double na = static_cast<double>(cnt.size());
@@ -255,7 +255,7 @@ bool k_gmdec(const Node &a, Node &out, std::string &) {
     long double s = 0;
     for (int i = 0; i < m; ++i) {
       const double d = k[j * m + i] - xb[j];
-      s += d * d;
+      s += static_cast<long double>(d) * d;
     }
     sx[j] = std::sqrt(static_cast<double>(s) / (m - 1));
   }
@@ -355,7 +355,7 @@ bool k_gmdec(const Node &a, Node &out, std::string &) {
     double s = dl[i];
     for (std::size_t j = 0; j < i; ++j) s -= u[j + P * i] * z[j];
     z[i] = s / u[i + P * i];
-    ss += z[i] * z[i];
+    ss += static_cast<long double>(z[i]) * z[i];
   }
   const double t2 = static_cast<double>(m) * n / (m + n) * static_cast<double>(ss);
   const double d2 = m + n - p - 1, f = d2 / (df * p) * t2, pv = clab_pf(f, p, d2, 0);
@@ -476,7 +476,7 @@ bool k_gmubm(const Node &a, Node &out, std::string &) {
         long double s = 0;
         for (int i = 0; i < n; ++i) {
           const double e = x(i, j) - m1(k, j);
-          s += ga(i, k) * (e * e);
+          s += static_cast<long double>(ga(i, k)) * (static_cast<long double>(e) * e);
         }
         v(k, j) = std::fmax(static_cast<double>(s) / ng[static_cast<std::size_t>(k)], fl[static_cast<std::size_t>(j)]);
       }

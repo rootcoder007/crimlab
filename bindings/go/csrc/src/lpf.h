@@ -38,7 +38,7 @@ inline double mean(const Dvec &x) {
 inline double var(const Dvec &x) {
   const double m = mean(x);
   long double s = 0;
-  for (double e : x) s += (e - m) * (e - m);
+  for (double e : x) s += static_cast<long double>(e - m) * (e - m);
   return static_cast<double>(s / static_cast<long double>(x.size() - 1));
 }
 

@@ -138,7 +138,7 @@ inline bool cl(const V &rt, const V &mu, const V &cc, std::size_t n, Cl &o) {
       V h(n + 1, 0.0);
       for (std::size_t t = 0; t <= n; ++t) {
         long double s = 0;
-        for (std::size_t j = 0; j <= t; ++j) s += g[j] * f[m][t - j];
+        for (std::size_t j = 0; j <= t; ++j) s += static_cast<long double>(g[j]) * f[m][t - j];
         h[t] = static_cast<double>(s);
       }
       g.swap(h);
@@ -153,8 +153,8 @@ inline bool cl(const V &rt, const V &mu, const V &cc, std::size_t n, Cl &o) {
     for (std::size_t j = 0; j <= n; ++j) {
       p[j] = static_cast<double>(p[j] / tot);
       o.marg[i + j * k] = p[j];
-      sx += std::min(static_cast<double>(j), cc[i]) * p[j];
-      sl += static_cast<double>(j) * p[j];
+      sx += static_cast<long double>(std::min(static_cast<double>(j), cc[i])) * p[j];
+      sl += static_cast<long double>(j) * p[j];
     }
     o.x[i] = mu[i] * static_cast<double>(sx);
     o.l[i] = static_cast<double>(sl);

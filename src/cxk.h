@@ -159,13 +159,13 @@ extern "C" SEXP C_clab_r_cxev(SEXP X_, SEXP b_, SEXP w_, SEXP s_, SEXP trunc_) {
     I[(pa[q] - 1) + (pb[q] - 1) * p] = I[(pb[q] - 1) + (pa[q] - 1) * p] = static_cast<double>(z);
   }
   long double l1 = 0, l2 = 0;
-  for (R_xlen_t k = 0; k < ne; ++k) l1 += w[evr[k] - 1] * eta[evr[k] - 1];
-  for (R_xlen_t t = 0; t < T; ++t) l2 += hw[t] * std::log(phi[t]);
+  for (R_xlen_t k = 0; k < ne; ++k) l1 += static_cast<long double>(w[evr[k] - 1]) * eta[evr[k] - 1];
+  for (R_xlen_t t = 0; t < T; ++t) l2 += static_cast<long double>(hw[t]) * std::log(phi[t]);
   SET_VECTOR_ELT(r, 1, Rf_ScalarReal(static_cast<double>(l1) - static_cast<double>(l2)));
   for (int q = 0; q < p; ++q) {
     long double a1 = 0, a2 = 0;
-    for (R_xlen_t k = 0; k < ne; ++k) a1 += w[evr[k] - 1] * X[evr[k] - 1 + q * N];
-    for (R_xlen_t t = 0; t < T; ++t) a2 += hw[t] * m[t + q * T];
+    for (R_xlen_t k = 0; k < ne; ++k) a1 += static_cast<long double>(w[evr[k] - 1]) * X[evr[k] - 1 + q * N];
+    for (R_xlen_t t = 0; t < T; ++t) a2 += static_cast<long double>(hw[t]) * m[t + q * T];
     U[q] = static_cast<double>(a1) - static_cast<double>(a2);
   }
   UNPROTECT(np);

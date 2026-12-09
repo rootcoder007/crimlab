@@ -279,7 +279,7 @@ int clab_concidx(const double *h, const double *inc, int n, double *out, double 
   mh = static_cast<double>(mh + th / n);
   mr = static_cast<double>(mr + tr / n);
   long double cv = 0;
-  for (int i = 0; i < n; ++i) cv += (h[i] - mh) * (R[static_cast<size_t>(i)] - mr);
+  for (int i = 0; i < n; ++i) cv += static_cast<long double>(h[i] - mh) * (R[static_cast<size_t>(i)] - mr);
   const double cov = static_cast<double>(cv) / n;
   out[0] = 2 * cov / mh;
   out[1] = cov;

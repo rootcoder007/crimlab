@@ -32,9 +32,9 @@ SEXP C_clab_r_mlvprb(SEXP a_, SEXP s_) {
     long double s1 = 0.0, s2 = 0.0, s3 = 0.0;
     for (int i = 0; i < 2001; ++i) {
       const double pk = Rf_plogis(a[j] + s * u[i], 0.0, 1.0, 1, 0);
-      s1 += wk[i] * pk;
-      s2 += wk[i] * pk * (1 - pk);
-      s3 += wk[i] * u[i] * pk * (1 - pk);
+      s1 += static_cast<long double>(wk[i]) * pk;
+      s2 += static_cast<long double>(wk[i]) * pk * (1 - pk);
+      s3 += static_cast<long double>(wk[i]) * u[i] * pk * (1 - pk);
     }
     o[j] = static_cast<double>(s1);
     o[j + n] = static_cast<double>(s2);

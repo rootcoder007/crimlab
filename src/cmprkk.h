@@ -76,10 +76,10 @@ extern "C" SEXP C_clab_r_crone(SEXP t_, SEXP k_, SEXP nc_, SEXP w_) {
     for (std::size_t m = 0; m < J; ++m) {
       const double b = Sm[m] * d[m] / (nr[m] * nr[m]);
       ca += a[m];
-      cfa += f[m] * a[m];
-      cf2a += f[m] * f[m] * a[m];
+      cfa += static_cast<long double>(f[m]) * a[m];
+      cf2a += static_cast<long double>(f[m]) * f[m] * a[m];
       cb += b;
-      cfb += f[m] * b;
+      cfb += static_cast<long double>(f[m]) * b;
       cc += Sm[m] * Sm[m] * d[m] * (nr[m] - d[m]) / std::pow(nr[m], 3.0);
       const double e = f[m] * f[m] * static_cast<double>(ca) - 2 * f[m] * static_cast<double>(cfa) +
                        static_cast<double>(cf2a) - 2 * f[m] * static_cast<double>(cb) + 2 * static_cast<double>(cfb) +
@@ -118,11 +118,11 @@ inline void xprod(const std::vector<double> &a, const std::vector<double> &b, st
       double c;
       if (ld) {
         long double s = 0.0;
-        for (std::size_t m = 0; m < M; ++m) s += a[m + i * M] * b[m + j * M];
+        for (std::size_t m = 0; m < M; ++m) s += static_cast<long double>(a[m + i * M]) * b[m + j * M];
         c = static_cast<double>(s);
       } else {
         double s = 0.0;
-        for (std::size_t m = 0; m < M; ++m) s += a[m + i * M] * b[m + j * M];
+        for (std::size_t m = 0; m < M; ++m) s += static_cast<long double>(a[m + i * M]) * b[m + j * M];
         c = s;
       }
       v[i + j * K] = v[i + j * K] + c;
@@ -181,7 +181,7 @@ extern "C" SEXP C_clab_r_crgray(SEXP t_, SEXP k_, SEXP g_, SEXP w_, SEXP K_, SEX
     for (std::size_t m = 0; m < M; ++m) {
       const std::size_t i = m + c * M;
       Fm[i] = m ? static_cast<double>(f) : 0.0;
-      f += Sm[i] * (Y[i] > 0 ? d1[i] / Y[i] : 0.0);
+      f += static_cast<long double>(Sm[i]) * (Y[i] > 0 ? d1[i] / Y[i] : 0.0);
     }
   }
   // .crgray()

@@ -51,7 +51,7 @@ inline void hsp(const std::vector<double> &g, const std::vector<double> &x, int 
   long double l0 = 0, l2 = 0;
   for (double e : gi) {
     l0 += e;
-    l2 += e * e;
+    l2 += static_cast<long double>(e) * e;
   }
   const double s0 = static_cast<double>(l0), sp = static_cast<double>(l2) / (n - 1);
   const double par = s0 * s0 / n / nt - cc * sp;
@@ -68,7 +68,7 @@ inline void hsp(const std::vector<double> &g, const std::vector<double> &x, int 
     for (int i = 0; i < n; ++i) {
       const double e = gi[sz(o[sz(i)])];
       a1 += e;
-      a2 += e * e;
+      a2 += static_cast<long double>(e) * e;
     }
     const double tg = static_cast<double>(a1), tg2 = static_cast<double>(a2);
     long double c1 = 0, c2 = 0;
@@ -77,7 +77,7 @@ inline void hsp(const std::vector<double> &g, const std::vector<double> &x, int 
     for (int k = 1; k < n; ++k) {
       const double e = gi[sz(o[sz(k - 1)])];
       c1 += e;
-      c2 += e * e;
+      c2 += static_cast<long double>(e) * e;
       const double s1 = static_cast<double>(c1), s2 = static_cast<double>(c2);
       const int nr = n - k;
       if (k < mn || nr < mn || !(xj[ix[sz(o[sz(k - 1)])]] < xj[ix[sz(o[sz(k)])]])) continue;

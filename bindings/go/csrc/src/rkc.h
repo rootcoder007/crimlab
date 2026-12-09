@@ -716,7 +716,7 @@ inline double rkvar(const std::vector<double> &x) {
   if (x.size() < 2) return NAN;
   const double m = rkmean(x);
   long double s = 0;
-  for (double e : x) s += (e - m) * (e - m);
+  for (double e : x) s += static_cast<long double>(e - m) * (e - m);
   return static_cast<double>(s / (x.size() - 1));
 }
 
@@ -746,7 +746,7 @@ bool k_pqsv(const Node &a, Node &out, std::string &err) {
     std::vector<double> u(static_cast<std::size_t>(g.r));
     for (int i = 0; i < g.r; ++i) {
       long double s = 0;
-      for (int j = 0; j < g.c; ++j) s += p(i, j) * g(i, j);
+      for (int j = 0; j < g.c; ++j) s += static_cast<long double>(p(i, j)) * g(i, j);
       u[static_cast<std::size_t>(i)] = static_cast<double>(s);
     }
     return u;
@@ -814,8 +814,8 @@ bool k_pqmn(const Node &a, Node &out, std::string &) {
       if ((c1[c] != 0 && n1[c] < 2) || (c0[c] != 0 && n0[c] < 2)) bad = true;
       const double t1 = c1[c] == 0 ? 0 : c1[c] * mu1[c], t0 = c0[c] == 0 ? 0 : c0[c] * mu0[c];
       const double w1 = c1[c] == 0 ? 0 : c1[c] * c1[c] * va1[c], w0 = c0[c] == 0 ? 0 : c0[c] * c0[c] * va0[c];
-      se += sh[c] * (t1 + t0);
-      sv += sh[c] * sh[c] * (w1 + w0);
+      se += static_cast<long double>(sh[c]) * (t1 + t0);
+      sv += static_cast<long double>(sh[c]) * sh[c] * (w1 + w0);
     }
     e = static_cast<double>(se);
     s = std::sqrt(static_cast<double>(sv));
@@ -1027,7 +1027,7 @@ bool k_ppdraw(const Node &a, Node &out, std::string &err) {
         long double z = 0;
         for (int c = 0; c < x.c; ++c) {
           const double e = x(static_cast<int>(o), c) - x(static_cast<int>(aa), c);
-          z += e * e;
+          z += static_cast<long double>(e) * e;
         }
         const double dz = static_cast<double>(z);
         if (b == N || dz < bd) {
@@ -1103,7 +1103,7 @@ bool k_prepri(const Node &a, Node &out, std::string &) {
   }
   for (std::size_t i = 0; i < r; ++i) {
     const double s0 = i ? sig[i - 1] : 0, es2 = (1 + cs2[i]) / (mu[i] * mu[i]);
-    c2 += lam[i] * es2;
+    c2 += static_cast<long double>(lam[i]) * es2;
     l[i] = rho[i] / (1 - s0) + lam[i] * static_cast<double>(c2) / (2 * (1 - s0) * (1 - sig[i]));
     w[i] = lam[i] > 0 ? l[i] / lam[i] : NAN;
     wq[i] = w[i] - 1 / mu[i];
@@ -1280,7 +1280,7 @@ bool k_mnlame(const Node &a, Node &out, std::string &) {
         for (std::size_t r = 0; r < q; ++r) gv[c] += v[c * q + r] * g[k][r];
       }
       long double s = 0;
-      for (std::size_t c = 0; c < q; ++c) s += gv[c] * g[k][c];
+      for (std::size_t c = 0; c < q; ++c) s += static_cast<long double>(gv[c]) * g[k][c];
       est.push_back(e[k]);
       se.push_back(std::sqrt(mnv::max0(static_cast<double>(s))));
     }
@@ -1311,7 +1311,7 @@ bool k_mnlprb(const Node &a, Node &out, std::string &) {
         for (std::size_t r = 0; r < q; ++r) vg[r] += g[c] * v[c * q + r];
       }
       long double s = 0;
-      for (std::size_t r = 0; r < q; ++r) s += g[r] * vg[r];
+      for (std::size_t r = 0; r < q; ++r) s += static_cast<long double>(g[r]) * vg[r];
       se[k * np + i] = std::sqrt(mnv::max0(static_cast<double>(s)));
     }
   }

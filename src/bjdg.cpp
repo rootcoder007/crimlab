@@ -448,8 +448,8 @@ SEXP C_clab_r_j2rr1(SEXP w_, SEXP rel_, SEXP y_, SEXP v_, SEXP sc_, SEXP a_, SEX
   const size_t n = w.size(), na = a.size();
   long double t0 = 0, t1 = 0, t2 = 0;
   for (size_t i = 0; i < n; ++i) t0 += w[i];
-  for (size_t i = 0; i < n; ++i) t1 += w[i] * rel[i];
-  for (size_t i = 0; i < n; ++i) t2 += w[i] * rel[i] * y[i];
+  for (size_t i = 0; i < n; ++i) t1 += static_cast<long double>(w[i]) * rel[i];
+  for (size_t i = 0; i < n; ++i) t2 += static_cast<long double>(w[i]) * rel[i] * y[i];
   const double tw = static_cast<double>(t0), rj = static_cast<double>(t1) / tw;
   const double cj = static_cast<double>(t2) / tw;
   const jdg::Bud B = jdg::budget(w, rel, v, Rf_asInteger(bins_), rmax, rg);

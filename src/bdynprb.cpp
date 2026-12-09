@@ -231,7 +231,7 @@ Fit dpll(const Dat &d, const dv &par, const dv &gx, const dv &gw) {
   for (size_t j = 0; j < P; ++j)
     for (size_t i = 0; i < N; ++i) {
       ld a = 0;
-      for (size_t k = 0; k < KK; ++k) a += pk[k * N + i] * S[(j * KK + k) * N + i];
+      for (size_t k = 0; k < KK; ++k) a += static_cast<long double>(pk[k * N + i]) * S[(j * KK + k) * N + i];
       f.G[j * N + i] = static_cast<double>(a);
     }
   f.H.assign(P * P, 0.0);
@@ -241,7 +241,7 @@ Fit dpll(const Dat &d, const dv &par, const dv &gx, const dv &gw) {
     for (size_t r = 0; r < NR; ++r) {
       const size_t pr = static_cast<size_t>(d.p[r]);
       const double ur = U[k * N + pr];
-      w3 += (pk[k * N + pr] * cc[k * NR + r]) * (ur * ur);
+      w3 += (static_cast<long double>(pk[k * N + pr]) * cc[k * NR + r]) * (static_cast<long double>(ur) * ur);
     }
   for (size_t r = 0; r < NR; ++r) {
     ld a = 0, b = 0;
@@ -249,7 +249,7 @@ Fit dpll(const Dat &d, const dv &par, const dv &gx, const dv &gw) {
     for (size_t k = 0; k < KK; ++k) {
       const double t = pk[k * N + pr] * cc[k * NR + r];
       a += t;
-      b += t * U[k * N + pr];
+      b += static_cast<long double>(t) * U[k * N + pr];
     }
     w1[r] = static_cast<double>(a);
     w2[r] = static_cast<double>(b);
@@ -262,7 +262,7 @@ Fit dpll(const Dat &d, const dv &par, const dv &gx, const dv &gw) {
       f.H[j * P + i] = -a;
     }
     ld a = 0;
-    for (size_t r = 0; r < NR; ++r) a += d.Z[j * NR + r] * w2[r];
+    for (size_t r = 0; r < NR; ++r) a += static_cast<long double>(d.Z[j * NR + r]) * w2[r];
     f.H[z * P + j] = -static_cast<double>(a);
     f.H[j * P + z] = -static_cast<double>(a);
   }
@@ -272,8 +272,8 @@ Fit dpll(const Dat &d, const dv &par, const dv &gx, const dv &gw) {
       ld a = 0, b = 0;
       for (size_t q = 0; q < KK; ++q)
         for (size_t i = 0; i < N; ++i)
-          a += (pk[q * N + i] * S[(j * KK + q) * N + i]) * S[(k * KK + q) * N + i];
-      for (size_t i = 0; i < N; ++i) b += f.G[j * N + i] * f.G[k * N + i];
+          a += (static_cast<long double>(pk[q * N + i]) * S[(j * KK + q) * N + i]) * S[(k * KK + q) * N + i];
+      for (size_t i = 0; i < N; ++i) b += static_cast<long double>(f.G[j * N + i]) * f.G[k * N + i];
       const double v = static_cast<double>(a) - static_cast<double>(b);
       f.H[k * P + j] += v;
       if (k < j) f.H[j * P + k] += v;
@@ -480,7 +480,7 @@ SEXP C_clab_r_dpape(SEXP Z, SEXP b, SEXP sg) {
   SEXP gr = PROTECT(Rf_allocVector(REALSXP, k + 1));
   for (size_t j = 0; j < K; ++j) {
     ld a = 0;
-    for (size_t i = 0; i < N; ++i) a += ((f1[i] - f0[i]) * sc) * z[j * N + i];
+    for (size_t i = 0; i < N; ++i) a += (static_cast<long double>(f1[i] - f0[i]) * sc) * z[j * N + i];
     REAL(gr)[j] = static_cast<double>(a / static_cast<ld>(n));
   }
   REAL(gr)[0] = mean(g1);

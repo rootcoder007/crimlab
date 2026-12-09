@@ -58,7 +58,7 @@ Dm xtwx(const Dm &m, const std::vector<double> &w) {
     kutil::intr(static_cast<double>(m.c));
     for (std::size_t j = 0; j < m.c; ++j) {
       long double s = 0;
-      for (std::size_t k = 0; k < m.r; ++k) s += m(k, i) * (w.empty() ? 1.0 : w[k]) * m(k, j);
+      for (std::size_t k = 0; k < m.r; ++k) s += static_cast<long double>(m(k, i)) * (w.empty() ? 1.0 : w[k]) * m(k, j);
       a(i, j) = static_cast<double>(s);
     }
   }
@@ -68,7 +68,7 @@ std::vector<double> xtz(const Dm &m, const std::vector<double> &z) {
   std::vector<double> b(m.c);
   for (std::size_t i = 0; i < m.c; ++i) {
     long double s = 0;
-    for (std::size_t k = 0; k < m.r; ++k) s += m(k, i) * z[k];
+    for (std::size_t k = 0; k < m.r; ++k) s += static_cast<long double>(m(k, i)) * z[k];
     b[i] = static_cast<double>(s);
   }
   return b;
@@ -77,7 +77,7 @@ std::vector<double> mv(const Dm &m, const std::vector<double> &b) {
   std::vector<double> e(m.r);
   for (std::size_t k = 0; k < m.r; ++k) {
     long double s = 0;
-    for (std::size_t j = 0; j < m.c; ++j) s += m(k, j) * b[j];
+    for (std::size_t j = 0; j < m.c; ++j) s += static_cast<long double>(m(k, j)) * b[j];
     e[k] = static_cast<double>(s);
   }
   return e;
@@ -93,7 +93,7 @@ bool gfsol(std::string *err, const Dm &a, const std::vector<double> &r, const st
   const double tol = 1e-10 * mx;
   for (std::size_t j = 0; j < k; ++j) {
     long double s0 = 0;
-    for (std::size_t t = 0; t < j; ++t) s0 += l(j, t) * l(j, t);
+    for (std::size_t t = 0; t < j; ++t) s0 += static_cast<long double>(l(j, t)) * l(j, t);
     const double s = a(j, j) - static_cast<double>(s0);
     if (s <= tol) {
       if (err) *err = "the column `" + nm[j] + "` is collinear with those before it";
@@ -102,7 +102,7 @@ bool gfsol(std::string *err, const Dm &a, const std::vector<double> &r, const st
     l(j, j) = std::sqrt(s);
     for (std::size_t i = j + 1; i < k; ++i) {
       long double t2 = 0;
-      for (std::size_t t = 0; t < j; ++t) t2 += l(i, t) * l(j, t);
+      for (std::size_t t = 0; t < j; ++t) t2 += static_cast<long double>(l(i, t)) * l(j, t);
       l(i, j) = (a(i, j) - static_cast<double>(t2)) / l(j, j);
     }
   }

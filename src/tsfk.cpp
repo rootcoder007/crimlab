@@ -195,7 +195,7 @@ Tcss tfcss(const std::vector<double> &z, const std::vector<double> &y, const std
   }
   r.a.assign(a.begin() + static_cast<std::ptrdiff_t>(sp.p), a.end());
   long double s = 0;
-  for (double e : r.a) s += e * e;
+  for (double e : r.a) s += static_cast<long double>(e) * e;
   r.sse = static_cast<double>(s);
   return r;
 }
@@ -326,7 +326,7 @@ void tffc(const std::vector<double> &y, const std::vector<double> &xm, const std
   }
   for (std::size_t t = n + 1; t <= n + h; ++t) {
     long double s = 0;
-    for (std::size_t j = 1; j <= sp.d; ++j) s += cd[j - 1] * nt[t - j - 1];
+    for (std::size_t j = 1; j <= sp.d; ++j) s += static_cast<long double>(cd[j - 1]) * nt[t - j - 1];
     nt.push_back(w[t - sp.d - 1] + static_cast<double>(s));
   }
   std::vector<double> pp{1};
@@ -351,7 +351,7 @@ void tffc(const std::vector<double> &y, const std::vector<double> &xm, const std
   se.assign(h, 0.0);
   long double cs = 0;
   for (std::size_t i = 0; i < h; ++i) {
-    cs += ps[i] * ps[i];
+    cs += static_cast<long double>(ps[i]) * ps[i];
     se[i] = std::sqrt(s2 * static_cast<double>(cs));
     mn[i] = nt[n + i] + static_cast<double>(sumu[i]);
   }

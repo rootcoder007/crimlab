@@ -31,8 +31,8 @@ extern "C" SEXP C_clab_r_cgba(SEXP t, SEXP k, SEXP y) {
   for (R_xlen_t i = 0; i < n; ++i) {
     long double sb = 0.0, sa = 0.0;
     for (R_xlen_t j = 0; j < m; ++j) {
-      sb += kxb[j] * (pb[i] / kpb[j]) * fb;
-      sa += kxa[j] * (pa[i] / kpa[j]) * fa;
+      sb += static_cast<long double>(kxb[j]) * (pb[i] / kpb[j]) * fb;
+      sa += static_cast<long double>(kxa[j]) * (pa[i] / kpa[j]) * fa;
     }
     const double cb = static_cast<double>(sb), ca = static_cast<double>(sa);
     const double rt = ca / cb, ex = xb[i] * rt;
@@ -50,7 +50,7 @@ extern "C" SEXP C_clab_r_cgba(SEXP t, SEXP k, SEXP y) {
     }
   }
   for (R_xlen_t i = 0; i < n; ++i) {
-    if (xb[i] > 0 && xa[i] > 0) swr += v[7][i] * v[5][i];
+    if (xb[i] > 0 && xa[i] > 0) swr += static_cast<long double>(v[7][i]) * v[5][i];
   }
   SET_VECTOR_ELT(r, 8, Rf_ScalarReal(static_cast<double>(sw)));
   SET_VECTOR_ELT(r, 9, Rf_ScalarReal(static_cast<double>(swr) / static_cast<double>(sw)));

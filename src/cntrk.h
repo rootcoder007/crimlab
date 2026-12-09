@@ -71,7 +71,7 @@ extern "C" SEXP C_clab_r_j2ctr(SEXP w_, SEXP rel_, SEXP y_, SEXP s_, SEXP gc_, S
   const double nL = static_cast<double>(a);
   long double sr = 0, sc = 0;
   for (R_xlen_t i : ii) sr += w[i];
-  for (R_xlen_t i : ii) sc += w[i] * y[i];
+  for (R_xlen_t i : ii) sc += static_cast<long double>(w[i]) * y[i];
   const double rl = static_cast<double>(sr) / nL, cl = static_cast<double>(sc) / nL;
   Dv u;
   for (R_xlen_t i : ii) u.push_back(s[i]);
@@ -129,8 +129,8 @@ extern "C" SEXP C_clab_r_j2ctr(SEXP w_, SEXP rel_, SEXP y_, SEXP s_, SEXP gc_, S
     }
     long double z1 = 0, z2 = 0, z3 = 0;
     for (R_xlen_t i : G) z1 += w[i];
-    for (R_xlen_t i : G) z2 += w[i] * rel[i];
-    for (R_xlen_t i : G) z3 += w[i] * y[i];
+    for (R_xlen_t i : G) z2 += static_cast<long double>(w[i]) * rel[i];
+    for (R_xlen_t i : G) z3 += static_cast<long double>(w[i]) * y[i];
     const double nh = static_cast<double>(z1), rh = static_cast<double>(z2) / nh, ch = static_cast<double>(z3) / nh;
     const double dj = rl - rh;
     const bool st = std::isfinite(dj) && dj > 1e-12;
@@ -143,7 +143,7 @@ extern "C" SEXP C_clab_r_j2ctr(SEXP w_, SEXP rel_, SEXP y_, SEXP s_, SEXP gc_, S
       if (m >= x.size() || m > K) clab::err("subscript out of bounds");
       const double cc = u[m - 1];
       long double t = 0;
-      for (R_xlen_t i : L) t += w[i] * (s[i] >= cc ? 1.0 : 0.0);
+      for (R_xlen_t i : L) t += static_cast<long double>(w[i]) * (s[i] >= cc ? 1.0 : 0.0);
       tl = static_cast<double>(t) / nL;
       it = (sm(G, nullptr, true, cc) / nh - sm(L, nullptr, true, cc) / nL) / dj;
     }

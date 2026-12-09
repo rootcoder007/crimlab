@@ -61,7 +61,7 @@ inline double esrmean(const std::vector<double> &x) {
 inline double esrvar(const std::vector<double> &x) {
   const double m = esrmean(x);
   long double s = 0;
-  for (double v : x) s += (v - m) * (v - m);
+  for (double v : x) s += static_cast<long double>(v - m) * (v - m);
   return static_cast<double>(s / static_cast<long double>(x.size() - 1));
 }
 
@@ -284,13 +284,13 @@ inline bool eschol(const Mat &a, Mat &l) {
   l = Mat(p, p);
   for (int j = 0; j < p; ++j) {
     long double t = 0;
-    for (int h = 0; h < j; ++h) t += l(j, h) * l(j, h);
+    for (int h = 0; h < j; ++h) t += static_cast<long double>(l(j, h)) * l(j, h);
     const double s = a(j, j) - static_cast<double>(t);
     if (std::isnan(s) || s <= 1e-10 * a(j, j)) return false;
     l(j, j) = std::sqrt(s);
     for (int i = j + 1; i < p; ++i) {
       long double u = 0;
-      for (int h = 0; h < j; ++h) u += l(i, h) * l(j, h);
+      for (int h = 0; h < j; ++h) u += static_cast<long double>(l(i, h)) * l(j, h);
       l(i, j) = (a(i, j) - static_cast<double>(u)) / l(j, j);
     }
   }
@@ -1085,7 +1085,7 @@ bool k_evrkk(const Node &a, Node &out, std::string &err) {
       for (double r : rk) sm += r;
       const double m = static_cast<double>(sm / j);
       long double s2 = 0;
-      for (double r : rk) s2 += (r - m) * (r - m);
+      for (double r : rk) s2 += static_cast<long double>(r - m) * (r - m);
       sa.push_back(rk[static_cast<std::size_t>(j) - 1]);
       am.push_back(m);
       rv.push_back(static_cast<double>(s2) / j);
@@ -1817,7 +1817,7 @@ bool k_flgck(const Node &a, Node &out, std::string &err) {
         const bool in = m == 0 ? fa[i] && fb[i] : m == 1 ? fa[i] && !fb[i] : m == 2 ? fb[i] && !fa[i] : m == 3 ? fa[i] != 0 : fb[i] != 0;
         if (!in) continue;
         const double ow = w[i] * o[i];
-        nu += ow * y[i];
+        nu += static_cast<long double>(ow) * y[i];
         de += ow;
         c += o[i] != 0 && w[i] > 0;
       }
@@ -1842,7 +1842,7 @@ bool k_flgck(const Node &a, Node &out, std::string &err) {
       for (std::size_t j = 0; j < k; ++j) {
         long double s = 0;
         for (std::size_t i = 0; i < n; ++i) {
-          if (ing[c][i]) s += w[i] * f[j][i];
+          if (ing[c][i]) s += static_cast<long double>(w[i]) * f[j][i];
         }
         pr *= static_cast<double>(s) / gw[c];
       }
@@ -1908,7 +1908,7 @@ bool k_fluqk(const Node &a, Node &out, std::string &err) {
   if (q > 0) clr = NAN;
   std::vector<double> ac(m + 1, 0.0), av(tt.size());
   long double c = 0;
-  for (std::size_t j = 0; j < m; ++j) ac[j + 1] = static_cast<double>(c += lam[j] * (tb[j + 1] - tb[j]));
+  for (std::size_t j = 0; j < m; ++j) ac[j + 1] = static_cast<double>(c += static_cast<long double>(lam[j]) * (tb[j + 1] - tb[j]));
   // approx(tb, ac, tt): R's approx1()
   for (std::size_t r = 0; r < tt.size(); ++r) {
     const double v = tt[r];

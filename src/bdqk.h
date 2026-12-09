@@ -45,10 +45,10 @@ extern "C" SEXP C_clab_r_bdq(SEXP lam_, SEXP mu_, SEXP c_, SEXP src_, SEXP mu0_,
   long double l = 0.0, lq = 0.0, bs = 0.0, le = 0.0;
   for (std::size_t n = 0; n <= nn; ++n) {
     const double dn = static_cast<double>(n);
-    l += dn * p[n];
-    lq += std::max(dn - c, 0.0) * p[n];
-    bs += std::min(dn, c) * p[n];
-    if (n < nn) le += bir[n] * p[n];
+    l += static_cast<long double>(dn) * p[n];
+    lq += static_cast<long double>(std::max(dn - c, 0.0)) * p[n];
+    bs += static_cast<long double>(std::min(dn, c)) * p[n];
+    if (n < nn) le += static_cast<long double>(bir[n]) * p[n];
   }
   const double L = static_cast<double>(l) + pn * (nnd * g + g2);
   const double Lq = static_cast<double>(lq) + pn * ((nnd - c) * g + g2);

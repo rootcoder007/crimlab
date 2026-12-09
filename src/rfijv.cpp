@@ -272,7 +272,7 @@ bool k_rfgini(const Node &a, Node &out, std::string &err) {
     long double s = 0;
     for (int c = 0; c < K; ++c) {
       const double q = cnt(i, c) / dv;
-      s += q * q;
+      s += static_cast<long double>(q) * q;
     }
     G[static_cast<std::size_t>(i)] = wi * (1 - static_cast<double>(s));
   }

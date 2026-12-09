@@ -446,7 +446,7 @@ inline void ssfit(const std::vector<int> &a, const std::vector<int> &g, const st
       const std::size_t k = j * na + i;
       f.S[k] /= static_cast<double>(cs);
       f.rate[k] = f.den[k] == 0 ? 0.0 : f.num[k] / f.den[k];
-      r += f.S[k] * f.rate[k];
+      r += static_cast<long double>(f.S[k]) * f.rate[k];
     }
     f.R[j] = stop && f.ren[j] ? sgk::na() : static_cast<double>(r);
   }

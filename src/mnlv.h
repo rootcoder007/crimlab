@@ -106,7 +106,7 @@ inline Pr mprob(const Vec &X, std::size_t n, std::size_t p, const Vec &b, std::s
 // .mnlll(): the weighted log-likelihood.
 inline double mll(const Pr &r, std::size_t n, const std::vector<int> &yc, const Vec &w) {
   LD s = 0.0;
-  for (std::size_t i = 0; i < n; ++i) s += w[i] * r.lp[static_cast<std::size_t>(yc[i]) * n + i];
+  for (std::size_t i = 0; i < n; ++i) s += static_cast<long double>(w[i]) * r.lp[static_cast<std::size_t>(yc[i]) * n + i];
   return static_cast<double>(s);
 }
 // .mnlinf(): the information, category-major.
@@ -272,7 +272,7 @@ inline Vec mgr(const Vec &X, std::size_t n, std::size_t p, const Vec &P, std::si
       LD s = 0.0;
       for (std::size_t i = 0; i < n; ++i) {
         const double wi = wt.size() == 1 ? wt[0] : wt[i];
-        s += X[m * n + i] * (wi * P[k * n + i] * ((k == l + 1 ? 1.0 : 0.0) - P[(l + 1) * n + i]));
+        s += static_cast<long double>(X[m * n + i]) * (static_cast<long double>(wi) * P[k * n + i] * ((k == l + 1 ? 1.0 : 0.0) - P[(l + 1) * n + i]));
       }
       g[l * p + m] = static_cast<double>(s);
     }
@@ -310,7 +310,7 @@ inline void mame1(std::size_t j, const Vec &X, std::size_t n, std::size_t p, con
     const Pr p0 = mprob(X0, n, p, b, J), p1 = mprob(X1, n, p, b, J);
     for (std::size_t k = 0; k < K; ++k) {
       LD s = 0.0;
-      for (std::size_t i = 0; i < n; ++i) s += wn[i] * (p1.p[k * n + i] - p0.p[k * n + i]);
+      for (std::size_t i = 0; i < n; ++i) s += static_cast<long double>(wn[i]) * (p1.p[k * n + i] - p0.p[k * n + i]);
       est[k] = static_cast<double>(s);
       const Vec g1 = mgr(X1, n, p, p1.p, J, k, wn), g0 = mgr(X0, n, p, p0.p, J, k, wn);
       gr[k].assign(p * J, 0.0);
@@ -329,7 +329,7 @@ inline void mame1(std::size_t j, const Vec &X, std::size_t n, std::size_t p, con
   }
   for (std::size_t k = 0; k < K; ++k) {
     LD s = 0.0;
-    for (std::size_t i = 0; i < n; ++i) s += wn[i] * P[k * n + i] * dv[k * n + i];
+    for (std::size_t i = 0; i < n; ++i) s += static_cast<long double>(wn[i]) * P[k * n + i] * dv[k * n + i];
     est[k] = static_cast<double>(s);
     gr[k].assign(p * J, 0.0);
     for (std::size_t l = 0; l < J; ++l) {
@@ -338,8 +338,8 @@ inline void mame1(std::size_t j, const Vec &X, std::size_t n, std::size_t p, con
       for (std::size_t i = 0; i < n; ++i) {
         const double dl = (k == l + 1 ? 1.0 : 0.0) - P[(l + 1) * n + i];
         const double a = wn[i] * P[k * n + i] * (dl * dv[k * n + i] - P[(l + 1) * n + i] * dv[(l + 1) * n + i]);
-        for (std::size_t m = 0; m < p; ++m) e[m] += X[m * n + i] * a;
-        ej += wn[i] * P[k * n + i] * dl;
+        for (std::size_t m = 0; m < p; ++m) e[m] += static_cast<long double>(X[m * n + i]) * a;
+        ej += static_cast<long double>(wn[i]) * P[k * n + i] * dl;
       }
       for (std::size_t m = 0; m < p; ++m) gr[k][l * p + m] = static_cast<double>(e[m]);
       gr[k][l * p + j] += static_cast<double>(ej);
@@ -485,14 +485,14 @@ inline Ev lvev(const Vec &par, const Lvd &d, const Gh &q, bool grad) {
       LD a = 0.0;
       for (std::size_t j = 0; j < G; ++j) {
         const double hv = s * S1[j] - r.vk[k * G + j];
-        a += r.om[k * G + j] * (Sx[m * G + j] + hv * (dvb[m * G + j] + zk * dsb[m * G + j]));
+        a += static_cast<long double>(r.om[k * G + j]) * (Sx[m * G + j] + hv * (dvb[m * G + j] + zk * dsb[m * G + j]));
       }
       r.g[m] += static_cast<double>(a);
     }
     LD a = 0.0;
     for (std::size_t j = 0; j < G; ++j) {
       const double hv = s * S1[j] - r.vk[k * G + j];
-      a += r.om[k * G + j] * (s * r.vk[k * G + j] * S1[j] + hv * (dvt[j] + zk * dst[j]));
+      a += static_cast<long double>(r.om[k * G + j]) * (s * r.vk[k * G + j] * S1[j] + hv * (dvt[j] + zk * dst[j]));
     }
     r.g[p] += static_cast<double>(a);
   }

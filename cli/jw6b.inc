@@ -261,9 +261,9 @@ inline double eftpm(const std::vector<double> &p, double tau) {
         const double ds = static_cast<double>(s);
         tm[s] = std::exp(lw + (s == 0 ? 0.0 : ds * std::log(q)) - std::lgamma(ds + 1));
       }
-      tot = tot + cf * lsum(tm);
+      tot = tot + static_cast<long double>(cf) * lsum(tm);
     } else {
-      tot = tot + cf * std::pow(tau, dj);
+      tot = tot + static_cast<long double>(cf) * std::pow(tau, dj);
     }
   }
   return std::fmin(1.0, static_cast<double>(tot));
@@ -868,7 +868,7 @@ bool ppssmp(Ctx &c, Val &out) {
         long double dd = 0;
         for (std::size_t j = 0; j < x.nc; ++j) {
           const double e = x(o, j) - x(a, j);
-          dd += e * e;
+          dd += static_cast<long double>(e) * e;
         }
         if (static_cast<double>(dd) < best) {
           best = static_cast<double>(dd);

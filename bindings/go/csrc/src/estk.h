@@ -484,14 +484,14 @@ inline Esm eschol(const Esm &a, double tol, std::vector<char> &keep) {
   for (std::size_t j = 0; j < p; ++j) top = std::fmax(top, a.at(j, j));
   for (std::size_t j = 0; j < p; ++j) {
     long double s0 = 0;
-    for (std::size_t k = 0; k < j; ++k) s0 += l.at(j, k) * l.at(j, k);
+    for (std::size_t k = 0; k < j; ++k) s0 += static_cast<long double>(l.at(j, k)) * l.at(j, k);
     const double s = a.at(j, j) - static_cast<double>(s0);
     if (!(s > tol * top)) continue;
     keep[j] = 1;
     l.at(j, j) = std::sqrt(s);
     for (std::size_t i = j + 1; i < p; ++i) {
       long double t = 0;
-      for (std::size_t k = 0; k < j; ++k) t += l.at(i, k) * l.at(j, k);
+      for (std::size_t k = 0; k < j; ++k) t += static_cast<long double>(l.at(i, k)) * l.at(j, k);
       l.at(i, j) = (a.at(i, j) - static_cast<double>(t)) / l.at(j, j);
     }
   }
@@ -504,7 +504,7 @@ inline std::vector<double> esfwd(const Esm &l, const std::vector<char> &keep, co
   for (std::size_t i = 0; i < b.size(); ++i) {
     if (!keep[i]) continue;
     long double s = 0;
-    for (std::size_t k = 0; k < i; ++k) s += l.at(i, k) * z[k];
+    for (std::size_t k = 0; k < i; ++k) s += static_cast<long double>(l.at(i, k)) * z[k];
     z[i] = (b[i] - static_cast<double>(s)) / l.at(i, i);
   }
   return z;
@@ -546,7 +546,7 @@ inline bool esls(const Esm &x, const Esm *pen, const std::vector<double> &y, dou
   for (std::size_t j = 0; j < p; ++j) {
     for (std::size_t k = 0; k <= j; ++k) {
       long double s = 0;
-      for (std::size_t i = 0; i < n; ++i) s += x.at(i, j) * x.at(i, k);
+      for (std::size_t i = 0; i < n; ++i) s += static_cast<long double>(x.at(i, j)) * x.at(i, k);
       xtx.at(j, k) = static_cast<double>(s);
       xtx.at(k, j) = xtx.at(j, k);
     }
@@ -567,7 +567,7 @@ inline bool esls(const Esm &x, const Esm *pen, const std::vector<double> &y, dou
     const std::vector<double> z = esfwd(l, keep, e);
     for (std::size_t i = p; i-- > 0;) {
       long double s = 0;
-      for (std::size_t k = i + 1; k < p; ++k) s += l.at(k, i) * w[k];
+      for (std::size_t k = i + 1; k < p; ++k) s += static_cast<long double>(l.at(k, i)) * w[k];
       w[i] = (z[i] - static_cast<double>(s)) / l.at(i, i);
     }
     for (std::size_t i = 0; i < p; ++i) f.ai.at(i, col) = w[i];
@@ -575,14 +575,14 @@ inline bool esls(const Esm &x, const Esm *pen, const std::vector<double> &y, dou
   std::vector<double> xty(p);
   for (std::size_t j = 0; j < p; ++j) {
     long double s = 0;
-    for (std::size_t i = 0; i < n; ++i) s += x.at(i, j) * y[i];
+    for (std::size_t i = 0; i < n; ++i) s += static_cast<long double>(x.at(i, j)) * y[i];
     xty[j] = static_cast<double>(s);
   }
   f.beta = esxb(f.ai, xty.data());
   const std::vector<double> fit = esxb(x, f.beta.data());
   long double rs = 0, ed = 0;
-  for (std::size_t i = 0; i < n; ++i) rs += (y[i] - fit[i]) * (y[i] - fit[i]);
-  for (std::size_t i = 0; i < p * p; ++i) ed += f.ai.v[i] * xtx.v[i];
+  for (std::size_t i = 0; i < n; ++i) rs += static_cast<long double>(y[i] - fit[i]) * (y[i] - fit[i]);
+  for (std::size_t i = 0; i < p * p; ++i) ed += static_cast<long double>(f.ai.v[i]) * xtx.v[i];
   f.rss = static_cast<double>(rs);
   f.edf = static_cast<double>(ed);
   f.s2 = f.rss / (static_cast<double>(n) - f.edf);
@@ -631,7 +631,7 @@ inline void esci(const Esm &x, const Esf &f, double tq, std::vector<double> *o) 
 inline double esqf(const Esm &l, const std::vector<char> &keep, const std::vector<double> &u) {
   const std::vector<double> z = esfwd(l, keep, u);
   long double s = 0;
-  for (double e : z) s += e * e;
+  for (double e : z) s += static_cast<long double>(e) * e;
   return static_cast<double>(s);
 }
 
@@ -674,8 +674,8 @@ inline Jdm jdcmh(const std::vector<int> &jc, const std::vector<int> &sc, const s
   for (std::size_t i = 0; i < nj; ++i) {
     long double a = 0, b = 0;
     for (std::size_t t = 0; t < ns; ++t) {
-      a += nn.at(i, t) * ps[t];
-      b += nn.at(i, t) * ps[t] * (1 - ps[t]);
+      a += static_cast<long double>(nn.at(i, t)) * ps[t];
+      b += static_cast<long double>(nn.at(i, t)) * ps[t] * (1 - ps[t]);
     }
     m.e[i] = static_cast<double>(a);
     m.vs[i] = static_cast<double>(b);

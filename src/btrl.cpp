@@ -156,12 +156,12 @@ SEXP C_clab_r_trlanv(SEXP y_, SEXP cd, SEXP k_) {
     for (int j = 0; j < k; ++j) {
       const double v = static_cast<double>(s[static_cast<std::size_t>(j)]) / dk;
       REAL(m)[j] = v;
-      q += (v - gm) * (v - gm);
+      q += static_cast<long double>(v - gm) * (v - gm);
     }
     ss.push_back(dk * static_cast<double>(q));
   }
   long double t = 0.0;
-  for (double v : yv) t += (v - gm) * (v - gm);
+  for (double v : yv) t += static_cast<long double>(v - gm) * (v - gm);
   const double rs = static_cast<double>(t) - lsum(ss);
   ss.push_back(rs > 0 || std::isnan(rs) ? rs : 0.0);
   SEXP out = PROTECT(Rf_allocVector(VECSXP, 2));
@@ -185,7 +185,7 @@ SEXP C_clab_r_trlrep(SEXP y_, SEXP nr_) {
   std::vector<double> mu(nr);
   for (std::size_t j = 0; j < nr; ++j) mu[j] = static_cast<double>(s[j]) / per;
   long double q = 0.0;
-  for (std::size_t i = 0; i < n; ++i) q += (y[i] - mu[i % nr]) * (y[i] - mu[i % nr]);
+  for (std::size_t i = 0; i < n; ++i) q += static_cast<long double>(y[i] - mu[i % nr]) * (y[i] - mu[i % nr]);
   const double df = static_cast<double>(n - nr);
   return Rf_ScalarReal(2 * std::sqrt(static_cast<double>(q) / df) / std::sqrt(static_cast<double>(n)));
 }

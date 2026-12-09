@@ -62,7 +62,7 @@ SEXP C_clab_r_rfi1(SEXP P, SEXP mi, SEXP ob, SEXP v, SEXP fac, SEXP k) {
     if (!f) {
       const double *x = REAL(v);
       long double sx = 0.0L;
-      for (R_xlen_t j = 0; j < no; ++j) sx += pw(j) * x[j];
+      for (R_xlen_t j = 0; j < no; ++j) sx += static_cast<long double>(pw(j)) * x[j];
       REAL(val)[a] = static_cast<double>(sx) / tw;
       continue;
     }

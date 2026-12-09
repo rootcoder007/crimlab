@@ -240,7 +240,7 @@ bool k_rciso(const Node &a, Node &out, std::string &err) {
     if (!(w[i] > 0)) continue;
     const std::size_t k = static_cast<std::size_t>(std::lower_bound(u.begin(), u.end(), s[i]) - u.begin());
     lw[k] += w[i];
-    ly[k] += w[i] * y[i];
+    ly[k] += static_cast<long double>(w[i]) * y[i];
     sn[k] += 1;
   }
   std::vector<double> lo(m), bw(m), by(m), bn(m);
@@ -370,7 +370,7 @@ bool k_rcours(const Node &a, Node &out, std::string &err) {
       long double used = 0;
       for (std::size_t k = 0; k < si.size(); ++k) {
         d[si[k]] = ks[k] * step[si[k]];
-        used += d[si[k]] * rate[si[k]];
+        used += static_cast<long double>(d[si[k]]) * rate[si[k]];
       }
       double left = gap - static_cast<double>(used);
       for (std::size_t j : ci) {
@@ -380,7 +380,7 @@ bool k_rcours(const Node &a, Node &out, std::string &err) {
       }
       if (!(left > 1e-12 * std::fmax(1, gap))) {
         long double cc = 0;
-        for (std::size_t j = 0; j < up; ++j) cc += cost[j] * d[j];
+        for (std::size_t j = 0; j < up; ++j) cc += static_cast<long double>(cost[j]) * d[j];
         if (static_cast<double>(cc) < best) {
           best = static_cast<double>(cc);
           for (std::size_t j = 0; j < up; ++j) bd[j] = -static_cast<double>((w[j] > 0) - (w[j] < 0)) * d[j];

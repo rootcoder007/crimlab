@@ -46,7 +46,7 @@ inline bool lr(const double *b, std::size_t n, const std::vector<Ivec> &xs, cons
     mu[j] = static_cast<double>(s / static_cast<long double>(n));
     for (std::size_t i = 0; i < n; ++i) {
       const double d = u[j * n + i] - mu[j];
-      q += d * d;
+      q += static_cast<long double>(d) * d;
     }
     se[j] = std::sqrt(static_cast<double>(q) / static_cast<double>(n * (n - 1)));
   }

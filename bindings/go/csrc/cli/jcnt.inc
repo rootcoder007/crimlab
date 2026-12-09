@@ -804,7 +804,7 @@ inline bool cmvc(Ctx &c, const Dat &d, const Fit &f, double level, Val &vc, Val 
       double e = 0, l = 0, a1 = 0, a2 = 0;
       for (std::size_t j = 0; j < p; ++j) e += d.X[j * n + i] * b[j];
       cmll(d.y[i], e + d.off[i], th, f.nb, l, a1, a2);
-      s += d.w[i] * l;
+      s += static_cast<long double>(d.w[i]) * l;
     }
     return -static_cast<double>(s);
   }));
