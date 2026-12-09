@@ -328,7 +328,10 @@ test_that("stdprev(): weighted mean and the root of the weighted variances", {
   z <- stats::qnorm(0.975)
   r <- stdprev(c(6, 4, 2), c(5, 3, 1), c(7, 5, 3), std = c(2, 1, 1))
   expect_identical(r$estimate, sum(c(0.5, 0.25, 0.25) * c(6, 4, 2)))
-  expect_identical(r$se, sqrt(sum(c(0.5, 0.25, 0.25)^2 * (1 / z)^2)))
+  # the core sums in long double: equal to the last bits where long double
+  # is double (macOS arm64, MSVC), not identical
+  expect_equal(r$se, sqrt(sum(c(0.5, 0.25, 0.25)^2 * (1 / z)^2)),
+               tolerance = 1e-14)
   expect_identical(r$upper, r$estimate + z * r$se)
   r2 <- stdprev(
     c(6, 4, 2, 5, 5, 5),
