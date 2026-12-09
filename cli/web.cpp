@@ -703,6 +703,9 @@ extern "C" int clab_wrun(const char *fn, const char *args, const char *const *fr
     clabj::wval(q, in);
     rc = call(fn, q, r);
     if (rc != CLAB_OK) break;
+    // a result is parsed only when it is a request: a table of millions of
+    // cells (odtab()) is not read back into a value a cell
+    if (r.compare(0, 8, "{\"_req\":") != 0) break;
     Val v;
     clabj::Parser(r.data(), r.size()).doc(v);
     const Val &rq = el(v, "_req");

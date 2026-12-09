@@ -6,14 +6,18 @@
 // (cli/jweb.inc, odread()). Inflate after the method of Mark Adler's
 // puff.c: canonical Huffman codes decoded a bit at a time. Members are read
 // one after another, as gzip -dc reads them (pigz and bgzip write several),
-// each checked against the CRC-32 and length at its end; the output is
-// capped, so that a small file that would inflate to gigabytes (a gzip
-// bomb) stops at the cap and is refused before anything is parsed.
+// each checked against the CRC-32 and length at its end. The output goes
+// to a sink 64 KiB at a time (gunzips()), keeping only the 32 KiB window
+// that deflate refers back to, so the reader that consumes it (the CSV
+// reader, src/csvrd.h) holds the data as it is parsed, never the whole text;
+// the sink can stop the inflation (a table past the rows of its manifest),
+// and the output is capped (a gzip bomb stops at the cap).
 #ifndef CLAB_GUNZ_H
 #define CLAB_GUNZ_H
 
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <string>
 
 #include "crimlab.h"
@@ -25,13 +29,26 @@ struct Inf {
   std::size_t n = 0, i = 0;
   std::uint64_t bb = 0;
   int bc = 0;
-  std::string o;
-  // the most bytes o may hold; over: the data would inflate past it
+  std::string o;  // the output not yet given to the sink, and the window
+  // the most bytes the member may inflate to; over: the data would go past it
   std::size_t cap = static_cast<std::size_t>(-1);
-  bool over = false;
+  bool over = false, halt = false;
+  std::size_t base = 0;     // bytes of the member already given to the sink
+  std::uint32_t crc = 0;    // their CRC-32
+  const std::function<bool(const char *, std::size_t)> *sink = nullptr;
   bool room(std::size_t k) {
-    over = over || k > cap || o.size() > cap - k;
-    return !over;
+    over = over || k > cap || base + o.size() > cap - k;
+    // pieces of 64 KiB: the reader's row limit is met before the cap of a
+    // table of a few rows
+    if (!over && sink != nullptr && o.size() >= 65536 + 32768) give(o.size() - 32768);
+    return !over && !halt;
+  }
+  // the first k bytes of o to the sink; the rest kept
+  void give(std::size_t k) {
+    crc = clab_crc32(reinterpret_cast<const unsigned char *>(o.data()), k, crc);
+    halt = !(*sink)(o.data(), k);
+    base += k;
+    o.erase(0, k);
   }
   struct Huf {
     short cnt[16];
@@ -194,15 +211,18 @@ struct Inf {
   }
 };
 
-// The data of the gzip bytes p (n) into o: 0, or 1 when p is not a gzip
-// file (no magic number, or fewer than 18 bytes), 2 when it is truncated or
-// damaged (a member that does not inflate, or whose CRC-32 or length at its
-// end is not its data's), 3 when the data would be more than cap bytes.
-// Bytes after the last member that do not start another are ignored, as
-// gzip -dc ignores them.
-inline int gunzip(const unsigned char *p, std::size_t n, std::size_t cap, std::string &o) {
-  o.clear();
+// The data of the gzip bytes p (n) to the sink, in pieces: 0, or 1 when p
+// is not a gzip file (no magic number, or fewer than 18 bytes), 2 when it is
+// truncated or damaged (a member that does not inflate, or whose CRC-32 or
+// length at its end is not its data's), 3 when the data would be more than
+// cap bytes, 4 when the sink returned false (it wants no more). The sink
+// may have been given data before a damaged member is found: the caller
+// uses what it made only on 0. Bytes after the last member that do not
+// start another are ignored, as gzip -dc ignores them.
+inline int gunzips(const unsigned char *p, std::size_t n, std::size_t cap,
+                   const std::function<bool(const char *, std::size_t)> &sink) {
   if (n < 18 || p[0] != 0x1f || p[1] != 0x8b) return 1;
+  std::size_t tot = 0;
   std::size_t at = 0;
   while (at + 2 <= n && p[at] == 0x1f && p[at + 1] == 0x8b) {
     if (at + 10 > n || p[at + 2] != 8) return 2;
@@ -224,24 +244,31 @@ inline int gunzip(const unsigned char *p, std::size_t n, std::size_t cap, std::s
     z.p = p;
     z.n = n;
     z.i = i;
-    z.cap = cap - o.size();
-    if (!z.deflate()) return z.over ? 3 : 2;
+    z.cap = cap - tot;
+    z.sink = &sink;
+    if (!z.deflate()) return z.halt ? 4 : z.over ? 3 : 2;
+    const std::size_t m = z.base + z.o.size();
+    if (!z.o.empty()) z.give(z.o.size());
     if (z.i + 8 > n) return 2;
     const unsigned char *t = p + z.i;
     const std::uint32_t crc = t[0] | (t[1] << 8u) | (t[2] << 16u) | (static_cast<std::uint32_t>(t[3]) << 24u);
     const std::uint32_t isz = t[4] | (t[5] << 8u) | (t[6] << 16u) | (static_cast<std::uint32_t>(t[7]) << 24u);
-    if (clab_crc32(reinterpret_cast<const unsigned char *>(z.o.data()), z.o.size(), 0) != crc ||
-        static_cast<std::uint32_t>(z.o.size()) != isz) {
-      return 2;
-    }
-    if (o.empty()) {
-      o.swap(z.o);
-    } else {
-      o += z.o;
-    }
+    if (z.crc != crc || static_cast<std::uint32_t>(m) != isz) return 2;
+    if (z.halt) return 4;
+    tot += m;
     at = z.i + 8;
   }
   return 0;
+}
+
+// The data of the gzip bytes p (n) into o, whole: the codes of gunzips().
+inline int gunzip(const unsigned char *p, std::size_t n, std::size_t cap, std::string &o) {
+  o.clear();
+  const std::function<bool(const char *, std::size_t)> s = [&o](const char *d, std::size_t k) {
+    o.append(d, k);
+    return true;
+  };
+  return gunzips(p, n, cap, s);
 }
 
 // The cap of odtab(): no deflate stream inflates by more than 1032 to 1, so
@@ -250,6 +277,19 @@ inline int gunzip(const unsigned char *p, std::size_t n, std::size_t cap, std::s
 inline std::size_t gzcap(std::size_t n) {
   const double c = 1032.0 * static_cast<double>(n) + 65536.0;
   return c > 2147483646.0 ? static_cast<std::size_t>(2147483646.0) : static_cast<std::size_t>(c);
+}
+
+// The cap of a table whose manifest lists rows (a finite number from 0;
+// otherwise no cap but gzcap()): 64 KiB a row and the header, on average.
+// The rows of a table of the service are records of a few hundred bytes;
+// a file that inflates past this holds something other than its manifest's
+// table (a gzip bomb of one endless line, which a row limit does not stop),
+// and is refused before it is held.
+inline std::size_t rowcap(std::size_t n, double rows) {
+  const std::size_t g = gzcap(n);
+  if (!(rows >= 0) || !(rows < 1e15)) return g;
+  const double c = (rows + 2.0) * 65536.0;
+  return c < static_cast<double>(g) ? static_cast<std::size_t>(c) : g;
 }
 
 }  // namespace gunz

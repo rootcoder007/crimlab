@@ -16,8 +16,11 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <functional>
 #include <string>
 #include <vector>
+
+#include <R_ext/Utils.h>
 
 #include "json.h"
 #include "csvrd.h"
@@ -167,36 +170,84 @@ SEXP C_clab_r_dfmt(SEXP x) {
 
 extern "C" {
 
+// The table of the bytes txt, CSV or (gz TRUE) gzip of CSV, read as it is
+// inflated (src/gunz.h, src/csvrd.h): list(status, names, columns), status
+// c(code, line, fields, header fields), code 0, a reader's code 1 to 7, or
+// 10 + the code of the inflater (11 not gzip, 12 damaged, 13 past the cap);
+// the cap is what the manifest's rows can hold (gunz::rowcap()). Each
+// column typed as .odnum() types it (numbers through R's own R_strtod(), as
+// as.numeric() reads them): integer, double, or character.
 //' @noRd
-SEXP C_clab_r_csv(SEXP txt, SEXP maxrows) {
+SEXP C_clab_r_csv(SEXP txt, SEXP maxrows, SEXP gz) {
   if (TYPEOF(txt) != RAWSXP) clab::fail("the text must be raw bytes.");
   Csv r;
   const char *p = reinterpret_cast<const char *>(RAW(txt));
+  const std::size_t nb = static_cast<std::size_t>(XLENGTH(txt));
   const double mr = Rf_asReal(maxrows);
-  csv(p, p + XLENGTH(txt), r, std::isfinite(mr) && mr >= 0 && mr < 9e18 ? static_cast<long>(mr) : -1);
-  SEXP o = PROTECT(Rf_allocVector(VECSXP, 4));
+  const long ml = std::isfinite(mr) && mr >= 0 && mr < 9e18 ? static_cast<long>(mr) : -1;
+  int zc = 0;
+  {
+    clab_csv::Rd rd(r, ml);
+    if (Rf_asLogical(gz) == TRUE) {
+      const std::function<bool(const char *, std::size_t)> sk = [&rd](const char *d, std::size_t k) {
+        return rd.feed(d, k);
+      };
+      zc = gunz::gunzips(RAW(txt), nb, gunz::rowcap(nb, ml >= 0 ? static_cast<double>(ml) : -1.0), sk);
+      // the reader's own stop (code 7) is its refusal, not the inflater's
+      if (zc == 4) zc = 0;
+    } else {
+      rd.feed(p, nb);
+    }
+    if (zc == 0) rd.end();
+  }
+  SEXP o = PROTECT(Rf_allocVector(VECSXP, 3));
   SEXP st = PROTECT(Rf_allocVector(REALSXP, 4));
-  REAL(st)[0] = r.code;
+  REAL(st)[0] = zc != 0 ? 10 + zc : r.code;
   REAL(st)[1] = static_cast<double>(r.line);
   REAL(st)[2] = static_cast<double>(r.nf);
   REAL(st)[3] = static_cast<double>(r.nh);
   SET_VECTOR_ELT(o, 0, st);
   UNPROTECT(1);
-  if (r.code == 0) {
+  if (zc == 0 && r.code == 0) {
     const R_xlen_t nc = static_cast<R_xlen_t>(r.col.size());
+    const R_xlen_t nr = static_cast<R_xlen_t>(r.rows());
     SEXP nm = PROTECT(Rf_allocVector(STRSXP, nc)), cl = PROTECT(Rf_allocVector(VECSXP, nc));
+    std::string tmp;
+    auto rdn = [&tmp](const char *s, std::size_t k) {
+      tmp.assign(s, k);
+      return R_strtod(tmp.c_str(), nullptr);
+    };
     for (R_xlen_t j = 0; j < nc; ++j) {
-      const std::vector<std::string> &c = r.col[static_cast<std::size_t>(j)];
-      SET_STRING_ELT(nm, j, Rf_mkCharLenCE(c[0].data(), static_cast<int>(c[0].size()), CE_UTF8));
-      SEXP v = PROTECT(Rf_allocVector(STRSXP, static_cast<R_xlen_t>(c.size()) - 1));
-      for (std::size_t i = 1; i < c.size(); ++i) {
-        SET_STRING_ELT(v, static_cast<R_xlen_t>(i) - 1,
-                       r.na[static_cast<std::size_t>(j)][i]
-                           ? NA_STRING
-                           : Rf_mkCharLenCE(c[i].data(), static_cast<int>(c[i].size()), CE_UTF8));
+      const std::string &h = r.hdr[static_cast<std::size_t>(j)];
+      if (h.size() > static_cast<std::size_t>(INT_MAX)) clab::fail("a field is too long.");
+      SET_STRING_ELT(nm, j, Rf_mkCharLenCE(h.data(), static_cast<int>(h.size()), CE_UTF8));
+      clab_csv::Col &c = r.col[static_cast<std::size_t>(j)];
+      SEXP v = PROTECT(Rf_allocVector(REALSXP, nr));
+      const int ty = clab_csv::ctype(c, rdn, REAL(v));
+      if (ty == 2) {
+        SEXP w = PROTECT(Rf_allocVector(INTSXP, nr));
+        for (R_xlen_t i = 0; i < nr; ++i) INTEGER(w)[i] = std::isnan(REAL(v)[i]) ? NA_INTEGER : static_cast<int>(REAL(v)[i]);
+        SET_VECTOR_ELT(cl, j, w);
+        UNPROTECT(1);
+      } else if (ty == 1) {
+        for (R_xlen_t i = 0; i < nr; ++i) {
+          if (std::isnan(REAL(v)[i])) REAL(v)[i] = NA_REAL;
+        }
+        SET_VECTOR_ELT(cl, j, v);
+      } else {
+        SEXP w = PROTECT(Rf_allocVector(STRSXP, nr));
+        for (R_xlen_t i = 0; i < nr; ++i) {
+          const std::size_t u = static_cast<std::size_t>(i);
+          if (c.len(u) > static_cast<std::size_t>(INT_MAX)) clab::fail("a field is too long.");
+          SET_STRING_ELT(w, i, c.na(u) ? NA_STRING : Rf_mkCharLenCE(c.ptr(u), static_cast<int>(c.len(u)), CE_UTF8));
+        }
+        SET_VECTOR_ELT(cl, j, w);
+        UNPROTECT(1);
       }
-      SET_VECTOR_ELT(cl, j, v);
       UNPROTECT(1);
+      // the column's text is no longer needed
+      std::string().swap(c.t);
+      std::vector<std::size_t>().swap(c.e);
     }
     SET_VECTOR_ELT(o, 1, nm);
     SET_VECTOR_ELT(o, 2, cl);

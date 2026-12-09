@@ -165,8 +165,9 @@ func web(name, args, first string) (string, error) {
 	}
 	out := first
 	for step := 0; step <= 10000; step++ {
+		// only a request is parsed: a large result (odtab()) is not
 		var r map[string]json.RawMessage
-		if json.Unmarshal([]byte(out), &r) != nil || len(r) != 1 || r["_req"] == nil {
+		if !strings.HasPrefix(out, `{"_req":`) || json.Unmarshal([]byte(out), &r) != nil || len(r) != 1 || r["_req"] == nil {
 			return out, nil
 		}
 		var q struct {

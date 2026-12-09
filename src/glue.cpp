@@ -835,7 +835,7 @@ SEXP C_clab_r_runlen(SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_sha256(SEXP);
 SEXP C_clab_r_json(SEXP);
 SEXP C_clab_r_dfmt(SEXP);
-SEXP C_clab_r_csv(SEXP, SEXP);
+SEXP C_clab_r_csv(SEXP, SEXP, SEXP);
 SEXP C_clab_r_gunz(SEXP);
 SEXP C_clab_r_momupd(SEXP, SEXP);
 SEXP C_clab_r_mommrg(SEXP, SEXP);
@@ -1332,7 +1332,7 @@ static const R_CallMethodDef calls[] = {
     {"C_clab_r_sha256", fn<&C_clab_r_sha256>(), 1},
     {"C_clab_r_json", fn<&C_clab_r_json>(), 1},
     {"C_clab_r_dfmt", fn<&C_clab_r_dfmt>(), 1},
-    {"C_clab_r_csv", fn<&C_clab_r_csv>(), 2},
+    {"C_clab_r_csv", fn<&C_clab_r_csv>(), 3},
     {"C_clab_r_gunz", fn<&C_clab_r_gunz>(), 1},
     {"C_clab_r_axrcs", fn<&C_clab_r_axrcs>(), 2},
     {"C_clab_r_axlag", fn<&C_clab_r_axlag>(), 5},

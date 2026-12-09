@@ -153,6 +153,8 @@ public final class Web {
     if (in.get("resp") instanceof List<?> l) resp.addAll(l);
     String out = first;
     for (int step = 0; step <= 10000; step++) {
+      // only a request is parsed: a large result (odtab()) is not
+      if (!out.startsWith("{\"_req\":")) return out;
       Object r = new Rd(out).val();
       if (!(r instanceof Map<?, ?> m) || m.size() != 1 || !(m.get("_req") instanceof Map)) return out;
       Map<String, Object> q = obj(m.get("_req"));

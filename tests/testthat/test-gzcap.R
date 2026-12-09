@@ -26,15 +26,15 @@ test_that("several gzip members are read one after another", {
 
 test_that("the CSV reader stops at the row after those the manifest lists", {
   txt <- charToRaw(strrep("0\n", 1e5))
-  r <- .Call(C_clab_r_csv, c(charToRaw("a\n"), txt), 5)
+  r <- .Call(C_clab_r_csv, c(charToRaw("a\n"), txt), 5, FALSE)
   expect_identical(r[[1L]][1:2], c(7, 7))
-  # exactly as many rows as allowed: read whole
-  r <- .Call(C_clab_r_csv, charToRaw("a\n1\n2\n"), 2)
+  # exactly as many rows as allowed: read whole (and typed: whole numbers)
+  r <- .Call(C_clab_r_csv, charToRaw("a\n1\n2\n"), 2, FALSE)
   expect_identical(r[[1L]][1L], 0)
-  expect_identical(r[[3L]][[1L]], c("1", "2"))
+  expect_identical(r[[3L]][[1L]], 1:2)
   # no limit
-  r <- .Call(C_clab_r_csv, charToRaw("a\n1\n2\n"), -1)
-  expect_identical(length(r[[3L]][[1L]]), 2L)
+  r <- .Call(C_clab_r_csv, charToRaw("a\n1\n2\n"), -1, FALSE)
+  expect_length(r[[3L]][[1L]], 2L)
 })
 
 test_that("a table of more rows than its manifest lists is refused early", {

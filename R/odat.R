@@ -510,14 +510,18 @@ odls <- function(
   key <- d[["key"]]
   n <- d[["rows"]]
   ok <- is.numeric(n) && length(n) == 1L && is.finite(n) && n >= 0
-  # the reader stops at the row after the last the manifest lists, so a
-  # file of more rows is refused before they are made
-  r <- .Call(C_clab_r_csv, .odbytes(b, key, fn), if (ok) n else -1)
-  if (r[[1L]][1L] == 7) {
+  # inflated and read in one pass (src/bod.cpp): the reader stops at the row
+  # after the last the manifest lists, the inflater at what those rows can
+  # hold, so a file of more is refused before it is made; each column comes
+  # typed as .odnum() would type it
+  r <- .Call(C_clab_r_csv, b, if (ok) n else -1, TRUE)
+  st <- r[[1L]]
+  if (st[1L] > 10) .odgzbad(st[1L] - 10, key, fn)
+  if (st[1L] == 7) {
     .ckstop(fn, "`%s` has more rows than the %s its manifest lists: not used",
             key, format(n))
   }
-  .odbad(r[[1L]], key, fn)
+  .odbad(st, key, fn)
   have <- r[[2L]]
   i <- if (is.null(cols)) seq_along(have) else .odcol(cols, have, fn)
   # a file with no column was refused above (.odbad)
@@ -527,7 +531,7 @@ odls <- function(
             key, nr, format(n))
   }
   # the names as served, empty and repeated ones too
-  structure(lapply(r[[3L]][i], .odnum), names = have[i],
+  structure(r[[3L]][i], names = have[i],
             class = "data.frame", row.names = .set_row_names(nr))
 }
 
@@ -540,14 +544,20 @@ odls <- function(
 #' @noRd
 .odbytes <- function(b, key, fn) {
   r <- .Call(C_clab_r_gunz, b)
-  if (is.integer(r)) {
-    .ckstop(fn, "`%s` could not be read: %s", key, c(
-      "it is not a gzip file",
-      "it is truncated or damaged (its data do not match its CRC-32 or length)",
-      "it inflates to more than a gzip file of its size can hold"
-    )[[r]])
-  }
+  if (is.integer(r)) .odgzbad(r, key, fn)
   r
+}
+
+#' The refusal of a gzip file by the inflater's code (src/gunz.h): 1 not
+#' gzip, 2 damaged, 3 past the cap.
+#' @noRd
+.odgzbad <- function(code, key, fn) {
+  .ckstop(fn, "`%s` could not be read: %s", key, c(
+    "it is not a gzip file",
+    "it is truncated or damaged (its data do not match its CRC-32 or length)",
+    paste("it inflates to more than a gzip file of its size, or a table of",
+          "its rows, can hold")
+  )[[code]])
 }
 
 #' The refusal of a table that is not CSV, from the reader's status: the
@@ -567,38 +577,6 @@ odls <- function(
            "has text after the quote that closes a field",
            "holds a NUL byte")
   .ckstop(fn, paste("line %d of `%s`", why[st[1L] - 1]), st[2L], key)
-}
-
-#' A column of text as numbers when every value is a plain decimal number
-#' a double holds exactly as written (see odtab()); else as it is.
-#' @noRd
-.odnum <- function(v) {
-  w <- v[!is.na(v)]
-  if (!length(w) ||
-        !all(grepl("^-?(0|[1-9][0-9]*)(\\.[0-9]+)?([eE][+-]?[0-9]+)?$", w,
-                   useBytes = TRUE))) {
-    return(v)
-  }
-  n <- as.numeric(v)
-  if (!.odexact(w, abs(n[!is.na(v)]))) {
-    return(v)
-  }
-  if (all(grepl("^-?[0-9]+$", w)) && all(abs(n) <= .Machine$integer.max,
-                                         na.rm = TRUE)) {
-    return(as.integer(n))
-  }
-  n
-}
-
-#' Whether the decimal numbers w are held exactly by their doubles (sizes
-#' nw): at most 15 significant digits, and a normal double unless written
-#' as 0; a value that underflows (1e-400 is 0, 1e-320 subnormal) or
-#' overflows is not.
-#' @noRd
-.odexact <- function(w, nw) {
-  sig <- nchar(sub("^0+", "", gsub("[-.]", "", sub("[eE].*$", "", w))))
-  !any(sig > 15L) && all(is.finite(nw)) &&
-    all(sig == 0L | nw >= .Machine$double.xmin)
 }
 
 #' The positions of the columns cols among have: an exact name, else the

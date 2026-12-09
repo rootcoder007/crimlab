@@ -458,9 +458,9 @@ test_that("escapes of one to four bytes, and a comma that ends the file", {
   expect_identical(utf8ToInt(j$b), 0x1F600L)
   expect_error(.odjson('"\\u00zz"'), "not JSON")
   # a comma at the very end of the file: one more field, empty
-  r <- .Call(C_clab_r_csv, charToRaw("a,b\n1,"), -1)
+  r <- .Call(C_clab_r_csv, charToRaw("a,b\n1,"), -1, FALSE)
   expect_identical(r[[2L]], c("a", "b"))
-  expect_identical(r[[3L]], list("1", NA_character_))
+  expect_identical(r[[3L]], list(1L, NA_character_))
 })
 
 test_that("a download that fails gives a message and NULL, not an error", {
