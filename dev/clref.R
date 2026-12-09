@@ -2149,6 +2149,8 @@ ok("dwnexp", sx = dws$x, sy = dws$y, sper = dws$day, sdir = dws$dir, rx = dwp$x,
 ok("dwnexp", sx = c(0, 20), sy = c(0, -10), sper = c(1, 2), sdir = c(200, 120),
    rx = c(-10, 10, 10, -10, 50, 70, 70, 50, -80, 80, 80, -80), ry = c(40, 40, 60, 60, -5, -5, 5, 5, 95, 95, 99, 99),
    rid = rep(1:3, each = 4), rule = "wedge", rad = 100)
+# sper left out (NULL since 0.1.0): one period, labelled 1
+ok("dwnexp", sx = dws$x, sy = dws$y, sdir = dws$dir, rx = dwp$x, ry = dwp$y)
 bad("dwnexp", sx = 0, sy = 0, sper = NULL, sdir = 0, rx = c(1, 2), ry = c(1, 2), rid = c(1, 1), rule = "wedge")
 bad("dwnexp", sx = 0, sy = 0, sper = NULL, sdir = 0, rx = 1, ry = 1, half = 200)
 bad("dwnexp", sx = 0, sy = 0, sper = NULL, sdir = 0, rx = 1, ry = 1, rad = 0)

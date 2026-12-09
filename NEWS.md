@@ -1,5 +1,40 @@
 # crimlab 0.1.0
 
+* Arguments that were required in 0.0.1 are optional (calls that give
+  them work as before): `dwnexp()` takes `sper = NULL` by default, one
+  period labelled 1, for sources observed in a single period;
+  `yoyhtml()` takes `file = NULL` by default and returns the document as
+  one string, as the command line writes it, and so does
+  `yoypdf()` with its `file = NULL` default.
+* `lftab()` reads a published duration table of conditional probabilities:
+  `q`, the share of the cases entering each band that end in it, in place
+  of `events` (now `NULL` by default), gives the survival, the hazard and
+  the median, without standard errors.
+* A time limit set with `setTimeLimit()` (as `R.utils::withTimeout()`,
+  callr and Shiny set one) that expires inside a long computation is now
+  R's ordinary error, which `tryCatch(error = )` catches, and the
+  computation stops at once; it used to end a script as an interrupt.
+  Ctrl-C stops every long computation in R, Python and the command line,
+  the command line also when started in the background.
+* `odtab()` reads a table as it is inflated, and holds each column as its
+  values: memory of the order of the table, not of a gzip bomb or of an
+  object per cell, in R and on the command line.
+* `ctabx()` and `cramerv()` give the same phi, V and contingency
+  coefficient whatever the unit of the counts (1e-200 or 1e300); only a
+  table whose expected counts are themselves out of range is refused, and
+  Cramer's V gets no interval where the noncentral interval would not hold
+  it.
+* Fits on a covariate with a large origin and its interaction with a
+  dummy (a timestamp times a treatment) fit as `glm()` does: `lgtreg()`,
+  `nbreg()`, `svyglr()`, `fepnl()`, `cmpreg()`, `zicnt()`, `nstlgt()`;
+  `qntreg()` with weights fits shifted covariates, and refuses the
+  `se = "nid"` errors where the sandwich is singular, as `quantreg` does.
+* `erlstf()` refuses a load whose staffing cannot be counted, and
+  `ediv()` a series of more than 20000 rows, in words.
+* `xpimp()` takes `loss = "ce"`, the classification error at 1/2 for a 0/1
+  outcome (Berk 2019, sec. 5.5.2), and `by`, an importance for each group
+  from the same shuffles (`byimp`, `bybase`); `xppdp(scale = "clogit")`
+  averages the centred logit of a two-class probability, logit(p) / 2.
 * `crimlab update` installs the newest release in place of the running copy,
   the way that copy came: Homebrew is upgraded with `brew upgrade crimlab`,
   a system package, Nix, Snap, winget or Scoop copy is left to its manager
