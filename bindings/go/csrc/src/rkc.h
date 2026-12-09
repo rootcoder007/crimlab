@@ -9,11 +9,13 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <set>
 #include <string>
 #include <vector>
 
 #include "crimlab.h"
+#include "dstd.h"
 #include "gbt.h"
 #include "mnlv.h"
 #include "svk.h"
@@ -1197,11 +1199,16 @@ bool k_mnlp(const Node &a, Node &out, std::string &) {
   return true;
 }
 
-// .mnlinf(): the information at the probabilities p (n x K).
-bool k_mnlinf(const Node &a, Node &out, std::string &) {
+// .mnlcov(): the inverse of the information at the probabilities p
+// (n x K), on the scale of x (mnv::mcov()); NA throughout when the
+// information is not positive definite.
+bool k_mnlcov(const Node &a, Node &out, std::string &) {
   std::size_t n, p, np, K;
   const std::vector<double> &X = mnm(a, "x", n, p), &P = mnm(a, "p", np, K);
-  out = mnmat(mnv::minf(X, n, p, P, K - 1, a.at("w")->d), p * (K - 1), p * (K - 1));
+  const std::size_t q = p * (K - 1);
+  std::vector<double> v;
+  if (!mnv::mcov(X, n, p, P, K - 1, a.at("w")->d, v)) v.assign(q * q, std::numeric_limits<double>::quiet_NaN());
+  out = mnmat(v, q, q);
   return true;
 }
 
@@ -1219,6 +1226,20 @@ bool k_mnlfit(const Node &a, Node &out, std::string &) {
   out.add("conv", num(k.conv));
   out.add("sep", ivec(sep));
   out.add("sing", lgl(k.sing));
+  return true;
+}
+
+// .mdlrk(): the columns of x (n x p) that are constant or a combination
+// of the columns before them, 1-based (dstd::alias(), which the command
+// line's md::indep() calls too); ext: the model has an intercept outside x.
+bool k_dsrank(const Node &a, Node &out, std::string &err) {
+  std::size_t n, p;
+  const std::vector<double> &X = mnm(a, "x", n, p);
+  bool ext = false;
+  if (!getb(a, "ext", ext, err)) return false;
+  std::vector<double> bad;
+  for (std::size_t j : dstd::alias(X.data(), n, p, ext)) bad.push_back(static_cast<double>(j + 1));
+  out.add("bad", ivec(bad));
   return true;
 }
 
@@ -1318,7 +1339,12 @@ bool k_mlvfit(const Node &a, Node &out, std::string &) {
   out.add("iter", ival(k.iter));
   out.add("conv", num(k.conv));
   out.add("bnd", lgl(k.bnd));
-  if (!k.bnd) out.add("H", mnmat(k.H, m, m));
+  if (!k.bnd) {
+    out.add("H", mnmat(k.H, m, m));
+    std::vector<double> V = k.V;
+    if (V.size() != m * m) V.assign(m * m, std::numeric_limits<double>::quiet_NaN());
+    out.add("V", mnmat(V, m, m));
+  }
   out.add("v", vec(k.post.v));
   out.add("sh", vec(k.post.sh));
   out.add("vk", mnmat(k.post.vk, d.G, q.z.size()));

@@ -13,6 +13,7 @@
 #include <vector>
 
 #include "crimlab.h"
+#include "dstd.h"
 #include "kutil.h"
 #include "qn.h"
 #include "rsfk.h"
@@ -655,24 +656,57 @@ void zst(const Zid &d, std::size_t q, Fit &f) {
 
 }  // namespace
 
-void zifit(const Zid &d, int maxit, Fit &f) {
-  const std::size_t n = d.y->size(), q = static_cast<std::size_t>(d.px + d.pz) + (d.nb ? 1 : 0);
-  zst(d, q, f);
-  qfit(zinll, const_cast<Zid *>(&d), maxit, static_cast<double>(n * q), f);
+namespace {
+
+// zicnt and cmpreg are fitted on their designs centred and scaled
+// (dstd.h): x and z of d into xz and zz, with the map of the q
+// parameters (x's, then z's, then any others) back to the scale of d.
+dstd::Map zstd(const Zid &d0, std::size_t q, std::vector<double> &xz, std::vector<double> &zz, Zid &d) {
+  const std::size_t n = d0.y->size(), px = static_cast<std::size_t>(d0.px), pz = static_cast<std::size_t>(d0.pz);
+  const dstd::Std sx = dstd::make(d0.x->data(), n, px, false, xz), sz = dstd::make(d0.z->data(), n, pz, false, zz);
+  d = d0;
+  d.x = &xz;
+  d.z = &zz;
+  dstd::Map m(q);
+  m.cols(sx, 0);
+  m.cols(sz, px);
+  return m;
 }
 
-void cmfit(const Zid &d, int maxit, Fit &f) {
-  const std::size_t n = d.y->size(), q = static_cast<std::size_t>(d.px + d.pz);
+// The estimate and its covariance of f mapped back by m.
+void zback(const dstd::Map &m, Fit &f) {
+  if (f.t.size() != m.q) return;
+  m.back(f.t.data(), f.v.size() == m.q * m.q ? f.v.data() : nullptr);
+}
+
+}  // namespace
+
+void zifit(const Zid &d0, int maxit, Fit &f) {
+  const std::size_t n = d0.y->size(), q = static_cast<std::size_t>(d0.px + d0.pz) + (d0.nb ? 1 : 0);
+  std::vector<double> xz, zz;
+  Zid d = d0;
+  const dstd::Map m = zstd(d0, q, xz, zz, d);
+  zst(d, q, f);
+  qfit(zinll, &d, maxit, static_cast<double>(n * q), f);
+  zback(m, f);
+}
+
+void cmfit(const Zid &d0, int maxit, Fit &f) {
+  const std::size_t n = d0.y->size(), q = static_cast<std::size_t>(d0.px + d0.pz);
+  std::vector<double> xz, zz;
+  Zid d = d0;
+  const dstd::Map m = zstd(d0, q, xz, zz, d);
   zst(d, q, f);
   std::vector<double> work(q * q + 5 * q), w3(3 * q);
   f.v.assign(q * q, 0.0);
-  f.rc = qn::min(static_cast<int>(q), f.t.data(), cmnll, const_cast<Zid *>(&d), maxit, 1e-8, &f.fv, &f.it,
-                 work.data(), static_cast<double>(n * q * 64));
+  f.rc = qn::min(static_cast<int>(q), f.t.data(), cmnll, &d, maxit, 1e-8, &f.fv, &f.it, work.data(),
+                 static_cast<double>(n * q * 64));
   if (f.rc < 0 || !std::isfinite(f.fv)) {
     f.st = 2;
     return;
   }
-  if (qn::hcov(static_cast<int>(q), f.t.data(), cmnll, const_cast<Zid *>(&d), f.v.data(), w3.data()) != 0) f.st = 1;
+  if (qn::hcov(static_cast<int>(q), f.t.data(), cmnll, &d, f.v.data(), w3.data()) != 0) f.st = 1;
+  zback(m, f);
 }
 
 namespace {
@@ -714,8 +748,14 @@ void nmlab(std::size_t p, std::size_t k, Fit &f) {
 
 }  // namespace
 
-void nmfit(const Nmd &d, const std::vector<double> &ex, int nst, int seed, int maxit, Fit &f,
+void nmfit(const Nmd &d0, const std::vector<double> &ex, int nst, int seed, int maxit, Fit &f,
            std::vector<double> &ls) {
+  // fitted on the columns of x centred and scaled (dstd.h), mapped back
+  // before the components are labelled by their intercepts
+  std::vector<double> xz;
+  const dstd::Std sd = dstd::make(d0.x->data(), d0.y->size(), static_cast<std::size_t>(d0.p), false, xz);
+  Nmd d = d0;
+  d.x = &xz;
   const std::vector<double> &y = *d.y;
   const std::size_t n = y.size(), k = static_cast<std::size_t>(d.k), p = static_cast<std::size_t>(d.p);
   const std::size_t q = p * k + 2 * k - 1, ns = static_cast<std::size_t>(nst);
@@ -743,10 +783,10 @@ void nmfit(const Nmd &d, const std::vector<double> &ex, int nst, int seed, int m
     std::fill(tc.begin(), tc.end(), 0.0);
     for (std::size_t j = 0; j < k; ++j) tc[j * p] = b0[j] + (s0 > 0 ? z[(s0 - 1) * (2 * k - 1) + j] : 0.0);
     for (std::size_t j = 1; j < k; ++j) tc[p * k + k + j - 1] = s0 > 0 ? 0.5 * z[(s0 - 1) * (2 * k - 1) + k + j - 1] : 0.0;
-    if (!std::isfinite(nmnll(tc.data(), gt.data(), const_cast<Nmd *>(&d)))) continue;
+    if (!std::isfinite(nmnll(tc.data(), gt.data(), &d))) continue;
     double fs = 0;
     int is = 0;
-    const int r = qn::min(static_cast<int>(q), tc.data(), nmnll, const_cast<Nmd *>(&d), maxit, 1e-8, &fs, &is,
+    const int r = qn::min(static_cast<int>(q), tc.data(), nmnll, &d, maxit, 1e-8, &fs, &is,
                           work.data(), static_cast<double>(n * q));
     if (r < 0) continue;
     ls[s0] = -fs;
@@ -777,14 +817,22 @@ void nmfit(const Nmd &d, const std::vector<double> &ex, int nst, int seed, int m
     }
   }
   f.v.assign(q * q, 0.0);
-  if (qn::hcov(static_cast<int>(q), f.t.data(), nmnll, const_cast<Nmd *>(&d), f.v.data(), w3.data()) != 0) {
+  if (qn::hcov(static_cast<int>(q), f.t.data(), nmnll, &d, f.v.data(), w3.data()) != 0) {
     f.st = 1;
     return;
   }
+  dstd::Map m(q);
+  for (std::size_t j = 0; j < k; ++j) m.cols(sd, j * p);
+  m.back(f.t.data(), f.v.data());
   nmlab(p, k, f);
 }
 
-void nlfit(const Nld &d, int maxit, Fit &f) {
+void nlfit(const Nld &d1, int maxit, Fit &f) {
+  // fitted on the columns of x centred and scaled (dstd.h), mapped back
+  std::vector<double> xz;
+  const dstd::Std sd = dstd::make(d1.x->data(), d1.yi->size(), static_cast<std::size_t>(d1.p), false, xz);
+  Nld d = d1;
+  d.x = &xz;
   const std::size_t n = d.yi->size(), qb = static_cast<std::size_t>(d.p * (d.jj - 1));
   const std::size_t q = qb + static_cast<std::size_t>(d.nl);
   Nld d0 = d;
@@ -797,13 +845,15 @@ void nlfit(const Nld &d, int maxit, Fit &f) {
   f.rc = rc0;
   f.fv = f.f0;
   if (d.nl) {
-    f.rc = qn::min(static_cast<int>(q), f.t.data(), nlnll, const_cast<Nld *>(&d), maxit, 1e-8, &f.fv, &f.it,
+    f.rc = qn::min(static_cast<int>(q), f.t.data(), nlnll, &d, maxit, 1e-8, &f.fv, &f.it,
                    work.data(), static_cast<double>(n * q));
   }
-  if (rc0 < 0 || f.rc < 0 || qn::hcov(static_cast<int>(q), f.t.data(), nlnll, const_cast<Nld *>(&d), f.v.data(),
-                                      w3.data()) != 0) {
+  if (rc0 < 0 || f.rc < 0 || qn::hcov(static_cast<int>(q), f.t.data(), nlnll, &d, f.v.data(), w3.data()) != 0) {
     f.st = 1;
   }
+  dstd::Map m(q);
+  for (std::size_t j = 0; j + 1 < static_cast<std::size_t>(d.jj); ++j) m.cols(sd, j * static_cast<std::size_t>(d.p));
+  m.back(f.t.data(), f.v.data());
 }
 
 void mxdraw(Mxd &d) {

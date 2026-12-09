@@ -60,6 +60,7 @@
 #include "ckey.h"
 #include "crimlab.h"
 #include "crimesch.h"
+#include "dstd.h"
 #include "hlm.h"
 #include "gbt.h"
 #include "hwf.h"
@@ -79,6 +80,8 @@
 #include "cyq.h"
 #include "sgnl.h"
 #include "csvrd.h"
+#include "gunz.h"
+#include "tabok.h"
 #include "dgk.h"
 #include "ebk.h"
 #include "erk.h"
@@ -2179,13 +2182,13 @@ const Ent ents[] = {
     {"ncvpc", "inc pop chr val? type? by? year? abroad? cap? level? pool? var? fay? cvmax? ygrp? est? na?", vr::ncvpc},
     {"ncvdf", "inc pop a b type? by? grp? est? abroad? cap? ygrp? prev? tis? var? chr? val? na?", vr::ncvdf},
     {"ncvgvf", "x n? a? b? c? est? np? rhoy? test? rho? level? ci? year? set? crime? table?", vr::ncvgvf},
-    {"ncvst", "inc pop by type? est? chr? val? pool? abroad? cap? level? cvmax? nmin? ci? ygrp? cov? rsp? rrmin? rbmax? test? var?", vr::ncvst},
+    {"ncvst", "inc pop by? type? est? chr? val? pool? abroad? cap? level? cvmax? nmin? ci? ygrp? cov? rsp? rrmin? rbmax? test? var?", vr::ncvst},
     {"gbtrj", "d id y time? k? deg? model? lo? hi? starts? maxit? tol?", vr::gbtrj},
     {"goprob", "fit at ref? x? level? nsim? seed?", vr::goprob},
     {"acatlg", "data y x par? lev? level? maxit?", vr::acatlg},
     {"lmspd", "y x w int?", vr::lmspd},
     {"bayord", "data y x par? fam? lev? psd? chains? iter? warm? seed? level? keep?", vr::bayord},
-    {"vodtst", "day night ref? shift? level?", vodtst},
+    {"vodtst", "day night? ref? shift? level?", vodtst},
     {"orrisk", "or rate share", orrisk},
     {"outtst", "q t w?", outtst},
     {"dspbm", "pop contact force ref?", dspbm},
@@ -2404,7 +2407,7 @@ const Ent ents[] = {
     {"bufas", "x y? site comp r buf? lonlat?", bufas},
     {"thrtst", "stops srch hits grp area? off? ref? level? maxit? rank? fit? chains? iter? seed?", thrtst},
     {"ltrlrng", "x W model? m? navsd?", ltrlrng},
-    {"swpwdth", "x p", swpwdth},
+    {"swpwdth", "x p?", swpwdth},
     {"srchpod", "coverage? model? m? W? effort? area?", srchpod},
     {"pswppod", "W S model? m? navsd? npts? ntrk?", pswppod},
     {"srchscs", "poc pod", srchscs},
@@ -2509,7 +2512,7 @@ const Ent ents[] = {
     {"cwbscr", "incpercap highsch20p uni25p notcro nomajrep partic empl bounds?", cwbscr},
     {"connassoc", "data place x y xlo? xup? ylo? yup? reps? seed? conflvl?", connassoc},
     {"healchg", "data grp ind prd est lower upper from to well? qual? conflvl? distress?", healchg},
-    {"commidx", "data grp ind est lower upper w qual? conflvl?", commidx},
+    {"commidx", "data grp ind est lower upper w? qual? conflvl?", commidx},
     {"frmaud", "x", frmaud},
     {"scests", "x", scests},
     {"ordcmp", "data grp cat est lower upper lvls ref qual? conflvl? pooled?", ordcmp},
@@ -2566,14 +2569,14 @@ const Ent ents[] = {
     {"ousim", "y npath? days? dt? seed?", ousim},
     {"fpdens", "y ngrid? nstep?", fpdens},
     {"lvfit", "y year?", lvfit},
-    {"spcorr", "x y v breaks? nb? stat? wt? dmin? cum? nsim? seed? level?", spcorr},
-    {"kdsurf2", "x y x2 y2 w? w2? h? win? nx? ny? op? rel? edge?", kdsurf2},
-    {"lnnidx", "x y sx? sy? sid? len? dist?", lnnidx},
+    {"spcorr", "x y? v breaks? nb? stat? wt? dmin? cum? nsim? seed? level?", spcorr},
+    {"kdsurf2", "x y? x2 y2? w? w2? h? win? nx? ny? op? rel? edge?", kdsurf2},
+    {"lnnidx", "x y? sx? sy? sid? len? dist?", lnnidx},
     {"grvty", "o d cost? par? fun? imp? cons? lam? tau? tol? maxit?", grvty},
     {"clgt", "y x case level? tol? maxit? xn?", clgt},
-    {"grfsim", "x y v ax ay model nugget psill range krig? mean? nsim? seed?", grfsim},
+    {"grfsim", "x y? v ax ay model nugget psill range krig? mean? nsim? seed?", grfsim},
     {"mgwreg", "y x u v bw? nmin? tol? maxit? nm?", mgwreg},
-    {"plncar", "y x e? w nsamp? burn? thin? seed? a0? b0? level? nm?", plncar},
+    {"plncar", "y x? e? w nsamp? burn? thin? seed? a0? b0? level? nm?", plncar},
     {"udscl", "D w? nstart? seed? exact?", udscl},
     {"asymds", "P model? ndim? maxit? tol?", asymds},
     {"shpfit", "z p? weight? rotate? wmin? init? maxit? tol?", shpfit},
@@ -2585,7 +2588,7 @@ const Ent ents[] = {
     {"smxcmp", "D w? ndim? p? nstart? methods? smooth? maxit? seed? upd? relax? btol? init? lambda? omega? ntun?", smxcmp},
     {"smxsim", "n? ndim? p? err? nstart? nrep? methods? smooth? maxit? seed? upd? relax? btol? init? lambda? omega? ntun?", smxsim},
     {"smxtnl", "D w? X? ndim? p? init? lambda? omega? ntun? maxit? seed? relax? tmax? npole?", smxtnl},
-    {"smxtun", "D w? X p? lambda omega maxit? seed? relax? tmax? npole?", smxtun},
+    {"smxtun", "D w? X p? lambda? omega? maxit? seed? relax? tmax? npole?", smxtun},
     {"smxtau", "D w? p? X Xs Y? lambda? omega?", smxtau},
     {"smxloc", "D w? ndim? p? nstart? maxit? seed? tol? anchor?", smxloc},
     {"smxlsm", "n? ndim? err? p? nstart? maxit? seed? tol?", smxlsm},
@@ -2674,7 +2677,7 @@ const Ent ents[] = {
     {"dwnexp", "sx sy sper? sdir rx ry rid? rule? half? rad? from? lonlat? wrap? dwt?", dwnexp},
     {"tailwd", "dir spd course? by? agg?", tailwd},
     {"idwint", "mx my mv tx ty p? k? rad? lonlat? zone?", idwint},
-    {"gtwreg", "y x? u v t? h tau? crit? lonlat? cons?", gtwreg},
+    {"gtwreg", "y x u v t? h tau? crit? lonlat? cons?", gtwreg},
     {"asrule", "x y minsup? minconf? empty? nm?", asrule},
     {"lrcce", "object x ylag? level?", ax::lrcce},
     {"cemtch", "data d x cut? lcut?", ax::cemtch},

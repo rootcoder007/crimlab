@@ -16,6 +16,7 @@
 #include <string>
 #include <vector>
 
+#include "dstd.h"
 #include "crimlab.h"
 #include "json.h"
 
@@ -352,7 +353,7 @@ struct Ml {
   int iter = 0, conv = 0;
   Map mp;
 };
-inline bool ml(const Dat &d, bool acat, double psd, int maxit, Ml &o) {
+inline bool ml0(const Dat &d, bool acat, double psd, int maxit, Ml &o) {
   o.mp = map(d.pv, d.M - 1);
   const std::size_t P = o.mp.col.size();
   Vec th = start(d, o.mp, acat), l;
@@ -392,6 +393,30 @@ inline bool ml(const Dat &d, bool acat, double psd, int maxit, Ml &o) {
   o.ll = e.ll;
   o.iter = it;
   o.conv = conv;
+  return true;
+}
+
+// The maximum likelihood fit: ml0() on the columns of x1 centred and
+// scaled (dstd.h), the estimate and its covariance mapped back, so that
+// Newton's steps and the test of convergence do not depend on the origin
+// or units of a covariate. With a prior (psd finite, bayord()) the scale
+// of the columns is part of the model and the fit is on x1 as given.
+inline bool ml(const Dat &d, bool acat, double psd, int maxit, Ml &o) {
+  const std::size_t n = zz(d.n), p = n ? d.x1.size() / n : 0;
+  if (std::isfinite(psd) || p == 0) return ml0(d, acat, psd, maxit, o);
+  Dat dz = d;
+  const dstd::Std sd = dstd::make(d.x1.data(), n, p, false, dz.x1);
+  if (!ml0(dz, acat, psd, maxit, o)) return false;
+  const std::size_t P = o.th.size();
+  dstd::Map m(P);
+  for (int j = 1; j < d.M; ++j) {
+    std::vector<long> pc(p, -1);
+    for (std::size_t u = 0; u < P; ++u) {
+      if (o.mp.thr[u] == j || o.mp.thr[u] == 0) pc[zz(o.mp.col[u])] = static_cast<long>(u);
+    }
+    m.blk(sd, sd.i0 >= 0 ? pc[static_cast<std::size_t>(sd.i0)] : -1, pc.data());
+  }
+  m.back(o.th.data(), o.v.data());
   return true;
 }
 

@@ -22,6 +22,7 @@
 #include <vector>
 
 #include "crimlab.h"
+#include "dstd.h"
 #include "kutil.h"
 #include "learn.h"
 #include "lrn2k.h"
@@ -290,8 +291,105 @@ bool k_qrfor(const Node &a, Node &out, std::string &err) {
 // bootstrap of the coefficients.
 namespace svk {
 
+namespace {
+
+// The design X (n x p) on a well-conditioned basis: Q, orthonormal
+// columns times sqrt(n), and T (p x p, row-major) with X b = Q g for
+// b = T g. The columns are centred and scaled first (dstd.h) and then
+// orthogonalised (Gram-Schmidt, twice), so that the simplex's tolerances
+// and the covariance's Cholesky factors see columns of one size whatever
+// the origin and units of X, and the fit is mapped back exactly; ok false
+// when a column is, to 1e-7 of its length, a combination of those before
+// it (the design is not of full rank).
+struct Qb {
+  std::vector<double> Q, T;
+  bool ok = false;
+};
+
+Qb qbase(const std::vector<double> &X, std::size_t n, std::size_t p) {
+  Qb o;
+  std::vector<double> z;
+  const dstd::Std sd = dstd::make(X.data(), n, p, false, z);
+  const double rn = std::sqrt(static_cast<double>(n));
+  // z = Q R with R upper (column-major), Q orthonormal
+  std::vector<double> R(p * p, 0.0);
+  o.Q.assign(n * p, 0.0);
+  for (std::size_t k = 0; k < p; ++k) {
+    double *v = o.Q.data() + n * k;
+    double n0 = 0.0;
+    for (std::size_t i = 0; i < n; ++i) {
+      v[i] = z[i + n * k];
+      n0 += v[i] * v[i];
+    }
+    for (int pass = 0; pass < 2; ++pass) {
+      for (std::size_t l = 0; l < k; ++l) {
+        const double *u = o.Q.data() + n * l;
+        double d = 0.0;
+        for (std::size_t i = 0; i < n; ++i) d += u[i] * v[i];
+        R[l + p * k] += d;
+        for (std::size_t i = 0; i < n; ++i) v[i] -= d * u[i];
+      }
+    }
+    double n1 = 0.0;
+    for (std::size_t i = 0; i < n; ++i) n1 += v[i] * v[i];
+    n1 = std::sqrt(n1);
+    if (!(n1 > 1e-7 * std::sqrt(n0)) || !std::isfinite(n1)) return o;
+    R[k + p * k] = n1;
+    for (std::size_t i = 0; i < n; ++i) v[i] /= n1;
+  }
+  for (double &e : o.Q) e *= rn;
+  // T = (map of dstd) times (R / sqrt(n))^-1, column by column of R^-1
+  std::vector<double> Ri(p * p, 0.0);
+  for (std::size_t c = 0; c < p; ++c) {
+    for (std::size_t i = c + 1; i-- > 0;) {
+      double s = i == c ? 1.0 : 0.0;
+      for (std::size_t l = i + 1; l <= c; ++l) s -= R[i + p * l] * Ri[l + p * c];
+      Ri[i + p * c] = s / R[i + p * i];
+    }
+  }
+  dstd::Map m(p);
+  m.cols(sd, 0);
+  o.T.assign(p * p, 0.0);
+  for (std::size_t r = 0; r < p; ++r) {
+    for (std::size_t c = 0; c < p; ++c) {
+      double s = 0.0;
+      for (std::size_t l = 0; l < p; ++l) s += m.T[r * p + l] * Ri[l + p * c];
+      o.T[r * p + c] = s * rn;
+    }
+  }
+  o.ok = true;
+  return o;
+}
+
+// b = T g for one fit (p values)
+std::vector<double> tmap(const std::vector<double> &T, const std::vector<double> &g) {
+  const std::size_t p = g.size();
+  std::vector<double> b(p, 0.0);
+  for (std::size_t r = 0; r < p; ++r) {
+    for (std::size_t c = 0; c < p; ++c) b[r] += T[r * p + c] * g[c];
+  }
+  return b;
+}
+
+Qlp qlp0(const std::vector<double> &X, std::size_t n, std::size_t p, const std::vector<double> &y, double tau,
+         const std::vector<std::size_t> &h0);
+
+}  // namespace
+
 Qlp qlp(const std::vector<double> &X, std::size_t n, std::size_t p, const std::vector<double> &y, double tau,
         const std::vector<std::size_t> &h0) {
+  const Qb qb = qbase(X, n, p);
+  if (!qb.ok) return Qlp();
+  Qlp o = qlp0(qb.Q, n, p, y, tau, h0);
+  if (o.ok) o.b = tmap(qb.T, o.b);
+  return o;
+}
+
+namespace {
+
+// The simplex itself, on a design of full column rank.
+Qlp qlp0(const std::vector<double> &X, std::size_t n, std::size_t p, const std::vector<double> &y, double tau,
+         const std::vector<std::size_t> &h0) {
   Qlp o;
   std::vector<std::size_t> h = h0;
   if (h.empty()) {
@@ -429,6 +527,8 @@ Qlp qlp(const std::vector<double> &X, std::size_t n, std::size_t p, const std::v
   return o;
 }
 
+}  // namespace
+
 double qrho(const std::vector<double> &r, double tau) {
   kutil::ksum s;
   for (double e : r) s.add(e * (tau - (e < 0 ? 1.0 : 0.0)));
@@ -512,6 +612,15 @@ bool k_qntan(const Node &a, Node &out, std::string &err) {
   }
   const int n = X.r, p = X.c, m = static_cast<int>(tau.size());
   const double eps = std::sqrt(std::numeric_limits<double>::epsilon());
+  // the covariance of the fit on the well-conditioned basis (qbase()),
+  // mapped back block by block below: its Cholesky factors never see the
+  // squared condition number of a shifted or rescaled design
+  const Qb qb = qbase(X.v, static_cast<std::size_t>(n), static_cast<std::size_t>(p));
+  if (!qb.ok) {
+    err = "the design is not of full column rank.";
+    return false;
+  }
+  X.v = qb.Q;
   const Mat J = tmul(X, X);
   Mat L;
   chol(J, L);
@@ -535,9 +644,9 @@ bool k_qntan(const Node &a, Node &out, std::string &err) {
       hi[static_cast<std::size_t>(i)] = H;
     } else {
       const std::size_t un = static_cast<std::size_t>(n), up = static_cast<std::size_t>(p);
-      const Qlp k1 = qlp(X.v, un, up, y, t + h, std::vector<std::size_t>());
+      const Qlp k1 = qlp0(X.v, un, up, y, t + h, std::vector<std::size_t>());
       if (!k1.ok) continue;
-      const Qlp k2 = qlp(X.v, un, up, y, t - h, std::vector<std::size_t>());
+      const Qlp k2 = qlp0(X.v, un, up, y, t - h, std::vector<std::size_t>());
       if (!k2.ok) continue;
       Mat F(n, p);
       for (int k = 0; k < n; ++k) {
@@ -558,9 +667,20 @@ bool k_qntan(const Node &a, Node &out, std::string &err) {
       if (bad[static_cast<std::size_t>(i)] != 0 || bad[static_cast<std::size_t>(j)] != 0) continue;
       const double ti = tau[static_cast<std::size_t>(i)], tj = tau[static_cast<std::size_t>(j)];
       const double om = std::fmin(ti, tj) - ti * tj;
-      const Mat b = mul(mul(hi[static_cast<std::size_t>(i)], J), hi[static_cast<std::size_t>(j)]);
+      const Mat b0 = mul(mul(hi[static_cast<std::size_t>(i)], J), hi[static_cast<std::size_t>(j)]);
+      // T b0 T'
+      const std::size_t up = static_cast<std::size_t>(p);
       for (int c = 0; c < p; ++c) {
-        for (int r = 0; r < p; ++r) v(i * p + r, j * p + c) = om * b(r, c);
+        for (int r = 0; r < p; ++r) {
+          double s = 0.0;
+          for (std::size_t k = 0; k < up; ++k) {
+            for (std::size_t l = 0; l < up; ++l) {
+              s += qb.T[static_cast<std::size_t>(r) * up + k] * b0(static_cast<int>(k), static_cast<int>(l)) *
+                   qb.T[static_cast<std::size_t>(c) * up + l];
+            }
+          }
+          v(i * p + r, j * p + c) = om * s;
+        }
       }
     }
   }

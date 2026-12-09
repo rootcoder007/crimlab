@@ -936,7 +936,7 @@ const Fn table[] = {
     {"clgt", "y x case level=0.95 tol=1e-10 maxit=100 xn?", k_clgt},
     {"grfsim", "x y v ax ay model nugget psill range krig=ordinary mean? nsim=1 seed=42", k_grfsim},
     {"mgwreg", "y x u v bw? nmin=10 tol=1e-5 maxit=200 nm?", k_mgwreg},
-    {"plncar", "y x e? w nsamp=2000 burn=1000 thin=1 seed=42 a0=1 b0=0.01 level=0.95 nm?", k_plncar},
+    {"plncar", "y x? e? w nsamp=2000 burn=1000 thin=1 seed=42 a0=1 b0=0.01 level=0.95 nm?", k_plncar},
     {"udscl", "D w? nstart=10 seed=42 exact=FALSE", k_udscl},
     {"asymds", "P model=gower ndim=2 maxit=300 tol=1e-6", k_asymds},
     {"shpfit", "z p=2 weight=FALSE rotate=FALSE wmin=0.01 init? maxit=1000 tol=1e-10", k_shpfit},
@@ -948,7 +948,7 @@ const Fn table[] = {
     {"smxcmp", "D w? ndim=2 p=2 nstart=100 methods=smooth,smacof,kyst smooth=20 maxit=1000 seed=42 upd=auto relax=TRUE btol=0.0001 init=random lambda=0.3333333333333333 omega=0 ntun=100", k_smxcmp},
     {"smxsim", "n=10 ndim=2 p=1,2,Inf err=0 nstart=100 nrep=1 methods=smooth,smacof,kyst smooth=20 maxit=1000 seed=42 upd=auto relax=TRUE btol=0.0001 init=random lambda=0.3333333333333333 omega=0 ntun=100", k_smxsim},
     {"smxtnl", "D w? X? ndim=2 p=2 init=random lambda=0.3333333333333333 omega=0 ntun=100 maxit=1000 seed=42 relax=TRUE tmax=1000 npole=10", k_smxtnl},
-    {"smxtun", "D w? X p=2 lambda omega maxit=1000 seed=42 relax=TRUE tmax=1000 npole=10", k_smxtun},
+    {"smxtun", "D w? X p=2 lambda=0.6666666666666666,0.5,0.4,0.3333333333333333,0.2857142857142857,0.25,0.2222222222222222,0.2,0.18181818181818182,0.16666666666666666,0.15384615384615385,0.14285714285714285,0.13333333333333333,0.125,0.11764705882352941,0.1111111111111111,0.10526315789473684,0.1 omega=0.5,1,2,3,4,5,6,7,8 maxit=1000 seed=42 relax=TRUE tmax=1000 npole=10", k_smxtun},
     {"smxtau", "D w? p=2 X Xs Y? lambda=0.3333333333333333 omega=0", k_smxtau},
     {"smxloc", "D w? ndim=2 p=2 nstart=100 maxit=1000 seed=42 tol=1e-07 anchor?", k_smxloc},
     {"smxlsm", "n=5,10,20,40 ndim=1,2,3,5,10 err=0,50,100,250 p=2 nstart=100 maxit=1000 seed=42 tol=1e-07", k_smxlsm},
@@ -1159,8 +1159,10 @@ const Fn table[] = {
     {"ptstaf", "cfs tpc bkup plen days share srf on?", k_ptstaf},
     // mnlogt() (rkc.h)
     {"mnlp", "x b", k_mnlp},
-    {"mnlinf", "x p w", k_mnlinf},
+    {"mnlcov", "x p w", k_mnlcov},
     {"mnlfit", "x yc w k maxit", k_mnlfit},
+    // .mdlrk() of mnlogt(), qntreg(), mlvlgt(), cmpreg(), gologt() (rkc.h)
+    {"dsrank", "x ext=FALSE", k_dsrank},
     {"mnlhalf", "x b s yc w ll", k_mnlhalf},
     {"mnlame", "x b wn fac asg v", k_mnlame},
     {"mnlprb", "xa b v", k_mnlprb},
@@ -1467,9 +1469,9 @@ void svpci(int m, bool trunc, double level, const std::vector<double> &est, cons
       lo[i] = x > 0 ? clab_qbeta(a / 2, x, e - x + 1, 1) : 0;
       hi[i] = x < e ? clab_qbeta(1 - a / 2, x + 1, e - x, 1) : 1;
     } else if (m == 1) {
-      const double mid = p + z * z / (2 * e), half = z * std::sqrt(p * (1 - p) / e + z * z / (4 * (e * e)));
-      lo[i] = (mid - half) / (1 + z * z / e);
-      hi[i] = (mid + half) / (1 + z * z / e);
+      // kutil::wilson() of x = p e successes in e: exactly 0 at p = 0 and 1
+      // at p = 1 on every platform
+      kutil::wilson(x, e, z, &lo[i], &hi[i]);
     } else if (m == 2) {
       if (p > 0 && p < 1) {
         const double l = std::log(p / (1 - p)), h = tq * s / (p * (1 - p));
@@ -1562,6 +1564,24 @@ bool k_sgfit(const Node &a, Node &out, std::string &err) {
   }
   sgk::srfit(xr, n, p, y.data(), w.data(), off.data(), fm, tol, maxit, b0.empty() ? nullptr : &b0, f);
   out.add("b", vec(f.b));
+  // the standardised design, the inverse of its information and the map
+  // back, for the sandwich of .sgtay() (row-major in the kernel)
+  {
+    Mat Z(static_cast<int>(n), static_cast<int>(p)), Tm(static_cast<int>(p), static_cast<int>(p)),
+        Az(static_cast<int>(p), static_cast<int>(p));
+    for (std::size_t i = 0; i < n; ++i) {
+      for (std::size_t j = 0; j < p; ++j) Z(static_cast<int>(i), static_cast<int>(j)) = f.Z[i * p + j];
+    }
+    for (std::size_t i = 0; i < p; ++i) {
+      for (std::size_t j = 0; j < p; ++j) {
+        Tm(static_cast<int>(i), static_cast<int>(j)) = f.Tm[i * p + j];
+        if (f.hasAi) Az(static_cast<int>(i), static_cast<int>(j)) = f.Aiz[i * p + j];
+      }
+    }
+    out.add("Z", mnode(Z));
+    out.add("T", mnode(Tm));
+    if (f.hasAi) out.add("Aiz", mnode(Az));
+  }
   out.add("conv", lgl(f.conv));
   out.add("iter", ival(f.it));
   if (f.hasAi) {

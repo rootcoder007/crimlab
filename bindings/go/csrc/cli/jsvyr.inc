@@ -890,9 +890,11 @@ bool svyglr(Ctx &c, Val &out) {
     std::vector<double> U(n * p, 0.0);
     for (std::size_t i = 0; i < m; ++i) {
       const double r = wu[i] * (yu[i] - ft.mu[i]);
-      for (std::size_t j = 0; j < p; ++j) U[rows[i] * p + j] = d.X[i * p + j] * r;
+      for (std::size_t j = 0; j < p; ++j) U[rows[i] * p + j] = ft.Z[i * p + j] * r;
     }
-    V = srsand(ft.Ai, sgvar(U, n, p, des), p);
+    // on the standardised columns the kernel fitted (src/sgk.h), mapped back
+    V = srsand(ft.Aiz, sgvar(U, n, p, des), p);
+    dstd::Map::sand(ft.Tm, p, V.data(), false);
     dfd = des.df;
   } else {
     std::vector<double> B(o.R * p, NA), wr(m);
@@ -1525,7 +1527,7 @@ bool panatt(Ctx &c, Val &out) {
         for (std::size_t i = 0; i < ne; ++i) {
           const double r = be[i] * (re[i] - ft.mu[i]);
           for (std::size_t j = 0; j < q; ++j) {
-            U[i * q + j] = Xe.X[i * q + j] * r;
+            U[i * q + j] = ft.Z[i * q + j] * r;
             um[j] += U[i * q + j];
           }
         }
@@ -1537,7 +1539,9 @@ bool panatt(Ctx &c, Val &out) {
             }
           }
         }
-        const std::vector<double> V = srsand(ft.Ai, B, q);
+        // on the standardised columns the kernel fitted, mapped back
+        std::vector<double> V = srsand(ft.Aiz, B, q);
+        dstd::Map::sand(ft.Tm, q, V.data(), false);
         for (std::size_t i = 0; i < ne; ++i) p[er[i]] = ft.mu[i];
         for (std::size_t j = 0; j < q; ++j) {
           ctime.a.push_back(patime(tn, ts, t));

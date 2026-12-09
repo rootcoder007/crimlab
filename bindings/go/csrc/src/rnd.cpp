@@ -656,11 +656,8 @@ void wil(double x, double m, double z, double &lo, double &hi) {
     lo = hi = kutil::nan();
     return;
   }
-  const double z2 = z * z, ctr = (x + z2 / 2) / (m + z2);
-  const double h = z / (m + z2) * std::sqrt(x * (m - x) / m + z2 / 4);
-  const double u = ctr - h, v = ctr + h;
-  lo = std::isnan(u) ? u : std::max(0.0, u);
-  hi = std::isnan(v) ? v : std::min(1.0, v);
+  // kutil::wilson(): exactly 0 at x = 0 and 1 at x = m on every platform
+  kutil::wilson(x, m, z, &lo, &hi);
 }
 
 // .rkpct(): the a and 1 - a quantiles (type 7) of the finite values of

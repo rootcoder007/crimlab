@@ -343,7 +343,7 @@ bool emfit(const Mat &Y, int D, int mi, double tol, const double *xp, const doub
   X(cartsk) X(rfvk) X(lpfk) X(lpauk) X(lpeek) X(lrwk) X(lvgrd) X(mrspr) X(pqmc1) X(pqmccv) X(mdsspp) X(mdplug) \
   X(w6erc) X(mgq) X(ncex) X(ncsim) X(ncpll) X(pxpop) X(pexcs) X(pkc) X(pkpeak) X(pkbelow) X(pvcnt) X(acnt) \
   X(smhd) X(shball) X(phex) X(pcohrow) X(calsh) X(crcper) X(crcpop) X(gbx) X(gbout) X(pqfit) X(pqpred) X(pqaipw) \
-  X(pqsv) X(pqmn) X(pppik) X(ppdraw) X(prepri) X(ptintv) X(ptstaf) X(mnlp) X(mnlinf) X(mnlfit) X(mnlhalf) X(mnlame) \
+  X(pqsv) X(pqmn) X(pppik) X(ppdraw) X(prepri) X(ptintv) X(ptstaf) X(mnlp) X(mnlcov) X(mnlfit) X(dsrank) X(mnlhalf) X(mnlame) \
   X(mnlprb) X(mlvfit) X(mlvstp) X(rndtk) X(qntlp) X(qntbt) X(snnear) X(runst) X(rtpq) X(rvstat) X(rvipcw) X(rkrlx) \
   X(rkece) X(rkauc) X(rkslm) X(rkhinv) X(rkroc) X(rkeqth) X(rkfair) X(eqbase) X(cstcut) X(rkpct) X(cnftab) X(snap) \
   X(qmlfit) X(qntan) X(qsamp) X(pqrate) X(rciso) X(rcmap) X(rcours) X(rdplt) X(rddplt) X(rfwalk) X(rfprx) X(rfgini) \

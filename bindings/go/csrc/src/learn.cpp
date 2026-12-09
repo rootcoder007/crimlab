@@ -13,6 +13,7 @@
 #include <cmath>
 
 #include "crimlab.h"
+#include "dstd.h"
 #include "kutil.h"
 
 namespace {
@@ -807,9 +808,23 @@ int clab_lgtregw(const double *x, int n, int p, const double *y, const double *w
     if (!(std::isfinite(w[i]) && w[i] > 0.0)) return CLAB_EDOM;
   }
   for (int i = 0; i < n; ++i) iwork[i] = i;
-  lrn::Dat d = {x, n, p, y, iwork, n};
+  // the columns scaled to a root mean square of 1 (dstd.h; Newton's method
+  // centres them itself), the slopes and their errors scaled back: the
+  // information X'WX of a column of 1e150 would overflow, and the test of
+  // convergence would weigh columns by their units
+  std::vector<double> xz;
+  const dstd::Std sd = dstd::make(x, static_cast<std::size_t>(n), static_cast<std::size_t>(p), false, xz);
+  if (sd.i0 >= 0) xz.assign(x, x + static_cast<std::int64_t>(n) * p);
+  lrn::Dat d = {xz.data(), n, p, y, iwork, n};
   d.w = w;
-  return lrn::glm(d, 1, tol, maxit, coef, se, dev, work);
+  const int rc = lrn::glm(d, 1, tol, maxit, coef, se, dev, work);
+  if (sd.i0 < 0) {
+    for (int k = 0; k < p; ++k) {
+      coef[k + 1] /= sd.s[static_cast<std::size_t>(k)];
+      se[k + 1] /= sd.s[static_cast<std::size_t>(k)];
+    }
+  }
+  return rc;
 } CLAB_CATCH(CLAB_ENOMEM)
 
 }  // extern "C"

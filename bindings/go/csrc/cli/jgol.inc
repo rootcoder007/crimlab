@@ -59,6 +59,16 @@ bool gologt(Ctx &c, Val &out) {
   CK(ax::acol(c, d, "x", {}, false, x));
   std::vector<double> xm;
   CK(ax::amat(c, d, x, xm));
+  {
+    // .mdlrk(): the thresholds are the intercepts, so a covariate constant or
+    // a combination of the others is not identified
+    const std::vector<std::size_t> bad = dstd::alias(xm.data(), ax::nr(d), x.size(), true);
+    if (!bad.empty()) {
+      std::vector<std::string> s;
+      for (std::size_t j : bad) s.push_back(x[j]);
+      return ckstop(c, "column(s) %s of the design: constant, or a combination of the others", ax::join(s, ", ").c_str());
+    }
+  }
   std::vector<int> pv(x.size(), 0);
   if (c.has("par")) {
     const Val pa = ax::asarr(c["par"]);

@@ -259,6 +259,14 @@ bool slm(Ctx &c, Val &out, int kind) {
   const int rc = kind == 0 ? clab_sglmx(z.data(), n, k, v.p(), p.x.data(), p.y.data(), b.data(), s.data(), o)
                            : clab_smixm(z.data(), n, k, v.p(), p.x.data(), p.y.data(), b.data(), s.data(), o);
   CK(kc(c, rc, "the columns of `z` are collinear."));
+  if (kind == 0 && o[3] != 0) {
+    // the warning of the R binding (src/bkrg.cpp)
+    char buf[200];
+    std::snprintf(buf, sizeof buf,
+                  "%s: the likelihood is largest at the %s end of the search for phi (%g): phi is that bound, not an "
+                  "estimate.", c.fn, o[3] == 1 ? "lower" : "upper", o[1]);
+    c.warn.push_back(buf);
+  }
   std::vector<std::string> cn;
   for (int j = 0; j < k; ++j) cn.push_back(c.has("z") ? "z" + std::to_string(j + 1) : "1");
   out = vobj();

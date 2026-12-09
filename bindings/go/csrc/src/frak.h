@@ -18,7 +18,10 @@
 #include <numeric>
 #include <vector>
 
+#include "crimlab.h"
 #include "json.h"
+#include "kutil.h"
+#include "sgnl.h"
 
 namespace frak {
 
@@ -261,16 +264,19 @@ inline void bbboot(const std::vector<int> &t, const std::vector<int> &cd, const 
 // mean squared difference (NA below three pairs).
 struct Bls {
   std::vector<double> lg, r, n, d;
+  bool intr = false;
 };
-inline Bls blsig(const std::vector<double> &a, const std::vector<double> &b, long L) {
+// The direct sums, shift by shift (exact; O(n (2 L + 1)) work), polling
+// the host's interrupt once per shift.
+inline bool blsig0(const std::vector<double> &a, const std::vector<double> &b, long L, Bls &o) {
   const long na = static_cast<long>(a.size()), nb = static_cast<long>(b.size());
-  Bls o;
   std::vector<double> x, y, w;
   for (long l = -L; l <= L; ++l) {
+    if (kutil::stop(static_cast<double>(na))) return false;
     x.clear(), y.clear();
-    for (long i = 1; i <= na; ++i) {
+    // only the overlap: 1 <= i <= na and 1 <= i - l <= nb
+    for (long i = std::max(1L, 1 + l); i <= std::min(na, nb + l); ++i) {
       const long j = i - l;
-      if (j < 1 || j > nb) continue;
       const double ai = a[static_cast<std::size_t>(i - 1)], bj = b[static_cast<std::size_t>(j - 1)];
       if (std::isnan(ai) || std::isnan(bj)) continue;
       x.push_back(ai), y.push_back(bj);
@@ -294,6 +300,102 @@ inline Bls blsig(const std::vector<double> &a, const std::vector<double> &b, lon
     o.r.push_back(den > 0 ? static_cast<double>(sxy) / den : clabj::NA);
     o.d.push_back(std::sqrt(rmean(w)));
   }
+  return true;
+}
+
+// The same statistics from six cross-correlations by the FFT
+// (O(n log n) for every shift at once): the counts, sums, sums of squares
+// and of products of the present pairs at each shift, from the signatures
+// centred on their means (so that the per-shift sums of squares lose
+// little to cancellation). Used when the direct sums would cost more than
+// some 10^7 operations; agrees with them to about 1e-12.
+inline bool blsigf(const std::vector<double> &a, const std::vector<double> &b, long L, Bls &o) {
+  const long na = static_cast<long>(a.size()), nb = static_cast<long>(b.size());
+  int nf = 1;
+  while (nf < na + nb) nf *= 2;
+  const std::size_t N = static_cast<std::size_t>(nf);
+  auto mean = [](const std::vector<double> &v) {
+    long double s = 0;
+    double k = 0;
+    for (double e : v) {
+      if (!std::isnan(e)) s += e, k += 1;
+    }
+    return k > 0 ? static_cast<double>(s / k) : 0.0;
+  };
+  const double ma = mean(a), mb = mean(b);
+  // u: a at i (0-based); v: b reversed, so that conv(u, v)[nb - 1 + l] is
+  // the sum over i of u_i v_(i - l)
+  std::vector<std::vector<double>> ur(3, std::vector<double>(N, 0.0)), ui(3, std::vector<double>(N, 0.0)),
+      vr(3, std::vector<double>(N, 0.0)), vi(3, std::vector<double>(N, 0.0));
+  for (long i = 0; i < na; ++i) {
+    const double e = a[static_cast<std::size_t>(i)];
+    if (std::isnan(e)) continue;
+    const std::size_t k = static_cast<std::size_t>(i);
+    ur[0][k] = 1, ur[1][k] = e - ma, ur[2][k] = (e - ma) * (e - ma);
+  }
+  for (long j = 0; j < nb; ++j) {
+    const double e = b[static_cast<std::size_t>(j)];
+    if (std::isnan(e)) continue;
+    const std::size_t k = static_cast<std::size_t>(nb - 1 - j);
+    vr[0][k] = 1, vr[1][k] = e - mb, vr[2][k] = (e - mb) * (e - mb);
+  }
+  for (int q = 0; q < 3; ++q) {
+    if (kutil::stop(static_cast<double>(N) * 20) || clab_fft(ur[q].data(), ui[q].data(), nf, 0) != CLAB_OK ||
+        clab_fft(vr[q].data(), vi[q].data(), nf, 0) != CLAB_OK) {
+      return false;
+    }
+  }
+  // the pairs (u, v) of: count, sum x, sum y, sum x^2, sum y^2, sum x y
+  static const int pu[6] = {0, 1, 0, 2, 0, 1}, pv[6] = {0, 0, 1, 0, 2, 1};
+  std::vector<std::vector<double>> S(6);
+  for (int k = 0; k < 6; ++k) {
+    if (kutil::stop(static_cast<double>(N) * 20)) return false;
+    std::vector<double> re(N), im(N);
+    const std::vector<double> &xr = ur[pu[k]], &xi = ui[pu[k]], &yr = vr[pv[k]], &yi = vi[pv[k]];
+    for (std::size_t t = 0; t < N; ++t) {
+      re[t] = xr[t] * yr[t] - xi[t] * yi[t];
+      im[t] = xr[t] * yi[t] + xi[t] * yr[t];
+    }
+    if (clab_fft(re.data(), im.data(), nf, 1) != CLAB_OK) return false;
+    for (double &e : re) e /= static_cast<double>(N);
+    S[static_cast<std::size_t>(k)] = re;
+  }
+  for (long l = -L; l <= L; ++l) {
+    const long ix = nb - 1 + l;
+    const bool in = ix >= 0 && ix < na + nb - 1;
+    const std::size_t z = static_cast<std::size_t>(in ? ix : 0);
+    const double m = in ? std::nearbyint(S[0][z]) : 0;
+    o.lg.push_back(static_cast<double>(l));
+    o.n.push_back(m);
+    if (m < 3) {
+      o.r.push_back(clabj::NA), o.d.push_back(clabj::NA);
+      continue;
+    }
+    const double sx = S[1][z], sy = S[2][z];
+    const double sxx = S[3][z] - sx * sx / m, syy = S[4][z] - sy * sy / m, sxy = S[5][z] - sx * sy / m;
+    // no variation: what is left is rounding of the sums of squares
+    const double tx = 1e-11 * std::fabs(S[3][z]), ty = 1e-11 * std::fabs(S[4][z]);
+    double r = clabj::NA;
+    if (sxx > tx && syy > ty) r = std::fmax(-1.0, std::fmin(1.0, sxy / std::sqrt(sxx * syy)));
+    o.r.push_back(r);
+    // sum (x - y)^2 with x = a' + ma, y = b' + mb
+    const double dm = ma - mb;
+    const double dd = S[3][z] + S[4][z] - 2 * S[5][z] + 2 * dm * (sx - sy) + m * dm * dm;
+    o.d.push_back(std::sqrt(std::fmax(0.0, dd / m)));
+  }
+  return true;
+}
+
+// .blsig(): the direct sums when they are cheap, else the FFT; L is
+// capped at the longest shift with any overlap. intr: the host asked to
+// stop (nothing else in o is then to be read).
+inline Bls blsig(const std::vector<double> &a, const std::vector<double> &b, long L) {
+  const long na = static_cast<long>(a.size()), nb = static_cast<long>(b.size());
+  Bls o;
+  L = std::max(0L, std::min(L, std::max(na, nb) - 1));
+  const double work = static_cast<double>(std::min(na, nb)) * static_cast<double>(2 * L + 1);
+  const bool ok = work <= 1e7 ? blsig0(a, b, L, o) : blsigf(a, b, L, o);
+  o.intr = !ok;
   return o;
 }
 

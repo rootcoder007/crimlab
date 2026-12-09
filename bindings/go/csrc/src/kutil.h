@@ -257,6 +257,27 @@ double zeroin(double a, double b, double fa, double fb, F f, double tol) {
   return b;
 }
 
+// The Wilson score interval for x successes in m > 0 trials at normal
+// quantile z (NaN ends for m not above 0): the set of p with
+// (x - m p)^2 <= z^2 m p (1 - p). With d = m + z^2, centre
+// c = (x + z^2 / 2) / d and half-width h = (z / d) sqrt(x (m - x) / m +
+// z^2 / 4), c^2 - h^2 = x^2 / (m d), so the lower end is x^2 / (m d) /
+// (c + h), with no cancellation, and the upper 1 minus the same for m - x:
+// x = 0 gives lo = 0 and x = m gives hi = 1 exactly, on every platform
+// (c - h formed directly is 1.6e-18 at x = 0 where a fused multiply-add
+// rounds it). The one copy of every Wilson interval of the package.
+inline void wilson(double x, double m, double z, double *lo, double *hi) {
+  if (!(m > 0.0)) {
+    *lo = *hi = std::numeric_limits<double>::quiet_NaN();
+    return;
+  }
+  const double z2 = z * z, d = m + z2, y = m - x;
+  const double h = (z / d) * std::sqrt(x * y / m + 0.25 * z2);
+  const double cx = (x + 0.5 * z2) / d, cy = (y + 0.5 * z2) / d;
+  *lo = x * x / (m * d) / (cx + h);
+  *hi = 1.0 - y * y / (m * d) / (cy + h);
+}
+
 }  // namespace kutil
 
 #endif

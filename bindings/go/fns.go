@@ -7544,7 +7544,7 @@ func Ncvdf(args string) (string, error) { return Jrun("ncvdf", args) }
 // the microdata; 'ncvplt()' to compare the two.
 func Ncvgvf(args string) (string, error) { return Jrun("ncvgvf", args) }
 
-// Ncvst runs ncvst() of the R package (arguments: inc pop by type? est? chr? val? pool? abroad? cap? level? cvmax? nmin? ci? ygrp? cov? rsp? rrmin? rbmax? test? var?; ? marks an optional one).
+// Ncvst runs ncvst() of the R package (arguments: inc pop by? type? est? chr? val? pool? abroad? cap? level? cvmax? nmin? ci? ygrp? cov? rsp? rrmin? rbmax? test? var?; ? marks an optional one).
 //
 // Description:
 //
@@ -8601,7 +8601,7 @@ func Lmspd(args string) (string, error) { return Jrun("lmspd", args) }
 // predicted probabilities.
 func Bayord(args string) (string, error) { return Jrun("bayord", args) }
 
-// Vodtst runs vodtst() of the R package (arguments: day night ref? shift? level?; ? marks an optional one).
+// Vodtst runs vodtst() of the R package (arguments: day night? ref? shift? level?; ? marks an optional one).
 //
 // Description:
 //
@@ -31675,7 +31675,7 @@ func Thrtst(args string) (string, error) { return Jrun("thrtst", args) }
 // Stone, L. D. (1975). Theory of Optimal Search. Academic Press.
 func Ltrlrng(args string) (string, error) { return Jrun("ltrlrng", args) }
 
-// Swpwdth runs swpwdth() of the R package (arguments: x p; ? marks an optional one).
+// Swpwdth runs swpwdth() of the R package (arguments: x p?; ? marks an optional one).
 //
 // Description:
 //
@@ -42512,7 +42512,7 @@ func Connassoc(args string) (string, error) { return Jrun("connassoc", args) }
 // 'welprof'.
 func Healchg(args string) (string, error) { return Jrun("healchg", args) }
 
-// Commidx runs commidx() of the R package (arguments: data grp ind est lower upper w qual? conflvl?; ? marks an optional one).
+// Commidx runs commidx() of the R package (arguments: data grp ind est lower upper w? qual? conflvl?; ? marks an optional one).
 //
 // Description:
 //
@@ -47270,7 +47270,7 @@ func Fpdens(args string) (string, error) { return Jrun("fpdens", args) }
 // 'ousim()', 'sarfc()'
 func Lvfit(args string) (string, error) { return Jrun("lvfit", args) }
 
-// Spcorr runs spcorr() of the R package (arguments: x y v breaks? nb? stat? wt? dmin? cum? nsim? seed? level?; ? marks an optional one).
+// Spcorr runs spcorr() of the R package (arguments: x y? v breaks? nb? stat? wt? dmin? cum? nsim? seed? level?; ? marks an optional one).
 //
 // Description:
 //
@@ -47415,7 +47415,7 @@ func Lvfit(args string) (string, error) { return Jrun("lvfit", args) }
 // 'gmoran()', 'gearc()', 'gorg()', 'spwt()'
 func Spcorr(args string) (string, error) { return Jrun("spcorr", args) }
 
-// Kdsurf2 runs kdsurf2() of the R package (arguments: x y x2 y2 w? w2? h? win? nx? ny? op? rel? edge?; ? marks an optional one).
+// Kdsurf2 runs kdsurf2() of the R package (arguments: x y? x2 y2? w? w2? h? win? nx? ny? op? rel? edge?; ? marks an optional one).
 //
 // Description:
 //
@@ -47532,7 +47532,7 @@ func Spcorr(args string) (string, error) { return Jrun("spcorr", args) }
 // 'kdsurf()'
 func Kdsurf2(args string) (string, error) { return Jrun("kdsurf2", args) }
 
-// Lnnidx runs lnnidx() of the R package (arguments: x y sx? sy? sid? len? dist?; ? marks an optional one).
+// Lnnidx runs lnnidx() of the R package (arguments: x y? sx? sy? sid? len? dist?; ? marks an optional one).
 //
 // Description:
 //
@@ -47866,7 +47866,7 @@ func Grvty(args string) (string, error) { return Jrun("grvty", args) }
 // 'mnlogt()' (attributes of the chooser, not the alternatives)
 func Clgt(args string) (string, error) { return Jrun("clgt", args) }
 
-// Grfsim runs grfsim() of the R package (arguments: x y v ax ay model nugget psill range krig? mean? nsim? seed?; ? marks an optional one).
+// Grfsim runs grfsim() of the R package (arguments: x y? v ax ay model nugget psill range krig? mean? nsim? seed?; ? marks an optional one).
 //
 // Description:
 //
@@ -48100,7 +48100,7 @@ func Grfsim(args string) (string, error) { return Jrun("grfsim", args) }
 // 'gtwreg()'
 func Mgwreg(args string) (string, error) { return Jrun("mgwreg", args) }
 
-// Plncar runs plncar() of the R package (arguments: y x e? w nsamp? burn? thin? seed? a0? b0? level? nm?; ? marks an optional one).
+// Plncar runs plncar() of the R package (arguments: y x? e? w nsamp? burn? thin? seed? a0? b0? level? nm?; ? marks an optional one).
 //
 // Description:
 //
@@ -49424,7 +49424,7 @@ func Smxsim(args string) (string, error) { return Jrun("smxsim", args) }
 // 'smxtau()', 'smxtun()', 'smxloc()', 'smxcmp()', 'smacf()'
 func Smxtnl(args string) (string, error) { return Jrun("smxtnl", args) }
 
-// Smxtun runs smxtun() of the R package (arguments: D w? X p? lambda omega maxit? seed? relax? tmax? npole?; ? marks an optional one).
+// Smxtun runs smxtun() of the R package (arguments: D w? X p? lambda? omega? maxit? seed? relax? tmax? npole?; ? marks an optional one).
 //
 // Description:
 //
@@ -51847,8 +51847,10 @@ func Mtrbnd(args string) (string, error) { return Jrun("mtrbnd", args) }
 //
 //	     x: A change table ('yoypx()').
 //
-//	  file: The file path. A name with no suffix is given the
-//	        format's own ('.html', '.pdf').
+//	  file: The file path, or 'NULL' (the default) for the document
+//	        itself, returned as one string (as the command line
+//	        writes it). A name with no suffix is given the format's
+//	        own ('.html', '.pdf').
 //
 //	format: '"auto"' (from the extension), or one of '"html"',
 //	        '"pdf"', '"csv"', '"tsv"', '"json"', '"markdown"'
@@ -56880,7 +56882,7 @@ func Tailwd(args string) (string, error) { return Jrun("tailwd", args) }
 // 'kerexp()', 'bufexp()', 'ccross()'
 func Idwint(args string) (string, error) { return Jrun("idwint", args) }
 
-// Gtwreg runs gtwreg() of the R package (arguments: y x? u v t? h tau? crit? lonlat? cons?; ? marks an optional one).
+// Gtwreg runs gtwreg() of the R package (arguments: y x u v t? h tau? crit? lonlat? cons?; ? marks an optional one).
 //
 // Description:
 //
@@ -66176,8 +66178,10 @@ func Prechk(args string) (string, error) { return Jrun("prechk", args) }
 //
 //	     x: A change table ('yoypx()').
 //
-//	  file: The file path. A name with no suffix is given the
-//	        format's own ('.html', '.pdf').
+//	  file: The file path, or 'NULL' (the default) for the document
+//	        itself, returned as one string (as the command line
+//	        writes it). A name with no suffix is given the format's
+//	        own ('.html', '.pdf').
 //
 //	 title: The heading (and the page title); one string, default
 //	        '"Year-over-year change"'.
@@ -66231,9 +66235,9 @@ func Prechk(args string) (string, error) { return Jrun("prechk", args) }
 //
 // Value:
 //
-// The path written (one string, with its suffix), invisibly. The file
-// is UTF-8 HTML, or a PDF with ASCII text; an existing file is
-// overwritten.
+// The path written (one string, with its suffix), invisibly; with
+// 'file = NULL' the document, one string. The file is UTF-8 HTML, or
+// a PDF with ASCII text; an existing file is overwritten.
 //
 // See Also:
 //
@@ -66255,8 +66259,10 @@ func Yoyhtml(args string) (string, error) { return Jrun("yoyhtml", args) }
 //
 //	     x: A change table ('yoypx()').
 //
-//	  file: The file path. A name with no suffix is given the
-//	        format's own ('.html', '.pdf').
+//	  file: The file path, or 'NULL' (the default) for the document
+//	        itself, returned as one string (as the command line
+//	        writes it). A name with no suffix is given the format's
+//	        own ('.html', '.pdf').
 //
 //	 title: The heading (and the page title); one string, default
 //	        '"Year-over-year change"'.
@@ -66311,9 +66317,9 @@ func Yoyhtml(args string) (string, error) { return Jrun("yoyhtml", args) }
 //
 // Value:
 //
-// The path written (one string, with its suffix), invisibly. The file
-// is UTF-8 HTML, or a PDF with ASCII text; an existing file is
-// overwritten.
+// The path written (one string, with its suffix), invisibly; with
+// 'file = NULL' the document, one string. The file is UTF-8 HTML, or
+// a PDF with ASCII text; an existing file is overwritten.
 //
 // See Also:
 //

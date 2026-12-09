@@ -573,16 +573,12 @@ bool erlstf(Ctx &c, Val &out) {
   e.c.assign(n, 0);
   for (std::size_t i = 0; i < n; ++i) {
     const double th = e.haspat ? 1 / e.pat[i] : 0;
-    double cc = th == 0 ? std::floor(ld[i]) + 1 : 1;
+    // the search of the R package (src/erk.h)
     std::array<double, 7> v{};
-    for (;;) {
-      if (cc > cmax) {
-        return ckstop(c, "no number of servers up to `cmax` = %s meets the target in period %d", rfmt(cmax).c_str(),
-                      static_cast<int>(i + 1));
-      }
-      v = erl1(e.lam[i], e.mu[i], cc, e.t, th);
-      if (k == 0 ? v[ix] >= tgt : v[ix] <= tgt) break;
-      cc += 1;
+    const double cc = erk::srch(e.lam[i], e.mu[i], e.t, th, ix, k == 0, tgt, cmax, v);
+    if (cc <= 0) {
+      return ckstop(c, "no number of servers up to `cmax` = %s meets the target in period %d", rfmt(cmax).c_str(),
+                    static_cast<int>(i + 1));
     }
     e.c[i] = cc;
     r[i] = v;
