@@ -9,8 +9,9 @@ yoywr(x, file, format = "auto", ...)
 \arguments{
 \item{x}{A change table (\code{\link[=yoypx]{yoypx()}}).}
 
-\item{file}{The file path. A name with no suffix is given the
-format's own (\code{.html}, \code{.pdf}).}
+\item{file}{The file path, or \code{NULL} (the default) for the document
+itself, returned as one string (as the command line writes it). A name
+with no suffix is given the format's own (\code{.html}, \code{.pdf}).}
 
 \item{format}{\code{"auto"} (from the extension), or one of \code{"html"}, \code{"pdf"},
 \code{"csv"}, \code{"tsv"}, \code{"json"}, \code{"markdown"} (default \code{"auto"}).}

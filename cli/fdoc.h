@@ -7591,7 +7591,7 @@ static const Fdoc fdoc[] = {
   },
   {"ncvst",
     "ncvst: NCVS estimates for states and other areas, with BJS's evaluation criteria\n"
-    "(arguments: inc pop by type? est? chr? val? pool? abroad? cap? level? cvmax? nmin? ci? ygrp? cov? rsp? rrmin? rbmax? test? var?; ? marks an optional one)\n"
+    "(arguments: inc pop by? type? est? chr? val? pool? abroad? cap? level? cvmax? nmin? ci? ygrp? cov? rsp? rrmin? rbmax? test? var?; ? marks an optional one)\n"
     "\n"
     "Description:\n"
     "\n"
@@ -8652,7 +8652,7 @@ static const Fdoc fdoc[] = {
   },
   {"vodtst",
     "vodtst: Veil-of-darkness test\n"
-    "(arguments: day night ref? shift? level?; ? marks an optional one)\n"
+    "(arguments: day night? ref? shift? level?; ? marks an optional one)\n"
     "\n"
     "Description:\n"
     "\n"
@@ -31771,7 +31771,7 @@ static const Fdoc fdoc[] = {
   },
   {"swpwdth",
     "swpwdth: Search theory for search and rescue planning\n"
-    "(arguments: x p; ? marks an optional one)\n"
+    "(arguments: x p?; ? marks an optional one)\n"
     "\n"
     "Description:\n"
     "\n"
@@ -42619,7 +42619,7 @@ static const Fdoc fdoc[] = {
   },
   {"commidx",
     "commidx: A community-weighted index of protective and risk factors\n"
-    "(arguments: data grp ind est lower upper w qual? conflvl?; ? marks an optional one)\n"
+    "(arguments: data grp ind est lower upper w? qual? conflvl?; ? marks an optional one)\n"
     "\n"
     "Description:\n"
     "\n"
@@ -47414,7 +47414,7 @@ static const Fdoc fdoc[] = {
   },
   {"spcorr",
     "spcorr: Moran, Geary and Getis-Ord correlograms by distance band\n"
-    "(arguments: x y v breaks? nb? stat? wt? dmin? cum? nsim? seed? level?; ? marks an optional one)\n"
+    "(arguments: x y? v breaks? nb? stat? wt? dmin? cum? nsim? seed? level?; ? marks an optional one)\n"
     "\n"
     "Description:\n"
     "\n"
@@ -47559,7 +47559,7 @@ static const Fdoc fdoc[] = {
   },
   {"kdsurf2",
     "kdsurf2: Dual kernel density: ratio, log ratio, difference or sum of two surfaces\n"
-    "(arguments: x y x2 y2 w? w2? h? win? nx? ny? op? rel? edge?; ? marks an optional one)\n"
+    "(arguments: x y? x2 y2? w? w2? h? win? nx? ny? op? rel? edge?; ? marks an optional one)\n"
     "\n"
     "Description:\n"
     "\n"
@@ -47676,7 +47676,7 @@ static const Fdoc fdoc[] = {
   },
   {"lnnidx",
     "lnnidx: Linear nearest-neighbour index along a street network\n"
-    "(arguments: x y sx? sy? sid? len? dist?; ? marks an optional one)\n"
+    "(arguments: x y? sx? sy? sid? len? dist?; ? marks an optional one)\n"
     "\n"
     "Description:\n"
     "\n"
@@ -48009,7 +48009,7 @@ static const Fdoc fdoc[] = {
   },
   {"grfsim",
     "grfsim: Conditional simulation of a Gaussian random field\n"
-    "(arguments: x y v ax ay model nugget psill range krig? mean? nsim? seed?; ? marks an optional one)\n"
+    "(arguments: x y? v ax ay model nugget psill range krig? mean? nsim? seed?; ? marks an optional one)\n"
     "\n"
     "Description:\n"
     "\n"
@@ -48244,7 +48244,7 @@ static const Fdoc fdoc[] = {
   },
   {"plncar",
     "plncar: Poisson-lognormal regression with a CAR area effect by MCMC\n"
-    "(arguments: y x e? w nsamp? burn? thin? seed? a0? b0? level? nm?; ? marks an optional one)\n"
+    "(arguments: y x? e? w nsamp? burn? thin? seed? a0? b0? level? nm?; ? marks an optional one)\n"
     "\n"
     "Description:\n"
     "\n"
@@ -49570,7 +49570,7 @@ static const Fdoc fdoc[] = {
   },
   {"smxtun",
     "smxtun: Iterations of a tunnelling step over pole strengths and widths\n"
-    "(arguments: D w? X p? lambda omega maxit? seed? relax? tmax? npole?; ? marks an optional one)\n"
+    "(arguments: D w? X p? lambda? omega? maxit? seed? relax? tmax? npole?; ? marks an optional one)\n"
     "\n"
     "Description:\n"
     "\n"
@@ -52000,8 +52000,10 @@ static const Fdoc fdoc[] = {
     "\n"
     "       x: A change table ('yoypx()').\n"
     "\n"
-    "    file: The file path. A name with no suffix is given the\n"
-    "          format's own ('.html', '.pdf').\n"
+    "    file: The file path, or 'NULL' (the default) for the document\n"
+    "          itself, returned as one string (as the command line\n"
+    "          writes it). A name with no suffix is given the format's\n"
+    "          own ('.html', '.pdf').\n"
     "\n"
     "  format: '\"auto\"' (from the extension), or one of '\"html\"',\n"
     "          '\"pdf\"', '\"csv\"', '\"tsv\"', '\"json\"', '\"markdown\"'\n"
@@ -57081,7 +57083,7 @@ static const Fdoc fdoc[] = {
   },
   {"gtwreg",
     "gtwreg: Geographically and temporally weighted regression\n"
-    "(arguments: y x? u v t? h tau? crit? lonlat? cons?; ? marks an optional one)\n"
+    "(arguments: y x u v t? h tau? crit? lonlat? cons?; ? marks an optional one)\n"
     "\n"
     "Description:\n"
     "\n"
@@ -66416,8 +66418,10 @@ static const Fdoc fdoc[] = {
     "\n"
     "       x: A change table ('yoypx()').\n"
     "\n"
-    "    file: The file path. A name with no suffix is given the\n"
-    "          format's own ('.html', '.pdf').\n"
+    "    file: The file path, or 'NULL' (the default) for the document\n"
+    "          itself, returned as one string (as the command line\n"
+    "          writes it). A name with no suffix is given the format's\n"
+    "          own ('.html', '.pdf').\n"
     "\n"
     "   title: The heading (and the page title); one string, default\n"
     "          '\"Year-over-year change\"'.\n"
@@ -66471,9 +66475,9 @@ static const Fdoc fdoc[] = {
     "\n"
     "Value:\n"
     "\n"
-    "The path written (one string, with its suffix), invisibly. The file\n"
-    "is UTF-8 HTML, or a PDF with ASCII text; an existing file is\n"
-    "overwritten.\n"
+    "The path written (one string, with its suffix), invisibly; with\n"
+    "'file = NULL' the document, one string. The file is UTF-8 HTML, or\n"
+    "a PDF with ASCII text; an existing file is overwritten.\n"
     "\n"
     "See Also:\n"
     "\n"
@@ -66496,8 +66500,10 @@ static const Fdoc fdoc[] = {
     "\n"
     "       x: A change table ('yoypx()').\n"
     "\n"
-    "    file: The file path. A name with no suffix is given the\n"
-    "          format's own ('.html', '.pdf').\n"
+    "    file: The file path, or 'NULL' (the default) for the document\n"
+    "          itself, returned as one string (as the command line\n"
+    "          writes it). A name with no suffix is given the format's\n"
+    "          own ('.html', '.pdf').\n"
     "\n"
     "   title: The heading (and the page title); one string, default\n"
     "          '\"Year-over-year change\"'.\n"
@@ -66551,9 +66557,9 @@ static const Fdoc fdoc[] = {
     "\n"
     "Value:\n"
     "\n"
-    "The path written (one string, with its suffix), invisibly. The file\n"
-    "is UTF-8 HTML, or a PDF with ASCII text; an existing file is\n"
-    "overwritten.\n"
+    "The path written (one string, with its suffix), invisibly; with\n"
+    "'file = NULL' the document, one string. The file is UTF-8 HTML, or\n"
+    "a PDF with ASCII text; an existing file is overwritten.\n"
     "\n"
     "See Also:\n"
     "\n"

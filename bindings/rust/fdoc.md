@@ -36816,7 +36816,7 @@ it.
 ### Arguments
 
 - `x`: A change table (`yoypx()`).
-- `file`: The file path. A name with no suffix is given the format's own (`.html`, `.pdf`).
+- `file`: The file path, or `NULL` (the default) for the document itself, returned as one string (as the command line writes it). A name with no suffix is given the format's own (`.html`, `.pdf`).
 - `format`: `"auto"` (from the extension), or one of `"html"`, `"pdf"`, `"csv"`, `"tsv"`, `"json"`, `"markdown"` (default `"auto"`).
 
 ### Value
@@ -46934,7 +46934,7 @@ file itself.
 ### Arguments
 
 - `x`: A change table (`yoypx()`).
-- `file`: The file path. A name with no suffix is given the format's own (`.html`, `.pdf`).
+- `file`: The file path, or `NULL` (the default) for the document itself, returned as one string (as the command line writes it). A name with no suffix is given the format's own (`.html`, `.pdf`).
 - `title`: The heading (and the page title); one string, default `"Year-over-year change"`.
 - `sub`: The line under the heading; one string, default `""`.
 - `pal`: The palette: `"diverging"` (default), `"safe"` or `"mono"`.
@@ -46947,8 +46947,9 @@ file itself.
 
 ### Value
 
-The path written (one string, with its suffix), invisibly. The file is UTF-8 HTML, or a PDF
-with ASCII text; an existing file is overwritten.
+The path written (one string, with its suffix), invisibly; with `file = NULL` the document,
+one string. The file is UTF-8 HTML, or a PDF with ASCII text; an existing file is
+overwritten.
 
 Colour encodes the direction of an improvement, not the sign of the change: with `better =
 "lower"` (fewer assaults, fewer days in segregation) a rise is drawn in the colour for
@@ -46980,7 +46981,7 @@ file itself.
 ### Arguments
 
 - `x`: A change table (`yoypx()`).
-- `file`: The file path. A name with no suffix is given the format's own (`.html`, `.pdf`).
+- `file`: The file path, or `NULL` (the default) for the document itself, returned as one string (as the command line writes it). A name with no suffix is given the format's own (`.html`, `.pdf`).
 - `title`: The heading (and the page title); one string, default `"Year-over-year change"`.
 - `sub`: The line under the heading; one string, default `""`.
 - `pal`: The palette: `"diverging"` (default), `"safe"` or `"mono"`.
@@ -46993,8 +46994,9 @@ file itself.
 
 ### Value
 
-The path written (one string, with its suffix), invisibly. The file is UTF-8 HTML, or a PDF
-with ASCII text; an existing file is overwritten.
+The path written (one string, with its suffix), invisibly; with `file = NULL` the document,
+one string. The file is UTF-8 HTML, or a PDF with ASCII text; an existing file is
+overwritten.
 
 Colour encodes the direction of an improvement, not the sign of the change: with `better =
 "lower"` (fewer assaults, fewer days in segregation) a rise is drawn in the colour for

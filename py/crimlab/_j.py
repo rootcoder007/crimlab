@@ -32927,8 +32927,9 @@ def yoywr(x: Any, file: Any,
     x
         A change table (``yoypx()``).
     file
-        The file path. A name with no suffix is given the format's own (``.html``,
-        ``.pdf``).
+        The file path, or ``NULL`` (the default) for the document itself, returned as
+        one string (as the command line writes it). A name with no suffix is given the
+        format's own (``.html``, ``.pdf``).
     format
         ``"auto"`` (from the extension), or one of ``"html"``, ``"pdf"``, ``"csv"``,
         ``"tsv"``, ``"json"``, ``"markdown"`` (default ``"auto"``).
@@ -46505,8 +46506,9 @@ def yoyhtml(
     x
         A change table (``yoypx()``).
     file
-        The file path. A name with no suffix is given the format's own (``.html``,
-        ``.pdf``).
+        The file path, or ``NULL`` (the default) for the document itself, returned as
+        one string (as the command line writes it). A name with no suffix is given the
+        format's own (``.html``, ``.pdf``).
     title
         The heading (and the page title); one string, default
         ``"Year-over-year change"``.
@@ -46531,8 +46533,9 @@ def yoyhtml(
 
     Returns
     -------
-    The path written (one string, with its suffix), invisibly. The file is UTF-8 HTML,
-    or a PDF with ASCII text; an existing file is overwritten.
+    The path written (one string, with its suffix), invisibly; with ``file = NULL`` the
+    document, one string. The file is UTF-8 HTML, or a PDF with ASCII text; an existing
+    file is overwritten.
 
     .. rdoc end
 
@@ -46606,8 +46609,9 @@ def yoypdf(
     x
         A change table (``yoypx()``).
     file
-        The file path. A name with no suffix is given the format's own (``.html``,
-        ``.pdf``).
+        The file path, or ``NULL`` (the default) for the document itself, returned as
+        one string (as the command line writes it). A name with no suffix is given the
+        format's own (``.html``, ``.pdf``).
     title
         The heading (and the page title); one string, default
         ``"Year-over-year change"``.
@@ -46636,8 +46640,9 @@ def yoypdf(
 
     Returns
     -------
-    The path written (one string, with its suffix), invisibly. The file is UTF-8 HTML,
-    or a PDF with ASCII text; an existing file is overwritten.
+    The path written (one string, with its suffix), invisibly; with ``file = NULL`` the
+    document, one string. The file is UTF-8 HTML, or a PDF with ASCII text; an existing
+    file is overwritten.
 
     .. rdoc end
 

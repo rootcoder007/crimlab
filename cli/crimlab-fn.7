@@ -7709,7 +7709,7 @@ the microdata; 'ncvplt()' to compare the two.
 ncvst
 .nf
 ncvst: NCVS estimates for states and other areas, with BJS's evaluation criteria
-(arguments: inc pop by type? est? chr? val? pool? abroad? cap? level? cvmax? nmin? ci? ygrp? cov? rsp? rrmin? rbmax? test? var?; ? marks an optional one)
+(arguments: inc pop by? type? est? chr? val? pool? abroad? cap? level? cvmax? nmin? ci? ygrp? cov? rsp? rrmin? rbmax? test? var?; ? marks an optional one)
 
 Description:
 
@@ -8782,7 +8782,7 @@ predicted probabilities.
 vodtst
 .nf
 vodtst: Veil-of-darkness test
-(arguments: day night ref? shift? level?; ? marks an optional one)
+(arguments: day night? ref? shift? level?; ? marks an optional one)
 
 Description:
 
@@ -32339,7 +32339,7 @@ Stone, L. D. (1975). Theory of Optimal Search. Academic Press.
 swpwdth
 .nf
 swpwdth: Search theory for search and rescue planning
-(arguments: x p; ? marks an optional one)
+(arguments: x p?; ? marks an optional one)
 
 Description:
 
@@ -43397,7 +43397,7 @@ See Also:
 commidx
 .nf
 commidx: A community-weighted index of protective and risk factors
-(arguments: data grp ind est lower upper w qual? conflvl?; ? marks an optional one)
+(arguments: data grp ind est lower upper w? qual? conflvl?; ? marks an optional one)
 
 Description:
 
@@ -48306,7 +48306,7 @@ Other counts over time: 'arimfc()', 'catcor()', 'fpdens()',
 spcorr
 .nf
 spcorr: Moran, Geary and Getis-Ord correlograms by distance band
-(arguments: x y v breaks? nb? stat? wt? dmin? cum? nsim? seed? level?; ? marks an optional one)
+(arguments: x y? v breaks? nb? stat? wt? dmin? cum? nsim? seed? level?; ? marks an optional one)
 
 Description:
 
@@ -48453,7 +48453,7 @@ See Also:
 kdsurf2
 .nf
 kdsurf2: Dual kernel density: ratio, log ratio, difference or sum of two surfaces
-(arguments: x y x2 y2 w? w2? h? win? nx? ny? op? rel? edge?; ? marks an optional one)
+(arguments: x y? x2 y2? w? w2? h? win? nx? ny? op? rel? edge?; ? marks an optional one)
 
 Description:
 
@@ -48572,7 +48572,7 @@ See Also:
 lnnidx
 .nf
 lnnidx: Linear nearest-neighbour index along a street network
-(arguments: x y sx? sy? sid? len? dist?; ? marks an optional one)
+(arguments: x y? sx? sy? sid? len? dist?; ? marks an optional one)
 
 Description:
 
@@ -48911,7 +48911,7 @@ See Also:
 grfsim
 .nf
 grfsim: Conditional simulation of a Gaussian random field
-(arguments: x y v ax ay model nugget psill range krig? mean? nsim? seed?; ? marks an optional one)
+(arguments: x y? v ax ay model nugget psill range krig? mean? nsim? seed?; ? marks an optional one)
 
 Description:
 
@@ -49150,7 +49150,7 @@ See Also:
 plncar
 .nf
 plncar: Poisson-lognormal regression with a CAR area effect by MCMC
-(arguments: y x e? w nsamp? burn? thin? seed? a0? b0? level? nm?; ? marks an optional one)
+(arguments: y x? e? w nsamp? burn? thin? seed? a0? b0? level? nm?; ? marks an optional one)
 
 Description:
 
@@ -50500,7 +50500,7 @@ See Also:
 smxtun
 .nf
 smxtun: Iterations of a tunnelling step over pole strengths and widths
-(arguments: D w? X p? lambda omega maxit? seed? relax? tmax? npole?; ? marks an optional one)
+(arguments: D w? X p? lambda? omega? maxit? seed? relax? tmax? npole?; ? marks an optional one)
 
 Description:
 
@@ -52982,8 +52982,10 @@ Arguments:
 
        x: A change table ('yoypx()').
 
-    file: The file path. A name with no suffix is given the
-          format's own ('.html', '.pdf').
+    file: The file path, or 'NULL' (the default) for the document
+          itself, returned as one string (as the command line
+          writes it). A name with no suffix is given the format's
+          own ('.html', '.pdf').
 
   format: '"auto"' (from the extension), or one of '"html"',
           '"pdf"', '"csv"', '"tsv"', '"json"', '"markdown"'
@@ -58189,7 +58191,7 @@ See Also:
 gtwreg
 .nf
 gtwreg: Geographically and temporally weighted regression
-(arguments: y x? u v t? h tau? crit? lonlat? cons?; ? marks an optional one)
+(arguments: y x u v t? h tau? crit? lonlat? cons?; ? marks an optional one)
 
 Description:
 
@@ -67694,8 +67696,10 @@ Arguments:
 
        x: A change table ('yoypx()').
 
-    file: The file path. A name with no suffix is given the
-          format's own ('.html', '.pdf').
+    file: The file path, or 'NULL' (the default) for the document
+          itself, returned as one string (as the command line
+          writes it). A name with no suffix is given the format's
+          own ('.html', '.pdf').
 
    title: The heading (and the page title); one string, default
           '"Year-over-year change"'.
@@ -67749,9 +67753,9 @@ first and last period and value, 'totalpct' and 'cagrpct'.
 
 Value:
 
-The path written (one string, with its suffix), invisibly. The file
-is UTF-8 HTML, or a PDF with ASCII text; an existing file is
-overwritten.
+The path written (one string, with its suffix), invisibly; with
+\&'file = NULL' the document, one string. The file is UTF-8 HTML, or
+a PDF with ASCII text; an existing file is overwritten.
 
 See Also:
 
@@ -67776,8 +67780,10 @@ Arguments:
 
        x: A change table ('yoypx()').
 
-    file: The file path. A name with no suffix is given the
-          format's own ('.html', '.pdf').
+    file: The file path, or 'NULL' (the default) for the document
+          itself, returned as one string (as the command line
+          writes it). A name with no suffix is given the format's
+          own ('.html', '.pdf').
 
    title: The heading (and the page title); one string, default
           '"Year-over-year change"'.
@@ -67831,9 +67837,9 @@ first and last period and value, 'totalpct' and 'cagrpct'.
 
 Value:
 
-The path written (one string, with its suffix), invisibly. The file
-is UTF-8 HTML, or a PDF with ASCII text; an existing file is
-overwritten.
+The path written (one string, with its suffix), invisibly; with
+\&'file = NULL' the document, one string. The file is UTF-8 HTML, or
+a PDF with ASCII text; an existing file is overwritten.
 
 See Also:
 

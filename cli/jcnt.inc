@@ -1146,6 +1146,18 @@ bool cxvol(Ctx &c, Val &out) {
     }
     Res R;
     CK(cntmix1(c, yv, xv, gv, nullptr, fam, 0.95, nullptr, R));
+    {
+      // the fit as cntmix() gives it (R's cxvol() calls cntmix()): with
+      // the variance components and the test of the group variance
+      Val vc, lr0;
+      std::vector<std::string> nt = R.notes;
+      CK(cmvc(c, R.d, R.f, 0.95, vc, lr0, nt));
+      for (std::size_t i = 0; i < R.v.k.size(); ++i) {
+        if (R.v.k[i] == "notes") R.v.a[i] = nt.size() == 1 ? vstr(nt[0]) : vstrs(nt);
+      }
+      put(R.v, "vc", vc);
+      put(R.v, "lr0", lr0);
+    }
     fits.push_back(R.v);
     // .cxrow()
     const double ymax = *std::max_element(mvm.begin(), mvm.end());

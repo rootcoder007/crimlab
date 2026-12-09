@@ -4034,7 +4034,9 @@ okl("bartfx", kb, x = tx, y = ty, ntree = 10, ndpost = 50, nskip = 20, moves = "
 okl("bartfx", kb, x = tx, y = tc, fam = "binomial", w = tw, ntree = 10, ndpost = 40, nskip = 10, level = 0.8, seed = 5)
 bad("bartfx", x = tx, y = ty, base = 1)
 bad("knnfit", x = tx, y = tb, task = "count")
-ok("knnfit", x = tx, y = tb, task = "class")
+# no case of R's knnfit() result here: the command line's knnfit is the
+# kernel (its cases are those of the help-page example above, with the
+# kernel's arguments), and test.sh checks its labels (L11 of stress round 2)
 ok("detcrv", same = c(0, 2), diff = 1)
 # suplrn() with the learners "cart" and "boost" (the tree of cartr() and
 # the boosting of sgbst())

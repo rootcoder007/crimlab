@@ -7,7 +7,7 @@
 \usage{
 yoyhtml(
   x,
-  file,
+  file = NULL,
   title = "Year-over-year change",
   sub = "",
   pal = "diverging",
@@ -21,7 +21,7 @@ yoyhtml(
 
 yoypdf(
   x,
-  file,
+  file = NULL,
   title = "Year-over-year change",
   sub = "",
   pal = "diverging",
@@ -37,8 +37,9 @@ yoypdf(
 \arguments{
 \item{x}{A change table (\code{\link[=yoypx]{yoypx()}}).}
 
-\item{file}{The file path. A name with no suffix is given the
-format's own (\code{.html}, \code{.pdf}).}
+\item{file}{The file path, or \code{NULL} (the default) for the document
+itself, returned as one string (as the command line writes it). A name
+with no suffix is given the format's own (\code{.html}, \code{.pdf}).}
 
 \item{title}{The heading (and the page title); one string, default
 \code{"Year-over-year change"}.}
@@ -66,9 +67,9 @@ note on the first periods (default 1).}
 (default 11 by 8.5, US Letter landscape).}
 }
 \value{
-The path written (one string, with its suffix), invisibly. The
-file is UTF-8 HTML, or a PDF with ASCII text; an existing file is
-overwritten.
+The path written (one string, with its suffix), invisibly; with
+\code{file = NULL} the document, one string. The file is UTF-8 HTML, or a
+PDF with ASCII text; an existing file is overwritten.
 }
 \description{
 \code{yoyhtml()} writes one self-contained HTML page (every style inlined,

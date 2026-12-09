@@ -179,7 +179,8 @@
 #' sq <- data.frame(id = 1, x = c(-10, 10, 10, -10), y = c(40, 40, 60, 60))
 #' dwnexp(0, 0, NULL, 180, sq$x, sq$y, sq$id, rule = "wedge", rad = 100)
 #' @export
-dwnexp <- function(sx, sy, sper, sdir, rx, ry, rid = NULL, rule = "sector",
+dwnexp <- function(sx, sy, sper = NULL, sdir, rx, ry, rid = NULL,
+                   rule = "sector",
                    half = 30, rad = Inf, from = TRUE, lonlat = FALSE,
                    wrap = TRUE, dwt = "mult") {
   f <- "dwnexp"

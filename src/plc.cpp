@@ -69,10 +69,12 @@ bool k_plncar(const Node &a, Node &out, std::string &err) {
   Pl m;
   std::vector<double> ex;
   Mat W;
-  if (!getv(a, "y", m.y, err) || !getm(a, "x", m.X, err) || !getv(a, "e", ex, err, false, true) ||
+  if (!getv(a, "y", m.y, err) || !getm(a, "x", m.X, err, false, true) || !getv(a, "e", ex, err, false, true) ||
       !getm(a, "w", W, err)) {
     return false;
   }
+  // x left out (the command line; R passes a matrix of no columns): no covariates
+  if (m.X.r == 0 && m.X.c == 0) m.X = Mat(static_cast<int>(m.y.size()), 0);
   const int n = static_cast<int>(m.y.size()), p = m.X.c;
   m.n = n;
   m.p = p;
@@ -278,7 +280,7 @@ bool k_plncar(const Node &a, Node &out, std::string &err) {
   cf.add("term", strs(tm));
   for (std::size_t j = 0; j < cb.l.size(); ++j) cf.add(cb.nm[j].c_str(), cb.l[j]);
   std::vector<double> er = cb.at("mean")->d;
-  for (double &e : er) e = std::exp(e);
+  for (double &v : er) v = std::exp(v);
   cf.add("rr", vec(er));
   rrn.df = true;
   Node tf = list();

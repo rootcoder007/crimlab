@@ -197,8 +197,148 @@ svk::Node svdef(const std::string &s) {
   return v.size() == 1 ? svk::num(v[0]) : svk::vec(v);
 }
 
-bool svrun(Ctx &c, Val &out) {
-  const svk::Fn *f = svk::find(c.fn);
+bool svrun1(Ctx &c, const svk::Fn *f, Val &out);
+
+// .p4xy() of the R package: a pair of coordinates (x, y), or (x2, y2) of
+// kdsurf2(), given as one two-column matrix in x when y is left out,
+// split into the two the kernel takes. False, with R's refusal, when y is
+// left out and x is not two columns.
+bool svxy(Ctx &c, const svk::Fn *f, Val &in) {
+  static const char *const pr[][2] = {{"x", "y"}, {"x2", "y2"}};
+  const std::vector<std::string> w = words(f->args);
+  for (const auto &q : pr) {
+    bool want = false;
+    for (const std::string &t : w) want = want || t == q[1];
+    if (!want || c.has(q[1]) || !c.has(q[0])) continue;
+    const Val &x = c[q[0]];
+    bool two = x.t == Val::ARR && !x.a.empty();
+    for (const Val &r : x.a) two = two && r.t == Val::ARR && r.a.size() == 2;
+    if (!two) return c.fail("`%s` must be a two-column matrix when `%s` is NULL.", q[0], q[1]);
+    Val a = varr(), b = varr();
+    for (const Val &r : x.a) {
+      a.a.push_back(r.a[0]);
+      b.a.push_back(r.a[1]);
+    }
+    for (std::size_t i = 0; i < in.k.size(); ++i) {
+      if (in.k[i] == q[0]) in.a[i] = a;
+    }
+    bool set = false;
+    for (std::size_t i = 0; i < in.k.size(); ++i) {
+      if (in.k[i] == q[1]) {
+        in.a[i] = b;
+        set = true;
+      }
+    }
+    if (!set) {
+      in.k.push_back(q[1]);
+      in.a.push_back(b);
+    }
+  }
+  return true;
+}
+
+// .lrncls() and .knnfity() of the learners knnfit() and ldafit(): the
+// classes in y, text, logical values or numbers, coded from 0 in the
+// order of their labels (bytes, FALSE before TRUE, numbers by value), lev
+// their labels; numbers that are already codes from 0 (each with a row)
+// are kept, as the kernel takes them. Nothing to do for a kept model
+// (`mdl`).
+bool svlrn(Ctx &c, Val &in, std::vector<std::string> &lev) {
+  lev.clear();
+  const std::string fn = c.fn;
+  if ((fn != "knnfit" && fn != "ldafit") || c.has("mdl") || !c.has("y")) return true;
+  const Val &y = c["y"];
+  if (y.t != Val::ARR) return true;
+  bool num = true, str = true, lg = true;
+  for (const Val &e : y.a) {
+    num = num && e.t == Val::NUM;
+    str = str && e.t == Val::STR;
+    lg = lg && e.t == Val::BOOL;
+  }
+  if (!num && !str && !lg) return true;
+  auto set = [&](const char *k, const Val &v) {
+    for (std::size_t i = 0; i < in.k.size(); ++i) {
+      if (in.k[i] == k) {
+        in.a[i] = v;
+        return;
+      }
+    }
+    in.k.push_back(k);
+    in.a.push_back(v);
+  };
+  if (num) {
+    // numbers that are already the kernel's class codes (0 to K - 1, each
+    // with a row) are taken as they are, as the command line always took
+    // them; a numeric outcome (task "numeric") is not recoded
+    const Val &t = c["task"];
+    if (t.t == Val::STR && t.s == "numeric") return true;
+    double mx = -1;
+    bool codes = true;
+    for (const Val &e : y.a) {
+      codes = codes && e.n >= 0 && e.n == std::floor(e.n) && e.n < 1e6;
+      if (codes) mx = std::max(mx, e.n);
+    }
+    if (codes) {
+      std::vector<char> seen(static_cast<std::size_t>(mx) + 1, 0);
+      for (const Val &e : y.a) seen[static_cast<std::size_t>(e.n)] = 1;
+      for (char h : seen) codes = codes && h;
+    }
+    if (codes) return true;
+  }
+  std::vector<std::size_t> o(y.a.size());
+  for (std::size_t i = 0; i < o.size(); ++i) o[i] = i;
+  auto lab = [&](const Val &e) {
+    return e.t == Val::STR ? e.s : e.t == Val::BOOL ? std::string(e.b ? "TRUE" : "FALSE") : rfmt(e.n);
+  };
+  auto less = [&](std::size_t i, std::size_t j) {
+    const Val &a = y.a[i], &b = y.a[j];
+    if (num) return a.n < b.n;
+    if (lg) return !a.b && b.b;
+    return a.s < b.s;
+  };
+  std::stable_sort(o.begin(), o.end(), less);
+  std::vector<std::size_t> code(y.a.size());
+  for (std::size_t r = 0; r < o.size(); ++r) {
+    if (r == 0 || less(o[r - 1], o[r])) lev.push_back(lab(y.a[o[r]]));
+    code[o[r]] = lev.size() - 1;
+  }
+  Val k = varr();
+  for (std::size_t v : code) k.a.push_back(vnum(static_cast<double>(v)));
+  set("y", k);
+  return true;
+}
+
+// The class codes of a learner's result (class, pred) as their labels lev,
+// and lev itself, as the R functions give them.
+void svlab(Val &out, const std::vector<std::string> &lev) {
+  if (lev.empty() || out.t != Val::OBJ) return;
+  for (std::size_t i = 0; i < out.k.size(); ++i) {
+    if (out.k[i] != "class" && out.k[i] != "pred") continue;
+    Val &v = out.a[i];
+    if (v.t != Val::ARR) continue;
+    for (Val &e : v.a) {
+      if (e.t == Val::NUM && e.n >= 0 && e.n < static_cast<double>(lev.size()) && e.n == std::floor(e.n)) {
+        e = vstr(lev[static_cast<std::size_t>(e.n)]);
+      }
+    }
+  }
+  put(out, "lev", vstrs(lev));
+}
+
+bool svrun(Ctx &c0, Val &out) {
+  const svk::Fn *f = svk::find(c0.fn);
+  Val in = *c0.in;
+  std::vector<std::string> lev;
+  if (!svxy(c0, f, in) || !svlrn(c0, in, lev)) return false;
+  Ctx c{c0.fn, &in, std::string(), {}};
+  const bool ok = svrun1(c, f, out);
+  c0.err = c.err;
+  c0.warn = c.warn;
+  if (ok) svlab(out, lev);
+  return ok;
+}
+
+bool svrun1(Ctx &c, const svk::Fn *f, Val &out) {
   svk::Node a = svk::list();
   for (const std::string &t : words(f->args)) {
     const std::size_t eq = t.find('=');

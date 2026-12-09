@@ -41,8 +41,9 @@
 #' last period and value, `totalpct` and `cagrpct`.
 #'
 #' @inheritParams yoylbl
-#' @param file The file path. A name with no suffix is given the
-#'   format's own (`.html`, `.pdf`).
+#' @param file The file path, or `NULL` (the default) for the document
+#'   itself, returned as one string (as the command line writes it). A name
+#'   with no suffix is given the format's own (`.html`, `.pdf`).
 #' @param title The heading (and the page title); one string, default
 #'   `"Year-over-year change"`.
 #' @param sub The line under the heading; one string, default `""`.
@@ -58,9 +59,9 @@
 #'   note on the first periods (default 1).
 #' @param width,height The PDF page in inches, each from 2 to 200
 #'   (default 11 by 8.5, US Letter landscape).
-#' @return The path written (one string, with its suffix), invisibly. The
-#'   file is UTF-8 HTML, or a PDF with ASCII text; an existing file is
-#'   overwritten.
+#' @return The path written (one string, with its suffix), invisibly; with
+#'   `file = NULL` the document, one string. The file is UTF-8 HTML, or a
+#'   PDF with ASCII text; an existing file is overwritten.
 #' @seealso [yoywr()], [yoycsv()].
 #' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # simulated police-reported counts by offence and year, any agency
@@ -78,11 +79,11 @@
 #' unlink(c(f, g))
 #' @name yoyhtml
 #' @export
-yoyhtml <- function(x, file, title = "Year-over-year change", sub = "",
+yoyhtml <- function(x, file = NULL, title = "Year-over-year change", sub = "",
                     pal = "diverging", better = "neutral", digits = 1L,
                     bars = TRUE, intv = TRUE, notes = NULL, lag = 1) {
   d <- .ytab(x, "yoyhtml")
-  file <- .cksfx(.y1file(file, "yoyhtml"), "html")
+  if (!is.null(file)) file <- .cksfx(.y1file(file, "yoyhtml"), "html")
   .yargs(title, sub, notes, "yoyhtml")
   p <- .YOY_PALETTES[[.ypick(pal, names(.YOY_PALETTES), "pal", "yoyhtml")]]
   better <- .ypick(better, c("neutral", "higher", "lower"), "better",
@@ -101,8 +102,11 @@ yoyhtml <- function(x, file, title = "Year-over-year change", sub = "",
   cards <- vapply(seq_len(nrow(sm)), .yhcard, "", sm = sm)
   html <- .yhpage(title, sub, p, names(s$cols), rows, cards,
                   c(.yfirst(d, lag), notes))
-  writeBin(charToRaw(enc2utf8(paste0(paste(html, collapse = "\n"), "\n"))),
-           file)
+  doc <- enc2utf8(paste0(paste(html, collapse = "\n"), "\n"))
+  if (is.null(file)) {
+    return(doc)
+  }
+  writeBin(charToRaw(doc), file)
   invisible(file)
 }
 
@@ -117,12 +121,12 @@ yoyhtml <- function(x, file, title = "Year-over-year change", sub = "",
 
 #' @rdname yoyhtml
 #' @export
-yoypdf <- function(x, file, title = "Year-over-year change", sub = "",
+yoypdf <- function(x, file = NULL, title = "Year-over-year change", sub = "",
                    pal = "diverging", better = "neutral", digits = 1L,
                    intv = TRUE, notes = NULL, width = 11, height = 8.5,
                    lag = 1) {
   d <- .ytab(x, "yoypdf")
-  file <- .cksfx(.y1file(file, "yoypdf"), "pdf")
+  if (!is.null(file)) file <- .cksfx(.y1file(file, "yoypdf"), "pdf")
   .yargs(title, sub, notes, "yoypdf")
   .ylag(lag, "yoypdf")
   p <- .YOY_PALETTES[[.ypick(pal, names(.YOY_PALETTES), "pal", "yoypdf")]]
@@ -141,6 +145,13 @@ yoypdf <- function(x, file, title = "Year-over-year change", sub = "",
   lay$title <- .yasc(title)
   lay$sub <- .yasc(sub)
   streams <- vapply(seq_along(lay$pages), .ypstr, "", lay = lay)
+  if (is.null(file)) {
+    # the document itself (ASCII), as the command line returns it
+    tmp <- tempfile(fileext = ".pdf")
+    on.exit(unlink(tmp), add = TRUE)
+    .ypdfw(streams, lay$W, lay$H, .yasc(title), tmp)
+    return(rawToChar(readBin(tmp, "raw", file.size(tmp))))
+  }
   .ypdfw(streams, lay$W, lay$H, .yasc(title), file)
 }
 

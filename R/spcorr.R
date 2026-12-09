@@ -165,16 +165,19 @@ plot.spcorr <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
 #' Coordinates for the spatial kernels: x and y vectors, or a two-column
 #' matrix or data frame in x.
 #' @noRd
-.p4xy <- function(x, y, fn) {
+.p4xy <- function(x, y, fn, xn = "x", yn = "y") {
   if (is.null(y)) {
     if (is.null(dim(x)) || ncol(x) != 2L) {
-      .ckstop(fn, "`x` must be a two-column matrix when `y` is NULL.")
+      if (is.null(yn)) .ckstop(fn, "`%s` must be a two-column matrix", xn)
+      .ckstop(fn, "`%s` must be a two-column matrix when `%s` is NULL", xn,
+              yn)
     }
     y <- x[, 2]
     x <- x[, 1]
   }
   if (!is.numeric(x) || !is.numeric(y)) {
-    .ckstop(fn, "`x` and `y` must be numeric coordinates")
+    .ckstop(fn, "`%s` and `%s` must be numeric coordinates", xn,
+            if (is.null(yn)) "y" else yn)
   }
   list(x = as.numeric(x), y = as.numeric(y))
 }

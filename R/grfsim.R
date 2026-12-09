@@ -102,7 +102,7 @@ grfsim <- function(x, y = NULL, v, at, vgm, nsim = 1, krig = "ordinary",
                    mean = NULL, seed = 42) {
   f <- "grfsim"
   p <- .p4xy(x, y, f)
-  a <- .p4xy(at, NULL, f)
+  a <- .p4xy(at, NULL, f, "at", NULL)
   if (!is.list(vgm) ||
       !all(c("model", "nugget", "psill", "range") %in% names(vgm))) {
     .ckstop(f, paste("`vgm` must be a vgfit() result or a list with model,",

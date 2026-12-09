@@ -95,7 +95,7 @@ kdsurf2 <- function(x, y = NULL, x2, y2 = NULL, w = NULL, w2 = NULL,
                     h = NULL, win = NULL, nx = 100, ny = nx, op = "ratio",
                     rel = FALSE, edge = "none") {
   p <- .p4xy(x, y, "kdsurf2")
-  q <- .p4xy(x2, y2, "kdsurf2")
+  q <- .p4xy(x2, y2, "kdsurf2", "x2", "y2")
   .sv("kdsurf2", list(x = p$x, y = p$y, x2 = q$x, y2 = q$y, w = w, w2 = w2,
                       h = h, win = win, nx = nx, ny = ny, op = op, rel = rel,
                       edge = edge), "spfit")

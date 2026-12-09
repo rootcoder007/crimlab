@@ -8149,7 +8149,7 @@ public final class Fns {
   }
 
   /**
-   * {@code ncvst()} of the R package (arguments: inc pop by type? est? chr? val? pool? abroad? cap? level? cvmax? nmin? ci? ygrp? cov? rsp? rrmin? rbmax? test? var?; ? marks an optional one).
+   * {@code ncvst()} of the R package (arguments: inc pop by? type? est? chr? val? pool? abroad? cap? level? cvmax? nmin? ci? ygrp? cov? rsp? rrmin? rbmax? test? var?; ? marks an optional one).
    *
    * NCVS estimates for states and other areas, with BJS's evaluation criteria.
    *
@@ -9270,7 +9270,7 @@ public final class Fns {
   }
 
   /**
-   * {@code vodtst()} of the R package (arguments: day night ref? shift? level?; ? marks an optional one).
+   * {@code vodtst()} of the R package (arguments: day night? ref? shift? level?; ? marks an optional one).
    *
    * Veil-of-darkness test.
    *
@@ -34579,7 +34579,7 @@ public final class Fns {
   }
 
   /**
-   * {@code swpwdth()} of the R package (arguments: x p; ? marks an optional one).
+   * {@code swpwdth()} of the R package (arguments: x p?; ? marks an optional one).
    *
    * Search theory for search and rescue planning.
    *
@@ -46477,7 +46477,7 @@ public final class Fns {
   }
 
   /**
-   * {@code commidx()} of the R package (arguments: data grp ind est lower upper w qual? conflvl?; ? marks an optional one).
+   * {@code commidx()} of the R package (arguments: data grp ind est lower upper w? qual? conflvl?; ? marks an optional one).
    *
    * A community-weighted index of protective and risk factors.
    *
@@ -51842,7 +51842,7 @@ public final class Fns {
   }
 
   /**
-   * {@code spcorr()} of the R package (arguments: x y v breaks? nb? stat? wt? dmin? cum? nsim? seed? level?; ? marks an optional one).
+   * {@code spcorr()} of the R package (arguments: x y? v breaks? nb? stat? wt? dmin? cum? nsim? seed? level?; ? marks an optional one).
    *
    * Moran, Geary and Getis-Ord correlograms by distance band.
    *
@@ -51997,7 +51997,7 @@ public final class Fns {
   }
 
   /**
-   * {@code kdsurf2()} of the R package (arguments: x y x2 y2 w? w2? h? win? nx? ny? op? rel? edge?; ? marks an optional one).
+   * {@code kdsurf2()} of the R package (arguments: x y? x2 y2? w? w2? h? win? nx? ny? op? rel? edge?; ? marks an optional one).
    *
    * Dual kernel density: ratio, log ratio, difference or sum of two surfaces.
    *
@@ -52124,7 +52124,7 @@ public final class Fns {
   }
 
   /**
-   * {@code lnnidx()} of the R package (arguments: x y sx? sy? sid? len? dist?; ? marks an optional one).
+   * {@code lnnidx()} of the R package (arguments: x y? sx? sy? sid? len? dist?; ? marks an optional one).
    *
    * Linear nearest-neighbour index along a street network.
    *
@@ -52487,7 +52487,7 @@ public final class Fns {
   }
 
   /**
-   * {@code grfsim()} of the R package (arguments: x y v ax ay model nugget psill range krig? mean? nsim? seed?; ? marks an optional one).
+   * {@code grfsim()} of the R package (arguments: x y? v ax ay model nugget psill range krig? mean? nsim? seed?; ? marks an optional one).
    *
    * Conditional simulation of a Gaussian random field.
    *
@@ -52742,7 +52742,7 @@ public final class Fns {
   }
 
   /**
-   * {@code plncar()} of the R package (arguments: y x e? w nsamp? burn? thin? seed? a0? b0? level? nm?; ? marks an optional one).
+   * {@code plncar()} of the R package (arguments: y x? e? w nsamp? burn? thin? seed? a0? b0? level? nm?; ? marks an optional one).
    *
    * Poisson-lognormal regression with a CAR area effect by MCMC.
    *
@@ -54188,7 +54188,7 @@ public final class Fns {
   }
 
   /**
-   * {@code smxtun()} of the R package (arguments: D w? X p? lambda omega maxit? seed? relax? tmax? npole?; ? marks an optional one).
+   * {@code smxtun()} of the R package (arguments: D w? X p? lambda? omega? maxit? seed? relax? tmax? npole?; ? marks an optional one).
    *
    * Iterations of a tunnelling step over pole strengths and widths.
    *
@@ -56881,8 +56881,10 @@ public final class Fns {
    *
    *        x: A change table ('yoypx()').
    *
-   *     file: The file path. A name with no suffix is given the
-   *           format's own ('.html', '.pdf').
+   *     file: The file path, or 'NULL' (the default) for the document
+   *           itself, returned as one string (as the command line
+   *           writes it). A name with no suffix is given the format's
+   *           own ('.html', '.pdf').
    *
    *   format: '"auto"' (from the extension), or one of '"html"',
    *           '"pdf"', '"csv"', '"tsv"', '"json"', '"markdown"'
@@ -62589,7 +62591,7 @@ public final class Fns {
   }
 
   /**
-   * {@code gtwreg()} of the R package (arguments: y x? u v t? h tau? crit? lonlat? cons?; ? marks an optional one).
+   * {@code gtwreg()} of the R package (arguments: y x u v t? h tau? crit? lonlat? cons?; ? marks an optional one).
    *
    * Geographically and temporally weighted regression.
    *
@@ -72799,8 +72801,10 @@ public final class Fns {
    *
    *        x: A change table ('yoypx()').
    *
-   *     file: The file path. A name with no suffix is given the
-   *           format's own ('.html', '.pdf').
+   *     file: The file path, or 'NULL' (the default) for the document
+   *           itself, returned as one string (as the command line
+   *           writes it). A name with no suffix is given the format's
+   *           own ('.html', '.pdf').
    *
    *    title: The heading (and the page title); one string, default
    *           '"Year-over-year change"'.
@@ -72854,9 +72858,9 @@ public final class Fns {
    *
    * Value:
    *
-   * The path written (one string, with its suffix), invisibly. The file
-   * is UTF-8 HTML, or a PDF with ASCII text; an existing file is
-   * overwritten.
+   * The path written (one string, with its suffix), invisibly; with
+   * 'file = NULL' the document, one string. The file is UTF-8 HTML, or
+   * a PDF with ASCII text; an existing file is overwritten.
    *
    * See Also:
    *
@@ -72889,8 +72893,10 @@ public final class Fns {
    *
    *        x: A change table ('yoypx()').
    *
-   *     file: The file path. A name with no suffix is given the
-   *           format's own ('.html', '.pdf').
+   *     file: The file path, or 'NULL' (the default) for the document
+   *           itself, returned as one string (as the command line
+   *           writes it). A name with no suffix is given the format's
+   *           own ('.html', '.pdf').
    *
    *    title: The heading (and the page title); one string, default
    *           '"Year-over-year change"'.
@@ -72944,9 +72950,9 @@ public final class Fns {
    *
    * Value:
    *
-   * The path written (one string, with its suffix), invisibly. The file
-   * is UTF-8 HTML, or a PDF with ASCII text; an existing file is
-   * overwritten.
+   * The path written (one string, with its suffix), invisibly; with
+   * 'file = NULL' the document, one string. The file is UTF-8 HTML, or
+   * a PDF with ASCII text; an existing file is overwritten.
    *
    * See Also:
    *

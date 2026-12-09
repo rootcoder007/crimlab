@@ -172,7 +172,10 @@ bool optval(const std::string &s, Val &v) {
   }
 }
 
-// RFC 4180 CSV: rows of cells; a quoted cell is text. A NUL byte is
+// RFC 4180 CSV: rows of cells, each typed as an option's value is (a
+// number, true/false, NA or text), quoted or not, as read.csv() reads them:
+// "1" is the number 1, as a spreadsheet or Python's csv.QUOTE_ALL writes
+// it. A NUL byte is
 // refused, naming its row and column: the reader of a number stops at it,
 // so "4<NUL>0" would be read as 4.
 bool csv(const std::string &s, std::vector<std::vector<Val>> &rows, std::string &err) {
@@ -180,12 +183,7 @@ bool csv(const std::string &s, std::vector<std::vector<Val>> &rows, std::string 
   std::string f;
   bool quoted = false, any = false;
   auto endcell = [&]() {
-    Val v = quoted ? Val() : cell(f);
-    if (quoted) {
-      v.t = Val::STR;
-      v.s = f;
-    }
-    row.push_back(v);
+    row.push_back(cell(f));
     f.clear();
     quoted = false;
   };

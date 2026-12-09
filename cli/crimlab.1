@@ -46,7 +46,13 @@ is JSON when it starts with
 a list when it holds a comma, else one number,
 .BR true ", " false ", " NA
 or text. A JSON object given for a per-group argument names the groups;
-a CSV column named
+a CSV cell is read as a
+.I value
+that is not JSON, in quotes or not, as
+.B read.csv()
+reads it, so that
+.B \(dq1\(dq
+is the number 1. A CSV column named
 .B group
 does the same for the other columns. Trailing empty cells of a CSV column
 are dropped, and a column of one value is one value. Text, in an argument
