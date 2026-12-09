@@ -16,7 +16,9 @@
 // binding's frames (destructors run) up to the entry point. There Safe
 // catches it, or finds the flag set after a binding that did not look at
 // the code, drops the half-made result and raises R's interrupt, with no
-// C++ object alive.
+// C++ object alive. A time limit (setTimeLimit()) that expires in the check
+// is an error, not an interrupt: it is caught in the check and raised by
+// the entry point as the same error, which tryCatch(error = ) catches.
 #include <R.h>
 #include <Rinternals.h>
 
@@ -30,8 +32,42 @@
 
 namespace {
 
-void rchk1(void *) { R_CheckUserInterrupt(); }
-int rintr() { return R_ToplevelExec(rchk1, nullptr) ? 0 : 1; }
+// An error raised by R's check (a time limit of setTimeLimit(), which R
+// checks with the interrupts) is caught inside the check, its message kept
+// here, and the kernel stopped as for an interrupt; the entry point then
+// raises it as R's ordinary error, so that tryCatch(error = ) sees it. Empty
+// when the stop was an interrupt.
+char tlim[512];
+SEXP rchk0(void *) {
+  R_CheckUserInterrupt();
+  return R_NilValue;
+}
+// The handler of both: an interrupt is kept as one, an error's message
+// is kept for the entry point. (R_tryCatchError() alone would leave an
+// interrupt to R's top level, which resumes it: the poll never stopped.)
+bool rint1 = false;
+SEXP rchkh(SEXP c, void *) {
+  if (!Rf_inherits(c, "error")) {
+    rint1 = true;
+    return R_NilValue;
+  }
+  SEXP m = Rf_isVectorList(c) && Rf_length(c) > 0 ? VECTOR_ELT(c, 0) : R_NilValue;
+  const char *s = TYPEOF(m) == STRSXP && Rf_length(m) > 0 ? Rf_translateCharUTF8(STRING_ELT(m, 0)) : "";
+  std::snprintf(tlim, sizeof tlim, "%s", s[0] != '\0' ? s : "an error in R's interrupt check");
+  return R_NilValue;
+}
+void rchk1(void *) {
+  SEXP cl = PROTECT(Rf_allocVector(STRSXP, 2));
+  SET_STRING_ELT(cl, 0, Rf_mkChar("error"));
+  SET_STRING_ELT(cl, 1, Rf_mkChar("interrupt"));
+  R_tryCatch(rchk0, nullptr, cl, rchkh, nullptr, nullptr, nullptr);
+  UNPROTECT(1);
+}
+int rintr() {
+  tlim[0] = '\0';
+  rint1 = false;
+  return R_ToplevelExec(rchk1, nullptr) && tlim[0] == '\0' && !rint1 ? 0 : 1;
+}
 int yes() { return 1; }
 
 // What a C++ exception that reached an entry point said: copied here, a
@@ -49,6 +85,7 @@ template <class... A, SEXP (*F)(A...)>
 struct Safe<F> {
   static SEXP call(A... a) {
     clab_intrd(1);
+    tlim[0] = '\0';
     const std::size_t w0 = clab::nwarn();
     clab::Err e{nullptr, nullptr, 0};
     bool stop = false;
@@ -75,6 +112,7 @@ struct Safe<F> {
     clab::flush(w0);
     UNPROTECT(1);
     const bool hit = clab_intrd(1) != 0 || stop;
+    if (hit && tlim[0] != '\0') Rf_errorcall(R_NilValue, "%s", tlim);
     if (hit) Rf_onintr();  // returns only while R holds interrupts back
     if (bad != nullptr) Rf_errorcall(R_NilValue, "%s: %s", clab::who, clab::u8esc(bad));
     if (e.msg != nullptr && !hit) clab::raise(e);
