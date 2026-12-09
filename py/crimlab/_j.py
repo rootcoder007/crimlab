@@ -39362,13 +39362,15 @@ def windiv(dir: Any, width: Any = 90, start: Any = 0, area: Any = None, base: An
                  avg=avg, share=share, spd=spd)
 
 
-def dwnexp(sx: Any, sy: Any, sper: Any, sdir: Any, rx: Any, ry: Any, rid: Any = None, rule: Any = "sector",
-           half: Any = 30, rad: Any = None, from_: Any = True, lonlat: Any = False, wrap: Any = True,
-           dwt: Any = "mult") -> Any:
+def dwnexp(sx: Any, sy: Any, sper: Any = None, sdir: Any = None, rx: Any = None, ry: Any = None,
+           rid: Any = None, rule: Any = "sector", half: Any = 30, rad: Any = None, from_: Any = True,
+           lonlat: Any = False, wrap: Any = True, dwt: Any = "mult") -> Any:
     """Downwind exposure: places downwind of sources of pollution.
 
     The arguments and the result are those of R's ``dwnexp()``: see its help
-    page (``rad=None`` is R's ``Inf``; ``from_`` is R's ``from``).
+    page (``rad=None`` is R's ``Inf``; ``from_`` is R's ``from``; ``sper=None``
+    is one period, as in R since 0.1.0; ``sdir``, ``rx`` and ``ry`` are
+    required, given by name or in R's order).
 
 
     .. rdoc begin
