@@ -134,7 +134,10 @@ tfarim <- function(y, x = NULL, tf = NULL, order = c(0, 0, 0),
   fn <- "tfarim"
   y <- .cknum(y, "y", fn, scalar = FALSE)
   n <- length(y)
-  order <- .cknum(order, "order", fn, scalar = FALSE, min = 0, whole = TRUE)
+  # orders and lags beyond the series are refused before any vector of
+  # their length is made (.tfnames())
+  order <- .cknum(order, "order", fn, scalar = FALSE, min = 0, max = n,
+                  whole = TRUE)
   if (length(order) != 3L) .ckstop(fn, "`order` must be c(p, d, q)")
   mean <- .ckflag(mean, "mean", fn)
   if (mean && order[2] > 0) .ckstop(fn, "`mean` needs `d` = 0")
@@ -194,7 +197,7 @@ plot.tfarim <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
 .tfarim2 <- function(y, tf, order, mean, xnew, level, fn, n, xm) {
   nk <- ncol(xm)
   tf <- if (is.null(tf)) matrix(0, nk, 3L) else
-    matrix(.cknum(as.vector(t(tf)), "tf", fn, scalar = FALSE, min = 0,
+    matrix(.cknum(.tfv(tf), "tf", fn, scalar = FALSE, min = 0, max = n,
                   whole = TRUE), ncol = 3L, byrow = TRUE)
   if (nrow(tf) != nk) {
     .ckstop(fn, "`tf` must have a row c(r, s, b) per input")
@@ -228,11 +231,19 @@ plot.tfarim <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
   structure(out, class = "tfarim")
 }
 
+#' The rows of tf, c(r, s, b) each, as one vector; anything not a vector
+#' or matrix as it is, for .cknum() to refuse.
+#' @noRd
+.tfv <- function(tf) if (is.atomic(tf)) as.vector(t(tf)) else tf
+
 #' Inputs as a finite numeric matrix with n rows (any rows when n is NA)
 #' and nk columns (when given).
 #' @noRd
 .tfx <- function(x, n, what, fn, nk = NULL) {
   if (is.null(x)) return(matrix(0, if (is.na(n)) 0 else n, 0L))
+  if (!is.data.frame(x) && !is.atomic(x)) {
+    .ckstop(fn, "`%s` must be a numeric vector or matrix", what)
+  }
   m <- if (is.data.frame(x)) as.matrix(x) else
     if (is.matrix(x)) x else matrix(x, ncol = 1L)
   if (ncol(m) > 0L) {

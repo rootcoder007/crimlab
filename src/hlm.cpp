@@ -108,6 +108,13 @@ fit reml(const double *y, const double *x, size_t n, size_t p,
          const int *group, size_t ngroups, bool reml) {
   fit out;
   if (n == 0 || p == 0 || n > static_cast<size_t>(INT_MAX)) return out;
+  for (size_t i = 0; i < n; ++i) {
+    if (!std::isfinite(y[i])) out.why = 5;
+  }
+  for (size_t i = 0; i < n * p; ++i) {
+    if (!std::isfinite(x[i])) out.why = 5;
+  }
+  if (out.why == 5) return out;
   // one group, or no group with two rows, leaves sigma_b and sigma_e not
   // separately identified (lme4 asks for fewer levels than observations)
   if (ngroups < 2 || ngroups >= n) {

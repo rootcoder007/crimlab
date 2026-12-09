@@ -207,7 +207,7 @@ abcbf <- function(obs, sim0, sim1, n = 1e4, q = 0.01, tol = NULL,
   function(h, m) {
     w <- if (h == 0L) "sim0" else "sim1"
     x <- (if (h == 0L) sim0 else sim1)(m)
-    if (is.null(dim(x)) && k == 1L) x <- matrix(x, ncol = 1L)
+    if (is.null(dim(x)) && is.atomic(x) && k == 1L) x <- matrix(x, ncol = 1L)
     if (!is.matrix(x) || !is.numeric(x) || nrow(x) != m || ncol(x) != k) {
       return(sprintf(paste("`%s(n)` must return n finite summaries, a matrix",
                            "of n rows and %d columns"), w, k))

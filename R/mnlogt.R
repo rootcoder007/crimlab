@@ -377,7 +377,8 @@ print.mnlogt <- function(x, ...) {
   .mdlbld(a, ds$xl, fn, "at")$X
 }
 
-#' Refuses a design whose columns are not linearly independent, naming
+#' Refuses a design holding Inf or -Inf, then one whose
+#' columns are not linearly independent, naming
 #' those that are constant or a combination of the ones before them. The
 #' test is the kernel's (src/dstd.h, which the command line shares): the
 #' columns are centred and scaled first, so that a column with a large
@@ -385,6 +386,10 @@ print.mnlogt <- function(x, ...) {
 #' ext, the model has an intercept outside X (the thresholds of gologt()).
 #' @noRd
 .mdlrk <- function(X, fn, ext = FALSE) {
+  # an Inf is not a combination of the other columns: say what it is
+  if (any(is.infinite(X))) {
+    .ckstop(fn, "the columns of the design must be finite numbers")
+  }
   bad <- .Call(C_clab_r_svk, "dsrank", list(x = X + 0, ext = ext))$bad
   if (length(bad)) {
     nm <- colnames(X)

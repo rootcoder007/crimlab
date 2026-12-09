@@ -66,7 +66,9 @@
 #' @noRd
 .j2ym <- function(y, fn, n, what = "y") {
   if (is.data.frame(y)) y <- as.matrix(y)
-  if (is.null(dim(y))) y <- matrix(y, ncol = 1L, dimnames = list(NULL, what))
+  if (is.null(dim(y)) && is.atomic(y) && !is.null(y)) {
+    y <- matrix(y, ncol = 1L, dimnames = list(NULL, what))
+  }
   ok <- (is.numeric(y) || is.logical(y)) && length(dim(y)) == 2L &&
     nrow(y) == n && ncol(y) >= 1L && all(is.na(y) | y == 0 | y == 1)
   if (!ok) {

@@ -176,7 +176,7 @@ print.blproj <- function(x, ...) {
     x <- as.matrix(x)
   }
   nm <- colnames(x)
-  if (is.null(dim(x))) x <- matrix(x, ncol = 1L)
+  if (is.null(dim(x)) && is.atomic(x)) x <- matrix(x, ncol = 1L)
   if (is.logical(x)) x <- x + 0
   x <- .cknum(x, what, fn, scalar = FALSE)
   if (!is.na(n) && nrow(x) != n) {

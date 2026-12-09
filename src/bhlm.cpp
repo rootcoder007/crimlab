@@ -52,6 +52,10 @@ SEXP C_clab_r_hlmfit(SEXP y, SEXP x, SEXP grp, SEXP remlflag) {
       clab::fail("column(s) %s of the design: constant, or a combination of "
                  "the others.", s.c_str());
     }
+    if (f.why == 5) {
+      clab::fail("the response and the columns of the design must be finite "
+                 "numbers.");
+    }
     if (f.why == 2) {
       clab::fail("the grouping needs at least two groups and fewer groups "
                  "than rows: with one row in every group sigma_b and sigma_e "

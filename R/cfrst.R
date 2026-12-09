@@ -416,7 +416,7 @@ print.cfrst <- function(x, ...) {
 # The checked forest settings of cfrst().
 .pqcfa <- function(fn, ntree, mtry, minnode, frac, hon, imb, trim, seed,
                    p) {
-  ntree <- .cknum(ntree, "ntree", fn, min = 2, whole = TRUE)
+  ntree <- .cknum(ntree, "ntree", fn, min = 2, max = 1e6, whole = TRUE)
   if (is.null(mtry)) mtry <- min(ceiling(sqrt(p) + 20), p)
   mtry <- min(.cknum(mtry, "mtry", fn, min = 1, whole = TRUE), p)
   minnode <- .cknum(minnode, "minnode", fn, min = 1, whole = TRUE)

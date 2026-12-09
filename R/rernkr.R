@@ -186,8 +186,12 @@ print.rernkr <- function(x, ...) {
 #' @noRd
 .j2imp <- function(imp, y, fn, n) {
   if (is.data.frame(imp)) imp <- as.matrix(imp)
-  if (is.null(dim(imp))) imp <- matrix(imp, ncol = 1L)
-  ok <- (is.numeric(imp) || all(is.na(imp))) && length(dim(imp)) == 2L &&
+  # NULL, a function or an environment is refused below, not by matrix()
+  if (is.null(dim(imp)) && is.atomic(imp) && !is.null(imp)) {
+    imp <- matrix(imp, ncol = 1L)
+  }
+  ok <- (is.numeric(imp) || (is.atomic(imp) && all(is.na(imp)))) &&
+    length(dim(imp)) == 2L &&
     nrow(imp) == n
   if (!ok || any(imp < 0 | imp > 1, na.rm = TRUE)) {
     .ckstop(fn, "`imp` must be numbers from 0 to 1, one row per case, %d", n)

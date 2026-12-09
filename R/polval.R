@@ -171,8 +171,8 @@ polval <- function(y = NULL, d = NULL, pol, pol2 = NULL, m1 = NULL,
     n <- length(y)
     d <- .pqvec(d, "d", fn, n)
     if (!all(d %in% c(0, 1))) .ckstop(fn, "`d` must be 0 or 1")
-    pv <- list(.pqpm(fn, as.vector(pol), n, 2L)[, 2L])
-    if (two) pv[[2L]] <- .pqpm(fn, as.vector(pol2), n, 2L, "pol2")[, 2L]
+    pv <- list(.pqpm(fn, .pqav(pol), n, 2L)[, 2L])
+    if (two) pv[[2L]] <- .pqpm(fn, .pqav(pol2), n, 2L, "pol2")[, 2L]
     f <- .pqmn(fn, y, d, pv, .pqcs(fn, cost, n, 2L)[, 2L])
     r <- f$r
     cells <- f$cells
@@ -259,6 +259,10 @@ print.polval <- function(x, ...) {
 }
 
 # A policy as an n x A matrix of action probabilities.
+# A vector as as.vector() makes it, anything else (an environment, a
+# function) as it is, for .cknum() to refuse in the function's name.
+.pqav <- function(x) if (is.atomic(x)) as.vector(x) else x
+
 .pqpm <- function(fn, pol, n, a, what = "pol") {
   if (is.logical(pol)) pol <- pol + 0
   p <- .cknum(pol, what, fn, scalar = FALSE)

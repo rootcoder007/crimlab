@@ -72,6 +72,7 @@ bool hlmfitj(Ctx &c, Val &out) {
       if (s.empty()) s = "(all)";
       return c.fail("column(s) %s of the design: constant, or a combination of the others.", s.c_str());
     }
+    if (f.why == 5) return c.fail("the response and the columns of the design must be finite numbers.");
     if (f.why == 2) {
       return c.fail("the grouping needs at least two groups and fewer groups than rows: with one row in every "
                     "group sigma_b and sigma_e are not separately identified.");

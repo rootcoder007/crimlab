@@ -34,7 +34,9 @@ struct fit {
   // are constant or a combination of the others; 2, fewer than two groups,
   // or no fewer groups than rows (sigma_b and sigma_e not separately
   // identified); 3, the maximum lies above a ratio of 1e40, which is not
-  // reported as an estimate; 4, no fit at any ratio
+  // reported as an estimate; 4, no fit at any ratio; 5, a value of y or X
+  // is not finite (checked first, so that an Inf is not reported as an
+  // alias of the other columns)
   int why = 0;
   std::vector<std::size_t> alias;
 };

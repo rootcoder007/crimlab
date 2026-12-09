@@ -10,6 +10,12 @@
   `q`, the share of the cases entering each band that end in it, in place
   of `events` (now `NULL` by default), gives the survival, the hazard and
   the median, without standard errors.
+* An argument of the wrong kind (an environment, a function, `NULL`)
+  or a count past any use (`1e308`) in an otherwise valid call is refused
+  in the function's own words in `polval()`, `rernkr()`, `jdgdm()`,
+  `tfarim()`, `cfrst()`, `blproj()` and `abcbf()`, and `hlmfit()` with an
+  infinite covariate says the value is not finite (it named the column as
+  a combination of the others), as the other model fits now do too.
 * A time limit set with `setTimeLimit()` (as `R.utils::withTimeout()`,
   `callr` and Shiny set one) that expires inside a long computation is now
   R's ordinary error, which `tryCatch(error = )` catches, and the
