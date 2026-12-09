@@ -279,17 +279,18 @@ inline std::size_t gzcap(std::size_t n) {
   return c > 2147483646.0 ? static_cast<std::size_t>(2147483646.0) : static_cast<std::size_t>(c);
 }
 
-// The cap of a table whose manifest lists rows (a finite number from 0;
-// otherwise no cap but gzcap()): 64 KiB a row and the header, on average.
-// The rows of a table of the service are records of a few hundred bytes;
-// a file that inflates past this holds something other than its manifest's
-// table (a gzip bomb of one endless line, which a row limit does not stop),
-// and is refused before it is held.
-inline std::size_t rowcap(std::size_t n, double rows) {
-  const std::size_t g = gzcap(n);
-  if (!(rows >= 0) || !(rows < 1e15)) return g;
-  const double c = (rows + 2.0) * 65536.0;
-  return c < static_cast<double>(g) ? static_cast<std::size_t>(c) : g;
+// The memory a table read as it is inflated from a gzip file of n bytes
+// may take (clab_csv::Rd, its cap): its text, 16 bytes a cell (the cell's
+// end and its typed value) and three copies of the record being read. 256
+// times the file, at least 256 MiB, at most 2 GiB, whatever the manifest
+// says of its rows or columns: a table of honest records takes some 5 to
+// 100 times its gzip file, a bomb of one-byte cells or of one endless
+// line many thousand times (round 4 of the stress tests: 8.6 GB from a
+// file of 1 MB). Wide rows and long cells cost no more than their bytes.
+inline std::size_t memcap(std::size_t n) {
+  const double c = 256.0 * static_cast<double>(n);
+  if (c < 268435456.0) return static_cast<std::size_t>(268435456.0);
+  return c > 2147483648.0 ? static_cast<std::size_t>(2147483648.0) : static_cast<std::size_t>(c);
 }
 
 }  // namespace gunz

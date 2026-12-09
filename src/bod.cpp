@@ -173,12 +173,16 @@ extern "C" {
 // The table of the bytes txt, CSV or (gz TRUE) gzip of CSV, read as it is
 // inflated (src/gunz.h, src/csvrd.h): list(status, names, columns), status
 // c(code, line, fields, header fields), code 0, a reader's code 1 to 7, or
-// 10 + the code of the inflater (11 not gzip, 12 damaged, 13 past the cap);
-// the cap is what the manifest's rows can hold (gunz::rowcap()). Each
+// 10 + the code of the inflater (11 not gzip, 12 damaged, 13 past what
+// deflate can make of the file, gunz::gzcap()); the reader stops past the
+// memory a table of the file may take (gunz::memcap(), code 8). Each
 // column typed as .odnum() types it (numbers through R's own R_strtod(), as
 // as.numeric() reads them): integer, double, or character.
 //' @noRd
 SEXP C_clab_r_csv(SEXP txt, SEXP maxrows, SEXP gz) {
+  // the reader of odtab() (R/odat.R .odread()): a failed allocation is
+  // refused in its name
+  clab::who = "odtab";
   if (TYPEOF(txt) != RAWSXP) clab::fail("the text must be raw bytes.");
   Csv r;
   const char *p = reinterpret_cast<const char *>(RAW(txt));
@@ -187,13 +191,14 @@ SEXP C_clab_r_csv(SEXP txt, SEXP maxrows, SEXP gz) {
   const long ml = std::isfinite(mr) && mr >= 0 && mr < 9e18 ? static_cast<long>(mr) : -1;
   int zc = 0;
   {
-    clab_csv::Rd rd(r, ml);
-    if (Rf_asLogical(gz) == TRUE) {
+    const bool z = Rf_asLogical(gz) == TRUE;
+    clab_csv::Rd rd(r, ml, z ? gunz::memcap(nb) : static_cast<std::size_t>(-1));
+    if (z) {
       const std::function<bool(const char *, std::size_t)> sk = [&rd](const char *d, std::size_t k) {
         return rd.feed(d, k);
       };
-      zc = gunz::gunzips(RAW(txt), nb, gunz::rowcap(nb, ml >= 0 ? static_cast<double>(ml) : -1.0), sk);
-      // the reader's own stop (code 7) is its refusal, not the inflater's
+      zc = gunz::gunzips(RAW(txt), nb, gunz::gzcap(nb), sk);
+      // the reader's own stop (code 7 or 8) is its refusal, not the inflater's
       if (zc == 4) zc = 0;
     } else {
       rd.feed(p, nb);

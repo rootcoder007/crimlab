@@ -54,7 +54,8 @@ struct Csv {
   int code = 0;  // 0, or the refusal: 1 ragged, 2 a quote inside a field
                  // not quoted, 3 a quote never closed, 4 text after a
                  // closing quote, 5 a NUL byte, 6 no header, 7 more
-                 // rows than the most asked for (line: where it starts)
+                 // rows than the most asked for (line: where it starts),
+                 // 8 more memory than the cap (Rd's cap: gunz::memcap())
   long line = 0, nf = 0, nh = 0;
   bool head = false;              // the header has been read
   std::vector<std::string> hdr;   // the header's fields
@@ -99,11 +100,16 @@ inline std::string u8fix(const std::string &f) {
 // counts two), so the part held back is at most the record being read.
 // maxrows: the most rows to read (-1: no limit); the reader stops at the
 // next one, before it is kept, with code 7, and feed() is false from then.
+// cap: the most memory the table may take, counted as its text, 16 bytes a
+// cell and three copies of the record being read (held back, its fields
+// and their copies): past it the reader stops with code 8, whatever the
+// rows, so one endless line or quote is bounded as a table of many cells.
 class Rd {
  public:
-  Rd(Csv &r, long maxrows) : r_(r), max_(maxrows) {}
+  Rd(Csv &r, long maxrows, std::size_t cap = static_cast<std::size_t>(-1)) : r_(r), max_(maxrows), cap_(cap) {}
   bool feed(const char *p, std::size_t n) {
     if (r_.code != 0) return false;
+    if (over(buf_.size() + n)) return false;
     buf_.append(p, n);
     if (bom_) {
       if (buf_.size() < 3 && std::memcmp(buf_.data(), "\xef\xbb\xbf", buf_.size()) == 0) return true;
@@ -139,6 +145,7 @@ class Rd {
  private:
   Csv &r_;
   long max_;
+  std::size_t cap_, held_ = 0;
   std::string buf_;
   std::size_t scan_ = 0;
   bool q_ = false, bom_ = true;
@@ -149,6 +156,13 @@ class Rd {
   void fail(int c, long l) {
     r_.code = c;
     r_.line = l;
+  }
+  // a record of k bytes being read on top of what is held passes the cap
+  bool over(std::size_t k) {
+    const double h = static_cast<double>(held_) + 3.0 * static_cast<double>(k);
+    if (h <= static_cast<double>(cap_)) return false;
+    fail(8, start_);
+    return true;
   }
   // the record just read: the header, or a row of as many fields
   void put(bool blank) {
@@ -170,7 +184,9 @@ class Rd {
         Col &c = r_.col[j];
         c.t += rec_[j];
         c.e.push_back(c.t.size());
+        held_ += rec_[j].size() + 16;
       }
+      if (over(0)) return;
     }
     rec_.clear();
   }

@@ -1126,21 +1126,22 @@ bool odread(Ctx &c, const std::string &p, const Val &cols, const Val &d, const s
   if (!slurpf(p, gz)) return ckstop(c, "`%s` could not be read", key.c_str());
   // the messages of .odgzbad() and .odread() (R/odat.R): inflated and read
   // in one pass, the reader stopping at the row after those the manifest
-  // lists, the inflater at what they can hold (gunz::rowcap())
+  // lists or past the memory a table of the file may take (gunz::memcap()),
+  // the inflater past what deflate can make of the file (gunz::gzcap())
   static const char *const gzwhy[] = {
       "it is not a gzip file", "it is truncated or damaged (its data do not match its CRC-32 or length)",
-      "it inflates to more than a gzip file of its size, or a table of its rows, can hold"};
+      "it inflates to more than a gzip file of its size can hold"};
   const Val &n = el(d, "rows");
   const bool hasn = n.t == Val::NUM && std::isfinite(n.n) && n.n >= 0;
   const long ml = hasn && n.n < 9e18 ? static_cast<long>(n.n) : -1;
   Csv r;
   {
-    clab_csv::Rd rd(r, ml);
+    clab_csv::Rd rd(r, ml, gunz::memcap(gz.size()));
     const std::function<bool(const char *, std::size_t)> sk = [&rd](const char *b, std::size_t k) {
       return rd.feed(b, k);
     };
     const unsigned char *gp = reinterpret_cast<const unsigned char *>(gz.data());
-    int gr = gunz::gunzips(gp, gz.size(), gunz::rowcap(gz.size(), ml >= 0 ? static_cast<double>(ml) : -1.0), sk);
+    int gr = gunz::gunzips(gp, gz.size(), gunz::gzcap(gz.size()), sk);
     if (gr == 4) gr = 0;
     if (gr != 0) return ckstop(c, "`%s` could not be read: %s", key.c_str(), gzwhy[gr - 1]);
     rd.end();
@@ -1152,6 +1153,10 @@ bool odread(Ctx &c, const std::string &p, const Val &cols, const Val &d, const s
   static const char *const why[] = {"has a quote inside a field that is not in quotes",
                                     "opens a quoted field that is never closed",
                                     "has text after the quote that closes a field", "holds a NUL byte"};
+  if (r.code == 8) {
+    return ckstop(c, "`%s` could not be read: as a table it takes more memory than a gzip file of its size can hold",
+                  key.c_str());
+  }
   if (r.code == 6) return ckstop(c, "`%s` is empty: it has no header line", key.c_str());
   if (r.code == 1) {
     return ckstop(c, "line %ld of `%s` has %ld fields where its header has %ld", r.line, key.c_str(), r.nf, r.nh);

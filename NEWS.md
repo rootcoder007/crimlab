@@ -36,6 +36,12 @@
   bootstraps and simulations of the Python functions (`qntreg(se =
   "boot")` and the other functions that resample through the JSON
   runner) did not answer at all.
+* `odtab()` bounds the memory of a table by its gzip file (256 times the
+  file, at least 256 MiB, at most 2 GiB), whatever the manifest lists: a
+  gzip bomb without `rows`, with many, or of one endless line or quote
+  took gigabytes (8.6 GB from 1 MB). A wide honest table, or one with a
+  long text cell, is no longer refused for its bytes a row, and running
+  out of memory is reported under `odtab`'s name.
 * A time limit set with `setTimeLimit()` (as `R.utils::withTimeout()`,
   `callr` and Shiny set one) that expires inside a long computation is now
   R's ordinary error, which `tryCatch(error = )` catches, and the

@@ -511,9 +511,9 @@ odls <- function(
   n <- d[["rows"]]
   ok <- is.numeric(n) && length(n) == 1L && is.finite(n) && n >= 0
   # inflated and read in one pass (src/bod.cpp): the reader stops at the row
-  # after the last the manifest lists, the inflater at what those rows can
-  # hold, so a file of more is refused before it is made; each column comes
-  # typed as .odnum() would type it
+  # after the last the manifest lists, and at the memory a table of the
+  # file may take (gunz::memcap(), whatever the rows), so a bomb is refused
+  # before it is made; each column comes typed as .odnum() would type it
   r <- .Call(C_clab_r_csv, b, if (ok) n else -1, TRUE)
   st <- r[[1L]]
   if (st[1L] > 10) .odgzbad(st[1L] - 10, key, fn)
@@ -542,8 +542,7 @@ odls <- function(
   .ckstop(fn, "`%s` could not be read: %s", key, c(
     "it is not a gzip file",
     "it is truncated or damaged (its data do not match its CRC-32 or length)",
-    paste("it inflates to more than a gzip file of its size, or a table of",
-          "its rows, can hold")
+    "it inflates to more than a gzip file of its size can hold"
   )[[code]])
 }
 
@@ -553,6 +552,10 @@ odls <- function(
 .odbad <- function(st, key, fn) {
   if (st[1L] == 0) {
     return(invisible())
+  }
+  if (st[1L] == 8) {
+    .ckstop(fn, paste("`%s` could not be read: as a table it takes more",
+                      "memory than a gzip file of its size can hold"), key)
   }
   if (st[1L] == 6) .ckstop(fn, "`%s` is empty: it has no header line", key)
   if (st[1L] == 1) {

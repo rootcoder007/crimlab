@@ -1,6 +1,6 @@
 # A table is inflated and read in one pass (src/gunz.h gunzips(), src/csvrd.h
-# Rd): the reader stops at the row after those the manifest lists, the
-# inflater at what those rows can hold (gunz::rowcap()), and each column is
+# Rd): the reader stops at the row after those the manifest lists and at
+# the memory a table of the file may take (gunz::memcap()), and each column is
 # kept as its text and typed once read, so memory is of the order of the
 # table, never of a gzip bomb or of an object per cell.
 
@@ -23,16 +23,18 @@ test_that("a bomb of short lines stops at the manifest's rows", {
   expect_lt(tm, 5)
 })
 
-test_that("a bomb of one endless line stops at what the rows can hold", {
+test_that("one long line within the memory cap is a row, whatever the rows", {
+  # 8 MiB in one cell: an honest wide table is no longer refused for its
+  # bytes a row (stress round 4, L01); the manifest's rows still decide
   b <- gzs(c(charToRaw("a\n"), as.raw(rep(48L, 2^23))))
   m <- tryCatch(.odread(b, NULL, list(key = "db/t", rows = 3), "odtab"),
                 error = conditionMessage)
-  expect_identical(m, paste("odtab: `db/t` could not be read: it inflates to",
-                            "more than a gzip file of its size, or a table of",
-                            "its rows, can hold."))
-  # without rows in the manifest, the file's own cap: read whole
+  expect_identical(m, paste("odtab: `db/t` has 1 rows where its manifest",
+                            "lists 3: not used."))
   r <- .odread(b, NULL, list(key = "db/t"), "odtab")
   expect_identical(nrow(r), 1L)
+  r <- .odread(b, NULL, list(key = "db/t", rows = 1), "odtab")
+  expect_identical(nchar(r$a), 2^23)
 })
 
 test_that("columns are typed as .odnum() typed them", {

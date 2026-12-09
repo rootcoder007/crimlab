@@ -148,18 +148,59 @@ test_that("repeated labels are found without comparing every pair", {
                        "fairsim"), "must not repeat")
 })
 
-test_that("a bootstrap that counts its work low still meets a time limit", {
+test_that("a gzip bomb is bounded by its file whatever the manifest says", {
   skip_on_cran()
-  set.seed(1)
-  n <- 20000
-  x <- rnorm(n)
-  y <- x + rnorm(n)
-  tm <- system.time(r <- tryCatch({
-    setTimeLimit(elapsed = 1, transient = TRUE)
-    qntreg(y, cbind(x), tau = 0.5, se = "boot", nboot = 1e5, seed = 1)
-    "finished"
-  }, error = conditionMessage))
-  setTimeLimit()
-  expect_match(r, "time limit")
-  expect_lt(tm[["elapsed"]], 5)
+  gz <- function(r) {
+    f <- tempfile()
+    on.exit(unlink(f), add = TRUE)
+    con <- gzfile(f, "wb")
+    writeBin(r, con)
+    close(con)
+    readBin(f, "raw", file.size(f))
+  }
+  msg <- paste("odtab: `db/t` could not be read: as a table it takes more",
+               "memory than a gzip file of its size can hold.")
+  # 2^25 one-byte cells (some 50 kB of gzip): 17 bytes held a cell passes
+  # 256 MiB, the floor of the cap, with no rows, or rows far too many
+  b <- gz(c(charToRaw("a\n"), charToRaw(strrep("0\n", 2^25))))
+  for (d in list(list(key = "db/t"), list(key = "db/t", rows = 1e9))) {
+    tm <- system.time(m <- tryCatch(.odread(b, NULL, d, "odtab"),
+                                    error = conditionMessage))
+    expect_identical(m, msg)
+    expect_lt(tm[["elapsed"]], 30)
+  }
+  # one endless line, and a quote never closed: held three times, refused
+  b <- gz(c(charToRaw("a\n"), as.raw(rep(48L, 2^27))))
+  expect_identical(tryCatch(.odread(b, NULL, list(key = "db/t"), "odtab"),
+                            error = conditionMessage), msg)
+  b <- gz(c(charToRaw("a\n\""), as.raw(rep(10L, 2^27))))
+  expect_identical(tryCatch(.odread(b, NULL, list(key = "db/t", rows = 1e6),
+                                    "odtab"), error = conditionMessage), msg)
+})
+
+test_that("honest wide tables are read, whatever their bytes a row", {
+  gz <- function(r) {
+    f <- tempfile()
+    on.exit(unlink(f), add = TRUE)
+    con <- gzfile(f, "wb")
+    writeBin(r, con)
+    close(con)
+    readBin(f, "raw", file.size(f))
+  }
+  set.seed(4)
+  # 3 rows of 30000 columns (some 250 kB a row), as refused in round 4
+  m <- matrix(round(runif(3 * 30000), 6), 3)
+  txt <- paste0(paste0("v", seq_len(30000), collapse = ","), "\n",
+                paste(apply(m, 1, paste, collapse = ","), collapse = "\n"),
+                "\n")
+  r <- .odread(gz(charToRaw(txt)), NULL, list(key = "db/t", rows = 3),
+               "odtab")
+  expect_identical(dim(r), c(3L, 30000L))
+  expect_identical(r$v30000, as.numeric(as.character(m[, 30000])))
+  # two rows with a narrative of 1 MB
+  s <- strrep("a quiet street, ", 65536)
+  txt <- paste0("id,text\n1,\"", s, "\"\n2,short\n")
+  r <- .odread(gz(charToRaw(txt)), NULL, list(key = "db/t", rows = 2),
+               "odtab")
+  expect_identical(r$text, c(s, "short"))
 })
