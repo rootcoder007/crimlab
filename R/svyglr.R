@@ -505,10 +505,14 @@ print.svyglr <- function(x, ...) {
 #' @noRd
 .sgtay <- function(ft, d, des, fam) {
   u <- d[["use"]]
+  # on the standardised columns the kernel fitted (src/sgk.h), mapped
+  # back: T Ai_z G Ai_z T', never X with a large offset squared
   U <- matrix(0, length(u), ncol(d[["X"]]))
-  U[u, ] <- d[["X"]] * (d[["w"]][u] * (d[["y"]] - ft[["mu"]]))
-  Ai <- ft[["Ai"]]
-  list(v = Ai %*% .sgvar(U, des) %*% Ai, df = des[["df"]], rdrop = 0L)
+  U[u, ] <- ft[["Z"]] * (d[["w"]][u] * (d[["y"]] - ft[["mu"]]))
+  Ai <- ft[["Aiz"]]
+  Tm <- ft[["T"]]
+  list(v = Tm %*% (Ai %*% .sgvar(U, des) %*% Ai) %*% t(Tm),
+       df = des[["df"]], rdrop = 0L)
 }
 
 #' The replicate variance: the model fitted with each column of the

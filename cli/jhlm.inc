@@ -51,13 +51,6 @@ bool hlmfitj(Ctx &c, Val &out) {
     if (c["reml"].t != Val::BOOL) return c.fail("`reml` must be TRUE or FALSE.");
     reml = c["reml"].b;
   }
-  const hlm::fit f = hlm::reml(y.v.data(), x.data(), n, p, g.data(),
-                               lv.size(), reml);
-  if (!f.ok) {
-    return c.fail(
-        "the design is singular, or no variance ratio could be estimated.");
-  }
-  Val o = varr();
   // named by the columns of x when xn gives their names, as R names them by the formula
   std::vector<std::string> nm;
   if (c.has("xn")) {
@@ -66,6 +59,30 @@ bool hlmfitj(Ctx &c, Val &out) {
     else if (v.t == Val::ARR) for (const Val &e : v.a) nm.push_back(e.t == Val::STR ? e.s : std::string());
     if (nm.size() != p) return c.fail("`xn` must name each of the %lld columns of `x`.", sat<long long>(p));
   }
+  const hlm::fit f = hlm::reml(y.v.data(), x.data(), n, p, g.data(),
+                               lv.size(), reml);
+  if (!f.ok) {
+    // the messages of the R binding (src/bhlm.cpp)
+    if (f.why == 1) {
+      std::string s;
+      for (std::size_t j : f.alias) {
+        if (!s.empty()) s += ", ";
+        s += nm.empty() ? "x" + std::to_string(j + 1) : nm[j];
+      }
+      if (s.empty()) s = "(all)";
+      return c.fail("column(s) %s of the design: constant, or a combination of the others.", s.c_str());
+    }
+    if (f.why == 2) {
+      return c.fail("the grouping needs at least two groups and fewer groups than rows: with one row in every "
+                    "group sigma_b and sigma_e are not separately identified.");
+    }
+    if (f.why == 3) {
+      return c.fail("the variance ratio sigma_b^2 / sigma_e^2 is above 1e40: the groups leave no variation "
+                    "within them to estimate.");
+    }
+    return c.fail("no variance ratio could be estimated from the design.");
+  }
+  Val o = varr();
   auto named = [&](const std::vector<double> &b) {
     if (nm.empty()) return vnums(b);
     Val v = vobj();

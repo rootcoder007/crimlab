@@ -303,7 +303,7 @@ mlvlgt <- function(y, x, grp, w = NULL, nq = 12, at = NULL, level = 0.95) {
   z <- stats::qnorm(0.5 + 0.5 * level)
   if (k$bnd) return(.mlvbnd(d, k0, k, nq, xa, z, level))
   p <- ncol(d$X)
-  v <- .mlvvc(k$H)
+  v <- .mlvvc(k$V)
   k2 <- .mlvfit(k$par, d, .mlvgh(2 * nq))
   se <- sqrt(diag(v))
   dm <- max(abs(k2$par - k$par) / se)
@@ -458,16 +458,17 @@ plot.mlvlgt <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
              list(par = par, x = d$X, y = d$y, w = d$w, g = d$g,
                   ng = length(d$ng), z = q$z, lw = q$lw))
   list(par = k$par, ll = k$ll, iter = k$iter, conv = k$conv, bnd = k$bnd,
-       H = k$H, post = list(v = k$v, sh = k$sh, vk = k$vk, om = k$om))
+       H = k$H, V = k$V,
+       post = list(v = k$v, sh = k$sh, vk = k$vk, om = k$om))
 }
 
-#' The covariance from the Hessian H; NA throughout when minus H is not
-#' positive definite.
+#' The covariance of the fit, the inverse of minus the Hessian as the
+#' kernel inverts it on the standardised columns (src/mnlv.h lvfit()); NA
+#' throughout when minus the Hessian is not positive definite.
 #' @noRd
-.mlvvc <- function(H) {
-  L <- tryCatch(chol(-H), error = function(e) NULL)
-  if (is.null(L)) return(matrix(NA_real_, nrow(H), ncol(H)))
-  chol2inv(L)
+.mlvvc <- function(V) {
+  V[is.nan(V)] <- NA_real_
+  V
 }
 
 #' The table of coefficients with odds ratios.
@@ -524,7 +525,10 @@ plot.mlvlgt <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
 .mlvbnd <- function(d, k0, k, nq, xa, z, level) {
   p <- ncol(d$X)
   P <- .mnlp(d$X, k0$B)$p
-  vb <- chol2inv(chol(.mnlinf(d$X, P, d$w)))
+  vb <- .mnlcov(d$X, P, d$w)
+  if (anyNA(vb)) {
+    .ckstop("mlvlgt", "the information matrix is not positive definite")
+  }
   v <- matrix(NA_real_, p + 1L, p + 1L)
   v[seq_len(p), seq_len(p)] <- vb
   nm <- c(colnames(d$X), "log(sigma)")

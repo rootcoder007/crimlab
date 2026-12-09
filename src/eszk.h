@@ -14,6 +14,7 @@
 #include <unordered_map>
 #include <vector>
 
+#include "dstd.h"
 #include "esak.h"
 #include "estk.h"
 #include "kutil.h"
@@ -689,6 +690,13 @@ bool k_esnbk(const Node &a, Node &out, std::string &err) {
     return false;
   }
   const std::size_t n = y.size();
+  // the fit is on the columns centred and scaled (dstd.h), its estimate and
+  // covariance mapped back below: iteratively reweighted least squares
+  // solve the normal equations, whose condition number a column with a
+  // large offset or scale would square
+  std::vector<double> xz;
+  const dstd::Std sd = dstd::make(x.v.data(), n, static_cast<std::size_t>(x.c), false, xz);
+  x.v = xz;
   std::vector<double> mu(n), v(n);
   for (std::size_t i = 0; i < n; ++i) mu[i] = y[i] + 0.1;
   Esnb f;
@@ -723,8 +731,19 @@ bool k_esnbk(const Node &a, Node &out, std::string &err) {
     out.add("code", num(2));
     return true;
   }
-  std::vector<double> se = esdinv(l);
-  for (double &s : se) s = std::sqrt(s);
+  // the covariance, column by column of the inverse, on the scale of x
+  const std::size_t pc = static_cast<std::size_t>(x.c);
+  std::vector<double> V(pc * pc), se(pc);
+  for (std::size_t k = 0; k < pc; ++k) {
+    std::vector<double> e(pc, 0.0);
+    e[k] = 1.0;
+    const std::vector<double> col = essol(l, e);
+    for (std::size_t j = 0; j < pc; ++j) V[k * pc + j] = col[j];
+  }
+  dstd::Map mp(pc);
+  mp.cols(sd, 0);
+  mp.back(f.b.data(), V.data());
+  for (std::size_t k = 0; k < pc; ++k) se[k] = std::sqrt(V[k * pc + k]);
   double h = NAN;
   if (s0 > 0) {
     double gh[2];

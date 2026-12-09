@@ -30,12 +30,22 @@ struct fit {
   double sigma2 = 0.0;        // sigma_e^2
   double loglik = 0.0;
   bool ok = false;
+  // why there is no fit (ok false): 1, the columns of X listed in alias
+  // are constant or a combination of the others; 2, fewer than two groups,
+  // or no fewer groups than rows (sigma_b and sigma_e not separately
+  // identified); 3, the maximum lies above a ratio of 1e40, which is not
+  // reported as an estimate; 4, no fit at any ratio
+  int why = 0;
+  std::vector<std::size_t> alias;
 };
 
 // y (n), X (n x p, column major as R stores it: element (i, j) is X[i + n * j]),
 // group (n, 0-based, ngroups of them). reml selects restricted maximum
-// likelihood. A fit with ok == false means the design was singular or the
-// optimiser could not bracket a maximum, and nothing in it should be read.
+// likelihood. A fit with ok == false says why (why, alias), and nothing
+// else in it should be read. The columns are centred and scaled for the fit
+// (dstd.h) and the estimates mapped back, so that they do not depend on the
+// origin or the units of a column; the ratio is searched from 1e-10 to 1e40
+// and may be 0, the boundary where the groups add no variance.
 fit reml(const double *y, const double *x, std::size_t n, std::size_t p,
          const int *group, std::size_t ngroups, bool reml);
 

@@ -328,7 +328,10 @@ qntreg <- function(y, x, tau = c(0.25, 0.5, 0.75),
                      uniq = ft$uniq),
     eq = if (length(tau) > 1L) .qnteq(ft$B, vc$v, nm),
     ols = stats::setNames(
-      qr.coef(qr(sqrt(d$w) * d$X), sqrt(d$w) * d$y), nm
+      # the rank was tested on the standardised columns (.mdlrk()); qr()'s
+      # own test against the raw columns would alias a column with a large
+      # offset (a year, a timestamp)
+      qr.coef(qr(sqrt(d$w) * d$X, tol = 1e-12), sqrt(d$w) * d$y), nm
     ),
     vcov = vc$v, n = length(d$y), se = se,
     nboot = if (bt) vc$nb else NA_real_, seed = if (bt) seed else NA_real_,

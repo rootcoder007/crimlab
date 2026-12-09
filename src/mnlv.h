@@ -16,6 +16,8 @@
 #include <cstddef>
 #include <vector>
 
+#include "dstd.h"
+
 namespace mnv {
 
 using Vec = std::vector<double>;
@@ -134,6 +136,22 @@ inline Vec minf(const Vec &X, std::size_t n, std::size_t p, const Vec &P, std::s
   }
   return A;
 }
+// The covariance of the multinomial logit (J equations of the p columns
+// of X) at the probabilities P: the inverse of the information, computed on
+// the columns centred and scaled (dstd.h) and mapped back, so that it does
+// not take on the squared condition number of a shifted or rescaled
+// design. False when the information is not positive definite.
+inline bool mcov(const Vec &X, std::size_t n, std::size_t p, const Vec &P, std::size_t J, const Vec &w, Vec &v) {
+  Vec z, L;
+  const dstd::Std sd = dstd::make(X.data(), n, p, false, z);
+  const std::size_t q = p * J;
+  if (!chol(minf(z, n, p, P, J, w), q, L)) return false;
+  v = cinv(L, q);
+  dstd::Map m(q);
+  for (std::size_t a = 0; a < J; ++a) m.cols(sd, a * p);
+  m.cov(v.data());
+  return true;
+}
 // The score crossprod(X, w (1(y = k) - p_k)), category-major.
 inline Vec mscore(const Vec &X, std::size_t n, std::size_t p, const Vec &P, std::size_t J, const std::vector<int> &yc,
                   const Vec &w) {
@@ -178,7 +196,8 @@ struct Mf {
 };
 // .mnlfit(): Newton-Raphson with step halving; sep holds the coefficients
 // still moving when, twice running, the log-likelihood had stopped rising.
-inline Mf mfit(const Vec &X, std::size_t n, std::size_t p, const std::vector<int> &yc, const Vec &w, std::size_t K,
+// On X as given; mfit() below is the entry.
+inline Mf mfit0(const Vec &X, std::size_t n, std::size_t p, const std::vector<int> &yc, const Vec &w, std::size_t K,
                int maxit) {
   const std::size_t J = K - 1, q = p * J;
   Mf k;
@@ -218,6 +237,24 @@ inline Mf mfit(const Vec &X, std::size_t n, std::size_t p, const std::vector<int
     }
     k.b = b1;
     k.ll = l1;
+  }
+  return k;
+}
+
+// .mnlfit(): mfit0() on the columns of X centred and scaled (dstd.h), the
+// coefficients of each category mapped back, so that Newton's steps and
+// the tests of separation and convergence do not depend on the origin or
+// units of a covariate.
+inline Mf mfit(const Vec &X, std::size_t n, std::size_t p, const std::vector<int> &yc, const Vec &w, std::size_t K,
+               int maxit) {
+  Vec z;
+  const dstd::Std sd = dstd::make(X.data(), n, p, false, z);
+  Mf k = mfit0(z, n, p, yc, w, K, maxit);
+  const std::size_t q = p * (K - 1);
+  if (k.b.size() == q) {
+    dstd::Map m(q);
+    for (std::size_t a = 0; a + 1 < K; ++a) m.cols(sd, a * p);
+    m.back(k.b.data(), nullptr);
   }
   return k;
 }
@@ -506,15 +543,17 @@ inline bool lvstp(const Vec &A, const Vec &g, Vec &s) {
   return true;
 }
 struct Lf {
-  Vec par, H;
+  // V: the inverse of minus the Hessian (empty when it is not positive
+  // definite or at the boundary)
+  Vec par, H, V;
   double ll = 0;
   int iter = 0, conv = 0;
   bool bnd = false;
   Ev post;
 };
 // .mlvfit(): Newton's method on (beta, log sigma) from par; bnd: sigma
-// fell below 0.001.
-inline Lf lvfit(Vec par, const Lvd &d, const Gh &q) {
+// fell below 0.001. On the design as given; lvfit() below is the entry.
+inline Lf lvfit0(Vec par, const Lvd &d, const Gh &q) {
   const std::size_t n = par.size();
   Lf k;
   Ev f = lvev(par, d, q, true);
@@ -552,6 +591,31 @@ inline Lf lvfit(Vec par, const Lvd &d, const Gh &q) {
   k.ll = f.ll;
   if (!k.bnd) k.H = lvhs(par, d, q, 1e-3, true);
   k.post = lvev(par, d, q, false);
+  return k;
+}
+
+// .mlvfit(): lvfit0() on the columns of X centred and scaled (dstd.h), the
+// start par mapped onto them and the estimate and its Hessian mapped back,
+// so that Newton's steps, their damping and the test of convergence do not
+// depend on the origin or the units of a covariate.
+inline Lf lvfit(Vec par, const Lvd &d, const Gh &q) {
+  Lvd dz = d;
+  const dstd::Std sd = dstd::make(d.X.data(), d.n, d.p, false, dz.X);
+  dstd::Map m(par.size());
+  m.cols(sd, 0);
+  m.fwd(par.data());
+  Lf k = lvfit0(par, dz, q);
+  m.back(k.par.data(), nullptr);
+  if (k.H.size() == m.q * m.q) {
+    // the covariance is inverted on the scale of z, then mapped back
+    Vec A = k.H, L;
+    for (double &e : A) e = -e;
+    if (chol(A, m.q, L)) {
+      k.V = cinv(L, m.q);
+      m.cov(k.V.data());
+    }
+    m.hback(k.H.data());
+  }
   return k;
 }
 

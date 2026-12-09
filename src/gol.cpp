@@ -17,6 +17,7 @@
 #include <vector>
 
 #include "crimlab.h"
+#include "dstd.h"
 #include "kutil.h"
 #include "qn.h"
 
@@ -205,7 +206,12 @@ int clab_golfit(int fam, const int *y, int n, int M, const double *x, int p, con
                                  cnt[static_cast<std::size_t>(j)])
                       : std::log(above / (n - above));
   }
-  gm m{y, x, n, M, p, off.data(), par};
+  // the fit is on the covariates centred and scaled (dstd.h) and mapped
+  // back below, so that the steps, the gradient tolerance and the
+  // differences of the Hessian do not depend on their origin or units
+  std::vector<double> xz;
+  const dstd::Std sd = dstd::make(x, static_cast<std::size_t>(n), static_cast<std::size_t>(p), true, xz);
+  gm m{y, xz.data(), n, M, p, off.data(), par};
   std::vector<double> w(static_cast<std::size_t>(np) * np + 5 * static_cast<std::size_t>(np));
   double fv = 0.0;
   int it = 0;
@@ -219,6 +225,15 @@ int clab_golfit(int fam, const int *y, int n, int M, const double *x, int p, con
   } else {
     std::vector<double> hw(3 * static_cast<std::size_t>(np));
     qn::hcov(np, est, nll, &m, cov, hw.data());
+  }
+  {
+    dstd::Map mp(static_cast<std::size_t>(np));
+    std::vector<long> pc(static_cast<std::size_t>(p));
+    for (int j = 0; j < J; ++j) {
+      for (int k = 0; k < p; ++k) pc[static_cast<std::size_t>(k)] = off[static_cast<std::size_t>(k)] + (par[k] ? 0 : j);
+      mp.blk(sd, j, pc.data());
+    }
+    mp.back(est, cov);
   }
   // the Wald test that a covariate's J slopes are equal: the J - 1
   // differences from the first, D b, against D V D'

@@ -422,15 +422,16 @@ print.cntmix <- function(x, ...) {
   )
 }
 
-#' The columns of the design that can be estimated (e$keep, by the QR
-#' decomposition with lm()'s tolerance) and the terms that have no finite
+#' The columns of the design that can be estimated (e$keep, by the rank
+#' test of the kernels, src/dstd.h: lm()'s tolerance on the columns centred
+#' and scaled, so that a column with a large offset is not aliased) and the terms that have no finite
 #' estimate (e$na: those aliased, and those a 0/1 column separates), with
 #' a note on each (e$notes). Rows of weight 0 tell nothing.
 #' @noRd
 .cmest <- function(X, y, w) {
-  q <- qr(X)
-  keep <- sort(q$pivot[seq_len(q$rank)])
-  na <- colnames(X)[-keep]
+  bad <- .Call(C_clab_r_svk, "dsrank", list(x = X + 0, ext = FALSE))$bad
+  keep <- setdiff(seq_len(ncol(X)), bad)
+  na <- colnames(X)[bad]
   notes <- if (length(na)) {
     sprintf(
       "%s: aliased with the other columns (constant, or collinear), dropped",

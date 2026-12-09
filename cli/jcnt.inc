@@ -635,7 +635,14 @@ inline bool cntmix1(Ctx &c, const Val &yv, const Val &xv, const Val &gv, const V
     for (std::size_t i = 0; i < n; ++i) d.off[i] = std::log(e[i]);
   }
   // .cmest()
-  const std::vector<std::size_t> keep = qrkeep(X.X, n, X.p);
+  // the rank test of the kernels (src/dstd.h), as .cmest() in R
+  std::vector<std::size_t> keep;
+  {
+    const std::vector<std::size_t> bad = dstd::alias(X.X.data(), n, X.p, false);
+    for (std::size_t j = 0; j < X.p; ++j) {
+      if (std::find(bad.begin(), bad.end(), j) == bad.end()) keep.push_back(j);
+    }
+  }
   std::vector<std::string> na;
   std::vector<std::string> notes;
   {

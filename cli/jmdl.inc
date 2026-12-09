@@ -85,34 +85,16 @@ inline double qform(const Vec &g, const Vec &v) {
   return s;
 }
 // The columns of x (n x p), taken in order, that are independent of those
-// kept before them (what remains after projecting them out is at least
-// 1e-7 of the column's length, as R's qr()); the others in bad.
-inline Ix indep(const Vec &x, std::size_t n, std::size_t p, Ix &bad) {
+// kept before them; the others in bad: dstd::alias(), the test of the R
+// package's .mdlrk() (columns centred and scaled first, then what remains
+// after projecting out those kept is at least 1e-7 of the column's length,
+// as R's qr()).
+inline Ix indep(const Vec &x, std::size_t n, std::size_t p, Ix &bad, bool ext = false) {
+  const std::vector<std::size_t> a = dstd::alias(x.data(), n, p, ext);
+  bad.assign(a.begin(), a.end());
   Ix keep;
-  std::vector<Vec> q;
-  bad.clear();
   for (std::size_t j = 0; j < p; ++j) {
-    Vec v(x.begin() + sat<std::ptrdiff_t>(j * n), x.begin() + sat<std::ptrdiff_t>((j + 1) * n));
-    double n0 = 0.0;
-    for (double e : v) n0 += e * e;
-    n0 = std::sqrt(n0);
-    for (int pass = 0; pass < 2; ++pass) {
-      for (const Vec &u : q) {
-        double d = 0.0;
-        for (std::size_t i = 0; i < n; ++i) d += u[i] * v[i];
-        for (std::size_t i = 0; i < n; ++i) v[i] -= d * u[i];
-      }
-    }
-    double n1 = 0.0;
-    for (double e : v) n1 += e * e;
-    n1 = std::sqrt(n1);
-    if (!(n1 > 1e-7 * n0) || n0 == 0.0) {
-      bad.push_back(j);
-      continue;
-    }
-    for (double &e : v) e /= n1;
-    q.push_back(v);
-    keep.push_back(j);
+    if (std::find(a.begin(), a.end(), j) == a.end()) keep.push_back(j);
   }
   return keep;
 }
@@ -484,10 +466,10 @@ bool mnlogt(Ctx &c, Val &out) {
   const Mf k = mfit(ds.X, n, p, yc, w, K, maxit);
   // .mnlvc()
   const Pr pr = mprob(ds.X, n, p, k.b, J);
-  Vec v(q * q, NA), L;
-  const bool pd = chol(minf(ds.X, n, p, pr.p, J, w), q, L);
+  Vec v(q * q, NA);
+  const bool pd = mnv::mcov(ds.X, n, p, pr.p, J, w, v);
+  if (!pd) v.assign(q * q, NA);
   if (pd) {
-    v = cinv(L, q);
     if (!g.empty()) {
       Vec S(sat<std::size_t>(G) * q, 0.0);
       for (std::size_t a = 0; a < J; ++a) {
@@ -791,9 +773,7 @@ bool mlvlgt(Ctx &c, Val &out) {
   if (k.bnd) {
     // .mlvbnd(): the logistic regression
     const Pr pr = mprob(d.X, n, p, k0.b, 1);
-    Vec L;
-    if (!chol(minf(d.X, n, p, pr.p, 1, d.w), p, L)) return ckstop(c, "the information matrix is not positive definite");
-    vb = cinv(L, p);
+    if (!mnv::mcov(d.X, n, p, pr.p, 1, d.w, vb)) return ckstop(c, "the information matrix is not positive definite");
     for (std::size_t i = 0; i < p; ++i) {
       b[i] = k0.b[i];
       se[i] = std::sqrt(vb[i * p + i]);
@@ -847,10 +827,10 @@ bool mlvlgt(Ctx &c, Val &out) {
     }
   } else {
     // .mlvvc()
-    Vec A = k.H, L;
-    for (double &x : A) x = -x;
-    const bool pd = chol(A, p + 1, L);
-    if (pd) v = cinv(L, p + 1);
+    // the inverse of minus the Hessian, as the kernel inverts it on the
+    // standardised columns (mnv::lvfit())
+    const bool pd = k.V.size() == (p + 1) * (p + 1);
+    if (pd) v = k.V;
     Vec sa(p + 1, NA);
     for (std::size_t i = 0; i <= p && pd; ++i) sa[i] = std::sqrt(v[i * (p + 1) + i]);
     const Lf k2 = lvfit(k.par, d, q2);
@@ -1161,59 +1141,24 @@ bool qntreg(Ctx &c, Val &out) {
       notes.push_back(buf);
     }
   } else {
-    // .qntan()
-    Vec Jm(p * p, 0.0), L, xxi;
-    for (std::size_t a = 0; a < p; ++a) {
-      for (std::size_t b = 0; b < p; ++b) {
-        double s = 0.0;
-        for (std::size_t i = 0; i < n; ++i) s += Xs[a * n + i] * Xs[b * n + i];
-        Jm[b * p + a] = s;
-      }
-    }
-    if (!chol(Jm, p, L)) return ckstop(c, "the design is not of full rank");
-    xxi = cinv(L, p);
-    const double eps = std::sqrt(2.220446049250313e-16);
-    std::vector<Vec> hi(m);
+    // .qntan(): the kernel of the R package (src/qrfor.cpp), on the same
+    // well-conditioned basis of the design
+    svk::Mat Xm(sat<int>(n), sat<int>(p)), Rm(sat<int>(n), sat<int>(m));
+    Xm.v = Xs;
+    Rm.v = R;
+    svk::Node a = svk::list(), r;
+    a.add("X", svk::mnode(Xm));
+    a.add("y", svk::vec(ys));
+    a.add("R", svk::mnode(Rm));
+    a.add("tau", svk::vec(tau));
+    a.add("se", svk::str(sek == 1 ? "iid" : "nid"));
+    std::string err;
+    if (!svk::run("qntan", a, r, err)) return c.fail("%s", err.empty() ? "interrupted." : err.c_str());
+    const std::vector<double> &vk = r.at("v")->d, &bk = r.at("bad")->d;
+    for (std::size_t u = 0; u < q * q && u < vk.size(); ++u) v[u] = std::isnan(vk[u]) ? NA : vk[u];
     Strs bad;
-    for (std::size_t i = 0; i < m; ++i) {
-      const double hh = qbw(tau[i], n);
-      if (sek == 1) {
-        Vec e;
-        for (std::size_t r = 0; r < n; ++r) {
-          if (std::fabs(R[i * n + r]) >= eps) e.push_back(R[i * n + r]);
-        }
-        if (e.size() >= 2) {
-          std::sort(e.begin(), e.end());
-          const double sp = (q7(e, tau[i] + hh) - q7(e, tau[i] - hh)) / (2 * hh);
-          hi[i] = xxi;
-          for (double &x : hi[i]) x *= sp;
-        }
-      } else {
-        const svk::Qlp kh = svk::qlp(Xs, n, p, ys, tau[i] + hh, Ix()), kl = svk::qlp(Xs, n, p, ys, tau[i] - hh, Ix());
-        if (kh.ok && kl.ok) {
-          Vec F(p * p, 0.0), Lf2;
-          for (std::size_t r = 0; r < n; ++r) {
-            double dy = 0.0;
-            for (std::size_t a = 0; a < p; ++a) dy += Xs[a * n + r] * (kh.b[a] - kl.b[a]);
-            const double f0 = 2 * hh / (dy - eps), fi = f0 > 0 ? f0 : 0.0;
-            for (std::size_t a = 0; a < p; ++a) {
-              for (std::size_t b = 0; b < p; ++b) F[b * p + a] += fi * Xs[a * n + r] * Xs[b * n + r];
-            }
-          }
-          if (chol(F, p, Lf2)) hi[i] = cinv(Lf2, p);
-        }
-      }
-      if (hi[i].empty()) bad.push_back(qfmt(tau[i]));
-    }
-    for (std::size_t i = 0; i < m; ++i) {
-      for (std::size_t j = 0; j < m; ++j) {
-        if (hi[i].empty() || hi[j].empty()) continue;
-        const double om = (tau[i] < tau[j] ? tau[i] : tau[j]) - tau[i] * tau[j];
-        const Vec blk = mmul(mmul(hi[i], p, p, Jm, p), p, p, hi[j], p);
-        for (std::size_t a = 0; a < p; ++a) {
-          for (std::size_t b = 0; b < p; ++b) v[(j * p + b) * q + i * p + a] = om * blk[b * p + a];
-        }
-      }
+    for (std::size_t i = 0; i < m && i < bk.size(); ++i) {
+      if (bk[i] != 0) bad.push_back(qfmt(tau[i]));
     }
     if (!bad.empty()) {
       notes.push_back("tau " + ax::join(bad, ", ") +
@@ -1313,17 +1258,21 @@ bool qntreg(Ctx &c, Val &out) {
   // the least-squares coefficients
   Val ols = varr();
   {
-    Vec A(p * p, 0.0), bb(p, 0.0), L;
-    for (std::size_t a = 0; a < p; ++a) {
-      for (std::size_t i = 0; i < n; ++i) bb[a] += w[i] * ds.X[a * n + i] * y[i];
-      for (std::size_t b = 0; b < p; ++b) {
-        double s = 0.0;
-        for (std::size_t i = 0; i < n; ++i) s += w[i] * ds.X[a * n + i] * ds.X[b * n + i];
-        A[b * p + a] = s;
-      }
+    // qr.coef(qr(sqrt(w) X), sqrt(w) y), by Householder QR as R does, not
+    // by the normal equations
+    Vec sw(n), zy(n);
+    for (std::size_t i = 0; i < n; ++i) {
+      sw[i] = std::sqrt(w[i]);
+      zy[i] = sw[i] * y[i];
     }
-    if (!chol(A, p, L)) return ckstop(c, "the design is not of full rank");
-    const Vec o = csolve(L, p, bb);
+    // (the rank was tested on the standardised columns already, md::indep();
+    // qr()'s own test, against the raw columns, would take a column with a
+    // large offset for a copy of the intercept: R's call passes tol 1e-12)
+    const its::Qr f = its::qr(ds.X, sat<int>(n), sat<int>(p), sw);
+    const Vec o = f.coef(zy);
+    for (double e : o) {
+      if (!std::isfinite(e)) return ckstop(c, "the design is not of full rank");
+    }
     for (std::size_t a = 0; a < p; ++a) put(ols, ds.nm[a].c_str(), vnum(o[a]));
   }
   static const char *const sen[] = {"boot", "iid", "nid"};

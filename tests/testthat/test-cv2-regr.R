@@ -52,7 +52,9 @@ test_that("mlvlgt's step and covariance guards", {
   # the diagonal is inflated by 1e-3, 1e-2, ..., 10 times itself: at 10
   # the matrix diag(11, 9) is the first positive definite one
   expect_identical(s, c(1 / 11, 1 / 9))
-  v <- .mlvvc(diag(2))
+  # the kernel's covariance (NaN where minus the Hessian is not positive
+  # definite) is handed on with NA for NaN
+  v <- .mlvvc(matrix(NaN, 2, 2))
   expect_true(all(is.na(v)))
   expect_identical(dim(v), c(2L, 2L))
 })

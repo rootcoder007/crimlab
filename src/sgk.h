@@ -19,6 +19,8 @@
 #include <utility>
 #include <vector>
 
+#include "dstd.h"
+
 namespace sgk {
 
 // .srpsu(): the first-stage units of the design (strata, psu): pi, the
@@ -71,6 +73,10 @@ inline bool srinv(const std::vector<double> &A, std::size_t p, std::vector<doubl
 // row-major.
 struct Srf {
   std::vector<double> b, Ai, mu;
+  // the fit on the standardised columns (srfit()): Z (n x p, row-major),
+  // Aiz the inverse of Z'WZ, Tm the map b = Tm g (p x p, row-major); a
+  // sandwich variance is formed with these and mapped back, T V T'
+  std::vector<double> Z, Aiz, Tm;
   bool conv = false, hasAi = false;
   int it = 0;
 };
@@ -129,8 +135,8 @@ inline bool srxtx(const std::vector<double> &X, std::size_t n, std::size_t p, co
 
 // .srfit(): Newton's method from b0 (nullptr: 0, with the Poisson
 // intercept at the log of the weighted rate), the step halved while the
-// log-likelihood falls.
-inline void srfit(const std::vector<double> &X, std::size_t n, std::size_t p, const double *y, const double *w,
+// log-likelihood falls. On X as given; srfit() below is the entry.
+inline void srfit0(const std::vector<double> &X, std::size_t n, std::size_t p, const double *y, const double *w,
                   const double *off, int fam, double tol, int maxit, const std::vector<double> *b0, Srf &f) {
   f = Srf();
   std::vector<double> b(p, 0.0), eta, mu, v;
@@ -195,6 +201,35 @@ inline void srfit(const std::vector<double> &X, std::size_t n, std::size_t p, co
   f.hasAi = has;
   f.conv = conv && has;
   f.it = it;
+}
+
+// .srfit(): srfit0() on the columns of X (row-major) centred and scaled
+// (dstd.h), the start mapped onto them and the estimate and Ai, the inverse
+// of X'WX, mapped back, so that the normal equations of each step never
+// take on the squared condition number of a column with a large offset or
+// scale.
+inline void srfit(const std::vector<double> &X, std::size_t n, std::size_t p, const double *y, const double *w,
+                  const double *off, int fam, double tol, int maxit, const std::vector<double> *b0, Srf &f) {
+  std::vector<double> xc(n * p), z, zr(n * p);
+  for (std::size_t i = 0; i < n; ++i) {
+    for (std::size_t j = 0; j < p; ++j) xc[j * n + i] = X[i * p + j];
+  }
+  const dstd::Std sd = dstd::make(xc.data(), n, p, false, z);
+  for (std::size_t i = 0; i < n; ++i) {
+    for (std::size_t j = 0; j < p; ++j) zr[i * p + j] = z[j * n + i];
+  }
+  dstd::Map m(p);
+  m.cols(sd, 0);
+  std::vector<double> bz;
+  if (b0 != nullptr) {
+    bz = *b0;
+    m.fwd(bz.data());
+  }
+  srfit0(zr, n, p, y, w, off, fam, tol, maxit, b0 != nullptr ? &bz : nullptr, f);
+  f.Aiz = f.Ai;
+  f.Z = zr;
+  f.Tm = m.T;
+  if (f.b.size() == p) m.back(f.b.data(), f.hasAi && f.Ai.size() == p * p ? f.Ai.data() : nullptr);
 }
 
 // .sgvar(): the design variance of the totals of the k columns of U (n

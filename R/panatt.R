@@ -506,7 +506,10 @@ print.panatt <- function(x, ...) {
             "use fewer covariates or `meth = \"class\"`")
   }
   des <- .sgdsg(length(r), NULL, NULL, NULL, fn)
-  V <- ft[["Ai"]] %*% .sgvar(X * (b * (r - ft[["mu"]])), des) %*% ft[["Ai"]]
+  # on the standardised columns the kernel fitted (src/sgk.h), mapped back
+  V <- ft[["T"]] %*% (ft[["Aiz"]] %*% .sgvar(ft[["Z"]] * (b * (r - ft[["mu"]])),
+                                             des) %*% ft[["Aiz"]]) %*%
+    t(ft[["T"]])
   list(p = ft[["mu"]], coef = data.frame(
     term = colnames(X), est = ft[["b"]], se = sqrt(diag(V)),
     or = exp(ft[["b"]]), stringsAsFactors = FALSE

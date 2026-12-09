@@ -1159,8 +1159,10 @@ const Fn table[] = {
     {"ptstaf", "cfs tpc bkup plen days share srf on?", k_ptstaf},
     // mnlogt() (rkc.h)
     {"mnlp", "x b", k_mnlp},
-    {"mnlinf", "x p w", k_mnlinf},
+    {"mnlcov", "x p w", k_mnlcov},
     {"mnlfit", "x yc w k maxit", k_mnlfit},
+    // .mdlrk() of mnlogt(), qntreg(), mlvlgt(), cmpreg(), gologt() (rkc.h)
+    {"dsrank", "x ext=FALSE", k_dsrank},
     {"mnlhalf", "x b s yc w ll", k_mnlhalf},
     {"mnlame", "x b wn fac asg v", k_mnlame},
     {"mnlprb", "xa b v", k_mnlprb},
@@ -1562,6 +1564,24 @@ bool k_sgfit(const Node &a, Node &out, std::string &err) {
   }
   sgk::srfit(xr, n, p, y.data(), w.data(), off.data(), fm, tol, maxit, b0.empty() ? nullptr : &b0, f);
   out.add("b", vec(f.b));
+  // the standardised design, the inverse of its information and the map
+  // back, for the sandwich of .sgtay() (row-major in the kernel)
+  {
+    Mat Z(static_cast<int>(n), static_cast<int>(p)), Tm(static_cast<int>(p), static_cast<int>(p)),
+        Az(static_cast<int>(p), static_cast<int>(p));
+    for (std::size_t i = 0; i < n; ++i) {
+      for (std::size_t j = 0; j < p; ++j) Z(static_cast<int>(i), static_cast<int>(j)) = f.Z[i * p + j];
+    }
+    for (std::size_t i = 0; i < p; ++i) {
+      for (std::size_t j = 0; j < p; ++j) {
+        Tm(static_cast<int>(i), static_cast<int>(j)) = f.Tm[i * p + j];
+        if (f.hasAi) Az(static_cast<int>(i), static_cast<int>(j)) = f.Aiz[i * p + j];
+      }
+    }
+    out.add("Z", mnode(Z));
+    out.add("T", mnode(Tm));
+    if (f.hasAi) out.add("Aiz", mnode(Az));
+  }
   out.add("conv", lgl(f.conv));
   out.add("iter", ival(f.it));
   if (f.hasAi) {

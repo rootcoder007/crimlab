@@ -60,19 +60,18 @@ test_that("dstntst names a group of no label whose interval misses", {
   expect_identical(r$groups$group, c("North", "South", "East"))
 })
 
-test_that("gologt reports no standard errors for collinear columns", {
+test_that("gologt refuses collinear columns by name", {
   set.seed(4)
   n <- 60
   d <- data.frame(x = rnorm(n))
   d$y <- cut(d$x + rnorm(n), c(-Inf, -0.5, 0.5, Inf), labels = FALSE)
   d$w <- 2 * d$x
-  g2 <- gologt(d, "y", c("x", "w"), fam = "acat")
-  g1 <- gologt(d, "y", "x", fam = "acat")
-  expect_true(all(is.nan(g2$vcov)))
-  expect_true(all(is.nan(g2$coef$se)))
-  expect_true(all(is.nan(as.matrix(g2$wald[, -1L])[, 1L])))
-  # w = 2 x spans the same model as x alone
-  expect_equal(g2$fit[["loglik"]], g1$fit[["loglik"]], tolerance = 1e-6)
+  # w = 2 x is not identified apart from x (it used to fit with NaN SEs)
+  for (fam in c("acat", "cum")) {
+    expect_error(gologt(d, "y", c("x", "w"), fam = fam),
+                 "^gologt: column\\(s\\) w of the design")
+  }
+  expect_true(all(is.finite(gologt(d, "y", "x", fam = "acat")$coef$se)))
 })
 
 test_that("cartr sends rows by a factor surrogate or by the majority", {

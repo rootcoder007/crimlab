@@ -10,8 +10,10 @@
 #include <cmath>
 #include <cstddef>
 #include <limits>
+#include <vector>
 
 #include "crimlab.h"
+#include "dstd.h"
 #include "kutil.h"
 #include "pev.h"
 
@@ -452,10 +454,41 @@ int mtch(const double *f, int nu, int k, const int *trt, const int *ex, int rati
 
 }  // namespace pev
 
+namespace {
+int didfe0(const double *y, const double *x, int n, int p, const int *u, int nu, const int *t, int nt, int fe,
+           const double *w, const int *cl, int ncl, const int *cl2, int ncl2, double tol, int maxit,
+           double *beta, double *vc, double *st, double *work, int *iwork);
+}  // namespace
+
+// The columns of x centred and scaled (dstd.h) before the within
+// transformation, the estimates and their variance scaled back: the
+// effects absorb any shift, and the test of an absorbed column and the
+// least squares then judge each column in its own units, not against an
+// offset (a year, a timestamp) that the demeaning removes.
 extern "C" int clab_didfe(const double *y, const double *x, int n, int p, const int *u, int nu,
                           const int *t, int nt, int fe, const double *w, const int *cl, int ncl,
                           const int *cl2, int ncl2, double tol, int maxit, double *beta,
                           double *vc, double *st, double *work, int *iwork) CLAB_TRY {
+  if (n < 2 || p < 1) return CLAB_EARG;
+  const std::size_t sn = static_cast<std::size_t>(n), sp = static_cast<std::size_t>(p);
+  std::vector<double> xz;
+  const dstd::Std sd = dstd::make(x, sn, sp, true, xz);
+  const int rc = didfe0(y, xz.data(), n, p, u, nu, t, nt, fe, w, cl, ncl, cl2, ncl2, tol, maxit, beta, vc, st,
+                        work, iwork);
+  if (rc != CLAB_OK) return rc;
+  for (std::size_t j = 0; j < sp; ++j) {
+    beta[j] /= sd.s[j];
+    for (std::size_t k = 0; k < sp; ++k) vc[j + sp * k] /= sd.s[j] * sd.s[k];
+  }
+  return CLAB_OK;
+}
+CLAB_CATCH(CLAB_ENOMEM)
+
+namespace {
+
+int didfe0(const double *y, const double *x, int n, int p, const int *u, int nu, const int *t, int nt, int fe,
+           const double *w, const int *cl, int ncl, const int *cl2, int ncl2, double tol, int maxit,
+           double *beta, double *vc, double *st, double *work, int *iwork) {
   if (n < 2 || p < 1 || nu < 1 || nt < 1 || ncl < 2 || (cl2 && ncl2 < 2)) return CLAB_EARG;
   const std::size_t sn = static_cast<std::size_t>(n), sp = static_cast<std::size_t>(p);
   double *v = work;              // y then the columns of x, demeaned: n (p + 1)
@@ -505,4 +538,6 @@ extern "C" int clab_didfe(const double *y, const double *x, int n, int p, const 
   st[3] = static_cast<double>(g) / (g - 1) * (n - 1.0) / (n - kk);
   st[4] = rss.val();
   return CLAB_OK;
-} CLAB_CATCH(CLAB_ENOMEM)
+}
+
+}  // namespace

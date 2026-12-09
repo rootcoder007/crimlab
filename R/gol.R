@@ -163,6 +163,9 @@ gologt <- function(data, y, x, par = NULL, lev = NULL, level = 0.95,
   .axcols(dd, y, "y", f, n = 1L)
   .axcols(dd, x, "x", f)
   xm <- .axmat(dd, x, f)
+  # the thresholds are the intercepts: a covariate constant or a
+  # combination of the others is not identified
+  .mdlrk(xm, f, ext = TRUE)
   .gopar(par, x, f)
   lv <- .golev(dd[[y]], lev, y, f)
   yc <- match(as.character(dd[[y]]), as.character(lv)) - 1L

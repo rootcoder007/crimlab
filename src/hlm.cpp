@@ -4,8 +4,12 @@
 // A random intercept by REML or ML (hlm.h).
 #include "hlm.h"
 
+#include <climits>
 #include <cmath>
-#include <limits>
+#include <vector>
+
+#include "dstd.h"
+#include "its.h"
 
 namespace hlm {
 
@@ -13,120 +17,70 @@ namespace {
 
 using std::size_t;
 
-// The profile likelihood needs the log of the determinant of a p x p matrix
-// and a solve against it, both by Gaussian elimination with partial pivoting.
-// p is the number of fixed effects, small by construction.
-bool solve_sym(std::vector<double> a, size_t p, const std::vector<double> &b,
-               std::vector<double> &out, double *logdet) {
-  std::vector<double> m = a;
-  out = b;
-  double ld = 0.0;
-  for (size_t c = 0; c < p; ++c) {
-    size_t piv = c;
-    double best = std::fabs(m[c + p * c]);
-    for (size_t r = c + 1; r < p; ++r) {
-      const double v = std::fabs(m[r + p * c]);
-      if (v > best) {
-        best = v;
-        piv = r;
-      }
-    }
-    if (!(best > 0.0) || !std::isfinite(best)) return false;
-    if (piv != c) {
-      for (size_t k = 0; k < p; ++k) std::swap(m[c + p * k], m[piv + p * k]);
-      std::swap(out[c], out[piv]);
-      ld = 0.0 - ld; // a row swap changes the sign of the determinant
-    }
-    const double d = m[c + p * c];
-    ld += std::log(std::fabs(d));
-    for (size_t r = c + 1; r < p; ++r) {
-      const double f = m[r + p * c] / d;
-      if (f == 0.0) continue;
-      for (size_t k = c; k < p; ++k) m[r + p * k] -= f * m[c + p * k];
-      out[r] -= f * out[c];
-    }
-  }
-  for (size_t i = p; i-- > 0;) {
-    double s = out[i];
-    for (size_t k = i + 1; k < p; ++k) s -= m[i + p * k] * out[k];
-    out[i] = s / m[i + p * i];
-  }
-  if (logdet != nullptr) *logdet = ld;
-  return true;
-}
+// The data of the profile likelihood: y, the standardised design z (n x p),
+// the 0-based group of each row and the group sizes.
+struct Dat {
+  const double *y;
+  const std::vector<double> *z;
+  size_t n, p, ng;
+  const int *group;
+  bool reml;
+  std::vector<double> nj;
+};
 
-// the fit at one lambda: fixed effects, residual variance and the likelihood
-bool at_lambda(double lambda, const double *y, const double *x, size_t n,
-               size_t p, const int *group, size_t ngroups, bool reml,
-               std::vector<double> &beta, std::vector<double> &se,
-               double &sigma2, double &loglik) {
-  // n_j, and the group totals of X and y
-  std::vector<double> nj(ngroups, 0.0);
-  for (size_t i = 0; i < n; ++i) nj[static_cast<size_t>(group[i])] += 1.0;
-  std::vector<double> zx(ngroups * p, 0.0);
-  std::vector<double> zy(ngroups, 0.0);
-  for (size_t i = 0; i < n; ++i) {
-    const size_t j = static_cast<size_t>(group[i]);
-    for (size_t c = 0; c < p; ++c) zx[j + ngroups * c] += x[i + n * c];
-    zy[j] += y[i];
-  }
-  // A_j = 1 / (1/lambda + n_j), and log|V| = k log lambda + sum log(1/lambda + n_j)
-  std::vector<double> a(ngroups);
+// The fit at one lambda >= 0: the fixed effects on the scale of z, their
+// covariance, the residual variance and the likelihood. Generalised least
+// squares is least squares of V^-1/2 y on V^-1/2 X; within group j,
+// V^-1/2 = I - c_j 11'/n_j with c_j = 1 - 1/sqrt(1 + lambda n_j), so a
+// transformed row is the row less c_j times its group mean. The least
+// squares are by Householder QR (its::qr), never by the normal equations,
+// whose condition number is the square of the design's.
+bool at_lambda(double lambda, const Dat &d, std::vector<double> &beta,
+               std::vector<double> &cov, double &sigma2, double &loglik) {
+  const size_t n = d.n, p = d.p, ng = d.ng;
+  const std::vector<double> &z = *d.z;
+  std::vector<double> c(ng), mx(ng * p, 0.0), my(ng, 0.0);
   double logdetv = 0.0;
-  for (size_t j = 0; j < ngroups; ++j) {
-    const double d = 1.0 / lambda + nj[j];
-    a[j] = 1.0 / d;
-    logdetv += std::log(d);
+  for (size_t j = 0; j < ng; ++j) {
+    const double ln = lambda * d.nj[j];
+    c[j] = 1.0 - 1.0 / std::sqrt(1.0 + ln);
+    logdetv += std::log1p(ln);
   }
-  logdetv += static_cast<double>(ngroups) * std::log(lambda);
-
-  // X'V^-1 X and X'V^-1 y
-  std::vector<double> xtvx(p * p, 0.0);
-  std::vector<double> xtvy(p, 0.0);
   for (size_t i = 0; i < n; ++i) {
-    for (size_t c = 0; c < p; ++c) {
-      const double xc = x[i + n * c];
-      xtvy[c] += xc * y[i];
-      for (size_t k = 0; k < p; ++k) xtvx[c + p * k] += xc * x[i + n * k];
-    }
+    const size_t j = static_cast<size_t>(d.group[i]);
+    for (size_t k = 0; k < p; ++k) mx[j + ng * k] += z[i + n * k];
+    my[j] += d.y[i];
   }
-  for (size_t c = 0; c < p; ++c) {
-    for (size_t k = 0; k < p; ++k) {
-      double s = 0.0;
-      for (size_t j = 0; j < ngroups; ++j) {
-        s += a[j] * zx[j + ngroups * c] * zx[j + ngroups * k];
-      }
-      xtvx[c + p * k] -= s;
-    }
-    double s = 0.0;
-    for (size_t j = 0; j < ngroups; ++j) s += a[j] * zx[j + ngroups * c] * zy[j];
-    xtvy[c] -= s;
+  for (size_t j = 0; j < ng; ++j) {
+    for (size_t k = 0; k < p; ++k) mx[j + ng * k] /= d.nj[j];
+    my[j] /= d.nj[j];
   }
-
-  double logdetx = 0.0;
-  if (!solve_sym(xtvx, p, xtvy, beta, &logdetx)) return false;
-
-  // residual and r'V^-1 r
-  std::vector<double> r(n);
+  std::vector<double> xt(n * p), yt(n);
+  for (size_t i = 0; i < n; ++i) {
+    const size_t j = static_cast<size_t>(d.group[i]);
+    for (size_t k = 0; k < p; ++k) xt[i + n * k] = z[i + n * k] - c[j] * mx[j + ng * k];
+    yt[i] = d.y[i] - c[j] * my[j];
+  }
+  const its::Qr f = its::qr(xt, static_cast<int>(n), static_cast<int>(p));
+  if (f.bad >= 0) return false;
+  beta = f.coef(yt);
   double rvir = 0.0;
   for (size_t i = 0; i < n; ++i) {
-    double f = 0.0;
-    for (size_t c = 0; c < p; ++c) f += x[i + n * c] * beta[c];
-    r[i] = y[i] - f;
-    rvir += r[i] * r[i];
+    double e = yt[i];
+    for (size_t k = 0; k < p; ++k) e -= xt[i + n * k] * beta[k];
+    rvir += e * e;
   }
-  std::vector<double> zr(ngroups, 0.0);
-  for (size_t i = 0; i < n; ++i) zr[static_cast<size_t>(group[i])] += r[i];
-  for (size_t j = 0; j < ngroups; ++j) rvir -= a[j] * zr[j] * zr[j];
-  if (!(rvir > 0.0)) return false;
+  if (!(rvir > 0.0) || !std::isfinite(rvir)) return false;
+  // log|X'V^-1 X| = 2 sum log|R_kk|, and R^-1 has the diagonal 1 / R_kk
+  double logdetx = 0.0;
+  for (size_t k = 0; k < p; ++k) logdetx -= 2.0 * std::log(std::fabs(f.ri[k + p * k]));
 
-  const double df = reml ? static_cast<double>(n) - static_cast<double>(p)
-                         : static_cast<double>(n);
+  const double df = d.reml ? static_cast<double>(n) - static_cast<double>(p)
+                           : static_cast<double>(n);
   if (!(df > 0.0)) return false;
   sigma2 = rvir / df;
-
   const double twopi = 6.283185307179586;
-  if (reml) {
+  if (d.reml) {
     loglik = -0.5 * (df * std::log(twopi * sigma2) + logdetv + logdetx + df);
   } else {
     // profiled: r'V^-1 r / sigma2 = n at sigma2 = r'V^-1 r / n
@@ -134,18 +88,18 @@ bool at_lambda(double lambda, const double *y, const double *x, size_t n,
                      logdetv + static_cast<double>(n));
   }
   if (!std::isfinite(loglik)) return false;
-
-  // the standard errors: diag((X'V^-1 X)^-1) sigma^2, by solving against each
-  // column of the identity
-  se.assign(p, 0.0);
-  std::vector<double> e(p, 0.0);
-  for (size_t c = 0; c < p; ++c) {
-    for (size_t k = 0; k < p; ++k) e[k] = (k == c) ? 1.0 : 0.0;
-    std::vector<double> col;
-    if (!solve_sym(xtvx, p, e, col, nullptr)) return false;
-    se[c] = std::sqrt(col[c] * sigma2);
-  }
+  cov = f.cov();
+  for (double &v : cov) v *= sigma2;
   return true;
+}
+
+// The likelihood at lambda = exp(t) (t = -inf: lambda 0); -inf where the
+// fit fails.
+double prof(double t, const Dat &d) {
+  std::vector<double> b, v;
+  double s2 = 0.0, ll = 0.0;
+  const double lam = std::isinf(t) ? 0.0 : std::exp(t);
+  return at_lambda(lam, d, b, v, s2, ll) ? ll : -HUGE_VAL;
 }
 
 } // namespace
@@ -153,53 +107,105 @@ bool at_lambda(double lambda, const double *y, const double *x, size_t n,
 fit reml(const double *y, const double *x, size_t n, size_t p,
          const int *group, size_t ngroups, bool reml) {
   fit out;
-  // one group leaves lambda unidentified (the search would stop at its bound)
-  if (n == 0 || p == 0 || ngroups < 2 || p >= n) return out;
-
-  // golden-section search on log lambda, which is a one-dimensional problem
-  // with a single well-behaved maximum
-  double lo = std::log(1e-8), hi = std::log(1e8);
-  const double gr = 0.6180339887498949;
-  auto nll = [&](double t, double *ll) {
-    std::vector<double> b, s;
-    double v = 0.0, l = 0.0;
-    if (!at_lambda(std::exp(t), y, x, n, p, group, ngroups, reml, b, s, v, l)) {
-      return false;
-    }
-    *ll = l;
-    return true;
-  };
-
-  double c = hi - gr * (hi - lo), d = lo + gr * (hi - lo);
-  double fc = 0.0, fd = 0.0;
-  if (!nll(c, &fc) || !nll(d, &fd)) return out;
-  for (int it = 0; it < 200 && (hi - lo) > 1e-10; ++it) {
-    if (fc > fd) {
-      hi = d;
-      d = c;
-      fd = fc;
-      c = hi - gr * (hi - lo);
-      if (!nll(c, &fc)) return out;
-    } else {
-      lo = c;
-      c = d;
-      fc = fd;
-      d = lo + gr * (hi - lo);
-      if (!nll(d, &fd)) return out;
-    }
-  }
-  const double best = (fc > fd) ? c : d;
-  double ll = 0.0;
-  std::vector<double> b, s;
-  double v = 0.0;
-  if (!nll(best, &ll)) return out;
-  if (!at_lambda(std::exp(best), y, x, n, p, group, ngroups, reml, b, s, v, ll)) {
+  if (n == 0 || p == 0 || n > static_cast<size_t>(INT_MAX)) return out;
+  // one group, or no group with two rows, leaves sigma_b and sigma_e not
+  // separately identified (lme4 asks for fewer levels than observations)
+  if (ngroups < 2 || ngroups >= n) {
+    out.why = 2;
     return out;
   }
+  // the fit is on the columns centred and scaled (dstd.h): the shift of a
+  // column into the intercept and its units into its slope, mapped back at
+  // the end, so that a year or a timestamp is fitted as well as its
+  // deviations from the mean
+  std::vector<double> z;
+  const dstd::Std sd = dstd::make(x, n, p, false, z);
+  out.alias = dstd::alias(x, n, p, false);
+  if (!out.alias.empty() || p >= n) {
+    out.why = 1;
+    return out;
+  }
+  // y on the scale of its deviations when the intercept can take the shift
+  std::vector<double> yc(y, y + n);
+  double ym = 0.0;
+  if (sd.i0 >= 0) {
+    for (size_t i = 0; i < n; ++i) ym += y[i];
+    ym /= static_cast<double>(n);
+    for (double &e : yc) e -= ym;
+  }
+  Dat d{yc.data(), &z, n, p, ngroups, group, reml, std::vector<double>(ngroups, 0.0)};
+  for (size_t i = 0; i < n; ++i) d.nj[static_cast<size_t>(group[i])] += 1.0;
+
+  // the profile likelihood in t = log lambda: a grid over lambda from 1e-10
+  // to 1e40 by factors of 10 brackets the maximum, golden sections narrow
+  // it; a maximum at the top of the grid is refused (no ratio is reported
+  // that the search stopped at), one at the bottom is compared with
+  // lambda = 0, the boundary where sigma_b is 0
+  const double l10 = std::log(10.0);
+  const int lo10 = -10, hi10 = 40;
+  int bi = -1;
+  double bl = -HUGE_VAL;
+  for (int k = lo10; k <= hi10; ++k) {
+    const double l = prof(k * l10, d);
+    if (l > bl) {
+      bl = l;
+      bi = k;
+    }
+  }
+  if (bi < lo10) {
+    out.why = 4;
+    return out;
+  }
+  if (bi == hi10) {
+    out.why = 3;
+    return out;
+  }
+  double lo = (bi - 1) * l10, hi = (bi + 1) * l10;
+  const double gr = 0.6180339887498949;
+  double c = hi - gr * (hi - lo), e = lo + gr * (hi - lo);
+  double fc = prof(c, d), fe = prof(e, d);
+  for (int it = 0; it < 200 && (hi - lo) > 1e-10; ++it) {
+    if (fc > fe) {
+      hi = e;
+      e = c;
+      fe = fc;
+      c = hi - gr * (hi - lo);
+      fc = prof(c, d);
+    } else {
+      lo = c;
+      c = e;
+      fc = fe;
+      e = lo + gr * (hi - lo);
+      fe = prof(e, d);
+    }
+  }
+  double best = (fc > fe) ? c : e, fb = std::fmax(fc, fe);
+  if (bl > fb) {
+    best = bi * l10;
+    fb = bl;
+  }
+  double lam = std::exp(best);
+  if (bi == lo10 && prof(-HUGE_VAL, d) >= fb) lam = 0.0;
+  std::vector<double> b, v;
+  double s2 = 0.0, ll = 0.0;
+  if (!at_lambda(lam, d, b, v, s2, ll)) {
+    out.why = 4;
+    return out;
+  }
+  // back to the columns of x: the intercept takes the mean of y back, the
+  // REML likelihood the log of the determinant of the map (2 sum log s_j)
+  if (sd.i0 >= 0) b[static_cast<size_t>(sd.i0)] += ym;
+  dstd::Map m(p);
+  m.cols(sd, 0);
+  m.back(b.data(), v.data());
+  if (reml) {
+    for (size_t k = 0; k < p; ++k) ll -= std::log(std::fabs(sd.s[k]));
+  }
+  out.se.assign(p, 0.0);
+  for (size_t k = 0; k < p; ++k) out.se[k] = std::sqrt(v[k + p * k]);
   out.beta = b;
-  out.se = s;
-  out.lambda = std::exp(best);
-  out.sigma2 = v;
+  out.lambda = lam;
+  out.sigma2 = s2;
   out.loglik = ll;
   out.ok = true;
   return out;

@@ -378,16 +378,21 @@ print.mnlogt <- function(x, ...) {
 }
 
 #' Refuses a design whose columns are not linearly independent, naming
-#' those that are constant or a combination of the ones before them.
+#' those that are constant or a combination of the ones before them. The
+#' test is the kernel's (src/dstd.h, which the command line shares): the
+#' columns are centred and scaled first, so that a column with a large
+#' offset (a year, a timestamp) is not taken for a copy of the intercept;
+#' ext, the model has an intercept outside X (the thresholds of gologt()).
 #' @noRd
-.mdlrk <- function(X, fn) {
-  q <- qr(X)
-  if (q$rank < ncol(X)) {
-    bad <- colnames(X)[sort(q$pivot[-seq_len(q$rank)])]
+.mdlrk <- function(X, fn, ext = FALSE) {
+  bad <- .Call(C_clab_r_svk, "dsrank", list(x = X + 0, ext = ext))$bad
+  if (length(bad)) {
+    nm <- colnames(X)
+    if (is.null(nm)) nm <- paste0("x", seq_len(ncol(X)))
     .ckstop(
       fn,
       "column(s) %s of the design: constant, or a combination of the others",
-      toString(bad)
+      toString(nm[bad])
     )
   }
   invisible(X)
@@ -469,10 +474,12 @@ print.mnlogt <- function(x, ...) {
   .Call(C_clab_r_svk, "mnlp", list(x = X, b = B))
 }
 
-#' The information matrix at the probabilities P, category-major.
+#' The covariance at the probabilities P, category-major: the inverse
+#' information, inverted by the kernel on the standardised columns (src/mnlv.h
+#' mcov()); NA throughout when the information is not positive definite.
 #' @noRd
-.mnlinf <- function(X, P, w) {
-  .Call(C_clab_r_svk, "mnlinf", list(x = X, p = P, w = w))
+.mnlcov <- function(X, P, w) {
+  .Call(C_clab_r_svk, "mnlcov", list(x = X, p = P, w = w))
 }
 
 #' The residuals y - p of the categories but the reference (n x (K - 1)).
@@ -499,11 +506,8 @@ print.mnlogt <- function(x, ...) {
 #' @noRd
 .mnlvc <- function(d, k) {
   P <- .mnlp(d$X, k$B)$p
-  A <- .mnlinf(d$X, P, d$w)
-  L <- tryCatch(chol(A), error = function(e) NULL)
-  if (is.null(L)) return(matrix(NA_real_, nrow(A), ncol(A)))
-  v <- chol2inv(L)
-  if (is.null(d$g)) return(v)
+  v <- .mnlcov(d$X, P, d$w)
+  if (anyNA(v) || is.null(d$g)) return(v)
   r <- d$w * .mnlres(P, d$yc)
   S <- do.call(cbind, lapply(seq_len(ncol(r)), function(a) d$X * r[, a]))
   S <- rowsum(S, d$g)

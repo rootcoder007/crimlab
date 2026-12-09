@@ -60,6 +60,7 @@
 #include "ckey.h"
 #include "crimlab.h"
 #include "crimesch.h"
+#include "dstd.h"
 #include "hlm.h"
 #include "gbt.h"
 #include "hwf.h"

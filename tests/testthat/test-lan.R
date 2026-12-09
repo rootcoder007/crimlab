@@ -89,9 +89,9 @@ test_that("acatlg() refuses what it cannot fit", {
                "acatlg: the information matrix is not positive definite")
   # level 3 never seen at x = 1: its slope has no finite estimate
   s <- data.frame(x = rep(0:1, each = 30), y = c(rep(1:3, 10), rep(1:2, 15)))
-  r <- acatlg(s, "y", "x")
-  expect_identical(r$fit[["conv"]], 0)
-  expect_gt(r$coef$se[4], 1e6)
+  # on the standardised column the steps run off to where the information
+  # is singular: refused in the words of the help, not a slope of SE 1e6
+  expect_error(acatlg(s, "y", "x"), "levels of `y` that the covariates")
 })
 
 test_that("goprob() gives the observed shares of a saturated model", {
