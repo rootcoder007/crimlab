@@ -703,6 +703,7 @@ bool ctabx(Ctx &c, Val &out) {
   for (int v : dg) any = any || v >= 0;
   double fs[5] = {NaN, NaN, NaN, NaN, NaN};
   const bool ok = counts && r2 >= 1 && c2 >= 1;
+  if (ok && !tabk::eok(u.data(), r2, c2)) return c.fail("%s", tabk::emsg());
   if (ok) {
     if (clab_ctabx(u.data(), r2, c2, yates ? 1 : 0, any ? dg.data() : nullptr, e.data(), rs.data(), st.data()) !=
         CLAB_OK) {

@@ -10,6 +10,7 @@
 #include <limits>
 
 #include "crimlab.h"
+#include "tabok.h"
 #include "kutil.h"
 
 namespace {
@@ -146,7 +147,7 @@ int clab_ctabx(const double *x, int r, int c, int yates, const int *dg, double *
     if (!(x[q] >= 0) || !std::isfinite(x[q])) return CLAB_EDOM;
     n += x[q];
   }
-  if (!(n > 0)) return CLAB_EDOM;
+  if (!(n > 0) || !tabk::eok(x, r, c)) return CLAB_EDOM;
   double ch = 0, chy = 0, g2 = 0, d = 0;
   bool anyd = false;
   for (int i = 0; i < r; ++i) {

@@ -99,8 +99,9 @@ test_that("cramerv() refuses what is not a counted two-way table", {
 })
 
 test_that("counts whose products overflow are refused", {
-  expect_error(cramerv(matrix(c(1e300, 1e300, 5, 5), 2)),
-               "counts too large")
-  expect_error(cramerv(matrix(c(1e160, 1, 1, 1), 2)), "counts too large")
+  # the test is ctabx()'s (src/tabok.h), in cramerv()'s name
+  m <- "^cramerv: the counts are too large or too small"
+  expect_error(cramerv(matrix(c(1e300, 1e300, 5, 5), 2)), m)
+  expect_error(cramerv(matrix(c(1e160, 1, 1, 1), 2)), m)
   expect_identical(cramerv(matrix(c(1e150, 1e150, 5, 5), 2))[["vraw"]], 0)
 })

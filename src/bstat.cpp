@@ -17,6 +17,7 @@
 #include "crimlab.h"
 #include "rchk.h"
 #include "spin.h"
+#include "tabok.h"
 
 // Older R headers declare these under their short names only when
 // R_NO_REMAP_RMATH is set; the library has them as Rf_*, and newer headers
@@ -900,6 +901,7 @@ SEXP C_clab_r_ctabx(SEXP row, SEXP col, SEXP w, SEXP agg, SEXP correct, SEXP exa
   for (int i = 0; i < r2; ++i) any = any || dg[static_cast<std::size_t>(i)] >= 0;
   double fs[5] = {qnan, qnan, qnan, qnan, qnan};
   const bool ok = counts && r2 >= 1 && c2 >= 1;
+  if (ok && !tabk::eok(u.data(), r2, c2)) fail("%s", tabk::emsg());
   if (ok) {
     kok(clab_ctabx(u.data(), r2, c2, yates ? 1 : 0, any ? dg.data() : nullptr, e.data(),
                    rs.data(), st.data()),

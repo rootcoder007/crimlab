@@ -184,9 +184,6 @@ print.cramerv <- function(x, ...) {
   if (!all(is.finite(tbl)) || any(tbl < 0)) {
     .ckstop(fn, "`tbl` must hold counts: finite numbers from 0")
   }
-  # an expected count is a row total times a column total over n: with n^2
-  # finite no product overflows, else V would be 0 and its interval 1 to 1
-  if (!is.finite(sum(tbl)^2)) {
-    .ckstop(fn, "`tbl` holds counts too large: their total squared overflows")
-  }
+  # expected counts that overflow or underflow are refused by ctabx()
+  # (src/tabok.h), in cramerv()'s name, as on the command line
 }
