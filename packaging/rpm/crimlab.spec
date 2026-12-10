@@ -60,7 +60,7 @@ make -C cli check WERROR=
 %{_libdir}/libcrimlab.so
 
 %changelog
-* Sat Nov 21 2026 rootcoder007 <278967282+rootcoder007@users.noreply.github.com> - 0.1.0-1
+* Thu Dec 10 2026 rootcoder007 <278967282+rootcoder007@users.noreply.github.com> - 0.1.0-1
 - Small counts and missing outcomes; more estimators of a treatment effect from given scores; negative binomial regression
 - Sampling designs, a state-space smoother, splines and the disparity between judges; experiments and trials; tests of transactions
 - The FBI's crime data (in R); panels of people over time
