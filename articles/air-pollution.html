@@ -506,7 +506,7 @@ rather than measured.</p>
 <span><span class="co">#&gt; [2] "memory charged: the machine's total 15.3 GB"</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">fp</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Computation footprint (modelled)</span></span>
-<span><span class="co">#&gt;   Time: 0.002 s wall, 0.003 s CPU; utilisation 0.37 (process) on 4 cores</span></span>
+<span><span class="co">#&gt;   Time: 0.002 s wall, 0.003 s CPU; utilisation 0.38 (process) on 4 cores</span></span>
 <span><span class="co">#&gt;   Energy: 2.68e-08 kWh (cpu 2.36e-08, memory 3.17e-09)</span></span>
 <span><span class="co">#&gt;   CO2e: 2.44e-06 g at 90.97 gCO2e/kWh (Canada, Ontario, 2024)</span></span>
 <span><span class="co">#&gt;   Assumed: CPU power unknown: 85 W x 50% (codecarbon fallback); memory charged: the machine's total 15.3 GB</span></span>
@@ -536,17 +536,17 @@ rather than measured.</p>
 <span><span class="op">)</span></span>
 <span><span class="va">fp2</span><span class="op">$</span><span class="va">enekwh</span></span>
 <span><span class="co">#&gt; $cpu</span></span>
-<span><span class="co">#&gt; [1] 6.030556e-07</span></span>
+<span><span class="co">#&gt; [1] 5.729028e-07</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $memory</span></span>
-<span><span class="co">#&gt; [1] 1.105911e-07</span></span>
+<span><span class="co">#&gt; [1] 1.050616e-07</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $total</span></span>
-<span><span class="co">#&gt; [1] 7.136467e-07</span></span>
+<span><span class="co">#&gt; [1] 6.779643e-07</span></span>
 <span><span class="fu"><a href="../reference/fpeqv.html">fpeqv</a></span><span class="op">(</span><span class="va">fp2</span><span class="op">$</span><span class="va">co2eg</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Footprint in everyday terms</span></span>
-<span><span class="co">#&gt;   Car travel: 1.223e-07 km</span></span>
-<span><span class="co">#&gt;   Tree uptake: 2.335e-08 tree-months</span></span>
+<span><span class="co">#&gt;   Car travel: 1.162e-07 km</span></span>
+<span><span class="co">#&gt;   Tree uptake: 2.218e-08 tree-months</span></span>
 <span><span class="co"># a graphics card measured at 120 W on average (a simulated reading) and</span></span>
 <span><span class="co"># a CPU row, which is not counted twice</span></span>
 <span><span class="va">dev</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
@@ -705,7 +705,7 @@ prints, with their sources. Use it to make the <code>co2eg</code> of
 <span>            memgb <span class="op">=</span> <span class="fl">8</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="fu"><a href="../reference/fpeqv.html">fpeqv</a></span><span class="op">(</span><span class="va">fp</span><span class="op">$</span><span class="va">co2eg</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"carkm"</span>, <span class="st">"treemon"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="co">#&gt;        carkm      treemon </span></span>
-<span><span class="co">#&gt; 2.485069e-09 4.742499e-10</span></span>
+<span><span class="co">#&gt; 4.109534e-09 7.842621e-10</span></span>
 <span></span>
 <span><span class="co"># a vector is refused: convert one total at a time</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu"><a href="../reference/fpeqv.html">fpeqv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">20</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>

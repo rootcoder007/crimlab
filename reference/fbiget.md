@@ -82,7 +82,7 @@ The interface needs a key: a free one from api.data.gov
 environment variable `FBI_API_KEY` (in `~/.Renviron`). The key is sent
 as the `X-Api-Key` header, never in the address; it is not printed, not
 kept, and not in any message or in the `source` attribute. It goes only
-to https://api.usa.gov: R's download follows any redirect with the
+to <https://api.usa.gov>: R's download follows any redirect with the
 header, so each address is first asked without the key, and one that
 redirects is refused with the key never sent.
 
