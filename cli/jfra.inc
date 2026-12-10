@@ -1344,7 +1344,7 @@ bool betaw(Ctx &c, Val &out) {
     for (std::size_t i : hv) {
       long double w = 0;
       for (std::size_t u = 0; u < as.size(); ++u) {
-        w += tb[i][u] * (tb[i][u] - 1);
+        w += static_cast<long double>(tb[i][u]) * (tb[i][u] - 1);
         const double p = tb[i][u] / tot[i];
         s[u] += p;
         p2 += static_cast<long double>(p) * p;

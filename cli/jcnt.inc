@@ -542,7 +542,7 @@ inline double cmlap(const double *par, const Dat &d, bool nb) {
   step();
   // sum() of R accumulates in long double
   long double a1 = 0, a2 = 0;
-  for (std::size_t i = 0; i < n; ++i) a1 += d.w[i] * l[i];
+  for (std::size_t i = 0; i < n; ++i) a1 += static_cast<long double>(d.w[i]) * l[i];
   for (std::size_t k = 0; k < m; ++k) a2 += -u[k] * u[k] / (2 * s2) - 0.5 * std::log(s2) - 0.5 * std::log(-h[k]);
   const double ll = static_cast<double>(a1) + static_cast<double>(a2);
   return std::isfinite(ll) ? ll : -1e300;

@@ -1117,8 +1117,8 @@ inline std::vector<double> ncvrg(const std::vector<double> &num, const std::vect
   for (std::size_t r = 0; r < hs.ng; ++r) {
     long double x = 0, y = 0;
     for (std::size_t p = 0; p < np; ++p) {
-      x += hs.fr[r * np + p] * tn[p];
-      if (den != nullptr) y += hs.fr[r * np + p] * td[p];
+      x += static_cast<long double>(hs.fr[r * np + p]) * tn[p];
+      if (den != nullptr) y += static_cast<long double>(hs.fr[r * np + p]) * td[p];
     }
     tg[r] = den != nullptr ? static_cast<double>(x) / static_cast<double>(y) : static_cast<double>(x);
   }
@@ -1237,7 +1237,7 @@ inline void ncvpw1(const Ncvd &d, const std::vector<std::size_t> &j, const std::
   for (std::size_t i = 0; i < n; ++i) {
     iv[i] = d.nv[j[i]] > 0;
     sv[u[i]] += iv[i];
-    swv[u[i]] += wv[i] * iv[i];
+    swv[u[i]] += static_cast<long double>(wv[i]) * iv[i];
     snv[u[i]] += d.nv[j[i]];
     s1[u[i]] += !d.h2[j[i]];
     s2[u[i]] += d.h2[j[i]] != 0;
@@ -1404,7 +1404,7 @@ inline bool ncvpv1(Ctx &c, const Ncvd &d, const std::vector<std::size_t> &s, con
         long double t = 0, n = 0;
         for (std::size_t i = 0; i < s.size(); ++i) {
           if (d.by && g[i] != dom[k]) continue;
-          t += pr[i] * y[i];
+          t += static_cast<long double>(pr[i]) * y[i];
           n += pr[i];
         }
         const double e1 = static_cast<double>(t) / static_cast<double>(n) - th[k], e2 = static_cast<double>(t) - tv[k];
@@ -1959,11 +1959,11 @@ bool ncvdf(Ctx &c, Val &out) {
           long double sna = 0, da = 0, nb = 0, db = 0;
           for (std::size_t j = 0; j < s.size(); ++j) {
             if (ina[j]) {
-              sna += pw[j] * y[j];
+              sna += static_cast<long double>(pw[j]) * y[j];
               da += pw[j];
             }
             if (inb[j]) {
-              nb += pw[j] * y[j];
+              nb += static_cast<long double>(pw[j]) * y[j];
               db += pw[j];
             }
           }

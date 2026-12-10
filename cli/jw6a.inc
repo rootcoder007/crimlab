@@ -102,7 +102,7 @@ bool bdq(Ctx &c, Val &out) {
     l += static_cast<long double>(dn) * p[n];
     lq += static_cast<long double>(std::max(dn - cc, 0.0)) * p[n];
     bs += static_cast<long double>(std::min(dn, cc)) * p[n];
-    if (n < nn) le += bir[n] * p[n];
+    if (n < nn) le += static_cast<long double>(bir[n]) * p[n];
   }
   const double L = static_cast<double>(l) + pn * (nnd * g + g2);
   const double Lq = static_cast<double>(lq) + pn * ((nnd - cc) * g + g2);
@@ -638,7 +638,7 @@ inline void trout(Ctx &c, const std::vector<double> &lam, double mu, const std::
     ok[j] = hast ? (pd[j] <= tgt ? 1 : 0) : INT_MIN;
     nok += hast && pd[j] <= tgt;
     sl += lam[j];
-    sw += lam[j] * pd[j];
+    sw += static_cast<long double>(lam[j]) * pd[j];
     pmx = std::max(pmx, pd[j]);
   }
   Frame fr, ph;
@@ -749,7 +749,7 @@ bool erlmap(Ctx &c, Val &out) {
         nok += pd[j] <= tgt;
         mx = std::max(mx, pd[j]);
         sl += lam[j];
-        sw += lam[j] * pd[j];
+        sw += static_cast<long double>(lam[j]) * pd[j];
       }
       gra.push_back(ra);
       gmu.push_back(mu);
@@ -950,7 +950,7 @@ inline void hwstart(const std::vector<double> &y, std::size_t f, bool mult, doub
         ok = false;
         break;
       }
-      s += w[static_cast<std::size_t>(q)] * x[static_cast<std::size_t>(j)];
+      s += static_cast<long double>(w[static_cast<std::size_t>(q)]) * x[static_cast<std::size_t>(j)];
     }
     if (ok) tr[static_cast<std::size_t>(i)] = static_cast<double>(s);
   }
