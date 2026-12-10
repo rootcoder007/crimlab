@@ -99,6 +99,52 @@ given a key, and
 Downloaded tables are cached in `tools::R_user_dir("crimlab", "cache")`;
 nothing else is written outside the paths the user names.
 
+## Options and environment variables
+
+Every setting that changes what the package does, in one place:
+
+- `FBI_API_KEY`: the api.data.gov key of
+  [`fbiget()`](https://rootcoder007.github.io/crimlab/reference/fbiget.md)
+  and
+  [`fbiblk()`](https://rootcoder007.github.io/crimlab/reference/fbiblk.md)
+  when `key` is not given (sent to api.usa.gov only).
+
+- `options(crimlab.data = )`: the address of the project's open data
+  service
+  ([`odls()`](https://rootcoder007.github.io/crimlab/reference/odtab.md),
+  [`odtab()`](https://rootcoder007.github.io/crimlab/reference/odtab.md),
+  [`indtabs()`](https://rootcoder007.github.io/crimlab/reference/indtabs.md),
+  [`indiex()`](https://rootcoder007.github.io/crimlab/reference/indiex.md)).
+
+- `options(crimlab.dl.dir = )`: the folder the parts of ranged downloads
+  are kept in between calls (by default `dl` in
+  `tools::R_user_dir("crimlab", "cache")`, which `R_USER_CACHE_DIR`
+  moves); it must be the user's own and closed to others (mode 0700).
+
+- `options(crimlab.opsfile = )` or `CRIMLAB_OPSFILE`: a file of
+  operations presets
+  ([`opspre()`](https://rootcoder007.github.io/crimlab/reference/opspre.md)).
+
+- `options(crimlab.plot = )`: the plotting defaults, set by
+  [`plotopt()`](https://rootcoder007.github.io/crimlab/reference/blpal.md).
+
+- `options(crimlab.examples = TRUE)`: run the examples that are long or
+  reach the network (off by default).
+
+- `options(crimlab.update = FALSE)`, `CRIMLAB_NO_UPDATE_CHECK` or
+  `CRIMLAB_UPDATE_CHECK`: the update notice
+  ([`updchk()`](https://rootcoder007.github.io/crimlab/reference/updchk.md)).
+
+- `CRIMLAB_LOCATION` and `CODECARBON_COUNTRY_ISO_CODE`: the place
+  [`dtctloc()`](https://rootcoder007.github.io/crimlab/reference/dtctloc.md)
+  reports.
+
+- `CRIMLAB_ASCII_ONLY`: set and not empty, text is printed in ASCII
+  only.
+
+`crimlab.drawblock` and `crimlab.opsship` exist for the package's own
+tests (a smaller block of draws, another shipped presets file).
+
 ## See also
 
 Useful links:

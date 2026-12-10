@@ -127,6 +127,33 @@ tables are cached in <code>tools::R_user_dir("crimlab", "cache")</code>; nothing
 else is written outside the paths the user names.</p>
     </div>
     <div class="section level2">
+    <h2 id="options-and-environment-variables">Options and environment variables<a class="anchor" aria-label="anchor" href="#options-and-environment-variables"></a></h2>
+
+
+<p>Every setting that changes what the package does, in one place:</p><ul><li><p><code>FBI_API_KEY</code>: the api.data.gov key of <code><a href="fbiget.html">fbiget()</a></code> and <code><a href="fbiblk.html">fbiblk()</a></code>
+when <code>key</code> is not given (sent to api.usa.gov only).</p></li>
+<li><p><code>options(crimlab.data = )</code>: the address of the project's open
+data service (<code><a href="odtab.html">odls()</a></code>, <code><a href="odtab.html">odtab()</a></code>, <code><a href="indtabs.html">indtabs()</a></code>, <code><a href="indiex.html">indiex()</a></code>).</p></li>
+<li><p><code>options(crimlab.dl.dir = )</code>: the folder the parts of ranged
+downloads are kept in between calls (by default <code>dl</code> in
+<code>tools::R_user_dir("crimlab", "cache")</code>, which <code>R_USER_CACHE_DIR</code>
+moves); it must be the user's own and closed to others (mode 0700).</p></li>
+<li><p><code>options(crimlab.opsfile = )</code> or <code>CRIMLAB_OPSFILE</code>: a file of
+operations presets (<code><a href="opspre.html">opspre()</a></code>).</p></li>
+<li><p><code>options(crimlab.plot = )</code>: the plotting defaults, set by
+<code><a href="blpal.html">plotopt()</a></code>.</p></li>
+<li><p><code>options(crimlab.examples = TRUE)</code>: run the examples that are
+long or reach the network (off by default).</p></li>
+<li><p><code>options(crimlab.update = FALSE)</code>, <code>CRIMLAB_NO_UPDATE_CHECK</code> or
+<code>CRIMLAB_UPDATE_CHECK</code>: the update notice (<code><a href="updchk.html">updchk()</a></code>).</p></li>
+<li><p><code>CRIMLAB_LOCATION</code> and <code>CODECARBON_COUNTRY_ISO_CODE</code>: the place
+<code><a href="dtctloc.html">dtctloc()</a></code> reports.</p></li>
+<li><p><code>CRIMLAB_ASCII_ONLY</code>: set and not empty, text is printed in
+ASCII only.</p></li>
+</ul><p><code>crimlab.drawblock</code> and <code>crimlab.opsship</code> exist for the package's own
+tests (a smaller block of draws, another shipped presets file).</p>
+    </div>
+    <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p>Useful links:</p><ul><li><p><a href="https://crimlab.dev/" class="external-link">https://crimlab.dev/</a></p></li>
 <li><p><a href="https://rootcoder007.github.io/crimlab/">https://rootcoder007.github.io/crimlab/</a></p></li>
