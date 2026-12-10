@@ -619,7 +619,7 @@ ph <- predict(fit, data.frame(x), type = "response")
 rskval(ph[out], fail[out], grp = len[out])$cal[c("grp", "oe", "citl")]
 #>       grp        oe          citl
 #> 1     all 0.9129802 -1.299215e-01
-#> 2 lenient 1.0000000 -4.927978e-14
+#> 2 lenient 1.0000000 -4.928977e-14
 #> 3  middle 1.0061151  8.450780e-03
 #> 4  strict 0.6714978 -5.367977e-01
 try(rskval(c(0.1, 0.2), c(1, 1)))
