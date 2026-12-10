@@ -86690,7 +86690,7 @@ static const Fdoc fdoc[] = {
     "environment variable 'FBI_API_KEY' (in ~/.Renviron). The key is\n"
     "sent as the 'X-Api-Key' header, never in the address; it is not\n"
     "printed, not kept, and not in any message or in the 'source'\n"
-    "attribute. It goes only to https://api.usa.gov: R's download\n"
+    "attribute. It goes only to <https://api.usa.gov>: R's download\n"
     "follows any redirect with the header, so each address is first\n"
     "asked without the key, and one that redirects is refused with the\n"
     "key never sent.\n"
