@@ -183,7 +183,7 @@ time), a message saying why and an invisible <code>NULL</code> (no error).</p>
 environment variable <code>FBI_API_KEY</code> (in <code>~/.Renviron</code>). The key is sent
 as the <code>X-Api-Key</code> header, never in the address; it is not printed,
 not kept, and not in any message or in the <code>source</code> attribute. It goes
-only to <a href="https://api.usa.gov" class="external-link">https://api.usa.gov</a>: R's download follows any redirect with the
+only to <code>api.usa.gov</code>: R's download follows any redirect with the
 header, so each address is first asked without the key, and one that
 redirects is refused with the key never sent.</p>
 <p>The offense codes are those of the interface's documentation (its
