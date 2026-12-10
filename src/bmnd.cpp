@@ -23,7 +23,7 @@ int word(const char *s) {
   while (*s == ' ') ++s;
   char b[4] = {0, 0, 0, 0};
   int k = 0;
-  for (; *s && *s != ' ' && k < 4; ++s, ++k) b[k] = static_cast<char>(std::tolower(*s));
+  for (; *s && *s != ' ' && k < 4; ++s, ++k) b[k] = static_cast<char>(std::tolower(static_cast<unsigned char>(*s)));
   while (*s == ' ') ++s;
   if (*s || k == 4) return NA_INTEGER;
   if (std::strcmp(b, "yes") == 0) return 1;

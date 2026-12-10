@@ -191,6 +191,9 @@ bool ydelim(Ctx &c, Val &out, char sep) {
   auto cell = [sep, &na](const std::string &s, bool miss, bool txt) {
     if (miss) return na;
     std::string o = s;
+    // a text cell a spreadsheet would read as a formula (= + - @, or a
+    // tab or CR before one) starts with ' instead: portal text is not ours
+    if (txt && !o.empty() && std::strchr("=+-@\t\r", o[0]) != nullptr) o.insert(0, 1, '\'');
     if (sep != ',') {
       for (char &ch : o) {
         if (ch == '\t' || ch == '\r' || ch == '\n') ch = ' ';

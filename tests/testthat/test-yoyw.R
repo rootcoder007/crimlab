@@ -173,6 +173,16 @@ test_that("a table written and read back is the table", {
                "\"x,\"\"y\"\"\"", fixed = TRUE)
   expect_match(yoytsv(data.frame(a = "x\ty", stringsAsFactors = FALSE)),
                "x y", fixed = TRUE)
+  # text a spreadsheet would run as a formula starts with '; numbers do not
+  f <- data.frame(a = c("=HYPERLINK(\"u\")", "+1", "-x", "@s", "ok"),
+                  n = c(-1, 2, 3, 4, 5), stringsAsFactors = FALSE)
+  for (w in list(yoycsv, yoytsv)) {
+    s <- w(f)
+    expect_false(grepl("(^|[,\t\n\"])[-=+@]", sub("^[^\n]*\n", "",
+      gsub("(^|[,\t\n])-[0-9]", "\\1N", s))))
+    expect_match(s, "'+1", fixed = TRUE)
+    expect_match(s, "'@s", fixed = TRUE)
+  }
   expect_match(yoyjs(data.frame(a = "q\"\n\001", b = Inf,
                                 stringsAsFactors = FALSE)),
                "\"q\\\"\\n\\u0001\"", fixed = TRUE)

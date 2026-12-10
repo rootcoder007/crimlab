@@ -2019,7 +2019,11 @@ std::string full(PyObject *v, double d) {
   return utf8(r.get());
 }
 
-void csvfield(std::string &o, const std::string &s) {
+// txt: a text cell; one a spreadsheet would read as a formula (= + - @,
+// or a tab or CR before one) starts with ' instead
+void csvfield(std::string &o, const std::string &s0, bool txt = false) {
+  std::string s = s0;
+  if (txt && !s.empty() && std::strchr("=+-@\t\r", s[0]) != nullptr) s.insert(0, 1, '\'');
   if (s.find_first_of(",\"\r\n") == std::string::npos) {
     o += s;
     return;
@@ -2039,7 +2043,7 @@ PyObject *csv(PyObject *const *a) {
   std::string o;
   for (std::size_t j = 0; j < t.nm.size(); ++j) {
     if (j > 0) o += ',';
-    csvfield(o, t.nm[j]);
+    csvfield(o, t.nm[j], true);
   }
   o += "\r\n";
   for (Py_ssize_t i = 0; i < t.n; ++i) {
@@ -2051,7 +2055,7 @@ PyObject *csv(PyObject *const *a) {
       if (v == Py_None) continue;
       if (k == BOOL) o += d != 0 ? "TRUE" : "FALSE";
       else if (k == NUMK || k == MISS) csvfield(o, PyLong_Check(v) ? str(v) : full(v, d));
-      else csvfield(o, k == TEXT ? utf8(v) : str(v));
+      else csvfield(o, k == TEXT ? utf8(v) : str(v), k == TEXT);
     }
     o += "\r\n";
   }

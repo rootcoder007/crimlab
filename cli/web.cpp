@@ -24,6 +24,7 @@
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
+#include <cctype>
 #include <cstring>
 #include <string>
 #ifndef __wasi__
@@ -31,11 +32,15 @@
 #endif
 #include <vector>
 
+#include "chunk.h"
 #include "jrun.h"
 #include "jweb.h"
 #include "json.h"
 
 #ifdef _WIN32
+#ifdef CLAB_NOQTIS
+#include <winsock2.h> // before windows.h, which would pull in the old winsock.h
+#endif
 #include <windows.h>
 #elif !defined(CLAB_NODL) && !defined(__wasi__)
 #include <dlfcn.h>
@@ -47,6 +52,8 @@
 #include <winsock2.h>
 #include <ws2tcpip.h>
 #else
+#include <cerrno>
+#include <fcntl.h>
 #include <netdb.h>
 #include <poll.h>
 #include <sys/socket.h>
@@ -100,6 +107,12 @@ struct Url {
   std::string host, port, path;
 };
 bool parse(const std::string &u, Url &r) {
+  // no space or control byte (a CR or LF would end the request line and
+  // start a header of the server's choosing: a Location can carry them)
+  for (char ch : u) {
+    const unsigned char c = static_cast<unsigned char>(ch);
+    if (c <= 0x20 || c == 0x7f) return false;
+  }
   std::size_t at;
   if (u.compare(0, 8, "https://") == 0) {
     r.tls = true;
@@ -206,7 +219,8 @@ const Curl &curl() {
     static const char *const names[] = {"libcurl-x64.dll", "libcurl.dll"};
     HMODULE h = nullptr;
     for (const char *n : names) {
-      if (h == nullptr) h = LoadLibraryA(n);
+      // never the current folder: the program's own, System32 and added ones
+      if (h == nullptr) h = LoadLibraryExA(n, nullptr, LOAD_LIBRARY_SEARCH_DEFAULT_DIRS);
     }
     auto get = [&](const char *s) {
       FARPROC f = h == nullptr ? nullptr : GetProcAddress(h, s);
@@ -340,6 +354,34 @@ int await(const Io &io, bool rd) {
   return poll(&p, 1, static_cast<int>(ms));
 #endif
 }
+// a socket's blocking mode on (1) or off (0)
+bool blockm(sock s, bool on) {
+#ifdef _WIN32
+  u_long nb = on ? 0 : 1;
+  return ioctlsocket(s, FIONBIO, &nb) == 0;
+#else
+  const int fl = fcntl(s, F_GETFL);
+  return fl >= 0 && fcntl(s, F_SETFL, on ? (fl & ~O_NONBLOCK) : (fl | O_NONBLOCK)) == 0;
+#endif
+}
+// connects within the request's deadline (a blocking connect waits the
+// system's own minutes on a host that does not answer)
+bool conn(const Io &io, const sockaddr *a, socklen_t n) {
+  if (!blockm(io.s, false)) return false;
+  if (connect(io.s, a, n) != 0) {
+#ifdef _WIN32
+    if (WSAGetLastError() != WSAEWOULDBLOCK) return false;
+#else
+    if (errno != EINPROGRESS) return false;
+#endif
+    int e = 0;
+    socklen_t el = sizeof e;
+    if (await(io, false) <= 0 || getsockopt(io.s, SOL_SOCKET, SO_ERROR, reinterpret_cast<char *>(&e), &el) != 0 ||
+        e != 0)
+      return false;
+  }
+  return blockm(io.s, true);
+}
 int nwr(void *u, const uint8_t *b, size_t n) {
   Io &io = *static_cast<Io *>(u);
   while (n > 0) {
@@ -411,8 +453,8 @@ void bynq(const Url &u, const Opt &o, Ans &a) {
   for (addrinfo *p = ai; p != nullptr && io.s == NOSOCK; p = p->ai_next) {
     sock s = socket(p->ai_family, p->ai_socktype, p->ai_protocol);
     if (s == NOSOCK) continue;
-    // note: a blocking connect, bounded by the system's own timeout
-    if (connect(s, p->ai_addr, static_cast<int>(p->ai_addrlen)) == 0) {
+    const Io t{s, o.end};
+    if (conn(t, p->ai_addr, static_cast<socklen_t>(p->ai_addrlen))) {
       io.s = s;
     } else {
       sclose(s);
@@ -462,7 +504,10 @@ void bynq(const Url &u, const Opt &o, Ans &a) {
       break;
     }
   }
-  // a server that closes without close_notify: the body is checked by its length below
+  // a read that ended in an error (a cut without close_notify, a record that
+  // fails its check): the body counts only if its own framing says it is
+  // whole (Content-Length met, or the last chunk seen) - checked below
+  const bool broke = k != NQOK;
   nqtlfree(t);
   sclose(io.s);
   if (!a.err.empty()) return;
@@ -492,27 +537,32 @@ void bynq(const Url &u, const Opt &o, Ans &a) {
     while (!v.empty() && (v[0] == ' ' || v[0] == '\t')) v.erase(0, 1);
     if (key == "location") a.loc = v;
     if (key == "retry-after") a.after = v;
-    if (key == "content-length") len = std::atoll(v.c_str());
+    if (key == "content-length") {
+      // digits only, and two different lengths are a malformed answer
+      long long n = 0;
+      bool ok = !v.empty();
+      for (char ch : v) {
+        if (ch < '0' || ch > '9' || n > 1000000000000000LL) {
+          ok = false;
+          break;
+        }
+        n = n * 10 + (ch - '0');
+      }
+      if (!ok || (len >= 0 && n != len)) {
+        a.err = "the answer's Content-Length is not one number";
+        return;
+      }
+      len = n;
+    }
     if (key == "transfer-encoding" && v.find("chunked") != std::string::npos) chunked = true;
   }
   if (o.head || a.code == 204 || a.code == 304) body.clear();
   if (chunked && !body.empty()) {
     std::string out;
-    std::size_t p = 0;
-    for (;;) {
-      const std::size_t e = body.find("\r\n", p);
-      if (e == std::string::npos) {
-        a.err = "the chunked answer is cut short";
-        return;
-      }
-      const unsigned long long n = std::strtoull(body.substr(p, e - p).c_str(), nullptr, 16);
-      if (n == 0) break;
-      if (e + 2 + n > body.size()) {
-        a.err = "the chunked answer is cut short";
-        return;
-      }
-      out.append(body, e + 2, n);
-      p = e + 2 + n + 2;
+    const int u = unchunk(body, out);
+    if (u != 0) {
+      a.err = u == 1 ? "the chunked answer is cut short" : "the chunked answer is malformed";
+      return;
     }
     body.swap(out);
   } else if (len >= 0 && !o.head) {
@@ -522,6 +572,11 @@ void bynq(const Url &u, const Opt &o, Ans &a) {
       return;
     }
     body.resize(static_cast<std::size_t>(len));
+  } else if (broke && !o.head && a.code != 204 && a.code != 304) {
+    // delimited only by the end of the connection, and that end was not clean
+    a.err = "the connection broke before the answer ended";
+    a.tmo = std::chrono::steady_clock::now() >= o.end;
+    return;
   }
   sink(a, o, body.data(), body.size(), got);
 }

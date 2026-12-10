@@ -24,7 +24,7 @@ import java.util.function.Function;
 /**
  * The network clients of the R package ({@code ckanres}, {@code odtab}, {@code fbiget}, ...). The
  * request each makes and the reading of each answer are the kernels' ({@code cli/jweb.inc}); when
- * a client asks for a request, {@link Crimlab#jrun} fetches it with {@link #fetcher} and calls
+ * a client asks for a request, {@link Crimlab#jrun} fetches it with {@link #fetcher()} and calls
  * the client again with the answers so far, until its result. The fetcher is {@link #fetch}, by
  * {@code java.net.http}: https unless the address is http, certificates and host names verified
  * (the JDK's), redirects followed here only to the same host and never from https to http, the
@@ -35,11 +35,28 @@ import java.util.function.Function;
 public final class Web {
   private Web() {}
 
+  // set only through fetcher(Function): no field open to every class
+  private static volatile Function<String, String> fetcher = Web::fetch;
+
   /**
-   * Answers one request (a JSON object: url, hdr, wait, max, redir, head, dest) with its answer (a
-   * JSON object: code, body, loc, after, err, tmo); {@link #fetch} unless set to another.
+   * The function that answers one request (a JSON object: url, hdr, wait, max, redir, head, dest)
+   * with its answer (a JSON object: code, body, loc, after, err, tmo); {@link #fetch} unless set
+   * to another.
+   *
+   * @return the fetcher in use
    */
-  public static volatile Function<String, String> fetcher = Web::fetch;
+  public static Function<String, String> fetcher() {
+    return fetcher;
+  }
+
+  /**
+   * Sets the fetcher (for a proxy, saved answers or a test); null restores {@link #fetch}.
+   *
+   * @param f the new fetcher, or null
+   */
+  public static void fetcher(Function<String, String> f) {
+    fetcher = f != null ? f : Web::fetch;
+  }
 
   private static boolean same(String a, String b) {
     return a.equals(b) || ("www." + a).equals(b) || a.equals("www." + b);

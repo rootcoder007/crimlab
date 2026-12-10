@@ -40,6 +40,35 @@ tables are cached in \code{tools::R_user_dir("crimlab", "cache")}; nothing
 else is written outside the paths the user names.
 }
 
+\section{Options and environment variables}{
+
+Every setting that changes what the package does, in one place:
+\itemize{
+\item \code{FBI_API_KEY}: the api.data.gov key of \code{\link[=fbiget]{fbiget()}} and \code{\link[=fbiblk]{fbiblk()}}
+when \code{key} is not given (sent to api.usa.gov only).
+\item \code{options(crimlab.data = )}: the address of the project's open
+data service (\code{\link[=odls]{odls()}}, \code{\link[=odtab]{odtab()}}, \code{\link[=indtabs]{indtabs()}}, \code{\link[=indiex]{indiex()}}).
+\item \code{options(crimlab.dl.dir = )}: the folder the parts of ranged
+downloads are kept in between calls (by default \code{dl} in
+\code{tools::R_user_dir("crimlab", "cache")}, which \code{R_USER_CACHE_DIR}
+moves); it must be the user's own and closed to others (mode 0700).
+\item \code{options(crimlab.opsfile = )} or \code{CRIMLAB_OPSFILE}: a file of
+operations presets (\code{\link[=opspre]{opspre()}}).
+\item \code{options(crimlab.plot = )}: the plotting defaults, set by
+\code{\link[=plotopt]{plotopt()}}.
+\item \code{options(crimlab.examples = TRUE)}: run the examples that are
+long or reach the network (off by default).
+\item \code{options(crimlab.update = FALSE)}, \code{CRIMLAB_NO_UPDATE_CHECK} or
+\code{CRIMLAB_UPDATE_CHECK}: the update notice (\code{\link[=updchk]{updchk()}}).
+\item \code{CRIMLAB_LOCATION} and \code{CODECARBON_COUNTRY_ISO_CODE}: the place
+\code{\link[=dtctloc]{dtctloc()}} reports.
+\item \code{CRIMLAB_ASCII_ONLY}: set and not empty, text is printed in
+ASCII only.
+}
+\code{crimlab.drawblock} and \code{crimlab.opsship} exist for the package's own
+tests (a smaller block of draws, another shipped presets file).
+}
+
 \seealso{
 Useful links:
 \itemize{

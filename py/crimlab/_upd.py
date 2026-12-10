@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import os
 import re
+import logging
 import sys
 import threading
 import time
@@ -37,9 +38,12 @@ def parse(location: Optional[str]) -> Optional[str]:
 def latest(timeout: float = 2.0) -> Optional[str]:
     """The version of the latest release, or None when it cannot be had."""
     import http.client
+    import ssl
 
     try:
-        c = http.client.HTTPSConnection(HOST, timeout=timeout)
+        c = http.client.HTTPSConnection(
+            HOST, timeout=timeout, context=ssl.create_default_context()
+        )
         try:
             c.request("HEAD", PATH, headers={"User-Agent": "crimlab"})
             return parse(c.getresponse().getheader("Location"))
@@ -79,8 +83,8 @@ def write(path: str, now: float, v: Optional[str]) -> None:
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "w", encoding="ascii") as f:
             f.write(f"{now:.0f} {v or '-'}\n")
-    except OSError:
-        pass
+    except OSError as e:
+        logging.getLogger("crimlab").debug("cannot keep the update answer: %r", e)
 
 
 def off(live: bool) -> bool:
@@ -203,5 +207,7 @@ def notify(cur: str) -> None:
         m = message(cur, path, time.time(), ask)
         if m:
             print(m, file=sys.stderr)
-    except Exception:
-        pass
+    # import crimlab never fails on the notice, whatever goes wrong in it
+    except Exception as e:  # noqa: BLE001
+        # logged, not shown: the notice is optional, a failure is not lost
+        logging.getLogger("crimlab").debug("update notice failed: %r", e)

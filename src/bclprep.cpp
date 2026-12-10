@@ -47,7 +47,7 @@ SEXP C_clab_r_grpred(SEXP gid, SEXP x, SEXP ng_, SEXP op_) {
       }
     }
     for (std::size_t k = 0; k < sg; ++k) {
-      // ponytail: NA past INT_MAX as sum() gives it, without its warning
+      // NA past INT_MAX as sum() gives it, without its warning
       // (the counts summed here are 0 to 2 per row)
       const bool big = a[k] > INT32_MAX || a[k] < -INT32_MAX;
       o[k] = na[k] || big ? NA_INTEGER : static_cast<int>(a[k]);

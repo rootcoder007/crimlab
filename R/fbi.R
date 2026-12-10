@@ -24,7 +24,10 @@
 #' (<https://api.data.gov/signup/>), given as `key` or, better, in the
 #' environment variable `FBI_API_KEY` (in `~/.Renviron`). The key is sent
 #' as the `X-Api-Key` header, never in the address; it is not printed,
-#' not kept, and not in any message or in the `source` attribute.
+#' not kept, and not in any message or in the `source` attribute. It goes
+#' only to https://api.usa.gov: R's download follows any redirect with the
+#' header, so each address is first asked without the key, and one that
+#' redirects is refused with the key never sent.
 #'
 #' The offense codes are those of the interface's documentation (its
 #' OpenAPI description on the Explorer's "API" page): for `"summarized"`
@@ -914,10 +917,43 @@ nibjn <- function(tabs, unit = c("offense", "incident", "victim")) {
 #' @noRd
 .fbimask <- function(text, key) gsub(key, "<key>", text, fixed = TRUE)
 
+#' Before the key goes out: url is on the interface (https, api.usa.gov),
+#' and asked without the key it does not redirect. R's libcurl connection
+#' follows every redirect and sends the X-Api-Key header along wherever
+#' it leads, with no way to stop it; so a URL that redirects is refused
+#' and the key is never sent. (A server that redirects only a request with
+#' a key is not caught; that server is the one that issued the key.)
+#' @noRd
+.fbikeyok <- function(url, wait) {
+  if (!startsWith(url, paste0(.fbiapiurl, "/"))) {
+    stop("the key is not sent: the address is not on ", .fbiapiurl,
+         call. = FALSE)
+  }
+  h <- tryCatch(
+    .fbihead(url, as.integer(ceiling(wait))),
+    error = function(e) NULL
+  )
+  st <- attr(h, "status")
+  if (!is.null(st) && st >= 300 && st < 400) {
+    loc <- sub("^[Ll]ocation:[[:space:]]*", "",
+               grep("^[Ll]ocation:", h, value = TRUE)[1L])
+    stop("the key is not sent: api.usa.gov redirects (", st, ") to ",
+         trimws(if (is.na(loc)) "another address" else loc), call. = FALSE)
+  }
+  invisible(TRUE)
+}
+
+#' The headers of url without following a redirect (a seam for tests).
+#' @noRd
+.fbihead <- function(url, wait) {
+  curlGetHeaders(url, redirect = FALSE, timeout = wait)
+}
+
 #' url downloaded to dest with the key in the X-Api-Key header (the
 #' download itself, apart so that a test can stand in for it).
 #' @noRd
 .fbidl <- function(url, dest, key, wait) {
+  if (grepl("^https?://", url)) .fbikeyok(url, wait)
   to <- suppressWarnings(as.numeric(getOption("timeout", 60))[1L])
   old <- options(timeout = max(wait, to, na.rm = TRUE))
   on.exit(options(old), add = TRUE)
@@ -957,6 +993,9 @@ nibjn <- function(tabs, unit = c("offense", "incident", "victim")) {
 #' (400), else as .odwhy() says it.
 #' @noRd
 .fbiwhy <- function(m, url, wait) {
+  if (startsWith(m, "the key is not sent")) {
+    return(m)
+  }
   if (grepl("status was '403|Forbidden", m)) {
     return(paste(
       "api.usa.gov refused the key (403): check FBI_API_KEY, or ask for",

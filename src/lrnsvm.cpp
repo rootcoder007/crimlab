@@ -146,7 +146,7 @@ int svmfit(const SvmIn &in, SvmOut &o) {
   // free multipliers solve the optimality conditions, a linear system
   // (Q_FF a_F + y_F nu = 1 - Q_FB a_B, y_F'a_F = -y_B'a_B). The solution
   // is kept when it lies inside the box; else the decomposition's stands.
-  // ponytail: up to 1000 free rows and 5000 rows (a dense solve), beyond
+  // Up to 1000 free rows and 5000 rows (a dense solve), beyond
   // that the decomposition's answer to eps
   if (it < in.maxit && n <= 5000) {
     std::vector<int> F;

@@ -88,7 +88,7 @@ struct Net {
 // returned, when H is not positive definite at b or the end point is
 // worse: E above that at b, or (when BFGS stopped within rounding of the
 // minimum) E above it by more than 8 eps |E| or a gradient no smaller.
-// ponytail: H is n0 x n0, rebuilt each step from 2 n0 gradients; above
+// H is n0 x n0, rebuilt each step from 2 n0 gradients; above
 // 2000 weights the finish is not run (Hessian-vector products would lift it)
 const char *mlpnwt(Net &net, int n0, std::vector<double> &b, double &fv) {
   if (n0 > 2000) return "more than 2000 weights: the Newton finish was not run";

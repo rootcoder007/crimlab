@@ -295,6 +295,34 @@ bool slurp(std::FILE *f, std::string &s) {
 
 // Printing a result.
 
+// Text from a data server (a table's cells and column names, a redirect it
+// asked for) never reaches the terminal as control sequences: C0 bytes, DEL
+// and the C1 controls (UTF-8 C2 80..C2 9F) are written as \xNN. Newlines
+// and tabs stay only where kept (error messages are several lines).
+std::string tsafe(const std::string &s, bool keep = false) {
+  std::string o;
+  static const char hx[] = "0123456789abcdef";
+  // w: the bytes the character at i takes; the counter moves only here
+  std::size_t w = 1;
+  for (std::size_t i = 0; i < s.size(); i += w) {
+    const unsigned char c = static_cast<unsigned char>(s[i]);
+    const bool c1 = c == 0xc2 && i + 1 < s.size() &&
+                    static_cast<unsigned char>(s[i + 1]) >= 0x80 &&
+                    static_cast<unsigned char>(s[i + 1]) <= 0x9f;
+    if ((c < 0x20 && !(keep && (c == '\n' || c == '\t'))) || c == 0x7f || c1) {
+      w = c1 ? 2 : 1;
+      const unsigned char b = c1 ? static_cast<unsigned char>(s[i + 1]) : c;
+      o += "\\x";
+      o += hx[b >> 4];
+      o += hx[b & 15];
+    } else {
+      w = 1;
+      o += static_cast<char>(c);
+    }
+  }
+  return o;
+}
+
 bool scalar(const Val &v) { return v.t != Val::ARR && v.t != Val::OBJ; }
 
 bool frame(const Val &v) {
@@ -326,23 +354,27 @@ void cols(const std::vector<std::string> &head, const std::vector<std::vector<Va
   std::vector<std::size_t> w(nc);
   std::vector<bool> left(nc, true);
   for (std::size_t j = 0; j < nc; ++j) {
-    w[j] = head[j].size();
+    w[j] = tsafe(head[j]).size();
     for (const Val &x : c[j]) {
-      w[j] = std::max(w[j], fmt(x).size());
+      w[j] = std::max(w[j], tsafe(fmt(x)).size());
       if (x.t == Val::NUM) left[j] = false;
     }
   }
-  if (!head.empty() && !head[0].empty()) row(head, w, left);
+  if (!head.empty() && !head[0].empty()) {
+    std::vector<std::string> hs(nc);
+    for (std::size_t j = 0; j < nc; ++j) hs[j] = tsafe(head[j]);
+    row(hs, w, left);
+  }
   for (std::size_t i = 0; i < nr; ++i) {
     std::vector<std::string> r(nc);
-    for (std::size_t j = 0; j < nc; ++j) r[j] = fmt(c[j][i]);
+    for (std::size_t j = 0; j < nc; ++j) r[j] = tsafe(fmt(c[j][i]));
     row(r, w, left);
   }
 }
 
 void show(const Val &v) {
   if (scalar(v)) {
-    std::printf("%s\n", fmt(v).c_str());
+    std::printf("%s\n", tsafe(fmt(v)).c_str());
   } else if (v.t == Val::ARR) {
     for (const Val &x : v.a) show(x);
   } else if (frame(v)) {
@@ -363,7 +395,7 @@ void show(const Val &v) {
     if (!nm.empty()) cols({"", ""}, {nm, val});
     for (std::size_t i = 0; i < v.a.size(); ++i) {
       if (scalar(v.a[i])) continue;
-      std::printf("\n%s:\n", v.k[i].c_str());
+      std::printf("\n%s:\n", tsafe(v.k[i]).c_str());
       show(v.a[i]);
     }
   }
@@ -676,17 +708,32 @@ int selfupd(bool insec) {
       "if($pr.ExitCode -ne 0){throw 'the signature of SHA256SUMS does not verify; nothing was changed'}};"
       "$w=Get-Content \"$t\\S\"|ForEach-Object{$p=$_ -split '\\s+';if($p[1] -eq 'install.ps1' -or $p[1] -eq '*install.ps1'){$p[0]}}|Select-Object -First 1;"
       "if($w -ne (Get-FileHash \"$t\\i.ps1\" -Algorithm SHA256).Hash.ToLower()){throw 'install.ps1 does not match SHA256SUMS; nothing was changed'};"
+      // the release SHA256SUMS names; never one older than this copy (as on Unix)
+      "$nv=$null;foreach($l in Get-Content \"$t\\S\"){if($l -match '^[0-9a-f]+\\s+\\*?crimlab-([0-9][0-9.]*[0-9])-'){$nv=$Matches[1];break}};"
+      "if($nv -and -not ([version]$nv -gt [version]$env:CLUPDCUR)){Write-Host \"crimlab $env:CLUPDCUR is up to date (the newest release found is $nv)\";exit 0};"
       "$env:CRIMLAB_BASE=$base;& powershell -NoProfile -ExecutionPolicy Bypass -File \"$t\\i.ps1\";exit $LASTEXITCODE";
   _putenv_s("CRIMLAB_PREFIX", prefix.c_str());
   _putenv_s("CLUPDSIGNER", CLAB_SIGNER);
+  _putenv_s("CLUPDCUR", CLAB_VER);
   _putenv_s("CLUPDINSEC", insec ? "1" : "");
   // the installer checks the archive with the key built in, or not at all
   // only with --insecure; never as the environment says
   _putenv_s("CRIMLAB_VERIFY", insec ? "0" : "");
   _putenv_s("CRIMLAB_SIGNER", "");
   const std::string enc = b64u16(ps);
-  const intptr_t rc = _spawnlp(_P_WAIT, "powershell.exe", "powershell.exe", "-NoProfile", "-ExecutionPolicy",
-                               "Bypass", "-EncodedCommand", enc.c_str(), static_cast<char *>(NULL));
+  // powershell.exe by its full path in System32: a bare name is looked for
+  // in the current folder first, where anyone could have put one
+  // (no system folder: a failed run, so the program moved aside comes back)
+  char ps1[MAX_PATH + 64];
+  const UINT sl = GetSystemDirectoryA(ps1, MAX_PATH);
+  intptr_t rc = -1;
+  if (sl == 0 || sl >= MAX_PATH) {
+    std::fprintf(stderr, "crimlab update: cannot find the Windows system folder\n");
+  } else {
+    std::strcat(ps1, "\\WindowsPowerShell\\v1.0\\powershell.exe");
+    rc = _spawnl(_P_WAIT, ps1, "powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass",
+                 "-EncodedCommand", enc.c_str(), static_cast<char *>(NULL));
+  }
   if (rc != 0) {
     MoveFileExA(old.c_str(), exe.c_str(), MOVEFILE_REPLACE_EXISTING);
     return fail("the update did not finish; this copy was put back.", 1);
@@ -883,7 +930,7 @@ static int mainb(int argc, char **argv) {
     out.push_back('\0');
   }
   if (rc != CLAB_OK) {
-    std::fprintf(stderr, "%s\n", out.data());
+    std::fprintf(stderr, "%s\n", tsafe(out.data(), true).c_str());
     return 1;
   }
   if (json) {

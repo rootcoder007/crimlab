@@ -249,6 +249,27 @@ void famtest(tk &T, int big) {
       const double mu = s / ns, se = std::sqrt((s2 / ns - mu * mu) / ns);
       tk_lt(T, "crw.ks83", std::fabs(mu - e[k]), 4 * se);
     }
+    // c just below 1: the old (1 - c) form lost the digits here; the
+    // expansion sum (k - 1 - i) c^(i+1), in long double, is the reference,
+    // and c = 1 - 1e-12 sits within 1e-9 of the straight line
+    {
+      const double cs[3] = {1 - 1e-12, 0.999999, -0.7};
+      double m1[8], ob1[8];
+      for (double cc : cs) {
+        clab_crwmsd(sx, sy, 0, 1.5, 2.5, cc, 8, ob1, m1);
+        for (int k = 1; k <= 8; ++k) {
+          long double s = 0, pw = 1;
+          for (int i = 0; i + 2 <= k; ++i) {
+            pw *= cc;
+            s += static_cast<long double>(k - 1 - i) * pw;
+          }
+          const double ref = static_cast<double>(k * 2.5L + 2.0L * 1.5L * 1.5L * s);
+          tk_eq(T, "crw.near1", m1[k - 1], ref, 1e-12 * ref);
+        }
+      }
+      clab_crwmsd(sx, sy, 0, 1, 1, 1 - 1e-12, 8, ob1, m1);
+      tk_eq(T, "crw.near1.line", m1[7], 64, 1e-9);
+    }
     const double rep[3] = {0, 0, 1};
     tk_ieq(T, "crw.repeat", clab_crwfit(rep, rep, 3, st, tu, o), CLAB_EDOM);
   }

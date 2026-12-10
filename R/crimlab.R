@@ -24,6 +24,33 @@
 #' tables are cached in `tools::R_user_dir("crimlab", "cache")`; nothing
 #' else is written outside the paths the user names.
 #'
+#' @section Options and environment variables:
+#' Every setting that changes what the package does, in one place:
+#' \itemize{
+#'   \item `FBI_API_KEY`: the api.data.gov key of [fbiget()] and [fbiblk()]
+#'     when `key` is not given (sent to api.usa.gov only).
+#'   \item `options(crimlab.data = )`: the address of the project's open
+#'     data service ([odls()], [odtab()], [indtabs()], [indiex()]).
+#'   \item `options(crimlab.dl.dir = )`: the folder the parts of ranged
+#'     downloads are kept in between calls (by default `dl` in
+#'     `tools::R_user_dir("crimlab", "cache")`, which `R_USER_CACHE_DIR`
+#'     moves); it must be the user's own and closed to others (mode 0700).
+#'   \item `options(crimlab.opsfile = )` or `CRIMLAB_OPSFILE`: a file of
+#'     operations presets ([opspre()]).
+#'   \item `options(crimlab.plot = )`: the plotting defaults, set by
+#'     [plotopt()].
+#'   \item `options(crimlab.examples = TRUE)`: run the examples that are
+#'     long or reach the network (off by default).
+#'   \item `options(crimlab.update = FALSE)`, `CRIMLAB_NO_UPDATE_CHECK` or
+#'     `CRIMLAB_UPDATE_CHECK`: the update notice ([updchk()]).
+#'   \item `CRIMLAB_LOCATION` and `CODECARBON_COUNTRY_ISO_CODE`: the place
+#'     [dtctloc()] reports.
+#'   \item `CRIMLAB_ASCII_ONLY`: set and not empty, text is printed in
+#'     ASCII only.
+#' }
+#' `crimlab.drawblock` and `crimlab.opsship` exist for the package's own
+#' tests (a smaller block of draws, another shipped presets file).
+#'
 #' @keywords internal
 #' @useDynLib crimlab, .registration = TRUE
 "_PACKAGE"

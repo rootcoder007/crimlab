@@ -243,17 +243,19 @@ int clab_crwmsd(const double *x, const double *y, int n, double ml,
     }
   }
   if (!kutil::nonneg(ml) || !kutil::nonneg(ml2) || !(c >= -1.0 && c <= 1.0)) return CLAB_EDOM;
+  // Kareiva and Shigesada (1983), symmetric turning: E R_k^2 = k E l^2 +
+  // 2 (E l)^2 c / (1 - c) (k - (1 - c^k) / (1 - c)). Expanding the
+  // geometric sums, c / (1 - c) (k - (1 - c^k) / (1 - c)) =
+  // S_k = sum_{i=0}^{k-2} (k - 1 - i) c^(i+1), with S_1 = 0 and
+  // S_{k+1} = S_k + G_k, G_k = c + ... + c^k: no division by 1 - c, so no
+  // loss of precision as c nears 1, and c = 1 gives S_k = k (k - 1) / 2,
+  // the straight line, without a case of its own
+  double s = 0.0, g = 0.0, pw = 1.0;
   for (int k = 1; k <= h; ++k) {
-    // Kareiva and Shigesada (1983), symmetric turning: E R_k^2 = k E l^2 +
-    // 2 (E l)^2 c / (1 - c) (k - (1 - c^k) / (1 - c)); the limit c -> 1 is
-    // k E l^2 + (E l)^2 k (k - 1), a straight line
-    double v;
-    if (c == 1.0) {
-      v = k * ml2 + ml * ml * k * (k - 1.0);
-    } else {
-      v = k * ml2 + 2.0 * ml * ml * c / (1.0 - c) * (k - (1.0 - std::pow(c, k)) / (1.0 - c));
-    }
-    msd[k - 1] = v;
+    msd[k - 1] = k * ml2 + 2.0 * ml * ml * s;
+    pw *= c;
+    g += pw;
+    s += g;
   }
   return CLAB_OK;
 } CLAB_CATCH(CLAB_ENOMEM)

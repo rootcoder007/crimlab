@@ -66,7 +66,9 @@ class Table(dict[str, list[Any]]):
         comma, a quote or a line break quoted. Numbers in full (the shortest
         text that reads back to the same double), None (R's NA) as an
         empty field, NaN and the infinities as NaN, Inf and -Inf, bools as
-        TRUE and FALSE."""
+        TRUE and FALSE. A text cell starting with =, +, -, @, a tab or a
+        carriage return gets a leading ' so a spreadsheet does not run it
+        as a formula."""
         return str(_clab.csv(self))
 
     def json(self) -> str:

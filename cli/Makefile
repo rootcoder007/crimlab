@@ -152,7 +152,11 @@ $(SO): $(KO)
 crimlab: $(B)/main.o libcrimlab.a
 	$(CXX) $(CXXFLAGS) $(LDFLAGS) -o $@ $(B)/main.o libcrimlab.a $(WEBLIB) $(LDLIBS)
 
-check: crimlab
+tchunk: tchunk.cpp chunk.h
+	$(CXX) $(CXXFLAGS) $(LDFLAGS) -o $@ tchunk.cpp
+
+check: crimlab tchunk
+	./tchunk
 	sh test.sh ./crimlab
 
 install: all
@@ -169,6 +173,6 @@ install: all
 	install -m 644 crimlab-fn.7 $(DESTDIR)$(MANDIR)/man7/crimlab-fn.7
 
 clean:
-	rm -rf $(B) crimlab libcrimlab.a $(SO)
+	rm -rf $(B) crimlab tchunk libcrimlab.a $(SO)
 
 .PHONY: all check install clean

@@ -38,8 +38,13 @@ jobs:
           key: lean-${{ hashFiles('inst/lean/lean-toolchain', 'inst/lean/lake-manifest.json') }}
       - name: Install elan
         run: |
-          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
-          sh /tmp/elan-init.sh -y --default-toolchain none
+          # elan v4.5.0, the release binary, pinned by its SHA-256 (the
+          # script on the master branch moves and fetches whatever is newest)
+          u=https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          curl -sSfL "$u" -o "$RUNNER_TEMP/elan.tgz"
+          echo "797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4  $RUNNER_TEMP/elan.tgz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/elan.tgz" -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP/elan-init" -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Prebuilt Mathlib
         run: lake exe cache get

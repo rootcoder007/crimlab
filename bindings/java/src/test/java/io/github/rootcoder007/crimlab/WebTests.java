@@ -38,11 +38,11 @@ final class WebTests {
     String q = "{\"pid\":\"35-10-0177-01\",\"resp\":[{\"code\":200,\"body\":" + Web.json(WDS) + "}]}";
     String want = "\"https://www150.statcan.gc.ca/n1/tbl/csv/35100177-eng.zip\"";
     ck("scres saved", Crimlab.jrun("scres", q).equals(want));
-    var old = Web.fetcher;
+    var old = Web.fetcher();
     try {
-      Web.fetcher = r -> "{\"code\":200,\"body\":" + Web.json(WDS) + "}";
+      Web.fetcher(r -> "{\"code\":200,\"body\":" + Web.json(WDS) + "}");
       ck("scres fetcher", Crimlab.jrun("scres", "{\"pid\":35100177}").equals(want));
-      Web.fetcher = r -> "{\"code\":404}";
+      Web.fetcher(r -> "{\"code\":404}");
       try {
         Crimlab.jrun("ckanres", "{\"portal\":\"https://data.ontario.ca\",\"id\":\"a\"}");
         ck("404 refused", false);
@@ -50,7 +50,7 @@ final class WebTests {
         ck("404 " + e.getMessage(), e.getMessage().contains("does not serve the dataset `a` (404)"));
       }
     } finally {
-      Web.fetcher = old;
+      Web.fetcher(old);
     }
     HttpServer s = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
     s.createContext("/", x -> {

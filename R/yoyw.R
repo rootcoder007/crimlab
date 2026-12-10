@@ -210,7 +210,11 @@ print.yoysmry <- function(x, ...) {
 #' come first as comments. In CSV a field holding a comma, a quote or a
 #' line break is quoted, and an empty text field is written as `""` so
 #' that it stays apart from a missing value written as empty. A TSV field
-#' cannot hold a tab or a line break, so those become spaces. `yoyjs()`
+#' cannot hold a tab or a line break, so those become spaces. A text
+#' field starting with `=`, `+`, `-`, `@`, a tab or a carriage return gets
+#' a leading `'` in both, so a spreadsheet opening the file shows the text
+#' and does not run it as a formula: portal text is written by others.
+#' `yoyjs()`
 #' writes a JSON object of the `meta` lines, the summary ([yoysmry()]) and
 #' the rows, every digit kept. `yoymd()` writes a Markdown table for
 #' reading, with the values rounded for display and Markdown's own
@@ -551,6 +555,12 @@ yoymd <- function(x, file = NULL, digits = 1L, align = TRUE, meta = NULL) {
   d <- .yexp(x, digits, fn)
   m <- .ymeta(meta, fn)
   cell <- function(v, txt) {
+    # a text cell a spreadsheet would read as a formula (= + - @, or a
+    # tab or CR before one) starts with ' instead: portal text is not ours
+    if (txt) {
+      f <- !is.na(v) & grepl("^[-=+@\t\r]", v)
+      v[f] <- paste0("'", v[f])
+    }
     out <- ifelse(is.na(v), na, v)
     if (sep != ",") {
       return(gsub("[\t\r\n]", " ", out))

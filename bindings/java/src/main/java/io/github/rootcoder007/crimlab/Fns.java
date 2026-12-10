@@ -56925,10 +56925,14 @@ public final class Fns {
    * comma, a quote or a line break is quoted, and an empty text field
    * is written as '""' so that it stays apart from a missing value
    * written as empty. A TSV field cannot hold a tab or a line break, so
-   * those become spaces. 'yoyjs()' writes a JSON object of the 'meta'
-   * lines, the summary ('yoysmry()') and the rows, every digit kept.
-   * 'yoymd()' writes a Markdown table for reading, with the values
-   * rounded for display and Markdown's own characters escaped.
+   * those become spaces. A text field starting with '=', '+', '-', '&#64;',
+   * a tab or a carriage return gets a leading ' in both, so a
+   * spreadsheet opening the file shows the text and does not run it as
+   * a formula: portal text is written by others. 'yoyjs()' writes a
+   * JSON object of the 'meta' lines, the summary ('yoysmry()') and the
+   * rows, every digit kept. 'yoymd()' writes a Markdown table for
+   * reading, with the values rounded for display and Markdown's own
+   * characters escaped.
    *
    * Arguments:
    *
@@ -56999,10 +57003,14 @@ public final class Fns {
    * comma, a quote or a line break is quoted, and an empty text field
    * is written as '""' so that it stays apart from a missing value
    * written as empty. A TSV field cannot hold a tab or a line break, so
-   * those become spaces. 'yoyjs()' writes a JSON object of the 'meta'
-   * lines, the summary ('yoysmry()') and the rows, every digit kept.
-   * 'yoymd()' writes a Markdown table for reading, with the values
-   * rounded for display and Markdown's own characters escaped.
+   * those become spaces. A text field starting with '=', '+', '-', '&#64;',
+   * a tab or a carriage return gets a leading ' in both, so a
+   * spreadsheet opening the file shows the text and does not run it as
+   * a formula: portal text is written by others. 'yoyjs()' writes a
+   * JSON object of the 'meta' lines, the summary ('yoysmry()') and the
+   * rows, every digit kept. 'yoymd()' writes a Markdown table for
+   * reading, with the values rounded for display and Markdown's own
+   * characters escaped.
    *
    * Arguments:
    *
@@ -57076,10 +57084,14 @@ public final class Fns {
    * comma, a quote or a line break is quoted, and an empty text field
    * is written as '""' so that it stays apart from a missing value
    * written as empty. A TSV field cannot hold a tab or a line break, so
-   * those become spaces. 'yoyjs()' writes a JSON object of the 'meta'
-   * lines, the summary ('yoysmry()') and the rows, every digit kept.
-   * 'yoymd()' writes a Markdown table for reading, with the values
-   * rounded for display and Markdown's own characters escaped.
+   * those become spaces. A text field starting with '=', '+', '-', '&#64;',
+   * a tab or a carriage return gets a leading ' in both, so a
+   * spreadsheet opening the file shows the text and does not run it as
+   * a formula: portal text is written by others. 'yoyjs()' writes a
+   * JSON object of the 'meta' lines, the summary ('yoysmry()') and the
+   * rows, every digit kept. 'yoymd()' writes a Markdown table for
+   * reading, with the values rounded for display and Markdown's own
+   * characters escaped.
    *
    * Arguments:
    *
@@ -57151,10 +57163,14 @@ public final class Fns {
    * comma, a quote or a line break is quoted, and an empty text field
    * is written as '""' so that it stays apart from a missing value
    * written as empty. A TSV field cannot hold a tab or a line break, so
-   * those become spaces. 'yoyjs()' writes a JSON object of the 'meta'
-   * lines, the summary ('yoysmry()') and the rows, every digit kept.
-   * 'yoymd()' writes a Markdown table for reading, with the values
-   * rounded for display and Markdown's own characters escaped.
+   * those become spaces. A text field starting with '=', '+', '-', '&#64;',
+   * a tab or a carriage return gets a leading ' in both, so a
+   * spreadsheet opening the file shows the text and does not run it as
+   * a formula: portal text is written by others. 'yoyjs()' writes a
+   * JSON object of the 'meta' lines, the summary ('yoysmry()') and the
+   * rows, every digit kept. 'yoymd()' writes a Markdown table for
+   * reading, with the values rounded for display and Markdown's own
+   * characters escaped.
    *
    * Arguments:
    *
@@ -94387,7 +94403,10 @@ public final class Fns {
    * environment variable 'FBI_API_KEY' (in ~/.Renviron). The key is
    * sent as the 'X-Api-Key' header, never in the address; it is not
    * printed, not kept, and not in any message or in the 'source'
-   * attribute.
+   * attribute. It goes only to https://api.usa.gov: R's download
+   * follows any redirect with the header, so each address is first
+   * asked without the key, and one that redirects is refused with the
+   * key never sent.
    *
    * The offense codes are those of the interface's documentation (its
    * OpenAPI description on the Explorer's "API" page): for

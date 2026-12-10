@@ -140,18 +140,24 @@ struct Inf {
     i += len;
     return true;
   }
+  // the fixed codes, built once: a function-local static's initialiser
+  // runs exactly once even when threads (the Go, Java and Rust bindings)
+  // inflate at the same time, and is seen whole by every one of them
+  struct Fix {
+    Huf lc, dc;
+  };
+  static Fix mkfix() {
+    Fix f;
+    short l[288];
+    for (int s = 0; s < 288; ++s) l[s] = s < 144 ? 8 : s < 256 ? 9 : s < 280 ? 7 : 8;
+    build(f.lc, l, 288);
+    for (int s = 0; s < 30; ++s) l[s] = 5;
+    build(f.dc, l, 30);
+    return f;
+  }
   bool fixed() {
-    static Huf lc, dc;
-    static bool made = false;
-    if (!made) {
-      short l[288];
-      for (int s = 0; s < 288; ++s) l[s] = s < 144 ? 8 : s < 256 ? 9 : s < 280 ? 7 : 8;
-      build(lc, l, 288);
-      for (int s = 0; s < 30; ++s) l[s] = 5;
-      build(dc, l, 30);
-      made = true;
-    }
-    return codes(lc, dc);
+    static const Fix f = mkfix();
+    return codes(f.lc, f.dc);
   }
   bool dynamic() {
     static const short ord[19] = {16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15};

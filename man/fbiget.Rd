@@ -68,7 +68,10 @@ The interface needs a key: a free one from api.data.gov
 (\url{https://api.data.gov/signup/}), given as \code{key} or, better, in the
 environment variable \code{FBI_API_KEY} (in \verb{~/.Renviron}). The key is sent
 as the \code{X-Api-Key} header, never in the address; it is not printed,
-not kept, and not in any message or in the \code{source} attribute.
+not kept, and not in any message or in the \code{source} attribute. It goes
+only to https://api.usa.gov: R's download follows any redirect with the
+header, so each address is first asked without the key, and one that
+redirects is refused with the key never sent.
 
 The offense codes are those of the interface's documentation (its
 OpenAPI description on the Explorer's "API" page): for \code{"summarized"}

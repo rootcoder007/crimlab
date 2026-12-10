@@ -179,6 +179,30 @@ runs the checks built into the program and gives their number
 the number that failed
 .RB ( nfail )
 and a report, empty when none failed.
+.SH ENVIRONMENT
+.TP
+.B FBI_API_KEY
+the api.data.gov key the FBI readers send (as the X-Api-Key header,
+to api.usa.gov only) when no key is given.
+.TP
+.B SSL_CERT_FILE
+a PEM file of the certificate authorities https is checked against,
+in place of the system's bundle (noqtis transport).
+.TP
+.B CRIMLAB_TRANSPORT
+.B noqtis
+or
+.BR curl :
+which of the built-in https transports to use when both are present
+.RB ( "crimlab \-V"
+names them).
+.TP
+.B CRIMLAB_OPSFILE
+a file of operations presets read after the shipped ones, replacing
+presets of the same name, when no file is given as an argument.
+.TP
+.B CRIMLAB_ASCII_ONLY
+when set and not empty, descriptions are printed in ASCII only.
 .SH EXIT STATUS
 0 on success, 1 when the function refuses its arguments or there is not
 enough memory for the sizes asked (the message goes to standard error), 2

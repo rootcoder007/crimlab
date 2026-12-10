@@ -95,6 +95,10 @@ std::string enc(const std::string &s) {
 // format(x, scientific = FALSE): 7 significant digits, no exponent
 std::string rnum(double x) {
   char b[400];
+  // a portal's number past the double range reads as +-Inf: "%e" then has
+  // no 'e' to find, so the non-finite values are written as R writes them
+  if (std::isnan(x)) return "NaN";
+  if (std::isinf(x)) return x > 0 ? "Inf" : "-Inf";
   if (x == std::floor(x) && std::fabs(x) < 1e15) {
     std::snprintf(b, sizeof b, "%.0f", x);
     return b;

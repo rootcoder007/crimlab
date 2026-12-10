@@ -508,7 +508,8 @@ namespace {
 
 void *lopen(const char *p) {
 #if defined(_WIN32)
-  return reinterpret_cast<void *>(LoadLibraryA(p));
+  // never the current folder: the program's own, System32 and added ones
+  return reinterpret_cast<void *>(LoadLibraryExA(p, nullptr, LOAD_LIBRARY_SEARCH_DEFAULT_DIRS));
 #elif defined(__wasi__)
   (void)p;
   return nullptr;

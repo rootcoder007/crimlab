@@ -57,8 +57,8 @@ copy the jar carries (`native/<os>-<arch>/`), unpacked to a private
 temporary folder; else `libcrimlab` on the system's library path. A
 refused call throws `IllegalArgumentException`, whose message names the
 function and what is wrong. The network clients (`ckanres`, `fbiget` and
-the other readers of open data) fetch through `Web.fetcher`, by
-`java.net.http` unless you set another; answers saved before go in the
+the other readers of open data) fetch through `Web.fetcher()`, by
+`java.net.http` unless you set another with `Web.fetcher(f)`; answers saved before go in the
 argument `resp`. Licence: GPL-3.0-or-later.
 
 The functions that take a function in R (`abcbf` its simulators and distance, `optbs` its fit and measures, `rul` its rule, through `valrules`) take Java functions through `Crimlab.jrunf(name, args, fns)`, `fns` a `Map<String, Crimlab.Func>`: each such argument is the object `{"call": "<tag>"}` in the JSON, and the library calls the function of that tag back, on the calling thread, with the JSON array of its arguments, using its JSON result. An exception the function throws is its failure (abcbf stops with the message, its cause the exception; optbs drops that resample; valrules reports the rule as one that could not be evaluated); a `Crimlab.Stop`, or an `Error`, stops the call and is thrown again. The draws of `abcbf`, `optbs` and `cxsim` are those of R's generator for the same seed (the R package's help pages give the algorithms, and which built-in choices the command line has instead of a function).

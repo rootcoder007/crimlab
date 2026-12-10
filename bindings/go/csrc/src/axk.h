@@ -70,7 +70,7 @@ inline double sec(double dir, double width, double start, bool paper) {
 // long double, the products are R's doubles.
 inline double nwlag(const std::vector<double> &sco, std::size_t n, int p, const std::vector<int> &u, int ng,
                     const std::vector<double> &tv) {
-  // ponytail: no rows is an error in R (0:NaN); 0 here
+  // No rows is an error in R (0:NaN); 0 here
   if (n == 0 || ng < 1) return 0;
   const std::size_t pp = static_cast<std::size_t>(p);
   std::vector<double> h(n);

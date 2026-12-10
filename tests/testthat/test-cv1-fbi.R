@@ -33,3 +33,22 @@ test_that("the download writes the file and restores the timeout", {
   expect_identical(readLines(dest), c("a", "b"))
   expect_identical(getOption("timeout"), old)
 })
+
+test_that("the key goes only to the interface, and never through a redirect", {
+  expect_error(.fbikeyok("https://example.org/x", 5),
+               "the key is not sent: the address is not on")
+  expect_error(.fbikeyok("http://api.usa.gov/crime/fbi/cde/x", 5),
+               "the key is not sent")
+  local_mocked_bindings(.fbihead = function(...) {
+    structure(c("HTTP/1.1 302 Found\r\n", "Location: http://evil.test/\r\n"),
+              status = 302L)
+  })
+  expect_error(.fbikeyok(file.path(.fbiapiurl, "summarized"), 5),
+               "redirects \\(302\\) to http://evil.test/")
+  local_mocked_bindings(.fbihead = function(...) {
+    structure("HTTP/1.1 200 OK\r\n", status = 200L)
+  })
+  expect_true(.fbikeyok(file.path(.fbiapiurl, "summarized"), 5))
+  expect_identical(.fbiwhy("the key is not sent: x", "u", 5),
+                   "the key is not sent: x")
+})

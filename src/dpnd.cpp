@@ -36,6 +36,14 @@ inline size_t z(int i) { return static_cast<size_t>(i); }
 constexpr double cap = 67108864.0;
 constexpr int mmax = 2000;
 
+#if defined(__MINGW32__) && defined(__MINGW_PRINTF_FORMAT)
+#define CLFMT(f, v) __attribute__((format(__MINGW_PRINTF_FORMAT, f, v)))
+#elif defined(__GNUC__) || defined(__clang__)
+#define CLFMT(f, v) __attribute__((format(printf, f, v)))
+#else
+#define CLFMT(f, v)
+#endif
+std::string fmt(const char *f, ...) CLFMT(1, 2);
 std::string fmt(const char *f, ...) {
   std::va_list ap, aq;
   va_start(ap, f);

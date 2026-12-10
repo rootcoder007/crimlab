@@ -32,6 +32,15 @@
 #include <cstdlib>
 #include <cctype>
 #include <cstring>
+
+// printf-style checking of variadic message functions
+#if defined(__MINGW32__) && defined(__MINGW_PRINTF_FORMAT)
+#define CLFMT(f, v) __attribute__((format(__MINGW_PRINTF_FORMAT, f, v)))
+#elif defined(__GNUC__) || defined(__clang__)
+#define CLFMT(f, v) __attribute__((format(printf, f, v)))
+#else
+#define CLFMT(f, v)
+#endif
 #include <fstream>
 #include <functional>
 #include <initializer_list>
@@ -236,7 +245,8 @@ struct Ctx {
   }
   // null is the same as left out
   bool has(const char *k) const { return (*this)[k].t != Val::NUL; }
-  bool fail(const char *f, ...) {
+  // printf-style, checked by the compiler (this is argument 1)
+  CLFMT(2, 3) bool fail(const char *f, ...) {
     std::va_list ap, aq;
     va_start(ap, f);
     va_copy(aq, ap);
@@ -2119,6 +2129,7 @@ bool fwts(Ctx &c, std::size_t n, std::vector<std::size_t> &rep) {
 #include "jw6a.inc"
 #include "jw6b.inc"
 #include "jpng.inc"
+
 
 // The table: name, arguments (? for an optional one), entry point.
 using Fn = bool (*)(Ctx &, Val &);

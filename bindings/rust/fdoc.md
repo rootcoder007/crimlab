@@ -36833,9 +36833,12 @@ such as `046` stays `046`), `TRUE` and `FALSE` as such and missing values as `na
 lines come first as comments. In CSV a field holding a comma, a quote or a line break is
 quoted, and an empty text field is written as `""` so that it stays apart from a missing
 value written as empty. A TSV field cannot hold a tab or a line break, so those become
-spaces. `yoyjs()` writes a JSON object of the `meta` lines, the summary (`yoysmry()`) and
-the rows, every digit kept. `yoymd()` writes a Markdown table for reading, with the values
-rounded for display and Markdown's own characters escaped.
+spaces. A text field starting with `=`, `+`, `-`, `@`, a tab or a carriage return gets a
+leading `'` in both, so a spreadsheet opening the file shows the text and does not run it
+as a formula: portal text is written by others. `yoyjs()` writes a JSON object of the
+`meta` lines, the summary (`yoysmry()`) and the rows, every digit kept. `yoymd()` writes a
+Markdown table for reading, with the values rounded for display and Markdown's own
+characters escaped.
 
 ### Arguments
 
@@ -36867,9 +36870,12 @@ such as `046` stays `046`), `TRUE` and `FALSE` as such and missing values as `na
 lines come first as comments. In CSV a field holding a comma, a quote or a line break is
 quoted, and an empty text field is written as `""` so that it stays apart from a missing
 value written as empty. A TSV field cannot hold a tab or a line break, so those become
-spaces. `yoyjs()` writes a JSON object of the `meta` lines, the summary (`yoysmry()`) and
-the rows, every digit kept. `yoymd()` writes a Markdown table for reading, with the values
-rounded for display and Markdown's own characters escaped.
+spaces. A text field starting with `=`, `+`, `-`, `@`, a tab or a carriage return gets a
+leading `'` in both, so a spreadsheet opening the file shows the text and does not run it
+as a formula: portal text is written by others. `yoyjs()` writes a JSON object of the
+`meta` lines, the summary (`yoysmry()`) and the rows, every digit kept. `yoymd()` writes a
+Markdown table for reading, with the values rounded for display and Markdown's own
+characters escaped.
 
 ### Arguments
 
@@ -36902,9 +36908,12 @@ such as `046` stays `046`), `TRUE` and `FALSE` as such and missing values as `na
 lines come first as comments. In CSV a field holding a comma, a quote or a line break is
 quoted, and an empty text field is written as `""` so that it stays apart from a missing
 value written as empty. A TSV field cannot hold a tab or a line break, so those become
-spaces. `yoyjs()` writes a JSON object of the `meta` lines, the summary (`yoysmry()`) and
-the rows, every digit kept. `yoymd()` writes a Markdown table for reading, with the values
-rounded for display and Markdown's own characters escaped.
+spaces. A text field starting with `=`, `+`, `-`, `@`, a tab or a carriage return gets a
+leading `'` in both, so a spreadsheet opening the file shows the text and does not run it
+as a formula: portal text is written by others. `yoyjs()` writes a JSON object of the
+`meta` lines, the summary (`yoysmry()`) and the rows, every digit kept. `yoymd()` writes a
+Markdown table for reading, with the values rounded for display and Markdown's own
+characters escaped.
 
 ### Arguments
 
@@ -36937,9 +36946,12 @@ such as `046` stays `046`), `TRUE` and `FALSE` as such and missing values as `na
 lines come first as comments. In CSV a field holding a comma, a quote or a line break is
 quoted, and an empty text field is written as `""` so that it stays apart from a missing
 value written as empty. A TSV field cannot hold a tab or a line break, so those become
-spaces. `yoyjs()` writes a JSON object of the `meta` lines, the summary (`yoysmry()`) and
-the rows, every digit kept. `yoymd()` writes a Markdown table for reading, with the values
-rounded for display and Markdown's own characters escaped.
+spaces. A text field starting with `=`, `+`, `-`, `@`, a tab or a carriage return gets a
+leading `'` in both, so a spreadsheet opening the file shows the text and does not run it
+as a formula: portal text is written by others. `yoyjs()` writes a JSON object of the
+`meta` lines, the summary (`yoysmry()`) and the rows, every digit kept. `yoymd()` writes a
+Markdown table for reading, with the values rounded for display and Markdown's own
+characters escaped.
 
 ### Arguments
 
@@ -62104,7 +62116,9 @@ saying why and an invisible `NULL` (no error).
 The interface needs a key: a free one from api.data.gov (<https://api.data.gov/signup/>),
 given as `key` or, better, in the environment variable `FBI_API_KEY` (in `~/.Renviron`).
 The key is sent as the `X-Api-Key` header, never in the address; it is not printed, not
-kept, and not in any message or in the `source` attribute.
+kept, and not in any message or in the `source` attribute. It goes only to
+https://api.usa.gov: R's download follows any redirect with the header, so each address is
+first asked without the key, and one that redirects is refused with the key never sent.
 
 The offense codes are those of the interface's documentation (its OpenAPI description on
 the Explorer's "API" page): for `"summarized"` `"V"` (violent crime), `"P"` (property

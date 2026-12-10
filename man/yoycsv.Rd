@@ -61,7 +61,11 @@ the same number), text as it is (a code such as \code{046} stays \code{046}),
 come first as comments. In CSV a field holding a comma, a quote or a
 line break is quoted, and an empty text field is written as \code{""} so
 that it stays apart from a missing value written as empty. A TSV field
-cannot hold a tab or a line break, so those become spaces. \code{yoyjs()}
+cannot hold a tab or a line break, so those become spaces. A text
+field starting with \code{=}, \code{+}, \code{-}, \code{@}, a tab or a carriage return gets
+a leading \verb{'} in both, so a spreadsheet opening the file shows the text
+and does not run it as a formula: portal text is written by others.
+\code{yoyjs()}
 writes a JSON object of the \code{meta} lines, the summary (\code{\link[=yoysmry]{yoysmry()}}) and
 the rows, every digit kept. \code{yoymd()} writes a Markdown table for
 reading, with the values rounded for display and Markdown's own
