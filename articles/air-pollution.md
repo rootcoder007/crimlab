@@ -427,7 +427,7 @@ fp$assumptions
 #> [2] "memory charged: the machine's total 15.6 GB"
 print(fp)
 #> Computation footprint (modelled)
-#>   Time: 0.003 s wall, 0.002 s CPU; utilisation 0.17 (process) on 4 cores
+#>   Time: 0.003 s wall, 0.004 s CPU; utilisation 0.33 (process) on 4 cores
 #>   Energy: 4.03e-08 kWh (cpu 3.54e-08, memory 4.85e-09)
 #>   CO2e: 3.66e-06 g at 90.97 gCO2e/kWh (Canada, Ontario, 2024)
 #>   Assumed: CPU power unknown: 85 W x 50% (codecarbon fallback); memory charged: the machine's total 15.6 GB
@@ -457,17 +457,17 @@ fp2 <- co2fp(
 )
 fp2$enekwh
 #> $cpu
-#> [1] 6.181319e-07
+#> [1] 5.729028e-07
 #> 
 #> $memory
-#> [1] 1.133559e-07
+#> [1] 1.050616e-07
 #> 
 #> $total
-#> [1] 7.314878e-07
+#> [1] 6.779643e-07
 fpeqv(fp2$co2eg)
 #> Footprint in everyday terms
-#>   Car travel: 1.254e-07 km
-#>   Tree uptake: 2.393e-08 tree-months
+#>   Car travel: 1.162e-07 km
+#>   Tree uptake: 2.218e-08 tree-months
 # a graphics card measured at 120 W on average (a simulated reading) and
 # a CPU row, which is not counted twice
 dev <- data.frame(
@@ -478,9 +478,9 @@ dev <- data.frame(
 fp3 <- co2fp(sum(sqrt(seq_len(2e5))), loc = "CA-ON", cpupwrw = 65,
              memgb = 16, mthd = "model", devices = dev)
 fp3$devices
-#>   kind  vendor      name               how          kwh counted
-#> 1  gpu example    card 0 simulated reading 3.333333e-08    TRUE
-#> 2  cpu example package 0 simulated reading          NaN   FALSE
+#>   kind  vendor      name               how   kwh counted
+#> 1  gpu example    card 0 simulated reading 1e-07    TRUE
+#> 2  cpu example package 0 simulated reading   NaN   FALSE
 #>                                      note
 #> 1              average power over the run
 #> 2 already counted as CPU or memory energy
@@ -637,7 +637,7 @@ fp <- co2fp(sum(sqrt(seq_len(2e5))), loc = "CA-ON", cpupwrw = 45,
             memgb = 8)
 unlist(fpeqv(fp$co2eg)[c("carkm", "treemon")])
 #>        carkm      treemon 
-#> 3.679231e-09 7.021433e-10
+#> 5.733998e-09 1.094274e-09
 
 # a vector is refused: convert one total at a time
 try(fpeqv(c(10, 20)))
