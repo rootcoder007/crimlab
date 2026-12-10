@@ -184,6 +184,30 @@ test_that("the bootstrap is the multinomial resampling it documents", {
   expect_identical(r$ci, "bootstrap")
   expect_equal(cnftab(d$y, d$p, nboot = 400, seed = 7)$cls, r$cls,
       tolerance = testthat_tolerance())
+  # set.seed() fixes the draws when seed is NULL
+  set.seed(5)
+  a <- cnftab(d$y, d$p, nboot = 50)
+  set.seed(5)
+  b <- cnftab(d$y, d$p, nboot = 50)
+  expect_equal(a$cls, b$cls, tolerance = testthat_tolerance())
+  # with groups: each resampled apart, limits of the difference
+  g <- rep(c("a", "b"), length.out = 70)
+  rg <- cnftab(d$y, d$p, g, nboot = 200, seed = 1)
+  expect_true(all(rg$dif$lo <= rg$dif$hi, na.rm = TRUE))
+  expect_true(all(rg$dif$lo <= rg$dif$est + 0.2))
+})
+
+test_that("the bootstrap draws are R's own rmultinom() draws", {
+  # R for Windows on arm64 is compiled with clang, which fuses a * b + c
+  # into one rounding; crimlab's port of R's binomial sampler is compiled
+  # with -ffp-contract=off (src/Makevars) so that its draws are the same
+  # on every platform. Where R's own rbinom() fuses, a last-bit difference
+  # can take an accept/reject step the other way, so R's draws, not
+  # crimlab's, differ there.
+  skip_on_os("windows", arch = "aarch64")
+  n <- matrix(c(40, 10, 5, 15), 2)
+  d <- cases(n)
+  r <- cnftab(d$y, d$p, nboot = 400, seed = 7)
   # by hand: 400 multinomial tables with the generator set the same way
   set.seed(7L)
   dr <- rmultinom(400, 70, as.vector(n))
@@ -201,17 +225,6 @@ test_that("the bootstrap is the multinomial resampling it documents", {
   expect_equal(c(r$sum$skilllo, r$sum$skillhi), q(1 - err / lk),
                tolerance = 1e-12)
   expect_equal(c(r$sum$losslo, r$sum$losshi), q(err), tolerance = 1e-12)
-  # set.seed() fixes the draws when seed is NULL
-  set.seed(5)
-  a <- cnftab(d$y, d$p, nboot = 50)
-  set.seed(5)
-  b <- cnftab(d$y, d$p, nboot = 50)
-  expect_equal(a$cls, b$cls, tolerance = testthat_tolerance())
-  # with groups: each resampled apart, limits of the difference
-  g <- rep(c("a", "b"), length.out = 70)
-  rg <- cnftab(d$y, d$p, g, nboot = 200, seed = 1)
-  expect_true(all(rg$dif$lo <= rg$dif$hi, na.rm = TRUE))
-  expect_true(all(rg$dif$lo <= rg$dif$est + 0.2))
 })
 
 test_that("bootstrap and Wilson limits agree in a large sample", {
