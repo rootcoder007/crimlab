@@ -60,8 +60,9 @@ jobs:
 
   emu:
     runs-on: ubuntu-24.04
-    # under emulation ppc64le took 114 minutes, aarch64 101
-    timeout-minutes: 180
+    # emulation speed varies by runner: riscv64 has taken 116 minutes and
+    # over 180, s390x 173
+    timeout-minutes: 350
     strategy:
       fail-fast: false
       matrix:

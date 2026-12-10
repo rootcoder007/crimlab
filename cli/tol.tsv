@@ -164,3 +164,5 @@ hlmfit	1e-6	1e-9	REML fitted by iteration to a tolerance: with x87's 80-bit inte
 vadrm	1e-12	1e-13	decibel values near zero: x87 moves them by 1.4e-14 absolute
 cfair:mean	1e-12	1e-15	the mean of the differences of a group with itself is 0 up to rounding: on aarch64 R (its own arithmetic and BLAS) and the command line round it to -8.9e-17 and 4.4e-17
 jdgdsp:lo	1e-12	1e-15	an interval end at 0, which R on aarch64 computes as 1.2e-17 (a difference that cancels) and the command line as 0
+qntreg:obj	1e-12	1e-12	the rows lie on a line, so the objective at the fit is zero up to rounding (about 1e-14); x87 rounds it differently	"y":[3.828399999999
+qntreg:iter	1e-12	1	for the same rows, the step that reaches zero up to rounding is one earlier or later on x87	"y":[3.828399999999
