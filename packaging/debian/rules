@@ -11,6 +11,10 @@ M = $(MAKE) -C cli WERROR= CXX=$(CXX) PREFIX=/usr LIBDIR=/usr/lib/$(DEB_HOST_MUL
 %:
 	dh $@
 
+# nothing to configure: without this debhelper takes the CMakeLists.txt at
+# the top and wants cmake
+override_dh_auto_configure:
+
 override_dh_auto_build:
 	$(M)
 
