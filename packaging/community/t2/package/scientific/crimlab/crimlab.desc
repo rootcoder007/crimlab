@@ -25,6 +25,9 @@
 
 [D] 00000000000000000000000000000000000000000000000000000000 crimlab-0.0.0.tar.gz https://github.com/rootcoder007/crimlab/releases/download/v0.0.0/
 
+# the Makefile of cli/ builds the package; without this T2 takes the
+# CMakeLists.txt at the top and wants cmake
+runcmake=0
 hook_add premake 5 'cd cli'
 # one 'install -d' names four directories; the install wrapper takes the
 # last, when it exists, as the target of those that do not exist yet
