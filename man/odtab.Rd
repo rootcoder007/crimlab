@@ -35,7 +35,9 @@ gzip file; \code{NA} where the manifest does not say), \code{sha256} (character,
 checked) and \code{columns}, a list of character vectors of the column
 names. \code{odtab()} the table as a data frame, its columns character,
 integer or double as described above, in the file's order (or in the
-order of \code{cols}).
+order of \code{cols}). The table carries the record of what was read as the
+attribute \code{"prov"}: the address, size and SHA-256 of the file, the reader
+and its version, the columns and the rows (\code{\link[=custseal]{custseal()}} uses it).
 Without the internet, or when the publisher does not answer, a
 message saying why and an invisible \code{NULL} (no error).
 }
@@ -57,6 +59,10 @@ the manifest lists without a SHA-256 cannot be checked and is not loaded.
 Tables are kept in \verb{tools::R_user_dir("crimlab",} \verb{"cache")}. A kept
 file is used again only while its SHA-256 is the one the manifest lists
 now; otherwise, or with \code{refresh = TRUE}, the table is downloaded again.
+On POSIX, the cache folder is held open while a table is read or written,
+so replacing its name does not redirect that work. The bytes kept are the
+bytes whose SHA-256 was checked. Windows uses the previous path-based
+handling, without that protection against path swaps.
 
 The file is read as CSV (RFC 4180): fields separated by commas, a field
 in double quotes may hold commas, line breaks and doubled quotes, lines

@@ -35,13 +35,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
+      - uses: rootcoder007/crimlab/.github/actions/setup-r-retry@47829c1c9141f3c6721d14d2dd3fb5512e68079a
         with:
           r-version: release
           use-public-rspm: true
       - uses: r-lib/actions/setup-r-dependencies@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
         with:
-          extra-packages: any::covr
+          install-pandoc: false
+          extra-packages: >-
+            any::covr,
+            github::rootcoder007/noqtis/bindings/r@v0.3.0
           needs: coverage
       - name: A Latin-1 locale
         # the test of text in a session's own encoding needs one, and the

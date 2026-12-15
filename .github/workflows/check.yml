@@ -19,7 +19,7 @@ jobs:
   check:
     name: ${{ matrix.os }} (${{ matrix.r }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 120
+    timeout-minutes: ${{ matrix.timeout || 120 }}
     strategy:
       fail-fast: false
       matrix:
@@ -36,26 +36,57 @@ jobs:
           # which changes the last bits of a result; macos-latest is arm64
           # too, but clang contracts only within an expression
           - {os: ubuntu-24.04-arm, r: release}
-          - {os: macos-latest, r: release}
-          - {os: macos-15-intel, r: release}
+          - {os: macos-latest, r: release, timeout: 250}
+          # Match the pinned manual CRAN installation below; bump both together.
+          - {os: macos-15-intel, r: '4.6.2', timeout: 250}
           - {os: windows-latest, r: release}
     env:
       R_KEEP_PKG_SOURCE: yes
       # the whole test suite (tests/testthat.R runs one file without it)
       NOT_CRAN: "true"
+      # setup-r uses Homebrew on macOS except for the manual Intel path below.
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
       # R CMD build renders the vignette with pandoc
       - uses: r-lib/actions/setup-pandoc@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
-      - uses: r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
+      # Intel has no new Homebrew bottles. Install pinned official binaries
+      # visibly; install-r:false below skips setup-r's entire acquisition path.
+      # Intel has no new Homebrew bottles; this action installs pinned official binaries.
+      - uses: ./.github/actions/setup-macos-intel
+        if: matrix.os == 'macos-15-intel'
+      # ARM retains the visible brew preinstall, so setup-r's formula install is a no-op.
+      - name: Pre-install macOS ARM utilities
+        if: matrix.os == 'macos-latest'
+        timeout-minutes: 20
+        run: |
+          export HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK=1
+          brew unlink pkg-config@0.29.2 || true
+          for attempt in 1 2 3; do
+            echo "Installing qpdf, pkgconfig, checkbashisms and ghostscript (attempt $attempt/3)"
+            if brew install qpdf pkgconfig checkbashisms ghostscript; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              exit 1
+            fi
+            sleep 30
+          done
+          brew list --versions qpdf pkgconfig checkbashisms ghostscript
+      - uses: rootcoder007/crimlab/.github/actions/setup-r-retry@47829c1c9141f3c6721d14d2dd3fb5512e68079a
         with:
           r-version: ${{ matrix.r }}
+          install-r: ${{ matrix.os != 'macos-15-intel' }}
           use-public-rspm: true
       - uses: r-lib/actions/setup-r-dependencies@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
         with:
-          extra-packages: ${{ matrix.extra || 'any::rcmdcheck' }}
+          install-pandoc: false
+          extra-packages: >-
+            ${{ matrix.extra || 'any::rcmdcheck' }},
+            github::rootcoder007/noqtis/bindings/r@v0.3.0
           dependencies: ${{ matrix.deps || '"all"' }}
           needs: check
       - uses: r-lib/actions/check-r-package@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
