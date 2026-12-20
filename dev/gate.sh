@@ -165,7 +165,11 @@ for s in $steps; do
       else say reuse "FAILED"; reuse lint 2>&1 | grep -E "\* (Missing|Bad|Invalid|Files with)" | head -5; rc=1; fi
     else say reuse "skipped: reuse not installed (pip install reuse)"; fi
     if head -1 NEWS.md | grep -q "$v"; then say news "opens with $v"
-    else say news "FAILED: NEWS.md does not open with $v"; rc=1; fi ;;
+    else say news "FAILED: NEWS.md does not open with $v"; rc=1; fi
+    # the translated READMEs carry the hash of the English one they were made
+    # from; a README edit that skips them is a CI failure on docs/readme
+    if out=$(sh dev/rdstale.sh 2>&1); then say translate "no README translation lags"
+    else say translate "FAILED: translations lag README.md"; printf '%s\n' "$out" | head -5; rc=1; fi ;;
   *) say "$s" "unknown step"; rc=1 ;;
   esac
 done

@@ -746,6 +746,9 @@ pacchetto.
 Grazie alle University of Toronto Libraries per l'accesso alla letteratura
 su cui si basa questo pacchetto.
 
+E a Thomas (Tom) Buckley-Houston, il cui Tattoy spinge le interfacce testuali più in là di quanto la maggior parte di noi tenti; a René Rebe, il cui T2 SDE tiene viva una distribuzione indipendente; e a Frank Lemanschik, il cui Awesome-OS si è interessato a impacchettare questo lavoro: per tenere in piedi l'estremità scomoda e indipendente di questo ecosistema, e per le conversazioni che nascono quando la libreria vi compare.
+
+
 ## Citazione
 
 > Ruhela, V. S. *crimlab: Statistical Toolkit for Criminology and Sociolegal Research.*
@@ -808,4 +811,4 @@ funzione (lo `stat` di `bandx()`) non ha equivalente.
 Una funzione il cui risultato è casuale accetta `seed` fuori da R, dove non
 esiste un generatore di R da cui estrarlo.
 
-<!-- source: README.md SHA256 d1e8f12b7f5460654fdf93c297df6e720a48d6999334419263f56c6e8dd3acac -->
+<!-- source: README.md SHA256 4bd7302bcbdd3f507002e010dbe43d7d60b5bb97c26eb599228d1018b0031e0b -->

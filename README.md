@@ -713,7 +713,7 @@ And to Thomas (Tom) Buckley-Houston, whose Tattoy pushes text-mode interfaces
 further than most of us attempt; René Rebe, whose T2 SDE keeps an independent
 distribution alive; and Frank Lemanschik, whose Awesome-OS has taken an
 interest in packaging this work: for keeping the awkward, independent end of
-this ecosystem going, and for the conversations that follow when the package
+this ecosystem going, and for the conversations that follow when the library
 turns up in it.
 
 Thanks to the University of Toronto Libraries for access to the literature

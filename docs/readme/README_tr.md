@@ -491,6 +491,9 @@ Zamanını ayıran kişilere de teşekkürler: Uwe Ligges'e ve CRAN'daki meslekt
 
 Bu paketin dayandığı literatüre erişim sağladığı için University of Toronto Libraries'e teşekkürler.
 
+Ve metin arayüzlerini çoğumuzun denemeye cesaret edemeyeceği kadar ileri götüren Tattoy'un yaratıcısı Thomas (Tom) Buckley-Houston'a; bağımsız bir dağıtımı ayakta tutan T2 SDE'nin René Rebe'sine; ve bu işi paketlemeye ilgi göstermiş Awesome-OS'un Frank Lemanschik'ine: bu ekosistemin tuhaf, bağımsız ucunu ayakta tuttukları ve kütüphane oraya düştüğünde başlayan sohbetler için.
+
+
 ## Atıf
 
 > Ruhela, V. S. *crimlab: Statistical Toolkit for Criminology and Sociolegal Research.*
@@ -515,4 +518,4 @@ Her fonksiyonun her dildeki belgesi onun R yardım sayfasıdır: Python'da `help
 
 Sonucu rastgele olan bir fonksiyon, R dışında `seed` alır; çünkü orada onu çekebileceği bir R üreteci yoktur.
 
-<!-- source: README.md SHA256 d1e8f12b7f5460654fdf93c297df6e720a48d6999334419263f56c6e8dd3acac -->
+<!-- source: README.md SHA256 4bd7302bcbdd3f507002e010dbe43d7d60b5bb97c26eb599228d1018b0031e0b -->

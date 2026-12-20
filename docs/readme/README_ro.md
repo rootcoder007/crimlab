@@ -751,6 +751,9 @@ această lucrare înainte ca ea să devină un pachet.
 Mulțumiri University of Toronto Libraries pentru accesul la literatura pe
 care se sprijină acest pachet.
 
+Și lui Thomas (Tom) Buckley-Houston, al cărui Tattoy împinge interfețele text mai departe decât încearcă majoritatea dintre noi; lui René Rebe, al cărui T2 SDE ține în viață o distribuție independentă; și lui Frank Lemanschik, al cărui Awesome-OS s-a arătat interesat să împacheteze această lucrare: pentru că țin în funcțiune capătul incomod și independent al acestui ecosistem, și pentru conversațiile care apar când biblioteca ajunge acolo.
+
+
 ## Citare
 
 > Ruhela, V. S. *crimlab: Statistical Toolkit for Criminology and Sociolegal Research.*
@@ -813,4 +816,4 @@ nume; iar un argument pe care R îl primește ca funcție (`stat` din
 O funcție al cărei rezultat este aleator primește `seed` în afara R, unde nu
 există un generator al R din care să fie extras.
 
-<!-- source: README.md SHA256 d1e8f12b7f5460654fdf93c297df6e720a48d6999334419263f56c6e8dd3acac -->
+<!-- source: README.md SHA256 4bd7302bcbdd3f507002e010dbe43d7d60b5bb97c26eb599228d1018b0031e0b -->

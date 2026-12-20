@@ -491,6 +491,9 @@ crimlab は、はるか以前からこの分野を切り拓いてきた研究者
 
 このパッケージが依拠する文献へのアクセスを提供してくださったトロント大学図書館に感謝します。
 
+また、テキストベースのインターフェースを私たちの多くが試みる以上に押し進める Tattoy の Thomas（Tom）Buckley-Houston 氏、独立したディストリビューションを支え続ける T2 SDE の René Rebe 氏、そしてこの仕事のパッケージ化に関心を寄せてくれた Awesome-OS の Frank Lemanschik 氏にも感謝します。このエコシステムの扱いにくく独立した端を動かし続けてくれていること、そしてこのライブラリがそこに現れたときに始まる対話に感謝します。
+
+
 ## 引用
 
 > Ruhela, V. S. *crimlab: Statistical Toolkit for Criminology and Sociolegal Research.*
@@ -515,4 +518,4 @@ Copyright 2026 Vansh Singh Ruhela (`rootcoder007`)。GNU General Public License 
 
 結果が乱数に依存する関数は、R の外では `seed` を受け取ります。そこには乱数を引き出すための R の乱数生成器がないためです。
 
-<!-- source: README.md SHA256 d1e8f12b7f5460654fdf93c297df6e720a48d6999334419263f56c6e8dd3acac -->
+<!-- source: README.md SHA256 4bd7302bcbdd3f507002e010dbe43d7d60b5bb97c26eb599228d1018b0031e0b -->

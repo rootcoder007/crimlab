@@ -491,6 +491,9 @@ Dank auch an die Menschen, die ihre Zeit gegeben haben: Uwe Ligges und seine Kol
 
 Dank an die University of Toronto Libraries für den Zugang zur Literatur, auf die sich dieses Paket stützt.
 
+Und an Thomas (Tom) Buckley-Houston, dessen Tattoy textbasierte Oberflächen weiter treibt, als die meisten von uns es versuchen; René Rebe, dessen T2 SDE eine unabhängige Distribution am Leben hält; und Frank Lemanschik, dessen Awesome-OS Interesse gezeigt hat, diese Arbeit zu paketieren: dafür, dass sie das unbequeme, unabhängige Ende dieses Ökosystems am Laufen halten, und für die Gespräche, die entstehen, wenn die Bibliothek dort auftaucht.
+
+
 ## Zitation
 
 > Ruhela, V. S. *crimlab: Statistical Toolkit for Criminology and Sociolegal Research.*
@@ -515,4 +518,4 @@ Die Dokumentation jeder Funktion ist in jeder Sprache ihre R-Hilfeseite: `help(c
 
 Eine Funktion, deren Ergebnis zufällig ist, nimmt außerhalb von R ein `seed` entgegen, da es dort keinen Zufallsgenerator von R gibt, aus dem es gezogen werden könnte.
 
-<!-- source: README.md SHA256 d1e8f12b7f5460654fdf93c297df6e720a48d6999334419263f56c6e8dd3acac -->
+<!-- source: README.md SHA256 4bd7302bcbdd3f507002e010dbe43d7d60b5bb97c26eb599228d1018b0031e0b -->
