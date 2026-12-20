@@ -1,0 +1,30 @@
+crimlab (cap-forensic, libcrimlab)
+==================================
+
+Copyright 2026 Vansh Singh Ruhela (rootcoder007)
+  https://github.com/rootcoder007/crimlab
+  https://crimlab.dev
+  ORCID 0009-0004-1750-3592
+
+This capability integrates crimlab, which is distributed under the GNU General
+Public License, version 3 or later (SPDX: GPL-3.0-or-later). The full licence
+text and the copyright notices are part of the crimlab source tree: COPYING,
+and the header of each source file.
+
+The Apache-2.0 licence of this repository applies to the files in this
+repository. It does not alter the licence of crimlab or of libcrimlab, which
+remain under GPL-3.0-or-later wherever they are distributed.
+
+When a built image, package or layered artifact includes the crimlab core,
+whether linked statically, linked dynamically or shipped in a layer, Section 6
+of the GPL requires that the corresponding source code and this notice accompany
+it.
+
+Citation:
+
+  Ruhela, Vansh Singh. crimlab: Statistical Toolkit for Criminology and
+  Sociolegal Research. Version 0.1.1, 2026.
+  https://github.com/rootcoder007/crimlab
+  ORCID 0009-0004-1750-3592. https://crimlab.dev
+
+The machine-readable form is CITATION.cff in the crimlab source tree.

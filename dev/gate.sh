@@ -2,7 +2,7 @@
 # The local gate: what CI checks, in one command, from the package root.
 #   sh dev/gate.sh [LIB]        LIB: a private library to install into
 #   GATE="test lint" sh dev/gate.sh    run only some steps
-# Steps: doc test lint cov gp check lean srr vig site. Each prints one
+# Steps: doc test lint meta cov gp check lean srr vig site. Each prints one
 # GATE line and sets a non-zero exit on failure (cov: below COVMIN, 100 by
 # default; gp: any failed check but urlchecker_ok). doc, gp and srr need the
 # srr package (the roxygen roclet in DESCRIPTION): SRRLIB names a private
@@ -12,7 +12,7 @@
 # standards list a tenth (networks).
 set -u
 lib=${1:-$HOME/tmp/cllib}
-steps=${GATE:-doc test lint cov check}
+steps=${GATE:-doc test lint meta cov check}
 gp=${GPLIB:-$HOME/tmp/gplib}
 srrlib=${SRRLIB:-$HOME/tmp/srrlib}
 srrmin=1.1.0
@@ -132,6 +132,40 @@ for s in $steps; do
       [ "$w" = 0 ] || { grep -i "warn\|missing" "$t/log"; rc=1; }
     else say site FAILED; tail -20 "$t/log"; rc=1; fi
     rm -rf "$t"; clean ;;
+  meta)
+    # One version everywhere, vendored copies fresh, REUSE clean, and NEWS
+    # opened for the version being released: the four things a release branch
+    # gets wrong, checked in well under a second.
+    v=$(sed -n 's/^Version: *\([0-9][0-9.]*\).*/\1/p' DESCRIPTION | head -1)
+    bad=""
+    gv=$(sed -n 's/^#define CLAB_VERSION "\([0-9][0-9.]*\)".*/\1/p' src/ver.h | head -1)
+    [ "$gv" = "$v" ] || bad="$bad src/ver.h=$gv"
+    rv=$(sed -n 's/^version *= *"\([0-9][0-9.]*\)".*/\1/p' bindings/rust/Cargo.toml 2>/dev/null | head -1)
+    [ -z "$rv" ] || [ "$rv" = "$v" ] || bad="$bad Cargo.toml=$rv"
+    nv=$(sed -n 's/^ *"version": *"\([0-9][0-9.]*\)".*/\1/p' bindings/npm/package.json 2>/dev/null | head -1)
+    [ -z "$nv" ] || [ "$nv" = "$v" ] || bad="$bad npm=$nv"
+    if [ -n "$bad" ]; then say meta "FAILED: version drift:$bad (DESCRIPTION=$v)"; rc=1
+    else say meta "version $v in DESCRIPTION, ver.h and the bindings"; fi
+    # the vendored copies are committed, so rerun every vendor.sh in a
+    # throwaway worktree: any change means the branch ships a stale copy
+    wt=$(mktemp -d)
+    if git worktree add -q --detach "$wt/co" HEAD 2>/dev/null; then
+      for s in bindings/*/tools/vendor.sh; do
+        [ -f "$s" ] || continue
+        ( cd "$wt/co" && sh "$s" >/dev/null 2>&1 ) || { say vendor "FAILED: $s"; rc=1; }
+      done
+      d=$(cd "$wt/co" && git status --porcelain | wc -l)
+      if [ "$d" = 0 ]; then say vendor "copies fresh"
+      else say vendor "FAILED: $d files stale, rerun the vendor.sh scripts"; ( cd "$wt/co" && git status --porcelain | head -5 ); rc=1; fi
+      git worktree remove --force "$wt/co" >/dev/null 2>&1
+    else say vendor "FAILED: could not create a worktree"; rc=1; fi
+    rm -rf "$wt"
+    if command -v reuse >/dev/null 2>&1; then
+      if reuse lint >/dev/null 2>&1; then say reuse ok
+      else say reuse "FAILED"; reuse lint 2>&1 | grep -E "\* (Missing|Bad|Invalid|Files with)" | head -5; rc=1; fi
+    else say reuse "skipped: reuse not installed (pip install reuse)"; fi
+    if head -1 NEWS.md | grep -q "$v"; then say news "opens with $v"
+    else say news "FAILED: NEWS.md does not open with $v"; rc=1; fi ;;
   *) say "$s" "unknown step"; rc=1 ;;
   esac
 done
