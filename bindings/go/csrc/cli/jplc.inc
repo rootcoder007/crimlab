@@ -996,10 +996,9 @@ bool sndcmp(Ctx& c, Val& out) {
   CK(cknum(c, c["per"], "per", pv, true, 2, HUGE_VAL, false, true));
   const long per = sat<long>(pv[0]);
   // A period longer than any series cannot pass the checks below, and 2 * per would
-  // overflow for a caller that asks for one.
-  const long twoper = per > std::numeric_limits<long>::max() / 2
-                          ? std::numeric_limits<long>::max()
-                          : 2 * per;
+  // overflow for a caller that asks for one. The cap is INT_MAX, not the largest
+  // long, so the number in the refusal is the same where long is 32 bits wide.
+  const long twoper = per > (INT_MAX - 2) / 2 ? INT_MAX : 2 * per;
   CK(cknumd(c, "start", 1, sv, 1, pv[0], false, true));
   const long start = sat<long>(sv[0]);
   const std::size_t n = y.size();
