@@ -1385,13 +1385,11 @@ bool hwfc(Ctx &c, Val &out) {
   Nv yv, pv, hv;
   CK(cknum(c, c["y"], "y", yv, false));
   CK(cknum(c, c["per"], "per", pv, true, 2, HUGE_VAL, false, true));
-  // Cast to int just below and bounded below only: the fuzzer's hwfc with
-  // per = 1.2e74 was undefined behaviour there. A period longer than the
-  // series is not a period.
-  if (pv[0] > static_cast<double>(yv.v.size())) {
-    return ckstop(c, "`per` must be at most the series length");
-  }
-  const int f = static_cast<int>(pv[0]);
+  // Bounded below only, so the cast and the doubling below were undefined
+  // behaviour for the fuzzer's hwfc with per = 1.2e74. Both are done in
+  // double, and the period is known to fit an int once the check passes.
+  const double need = 2 * pv[0] + 2;
+  const int f = sat<int>(pv[0]);
   int ty = 0;
   CK(ckarg(c, "type", {"additive", "multiplicative"}, ty));
   CK(cknumd(c, "h", f, hv, 1, HUGE_VAL, false, true));
@@ -1431,7 +1429,8 @@ bool hwfc(Ctx &c, Val &out) {
   int seed = 42;
   CK(pq::rseed(c, 42, seed));
   const std::vector<double> &y = yv.v;
-  if (static_cast<int>(y.size()) < 2 * f + 2) return ckstop(c, "`y` must have at least 2 `per` + 2 = %d values", 2 * f + 2);
+  if (static_cast<double>(y.size()) < need)
+    return ckstop(c, "`y` must have at least 2 `per` + 2 = %d values", sat<int>(need));
   const bool mult = ty == 1;
   if (mult) {
     for (double v : y) {
