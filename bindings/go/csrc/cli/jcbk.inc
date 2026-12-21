@@ -477,7 +477,11 @@ inline bool colnum(const Val &data, const std::string &nm, const std::vector<int
   v.clear();
   const std::size_t n = rows ? rows->size() : col->a.size();
   for (std::size_t i = 0; i < n; ++i) {
-    const Val &e = col->a[rows ? static_cast<std::size_t>((*rows)[i]) : i];
+    // The case index comes from the caller and is not bounded by this column:
+    // the fuzzer's optbs passed one past the end and read out of bounds.
+    const std::size_t j = rows ? static_cast<std::size_t>((*rows)[i]) : i;
+    if (rows && (j >= col->a.size() || (*rows)[i] < 0)) return false;
+    const Val &e = col->a[j];
     if (e.t == Val::NUM) v.push_back(e.n);
     else if (e.t == Val::BOOL) v.push_back(e.b ? 1 : 0);
     else return false;
