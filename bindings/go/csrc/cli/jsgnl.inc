@@ -90,8 +90,19 @@ inline bool frm(Ctx &c, long long n, Frm &f) {
   if (!(wl > 0)) return c.fail("`wlen` must be positive.");
   if (!(st > 0)) return c.fail("`step` must be positive.");
   if (f.pre >= 1) return c.fail("`pre` must be below 1.");
-  f.L = static_cast<int>(std::nearbyint(wl * f.rate));
-  f.H = static_cast<int>(std::nearbyint(st * f.rate));
+  // A frame or hop this long fits no signal, and the cast below is undefined for
+  // a value an int cannot hold: the fuzzer's mfccx asked for 1.07e15 samples in
+  // a frame (rate = 1.07e17, wlen = 0.01).
+  const double lraw = std::nearbyint(wl * f.rate);
+  const double hraw = std::nearbyint(st * f.rate);
+  if (lraw > static_cast<double>(INT_MAX)) {
+    return c.fail("`wlen` x `rate` must be at most 2^31 - 1 samples.");
+  }
+  if (hraw > static_cast<double>(INT_MAX)) {
+    return c.fail("`step` x `rate` must be at most 2^31 - 1 samples.");
+  }
+  f.L = static_cast<int>(lraw);
+  f.H = static_cast<int>(hraw);
   if (f.L < 2) return c.fail("`wlen` must span at least 2 samples.");
   if (f.H < 1) return c.fail("`step` must span at least 1 sample.");
   if (n < f.L) return c.fail("`x` (%lld samples) is shorter than one frame (%d).", n, f.L);
@@ -205,7 +216,16 @@ bool vadrm(Ctx &c, Val &out) {
   CK(nd(c, "wlen", 0.02, wl));
   CK(nd(c, "step", 0.01, st));
   if (!(wl > 0) || !(st > 0)) return c.fail("`wlen` and `step` must be positive.");
-  const int L = static_cast<int>(std::nearbyint(wl * rate)), H = static_cast<int>(std::nearbyint(st * rate));
+  // Bounded before the cast: a frame or hop this long fits no signal, and the
+  // cast is undefined for a value an int cannot hold (the fuzzer's 1.07e15).
+  const double lraw = std::nearbyint(wl * rate), hraw = std::nearbyint(st * rate);
+  if (lraw > static_cast<double>(INT_MAX)) {
+    return c.fail("`wlen` x `rate` must be at most 2^31 - 1 samples.");
+  }
+  if (hraw > static_cast<double>(INT_MAX)) {
+    return c.fail("`step` x `rate` must be at most 2^31 - 1 samples.");
+  }
+  const int L = static_cast<int>(lraw), H = static_cast<int>(hraw);
   if (L < 1 || H < 1) return c.fail("`wlen` and `step` must span a sample.");
   const long long n = static_cast<long long>(x.n());
   if (n < L) return c.fail("`x` (%lld samples) is shorter than one frame (%d).", n, L);
