@@ -60,6 +60,18 @@ for s in $steps; do
     # the bindings' references, made from the pages just written
     Rscript dev/rdoc.R check >/dev/null 2>&1 && say rdoc ok ||
       { say rdoc "FAILED: run Rscript dev/rdoc.R"; rc=1; }
+    # the Go copies of the kernels are generated from cli/*.inc too. Regenerate
+    # and look for a difference: a stale copy builds an old library, and only the
+    # go job notices.
+    if [ -x bindings/go/tools/vendor.sh ]; then
+      sh bindings/go/tools/vendor.sh >/dev/null 2>&1
+      if git diff --quiet -- bindings/go/csrc; then
+        say vendor ok
+      else
+        say vendor "FAILED: run bindings/go/tools/vendor.sh"
+        rc=1
+      fi
+    fi
     clean ;;
   test)
     R CMD INSTALL --library="$lib" . >/dev/null 2>&1 || { say install FAILED; rc=1; }
