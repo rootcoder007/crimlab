@@ -995,6 +995,10 @@ bool sndcmp(Ctx& c, Val& out) {
   Nv pv, sv;
   CK(cknum(c, c["per"], "per", pv, true, 2, HUGE_VAL, false, true));
   const long per = sat<long>(pv[0]);
+  // A period longer than any series cannot pass the checks below, and 2 * per would
+  // overflow for a caller that asks for one. The cap is INT_MAX, not the largest
+  // long, so the number in the refusal is the same where long is 32 bits wide.
+  const long twoper = per > (INT_MAX - 2) / 2 ? INT_MAX : 2 * per;
   CK(cknumd(c, "start", 1, sv, 1, pv[0], false, true));
   const long start = sat<long>(sv[0]);
   const std::size_t n = y.size();
@@ -1003,8 +1007,8 @@ bool sndcmp(Ctx& c, Val& out) {
   if (mt == 0) {
     std::size_t nok = 0;
     for (double x : y) nok += !std::isnan(x);
-    if (sat<long>(nok) < 2 * per) {
-      return ckstop(c, "`y` must hold at least two periods of values, %d", sat<int>(2 * per));
+    if (sat<long>(nok) < twoper) {
+      return ckstop(c, "`y` must hold at least two periods of values, %d", sat<int>(twoper));
     }
     // .sdcls(): svk::sdcls() of the R package (src/tsd.cpp)
     if (!svk::sdcls(y, per, mult, tr, se)) {
@@ -1014,8 +1018,8 @@ bool sndcmp(Ctx& c, Val& out) {
       if (std::isnan(v)) v = NA;
     }
   } else {
-    if (sat<long>(n) <= 2 * per) {
-      return ckstop(c, "`y` must hold more than two periods of values, %d", sat<int>(2 * per));
+    if (sat<long>(n) <= twoper) {
+      return ckstop(c, "`y` must hold more than two periods of values, %d", sat<int>(twoper));
     }
     bool periodic = false;
     CK(sdpar(c, static_cast<double>(n), static_cast<double>(per), p, periodic));

@@ -11,10 +11,10 @@ name: race
 on:
   push:
     branches: [main]
-    paths: ['R/**', 'src/**', 'DESCRIPTION', 'dev/race/**', '.github/workflows/race.yml']
+    paths: ['R/**', 'src/**', 'cli/**', 'DESCRIPTION', 'dev/race/**', '.github/workflows/race.yml']
   pull_request:
     branches: [main]
-    paths: ['R/**', 'src/**', 'DESCRIPTION', 'dev/race/**', '.github/workflows/race.yml']
+    paths: ['R/**', 'src/**', 'cli/**', 'DESCRIPTION', 'dev/race/**', '.github/workflows/race.yml']
   workflow_dispatch:
 
 permissions:

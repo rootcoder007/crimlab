@@ -4,7 +4,7 @@
 # libFuzzer on clab_jrun(), the entry that the command-line program and
 # every binding call with a function name and JSON arguments
 # (fuzz/fjrun.cpp, built by fuzz/build.sh with ASan and UBSan). It runs for
-# five minutes on every push and pull request, and for an hour every week,
+# five minutes on a push to main, three hours on a pull request, and an hour every week,
 # from the rows of cli/test.tsv as its seeds. A crash, a memory error,
 # undefined behaviour or a leak fails the job, and the input is uploaded as
 # the artifact fuzz.
@@ -27,7 +27,7 @@ permissions:
 jobs:
   fuzz:
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 195
     env:
       EVENT: ${{ github.event_name }}
     steps:
@@ -38,7 +38,8 @@ jobs:
         run: CXX=clang++ CLJ=4 fuzz/build.sh "$RUNNER_TEMP/fz"
       - name: fuzz
         run: |
-          secs=300
+          secs=300                                              # a push to main
+          if [ "$EVENT" = pull_request ]; then secs=10800; fi   # the pull request under review
           if [ "$EVENT" = schedule ]; then secs=3600; fi
           fuzz/run.sh "$RUNNER_TEMP/fz" "$secs"
       - name: upload the failing inputs

@@ -92,7 +92,12 @@ inline bool rerlcyc(In s) {
   const Val &r = get(s.d, "rate");
   const std::vector<double> rt = nv(r, "t"), rv = nv(r, "lam"), rf = nv(r, "fit");
   if (str(get(s.d, "kind")) == "grid") {
-    const int nc = static_cast<int>(num1(get(s.d, "ncell")));
+    // num1() returns the number as written: bound it before the cast
+    const double ncell = num1(get(s.d, "ncell"));
+    if (!(ncell >= 1) || ncell > static_cast<double>(INT_MAX)) {
+      return s.c.fail("`ncell` must be a whole number of at least 1.");
+    }
+    const int nc = static_cast<int>(ncell);
     Grp a;
     a.x = rt;
     a.y = rf;

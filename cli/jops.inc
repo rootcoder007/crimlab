@@ -1385,10 +1385,16 @@ bool hwfc(Ctx &c, Val &out) {
   Nv yv, pv, hv;
   CK(cknum(c, c["y"], "y", yv, false));
   CK(cknum(c, c["per"], "per", pv, true, 2, HUGE_VAL, false, true));
-  const int f = static_cast<int>(pv[0]);
+  // Bounded below only, so the cast and the doubling below were undefined
+  // behaviour for the fuzzer's hwfc with per = 1.2e74. Both are done in
+  // double, and the period is known to fit an int once the check passes.
+  const double need = 2 * pv[0] + 2;
+  const int f = sat<int>(pv[0]);
   int ty = 0;
   CK(ckarg(c, "type", {"additive", "multiplicative"}, ty));
   CK(cknumd(c, "h", f, hv, 1, HUGE_VAL, false, true));
+  // the horizon counts rows, so it cannot pass the largest int
+  if (hv[0] > INT_MAX) return ckstop(c, "`h` must be at most 2^31 - 1");
   const int h = static_cast<int>(hv[0]);
   const char *pn[] = {"alpha", "beta", "gamma"};
   double p[3] = {0.3, 0.1, 0.1};
@@ -1423,7 +1429,8 @@ bool hwfc(Ctx &c, Val &out) {
   int seed = 42;
   CK(pq::rseed(c, 42, seed));
   const std::vector<double> &y = yv.v;
-  if (static_cast<int>(y.size()) < 2 * f + 2) return ckstop(c, "`y` must have at least 2 `per` + 2 = %d values", 2 * f + 2);
+  if (static_cast<double>(y.size()) < need)
+    return ckstop(c, "`y` must have at least 2 `per` + 2 = %d values", sat<int>(need));
   const bool mult = ty == 1;
   if (mult) {
     for (double v : y) {
@@ -1600,8 +1607,13 @@ bool fcroll(Ctx &c, Val &out) {
   Nv yv, pv, hv, n0v, sv;
   CK(cknum(c, c["y"], "y", yv, false));
   CK(cknum(c, c["per"], "per", pv, true, 1, HUGE_VAL, false, true));
+  // same cast, same missing bound as hwfc's
+  if (pv[0] > static_cast<double>(yv.v.size())) {
+    return ckstop(c, "`per` must be at most the series length");
+  }
   const int m = static_cast<int>(pv[0]);
   CK(cknumd(c, "h", m, hv, 1, HUGE_VAL, false, true));
+  if (hv[0] > INT_MAX) return ckstop(c, "`h` must be at most 2^31 - 1");
   const int h = static_cast<int>(hv[0]);
   const char *ms[] = {"naive", "snaive", "smean", "drift", "hw"};
   bool want[5] = {true, true, true, true, true};

@@ -14,10 +14,10 @@ name: memsafe
 on:
   push:
     branches: [main]
-    paths: ['src/**', 'R/**', 'dev/rchk.sh', 'dev/vg.sh', 'dev/rjump.sh', '.github/workflows/memsafe.yml']
+    paths: ['src/**', 'cli/**', 'R/**', 'dev/rchk.sh', 'dev/vg.sh', 'dev/rjump.sh', '.github/workflows/memsafe.yml']
   pull_request:
     branches: [main]
-    paths: ['src/**', 'R/**', 'dev/rchk.sh', 'dev/vg.sh', 'dev/rjump.sh', '.github/workflows/memsafe.yml']
+    paths: ['src/**', 'cli/**', 'R/**', 'dev/rchk.sh', 'dev/vg.sh', 'dev/rjump.sh', '.github/workflows/memsafe.yml']
   schedule:
     - cron: "41 5 * * 3"
   workflow_dispatch:

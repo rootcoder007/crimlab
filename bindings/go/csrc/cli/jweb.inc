@@ -1137,7 +1137,9 @@ bool odread(Ctx &c, const std::string &p, const Val &cols, const Val &d, const s
       "it inflates to more than a gzip file of its size can hold"};
   const Val &n = el(d, "rows");
   const bool hasn = n.t == Val::NUM && std::isfinite(n.n) && n.n >= 0;
-  const long ml = hasn && n.n < 9e18 ? static_cast<long>(n.n) : -1;
+  // INT_MAX, not 9e18: a long is 32 bits wide on Windows, and a row count
+  // past this is nonsense anyway.
+  const long ml = hasn && n.n <= static_cast<double>(INT_MAX) ? static_cast<long>(n.n) : -1;
   Csv r;
   {
     clab_csv::Rd rd(r, ml, gunz::memcap(gz.size()));
