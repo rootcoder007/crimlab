@@ -23,6 +23,20 @@ export R_ENVIRON_USER R_PROFILE_USER
 mkdir -p "$lib"
 rc=0
 say() { printf 'GATE %s: %s\n' "$1" "$2"; }
+
+# The tests write fixture trees into TMPDIR, and the ten download tests create a
+# folder whose owner and mode they check: on a network or FUSE mount every file
+# reads as world-writable, so crimlab refuses the folder ("not the user's alone")
+# and ten tests look broken. That cost two full suite runs; refuse the mount here.
+tmpd=${TMPDIR:-/tmp}
+fstype=
+command -v findmnt >/dev/null 2>&1 && fstype=$(findmnt -no FSTYPE --target "$tmpd" 2>/dev/null)
+case "$fstype" in
+  fuseblk|nfs|nfs4|cifs|smbfs|sshfs|9p|vboxsf|virtiofs)
+    say tmpdir "FAILED: $tmpd is a $fstype mount; set TMPDIR to a local filesystem (the download tests check a folder's owner and mode)"
+    exit 1 ;;
+esac
+say tmpdir "${tmpd}${fstype:+ ($fstype)}"
 clean() { rm -f src/*.o src/*.so; }
 case " $steps " in *" doc "*|*" gp "*|*" srr "*)
   if v=$(Rscript -e 'a <- commandArgs(TRUE); .libPaths(c(a[1], .libPaths()))

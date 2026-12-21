@@ -313,6 +313,13 @@ bool spobj(Ctx &c, Val &out) {
   const Val &cx = col(d, cs[0].c_str()), &cy = col(d, cs[1].c_str());
   if (!isnum(cx) || !isnum(cy)) return c.fail("the coordinates must be finite numbers.");
   const std::vector<double> x = dbl(cx), y = dbl(cy);
+  // A ragged frame reaches here: isdf() with no column list accepts any object
+  // whose first value is an array, so the two columns need not be as long as
+  // each other, and the loop below reads the shorter one to the longer one's
+  // length (the fuzzer's heap-buffer-overflow on y[i]).
+  if (x.size() != y.size()) {
+    return c.fail("`%s` and `%s` must have the same length.", cs[0].c_str(), cs[1].c_str());
+  }
   for (std::size_t i = 0; i < x.size(); ++i) {
     if (!std::isfinite(x[i]) || !std::isfinite(y[i])) return c.fail("the coordinates must be finite numbers.");
   }
