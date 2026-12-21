@@ -1385,10 +1385,18 @@ bool hwfc(Ctx &c, Val &out) {
   Nv yv, pv, hv;
   CK(cknum(c, c["y"], "y", yv, false));
   CK(cknum(c, c["per"], "per", pv, true, 2, HUGE_VAL, false, true));
+  // Cast to int just below and bounded below only: the fuzzer's hwfc with
+  // per = 1.2e74 was undefined behaviour there. A period longer than the
+  // series is not a period.
+  if (pv[0] > static_cast<double>(yv.v.size())) {
+    return ckstop(c, "`per` must be at most the series length");
+  }
   const int f = static_cast<int>(pv[0]);
   int ty = 0;
   CK(ckarg(c, "type", {"additive", "multiplicative"}, ty));
   CK(cknumd(c, "h", f, hv, 1, HUGE_VAL, false, true));
+  // the horizon counts rows, so it cannot pass the largest int
+  if (hv[0] > INT_MAX) return ckstop(c, "`h` must be at most 2^31 - 1");
   const int h = static_cast<int>(hv[0]);
   const char *pn[] = {"alpha", "beta", "gamma"};
   double p[3] = {0.3, 0.1, 0.1};
@@ -1600,8 +1608,13 @@ bool fcroll(Ctx &c, Val &out) {
   Nv yv, pv, hv, n0v, sv;
   CK(cknum(c, c["y"], "y", yv, false));
   CK(cknum(c, c["per"], "per", pv, true, 1, HUGE_VAL, false, true));
+  // same cast, same missing bound as hwfc's
+  if (pv[0] > static_cast<double>(yv.v.size())) {
+    return ckstop(c, "`per` must be at most the series length");
+  }
   const int m = static_cast<int>(pv[0]);
   CK(cknumd(c, "h", m, hv, 1, HUGE_VAL, false, true));
+  if (hv[0] > INT_MAX) return ckstop(c, "`h` must be at most 2^31 - 1");
   const int h = static_cast<int>(hv[0]);
   const char *ms[] = {"naive", "snaive", "smean", "drift", "hw"};
   bool want[5] = {true, true, true, true, true};
