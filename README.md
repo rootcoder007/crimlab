@@ -709,6 +709,13 @@ for their help with COPR; the maintainers of the CRAN Task Views and of
 the distributions' package collections who answered and reviewed the
 requests; and everyone who reviewed this work before it was a package.
 
+And to Thomas (Tom) Buckley-Houston, whose Tattoy pushes text-mode interfaces
+further than most of us attempt; René Rebe, whose T2 SDE keeps an independent
+distribution alive; and Frank Lemanschik, whose Awesome-OS has taken an
+interest in packaging this work: for keeping the awkward, independent end of
+this ecosystem going, and for the conversations that follow when the library
+turns up in it.
+
 Thanks to the University of Toronto Libraries for access to the literature
 this package draws on.
 
@@ -730,8 +737,9 @@ License, version 3 or later; see `COPYING`. The SPDX identifier is
 
 `py/` holds a Python package, also named crimlab, that compiles the same
 kernels from `src/` and gives the same functions, argument names and
-results, but for four functions that are in R only: `frmdl()`, `lrmdl()`,
-`gaopt()` and `rfimp()`. Its tests check every number against the R
+results, but for functions that are in R only: `frmdl()`, `lrmdl()`,
+`gaopt()`, `rfimp()`, `ingcsv()`, `ingjdx()` and those that seal a case folder
+(`custkey()` and its page). Its tests check every number against the R
 package. It has no runtime dependencies. Install it with `pip install
 crimlab`, or from a clone with `pip install ./py`; see `py/README.md` for
 how inputs are matched by name and the few differences from R.

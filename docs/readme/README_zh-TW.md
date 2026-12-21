@@ -491,6 +491,9 @@ crimlab 站在早已開拓這一領域的研究者的肩膀上。方法屬於他
 
 感謝多倫多大學圖書館為本套件所依據的文獻提供取用管道。
 
+也感謝 Thomas（Tom）Buckley-Houston，他的 Tattoy 把純文字介面推得比我們大多數人敢嘗試的更遠；感謝 René Rebe，他的 T2 SDE 讓一個獨立的發行版活了下來；並感謝 Frank Lemanschik，他的 Awesome-OS 對打包這項工作產生了興趣：感謝他們讓這個生態裡彆扭而獨立的那一端繼續運轉，也感謝當這個函式庫出現在那裡時隨之而來的對話。
+
+
 ## 引用
 
 > Ruhela, V. S. *crimlab: Statistical Toolkit for Criminology and Sociolegal Research.*
@@ -515,4 +518,4 @@ Copyright 2026 Vansh Singh Ruhela (`rootcoder007`)。GNU General Public License 
 
 結果具隨機性的函式在 R 之外接受 `seed` 引數，因為那裡沒有可供抽取的 R 亂數產生器。
 
-<!-- source: README.md SHA256 d1e8f12b7f5460654fdf93c297df6e720a48d6999334419263f56c6e8dd3acac -->
+<!-- source: README.md SHA256 4bd7302bcbdd3f507002e010dbe43d7d60b5bb97c26eb599228d1018b0031e0b -->

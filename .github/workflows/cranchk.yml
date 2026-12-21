@@ -23,12 +23,15 @@ jobs:
       - uses: r-lib/actions/setup-pandoc@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
         with:
           pandoc-version: "3.6.4"
-      - uses: r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
+      - uses: rootcoder007/crimlab/.github/actions/setup-r-retry@47829c1c9141f3c6721d14d2dd3fb5512e68079a
         with:
           use-public-rspm: true
       - uses: r-lib/actions/setup-r-dependencies@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
         with:
-          extra-packages: any::jsonlite, any::knitr, any::rmarkdown
+          install-pandoc: false
+          extra-packages: >-
+            any::jsonlite, any::knitr, any::rmarkdown,
+            github::rootcoder007/noqtis/bindings/r@v0.3.0
           needs: check
           cache: false
       - name: the CRAN tarball
@@ -63,13 +66,16 @@ jobs:
         run: tar -xzf crimlab_*.tar.gz crimlab/DESCRIPTION && cp crimlab/DESCRIPTION .
       - uses: r-lib/actions/setup-pandoc@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
       - uses: r-lib/actions/setup-tinytex@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
-      - uses: r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
+      - uses: rootcoder007/crimlab/.github/actions/setup-r-retry@47829c1c9141f3c6721d14d2dd3fb5512e68079a
         with:
           r-version: ${{ matrix.r }}
           use-public-rspm: true
       - uses: r-lib/actions/setup-r-dependencies@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
         with:
-          extra-packages: any::V8
+          install-pandoc: false
+          extra-packages: >-
+            any::V8,
+            github::rootcoder007/noqtis/bindings/r@v0.3.0
           needs: check
           cache: false
       # TinyTeX is minimal and R CMD Rd2pdf cannot install what it lacks:

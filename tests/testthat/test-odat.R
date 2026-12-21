@@ -48,6 +48,93 @@ test_that("odtab() uses the bytes it checked, not the file read again", {
   })
 })
 
+test_that("odtab() caches the bytes verified for the current call", {
+  d <- odfix()
+  odrun(d, {
+    forged <- file.path(d, "forged.csv.gz")
+    odgz(forged, c("Case_ID,offence type,year", "9,forged,1999"))
+    put <- .odcput
+    local_mocked_bindings(.odcput = function(h, from, name, fn) {
+      # The path-based writer loses the verified bytes here.
+      if (is.character(from)) file.copy(forged, from, overwrite = TRUE)
+      put(h, from, name, fn)
+    }, .package = "crimlab")
+    x <- odtab("db1/t1")
+    kept <- file.path(tools::R_user_dir("crimlab", "cache"), "db1",
+                      "t1.csv.gz")
+    expect_identical(.odhash(kept, "odtab"), attr(x, "prov")$sha256)
+  })
+})
+
+# Run code while a canary symlink replaces an already-opened cache path.
+odcswap <- function(dir, canary, code) {
+  moved <- paste0(dir, ".real")
+  stopifnot(
+    file.rename(dir, moved),
+    file.symlink(canary, dir)
+  )
+  on.exit({
+    unlink(dir)
+    stopifnot(file.rename(moved, dir))
+  }, add = TRUE)
+  code
+}
+
+test_that("odtab() writes through its handle after a cache path swap", {
+  skip_on_os("windows")
+  d <- odfix()
+  odrun(d, {
+    dir <- file.path(tools::R_user_dir("crimlab", "cache"), "db1")
+    canary <- tempfile("od-canary-")
+    dir.create(canary)
+    put <- .odcput
+    local_mocked_bindings(.odcput = function(h, from, name, fn) {
+      odcswap(dir, canary, put(h, from, name, fn))
+    }, .package = "crimlab")
+    x <- odtab("db1/t1")
+    expect_length(list.files(canary, all.files = TRUE, no.. = TRUE), 0L)
+    # the verified download is genuinely kept, not fetched again
+    served <- file.path(d, "db1", "t1.csv.gz")
+    expect_true(file.rename(served, paste0(served, ".bak")))
+    expect_identical(odtab("db1/t1"), x)
+  })
+})
+
+test_that("odtab() reads through its handle after a cache path swap", {
+  skip_on_os("windows")
+  d <- odfix()
+  odrun(d, {
+    x <- odtab("db1/t1")
+    served <- file.path(d, "db1", "t1.csv.gz")
+    expect_true(file.rename(served, paste0(served, ".bak")))
+    dir <- file.path(tools::R_user_dir("crimlab", "cache"), "db1")
+    canary <- tempfile("od-canary-")
+    dir.create(canary)
+    secret <- file.path(canary, "t1.csv.gz")
+    writeLines("canary", secret)
+    get <- .odcread
+    local_mocked_bindings(.odcread = function(h, name, fn) {
+      odcswap(dir, canary, get(h, name, fn))
+    }, .package = "crimlab")
+    expect_identical(odtab("db1/t1"), x)
+    expect_identical(readLines(secret), "canary")
+  })
+})
+
+test_that("odtab() does not create a child through a parent symlink", {
+  skip_on_os("windows")
+  d <- odfix()
+  odrun(d, {
+    cache <- tools::R_user_dir("crimlab", "cache")
+    dir.create(dirname(cache), recursive = TRUE)
+    canary <- tempfile("od-canary-")
+    dir.create(canary)
+    stopifnot(file.symlink(canary, cache))
+    expect_error(odtab("db1/t1", refresh = TRUE), "cache folder")
+    expect_length(list.files(canary, all.files = TRUE, no.. = TRUE), 0L)
+  })
+})
+
 test_that("odtab() never uses a file that does not match the manifest", {
   d <- odfix()
   odgz(file.path(d, "db1", "t1.csv.gz"), c("Case_ID", "9"))
@@ -265,8 +352,9 @@ test_that("odtab() gives the values the file holds", {
     expect_identical(x$neg, c(-0.25, -1, 0))
     expect_identical(x$miss, rep(NA_character_, 3))
     expect_identical(x$txt, c(NA, "a", "b"))
-    expect_identical(odtab("db1/t1", cols = c("n", "id")),
-                     x[c("n", "id")])
+    y <- odtab("db1/t1", cols = c("n", "id"))
+    attr(y, "prov") <- NULL
+    expect_identical(y, x[c("n", "id")])
   })
   d <- odone(c("w,v", "1,3000000000", "2,1.0", "3,2.5e2"))
   odrun(d, {
@@ -484,4 +572,20 @@ test_that("a download that fails gives a message and NULL, not an error", {
   expect_match(m, "^otpyr: ")
   # a refusal of the arguments is still an error
   expect_error(odls(base = "ftp://x"), "^odls: `base`")
+})
+
+test_that("a loaded table carries the record of what was read", {
+  d <- odfix()
+  odrun(d, {
+    x <- odtab("db1/t1")
+    p <- attr(x, "prov")
+    served <- file.path(d, "db1", "t1.csv.gz")
+    expect_identical(p$sha256, .odhash(served, "odtab"))
+    expect_identical(p$bytes, as.integer(file.size(served)))
+    expect_match(p$source_uri, "/db1/t1.csv.gz$")
+    expect_identical(p$rows, 2L)
+    expect_identical(p$columns, c("Case_ID", "offence type", "year"))
+    # from the cache the same table and the same record
+    expect_identical(odtab("db1/t1"), x)
+  })
 })

@@ -491,6 +491,9 @@ crimlab은 오래전부터 이 분야를 개척해 온 연구자들의 어깨 �
 
 이 패키지가 바탕으로 삼은 문헌에 접근할 수 있게 해 준 토론토 대학교 도서관에 감사드립니다.
 
+또한 텍스트 기반 인터페이스를 우리 대부분이 시도하는 것보다 더 밀어붙이는 Tattoy의 Thomas(Tom) Buckley-Houston, 독립 배포판을 살려 두는 T2 SDE의 René Rebe, 그리고 이 작업을 패키징하는 데 관심을 보여 준 Awesome-OS의 Frank Lemanschik에게 감사합니다. 이 생태계의 불편하고 독립적인 끝을 계속 움직이게 해 주신 것, 그리고 이 라이브러리가 그곳에 나타날 때 시작되는 대화에 감사합니다.
+
+
 ## 인용
 
 > Ruhela, V. S. *crimlab: Statistical Toolkit for Criminology and Sociolegal Research.*
@@ -515,4 +518,4 @@ Copyright 2026 Vansh Singh Ruhela (`rootcoder007`). GNU General Public License �
 
 결과가 무작위인 함수는 R 밖에서 `seed`를 받습니다. 그곳에는 시드를 뽑아 올 R의 난수 생성기가 없기 때문입니다.
 
-<!-- source: README.md SHA256 d1e8f12b7f5460654fdf93c297df6e720a48d6999334419263f56c6e8dd3acac -->
+<!-- source: README.md SHA256 4bd7302bcbdd3f507002e010dbe43d7d60b5bb97c26eb599228d1018b0031e0b -->

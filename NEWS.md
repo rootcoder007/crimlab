@@ -1,3 +1,30 @@
+# crimlab 0.1.1
+
+* `ingjdx()` reads a spectrum in JCAMP-DX, the format infrared, Raman, mass,
+  ultraviolet and NMR instruments export: plain numbers and the packed forms
+  PAC, SQZ, DIF and DUP, pairs and peak tables, and the pages of an NTUPLES
+  record. It makes the checks the format carries (the count of the points, the
+  repeated ordinate, the abscissa of each line) and refuses a file that fails
+  one. On the format's published test files it gives the values of the readJDX
+  package (`dev/jdxref.R`).
+* `ingcsv()` reads a delimited table from a file with the reader of `odtab()`.
+  A table read by either, or a spectrum, carries the SHA-256 of the bytes it
+  came from as the attribute `"prov"`.
+* `custkey()`, `custseal()`, `custchk()` and `custrep()` seal the folder of a
+  case with a signature, check it and write the check as a page. The package
+  noqtis signs or, where it is not installed, rmoriebricklayer.
+* `dtamet()` gives an interval for each likelihood ratio (`lrposlo`, `lrposhi`,
+  `lrneglo`, `lrneghi`). `?dtamet` says how far they fall short of their level
+  with few studies.
+* `erltr()` and `erlmap()` refuse `days`, and `erlmap()` refuses `np`,
+  past the solver's integer range before conversion, in R and every binding.
+* An empty name for a missing panel column is refused by the JSON path,
+  as R already does, instead of reaching an out-of-range lookup.
+* `odtab()` keeps its POSIX cache folder open while a verified table is read or
+  written, so replacing its name cannot redirect that work, and caches the
+  exact bytes whose SHA-256 it checked. Windows retains the previous path-based
+  handling.
+
 # crimlab 0.1.0
 
 * Arguments that were required in 0.0.1 are optional (calls that give

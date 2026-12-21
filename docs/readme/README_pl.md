@@ -738,6 +738,9 @@ zanim stała się pakietem.
 Dziękujemy University of Toronto Libraries za dostęp do literatury, z
 której czerpie ten pakiet.
 
+I Thomasowi (Tomowi) Buckley-Houstonowi, którego Tattoy popycha interfejsy tekstowe dalej, niż większość z nas próbuje; René Rebe, którego T2 SDE utrzymuje przy życiu niezależną dystrybucję; i Frankowi Lemanschikowi, którego Awesome-OS zainteresował się pakowaniem tej pracy: za utrzymywanie przy życiu niewygodnego, niezależnego końca tego ekosystemu i za rozmowy, które się rodzą, gdy biblioteka się tam pojawia.
+
+
 ## Cytowanie
 
 > Ruhela, V. S. *crimlab: Statistical Toolkit for Criminology and Sociolegal Research.*
@@ -798,4 +801,4 @@ macierzy bez nazw; a argument, który R przyjmuje jako funkcję (`stat` w
 Funkcja, której wynik jest losowy, przyjmuje poza R argument `seed`, ponieważ
 nie ma tam generatora R, z którego można by go wylosować.
 
-<!-- source: README.md SHA256 d1e8f12b7f5460654fdf93c297df6e720a48d6999334419263f56c6e8dd3acac -->
+<!-- source: README.md SHA256 4bd7302bcbdd3f507002e010dbe43d7d60b5bb97c26eb599228d1018b0031e0b -->

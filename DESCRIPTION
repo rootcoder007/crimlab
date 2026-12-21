@@ -1,6 +1,6 @@
 Package: crimlab
 Title: Statistical Toolkit for Criminology and Sociolegal Research
-Version: 0.1.0
+Version: 0.1.1
 Authors@R:
     person(c("Vansh", "Singh"), "Ruhela", email = "vsruhela@proton.me",
            role = c("aut", "cre"),
@@ -67,8 +67,11 @@ Imports:
     stats
 Suggests:
     knitr,
+    noqtis (>= 0.3.0),
     rmarkdown,
+    rmoriebricklayer (>= 1.1.0),
     testthat (>= 3.1.5)
+Additional_repositories: https://rootcoder007.r-universe.dev
 VignetteBuilder: knitr
 SystemRequirements: C++17
 Config/testthat/edition: 3

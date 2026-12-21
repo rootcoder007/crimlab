@@ -491,6 +491,9 @@ Xin cảm ơn cả những người đã dành thời gian: Uwe Ligges và các 
 
 Cảm ơn Thư viện Đại học Toronto đã cho phép truy cập tài liệu mà gói này dựa vào.
 
+Và xin cảm ơn Thomas (Tom) Buckley-Houston, người có Tattoy đẩy giao diện văn bản xa hơn mức hầu hết chúng ta dám thử; René Rebe, người có T2 SDE giữ một bản phân phối độc lập còn sống; và Frank Lemanschik, người có Awesome-OS đã quan tâm đến việc đóng gói công trình này: vì đã giữ cho phần cuối độc lập và khó nhằn của hệ sinh thái này tiếp tục chạy, và vì những cuộc trò chuyện nảy ra khi thư viện xuất hiện ở đó.
+
+
 ## Trích dẫn
 
 > Ruhela, V. S. *crimlab: Statistical Toolkit for Criminology and Sociolegal Research.*
@@ -515,4 +518,4 @@ Tài liệu của mỗi hàm trong mọi ngôn ngữ chính là trang trợ giú
 
 Một hàm có kết quả ngẫu nhiên nhận `seed` bên ngoài R, nơi không có bộ sinh số của R để lấy giá trị đó.
 
-<!-- source: README.md SHA256 d1e8f12b7f5460654fdf93c297df6e720a48d6999334419263f56c6e8dd3acac -->
+<!-- source: README.md SHA256 4bd7302bcbdd3f507002e010dbe43d7d60b5bb97c26eb599228d1018b0031e0b -->

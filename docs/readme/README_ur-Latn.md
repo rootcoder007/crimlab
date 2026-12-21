@@ -739,6 +739,9 @@ review kiya.
 University of Toronto Libraries ka shukriya, us literature tak rasai ke
 liye jis par yeh package mabni hai.
 
+Aur Thomas (Tom) Buckley-Houston ka shukriya, jis ka Tattoy text-based interface ko us se aage le jata hai jitna hum mein se aksar koshish karte hain; René Rebe ka, jis ka T2 SDE ek azad distribution ko zinda rakhta hai; aur Frank Lemanschik ka, jis ka Awesome-OS is kaam ko package karne mein dilchaspi le chuka hai: is ecosystem ke mushkil, azad sire ko chalta rakhne ke liye, aur un baaton ke liye jo us waqt shuru hoti hain jab library wahan aa jati hai.
+
+
 ## Citation
 
 > Ruhela, V. S. *crimlab: Statistical Toolkit for Criminology and Sociolegal Research.*
@@ -801,4 +804,4 @@ us ka koi muqabil nahin.
 Jis function ka nateeja random ho woh R se bahar `seed` leta hai, kyunke
 wahan R ka koi generator nahin jis se ise liya ja sake.
 
-<!-- source: README.md SHA256 d1e8f12b7f5460654fdf93c297df6e720a48d6999334419263f56c6e8dd3acac -->
+<!-- source: README.md SHA256 4bd7302bcbdd3f507002e010dbe43d7d60b5bb97c26eb599228d1018b0031e0b -->

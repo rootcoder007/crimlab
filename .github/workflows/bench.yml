@@ -38,7 +38,7 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq tk-dev xvfb
           Xvfb :99 -screen 0 1024x768x24 > /dev/null 2>&1 &
           echo "DISPLAY=:99" >> "$GITHUB_ENV"
-      - uses: r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
+      - uses: rootcoder007/crimlab/.github/actions/setup-r-retry@47829c1c9141f3c6721d14d2dd3fb5512e68079a
         with:
           r-version: release
           use-public-rspm: true
@@ -47,11 +47,13 @@ jobs:
       - uses: r-lib/actions/setup-r-dependencies@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
         timeout-minutes: 25
         with:
+          install-pandoc: false
           extra-packages: >-
             any::bench, any::comparison, any::Familias, any::forrel,
             any::pedtools, any::paramlink, any::relSim,
             any::idiolect, any::DasGuptR, any::DemoDecomp, any::igraph,
-            any::sna, any::tnet, any::netmem, local::.
+            any::sna, any::tnet, any::netmem, local::.,
+            github::rootcoder007/noqtis/bindings/r@v0.3.0
           needs: bench
       # the counterparts that may not install: where one does not, the
       # step fails with its limit or error, the job goes on, and dev/bench.R

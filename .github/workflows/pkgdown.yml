@@ -32,13 +32,16 @@ jobs:
         with:
           persist-credentials: false
       - uses: r-lib/actions/setup-pandoc@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
-      - uses: r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
+      - uses: rootcoder007/crimlab/.github/actions/setup-r-retry@47829c1c9141f3c6721d14d2dd3fb5512e68079a
         with:
           use-public-rspm: true
       - uses: r-lib/actions/setup-r-dependencies@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
         timeout-minutes: 25
         with:
-          extra-packages: any::pkgdown, local::.
+          install-pandoc: false
+          extra-packages: >-
+            any::pkgdown, local::.,
+            github::rootcoder007/noqtis/bindings/r@v0.3.0
           needs: website
           # 2: the first cache held sf and units from when they were suggested;
           # restored without their system libraries, loading them stopped the build

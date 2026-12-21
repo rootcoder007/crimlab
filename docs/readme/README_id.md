@@ -747,6 +747,9 @@ menjadi sebuah paket.
 Terima kasih kepada University of Toronto Libraries atas akses ke
 literatur yang menjadi sumber paket ini.
 
+Dan kepada Thomas (Tom) Buckley-Houston, yang Tattoy-nya mendorong antarmuka berbasis teks lebih jauh daripada yang dicoba sebagian besar dari kami; René Rebe, yang T2 SDE-nya menjaga distribusi independen tetap hidup; dan Frank Lemanschik, yang Awesome-OS-nya tertarik mengemas karya ini: karena menjaga ujung ekosistem ini yang canggung dan independen tetap berjalan, dan untuk percakapan yang menyusul ketika pustaka ini muncul di sana.
+
+
 ## Sitasi
 
 > Ruhela, V. S. *crimlab: Statistical Toolkit for Criminology and Sociolegal Research.*
@@ -809,4 +812,4 @@ memiliki padanan.
 Fungsi yang hasilnya acak menerima `seed` di luar R, karena di sana tidak
 ada generator R untuk mengambilnya.
 
-<!-- source: README.md SHA256 d1e8f12b7f5460654fdf93c297df6e720a48d6999334419263f56c6e8dd3acac -->
+<!-- source: README.md SHA256 4bd7302bcbdd3f507002e010dbe43d7d60b5bb97c26eb599228d1018b0031e0b -->

@@ -3567,7 +3567,6 @@ export interface Fns {
    *
    * Barocas, S., Hardt, M. and Narayanan, A. (2023). _Fairness and
    * Machine Learning: Limitations and Opportunities_. MIT Press.
-   * <https://fairmlbook.org>
    *
    * See Also:
    *
@@ -5828,7 +5827,6 @@ export interface Fns {
    *
    * Barocas, S., Hardt, M. and Narayanan, A. (2023). _Fairness and
    * Machine Learning: Limitations and Opportunities_. MIT Press.
-   * <https://fairmlbook.org>
    *
    * See Also:
    *
@@ -10254,7 +10252,6 @@ export interface Fns {
    *
    * Barocas, S., Hardt, M. and Narayanan, A. (2023). _Fairness and
    * Machine Learning: Limitations and Opportunities_. MIT Press.
-   * <https://fairmlbook.org>
    *
    * The formulas in LaTeX:
    *
@@ -12014,7 +12011,6 @@ export interface Fns {
    *
    * Barocas, S., Hardt, M. and Narayanan, A. (2023). _Fairness and
    * Machine Learning: Limitations and Opportunities_. MIT Press.
-   * <https://fairmlbook.org>
    *
    * The formulas in LaTeX:
    *
@@ -12564,7 +12560,6 @@ export interface Fns {
    *
    * Barocas, S., Hardt, M. and Narayanan, A. (2023). _Fairness and
    * Machine Learning: Limitations and Opportunities_. MIT Press.
-   * <https://fairmlbook.org>
    *
    * The formulas in LaTeX:
    *
@@ -12877,7 +12872,6 @@ export interface Fns {
    *
    * Barocas, S., Hardt, M. and Narayanan, A. (2023). _Fairness and
    * Machine Learning: Limitations and Opportunities_. MIT Press.
-   * <https://fairmlbook.org>
    *
    * The formulas in LaTeX:
    *
@@ -13145,7 +13139,6 @@ export interface Fns {
    *
    * Barocas, S., Hardt, M. and Narayanan, A. (2023). _Fairness and
    * Machine Learning: Limitations and Opportunities_. MIT Press.
-   * <https://fairmlbook.org>
    *
    * The formulas in LaTeX:
    *
@@ -13381,7 +13374,6 @@ export interface Fns {
    *
    * Barocas, S., Hardt, M. and Narayanan, A. (2023). _Fairness and
    * Machine Learning: Limitations and Opportunities_. MIT Press.
-   * <https://fairmlbook.org>
    *
    * The formulas in LaTeX:
    *
@@ -13643,7 +13635,6 @@ export interface Fns {
    *
    * Barocas, S., Hardt, M. and Narayanan, A. (2023). _Fairness and
    * Machine Learning: Limitations and Opportunities_. MIT Press.
-   * <https://fairmlbook.org>
    *
    * The formulas in LaTeX:
    *
@@ -14205,7 +14196,6 @@ export interface Fns {
    *
    * Barocas, S., Hardt, M. and Narayanan, A. (2023). _Fairness and
    * Machine Learning: Limitations and Opportunities_. MIT Press.
-   * <https://fairmlbook.org>
    *
    * The formulas in LaTeX:
    *
@@ -21465,7 +21455,6 @@ export interface Fns {
    *
    * Barocas, S., Hardt, M. and Narayanan, A. (2023). _Fairness and
    * Machine Learning: Limitations and Opportunities_. MIT Press.
-   * <https://fairmlbook.org>
    *
    * The formulas in LaTeX:
    *
@@ -23262,7 +23251,6 @@ export interface Fns {
    *
    * Barocas, S., Hardt, M. and Narayanan, A. (2023). _Fairness and
    * Machine Learning: Limitations and Opportunities_. MIT Press.
-   * <https://fairmlbook.org>
    *
    * The formulas in LaTeX:
    *
@@ -29357,7 +29345,6 @@ export interface Fns {
    *
    * Barocas, S., Hardt, M. and Narayanan, A. (2023). _Fairness and
    * Machine Learning: Limitations and Opportunities_. MIT Press.
-   * <https://fairmlbook.org>
    *
    * See Also:
    *
@@ -29632,7 +29619,6 @@ export interface Fns {
    *
    * Barocas, S., Hardt, M. and Narayanan, A. (2023). _Fairness and
    * Machine Learning: Limitations and Opportunities_. MIT Press.
-   * <https://fairmlbook.org>
    *
    * See Also:
    *
@@ -29923,7 +29909,6 @@ export interface Fns {
    *
    * Barocas, S., Hardt, M. and Narayanan, A. (2023). _Fairness and
    * Machine Learning: Limitations and Opportunities_. MIT Press.
-   * <https://fairmlbook.org>
    *
    * See Also:
    *
@@ -33111,7 +33096,6 @@ export interface Fns {
    *
    * Barocas, S., Hardt, M. and Narayanan, A. (2023). _Fairness and
    * Machine Learning: Limitations and Opportunities_. MIT Press.
-   * <https://fairmlbook.org>
    *
    * The formulas in LaTeX:
    *
@@ -34588,7 +34572,6 @@ export interface Fns {
    *
    * Barocas, S., Hardt, M. and Narayanan, A. (2023). _Fairness and
    * Machine Learning: Limitations and Opportunities_. MIT Press.
-   * <https://fairmlbook.org>
    *
    * The formulas in LaTeX:
    *
@@ -37638,7 +37621,6 @@ export interface Fns {
    *
    * Barocas, S., Hardt, M. and Narayanan, A. (2023). _Fairness and
    * Machine Learning: Limitations and Opportunities_. MIT Press.
-   * <https://fairmlbook.org>
    *
    * The formulas in LaTeX:
    *
@@ -62952,7 +62934,6 @@ export interface Fns {
    *
    * Barocas, S., Hardt, M. and Narayanan, A. (2023). _Fairness and
    * Machine Learning: Limitations and Opportunities_. MIT Press.
-   * <https://fairmlbook.org>
    *
    * See Also:
    *
@@ -70086,7 +70067,6 @@ export interface Fns {
    *
    * Barocas, S., Hardt, M. and Narayanan, A. (2023). _Fairness and
    * Machine Learning: Limitations and Opportunities_. MIT Press.
-   * <https://fairmlbook.org>
    *
    * See Also:
    *
@@ -70708,7 +70688,6 @@ export interface Fns {
    *
    * Barocas, S., Hardt, M. and Narayanan, A. (2023). _Fairness and
    * Machine Learning: Limitations and Opportunities_. MIT Press.
-   * <https://fairmlbook.org>
    *
    * The formulas in LaTeX:
    *
@@ -71281,7 +71260,6 @@ export interface Fns {
    *
    * Barocas, S., Hardt, M. and Narayanan, A. (2023). _Fairness and
    * Machine Learning: Limitations and Opportunities_. MIT Press.
-   * <https://fairmlbook.org>
    *
    * See Also:
    *
@@ -75370,7 +75348,6 @@ export interface Fns {
    *
    * Barocas, S., Hardt, M. and Narayanan, A. (2023). _Fairness and
    * Machine Learning: Limitations and Opportunities_. MIT Press.
-   * <https://fairmlbook.org>
    *
    * See Also:
    *
@@ -75500,7 +75477,6 @@ export interface Fns {
    *
    * Barocas, S., Hardt, M. and Narayanan, A. (2023). _Fairness and
    * Machine Learning: Limitations and Opportunities_. MIT Press.
-   * <https://fairmlbook.org>
    *
    * See Also:
    *
@@ -88379,8 +88355,8 @@ export interface Fns {
    * References:
    *
    * Barocas, S., Hardt, M. and Narayanan, A. (2023). _Fairness and
-   * Machine Learning: Limitations and Opportunities_. MIT Press.
-   * <https://fairmlbook.org/>, ch. 3 (separation, pp. 56-60).
+   * Machine Learning: Limitations and Opportunities_. MIT Press. Ch. 3
+   * (separation, pp. 56-60).
    *
    * Berk, R. (2019). _Machine Learning Risk Assessments in Criminal
    * Justice Settings_. Springer.
@@ -88604,8 +88580,8 @@ export interface Fns {
    * References:
    *
    * Barocas, S., Hardt, M. and Narayanan, A. (2023). _Fairness and
-   * Machine Learning: Limitations and Opportunities_. MIT Press.
-   * <https://fairmlbook.org/>, ch. 3 (credit scoring, pp. 67-71).
+   * Machine Learning: Limitations and Opportunities_. MIT Press. Ch. 3
+   * (credit scoring, pp. 67-71).
    *
    * Berk, R. (2019). _Machine Learning Risk Assessments in Criminal
    * Justice Settings_. Springer.
@@ -91218,7 +91194,6 @@ export interface Fns {
    *
    * Barocas, S., Hardt, M. and Narayanan, A. (2023). _Fairness and
    * Machine Learning: Limitations and Opportunities_. MIT Press.
-   * <https://fairmlbook.org/>
    *
    * See Also:
    *
@@ -92404,7 +92379,6 @@ export interface Fns {
    *
    * Barocas, S., Hardt, M. and Narayanan, A. (2023). _Fairness and
    * Machine Learning: Limitations and Opportunities_. MIT Press.
-   * <https://fairmlbook.org/>
    *
    * See Also:
    *
@@ -96891,10 +96865,11 @@ export interface Fns {
    *
    * A list: 'se' and 'sp', each a named vector 'est', 'lo', 'hi',
    * 'sterr' (the standard error of the logit for '"ml"', of the
-   * proportion for '"np"'); 'lrpos', 'lrneg'; 'm'. For '"ml"' also
-   * 'coef' (named 'muA', 'muB', 'sA2', 'sB2', 'rho'), 'vcov' (of 'muA',
-   * 'muB'), 'loglik', 'conv' ('TRUE' when BFGS reported convergence);
-   * for '"np"' 'vcov', V^ / m.
+   * proportion for '"np"'); 'lrpos', 'lrneg' and their bounds
+   * 'lrposlo', 'lrposhi', 'lrneglo', 'lrneghi' ('NA' where there is no
+   * finite interval); 'm'. For '"ml"' also 'coef' (named 'muA', 'muB',
+   * 'sA2', 'sB2', 'rho'), 'vcov' (of 'muA', 'muB'), 'loglik', 'conv'
+   * ('TRUE' when BFGS reported convergence); for '"np"' 'vcov', V^ / m.
    *
    * Errors: counts that are not whole numbers at least 0 or of
    * different lengths; a study with no positive or no negative cases;
@@ -96934,9 +96909,23 @@ export interface Fns {
    * expit(muB^), the medians of the study-level values (not their
    * means), with Wald intervals expit(mu^ +/- qnorm((1 + level) / 2)
    * se). The likelihood ratios are LR+ = Se / (1 - Sp) and LR- = (1 -
-   * Se) / Sp at the summary point (no interval). The composite
-   * likelihood of Chen et al. (eq. 21.9-21.10), covariates, prediction
-   * regions and summary ROC curves are not provided.
+   * Se) / Sp at the summary point, each with an interval by the delta
+   * method on the log scale: the bounds are the ratio times and divided
+   * by 'exp(z * v)', where 'v' is the standard error of the ratio's
+   * logarithm, computed from the gradient 'g' of the logarithm and the
+   * covariance 'V' as sqrt(g' V g). The gradient is taken on the scale
+   * the covariance is held in, which differs between the two fits here:
+   * the logit scale for '"ml"', the probability scale for '"np"'. A
+   * ratio whose sensitivity or specificity sits at the edge of the unit
+   * interval has no finite interval, and its bounds are 'NA'. With few
+   * studies these intervals are too short: where sensitivity and
+   * specificity differed between studies (standard deviation 0.4 on the
+   * logit scale), intervals at 0.95 held the true ratio in 0.89 to 0.93
+   * of simulated analyses of 5 studies and 0.91 to 0.93 of 10 for
+   * '"ml"', and in 0.86 and 0.88 for '"np"', which assumes that studies
+   * do not differ (dev/dtcov.R). The composite likelihood of Chen et
+   * al. (eq. 21.9-21.10), covariates, prediction regions and summary
+   * ROC curves are not provided.
    *
    * Nonparametric estimator (method = "np"):
    *
@@ -97183,7 +97172,6 @@ export interface Fns {
    *
    * Barocas, S., Hardt, M. and Narayanan, A. (2023). _Fairness and
    * Machine Learning: Limitations and Opportunities_. MIT Press.
-   * <https://fairmlbook.org>
    *
    * See Also:
    *
@@ -97451,7 +97439,6 @@ export interface Fns {
    *
    * Barocas, S., Hardt, M. and Narayanan, A. (2023). _Fairness and
    * Machine Learning: Limitations and Opportunities_. MIT Press.
-   * <https://fairmlbook.org>
    *
    * See Also:
    *
@@ -97641,7 +97628,6 @@ export interface Fns {
    *
    * Barocas, S., Hardt, M. and Narayanan, A. (2023). _Fairness and
    * Machine Learning: Limitations and Opportunities_. MIT Press.
-   * <https://fairmlbook.org>
    *
    * See Also:
    *
@@ -97802,7 +97788,6 @@ export interface Fns {
    *
    * Barocas, S., Hardt, M. and Narayanan, A. (2023). _Fairness and
    * Machine Learning: Limitations and Opportunities_. MIT Press.
-   * <https://fairmlbook.org>
    *
    * See Also:
    *
@@ -97941,7 +97926,6 @@ export interface Fns {
    *
    * Barocas, S., Hardt, M. and Narayanan, A. (2023). _Fairness and
    * Machine Learning: Limitations and Opportunities_. MIT Press.
-   * <https://fairmlbook.org>
    *
    * See Also:
    *
@@ -98078,7 +98062,6 @@ export interface Fns {
    *
    * Barocas, S., Hardt, M. and Narayanan, A. (2023). _Fairness and
    * Machine Learning: Limitations and Opportunities_. MIT Press.
-   * <https://fairmlbook.org>
    *
    * See Also:
    *
@@ -98211,7 +98194,6 @@ export interface Fns {
    *
    * Barocas, S., Hardt, M. and Narayanan, A. (2023). _Fairness and
    * Machine Learning: Limitations and Opportunities_. MIT Press.
-   * <https://fairmlbook.org>
    *
    * See Also:
    *
@@ -98342,7 +98324,6 @@ export interface Fns {
    *
    * Barocas, S., Hardt, M. and Narayanan, A. (2023). _Fairness and
    * Machine Learning: Limitations and Opportunities_. MIT Press.
-   * <https://fairmlbook.org>
    *
    * See Also:
    *
@@ -98434,7 +98415,6 @@ export interface Fns {
    *
    * Barocas, S., Hardt, M. and Narayanan, A. (2023). _Fairness and
    * Machine Learning: Limitations and Opportunities_. MIT Press.
-   * <https://fairmlbook.org>
    *
    * See Also:
    *
@@ -102469,7 +102449,11 @@ export interface Fns {
    * Tables are kept in tools::R_user_dir("crimlab", "cache"). A kept
    * file is used again only while its SHA-256 is the one the manifest
    * lists now; otherwise, or with 'refresh = TRUE', the table is
-   * downloaded again.
+   * downloaded again. On POSIX, the cache folder is held open while a
+   * table is read or written, so replacing its name does not redirect
+   * that work. The bytes kept are the bytes whose SHA-256 was checked.
+   * Windows uses the previous path-based handling, without that
+   * protection against path swaps.
    *
    * The file is read as CSV (RFC 4180): fields separated by commas, a
    * field in double quotes may hold commas, line breaks and doubled
@@ -102518,9 +102502,12 @@ export interface Fns {
    * cannot be checked) and 'columns', a list of character vectors of
    * the column names. 'odtab()' the table as a data frame, its columns
    * character, integer or double as described above, in the file's
-   * order (or in the order of 'cols'). Without the internet, or when
-   * the publisher does not answer, a message saying why and an
-   * invisible 'NULL' (no error).
+   * order (or in the order of 'cols'). The table carries the record of
+   * what was read as the attribute '"prov"': the address, size and
+   * SHA-256 of the file, the reader and its version, the columns and
+   * the rows ('custseal()' uses it). Without the internet, or when the
+   * publisher does not answer, a message saying why and an invisible
+   * 'NULL' (no error).
    *
    * Other languages:
    *
@@ -102644,7 +102631,11 @@ export interface Fns {
    * Tables are kept in tools::R_user_dir("crimlab", "cache"). A kept
    * file is used again only while its SHA-256 is the one the manifest
    * lists now; otherwise, or with 'refresh = TRUE', the table is
-   * downloaded again.
+   * downloaded again. On POSIX, the cache folder is held open while a
+   * table is read or written, so replacing its name does not redirect
+   * that work. The bytes kept are the bytes whose SHA-256 was checked.
+   * Windows uses the previous path-based handling, without that
+   * protection against path swaps.
    *
    * The file is read as CSV (RFC 4180): fields separated by commas, a
    * field in double quotes may hold commas, line breaks and doubled
@@ -102693,9 +102684,12 @@ export interface Fns {
    * cannot be checked) and 'columns', a list of character vectors of
    * the column names. 'odtab()' the table as a data frame, its columns
    * character, integer or double as described above, in the file's
-   * order (or in the order of 'cols'). Without the internet, or when
-   * the publisher does not answer, a message saying why and an
-   * invisible 'NULL' (no error).
+   * order (or in the order of 'cols'). The table carries the record of
+   * what was read as the attribute '"prov"': the address, size and
+   * SHA-256 of the file, the reader and its version, the columns and
+   * the rows ('custseal()' uses it). Without the internet, or when the
+   * publisher does not answer, a message saying why and an invisible
+   * 'NULL' (no error).
    *
    * Other languages:
    *

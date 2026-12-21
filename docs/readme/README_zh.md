@@ -491,6 +491,9 @@ crimlab 站在早已开拓这一领域的研究者的肩膀上。方法属于他
 
 感谢多伦多大学图书馆为本包所依据的文献提供访问。
 
+也感谢 Thomas（Tom）Buckley-Houston，他的 Tattoy 把纯文本界面推得比我们大多数人敢尝试的更远；感谢 René Rebe，他的 T2 SDE 让一个独立的发行版活了下来；并感谢 Frank Lemanschik，他的 Awesome-OS 对打包这项工作产生了兴趣：感谢他们让这个生态里别扭而独立的那一端继续运转，也感谢当这个库出现在那里时随之而来的对话。
+
+
 ## 引用
 
 > Ruhela, V. S. *crimlab: Statistical Toolkit for Criminology and Sociolegal Research.*
@@ -515,4 +518,4 @@ Copyright 2026 Vansh Singh Ruhela (`rootcoder007`)。GNU General Public License 
 
 结果具有随机性的函数在 R 之外接受 `seed` 参数，因为那里没有可供抽取的 R 随机数生成器。
 
-<!-- source: README.md SHA256 d1e8f12b7f5460654fdf93c297df6e720a48d6999334419263f56c6e8dd3acac -->
+<!-- source: README.md SHA256 4bd7302bcbdd3f507002e010dbe43d7d60b5bb97c26eb599228d1018b0031e0b -->

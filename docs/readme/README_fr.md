@@ -491,6 +491,9 @@ Merci aussi aux personnes qui ont donné de leur temps : Uwe Ligges et ses coll�
 
 Merci aux bibliothèques de l'Université de Toronto pour l'accès à la littérature sur laquelle s'appuie ce paquet.
 
+Et à Thomas (Tom) Buckley-Houston, dont Tattoy pousse les interfaces en mode texte plus loin que la plupart d'entre nous ne l'essaient ; à René Rebe, dont T2 SDE maintient en vie une distribution indépendante ; et à Frank Lemanschik, dont Awesome-OS s'est intéressé à l'empaquetage de ce travail : pour avoir maintenu en vie le bout malcommode et indépendant de cet écosystème, et pour les conversations qui s'ensuivent lorsque la bibliothèque y apparaît.
+
+
 ## Citation
 
 > Ruhela, V. S. *crimlab: Statistical Toolkit for Criminology and Sociolegal Research.*
@@ -515,4 +518,4 @@ Dans chaque langage, la documentation de chaque fonction est sa page d'aide R : 
 
 Une fonction dont le résultat est aléatoire prend un `seed` hors de R, où il n'existe pas de générateur de R dans lequel le tirer.
 
-<!-- source: README.md SHA256 d1e8f12b7f5460654fdf93c297df6e720a48d6999334419263f56c6e8dd3acac -->
+<!-- source: README.md SHA256 4bd7302bcbdd3f507002e010dbe43d7d60b5bb97c26eb599228d1018b0031e0b -->
