@@ -17,7 +17,7 @@ release of crimlab."><meta property="og:image" content="https://rootcoder007.git
 
     <a class="navbar-brand me-2" href="../index.html">crimlab</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -135,7 +135,9 @@ gzip file; <code>NA</code> where the manifest does not say), <code>sha256</code>
 checked) and <code>columns</code>, a list of character vectors of the column
 names. <code>odtab()</code> the table as a data frame, its columns character,
 integer or double as described above, in the file's order (or in the
-order of <code>cols</code>).
+order of <code>cols</code>). The table carries the record of what was read as the
+attribute <code>"prov"</code>: the address, size and SHA-256 of the file, the reader
+and its version, the columns and the rows (<code><a href="custkey.html">custseal()</a></code> uses it).
 Without the internet, or when the publisher does not answer, a
 message saying why and an invisible <code>NULL</code> (no error).</p>
     </div>
@@ -148,7 +150,11 @@ file still does not match, it is deleted and <code>odtab()</code> stops. A table
 the manifest lists without a SHA-256 cannot be checked and is not loaded.</p>
 <p>Tables are kept in <code>tools::R_user_dir("crimlab",</code> <code>"cache")</code>. A kept
 file is used again only while its SHA-256 is the one the manifest lists
-now; otherwise, or with <code>refresh = TRUE</code>, the table is downloaded again.</p>
+now; otherwise, or with <code>refresh = TRUE</code>, the table is downloaded again.
+On POSIX, the cache folder is held open while a table is read or written,
+so replacing its name does not redirect that work. The bytes kept are the
+bytes whose SHA-256 was checked. Windows uses the previous path-based
+handling, without that protection against path swaps.</p>
 <p>The file is read as CSV (RFC 4180): fields separated by commas, a field
 in double quotes may hold commas, line breaks and doubled quotes, lines
 end in LF or CRLF, a byte order mark is skipped. A blank line is a row
@@ -291,6 +297,15 @@ Request for Comments 3629. RFC Editor. <a href="https://doi.org/10.17487/RFC3629
 <span class="r-out co"><span class="r-pr">#&gt;</span> 'data.frame':	2 obs. of  2 variables:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  $ id: chr  "007" "012"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  $ n : int  3 5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  - attr(*, "prov")=List of 7</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ..$ source_uri    : chr "file:///tmp/RtmpFowRzQ/odmirror/demo/cases.csv.gz"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ..$ bytes         : int 37</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ..$ sha256        : chr "50bb2791efe7e5d779166e451a2a29280edacea01381c25d729785be9d0ae5b1"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ..$ parser        : chr "clab_csv"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ..$ parser_version: chr "0.1.1"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ..$ columns       : chr [1:2] "id" "n"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ..$ rows          : int 2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ..- attr(*, "class")= chr "crimlab_prov"</span>
 <span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="co"># the project's service: needs the internet (offline: a message, NULL)</span></span></span>
 <span class="r-in"><span><span class="va">tabs</span> <span class="op">&lt;-</span> <span class="fu">odls</span><span class="op">(</span><span class="op">)</span></span></span>
@@ -322,6 +337,15 @@ Request for Comments 3629. RFC Editor. <a href="https://doi.org/10.17487/RFC3629
 <span class="r-out co"><span class="r-pr">#&gt;</span>  $ citing_cases_count: int  1 0 1 0 1 0 0 0 0 2 ...</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  $ url               : chr  "https://coadecisions.ontariocourts.ca/coa/coa/en/item/21988/index.do" "https://coadecisions.ontariocourts.ca/coa/coa/en/item/16261/index.do" "https://coadecisions.ontariocourts.ca/coa/coa/en/item/16260/index.do" "https://coadecisions.ontariocourts.ca/coa/coa/en/item/16259/index.do" ...</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  $ on_appeal_from    : chr  "the sentence imposed on July 3, 2020 by Justice Heather McArthur of the Superior Court of Justice, with reasons"| __truncated__ "the order of Justice M. McKelvey of the Superior Court of Justice, dated May 15, 2017." NA "the judgment of Justice Anne M. Mullins of the Superior Court of Justice, dated April 25, 2017, with reasons re"| __truncated__ ...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  - attr(*, "prov")=List of 7</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ..$ source_uri    : chr "https://data.crimlab.dev/a2aj_onca/onca_decisions_meta.csv.gz"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ..$ bytes         : int 1635539</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ..$ sha256        : chr "e72769842889b4f14601b5d8380c48a559f5e4e85dbffed73f1401823b4d49ec"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ..$ parser        : chr "clab_csv"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ..$ parser_version: chr "0.1.1"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ..$ columns       : chr [1:15] "citation" "name" "date" "docket" ...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ..$ rows          : int 24204</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ..- attr(*, "class")= chr "crimlab_prov"</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

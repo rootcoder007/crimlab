@@ -137,7 +137,6 @@ Econometrics*, 142(2), 698-714.
 
 Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine
 Learning: Limitations and Opportunities*. MIT Press.
-<https://fairmlbook.org>
 
 ## See also
 

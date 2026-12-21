@@ -1032,6 +1032,13 @@ for their help with COPR; the maintainers of the CRAN Task Views and of
 the distributions’ package collections who answered and reviewed the
 requests; and everyone who reviewed this work before it was a package.
 
+And to Thomas (Tom) Buckley-Houston, whose Tattoy pushes text-mode
+interfaces further than most of us attempt; René Rebe, whose T2 SDE
+keeps an independent distribution alive; and Frank Lemanschik, whose
+Awesome-OS has taken an interest in packaging this work: for keeping the
+awkward, independent end of this ecosystem going, and for the
+conversations that follow when the library turns up in it.
+
 Thanks to the University of Toronto Libraries for access to the
 literature this package draws on.
 
@@ -1054,16 +1061,19 @@ License, version 3 or later; see `COPYING`. The SPDX identifier is
 
 `py/` holds a Python package, also named crimlab, that compiles the same
 kernels from `src/` and gives the same functions, argument names and
-results, but for four functions that are in R only:
+results, but for functions that are in R only:
 [`frmdl()`](https://rootcoder007.github.io/crimlab/reference/rfprd.md),
 [`lrmdl()`](https://rootcoder007.github.io/crimlab/reference/lrprd.md),
-[`gaopt()`](https://rootcoder007.github.io/crimlab/reference/gaopt.md)
-and
-[`rfimp()`](https://rootcoder007.github.io/crimlab/reference/rfimp.md).
-Its tests check every number against the R package. It has no runtime
-dependencies. Install it with `pip install crimlab`, or from a clone
-with `pip install ./py`; see `py/README.md` for how inputs are matched
-by name and the few differences from R.
+[`gaopt()`](https://rootcoder007.github.io/crimlab/reference/gaopt.md),
+[`rfimp()`](https://rootcoder007.github.io/crimlab/reference/rfimp.md),
+[`ingcsv()`](https://rootcoder007.github.io/crimlab/reference/ingcsv.md),
+[`ingjdx()`](https://rootcoder007.github.io/crimlab/reference/ingjdx.md)
+and those that seal a case folder
+([`custkey()`](https://rootcoder007.github.io/crimlab/reference/custkey.md)
+and its page). Its tests check every number against the R package. It
+has no runtime dependencies. Install it with `pip install crimlab`, or
+from a clone with `pip install ./py`; see `py/README.md` for how inputs
+are matched by name and the few differences from R.
 
 Each function’s documentation in every language is its R help page:
 `help(crimlab.vodtst)` in Python (formulas in LaTeX, `.. math::`),
@@ -1135,6 +1145,26 @@ and dyadic rates.
   : Dyadic offending rates
 - [`vodprp()`](https://rootcoder007.github.io/crimlab/reference/vodprp.md)
   : Veil of darkness from stop records
+
+## Reading files
+
+A table or a spectrum read from a file, carrying the record of the bytes
+it came from.
+
+- [`ingcsv()`](https://rootcoder007.github.io/crimlab/reference/ingcsv.md)
+  : Read a delimited table from a file, with its record
+- [`ingjdx()`](https://rootcoder007.github.io/crimlab/reference/ingjdx.md)
+  : Read a JCAMP-DX spectrum, with the record of what was read
+
+## Case folders
+
+Seal the files of a case with a signature, and check them.
+
+- [`custkey()`](https://rootcoder007.github.io/crimlab/reference/custkey.md)
+  [`custseal()`](https://rootcoder007.github.io/crimlab/reference/custkey.md)
+  [`custchk()`](https://rootcoder007.github.io/crimlab/reference/custkey.md)
+  [`custrep()`](https://rootcoder007.github.io/crimlab/reference/custkey.md)
+  : Seal the folder of a case and check it
 
 ## Forensics
 

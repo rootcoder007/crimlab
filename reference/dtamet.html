@@ -21,7 +21,7 @@ specificity one minus the false-alarm rate."><meta property="og:image" content="
 
     <a class="navbar-brand me-2" href="../index.html">crimlab</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -129,10 +129,11 @@ to 50. Default <code>11</code>.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A list: <code>se</code> and <code>sp</code>, each a named vector <code>est</code>, <code>lo</code>, <code>hi</code>,
 <code>sterr</code> (the standard error of the logit for <code>"ml"</code>, of the proportion
-for <code>"np"</code>); <code>lrpos</code>, <code>lrneg</code>; <code>m</code>. For <code>"ml"</code> also <code>coef</code> (named
-<code>muA</code>, <code>muB</code>, <code>sA2</code>, <code>sB2</code>, <code>rho</code>), <code>vcov</code> (of <code>muA</code>, <code>muB</code>), <code>loglik</code>,
-<code>conv</code> (<code>TRUE</code> when BFGS reported convergence); for <code>"np"</code> <code>vcov</code>,
-\(\hat V / m\).</p>
+for <code>"np"</code>); <code>lrpos</code>, <code>lrneg</code> and their bounds <code>lrposlo</code>, <code>lrposhi</code>,
+<code>lrneglo</code>, <code>lrneghi</code> (<code>NA</code> where there is no finite interval); <code>m</code>. For
+<code>"ml"</code> also <code>coef</code> (named <code>muA</code>, <code>muB</code>, <code>sA2</code>, <code>sB2</code>, <code>rho</code>), <code>vcov</code> (of
+<code>muA</code>, <code>muB</code>), <code>loglik</code>, <code>conv</code> (<code>TRUE</code> when BFGS reported convergence);
+for <code>"np"</code> <code>vcov</code>, \(\hat V / m\).</p>
 <p>Errors: counts that are not whole numbers at least 0 or of different
 lengths; a study with no positive or no negative cases; fewer than 3
 studies (<code>"ml"</code>) or 2 (<code>"np"</code>).</p>
@@ -177,7 +178,20 @@ study-level values (not their means), with Wald intervals
 \(\mathrm{expit}(\hat\mu \pm z_{(1 + \mathrm{level})/2} \,
 \mathrm{se})\). The likelihood
 ratios are \(\mathrm{LR}^+ = \mathrm{Se} / (1 - \mathrm{Sp})\) and \(\mathrm{LR}^- = (1 - \mathrm{Se}) /
-\mathrm{Sp}\) at the summary point (no interval).
+\mathrm{Sp}\) at the summary point, each with an interval
+by the delta method on the log scale: the bounds are the ratio times and
+divided by
+<code>exp(z * v)</code>, where <code>v</code> is the standard error of the ratio's logarithm,
+computed from the gradient <code>g</code> of the logarithm and the covariance <code>V</code> as
+<code>sqrt(g' V g)</code>. The gradient is taken on the scale the covariance is held in,
+which differs between the two fits here: the logit scale for <code>"ml"</code>, the
+probability scale for <code>"np"</code>. A ratio whose sensitivity or specificity sits
+at the edge of the unit interval has no finite interval, and its bounds are
+<code>NA</code>. With few studies these intervals are too short: where sensitivity and
+specificity differed between studies (standard deviation 0.4 on the logit
+scale), intervals at 0.95 held the true ratio in 0.89 to 0.93 of simulated
+analyses of 5 studies and 0.91 to 0.93 of 10 for <code>"ml"</code>, and in 0.86 and 0.88
+for <code>"np"</code>, which assumes that studies do not differ (dev/dtcov.R).
 The composite likelihood of Chen et al. (eq. 21.9-21.10), covariates,
 prediction regions and summary ROC curves are not provided.</p>
     </div>

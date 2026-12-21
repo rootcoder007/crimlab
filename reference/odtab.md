@@ -51,7 +51,11 @@ lower-case hexadecimal digits; `NA` for a table that cannot be checked)
 and `columns`, a list of character vectors of the column names.
 `odtab()` the table as a data frame, its columns character, integer or
 double as described above, in the file's order (or in the order of
-`cols`). Without the internet, or when the publisher does not answer, a
+`cols`). The table carries the record of what was read as the attribute
+`"prov"`: the address, size and SHA-256 of the file, the reader and its
+version, the columns and the rows
+([`custseal()`](https://rootcoder007.github.io/crimlab/reference/custkey.md)
+uses it). Without the internet, or when the publisher does not answer, a
 message saying why and an invisible `NULL` (no error).
 
 ## Details
@@ -65,6 +69,10 @@ without a SHA-256 cannot be checked and is not loaded.
 Tables are kept in `tools::R_user_dir("crimlab",` `"cache")`. A kept
 file is used again only while its SHA-256 is the one the manifest lists
 now; otherwise, or with `refresh = TRUE`, the table is downloaded again.
+On POSIX, the cache folder is held open while a table is read or
+written, so replacing its name does not redirect that work. The bytes
+kept are the bytes whose SHA-256 was checked. Windows uses the previous
+path-based handling, without that protection against path swaps.
 
 The file is read as CSV (RFC 4180): fields separated by commas, a field
 in double quotes may hold commas, line breaks and doubled quotes, lines
@@ -213,6 +221,15 @@ if (.Platform$OS.type != "windows") {
 #> 'data.frame':    2 obs. of  2 variables:
 #>  $ id: chr  "007" "012"
 #>  $ n : int  3 5
+#>  - attr(*, "prov")=List of 7
+#>   ..$ source_uri    : chr "file:///tmp/RtmpFowRzQ/odmirror/demo/cases.csv.gz"
+#>   ..$ bytes         : int 37
+#>   ..$ sha256        : chr "50bb2791efe7e5d779166e451a2a29280edacea01381c25d729785be9d0ae5b1"
+#>   ..$ parser        : chr "clab_csv"
+#>   ..$ parser_version: chr "0.1.1"
+#>   ..$ columns       : chr [1:2] "id" "n"
+#>   ..$ rows          : int 2
+#>   ..- attr(*, "class")= chr "crimlab_prov"
 # \donttest{
 # the project's service: needs the internet (offline: a message, NULL)
 tabs <- odls()
@@ -244,5 +261,14 @@ if (!is.null(tabs)) {
 #>  $ citing_cases_count: int  1 0 1 0 1 0 0 0 0 2 ...
 #>  $ url               : chr  "https://coadecisions.ontariocourts.ca/coa/coa/en/item/21988/index.do" "https://coadecisions.ontariocourts.ca/coa/coa/en/item/16261/index.do" "https://coadecisions.ontariocourts.ca/coa/coa/en/item/16260/index.do" "https://coadecisions.ontariocourts.ca/coa/coa/en/item/16259/index.do" ...
 #>  $ on_appeal_from    : chr  "the sentence imposed on July 3, 2020 by Justice Heather McArthur of the Superior Court of Justice, with reasons"| __truncated__ "the order of Justice M. McKelvey of the Superior Court of Justice, dated May 15, 2017." NA "the judgment of Justice Anne M. Mullins of the Superior Court of Justice, dated April 25, 2017, with reasons re"| __truncated__ ...
+#>  - attr(*, "prov")=List of 7
+#>   ..$ source_uri    : chr "https://data.crimlab.dev/a2aj_onca/onca_decisions_meta.csv.gz"
+#>   ..$ bytes         : int 1635539
+#>   ..$ sha256        : chr "e72769842889b4f14601b5d8380c48a559f5e4e85dbffed73f1401823b4d49ec"
+#>   ..$ parser        : chr "clab_csv"
+#>   ..$ parser_version: chr "0.1.1"
+#>   ..$ columns       : chr [1:15] "citation" "name" "date" "docket" ...
+#>   ..$ rows          : int 24204
+#>   ..- attr(*, "class")= chr "crimlab_prov"
 # }
 ```

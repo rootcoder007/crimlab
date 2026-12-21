@@ -240,8 +240,8 @@ tolerated gap, and the comparison of policies, see
 ## References
 
 Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine
-Learning: Limitations and Opportunities*. MIT Press.
-<https://fairmlbook.org/>, ch. 3 (separation, pp. 56-60).
+Learning: Limitations and Opportunities*. MIT Press. Ch. 3 (separation,
+pp. 56-60).
 
 Berk, R. (2019). *Machine Learning Risk Assessments in Criminal Justice
 Settings*. Springer.

@@ -145,7 +145,6 @@ models. *The Stata Journal*, 8(4), 453-479.
 
 Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine
 Learning: Limitations and Opportunities*. MIT Press.
-<https://fairmlbook.org>
 
 ## Examples
 

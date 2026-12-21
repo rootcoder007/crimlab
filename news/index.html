@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">crimlab</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,6 +70,22 @@
       <small>Source: <a href="https://github.com/rootcoder007/crimlab/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.1.1" id="crimlab-011">crimlab 0.1.1<a class="anchor" aria-label="anchor" href="#crimlab-011"></a></h2>
+<ul><li>
+<code><a href="../reference/ingjdx.html">ingjdx()</a></code> reads a spectrum in JCAMP-DX, the format infrared, Raman, mass, ultraviolet and NMR instruments export: plain numbers and the packed forms PAC, SQZ, DIF and DUP, pairs and peak tables, and the pages of an NTUPLES record. It makes the checks the format carries (the count of the points, the repeated ordinate, the abscissa of each line) and refuses a file that fails one. On the format’s published test files it gives the values of the readJDX package (<code>dev/jdxref.R</code>).</li>
+<li>
+<code><a href="../reference/ingcsv.html">ingcsv()</a></code> reads a delimited table from a file with the reader of <code><a href="../reference/odtab.html">odtab()</a></code>. A table read by either, or a spectrum, carries the SHA-256 of the bytes it came from as the attribute <code>"prov"</code>.</li>
+<li>
+<code><a href="../reference/custkey.html">custkey()</a></code>, <code><a href="../reference/custkey.html">custseal()</a></code>, <code><a href="../reference/custkey.html">custchk()</a></code> and <code><a href="../reference/custkey.html">custrep()</a></code> seal the folder of a case with a signature, check it and write the check as a page. The package noqtis signs or, where it is not installed, rmoriebricklayer.</li>
+<li>
+<code><a href="../reference/dtamet.html">dtamet()</a></code> gives an interval for each likelihood ratio (<code>lrposlo</code>, <code>lrposhi</code>, <code>lrneglo</code>, <code>lrneghi</code>). <code><a href="../reference/dtamet.html">?dtamet</a></code> says how far they fall short of their level with few studies.</li>
+<li>
+<code><a href="../reference/erltr.html">erltr()</a></code> and <code><a href="../reference/erlmap.html">erlmap()</a></code> refuse <code>days</code>, and <code><a href="../reference/erlmap.html">erlmap()</a></code> refuses <code>np</code>, past the solver’s integer range before conversion, in R and every binding.</li>
+<li>An empty name for a missing panel column is refused by the JSON path, as R already does, instead of reaching an out-of-range lookup.</li>
+<li>
+<code><a href="../reference/odtab.html">odtab()</a></code> keeps its POSIX cache folder open while a verified table is read or written, so replacing its name cannot redirect that work, and caches the exact bytes whose SHA-256 it checked. Windows retains the previous path-based handling.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.0" id="crimlab-010">crimlab 0.1.0<a class="anchor" aria-label="anchor" href="#crimlab-010"></a></h2>
 <ul><li><p>Arguments that were required in 0.0.1 are optional (calls that give them work as before): <code><a href="../reference/dwnexp.html">dwnexp()</a></code> takes <code>sper = NULL</code> by default, one period labelled 1, for sources observed in a single period; <code><a href="../reference/yoyhtml.html">yoyhtml()</a></code> takes <code>file = NULL</code> by default and returns the document as one string, as the command line writes it, and so does <code><a href="../reference/yoyhtml.html">yoypdf()</a></code> with its <code>file = NULL</code> default.</p></li>

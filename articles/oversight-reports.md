@@ -246,6 +246,15 @@ if (.Platform$OS.type != "windows") {
 #> 'data.frame':    2 obs. of  2 variables:
 #>  $ id: chr  "007" "012"
 #>  $ n : int  3 5
+#>  - attr(*, "prov")=List of 7
+#>   ..$ source_uri    : chr "file:///tmp/RtmpJmiRfD/odmirror/demo/cases.csv.gz"
+#>   ..$ bytes         : int 37
+#>   ..$ sha256        : chr "50bb2791efe7e5d779166e451a2a29280edacea01381c25d729785be9d0ae5b1"
+#>   ..$ parser        : chr "clab_csv"
+#>   ..$ parser_version: chr "0.1.1"
+#>   ..$ columns       : chr [1:2] "id" "n"
+#>   ..$ rows          : int 2
+#>   ..- attr(*, "class")= chr "crimlab_prov"
 # the project's service: needs the internet (offline: a message, NULL)
 tabs <- odls()
 if (!is.null(tabs)) {
@@ -276,6 +285,15 @@ if (!is.null(tabs)) {
 #>  $ citing_cases_count: int  1 0 1 0 1 0 0 0 0 2 ...
 #>  $ url               : chr  "https://coadecisions.ontariocourts.ca/coa/coa/en/item/21988/index.do" "https://coadecisions.ontariocourts.ca/coa/coa/en/item/16261/index.do" "https://coadecisions.ontariocourts.ca/coa/coa/en/item/16260/index.do" "https://coadecisions.ontariocourts.ca/coa/coa/en/item/16259/index.do" ...
 #>  $ on_appeal_from    : chr  "the sentence imposed on July 3, 2020 by Justice Heather McArthur of the Superior Court of Justice, with reasons"| __truncated__ "the order of Justice M. McKelvey of the Superior Court of Justice, dated May 15, 2017." NA "the judgment of Justice Anne M. Mullins of the Superior Court of Justice, dated April 25, 2017, with reasons re"| __truncated__ ...
+#>  - attr(*, "prov")=List of 7
+#>   ..$ source_uri    : chr "https://data.crimlab.dev/a2aj_onca/onca_decisions_meta.csv.gz"
+#>   ..$ bytes         : int 1635539
+#>   ..$ sha256        : chr "e72769842889b4f14601b5d8380c48a559f5e4e85dbffed73f1401823b4d49ec"
+#>   ..$ parser        : chr "clab_csv"
+#>   ..$ parser_version: chr "0.1.1"
+#>   ..$ columns       : chr [1:15] "citation" "name" "date" "docket" ...
+#>   ..$ rows          : int 24204
+#>   ..- attr(*, "class")= chr "crimlab_prov"
 ```
 
 ### The tables of the data service about Indigenous peoples
@@ -527,21 +545,14 @@ fbiblk("alt")[, c("publisher", "doi")]
 #> 8 Kaplan, openICPSR 10.3886/E102180
 # needs the internet
 f <- fbiblk("nibrs", state = "VT", year = 2022)
+#> fbiblk: https://cde.ucr.cjis.gov does not serve the list of files (404) at https://cde.ucr.cjis.gov/LATEST/webapp/assets/JSON/participation.json.
 g <- fbiblk("nibrs", state = "VT", year = 2022, dir = tempdir())
+#> fbiblk: https://cde.ucr.cjis.gov does not serve the list of files (404) at https://cde.ucr.cjis.gov/LATEST/webapp/assets/JSON/participation.json.
 g$sha256
-#> [1] "7e5b168919390294e3a7f25459ca917552c70e79fce01ba4fa06567a7af92146"
+#> NULL
 fbiblk("srs", year = 2023)[, c("file", "key")]
-#>                 file                                                       key
-#> 1              arson                         master_files/arson/arson-2023.zip
-#> 2                asr                             master_files/asr/asr-2023.zip
-#> 3        cargo-theft             master_files/cargo-theft/cargo-theft-2023.zip
-#> 4         hate-crime               master_files/hate-crime/hate-crime-2023.zip
-#> 5  human-trafficking master_files/human-trafficking/human-trafficking-2023.zip
-#> 6                 pe                               master_files/pe/pe-2023.zip
-#> 7              nibrs                         master_files/nibrs/nibrs-2023.zip
-#> 8               reta                           master_files/reta/reta-2023.zip
-#> 9                shr                             master_files/shr/shr-2023.zip
-#> 10              supp                           master_files/supp/supp-2023.zip
+#> fbiblk: https://cde.ucr.cjis.gov does not serve the list of files (404) at https://cde.ucr.cjis.gov/LATEST/webapp/assets/JSON/downloads/masters.json.
+#> NULL
 try(fbiblk("srs", state = "VT"))
 #> Error : fbiblk: `state` is for the set "nibrs" only.
 ```

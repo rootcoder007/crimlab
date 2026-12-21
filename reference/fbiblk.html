@@ -35,7 +35,7 @@ the package downloads none of them."><meta property="og:image" content="https://
 
     <a class="navbar-brand me-2" href="../index.html">crimlab</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -254,21 +254,14 @@ the counts of the Explorer's interface; <code><a href="ckanres.html">srcget()</a
 <span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="co"># needs the internet</span></span></span>
 <span class="r-in"><span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu">fbiblk</span><span class="op">(</span><span class="st">"nibrs"</span>, state <span class="op">=</span> <span class="st">"VT"</span>, year <span class="op">=</span> <span class="fl">2022</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> fbiblk: https://cde.ucr.cjis.gov does not serve the list of files (404) at https://cde.ucr.cjis.gov/LATEST/webapp/assets/JSON/participation.json.</span>
 <span class="r-in"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu">fbiblk</span><span class="op">(</span><span class="st">"nibrs"</span>, state <span class="op">=</span> <span class="st">"VT"</span>, year <span class="op">=</span> <span class="fl">2022</span>, dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> fbiblk: https://cde.ucr.cjis.gov does not serve the list of files (404) at https://cde.ucr.cjis.gov/LATEST/webapp/assets/JSON/participation.json.</span>
 <span class="r-in"><span><span class="va">g</span><span class="op">$</span><span class="va">sha256</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "7e5b168919390294e3a7f25459ca917552c70e79fce01ba4fa06567a7af92146"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> NULL</span>
 <span class="r-in"><span><span class="fu">fbiblk</span><span class="op">(</span><span class="st">"srs"</span>, year <span class="op">=</span> <span class="fl">2023</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"file"</span>, <span class="st">"key"</span><span class="op">)</span><span class="op">]</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                 file                                                       key</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1              arson                         master_files/arson/arson-2023.zip</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                asr                             master_files/asr/asr-2023.zip</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3        cargo-theft             master_files/cargo-theft/cargo-theft-2023.zip</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4         hate-crime               master_files/hate-crime/hate-crime-2023.zip</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5  human-trafficking master_files/human-trafficking/human-trafficking-2023.zip</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6                 pe                               master_files/pe/pe-2023.zip</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7              nibrs                         master_files/nibrs/nibrs-2023.zip</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8               reta                           master_files/reta/reta-2023.zip</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9                shr                             master_files/shr/shr-2023.zip</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10              supp                           master_files/supp/supp-2023.zip</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> fbiblk: https://cde.ucr.cjis.gov does not serve the list of files (404) at https://cde.ucr.cjis.gov/LATEST/webapp/assets/JSON/downloads/masters.json.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> NULL</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu">fbiblk</span><span class="op">(</span><span class="st">"srs"</span>, state <span class="op">=</span> <span class="st">"VT"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Error : fbiblk: `state` is for the set "nibrs" only.</span>

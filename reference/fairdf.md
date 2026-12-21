@@ -214,7 +214,6 @@ to inform sentencing decisions. *Federal Sentencing Reporter*, 27(4),
 
 Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine
 Learning: Limitations and Opportunities*. MIT Press.
-<https://fairmlbook.org>
 
 ## Examples
 

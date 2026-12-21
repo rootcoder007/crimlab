@@ -1,5 +1,48 @@
 # Changelog
 
+## crimlab 0.1.1
+
+- [`ingjdx()`](https://rootcoder007.github.io/crimlab/reference/ingjdx.md)
+  reads a spectrum in JCAMP-DX, the format infrared, Raman, mass,
+  ultraviolet and NMR instruments export: plain numbers and the packed
+  forms PAC, SQZ, DIF and DUP, pairs and peak tables, and the pages of
+  an NTUPLES record. It makes the checks the format carries (the count
+  of the points, the repeated ordinate, the abscissa of each line) and
+  refuses a file that fails one. On the format’s published test files it
+  gives the values of the readJDX package (`dev/jdxref.R`).
+- [`ingcsv()`](https://rootcoder007.github.io/crimlab/reference/ingcsv.md)
+  reads a delimited table from a file with the reader of
+  [`odtab()`](https://rootcoder007.github.io/crimlab/reference/odtab.md).
+  A table read by either, or a spectrum, carries the SHA-256 of the
+  bytes it came from as the attribute `"prov"`.
+- [`custkey()`](https://rootcoder007.github.io/crimlab/reference/custkey.md),
+  [`custseal()`](https://rootcoder007.github.io/crimlab/reference/custkey.md),
+  [`custchk()`](https://rootcoder007.github.io/crimlab/reference/custkey.md)
+  and
+  [`custrep()`](https://rootcoder007.github.io/crimlab/reference/custkey.md)
+  seal the folder of a case with a signature, check it and write the
+  check as a page. The package noqtis signs or, where it is not
+  installed, rmoriebricklayer.
+- [`dtamet()`](https://rootcoder007.github.io/crimlab/reference/dtamet.md)
+  gives an interval for each likelihood ratio (`lrposlo`, `lrposhi`,
+  `lrneglo`, `lrneghi`).
+  [`?dtamet`](https://rootcoder007.github.io/crimlab/reference/dtamet.md)
+  says how far they fall short of their level with few studies.
+- [`erltr()`](https://rootcoder007.github.io/crimlab/reference/erltr.md)
+  and
+  [`erlmap()`](https://rootcoder007.github.io/crimlab/reference/erlmap.md)
+  refuse `days`, and
+  [`erlmap()`](https://rootcoder007.github.io/crimlab/reference/erlmap.md)
+  refuses `np`, past the solver’s integer range before conversion, in R
+  and every binding.
+- An empty name for a missing panel column is refused by the JSON path,
+  as R already does, instead of reaching an out-of-range lookup.
+- [`odtab()`](https://rootcoder007.github.io/crimlab/reference/odtab.md)
+  keeps its POSIX cache folder open while a verified table is read or
+  written, so replacing its name cannot redirect that work, and caches
+  the exact bytes whose SHA-256 it checked. Windows retains the previous
+  path-based handling.
+
 ## crimlab 0.1.0
 
 - Arguments that were required in 0.0.1 are optional (calls that give

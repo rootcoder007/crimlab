@@ -97,7 +97,6 @@ Kitagawa, E. M. (1955). Components of a difference between two rates.
 
 Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine
 Learning: Limitations and Opportunities*. MIT Press.
-<https://fairmlbook.org>
 
 ## Examples
 

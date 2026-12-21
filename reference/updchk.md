@@ -67,6 +67,6 @@ again as R tries it.
 # \donttest{
 # needs the internet
 updchk()
-#> crimlab 0.1.0 is the latest release
+#> crimlab 0.1.1 is the latest release
 # }
 ```

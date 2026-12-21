@@ -155,21 +155,14 @@ fbiblk("alt")[, c("publisher", "doi")]
 # \donttest{
 # needs the internet
 f <- fbiblk("nibrs", state = "VT", year = 2022)
+#> fbiblk: https://cde.ucr.cjis.gov does not serve the list of files (404) at https://cde.ucr.cjis.gov/LATEST/webapp/assets/JSON/participation.json.
 g <- fbiblk("nibrs", state = "VT", year = 2022, dir = tempdir())
+#> fbiblk: https://cde.ucr.cjis.gov does not serve the list of files (404) at https://cde.ucr.cjis.gov/LATEST/webapp/assets/JSON/participation.json.
 g$sha256
-#> [1] "7e5b168919390294e3a7f25459ca917552c70e79fce01ba4fa06567a7af92146"
+#> NULL
 fbiblk("srs", year = 2023)[, c("file", "key")]
-#>                 file                                                       key
-#> 1              arson                         master_files/arson/arson-2023.zip
-#> 2                asr                             master_files/asr/asr-2023.zip
-#> 3        cargo-theft             master_files/cargo-theft/cargo-theft-2023.zip
-#> 4         hate-crime               master_files/hate-crime/hate-crime-2023.zip
-#> 5  human-trafficking master_files/human-trafficking/human-trafficking-2023.zip
-#> 6                 pe                               master_files/pe/pe-2023.zip
-#> 7              nibrs                         master_files/nibrs/nibrs-2023.zip
-#> 8               reta                           master_files/reta/reta-2023.zip
-#> 9                shr                             master_files/shr/shr-2023.zip
-#> 10              supp                           master_files/supp/supp-2023.zip
+#> fbiblk: https://cde.ucr.cjis.gov does not serve the list of files (404) at https://cde.ucr.cjis.gov/LATEST/webapp/assets/JSON/downloads/masters.json.
+#> NULL
 # }
 try(fbiblk("srs", state = "VT"))
 #> Error : fbiblk: `state` is for the set "nibrs" only.

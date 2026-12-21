@@ -23,6 +23,26 @@ and dyadic rates.
 - [`vodprp()`](https://rootcoder007.github.io/crimlab/reference/vodprp.md)
   : Veil of darkness from stop records
 
+## Reading files
+
+A table or a spectrum read from a file, carrying the record of the bytes
+it came from.
+
+- [`ingcsv()`](https://rootcoder007.github.io/crimlab/reference/ingcsv.md)
+  : Read a delimited table from a file, with its record
+- [`ingjdx()`](https://rootcoder007.github.io/crimlab/reference/ingjdx.md)
+  : Read a JCAMP-DX spectrum, with the record of what was read
+
+## Case folders
+
+Seal the files of a case with a signature, and check them.
+
+- [`custkey()`](https://rootcoder007.github.io/crimlab/reference/custkey.md)
+  [`custseal()`](https://rootcoder007.github.io/crimlab/reference/custkey.md)
+  [`custchk()`](https://rootcoder007.github.io/crimlab/reference/custkey.md)
+  [`custrep()`](https://rootcoder007.github.io/crimlab/reference/custkey.md)
+  : Seal the folder of a case and check it
+
 ## Forensics
 
 DNA match statistics, the weight and calibration of likelihood ratios,

@@ -184,7 +184,6 @@ ed.). Cambridge: Cambridge University Press.
 
 Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine
 Learning: Limitations and Opportunities*. MIT Press.
-<https://fairmlbook.org>
 
 ## See also
 

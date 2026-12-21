@@ -106,7 +106,6 @@ Journal of Economics*, 133(1), 237-293.
 
 Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine
 Learning: Limitations and Opportunities*. MIT Press.
-<https://fairmlbook.org>
 
 ## Examples
 

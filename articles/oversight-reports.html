@@ -26,7 +26,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">crimlab</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -327,6 +327,15 @@ crimlab.</p>
 <span><span class="co">#&gt; 'data.frame':    2 obs. of  2 variables:</span></span>
 <span><span class="co">#&gt;  $ id: chr  "007" "012"</span></span>
 <span><span class="co">#&gt;  $ n : int  3 5</span></span>
+<span><span class="co">#&gt;  - attr(*, "prov")=List of 7</span></span>
+<span><span class="co">#&gt;   ..$ source_uri    : chr "file:///tmp/RtmpJmiRfD/odmirror/demo/cases.csv.gz"</span></span>
+<span><span class="co">#&gt;   ..$ bytes         : int 37</span></span>
+<span><span class="co">#&gt;   ..$ sha256        : chr "50bb2791efe7e5d779166e451a2a29280edacea01381c25d729785be9d0ae5b1"</span></span>
+<span><span class="co">#&gt;   ..$ parser        : chr "clab_csv"</span></span>
+<span><span class="co">#&gt;   ..$ parser_version: chr "0.1.1"</span></span>
+<span><span class="co">#&gt;   ..$ columns       : chr [1:2] "id" "n"</span></span>
+<span><span class="co">#&gt;   ..$ rows          : int 2</span></span>
+<span><span class="co">#&gt;   ..- attr(*, "class")= chr "crimlab_prov"</span></span>
 <span><span class="co"># the project's service: needs the internet (offline: a message, NULL)</span></span>
 <span><span class="va">tabs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/odtab.html">odls</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">tabs</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
@@ -356,7 +365,16 @@ crimlab.</p>
 <span><span class="co">#&gt;  $ n_cases_cited     : int  3 0 0 5 5 0 0 0 1 1 ...</span></span>
 <span><span class="co">#&gt;  $ citing_cases_count: int  1 0 1 0 1 0 0 0 0 2 ...</span></span>
 <span><span class="co">#&gt;  $ url               : chr  "https://coadecisions.ontariocourts.ca/coa/coa/en/item/21988/index.do" "https://coadecisions.ontariocourts.ca/coa/coa/en/item/16261/index.do" "https://coadecisions.ontariocourts.ca/coa/coa/en/item/16260/index.do" "https://coadecisions.ontariocourts.ca/coa/coa/en/item/16259/index.do" ...</span></span>
-<span><span class="co">#&gt;  $ on_appeal_from    : chr  "the sentence imposed on July 3, 2020 by Justice Heather McArthur of the Superior Court of Justice, with reasons"| __truncated__ "the order of Justice M. McKelvey of the Superior Court of Justice, dated May 15, 2017." NA "the judgment of Justice Anne M. Mullins of the Superior Court of Justice, dated April 25, 2017, with reasons re"| __truncated__ ...</span></span></code></pre></div>
+<span><span class="co">#&gt;  $ on_appeal_from    : chr  "the sentence imposed on July 3, 2020 by Justice Heather McArthur of the Superior Court of Justice, with reasons"| __truncated__ "the order of Justice M. McKelvey of the Superior Court of Justice, dated May 15, 2017." NA "the judgment of Justice Anne M. Mullins of the Superior Court of Justice, dated April 25, 2017, with reasons re"| __truncated__ ...</span></span>
+<span><span class="co">#&gt;  - attr(*, "prov")=List of 7</span></span>
+<span><span class="co">#&gt;   ..$ source_uri    : chr "https://data.crimlab.dev/a2aj_onca/onca_decisions_meta.csv.gz"</span></span>
+<span><span class="co">#&gt;   ..$ bytes         : int 1635539</span></span>
+<span><span class="co">#&gt;   ..$ sha256        : chr "e72769842889b4f14601b5d8380c48a559f5e4e85dbffed73f1401823b4d49ec"</span></span>
+<span><span class="co">#&gt;   ..$ parser        : chr "clab_csv"</span></span>
+<span><span class="co">#&gt;   ..$ parser_version: chr "0.1.1"</span></span>
+<span><span class="co">#&gt;   ..$ columns       : chr [1:15] "citation" "name" "date" "docket" ...</span></span>
+<span><span class="co">#&gt;   ..$ rows          : int 24204</span></span>
+<span><span class="co">#&gt;   ..- attr(*, "class")= chr "crimlab_prov"</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="the-tables-of-the-data-service-about-indigenous-peoples">The tables of the data service about Indigenous peoples<a class="anchor" aria-label="anchor" href="#the-tables-of-the-data-service-about-indigenous-peoples"></a>
@@ -579,21 +597,14 @@ own sign-in, and the package downloads none of them.</p>
 <span><span class="co">#&gt; 8 Kaplan, openICPSR 10.3886/E102180</span></span>
 <span><span class="co"># needs the internet</span></span>
 <span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fbiblk.html">fbiblk</a></span><span class="op">(</span><span class="st">"nibrs"</span>, state <span class="op">=</span> <span class="st">"VT"</span>, year <span class="op">=</span> <span class="fl">2022</span><span class="op">)</span></span>
+<span><span class="co">#&gt; fbiblk: https://cde.ucr.cjis.gov does not serve the list of files (404) at https://cde.ucr.cjis.gov/LATEST/webapp/assets/JSON/participation.json.</span></span>
 <span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fbiblk.html">fbiblk</a></span><span class="op">(</span><span class="st">"nibrs"</span>, state <span class="op">=</span> <span class="st">"VT"</span>, year <span class="op">=</span> <span class="fl">2022</span>, dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; fbiblk: https://cde.ucr.cjis.gov does not serve the list of files (404) at https://cde.ucr.cjis.gov/LATEST/webapp/assets/JSON/participation.json.</span></span>
 <span><span class="va">g</span><span class="op">$</span><span class="va">sha256</span></span>
-<span><span class="co">#&gt; [1] "7e5b168919390294e3a7f25459ca917552c70e79fce01ba4fa06567a7af92146"</span></span>
+<span><span class="co">#&gt; NULL</span></span>
 <span><span class="fu"><a href="../reference/fbiblk.html">fbiblk</a></span><span class="op">(</span><span class="st">"srs"</span>, year <span class="op">=</span> <span class="fl">2023</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"file"</span>, <span class="st">"key"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;                 file                                                       key</span></span>
-<span><span class="co">#&gt; 1              arson                         master_files/arson/arson-2023.zip</span></span>
-<span><span class="co">#&gt; 2                asr                             master_files/asr/asr-2023.zip</span></span>
-<span><span class="co">#&gt; 3        cargo-theft             master_files/cargo-theft/cargo-theft-2023.zip</span></span>
-<span><span class="co">#&gt; 4         hate-crime               master_files/hate-crime/hate-crime-2023.zip</span></span>
-<span><span class="co">#&gt; 5  human-trafficking master_files/human-trafficking/human-trafficking-2023.zip</span></span>
-<span><span class="co">#&gt; 6                 pe                               master_files/pe/pe-2023.zip</span></span>
-<span><span class="co">#&gt; 7              nibrs                         master_files/nibrs/nibrs-2023.zip</span></span>
-<span><span class="co">#&gt; 8               reta                           master_files/reta/reta-2023.zip</span></span>
-<span><span class="co">#&gt; 9                shr                             master_files/shr/shr-2023.zip</span></span>
-<span><span class="co">#&gt; 10              supp                           master_files/supp/supp-2023.zip</span></span>
+<span><span class="co">#&gt; fbiblk: https://cde.ucr.cjis.gov does not serve the list of files (404) at https://cde.ucr.cjis.gov/LATEST/webapp/assets/JSON/downloads/masters.json.</span></span>
+<span><span class="co">#&gt; NULL</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu"><a href="../reference/fbiblk.html">fbiblk</a></span><span class="op">(</span><span class="st">"srs"</span>, state <span class="op">=</span> <span class="st">"VT"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Error : fbiblk: `state` is for the set "nibrs" only.</span></span></code></pre></div>
 </div>

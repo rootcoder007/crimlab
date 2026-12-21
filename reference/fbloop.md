@@ -126,7 +126,6 @@ Lum, K. and Isaac, W. (2016). To predict and serve? *Significance*,
 
 Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine
 Learning: Limitations and Opportunities*. MIT Press.
-<https://fairmlbook.org>
 
 ## See also
 
