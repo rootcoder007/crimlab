@@ -500,8 +500,12 @@ bool cmcnt(Ctx &c, Val &out) {
   if (nr < 0 || mr < 0 || nr != mr || nc != mc) return ckstop(c, "`a` and `b` must be numeric matrices of one size");
   Nv cv, av, sv, tv, gv, rv, mv;
   CK(cknum(c, c["cell"], "cell", cv, true, 3, HUGE_VAL, false, true));
+  // The surface bound is known here, and the cast below is undefined for a value
+  // past the largest int: check the double, then cast - not the other way round.
+  if (cv[0] > static_cast<double>(std::min(nr, nc))) {
+    return ckstop(c, "`cell` is larger than the surface");
+  }
   const int cell = static_cast<int>(cv[0]);
-  if (cell > std::min(nr, nc)) return ckstop(c, "`cell` is larger than the surface");
   if (c.has("ang")) {
     CK(cknum(c, c["ang"], "ang", av, false, -360, 360));
   } else {
