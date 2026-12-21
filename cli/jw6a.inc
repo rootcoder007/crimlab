@@ -1270,6 +1270,12 @@ bool etsfit(Ctx &c, Val &out) {
   CK(ax::xseed(c, seed));
   bool pos = true;
   for (double e : y) pos = pos && e > 0;
+  // A period longer than the series is not a period, and the cast below is
+  // undefined behaviour for one that does not fit a size_t: the fuzzer's
+  // etsfit with per = 1e41 tripped exactly that.
+  if (per > static_cast<double>(n)) {
+    return ckstop(c, "`per` must be at most the series length");
+  }
   const std::size_t m = static_cast<std::size_t>(per);
   const bool cs = m > 1 && n >= 2 * m;
   std::vector<char> es, ss;
