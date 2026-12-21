@@ -44,6 +44,7 @@ jobs:
           install-pandoc: false
           extra-packages: >-
             any::covr,
+            any::xml2,
             github::rootcoder007/noqtis/bindings/r@v0.3.0
           needs: coverage
       - name: A Latin-1 locale

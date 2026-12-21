@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["src/**", "dev/port.sh", ".github/workflows/port.yml"]
+    paths: ["src/**", "cli/**", "dev/port.sh", ".github/workflows/port.yml"]
   pull_request:
-    paths: ["src/**", "dev/port.sh", ".github/workflows/port.yml"]
+    paths: ["src/**", "cli/**", "dev/port.sh", ".github/workflows/port.yml"]
 
 permissions:
   contents: read

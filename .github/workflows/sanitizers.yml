@@ -5,10 +5,10 @@ name: sanitizers
 on:
   push:
     branches: [main]
-    paths: ['src/**', 'tests/**', 'R/**', 'DESCRIPTION', '.github/workflows/sanitizers.yml']
+    paths: ['src/**', 'cli/**', 'tests/**', 'R/**', 'DESCRIPTION', '.github/workflows/sanitizers.yml']
   pull_request:
     branches: [main]
-    paths: ['src/**', 'tests/**', 'R/**', 'DESCRIPTION', '.github/workflows/sanitizers.yml']
+    paths: ['src/**', 'cli/**', 'tests/**', 'R/**', 'DESCRIPTION', '.github/workflows/sanitizers.yml']
   workflow_dispatch:
 
 permissions:

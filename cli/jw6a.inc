@@ -800,7 +800,9 @@ bool ediv(Ctx &c, Val &out) {
   CK(one(c, "alpha", 1, false, alpha, -HUGE_VAL, true));
   if (alpha > 2) return ckstop(c, "`alpha` must be at most 2");
   if (static_cast<double>(T) < 2 * ms) {
-    return ckstop(c, "`x` must have at least 2 * `minseg` = %d rows", static_cast<int>(2 * ms));
+    // minseg is bounded below only, so 2 * ms can exceed int: the fuzzer's
+    // ediv with minseg = 5.3e108 did, and the cast was undefined behaviour.
+    return ckstop(c, "`x` must have at least 2 * `minseg` = %g rows", 2 * ms);
   }
   if (T > 20000) {
     return ckstop(c, "`x` has %d rows: the method keeps the distances of every pair, at most 20000 rows",
