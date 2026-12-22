@@ -471,11 +471,17 @@ struct Blg {
   std::vector<double> coef;
 };
 
-inline bool colnum(const Val &data, const std::string &nm, const std::vector<int> *rows, std::vector<double> &v) {
+// `want` is the number of values the caller needs: 0 adopts the column's own
+// length (the first column read), any other value refuses a column that is
+// shorter or longer than that. A frame whose columns disagree is the fuzzer's
+// optbs: the n-by-p buffer was short of n*p and the fit read past its end.
+inline bool colnum(const Val &data, const std::string &nm, const std::vector<int> *rows,
+                   std::vector<double> &v, std::size_t want = 0) {
   const Val *col = otp::dfcol(data, nm.c_str());
   if (col == nullptr || col->t != Val::ARR) return false;
   v.clear();
   const std::size_t n = rows ? rows->size() : col->a.size();
+  if (want != 0 && n != want) return false;
   for (std::size_t i = 0; i < n; ++i) {
     // The case index comes from the caller and is not bounded by this column:
     // the fuzzer's optbs passed one past the end and read out of bounds.
@@ -498,8 +504,8 @@ inline int blfit(const Blg &b, const Val &data, const std::vector<int> *rows, st
   }
   const int n = static_cast<int>(y.size()), p = static_cast<int>(b.x.size());
   for (const std::string &s : b.x) {
-    if (!colnum(data, s, rows, col)) {
-      err = "`x` must name numeric columns of `data`";
+    if (!colnum(data, s, rows, col, static_cast<std::size_t>(n))) {
+      err = "`x` columns must have one value per value of `y`";
       return 1;
     }
     x.insert(x.end(), col.begin(), col.end());
@@ -528,7 +534,10 @@ inline int blperf(const Blg &b, const Val &data, const std::vector<int> *rows, s
   const std::size_t n = y.size();
   std::vector<double> eta(n, b.coef[0]);
   for (std::size_t j = 0; j < b.x.size(); ++j) {
-    colnum(data, b.x[j], rows, col);
+    if (!colnum(data, b.x[j], rows, col) || col.size() != n) {
+      err = "`x` columns must have one value per value of `y`";
+      return 1;
+    }
     for (std::size_t i = 0; i < n; ++i) eta[i] += b.coef[j + 1] * col[i];
   }
   v.clear();
