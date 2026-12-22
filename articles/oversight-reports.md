@@ -247,7 +247,7 @@ if (.Platform$OS.type != "windows") {
 #>  $ id: chr  "007" "012"
 #>  $ n : int  3 5
 #>  - attr(*, "prov")=List of 7
-#>   ..$ source_uri    : chr "file:///tmp/Rtmp2pIkyU/odmirror/demo/cases.csv.gz"
+#>   ..$ source_uri    : chr "file:///tmp/Rtmp68vE6T/odmirror/demo/cases.csv.gz"
 #>   ..$ bytes         : int 37
 #>   ..$ sha256        : chr "50bb2791efe7e5d779166e451a2a29280edacea01381c25d729785be9d0ae5b1"
 #>   ..$ parser        : chr "clab_csv"
