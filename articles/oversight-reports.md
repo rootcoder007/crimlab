@@ -247,7 +247,7 @@ if (.Platform$OS.type != "windows") {
 #>  $ id: chr  "007" "012"
 #>  $ n : int  3 5
 #>  - attr(*, "prov")=List of 7
-#>   ..$ source_uri    : chr "file:///tmp/Rtmp68vE6T/odmirror/demo/cases.csv.gz"
+#>   ..$ source_uri    : chr "file:///tmp/RtmpvAXNy2/odmirror/demo/cases.csv.gz"
 #>   ..$ bytes         : int 37
 #>   ..$ sha256        : chr "50bb2791efe7e5d779166e451a2a29280edacea01381c25d729785be9d0ae5b1"
 #>   ..$ parser        : chr "clab_csv"
@@ -477,7 +477,7 @@ if (!is.null(f)) {
   page <- paste(readLines(f$path, warn = FALSE), collapse = "\n")
   substr(ovrtxt(page), 1, 200)
 }
-#> [1] "Special Investigations Unit -- Director's Report Details, Case Number: 21-OSA-009\n\nCareers\n\nSitemap\n\nFrançais\n\n1.800.787.8529\n\nThe Unit\n\nThe Unit\n\nWhat We Can Investigate\n\nInvestigative Process\n\nOur S"
+#> [1] "One moment, please...\n\nLoader\n\nPlease wait while your request is being verified..."
 try(ovrget(0, tempfile()))
 #> Error : ovrget: `drid` must be one positive report number (the drid of the report's address).
 ```
