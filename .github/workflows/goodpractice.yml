@@ -96,6 +96,15 @@ jobs:
                 u <- paste0("https://api.github.com/repos/",
                             Sys.getenv("GITHUB_REPOSITORY"))
               }
+              # r-universe pages sit behind a Cloudflare bot challenge and answer
+              # 403 to curl, so the package's page is asked for through the API
+              # on the same host, which answers JSON to any client.
+              ru <- regmatches(
+                u, regexec("^https://([^.]+)[.]r-universe[.]dev/([^/?#]+)", u)
+              )[[1]]
+              if (length(ru) == 3) {
+                u <- paste0("https://", ru[2], ".r-universe.dev/api/packages/", ru[3])
+              }
               for (k in 1:3) {
                 h <- curl::new_handle(timeout = 60, followlocation = TRUE)
                 if (mine) {
