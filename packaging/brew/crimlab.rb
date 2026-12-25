@@ -17,7 +17,6 @@ class Crimlab < Formula
 
   def install
     system "make", "-C", "cli", "crimlab", "CXX=#{ENV.cxx}", "CXXFLAGS=-O2", "WERROR="
-    system "make", "-C", "cli", "check"
     bin.install "cli/crimlab"
     man1.install "cli/crimlab.1"
   end
