@@ -417,20 +417,20 @@ figure that was assumed rather than measured.
 
 fp <- co2fp(sum(sqrt(seq_len(2e5))), loc = "CA-ON")
 fp$enekwh$total
-#> [1] 4.017646e-08
+#> [1] 5.234066e-07
 fp$co2eg
-#> [1] 3.654852e-06
+#> [1] 4.761429e-05
 fp$co2int$year
 #> [1] 2024
 fp$assumptions
 #> [1] "CPU power unknown: 85 W x 50% (codecarbon fallback)"
-#> [2] "memory charged: the machine's total 15.3 GB"
+#> [2] "memory charged: the machine's total 15.6 GB"
 print(fp)
 #> Computation footprint (modelled)
-#>   Time: 0.003 s wall, 0.004 s CPU; utilisation 0.33 (process) on 4 cores
-#>   Energy: 4.02e-08 kWh (cpu 3.54e-08, memory 4.76e-09)
-#>   CO2e: 3.65e-06 g at 90.97 gCO2e/kWh (Canada, Ontario, 2024)
-#>   Assumed: CPU power unknown: 85 W x 50% (codecarbon fallback); memory charged: the machine's total 15.3 GB
+#>   Time: 0.039 s wall, 0.039 s CPU; utilisation 0.25 (process) on 4 cores
+#>   Energy: 5.23e-07 kWh (cpu 4.6e-07, memory 6.3e-08)
+#>   CO2e: 4.76e-05 g at 90.97 gCO2e/kWh (Canada, Ontario, 2024)
+#>   Assumed: CPU power unknown: 85 W x 50% (codecarbon fallback); memory charged: the machine's total 15.6 GB
 # wherever you are, offline: the location is detected and recorded
 co2fp(1 + 1, cpupwrw = 45, memgb = 8)$assumptions
 #> [1] "location WORLD via fallback, no location found in environment, time zone or locale"
@@ -457,17 +457,17 @@ fp2 <- co2fp(
 )
 fp2$enekwh
 #> $cpu
-#> [1] 5.276736e-07
+#> [1] 3.015278e-08
 #> 
 #> $memory
-#> [1] 9.676722e-08
+#> [1] 5.529556e-09
 #> 
 #> $total
-#> [1] 6.244408e-07
+#> [1] 3.568233e-08
 fpeqv(fp2$co2eg)
 #> Footprint in everyday terms
-#>   Car travel: 1.07e-07 km
-#>   Tree uptake: 2.043e-08 tree-months
+#>   Car travel: 6.117e-09 km
+#>   Tree uptake: 1.167e-09 tree-months
 # a graphics card measured at 120 W on average (a simulated reading) and
 # a CPU row, which is not counted twice
 dev <- data.frame(
@@ -479,7 +479,7 @@ fp3 <- co2fp(sum(sqrt(seq_len(2e5))), loc = "CA-ON", cpupwrw = 65,
              memgb = 16, mthd = "model", devices = dev)
 fp3$devices
 #>   kind  vendor      name               how          kwh counted
-#> 1  gpu example    card 0 simulated reading 3.333333e-08    TRUE
+#> 1  gpu example    card 0 simulated reading 1.333333e-07    TRUE
 #> 2  cpu example package 0 simulated reading          NaN   FALSE
 #>                                      note
 #> 1              average power over the run
@@ -637,7 +637,7 @@ fp <- co2fp(sum(sqrt(seq_len(2e5))), loc = "CA-ON", cpupwrw = 45,
             memgb = 8)
 unlist(fpeqv(fp$co2eg)[c("carkm", "treemon")])
 #>        carkm      treemon 
-#> 4.109534e-09 7.842621e-10
+#> 8.219067e-09 1.568524e-09
 
 # a vector is refused: convert one total at a time
 try(fpeqv(c(10, 20)))
